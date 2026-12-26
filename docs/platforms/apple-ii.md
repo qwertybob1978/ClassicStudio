@@ -58,8 +58,8 @@ The portable sound backend uses the Apple II speaker for effects.
 
 | Profile | Example templates and limits |
 |---|---|
-| Standard Hi-Res build layout | Depot Shift, Breakwater Ledger, Touchline Cup, Cellar Chase, Starfall Guard and Ember Ledges |
-| Enhanced 128 KB + Language Card | Adds graphical Watershed Councils, Canyon Strike, Torchlight Crypt, Comet Courier, Vector Arena, Crypt Delve, Pong Duel and the graphical RPG, tactics, fighting and stealth examples |
+| Standard Hi-Res build layout | Depot Shift, Breakwater Ledger and Touchline Cup (Cellar Chase, Starfall Guard and Ember Ledges as text games only) |
+| Enhanced 128 KB + Language Card | Adds graphical Cellar Chase, Starfall Guard, Ember Ledges, Watershed Councils, Canyon Strike, Torchlight Crypt, Comet Courier, Vector Arena, Crypt Delve, Pong Duel and the graphical RPG, tactics, fighting and stealth examples |
 | Text variants | HCM is text-only. Bellroot Caravan and Floodplain Signals have text templates on the smaller profiles |
 | Smaller editions | Ember Ledges has five of its six levels and Torchlight Crypt one of its two floors |
 | Excluded graphical templates | Sunset Circuit, Orbit Pinball and Metro Planner exceed the implemented memory layouts |

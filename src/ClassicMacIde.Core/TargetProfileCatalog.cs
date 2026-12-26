@@ -12,6 +12,10 @@ public static class TargetProfileCatalog
         Array.AsReadOnly(MacTargetProfiles.All
             .Concat(FreeRTOSx86TargetProfiles.Hardware)
             .Concat(Platforms.Source.SourceRetroPlatform.AllProfiles)
+            // The desktops with their own platform module (MS-DOS Panels, Amiga Panels).
+            .Concat(Platforms.RetroPlatformCatalog.CreateDefault().All.OfType<Platforms.IDesignerPlatform>()
+                .SelectMany(platform => platform.TargetProfiles))
+            .DistinctBy(profile => profile.Id)
             .ToArray());
 
     public static MacTargetProfile? Find(string id) =>

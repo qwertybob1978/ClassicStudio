@@ -186,11 +186,11 @@ if defined USER_LIST (
 )
 rem Keep string literals in CODE to reduce pressure on the 8088 DGROUP.
 wcl -q -za99 -bt=dos %CPU_ARGS% %FPU_ARGS% -ml -os -s -zc -k4096 %SMOKE_DEFINE% %USER_APP_DEFINE% %DISPLAY_DEFINE% ^
-    -dLV_CONF_INCLUDE_SIMPLE -fi=%~dp0FreeRTOSConfig.h ^
-    -i=%OUTPUT% -i=%~dp0lvgl -i=%~dp0 -i=%LVGL% -i=%LVGL%\src -i=%KERNEL%\include ^
+    -dLV_CONF_INCLUDE_SIMPLE -fi="%~dp0FreeRTOSConfig.h" ^
+    -i="%OUTPUT%" -i="%~dp0lvgl" -i="%~dp0." -i="%LVGL%" -i="%LVGL%\src" -i="%KERNEL%\include" ^
     -i="%PROJECT%\include" -i="%PROJECT%\src" -i="%PROJECT%\generated" ^
-    -i=%KERNEL%\portable\oWatcom\16BitDOS\PC ^
-    -i=%KERNEL%\portable\oWatcom\16BitDOS\common ^
+    -i="%KERNEL%\portable\oWatcom\16BitDOS\PC" ^
+    -i="%KERNEL%\portable\oWatcom\16BitDOS\common" ^
     -fe=FRTOSGUI.EXE ^
     "%~dp0main.c" "%~dp0gui.c" gui_task.c user_events.c %DISPLAY_OBJECT% ^
     "%~dp0dos_agent.c" ^
@@ -214,10 +214,10 @@ exit /b 1
 :CompileLvgl
 for %%I in ("%~1") do set "LVGL_OBJECT=lvgl_%%~nI.obj"
 wcc -q -za99 -bt=dos %CPU_ARGS% %FPU_ARGS% -ml -os -s -zc %SMOKE_DEFINE% %DISPLAY_DEFINE% ^
-    -dLV_CONF_INCLUDE_SIMPLE -fi=%~dp0FreeRTOSConfig.h ^
-    -i=%OUTPUT% -i=%~dp0lvgl -i=%~dp0 -i=%LVGL% -i=%LVGL%\src -i=%KERNEL%\include ^
-    -i=%KERNEL%\portable\oWatcom\16BitDOS\PC ^
-    -i=%KERNEL%\portable\oWatcom\16BitDOS\common ^
+    -dLV_CONF_INCLUDE_SIMPLE -fi="%~dp0FreeRTOSConfig.h" ^
+    -i="%OUTPUT%" -i="%~dp0lvgl" -i="%~dp0." -i="%LVGL%" -i="%LVGL%\src" -i="%KERNEL%\include" ^
+    -i="%KERNEL%\portable\oWatcom\16BitDOS\PC" ^
+    -i="%KERNEL%\portable\oWatcom\16BitDOS\common" ^
     -fo=%LVGL_OBJECT% "%~1"
 if errorlevel 1 exit /b 1
 echo file %LVGL_OBJECT%>>lvgl_objects.rsp
@@ -226,11 +226,11 @@ exit /b 0
 :CompileUser
 for %%I in ("%~1") do set "USER_OBJECT=user_%%~nI.obj"
 wcc -q -za99 -bt=dos %CPU_ARGS% %FPU_ARGS% -ml -os -s -zc %SMOKE_DEFINE% %USER_APP_DEFINE% %DISPLAY_DEFINE% %XPC_ARGS% ^
-    -dLV_CONF_INCLUDE_SIMPLE -fi=%~dp0FreeRTOSConfig.h ^
-    -i=%OUTPUT% -i=%~dp0lvgl -i=%~dp0 -i=%LVGL% -i=%LVGL%\src -i=%KERNEL%\include ^
+    -dLV_CONF_INCLUDE_SIMPLE -fi="%~dp0FreeRTOSConfig.h" ^
+    -i="%OUTPUT%" -i="%~dp0lvgl" -i="%~dp0." -i="%LVGL%" -i="%LVGL%\src" -i="%KERNEL%\include" ^
     -i="%PROJECT%\include" -i="%PROJECT%\src" -i="%PROJECT%\generated" ^
-    -i=%KERNEL%\portable\oWatcom\16BitDOS\PC ^
-    -i=%KERNEL%\portable\oWatcom\16BitDOS\common ^
+    -i="%KERNEL%\portable\oWatcom\16BitDOS\PC" ^
+    -i="%KERNEL%\portable\oWatcom\16BitDOS\common" ^
     -fo=%USER_OBJECT% "%~1"
 if errorlevel 1 exit /b 1
 echo file %USER_OBJECT%>>user_objects.rsp

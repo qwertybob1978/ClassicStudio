@@ -234,6 +234,11 @@ internal static class PortableGameTemplate
             return platformId != "cpm-z80" && (platformId != "apple2" || AppleGraphics.Is128K(hardwareId));
         }
 
+        // Three graphics games leave no memory for their variables on the 64 KB Apple II (checked with cc65); the 128 KB
+        // profile runs them.
+        if (platformId == "apple2" && !AppleGraphics.Is128K(hardwareId) && IsGraphics(templateId) &&
+            (BaseId(templateId) is ArcadeBaseId or LedgeBaseId || templateId == MazeId)) return false;
+
         return (platformId is not ("c64" or "apple2") || BaseId(templateId) is not MetroId) && // code and tables exceed the C64 ($8800) and Apple II (128K profile) memory
         // Orbit Pinball keeps 32-bit fixed point physics and a 24 x 72 tile map: its code and tables alone are about 27 KB, so it
         // overflows the C64 (program and tables must end below $8800) and the Apple II 128 KB layout (checked with cc65).

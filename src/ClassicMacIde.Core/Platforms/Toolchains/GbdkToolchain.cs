@@ -28,8 +28,9 @@ public sealed record GbdkToolchain(string Lcc)
         arguments.Add("-Wm-yn" + title);
         if (color) arguments.AddRange(["-Wm-yC", "-DGB_COLOR"]);
         if (game) arguments.Add("-DRETRO_GRAPHICS=1");
-        arguments.AddRange(["-o", output]);
-        arguments.AddRange(sources);
+        // lcc splits its own command lines at spaces, so files are named from the project folder, not by their full path.
+        arguments.AddRange(["-o", Path.GetRelativePath(workingDirectory, output)]);
+        arguments.AddRange(sources.Select(source => Path.GetRelativePath(workingDirectory, source)));
         // SDCC's preprocessor reads INCLUDE; a value left by another compiler (Open Watcom sets one) breaks the build.
         return new ToolCommand(Lcc, arguments, workingDirectory,
             new Dictionary<string, string> { ["INCLUDE"] = "", ["C_INCLUDE_PATH"] = "" });

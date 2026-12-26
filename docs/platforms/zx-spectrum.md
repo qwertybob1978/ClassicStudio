@@ -25,7 +25,7 @@ columns) and graphics; Cellar Chase, Starfall Guard, Ember Ledges, Canyon Strike
 Sunset Circuit, Orbit Pinball, Vector Arena, Metro Planner, Kiln Circuit and Glass Archive in graphics.
 
 Left out: HCM (the picture library overflows the program; the text edition has not been adapted) and Mars Conquest (no
-Spectrum backend and it does not build).
+Spectrum backend and it does not build). The graphical Lantern Reach is left out too: it passes the top of memory.
 
 Building is checked for every listed game; speed and play have not been tuned. Line drawing (Vector Arena) and large
 redraws (Sunset Circuit, Orbit Pinball) are slow.

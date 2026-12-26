@@ -32,6 +32,7 @@ Left out:
 | Orbit Pinball, Metro Planner | about 2.6 and 1.7 KB more than the 32 KB below the graphics screen |
 | HCM | its pictures and texts do not fit; the text edition has not been adapted |
 | Mars Conquest | the world and its editions do not fit and have no Atari backend |
+| Lantern Reach, Thistle Raid (graphics) | 332 and 272 bytes over the program memory |
 
 ![Depot Shift on an Atari 800XL](../images/platforms/atari-depot-shift.png)
 

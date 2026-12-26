@@ -21,6 +21,10 @@ internal static class ClassicGameFit
         // HCM's picture library and Mars Conquest's world do not fit (or build for) either machine; HCM's text edition is
         // laid out for 40 columns and terminal art that was not adapted.
         if (game is PortableGameTemplate.HcmId or PortableGameTemplate.MarsId) return false;
+        // The graphics editions of the two flight games do not link: 272 and 332 bytes over on the Atari, and Lantern Reach
+        // passes the top of memory on the Spectrum.
+        if (graphics && (game == FlightGameAssets.LanternId && platformId is ClassicComputers.Atari8Id or ClassicComputers.SpectrumId ||
+            game == FlightGameAssets.ThistleId && platformId == ClassicComputers.Atari8Id)) return false;
         // Orbit Pinball and Metro Planner overflow the 32 KB below the Atari graphics screen.
         return platformId != ClassicComputers.Atari8Id ||
             game is not (PortableGameTemplate.PinballBaseId or PortableGameTemplate.MetroId);

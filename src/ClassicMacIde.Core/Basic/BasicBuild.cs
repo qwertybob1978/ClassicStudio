@@ -230,7 +230,9 @@ public static class BasicBuild
             var sources = Directory.GetFiles(Path.Combine(stage, "src"), "*.c").Order(StringComparer.OrdinalIgnoreCase);
             steps.Add(new ToolCommand(
                 compiler,
-                ["-q", "-bt=dos", .. DosSwitches(options), "-ml", "-ox", "-k8192", "-fe=" + program, .. sources],
+                // Named from the build folder: Open Watcom cannot take the full path of a folder with spaces in its name.
+                ["-q", "-bt=dos", .. DosSwitches(options), "-ml", "-ox", "-k8192", "-fe=" + Path.GetFileName(program),
+                    .. sources.Select(source => Path.GetRelativePath(Path.Combine(stage, "build"), source))],
                 Path.Combine(stage, "build"),
                 new Dictionary<string, string>
                 {
