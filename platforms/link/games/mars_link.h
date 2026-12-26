@@ -76,7 +76,7 @@ static int mars_link_idle(void)
 {
     if (!mars_versus) return 0;
     link_pump();
-    cslink_frame(&link_session);
+    link_tick();
 #ifdef CSLINK_TEST_ROLE
     return 13;
 #else

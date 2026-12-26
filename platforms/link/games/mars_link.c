@@ -32,14 +32,15 @@ int main(void)
 {
     int result = link_game_main();
 #ifdef CSLINK_TEST_ROLE
-    {
-        char line[96];
-        sprintf(line, "mars ticks=%u credits=%u/%u hq=%u/%u hash=%u link=%u errors=%u", (unsigned)mars_ticks,
-                (unsigned)mars_sides[0].credits, (unsigned)mars_sides[1].credits,
-                (unsigned)mars_actors[mars_heads[0]].hp, (unsigned)mars_actors[mars_heads[1]].hp, mars_link_hash(),
-                (unsigned)cslink_state(&link_session), link_session.errors);
-        link_test_log(line);
-    }
+    link_log_number("mars ticks=", (unsigned)mars_ticks);
+    link_log_number(" credits=", (unsigned)mars_sides[0].credits);
+    link_log_number("/", (unsigned)mars_sides[1].credits);
+    link_log_number(" hq=", (unsigned)mars_actors[mars_heads[0]].hp);
+    link_log_number("/", (unsigned)mars_actors[mars_heads[1]].hp);
+    link_log_number(" hash=", (unsigned)mars_link_hash());
+    link_log_number(" link=", (unsigned)cslink_state(&link_session));
+    link_log_number(" errors=", (unsigned)link_session.errors);
+    link_log_write();
 #endif
     link_end();
     return result;

@@ -19,12 +19,13 @@
 #define CSLINK_PAYLOAD_MAX 9
 #define CSLINK_FRAME_MAX (CSLINK_PAYLOAD_MAX + 6)
 
-/* Frame types. */
-#define CSLINK_HELLO 'H'
-#define CSLINK_STEP 'S'
-#define CSLINK_REPEAT 'R' /* a step sent again because the peer asked; never answered */
-#define CSLINK_ALIVE 'A'
-#define CSLINK_BYE 'B'
+/* Frame types: the ASCII codes of H, S, R, A, B as numbers, because cc65 turns character constants into PETSCII
+ * and two different machines must use the same bytes. */
+#define CSLINK_HELLO 0x48
+#define CSLINK_STEP 0x53
+#define CSLINK_REPEAT 0x52 /* a step sent again because the peer asked; never answered */
+#define CSLINK_ALIVE 0x41
+#define CSLINK_BYE 0x42
 
 /* Link states (cslink_state). */
 #define CSL_CONNECTING 0

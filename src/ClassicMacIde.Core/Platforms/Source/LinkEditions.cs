@@ -51,9 +51,19 @@ public static class LinkEditions
                     "on this machine as before. " + template.Description,
                     template.SoftwareType));
 
-    /// <summary>Mars Conquest is linked on the 16 and 32 bit machines only: the 8-bit editions have no memory left.</summary>
-    private static bool Fits(string platformId, string templateId) =>
-        PortableGameTemplate.BaseId(templateId) != PortableGameTemplate.MarsId || platformId is "dos-x86" or "amiga" or "atari-st" or "mac";
+    /// <summary>
+    /// What is left out: Kiln Circuit's text editions are self-contained programs without the input layer the link needs;
+    /// the Apple II graphics editions have no room for the library; Mars Conquest is linked on the 16 and 32 bit
+    /// machines only.
+    /// </summary>
+    private static bool Fits(string platformId, string templateId)
+    {
+        var game = PortableGameTemplate.BaseId(templateId);
+        var graphics = PortableGameTemplate.IsGraphics(templateId);
+        if (game == PortableGameTemplate.KilnId && !graphics) return false;
+        if (platformId == "apple2" && graphics) return false;
+        return game != PortableGameTemplate.MarsId || platformId is "dos-x86" or "amiga" or "atari-st" or "mac";
+    }
 
     /// <summary>Turns the files of the game into the files of its two-machine edition.</summary>
     public static Dictionary<string, string> Apply(IReadOnlyDictionary<string, string> gameFiles, string templateId)
@@ -67,13 +77,14 @@ public static class LinkEditions
         files[GameFile] = game;
         if (files.ContainsKey("mars_engine.h")) files["mars_link.h"] = Read("mars_link.h");
         files["main.c"] = Read(Games[PortableGameTemplate.BaseId(BaseTemplate(templateId))]);
-        // The library needs about 3 KB, and on the 6502 machines the program, its data and the tile tables must stay
-        // below the video memory: these games use few tiles, so the backend's tables are made to fit them.
-        var tiles = PortableGameTemplate.BaseId(BaseTemplate(templateId)) == PortableGameTemplate.FlipId ? 48 : 16;
-        foreach (var (backend, symbol) in new[] { ("retro_gfx_c64.c", "RETRO_C64_MAX_TILES"), ("retro_gfx_apple2.c", "RETRO_A2_MAX_TILES") })
+        // The library needs about 4 KB, and on the 6502 machines the program and its data must stay below the video
+        // memory. The C64 moves its tile tables to the free RAM at $9000 and keeps a smaller sprite save pool; a game
+        // that sets no tile count of its own gets one that fits.
+        if (files.TryGetValue("retro_gfx_c64.c", out var c64))
         {
-            if (files.TryGetValue(backend, out var source) && !source.Contains("#define " + symbol + " ", StringComparison.Ordinal))
-                files[backend] = $"#define {symbol} {tiles}\n" + source;
+            var tiles = SetsItself(c64, "RETRO_C64_MAX_TILES") ? "" : "#define RETRO_C64_MAX_TILES 80\n";
+            var pool = SetsItself(c64, "SAVE_POOL") ? "" : "#define SAVE_POOL 48\n";
+            files["retro_gfx_c64.c"] = "#define RETRO_C64_TILES_AT 0x9000u\n" + pool + tiles + c64;
         }
 
         foreach (var name in Library)
@@ -82,6 +93,13 @@ public static class LinkEditions
         }
 
         return files;
+    }
+
+    /// <summary>Whether the project wrote its own value in front of the backend's header comment.</summary>
+    private static bool SetsItself(string backend, string symbol)
+    {
+        var comment = backend.IndexOf("/* Graphics backend", StringComparison.Ordinal);
+        return comment > 0 && backend[..comment].Contains("#define " + symbol + " ", StringComparison.Ordinal);
     }
 
     private static string Read(string name)

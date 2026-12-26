@@ -114,13 +114,17 @@ int main(void)
 {
     int result = link_game_main();
 #ifdef CSLINK_TEST_ROLE
-    {
-        char line[80];
-        sprintf(line, "kiln %d:%d hp %d %d x %d %d ticks=%u hash=%u link=%u", fighters[0].rounds, fighters[1].rounds,
-                fighters[0].hp, fighters[1].hp, fighters[0].x, fighters[1].x, (unsigned)tick, kiln_link_hash(),
-                (unsigned)cslink_state(&link_session));
-        link_test_log(line);
-    }
+    link_log_number("kiln ", (unsigned)fighters[0].rounds);
+    link_log_number(":", (unsigned)fighters[1].rounds);
+    link_log_number(" hp ", (unsigned)fighters[0].hp);
+    link_log_number(" ", (unsigned)fighters[1].hp);
+    link_log_number(" x ", (unsigned)fighters[0].x);
+    link_log_number(" ", (unsigned)fighters[1].x);
+    link_log_number(" ticks=", (unsigned)tick);
+    link_log_number(" hash=", (unsigned)kiln_link_hash());
+    link_log_number(" link=", (unsigned)cslink_state(&link_session));
+    link_log_number(" errors=", (unsigned)link_session.errors);
+    link_log_write();
 #endif
     link_end();
     return result;

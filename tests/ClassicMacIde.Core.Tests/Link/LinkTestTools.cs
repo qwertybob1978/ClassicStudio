@@ -8,24 +8,63 @@ using ClassicMacIde.Core.Tests.Basic;
 
 namespace ClassicMacIde.Core.Tests.Link;
 
-/// <summary>A null-modem cable between two emulators: two TCP ports on 127.0.0.1 whose bytes are passed on to each other.</summary>
+/// <summary>
+/// A null-modem cable between two emulators: two TCP ports on 127.0.0.1 whose bytes are passed on to each other. Each
+/// end either waits for its emulator to connect, or (WinUAE, which listens itself) connects to the emulator's port.
+/// </summary>
 internal sealed class NullModemRelay : IDisposable
 {
-    private readonly TcpListener[] _listeners = [new(IPAddress.Loopback, 0), new(IPAddress.Loopback, 0)];
+    private readonly TcpListener?[] _listeners = new TcpListener?[2];
+    private readonly int[] _ports = new int[2];
     private readonly Task<TcpClient>[] _clients;
     private readonly CancellationTokenSource _stop = new();
 
-    public NullModemRelay()
+    /// <param name="emulatorsListen">True when both emulators open the port themselves and the relay connects.</param>
+    public NullModemRelay(bool emulatorsListen = false)
     {
-        foreach (var listener in _listeners) listener.Start();
-        _clients = [.. _listeners.Select(listener => listener.AcceptTcpClientAsync(_stop.Token).AsTask())];
+        _clients = new Task<TcpClient>[2];
+        for (var end = 0; end < 2; end++)
+        {
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            _ports[end] = ((IPEndPoint)listener.LocalEndpoint).Port;
+            if (emulatorsListen)
+            {
+                listener.Stop();
+                _clients[end] = ConnectAsync(_ports[end]);
+            }
+            else
+            {
+                _listeners[end] = listener;
+                _clients[end] = listener.AcceptTcpClientAsync(_stop.Token).AsTask();
+            }
+        }
+
         _ = PumpAsync(0, 1);
         _ = PumpAsync(1, 0);
     }
 
+    private async Task<TcpClient> ConnectAsync(int port)
+    {
+        while (true)
+        {
+            var client = new TcpClient();
+            try
+            {
+                await client.ConnectAsync(IPAddress.Loopback, port, _stop.Token);
+                return client;
+            }
+            catch (SocketException)
+            {
+                client.Dispose();
+                await Task.Delay(500, _stop.Token);
+            }
+        }
+    }
+
     public int[] Bytes { get; } = new int[2];
 
-    public int Port(int end) => ((IPEndPoint)_listeners[end].LocalEndpoint).Port;
+    public int Port(int end) => _ports[end];
 
     private async Task PumpAsync(int from, int to)
     {
@@ -49,7 +88,7 @@ internal sealed class NullModemRelay : IDisposable
     public void Dispose()
     {
         _stop.Cancel();
-        foreach (var listener in _listeners) listener.Stop();
+        foreach (var listener in _listeners) listener?.Stop();
         foreach (var client in _clients.Where(client => client.IsCompletedSuccessfully)) client.Result.Dispose();
     }
 }
@@ -80,7 +119,7 @@ internal static class LinkTestTools
     }
 
     public static (int Code, string Output) Run(string program, string workingDirectory, IReadOnlyDictionary<string, string>? environment,
-        IEnumerable<string> arguments, int timeoutSeconds = 300)
+        IEnumerable<string> arguments, int timeoutSeconds = 300, string? stdinFile = null)
     {
         var start = new ProcessStartInfo(program)
         {
@@ -89,12 +128,20 @@ internal static class LinkTestTools
             CreateNoWindow = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
+            RedirectStandardInput = true,
         };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         foreach (var (name, value) in environment ?? new Dictionary<string, string>()) start.Environment[name] = value;
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
+        if (stdinFile is not null)
+        {
+            using var input = File.OpenRead(stdinFile);
+            input.CopyTo(process.StandardInput.BaseStream);
+        }
+
+        process.StandardInput.Close();
         if (!process.WaitForExit(timeoutSeconds * 1000))
         {
             process.Kill(entireProcessTree: true);
@@ -146,7 +193,7 @@ internal static class LinkTestTools
         foreach (var file in plan.Files) File.WriteAllText(file.Path, file.Content);
         foreach (var step in plan.Steps)
         {
-            var (code, output) = Run(step.FileName, step.WorkingDirectory, step.Environment, step.Arguments, 600);
+            var (code, output) = Run(step.FileName, step.WorkingDirectory, step.Environment, step.Arguments, 600, step.StdinFile);
             Assert.True(code == 0, output);
         }
 

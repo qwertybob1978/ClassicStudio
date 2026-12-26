@@ -46,6 +46,18 @@ static unsigned char flip_link_owner(void)
     return turn == FLIP_DARK ? CSLINK_HOST : CSLINK_JOIN;
 }
 
+/* Keys travel as their place in this list, never as character codes: a PC and a Commodore 64 number letters
+ * differently. */
+static const char flip_link_keys[] = "wsadheWSADHE \r\nmMpPnN";
+
+static unsigned int flip_link_code(int key)
+{
+    unsigned char i;
+    for (i = 0; flip_link_keys[i]; ++i)
+        if (key == flip_link_keys[i]) return i + 1u;
+    return 0;
+}
+
 static int flip_link_useful(int key)
 {
     switch (key) {
@@ -82,7 +94,7 @@ static int flip_link_poll_key(void)
     }
     if (menu_open) link_shown = 0;
     link_pump();
-    cslink_frame(&link_session);
+    link_tick();
     if (link_session.have_local == 0) {
         if (flip_link_owner() == link_session.role) {
 #ifdef CSLINK_TEST_ROLE
@@ -100,15 +112,17 @@ static int flip_link_poll_key(void)
                 }
             } else key = 0;
 #endif
-            if (flip_link_useful(key)) mine = (unsigned int)key;
+            if (flip_link_useful(key)) mine = flip_link_code(key);
             if (mine) cslink_submit(&link_session, mine, flip_link_hash());
         } else {
             cslink_submit(&link_session, 0, flip_link_hash());
         }
     }
     key = 0;
-    if (cslink_result(&link_session, &mine, &theirs))
-        key = (int)(flip_link_owner() == link_session.role ? mine : theirs);
+    if (cslink_result(&link_session, &mine, &theirs)) {
+        if (flip_link_owner() != link_session.role) mine = theirs;
+        key = mine && mine < sizeof(flip_link_keys) ? flip_link_keys[mine - 1] : 0;
+    }
     else if (cslink_state(&link_session) != CSL_LINKED) {
         link_report();
         link_end();
@@ -124,13 +138,13 @@ int main(void)
 {
     int result = link_game_main();
 #ifdef CSLINK_TEST_ROLE
-    {
-        char line[80];
-        sprintf(line, "flip dark=%u light=%u finished=%u hash=%u link=%u errors=%u", (unsigned)flip_discs(board, FLIP_DARK),
-                (unsigned)flip_discs(board, FLIP_LIGHT), (unsigned)(flip_discs(board, FLIP_DARK) + flip_discs(board, FLIP_LIGHT)),
-                flip_link_hash(), (unsigned)cslink_state(&link_session), link_session.errors);
-        link_test_log(line);
-    }
+    link_log_number("flip dark=", flip_discs(board, FLIP_DARK));
+    link_log_number(" light=", flip_discs(board, FLIP_LIGHT));
+    link_log_number(" finished=", (unsigned)(flip_discs(board, FLIP_DARK) + flip_discs(board, FLIP_LIGHT)));
+    link_log_number(" hash=", flip_link_hash());
+    link_log_number(" link=", cslink_state(&link_session));
+    link_log_number(" errors=", link_session.errors);
+    link_log_write();
 #endif
     link_end();
     return result;

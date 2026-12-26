@@ -8,6 +8,9 @@
 
 #include "cslink.h"
 #include "cslink_port.h"
+#ifndef __APPLE2__
+#include <time.h>
+#endif
 
 #if RETRO_GRAPHICS
 #include "retro_gfx.h"
@@ -33,7 +36,11 @@
 #endif
 
 #ifdef CSLINK_TEST_ROLE
+#ifdef __CBM__
+#include <cbm.h>
+#else
 #include <stdio.h>
+#endif
 #endif
 
 static CsLink link_session;
@@ -49,6 +56,32 @@ static void link_pump(void)
 {
     int byte;
     while ((byte = cslink_port_get()) >= 0) cslink_receive(&link_session, (unsigned char)byte);
+}
+
+/* The library counts its timeouts in fiftieths of a second. The games' loops do not run at that rate (a fast PC turns
+ * a waiting loop a thousand times a second), so the calls are taken from the clock. The Apple II has none: there
+ * the screen wait of the loop is the measure. */
+static void link_tick(void)
+{
+#ifdef __APPLE2__
+    cslink_frame(&link_session);
+#else
+    static clock_t last;
+    static unsigned char started;
+    clock_t now = clock();
+    clock_t step = (clock_t)(CLOCKS_PER_SEC / 50);
+    unsigned long due;
+    if (!step) step = 1;
+    due = started ? (unsigned long)(now - last) / (unsigned long)step : 1UL;
+    if (!due) return;
+    /* A long gap (the game drew a frame) counts as a few ticks only: the other machine was not silent all along. */
+    if (due > 5UL || !started) {
+        if (due > 5UL) due = 5UL;
+        last = now;
+    } else last += (clock_t)due * step;
+    started = 1;
+    while (due--) cslink_frame(&link_session);
+#endif
 }
 
 static int link_is_host(void)
@@ -136,7 +169,7 @@ static int link_lobby(unsigned char options)
     LINK_SHOW();
     while (cslink_state(&link_session) == CSL_CONNECTING) {
         link_pump();
-        cslink_frame(&link_session);
+        link_tick();
         key = LINK_KEY();
         if (key == 'q' || key == 'Q' || key == RETRO_QUIT) {
             link_end();
@@ -154,7 +187,7 @@ static int link_lobby(unsigned char options)
     /* Keep answering for a moment: the peer may still wait for our hello. */
     for (key = 0; key < 4; ++key) {
         link_pump();
-        cslink_frame(&link_session);
+        link_tick();
         LINK_SHOW();
     }
     LINK_CLEAR();
@@ -173,19 +206,50 @@ static int link_exchange(unsigned int mine, unsigned int hash, unsigned int *the
         if (cslink_state(&link_session) != CSL_LINKED) return 0;
         if (LINK_KEY() == RETRO_QUIT) return 0;
         LINK_SHOW();
-        cslink_frame(&link_session);
+        link_tick();
     }
 }
 
 #ifdef CSLINK_TEST_ROLE
-/* The test build ends with one line that both machines must agree on. */
-static void link_test_log(const char *text)
+/* The test build ends with one line that both machines must agree on. No printf: the test build of the largest game
+ * has to fit a Commodore 64 too. */
+static char link_log_line[112];
+static unsigned char link_log_length;
+
+static void link_log_text(const char *text)
 {
+    while (*text && link_log_length < sizeof(link_log_line) - 2) link_log_line[link_log_length++] = *text++;
+}
+
+static void link_log_number(const char *label, unsigned int value)
+{
+    char digits[6];
+    unsigned char at = 5;
+    digits[5] = 0;
+    do {
+        digits[--at] = (char)('0' + value % 10);
+        value /= 10;
+    } while (value);
+    link_log_text(label);
+    link_log_text(digits + at);
+}
+
+static void link_log_write(void)
+{
+#ifdef __CBM__
+    link_log_line[link_log_length++] = '\n';
+    if (cbm_open(2, 8, 2, "LINK.LOG,s,w") == 0) {
+        cbm_write(2, link_log_line, link_log_length);
+        cbm_close(2);
+    }
+#else
     FILE *file = fopen("LINK.LOG", "w");
     if (file) {
-        fprintf(file, "%s\n", text);
+        fputs(link_log_line, file);
+        fputc('\n', file);
         fclose(file);
     }
+#endif
 }
 #endif
 #endif

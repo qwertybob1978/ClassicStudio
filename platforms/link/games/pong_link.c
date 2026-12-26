@@ -144,12 +144,14 @@ int main(void)
 {
     int result = link_game_main();
 #ifdef CSLINK_TEST_ROLE
-    {
-        char line[80];
-        sprintf(line, "pong %u:%u volleys=%u ticks=%u hash=%u link=%u errors=%u", (unsigned)points[0], (unsigned)points[1],
-                volleys, tick, pong_link_hash(), (unsigned)cslink_state(&link_session), link_session.errors);
-        link_test_log(line);
-    }
+    link_log_number("pong ", points[0]);
+    link_log_number(":", points[1]);
+    link_log_number(" volleys=", volleys);
+    link_log_number(" ticks=", tick);
+    link_log_number(" hash=", pong_link_hash());
+    link_log_number(" link=", cslink_state(&link_session));
+    link_log_number(" errors=", link_session.errors);
+    link_log_write();
 #endif
     link_end();
     return result;
