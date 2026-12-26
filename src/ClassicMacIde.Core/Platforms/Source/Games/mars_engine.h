@@ -49,6 +49,16 @@ typedef struct MarsSide {
 #pragma bss-name(push, "LOWBSS")
 #endif
 static MarsActor mars_actors[MARS_CAP];
+/* The side this machine plays. The two-machine edition (MARS_LINK) lets the second player lead the Syndicate, so the
+ * simulation itself never depends on it: only the commands, the fog that is shown and the messages do. */
+#ifdef MARS_LINK
+static unsigned char mars_me, mars_versus;
+#define MARS_ME mars_me
+#define MARS_VERSUS mars_versus
+#else
+#define MARS_ME 0
+#define MARS_VERSUS 0
+#endif
 static unsigned char mars_paths[MARS_CAP][MARS_PATH_BYTES];
 static MarsSide mars_sides[2];
 static unsigned short mars_ore[16];
@@ -214,7 +224,7 @@ static unsigned char mars_produce(unsigned char team, unsigned char type, unsign
     if (s->structure && (!mars_fit(type, x, y, 1) || !mars_adjacent(team, type, x, y))) return 0;
     side->credits -= s->cost;
     side->queue.type = type; side->queue.left = s->time; side->queue.x = x; side->queue.y = y;
-    if (!team) mars_event = MARS_EVENT_PLACED;
+    if (team == MARS_ME) mars_event = MARS_EVENT_PLACED;
     return 1;
 }
 
@@ -255,7 +265,7 @@ static void mars_build_tick(unsigned char team)
         q->type = MARS_NONE;
         /* A finished Fornax sends out its first Fossor for free, so the harvest can start at once. */
         if (type == MARS_FORNAX) mars_near_spawn(team, MARS_FOSSOR, MARS_FORNAX);
-        if (!team) mars_event = is_structure ? MARS_EVENT_COMPLETE : MARS_EVENT_READY;
+        if (team == MARS_ME) mars_event = is_structure ? MARS_EVENT_COMPLETE : MARS_EVENT_READY;
     }
 }
 
@@ -304,7 +314,7 @@ static void mars_harvest(MarsActor *a)
         amount = mars_sides[a->team].mined + a->load;
         mars_sides[a->team].mined = amount > 30000U ? 30000U : amount;
         a->load = a->wait = 0;
-        if (!a->team) mars_event = MARS_EVENT_HARVEST;
+        if (a->team == MARS_ME) mars_event = MARS_EVENT_HARVEST;
         return;
     }
 
@@ -340,7 +350,7 @@ static void mars_fire(MarsActor *a)
     if (target->hp <= damage) mars_destroy(a->target);
     else {
         target->hp -= damage;
-        if (!target->team && target->type == MARS_CASTRUM && !(mars_ticks & 7)) mars_event = MARS_EVENT_ALARM;
+        if (target->team == MARS_ME && target->type == MARS_CASTRUM && !(mars_ticks & 7)) mars_event = MARS_EVENT_ALARM;
         else if (mars_event == MARS_EVENT_NONE) mars_event = MARS_EVENT_SHOT;
     }
     a->reload = mars_sides[a->team].power < 0 ? 20 : 10;
@@ -489,7 +499,7 @@ static void mars_select(unsigned char x0, unsigned char y0, unsigned char x1, un
     memset(mars_selection, 0, sizeof(mars_selection));
     for (i = 0; i < MARS_CAP; ++i) {
         const MarsActor *a = &mars_actors[i];
-        if (!a->hp || a->team != 0) continue;
+        if (!a->hp || a->team != MARS_ME) continue;
         if (fleet ? mars_stats[a->type].speed && mars_stats[a->type].damage :
             mars_x(a) + mars_stats[a->type].w > x0 && mars_x(a) <= x1 &&
             mars_y(a) + mars_stats[a->type].h > y0 && mars_y(a) <= y1)
@@ -518,12 +528,12 @@ static void mars_order(unsigned char action, unsigned int cell)
 {
     unsigned char i, target = mars_occ[cell] & 127;
     if (target) --target; else target = MARS_NONE;
-    if (target != MARS_NONE && !mars_actors[target].team) target = MARS_NONE;
+    if (target != MARS_NONE && mars_actors[target].team == MARS_ME) target = MARS_NONE;
     if (target != MARS_NONE && action == MARS_ATTACK) cell = mars_actor_cell(&mars_actors[target]);
     else cell = mars_landing(cell);
     for (i = 0; i < MARS_CAP; ++i) {
         MarsActor *a = &mars_actors[i];
-        if (!a->hp || a->team || !mars_bit(mars_selection, i)) continue;
+        if (!a->hp || a->team != MARS_ME || !mars_bit(mars_selection, i)) continue;
         if (action == MARS_WORK && a->type != MARS_FOSSOR && a->type != MARS_DRILL_RIG) continue;
         a->order = action;
         a->dest = a->goal = MARS_NO_CELL;
@@ -550,10 +560,10 @@ static void mars_decide(unsigned char i)
     else if (a->order == MARS_ATTACK && st->speed) {
         /* A player's order on a particular enemy follows it; otherwise chase whatever comes into sight. */
         if (a->target != MARS_NONE && mars_actors[a->target].hp && mars_actors[a->target].team != a->team &&
-            !a->team && mars_distance(a->goal, mars_actor_cell(&mars_actors[a->target])) <= 8) {
+            (!a->team || MARS_VERSUS) && mars_distance(a->goal, mars_actor_cell(&mars_actors[a->target])) <= 8) {
             a->goal = mars_actor_cell(&mars_actors[a->target]);
             mars_go(a, a->goal);
-        } else if (gap <= st->range + 3 && (a->team || mars_bit(mars_fog[0], mars_actor_cell(&mars_actors[target])))) {
+        } else if (gap <= st->range + 3 && ((a->team && !MARS_VERSUS) || mars_bit(mars_fog[a->team], mars_actor_cell(&mars_actors[target])))) {
             a->target = target;
             mars_go(a, mars_actor_cell(&mars_actors[target]));
         } else {
@@ -605,7 +615,7 @@ static void mars_tick(void)
     mars_rng = (unsigned short)(mars_rng * 25173UL + 13849UL);
     mars_search_tick();
     mars_build_tick(0); mars_build_tick(1);
-    mars_ai_tick();
+    if (!MARS_VERSUS) mars_ai_tick();
 
     for (n = 0; n < MARS_SLICE; ++n) {
         if (mars_decision >= MARS_CAP) mars_decision = 0;
@@ -632,7 +642,11 @@ static void mars_tick(void)
             }
     }
 #endif
-    if (!mars_actors[mars_heads[0]].hp) mars_end = (signed char)(1 + 2 * mars_mission);
+    if (MARS_VERSUS) {
+        /* One headquarters against the other; each machine tells it from its own side. */
+        if (!mars_actors[mars_heads[MARS_ME]].hp) mars_end = (signed char)(1 + 2 * mars_mission);
+        else if (!mars_actors[mars_heads[1 - MARS_ME]].hp) mars_end = (signed char)(2 * mars_mission);
+    } else if (!mars_actors[mars_heads[0]].hp) mars_end = (signed char)(1 + 2 * mars_mission);
     else if (mars_won()) mars_end = (signed char)(2 * mars_mission);
 }
 

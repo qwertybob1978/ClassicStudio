@@ -34,7 +34,7 @@ static unsigned char mars_context(void)
     unsigned char i, j, yard = 0, units = 0, maker = 0, type = 0;
     for (i = 0; i < MARS_CAP; ++i) {
         const MarsActor *a = &mars_actors[i];
-        if (!a->hp || a->team || !mars_bit(mars_selection, i)) continue;
+        if (!a->hp || a->team != MARS_ME || !mars_bit(mars_selection, i)) continue;
         if (a->type == MARS_CASTRUM) yard = 1;
         else if (mars_stats[a->type].speed) units = 1;
         else if (!maker)
@@ -141,7 +141,7 @@ static unsigned char mars_art_for(unsigned int cell)
     unsigned char tile, actor, offset;
     const MarsActor *a;
     const MarsStat *st;
-    if (!mars_bit(mars_fog[0], cell)) return 0;
+    if (!mars_bit(mars_fog[MARS_ME], cell)) return 0;
     actor = mars_occ[cell] & 127;
     if (actor) {
         a = &mars_actors[actor - 1]; st = &mars_stats[a->type];
@@ -241,7 +241,7 @@ static void mars_radar(short x, short y, unsigned char span)
         tx = (unsigned char)(u * mars_size / span);
         cell = mars_cell(tx, ty);
         shade = 0;
-        if (mars_bit(mars_fog[0], cell)) {
+        if (mars_bit(mars_fog[MARS_ME], cell)) {
             shade = mars_ground(cell) ? 11 : 12;
             if (mars_tile(cell) == 7) shade = 8;
             if (mars_beacon_at(cell)) shade = 1;
@@ -279,7 +279,7 @@ static void mars_menu_draw(unsigned char col, unsigned char row, unsigned char n
         memset(line, ' ', 8);
         line[8] = '\0'; line[0] = i == mars_choice ? '>' : ' ';
         for (active = 0; active < 7 && name[active]; ++active) line[active + 1] = name[active];
-        retro_gfx_text(col, (unsigned char)(row + count), i == mars_choice ? 7 : mars_available(0, i) ? 1 : 12, line);
+        retro_gfx_text(col, (unsigned char)(row + count), i == mars_choice ? 7 : mars_available(MARS_ME, i) ? 1 : 12, line);
     }
     while (count < number) retro_gfx_text(col, (unsigned char)(row + count++), 1, "        ");
 }
@@ -301,7 +301,7 @@ static void mars_status(unsigned char row, unsigned char color)
         return;
     }
     if (selected == 1) {
-        for (i = 0; i < MARS_CAP; ++i) if (mars_actors[i].hp && !mars_actors[i].team && mars_bit(mars_selection, i)) break;
+        for (i = 0; i < MARS_CAP; ++i) if (mars_actors[i].hp && mars_actors[i].team == MARS_ME && mars_bit(mars_selection, i)) break;
         if (i < MARS_CAP) {
             char name[15];
             unsigned char k;
@@ -318,8 +318,8 @@ static void mars_status(unsigned char row, unsigned char color)
     mars_text_num(0, row, "SEL", selected, color, 7);
     if (mars_objective == MARS_GOAL_SURVIVE)
         mars_text_num(8, row, "HOLD SEC", (unsigned short)(mars_goal_value - mars_ticks / 10), color, 13);
-    else mars_text_num(8, row, "FERRITE", mars_sides[0].mined, color, 13);
-    mars_text_num(22, row, "HQ", mars_actors[mars_heads[0]].hp, color, 8);
+    else mars_text_num(8, row, "FERRITE", mars_sides[MARS_ME].mined, color, 13);
+    mars_text_num(22, row, "HQ", mars_actors[mars_heads[MARS_ME]].hp, color, 8);
     /* The gaps between the three fields: without these, letters of an earlier message stay between the numbers. */
     retro_gfx_text(7, row, color, " ");
     retro_gfx_text(21, row, color, " ");

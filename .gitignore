@@ -117,6 +117,8 @@ images/
 !/docs/images/ide-review.png
 !/docs/images/ridgefall-dos-vga.png
 !/docs/images/ridgefall-dos-summit.png
+# Wiring diagrams of the serial link manual (our own drawings).
+!/docs/images/null-modem-*.svg
 !/docs/images/lantern-reach-hercules.png
 !/docs/images/lantern-reach-hercules-chart.png
 !/docs/images/thistle-raid-hercules.png

@@ -122,6 +122,18 @@ static void tile_load(unsigned char id)
     else memset(&tc, 0, sizeof tc);
     tc_id = id;
 }
+#elif defined(RETRO_C64_TILES_AT)
+/* The tables live at a fixed address instead of the BSS: $9000-$9FFF is RAM the processor can use (the video chip sees
+ * the character ROM there), room for 80 tiles. retro_gfx_open clears them. */
+#define tpix ((unsigned char (*)[32])(RETRO_C64_TILES_AT))
+#define tmask ((unsigned char (*)[8])(RETRO_C64_TILES_AT + RETRO_C64_MAX_TILES * 32u))
+#define tnat ((unsigned char (*)[8])(RETRO_C64_TILES_AT + RETRO_C64_MAX_TILES * 40u))
+#define tattr ((unsigned char (*)[3])(RETRO_C64_TILES_AT + RETRO_C64_MAX_TILES * 48u))
+#define TPIX(id) tpix[id]
+#define TMASK(id) tmask[id]
+#define TNAT(id) tnat[id]
+#define TATTR(id) tattr[id]
+#define tile_load(id)
 #else
 static unsigned char tpix[RETRO_C64_MAX_TILES][32];
 static unsigned char tmask[RETRO_C64_MAX_TILES][8];
@@ -498,6 +510,9 @@ int retro_gfx_open(const char *title)
     unsigned char r;
     (void)title;
     if ((unsigned)&_BSS_RUN__ + (unsigned)&_BSS_SIZE__ > 0x8800u) return -1;
+#ifdef RETRO_C64_TILES_AT
+    memset((void *)(RETRO_C64_TILES_AT), 0, RETRO_C64_MAX_TILES * 51u);
+#endif
 #ifdef DUAL_SCREEN
     videomode(VIDEOMODE_40COL);
     if (ds_start(DS_MANUAL_VDC) == DS_NO_REU) return -1;

@@ -1412,6 +1412,16 @@ cms-test basic build <project.cmideproj> [--profile id]
   build follows the project's processor and coprocessor choice (`dos-compiler.cfg`); a Hercules profile defaults to a
   NEC V20 with an 8087, as for C projects.
 
+## Two-machine games (`platforms/link`)
+
+`cslink` is a C89 lockstep protocol with serial drivers for the machines that have one; protocol, file list, API and
+wiring are in [serial-link.md](serial-link.md). `LinkEditions` (Core) builds the `link-<template id>` templates: the
+game's `main.c` becomes `link_game.h` unchanged, a wrapper from `platforms/link/games/` becomes `main.c`, and the
+library is copied into the project. The files are embedded resources `ClassicMacIde.Link.*`. To add a game, write its
+wrapper, register it in `LinkEditions.Games` and add it to the emulator tests; both machines must stay deterministic
+(shared seed, same input order, no timing-dependent state). To add a machine, add a driver branch in `cslink_port.c`
+and the platform id in `LinkEditions.Supports`. The editions use the editors of their game; they add no asset type.
+
 ## RetroLink (serial transfer and debugging)
 
 * Protocol: MSAG framing with the [protocol 2 messages](serial-agent-protocol.md#protocol-2-retrolink); plan, machine

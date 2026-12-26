@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="406" viewBox="0 0 820 406" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+<rect width="820" height="406" fill="#ffffff"/>
+<text x="410" y="28" text-anchor="middle" font-size="17" font-weight="bold">Null modem, DB-25 to DB-25 (Amiga, Atari ST, Apple II SSC)</text>
+<rect x="30" y="50" width="190" height="312" rx="8" fill="#f2f2f2" stroke="#222"/>
+<text x="125" y="72" text-anchor="middle" font-weight="bold">DB-25 plug, machine A</text>
+<circle cx="220" cy="92" r="4" fill="#222"/>
+<text x="206" y="97" text-anchor="end">RxD  (pin 3)</text>
+<circle cx="220" cy="126" r="4" fill="#222"/>
+<text x="206" y="131" text-anchor="end">TxD  (pin 2)</text>
+<circle cx="220" cy="160" r="4" fill="#222"/>
+<text x="206" y="165" text-anchor="end">RTS  (pin 4)</text>
+<circle cx="220" cy="194" r="4" fill="#222"/>
+<text x="206" y="199" text-anchor="end">CTS  (pin 5)</text>
+<circle cx="220" cy="228" r="4" fill="#222"/>
+<text x="206" y="233" text-anchor="end">DTR  (pin 20)</text>
+<circle cx="220" cy="262" r="4" fill="#222"/>
+<text x="206" y="267" text-anchor="end">DSR  (pin 6)</text>
+<circle cx="220" cy="296" r="4" fill="#222"/>
+<text x="206" y="301" text-anchor="end">DCD  (pin 8)</text>
+<circle cx="220" cy="330" r="4" fill="#222"/>
+<text x="206" y="335" text-anchor="end">GND  (pin 7)</text>
+<rect x="600" y="50" width="190" height="312" rx="8" fill="#f2f2f2" stroke="#222"/>
+<text x="695" y="72" text-anchor="middle" font-weight="bold">DB-25 plug, machine B</text>
+<circle cx="600" cy="92" r="4" fill="#222"/>
+<text x="614" y="97" text-anchor="start">(pin 2)  TxD</text>
+<circle cx="600" cy="126" r="4" fill="#222"/>
+<text x="614" y="131" text-anchor="start">(pin 3)  RxD</text>
+<circle cx="600" cy="160" r="4" fill="#222"/>
+<text x="614" y="165" text-anchor="start">(pin 5)  CTS</text>
+<circle cx="600" cy="194" r="4" fill="#222"/>
+<text x="614" y="199" text-anchor="start">(pin 4)  RTS</text>
+<circle cx="600" cy="228" r="4" fill="#222"/>
+<text x="614" y="233" text-anchor="start">(pin 6)  DSR</text>
+<circle cx="600" cy="262" r="4" fill="#222"/>
+<text x="614" y="267" text-anchor="start">(pin 8)  DCD</text>
+<circle cx="600" cy="296" r="4" fill="#222"/>
+<text x="614" y="301" text-anchor="start">(pin 20)  DTR</text>
+<circle cx="600" cy="330" r="4" fill="#222"/>
+<text x="614" y="335" text-anchor="start">(pin 7)  GND</text>
+<path d="M220,92 C360,92 460,92 600,92" fill="none" stroke="#c0392b" stroke-width="2.2"/>
+<path d="M220,92 l12,-5 v10 z" fill="#c0392b"/>
+<path d="M220,126 C360,126 460,126 600,126" fill="none" stroke="#2471a3" stroke-width="2.2"/>
+<path d="M600,126 l-12,-5 v10 z" fill="#2471a3"/>
+<path d="M220,160 C360,160 460,160 600,160" fill="none" stroke="#222222" stroke-width="2.2"/>
+<path d="M600,160 l-12,-5 v10 z" fill="#222222"/>
+<path d="M220,194 C360,194 460,194 600,194" fill="none" stroke="#1e8449" stroke-width="2.2"/>
+<path d="M220,194 l12,-5 v10 z" fill="#1e8449"/>
+<path d="M220,228 C360,228 460,228 600,228" fill="none" stroke="#b9770e" stroke-width="2.2"/>
+<path d="M600,228 l-12,-5 v10 z" fill="#b9770e"/>
+<path d="M220,228 C360,228 460,262 600,262" fill="none" stroke="#7d3c98" stroke-width="2.2"/>
+<path d="M600,262 l-12,-5 v10 z" fill="#7d3c98"/>
+<path d="M220,262 C360,262 460,296 600,296" fill="none" stroke="#117a65" stroke-width="2.2"/>
+<path d="M220,262 l12,-5 v10 z" fill="#117a65"/>
+<path d="M220,330 C360,330 460,330 600,330" fill="none" stroke="#873600" stroke-width="2.2"/>
+<path d="M220,262 C262,262 262,296 220,296" fill="none" stroke="#555" stroke-width="2.2" stroke-dasharray="6 3"/>
+<text x="30" y="386">Leave every other pin open (the Amiga has supply voltages and audio on pins 9, 10, 11 and 18).</text>
+</svg>

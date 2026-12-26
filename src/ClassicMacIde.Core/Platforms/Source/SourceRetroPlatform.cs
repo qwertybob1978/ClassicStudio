@@ -112,6 +112,8 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
                 : DesktopEditions.IsWindowed(template.Id)).ToArray();
         }
 
+        templates = [.. templates, .. LinkEditions.Variants(Id, hardware.Id, templates)];
+
         return _lvgl && softwareType == RetroSoftwareType.Desktop && !AmigaWorkbench.IsHires(hardware.Id)
             ? [.. templates, new RetroProjectTemplate(
                 AmigaLvglForm.TemplateId, "LVGL form",
@@ -132,6 +134,12 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
     public MacTemplateOutput CreateProject(string templateId, string projectName, MacTargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
+        if (LinkEditions.Handles(templateId))
+        {
+            var game = CreateProject(LinkEditions.BaseTemplate(templateId), projectName, profile);
+            return game with { SourceFiles = LinkEditions.Apply(game.SourceFiles, templateId) };
+        }
+
         var large = templateId == MarsProjectAssets.LargeTemplateId;
         var output = CreateEdition(large ? PortableGameTemplate.MarsId + PortableGameTemplate.GraphicsSuffix : templateId, projectName, profile);
         if (large)

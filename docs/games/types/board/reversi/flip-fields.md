@@ -102,3 +102,11 @@ The dual screen edition shows the game on the 40-column screen and this game's i
 F7 turn the pages. It needs a 16 MB REU and runs from its cartridge image. See the
 [user manual](../../../../userManual.md#dual-screen-c128d-and-c128dcr); edit the pages in `assets/manual/manual.cmmanual`. On the
 C128DCR the pages are 640 x 200 bitmaps with the pictures of `assets/sprites/manual_art.cmsprites`.
+
+## Two machines
+
+On MS-DOS, Commodore 64 and Ultimate, Apple II (text edition), Amiga, Atari ST and Macintosh the New Project dialog also offers a **two machines** edition: each computer runs the game, joined by a
+serial null-modem cable, and the host plays the dark discs and moves first, the joining player the light discs.
+
+Start the game on both, press **H** (host) on one and **J** (join) on the other; **S** plays on one machine as usual.
+Cable, connectors and tested combinations: [two-machine games](../../../../serial-link.md).

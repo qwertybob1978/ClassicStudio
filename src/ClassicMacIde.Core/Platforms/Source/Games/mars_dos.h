@@ -22,8 +22,8 @@ static void mars_native_panel(unsigned char update)
         retro_gfx_tile(24, 0, MARS_ART_HEADING_EAGLE);
         retro_gfx_text(25, 0, 7, "LEGION");
         retro_gfx_frame(206, 12, 34, 34, 15);
-        mars_text_num(24, 6, "CR", mars_sides[0].credits, 7, 8);
-        mars_text_num(24, 7, mars_sides[0].power < 0 ? "-P" : "PW", (unsigned short)abs(mars_sides[0].power), 3, 8);
+        mars_text_num(24, 6, "CR", mars_sides[MARS_ME].credits, 7, 8);
+        mars_text_num(24, 7, mars_sides[MARS_ME].power < 0 ? "-P" : "PW", (unsigned short)abs(mars_sides[MARS_ME].power), 3, 8);
         if (mars_menu || mars_ctx) mars_menu_draw(24, 9, 10);
         else {
             retro_gfx_text(24, 9, 3, "  BUILD ");
@@ -33,8 +33,8 @@ static void mars_native_panel(unsigned char update)
             retro_gfx_text(24, 13, 15, "V  MAP  ");
             retro_gfx_text(24, 14, 12, "        ");
             retro_gfx_text(24, 15, 12, "        ");
-            if (mars_sides[0].queue.type != MARS_NONE)
-                mars_text_num(24, 16, "ETA", mars_sides[0].queue.left / 10, 7, 8);
+            if (mars_sides[MARS_ME].queue.type != MARS_NONE)
+                mars_text_num(24, 16, "ETA", mars_sides[MARS_ME].queue.left / 10, 7, 8);
             else retro_gfx_text(24, 16, 12, "  READY ");
             retro_gfx_text(24, 17, 12, "        ");
             retro_gfx_text(24, 18, 12, "        ");

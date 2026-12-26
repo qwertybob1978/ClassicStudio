@@ -23,8 +23,8 @@ static void mars_native_panel(unsigned char update)
         retro_gfx_text(0, 0, 7, "AURELIAN TACTICAL  /  RED SECTOR");
         retro_gfx_fill(193, 14, 63, 2, 6);
         retro_gfx_frame(199, 19, 42, 42, 3);
-        mars_text_num(24, 8, "CR", mars_sides[0].credits, 7, 8);
-        mars_text_num(24, 9, mars_sides[0].power < 0 ? "LOW" : "POW", (unsigned short)abs(mars_sides[0].power), 3, 8);
+        mars_text_num(24, 8, "CR", mars_sides[MARS_ME].credits, 7, 8);
+        mars_text_num(24, 9, mars_sides[MARS_ME].power < 0 ? "LOW" : "POW", (unsigned short)abs(mars_sides[MARS_ME].power), 3, 8);
         if (mars_menu || mars_ctx) mars_menu_draw(24, 11, 9);
         else {
             retro_gfx_text(24, 11, 3, "B YARD  ");
@@ -38,9 +38,9 @@ static void mars_native_panel(unsigned char update)
             retro_gfx_text(24, 19, 3, "        ");
         }
         retro_gfx_frame(196, 163, 56, 5, 12);
-        progress = mars_sides[0].queue.type == MARS_NONE ? 0 :
-            (short)(54UL * (mars_stats[mars_sides[0].queue.type].time - mars_sides[0].queue.left) /
-                mars_stats[mars_sides[0].queue.type].time);
+        progress = mars_sides[MARS_ME].queue.type == MARS_NONE ? 0 :
+            (short)(54UL * (mars_stats[mars_sides[MARS_ME].queue.type].time - mars_sides[MARS_ME].queue.left) /
+                mars_stats[mars_sides[MARS_ME].queue.type].time);
         retro_gfx_fill(197, 164, 54, 3, 0);
         if (progress) retro_gfx_fill(197, 164, progress, 3, 3);
         mars_status(22, 3);

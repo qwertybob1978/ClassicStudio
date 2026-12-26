@@ -83,6 +83,14 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
 - [ ] RetroLink agents for Amiga and Atari ST; move the Mac Serial Agent onto the shared core.
 - [ ] RetroLink debugger in the editor (symbols, breakpoints, step, watch); build and deploy agents from the IDE.
 - [ ] KiCad serial schematics per platform, reviewed (the plan holds text drafts).
+- [x] Two-machine editions of Pong Duel, Flip Fields, Kiln Circuit and Mars Conquest with wiring diagrams
+  ([serial link](serial-link.md)).
+- [ ] Two-player modes for Touchline Football, Starfall Guard, Canyon Strike, Sunset Circuit and Vector Arena; link
+  drivers for MSX, BBC, Archimedes, ZX Spectrum and CP/M; editions for C128, Plus/4 and Atari 8-bit.
+- [ ] Two-machine games still to be run: Atari ST (Hatari for Windows cannot receive serial input), Apple II and
+  Macintosh.
+- [ ] MS-DOS Mars Conquest gets the 48 x 48 one-bit edition on every display: `DosRetroPlatform` passes no hardware
+  profile to it, so the VGA 64 x 64 and native Hercules editions are never generated.
 - [!] Testing on real serial hardware (needs the owner's equipment).
 
 ## Games

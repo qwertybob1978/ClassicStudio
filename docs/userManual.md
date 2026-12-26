@@ -1412,6 +1412,22 @@ manually entered port. Greaseweazle has its own **Refresh ports** button in Opti
 
 See the [floppy hardware guide](floppy-hardware.md) for disk formats and drive requirements.
 
+### Two-machine games over a null-modem cable
+
+Pong Duel, Flip Fields, Kiln Circuit and Mars Conquest can be played on two computers joined by a serial cable.
+
+1. **New Project**: choose the machine (MS-DOS, Commodore 64 or Ultimate, Apple II, Amiga, Atari ST or Macintosh) and
+   the game entry ending in **two machines**. Mars Conquest is not offered on the 8-bit machines; the
+   Apple II has the text editions of Pong Duel and Flip Fields. In Mars Conquest a PC can only play a PC: the MS-DOS
+   edition has a smaller map than the Amiga, Atari ST and Macintosh editions.
+2. Build, copy the program to both machines and connect the cable with both switched off
+   ([connectors, pin tables and diagrams](serial-link.md#wiring)).
+3. Start it on both and press **H** on one and **J** on the other (**1**/**2**: serial port; **S**: play alone).
+
+To try it on one PC with two emulators, start `python tools/NullModem/relay.py 6401 6402` and see
+[emulators](serial-link.md#emulators). Which combinations have been run is listed
+[there](serial-link.md#progress); no real serial hardware has been tried.
+
 ### RetroLink: send, run and debug over serial
 
 **Window > RetroLink** (Commodore 64 and MS-DOS projects) talks to a RetroLink agent running on the target or in its

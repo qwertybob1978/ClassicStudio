@@ -58,12 +58,13 @@ public sealed class DosRetroPlatform : IDesignerPlatform
             var graphics = Source.PortableGameTemplate.GraphicsTemplatesFor(PlatformId, hardware.Id);
             if (Source.HiResEditions.IsHiRes(hardware.Id))
                 return [.. graphics.Where(template => Source.HiResEditions.OffersGame(template.Id))];
-            return hardware.CanBuildAndRun
+            RetroProjectTemplate[] games = hardware.CanBuildAndRun
                 ? [new RetroProjectTemplate("portable-puzzle", "Switchboard puzzle",
                     "A turn-based grid puzzle with native Hercules or CGA graphics.", RetroSoftwareType.Game),
                     Source.PortableGameTemplate.Harbor, Source.PortableGameTemplate.Watershed, Source.PortableGameTemplate.Touchline, Source.PortableGameTemplate.Depot,
                     Source.PortableGameTemplate.Hcm, Source.PortableGameTemplate.CryptDelve, Source.PortableGameTemplate.PongDuel, .. Source.WorkshopGameAssets.TextTemplates, .. Source.PortableGameTemplate.TableGames, .. graphics, .. Source.RidgefallProject.Supports(PlatformId, hardware.Id) ? new[] { RidgefallTemplate } : []]
-                : graphics;
+                : [.. graphics];
+            return [.. games, .. Source.LinkEditions.Variants(PlatformId, hardware.Id, games)];
         }
         if (softwareType == RetroSoftwareType.Desktop && Source.HiResEditions.IsHiRes(hardware.Id))
         {
@@ -102,6 +103,12 @@ public sealed class DosRetroPlatform : IDesignerPlatform
         if (profile.PlatformId != PlatformId)
         {
             throw new ArgumentException($"Profile '{profile.Id}' is not a DOS profile.", nameof(profile));
+        }
+
+        if (Source.LinkEditions.Handles(templateId))
+        {
+            var game = CreateProject(Source.LinkEditions.BaseTemplate(templateId), projectName, profile);
+            return game with { SourceFiles = Source.LinkEditions.Apply(game.SourceFiles, templateId) };
         }
 
         if (Basic.BasicTemplates.Handles(templateId))

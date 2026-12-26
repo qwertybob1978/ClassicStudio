@@ -35,7 +35,8 @@ public static class AmigaWorkbench
 
     /// <summary>False for the templates that take the whole machine over and so have no window edition.</summary>
     public static bool Offers(string templateId) =>
-        templateId is not ("game-loop" or AmigaLvglForm.TemplateId) && templateId != Sound.ModTrackerProject.TemplateId;
+        templateId is not ("game-loop" or AmigaLvglForm.TemplateId) && templateId != Sound.ModTrackerProject.TemplateId &&
+        !LinkEditions.Handles(templateId); // the two-machine editions take over the whole screen
 
     /// <summary>The window library every Workbench program carries.</summary>
     public static IEnumerable<(string Name, string Content)> Library(string? profileId = null) =>
