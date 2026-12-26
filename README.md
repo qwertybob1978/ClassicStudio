@@ -132,9 +132,12 @@ while other programs run.
 
 **Amiga Panels** is a first edition of the same desktop for the Amiga 500 and 1200: the build writes a floppy that starts
 straight into it ([user manual](docs/userManual.md#amiga-panels), [state and plan](docs/amiga-panels.md)). It does not
-yet have the games, File Manager, Tracker or Tune Deck.
+yet have the games or the File Manager. A second template adds the Tracker and Tune Deck, which play the bundled songs on
+Paula's four channels.
 
-![Amiga Panels on an Amiga 1200](docs/images/amiga-panels.png)
+| Amiga Panels on an Amiga 1200 | The Tracker playing on an Amiga 500 |
+|---|---|
+| ![Amiga Panels on an Amiga 1200](docs/images/amiga-panels.png) | ![The Tracker window of Amiga Panels](docs/images/amiga-panels-tracker.png) |
 
 | Tracker | Tune Deck |
 |---|---|

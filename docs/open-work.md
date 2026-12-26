@@ -17,7 +17,7 @@ the example list and the reports of the finished development tasks. These are wo
 - [x] DOS VGA and VGA 640 x 480 are no longer flagged "design and code generation only" (a designer form on them still is).
 - [x] MS-DOS Panels offers VGA for the 8088, V20 and 286 (16 colours).
 - [ ] MS-DOS Panels on the 386 VGA: no Tracker or Tune Deck.
-- [ ] Amiga Panels: one template; no games, File Manager, Tracker, Tune Deck or hardware settings editor.
+- [ ] Amiga Panels: no games, File Manager or hardware settings editor (Tracker and Tune Deck are built).
 - [ ] [High-resolution matrix](high-resolution-matrix.md): DOS Panels, Amiga Panels and the PCem cards are not in it.
 - [ ] The example list (`todo-examples.md`, local) is stale: NES, Sega and Lynx games are offered now.
 
@@ -256,7 +256,7 @@ The matrix is in [high-resolution editions](high-resolution-matrix.md).
 - [ ] Speed it up on an A500, and add the File Manager, games and applications.
 - [ ] Drivers for all Amiga hardware, a Control Panel to configure them, and the same settings in the IDE so that there is
       a preconfigured, known-good setup.
-- [ ] Afterwards: the windowed tracker and music player (a written plan comes with their DOS versions).
+- [x] The windowed Tracker and Tune Deck (template "Desktop with Tracker and Tune Deck").
 
 ## Last in the queue: coding standard for the C code the IDE shows
 

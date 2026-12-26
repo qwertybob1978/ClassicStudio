@@ -23,8 +23,11 @@ void vTaskDelay(TickType_t ticks);
 void vTaskStartScheduler(void);
 void vTaskEndScheduler(void);
 /* Nothing to do: no task is ever interrupted by another. */
-#define vTaskSuspendAll() ((void)0)
-#define xTaskResumeAll()  (pdFALSE)
+/* Tasks only switch when they yield, so there is nothing to suspend. The count tells the music player's vertical blank
+ * interrupt that the song is being changed and must be left alone. */
+extern volatile int panels_suspended;
+#define vTaskSuspendAll() (++panels_suspended)
+#define xTaskResumeAll()  (--panels_suspended, pdFALSE)
 TickType_t xTaskGetTickCount(void);
 void vTaskSetThreadLocalStoragePointer(TaskHandle_t task, int index, void *value);
 void *pvTaskGetThreadLocalStoragePointer(TaskHandle_t task, int index);

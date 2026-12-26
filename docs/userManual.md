@@ -729,14 +729,14 @@ themselves cannot run in a window; see [design and limits](dos-multitasking.md).
 
 ### Amiga Panels
 
-The Panels desktop on an Amiga: Task Manager, Control Panel, Clock and Calculator. Games, File Manager, Tracker and
-Tune Deck are not part of the Amiga edition yet.
+The Panels desktop on an Amiga: Task Manager, Control Panel, Clock and Calculator, and with the music template the
+Tracker and Tune Deck. Games and the File Manager are not part of the Amiga edition yet.
 
 **You need** WSL with [amiga-gcc](https://github.com/erique/amiga-gcc) in `~/amiga/opt`, and for running it WinUAE with
 the Kickstart ROMs of your own Amiga Forever installation.
 
 1. **File > New**, platform **Amiga Panels**, hardware **A500** (Kickstart 1.3, 1 MB) or **A1200** (Kickstart 3.1).
-2. Choose **Desktop that boots from floppy**.
+2. Choose **Desktop that boots from floppy**, or **Desktop with Tracker and Tune Deck** to add the two music programs.
 3. Optionally edit `assets/config/panels.cfg`, the settings the machine starts with: `clock12=1` for a 12 hour clock,
    `sound=0` for silence, `pattern=0`, `1` or `2` for the desktop background, `scheme=` for the colour scheme, and
    `video=lace` for twice the lines (it flickers on a monitor without a flicker fixer).
@@ -744,6 +744,15 @@ the Kickstart ROMs of your own Amiga Forever installation.
    be written to a real floppy.
 
 A stock A500 is slow: the desktop takes about a minute to appear from floppy, and windows redraw visibly.
+
+**Music.** In the music template open **Start > Tune Deck** and press Enter or Space to play the chosen song (P pauses,
+S stops, N and B go to the next and previous song), or **Start > Tracker** to watch the patterns (Space plays, N and B
+change song). The songs are the `*.CTS` files on the floppy; the build puts as many as fit there, smallest first. Paula
+has four channels, so tracks 1, 5 and 9 of a song share a channel and the loudest one is heard, likewise 2, 6 and 10, and
+so on. A song is loaded from floppy when it starts, which takes some seconds. While music plays the desktop's beeps are
+off.
+
+![The Tracker window of Amiga Panels](images/amiga-panels-tracker.png)
 
 ### Split screen (C64 and C128)
 

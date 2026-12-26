@@ -29,6 +29,14 @@ SHARED="-I$HERE -I$HERE/compat -I$HERE/../../dos/runtime -I$HERE/../runtime -inc
 for f in "$DESKTOP"/dwm_{shell,color,cursor,icon,icon_data,lvgl,support}.c "$DESKTOP"/apps/app_{taskman,control,clock,calc}.c "$HERE"/apps_table.c "$HERE"/panels_rtos.c; do
   o="$OBJ/$(basename "$f").o"; compile "$f" "$o" "$SHARED $CRT13"; objs+=("$o")
 done
+# Tracker and Tune Deck: the DOS desktop's windows and music engine, the DOS tracker's sequencer and song loader, and a
+# Paula driver. The project's own copy of the sequencer is used when it has one (PLAYERS).
+PLAYERS="${PLAYERS:-$HERE/../../../src/ClassicMacIde.Core/Sound/Players}"
+MUSIC="$DESKTOP/music"
+for f in "$DESKTOP"/apps/app_{tracker,deck}.c "$MUSIC"/{dwm_music,dwm_music_ui,song_data}.c "$PLAYERS"/{dosplayer,dossongs}.c; do
+  o="$OBJ/$(basename "$f").o"; compile "$f" "$o" "$SHARED -I$MUSIC -I$PLAYERS $CRT13"; objs+=("$o")
+done
+o="$OBJ/music_paula.c.o"; compile "$HERE/music_paula.c" "$o" "-I$HERE -I$PLAYERS -I$MUSIC -include $HERE/compat/panels_compat.h -idirafter $HERE/compat -noixemul"; objs+=("$o")
 # The machine side reads the 3.x headers (for the AGA screen calls); the program still starts on Kickstart 1.3.
 MACHINE="-I$HERE -I$DESKTOP -I$HERE/../../dos/runtime -I$HERE/../runtime -idirafter $HERE/compat -include $HERE/compat/panels_compat.h"
 for f in "$HERE/panels_amiga.c" "$HERE/../runtime/c2p.c"; do

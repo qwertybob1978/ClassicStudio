@@ -15,6 +15,7 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
     public const string A500ProfileId = "amiga-panels-a500";
     public const string A1200ProfileId = "amiga-panels-a1200";
     public const string DesktopTemplateId = "amiga-desktop";
+    public const string MusicTemplateId = "desktop-music";
 
     /// <summary>The settings file of the project, copied to the floppy as <c>DWM.CFG</c>.</summary>
     public const string SettingsFile = "assets/config/panels.cfg";
@@ -71,6 +72,10 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
                     "Task Manager, Control Panel, Clock and Calculator on a floppy that starts straight into the desktop, " +
                     "with settings that are known to work.",
                     RetroSoftwareType.Desktop),
+                new RetroProjectTemplate(MusicTemplateId, "Desktop with Tracker and Tune Deck",
+                    "The same desktop with songs on the floppy: the Tracker shows them and the Tune Deck plays them on Paula. " +
+                    "The songs are sound documents that the Sound editor changes.",
+                    RetroSoftwareType.Desktop),
             ];
 
     public DesignerWidgetRegistry CreateWidgetRegistry() => new([]);
@@ -80,7 +85,7 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
     public MacTemplateOutput CreateProject(string templateId, string projectName, MacTargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
-        if (templateId != DesktopTemplateId)
+        if (templateId is not (DesktopTemplateId or MusicTemplateId))
         {
             throw new ArgumentException($"Unknown Amiga Panels template '{templateId}'.", nameof(templateId));
         }
@@ -92,6 +97,14 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
                 "Amiga Panels is built from platforms/amiga/panels. This project chooses the machine (the target profile) " +
                 $"and the settings it starts with: {SettingsFile}.\n",
         };
+        if (templateId == MusicTemplateId)
+        {
+            foreach (var (name, content) in Sound.DosPanelsMusic.SourceFiles())
+            {
+                files[name] = content;           // under src/, where the workspace puts source files
+            }
+        }
+
         var project = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null,
             new MacFormProperties { ShowTitleBar = false }, null, PlatformId);
         return new MacTemplateOutput(project, files);
@@ -100,7 +113,9 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
     /// <summary>The known-good settings: 24 hour clock, sound on, dotted background, non-interlaced.</summary>
     public const string DefaultSettings = "clock12=0\nsound=1\npattern=1\nscheme=0\nvideo=hires\n";
 
-    public IReadOnlyList<string> WriteGeneratedSources(ClassicMacProject project, string projectDirectory) => [];
+    /// <summary>A project with songs exports each sound document to <c>build/*.CTS</c>, which go on the floppy.</summary>
+    public IReadOnlyList<string> WriteGeneratedSources(ClassicMacProject project, string projectDirectory) =>
+        Sound.DosPanelsMusic.Refresh(projectDirectory, SourceFolderName);
 
     /// <summary>The bootable floppy: the program, a startup script that runs it, and the project's settings.</summary>
     public static byte[] CreateFloppy(byte[] program, string projectDirectory)
@@ -108,22 +123,43 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
         ArgumentNullException.ThrowIfNull(program);
         var settingsPath = Path.Combine(projectDirectory, SettingsFile);
         var settings = File.Exists(settingsPath) ? File.ReadAllText(settingsPath) : DefaultSettings;
-        return AmigaBootMedia.CreateBootDisk("Panels", new Dictionary<string, byte[]>
+        var files = new Dictionary<string, byte[]>
         {
             ["Panels"] = program,
             ["DWM.CFG"] = Encoding.Latin1.GetBytes(settings.ReplaceLineEndings("\n")),
             ["s/Startup-Sequence"] = Encoding.ASCII.GetBytes(AmigaBootMedia.StartupSequence("Panels", "SYS")),
-        });
+        };
+        var build = Path.Combine(projectDirectory, "build");
+        if (Sound.DosPanelsMusic.IsMusicProject(Path.Combine(projectDirectory, "src")) && Directory.Exists(build))
+        {
+            // As many songs as the 880 KB floppy holds beside the program, smallest first.
+            var room = SongRoom;
+            foreach (var song in Directory.GetFiles(build, "*.CTS").OrderBy(file => new FileInfo(file).Length).ThenBy(file => file, StringComparer.Ordinal))
+            {
+                var data = File.ReadAllBytes(song);
+                if (data.Length + 1024 > room) break;
+                room -= data.Length + 1024;
+                files[Path.GetFileName(song).ToUpperInvariant()] = data;
+            }
+        }
+
+        return AmigaBootMedia.CreateBootDisk("Panels", files);
     }
 
+    /// <summary>The floppy space left for songs beside the program and the system files.</summary>
+    private const int SongRoom = 400 * 1024;
+
     /// <summary>The WSL step that runs <c>platforms/amiga/panels/build.sh</c>, which leaves <c>Panels</c> in the output folder.</summary>
-    public static ToolCommand CreateBuild(AmigaGccToolchain compiler, string repositoryRoot, string outputDirectory)
+    public static ToolCommand CreateBuild(AmigaGccToolchain compiler, string repositoryRoot, string outputDirectory,
+        string? projectDirectory = null)
     {
         ArgumentNullException.ThrowIfNull(compiler);
         var script = Path.Combine(repositoryRoot, "platforms", "amiga", "panels", "build.sh");
+        var players = projectDirectory is null ? null : Path.Combine(projectDirectory, "src", Sound.DosPanelsMusic.SourceSubfolder);
+        var environment = players is not null && Directory.Exists(players) ? $"export PLAYERS=\"$(wslpath '{players}')\" && " : "";
         return new ToolCommand("wsl.exe",
             ["-e", "bash", "-lc",
-                $"export AMIGA_GCC_PREFIX={compiler.WslPrefix} && mkdir -p \"$(wslpath '{outputDirectory}')\" && " +
+                $"{environment}export AMIGA_GCC_PREFIX={compiler.WslPrefix} && mkdir -p \"$(wslpath '{outputDirectory}')\" && " +
                 $"bash \"$(wslpath '{script}')\" \"$(wslpath '{outputDirectory}')\""],
             repositoryRoot);
     }

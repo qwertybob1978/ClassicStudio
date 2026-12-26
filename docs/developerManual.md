@@ -1509,6 +1509,13 @@ rebuilt to check it (remove its `obj-68000` folder after a header change).
 `Platforms/AmigaPanelsPlatform.cs` is the IDE platform (`amiga-desktop`): `SourceBuildPlan` runs `build.sh` and writes
 the boot floppy with `AmigaBootMedia` (program, startup script, `assets/config/panels.cfg` as `DWM.CFG`), and
 `WinUaeRunner` boots that floppy. `AmigaPanelsTests` covers them; set `CMS_AMIGA_PANELS_OUT` to keep a built floppy.
+**Music.** The template `desktop-music` compiles the same `app_tracker.c`, `app_deck.c` and `dwm_music.c` as DOS, with the
+DOS tracker's sequencer and song loader (the project's `src/music/`) and `music_paula.c` as the only sound driver. Panels
+tasks only switch when they yield, so the Amiga has no audio task: the driver adds a vertical blank interrupt server that
+calls `dwm_music_vblank`. Nothing in that path may call the system or allocate, so `paula_start` copies the samples to
+chip memory before it adds the server, and `vTaskSuspendAll` counts in `panels_suspended`, which makes the server leave a
+song alone while it is being changed.
+
 The plan for the rest is in [amiga-panels.md](amiga-panels.md).
 
 ## Adding a widget

@@ -6,8 +6,9 @@ desktop (window manager, menu bar, mouse, keyboard, Task Manager, Control Panel,
 runs on a stock 1 MB Amiga 500 (very slowly) and on an Amiga 1200 in WinUAE. It differs from the design below in one
 point: instead of exec tasks it runs a small cooperative scheduler behind the FreeRTOS calls, inside one AmigaDOS
 process, so the shared shell compiles unchanged. The IDE platform **Amiga Panels** builds a floppy that boots into it.
-Still to do: a hardware editor in place of the settings text file, the other hardware settings, safe boot, File
-Manager, games, Tracker and Tune Deck. The requirements:
+Its music template has the Tracker and Tune Deck, checked in WinUAE on an A1200 and with a recording of sound on an
+A500 and an A1200. Still to do: a hardware editor in place of the settings text file, the other hardware settings, safe
+boot, File Manager and games. The requirements:
 
 1. The machine boots from a floppy or hard disk straight into the desktop; no Workbench step by the user.
 2. All the hardware of the machine is supported and set in a Control Panel.
@@ -81,6 +82,11 @@ Anything not listed is reported in the hardware list, not driven. "All hardware"
 done when every row has been exercised in WinUAE, and rows that WinUAE cannot show are marked untested.
 
 ## Tracker and Tune Deck
+
+**Built differently from this design:** the DOS music engine and its `*.CTS` songs are used as they are, with a Paula
+driver (`music_paula.c`) that is stepped from the vertical blank; see the
+[developer manual](developerManual.md). The design below, a second engine on
+`modplayer.c`, remains an option if songs need all their tracks or the ProTracker effects.
 
 The window code of `app_tracker.c` and `app_deck.c` talks only to `dwm.h`, `dwm_music_ui.h` and `dwm_music.h`, so it
 moves as it is once those exist on the Amiga. Behind `dwm_music.h` a second engine wraps `modplayer.c`, which already

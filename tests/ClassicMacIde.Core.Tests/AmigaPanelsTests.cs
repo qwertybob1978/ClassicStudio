@@ -92,4 +92,25 @@ public sealed class AmigaPanelsTests
             if (keep is null) Directory.Delete(folder, recursive: true);
         }
     }
+
+    [Fact]
+    public void TheMusicDesktopPutsSongsOnTheFloppy()
+    {
+        var platform = DesignerPlatforms.For(AmigaPanelsPlatform.PlatformId);
+        var directory = Directory.CreateTempSubdirectory("amiga-music-").FullName;
+        try
+        {
+            GameWorkspace.CreateProject(platform, AmigaPanelsPlatform.MusicTemplateId, AmigaPanelsPlatform.Profiles[1],
+                Path.Combine(directory, "music.cmideproj"));
+            ClassicMacIde.Core.Sound.DosPanelsMusic.Refresh(directory, "src");
+            Assert.NotEmpty(Directory.GetFiles(Path.Combine(directory, "build"), "*.CTS"));
+            var floppy = AmigaPanelsPlatform.CreateFloppy([1, 2, 3], directory);
+            Assert.Equal(901120, floppy.Length);
+            Assert.Contains("CTS1", System.Text.Encoding.Latin1.GetString(floppy));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
 }

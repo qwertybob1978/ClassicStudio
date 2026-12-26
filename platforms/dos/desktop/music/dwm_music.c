@@ -3,10 +3,12 @@
  * timer; here a FreeRTOS task above every program does, so the song keeps time while windows are drawn and other
  * programs run. The kernel owns the timer, so the cards that need timer interrupts are not offered.
  */
+#if !defined(__amigaos__)
 #include <conio.h>
 #include <direct.h>
 #include <dos.h>
 #include <i86.h>
+#endif
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,6 +40,35 @@ static int position_valid;
 
 /* ---- the songs --------------------------------------------------------------------------------------------- */
 
+#if defined(__amigaos__)
+/* The songs are beside the program on the boot disk, its current directory (music_paula.c lists them). */
+extern void amiga_find_songs(void (*add)(const char *name));
+
+static void song_path(const char *name, char *path) { strcpy(path, name); }
+
+static void add_song(const char *name)
+{
+    static char title[41];
+    int i, j;
+    if (song_count >= MUSIC_MAX_SONGS || !song_title_of(name, title)) return;
+    for (i = 0; i < song_count && stricmp(titles[i], title) <= 0; ++i) { }
+    for (j = song_count; j > i; --j) {
+        strcpy(titles[j], titles[j - 1]);
+        strcpy(song_files[j], song_files[j - 1]);
+    }
+    strcpy(titles[i], title);
+    strcpy(song_files[i], name);
+    ++song_count;
+}
+
+static void find_songs(void)
+{
+    if (song_count >= 0) return;
+    song_count = 0;
+    amiga_find_songs(add_song);
+    if (!song_count) message = "No *.CTS songs on the disk";
+}
+#else
 static void song_path(const char *name, char *path)
 {
     const char *program = __argv[0];
@@ -75,6 +106,7 @@ static void find_songs(void)
     (void)xTaskResumeAll();
     if (!song_count) message = "No *.CTS songs next to DWM.EXE";
 }
+#endif
 
 int music_count(void) { find_songs(); return song_count; }
 const char *music_title(int index) { return index >= 0 && index < song_count ? titles[index] : ""; }
@@ -145,6 +177,14 @@ static int try_card(const char *id)
 /* "blaster", the default: the Sound Blaster the BLASTER variable names (or one that answers), driven the way its
  * DSP allows. A processor below a 286 cannot mix in software: it gets the FM chip. */
 static int card_open(void)
+#if defined(__amigaos__)
+{
+    message = "";
+    if (try_card("paula")) return 1;
+    message = "The sound channels are in use";
+    return 0;
+}
+#else
 {
     static const char *const fallback[] = { "opl3", "adlib", "speaker-tone" };
     const char *wanted = dwm_settings.music_card;
@@ -161,10 +201,12 @@ static int card_open(void)
     message = "No sound device answered";
     return 0;
 }
+#endif
 
 /* ---- the audio task ---------------------------------------------------------------------------------------- */
 
-/* The sequencer of a synthesizer card: its timer rate from the kernel's 72 Hz ticks. */
+/* The sequencer of a synthesizer card: its timer rate from the kernel's 72 Hz ticks (Amiga: the vertical blank). */
+static unsigned tick_rate = configTICK_RATE_HZ;
 static void run_ticks(unsigned passed)
 {
     static unsigned due;
@@ -172,8 +214,8 @@ static void run_ticks(unsigned passed)
     int c, n = 0;
     due += passed * (unsigned)SONG_HZ;
     memset(started, 0, sizeof started);
-    while (due >= configTICK_RATE_HZ && n < 4) {
-        due -= configTICK_RATE_HZ;
+    while (due >= tick_rate && n < 4) {
+        due -= tick_rate;
         seq_tick();
         ++n;
         for (c = 0; c < SONG_TRACKS; ++c) started[c] |= voice_tick[c].trigger;
@@ -184,6 +226,17 @@ static void run_ticks(unsigned passed)
     card->tick(voice_tick, SONG_TRACKS);
 }
 
+#if defined(__amigaos__)
+/* Panels tasks take turns only when they yield, and a slow redraw would slow the song down: the Paula driver calls
+ * this from its vertical blank interrupt instead of the audio task the DOS desktop uses. */
+void dwm_music_vblank(unsigned hz)
+{
+    if (card == NULL || panels_suspended) return;
+    tick_rate = hz;
+    seq_volume = (unsigned char)(dwm_settings.sound ? volume : 0);
+    run_ticks(1);
+}
+#else
 static void audio(void *parameter)
 {
     TickType_t last = xTaskGetTickCount();
@@ -200,6 +253,7 @@ static void audio(void *parameter)
         vTaskDelay(1);
     }
 }
+#endif
 
 /* ---- commands: each with the scheduler suspended, so the audio task and the screen see whole changes -------- */
 
@@ -239,12 +293,14 @@ int music_play(void)
     if (state == MUSIC_PLAYING) return 1;
     if (state == MUSIC_PAUSED) { music_pause(); return 1; }
     if (current < 0 && !music_load(0)) return 0;
+#if !defined(__amigaos__)
     if (audio_task == NULL &&
         xTaskCreate(audio, "Music", AUDIO_STACK, NULL, AUDIO_PRIORITY, &audio_task) != pdPASS) {
         audio_task = NULL;
         message = "Not enough memory to play";
         return 0;
     }
+#endif
     vTaskSuspendAll();
     song_state.paused = 0;
     seq_reset(0);

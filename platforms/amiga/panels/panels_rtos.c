@@ -65,6 +65,8 @@ __asm__(
 void *pvPortMalloc(size_t size) { return malloc(size); }
 void vPortFree(void *block) { free(block); }
 
+volatile int panels_suspended;
+
 TickType_t xTaskGetTickCount(void)
 {
     struct DateStamp stamp;
