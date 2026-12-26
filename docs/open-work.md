@@ -15,7 +15,7 @@ the example list and the reports of the finished development tasks. These are wo
 - [x] Colour Macintosh (Mac II, LC III, Color Classic, PowerBook 165c) is offered its templates in the wizard; the Mac II
   profiles build but have no emulator here.
 - [x] DOS VGA and VGA 640 x 480 are no longer flagged "design and code generation only" (a designer form on them still is).
-- [ ] MS-DOS Panels has no VGA hardware for the 8088 or 286: only Hercules, CGA and the 386 in protected mode.
+- [x] MS-DOS Panels offers VGA for the 8088, V20 and 286 (16 colours).
 - [ ] MS-DOS Panels on the 386 VGA: no Tracker or Tune Deck.
 - [ ] Amiga Panels: one template; no games, File Manager, Tracker, Tune Deck or hardware settings editor.
 - [ ] [High-resolution matrix](high-resolution-matrix.md): DOS Panels, Amiga Panels and the PCem cards are not in it.
@@ -91,8 +91,9 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
   drivers for MSX, BBC, Archimedes, ZX Spectrum and CP/M; editions for C128, Plus/4 and Atari 8-bit.
 - [ ] Two-machine games still to be run: Atari ST (Hatari for Windows cannot receive serial input), Apple II and
   Macintosh.
-- [ ] MS-DOS Mars Conquest gets the 48 x 48 one-bit edition on every display: `DosRetroPlatform` passes no hardware
-  profile to it, so the VGA 64 x 64 and native Hercules editions are never generated.
+- [x] MS-DOS Mars Conquest gets the edition of its display (VGA 64 x 64 map, native Hercules).
+- [ ] Two-machine Mars Conquest: a VGA PC (64 x 64) can no longer play a CGA or Hercules PC (48 x 48); give the
+  two-machine editions one map size (with cross-machine play).
 - [!] Testing on real serial hardware (needs the owner's equipment).
 
 ## Games

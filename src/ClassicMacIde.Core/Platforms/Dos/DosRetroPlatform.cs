@@ -194,8 +194,9 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                       ?? throw new ArgumentException($"'{profile.Id}' has no graphics backend.", nameof(profile))
                     : "retro_game_dos.c",
                 templateId,
-                // The flight games have a native Hercules edition, so their assets depend on the selected card.
-                Source.FlightGameAssets.Handles(Source.PortableGameTemplate.BaseId(templateId)) ? profile.Id : null)
+                // The flight games and Mars Conquest have an edition per display, so their assets depend on the card.
+                Source.PortableGameTemplate.BaseId(templateId) is var id &&
+                    (Source.FlightGameAssets.Handles(id) || id == Source.PortableGameTemplate.MarsId) ? profile.Id : null)
             : new Dictionary<string, string>();
         if (Source.HiResEditions.IsHiRes(profile.Id) && Source.PortableGameTemplate.IsGraphics(templateId))
         {

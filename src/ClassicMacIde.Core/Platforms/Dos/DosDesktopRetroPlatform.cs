@@ -12,6 +12,8 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
     public const string PlatformId = "dos-desktop";
     public const string HerculesProfileId = "dos-desktop-8088-hercules";
     public const string CgaProfileId = "dos-desktop-8088-cga-640";
+    /// <summary>The same 16-bit desktop on a VGA card: 640 x 480 in 16 colours.</summary>
+    public const string Vga8088ProfileId = "dos-desktop-8088-vga";
     /// <summary>The 32-bit protected mode build for a 386 with VGA or SVGA (DOS/32A).</summary>
     public const string ProtectedProfileId = "dos-desktop-386-vga";
     public const string DesktopTemplateId = "desktop";
@@ -48,6 +50,10 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
         new MacTargetProfile(ProtectedProfileId, "DOS Panels: 386 protected mode, VGA 640 x 480", MacArchitecture.Intel80386, 640, 480,
             DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "vga", isFullScreen: true)
         { PlatformId = PlatformId },
+        // Last, so that the positions of the other profiles stay as they were.
+        new MacTargetProfile(Vga8088ProfileId, "DOS Panels: 8088/V20/286, VGA 640 x 480", MacArchitecture.Intel8088, 640, 480,
+            DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "vga", isFullScreen: true)
+        { PlatformId = PlatformId },
     });
 
     public IReadOnlyList<RetroPlatformVersion> Versions { get; } =
@@ -57,6 +63,8 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
             Hardware(Profiles[0], "Hercules 720x348, 1-bit hercules"),
             Hardware(Profiles[1], "CGA 640x200, 1-bit cga"),
             new RetroHardwareSpec(Profiles[2].Id, Profiles[2].DisplayName, "Intel 80386 or later", 4096, "VGA or SVGA, 16 or 256 colours",
+                new GraphicsProfile(640, 480, 4, PaletteModel.Fixed, HardwareSprites: false), CanBuildAndRun: true),
+            new RetroHardwareSpec(Profiles[3].Id, Profiles[3].DisplayName, "Intel 8088, NEC V20 or 80286", 640, "VGA 640x480, 16 colours",
                 new GraphicsProfile(640, 480, 4, PaletteModel.Fixed, HardwareSprites: false), CanBuildAndRun: true),
         ]),
     ];

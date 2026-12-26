@@ -132,6 +132,18 @@ public sealed class DosDesktopTests
     }
 
     [Fact]
+    public void TheDesktopRunsOnAVgaCardWithAnEightBitProcessor()
+    {
+        var platform = DesignerPlatforms.For(DosDesktopRetroPlatform.PlatformId);
+        var profile = DosDesktopRetroPlatform.Profiles.Single(p => p.Id == DosDesktopRetroPlatform.Vga8088ProfileId);
+        Assert.Contains(platform.Versions.SelectMany(version => version.Hardware), hardware => hardware.Id == profile.Id);
+        var config = Platforms.Emulators.DosboxXRunner.CreateConfig(profile, "DWM.EXE");
+        Assert.Contains("machine = vgaonly", config);
+        Assert.DoesNotContain("cputype = 386", config);
+    }
+
+
+    [Fact]
     public void TheProtectedModeProfileRunsOnA386WithItsExtender()
     {
         var profile = DosDesktopRetroPlatform.Profiles.Single(p => p.Id == DosDesktopRetroPlatform.ProtectedProfileId);

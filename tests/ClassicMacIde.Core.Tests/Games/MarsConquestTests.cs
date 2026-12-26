@@ -98,6 +98,22 @@ public class MarsConquestTests
         Assert.NotEqual(files["mars_art.h"], PortableGameTemplate.ReadSourceFiles("retro_gfx_dos.c", Template, "dos-80386-vga")["mars_art.h"]);
     }
 
+    [Theory]
+    [InlineData("dos-8088-hercules")]
+    [InlineData("dos-80386-vga")]
+    [InlineData("dos-8088-cga-640")]
+    public void TheDosProjectGetsTheEditionOfItsDisplay(string hardware)
+    {
+        var platform = new ClassicMacIde.Core.Platforms.Dos.DosRetroPlatform();
+        var profile = platform.TargetProfiles.Single(item => item.Id == hardware);
+        var project = platform.CreateProject(Template, "Mars", profile);
+        // The project's copy carries a licence header: compare the definitions.
+        static string[] Defines(string text) => [.. text.ReplaceLineEndings("\n").Split('\n').Where(line => line.StartsWith("#define ", StringComparison.Ordinal))];
+        Assert.Equal(Defines(PortableGameTemplate.ReadSourceFiles("retro_gfx_dos.c", Template, hardware)["mars_edition.h"]),
+            Defines(project.SourceFiles["mars_edition.h"]));
+    }
+
+
     [Fact]
     public void TheColourAndCgaEditionsKeepTheSharedBackends()
     {

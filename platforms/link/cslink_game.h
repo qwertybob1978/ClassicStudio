@@ -19,8 +19,11 @@
 #define RETRO_REDRAW 256
 #define RETRO_QUIT   257
 #endif
+/* A game that draws text itself (the native 1-bit Mars Conquest) defines these two before including this file. */
+#ifndef LINK_TEXT
 #define LINK_TEXT(x, y, s) retro_gfx_text(x, y, 1, s)
 #define LINK_CLEAR() retro_gfx_clear(0)
+#endif
 #define LINK_SHOW() retro_gfx_present()
 #define LINK_KEY() retro_gfx_poll_key()
 #else

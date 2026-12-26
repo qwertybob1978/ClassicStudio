@@ -138,6 +138,9 @@ MDA is text only. The drivers not tested in DOSBox follow PCem's emulation of th
 1-bit window needs a screen of that size, so on 640-pixel displays it shows its dithered picture; on CGA the Hercules
 build's larger game windows are cut off, so use the CGA profile there.
 
+The New Project wizard offers four of these as targets: Hercules, CGA and VGA for the 8088, V20 and 286 (Hercules and
+CGA are 1-bit, VGA has 16 colours and runs in DOSBox-X as `vgaonly`; started once in DOSBox 0.74), and the 386 protected mode build.
+
 ## Colour
 
 | Depth | Drivers | What is shown |

@@ -89,7 +89,8 @@ public sealed class DosboxXRunner : IEmulatorRunner
         var mouse = mouseDriver?.DosboxConfigLines() ?? [];
         var mouseStart = mouseDriver?.DosboxAutoexecLines() ?? [];
         var sound = Sound.SoundCardConfig.DosboxLines(soundCardId);
-        var machine = profile.Id.Contains("cga", StringComparison.Ordinal) ? "cga" : "hercules";
+        var machine = profile.Id.Contains("cga", StringComparison.Ordinal) ? "cga"
+            : profile.Id == Dos.DosDesktopRetroPlatform.Vga8088ProfileId ? "vgaonly" : "hercules";
         // A 32-bit program under a DOS extender: an SVGA 386 with memory above 1 MB.
         var extended = profile.Id == Dos.DosDesktopRetroPlatform.ProtectedProfileId;
         if (extended)

@@ -5,6 +5,13 @@
  * map size is the game version and the connect screen refuses such a pair. */
 #include "mars_edition.h"
 #define CSLINK_GAME_VERSION MARS_SIZE
+#ifdef MARS_NATIVE_MONO
+/* The 1-bit editions have no character layer: the connect screen is drawn with the game's own text. */
+static void mars_link_text(unsigned char col, unsigned char row, const char *text);
+static void mars_link_clear(void);
+#define LINK_TEXT(x, y, s) mars_link_text(x, y, s)
+#define LINK_CLEAR() mars_link_clear()
+#endif
 #include "cslink_game.h"
 #ifdef CSLINK_TEST_ROLE
 static unsigned int mars_link_script(void);
@@ -12,6 +19,18 @@ static unsigned int mars_link_script(void);
 #define main link_game_main
 #include "link_game.h"
 #undef main
+
+#ifdef MARS_NATIVE_MONO
+static void mars_link_text(unsigned char col, unsigned char row, const char *text)
+{
+    mono_text((short)(col * 8), (short)(row * 8), text, 0, 0);
+}
+
+static void mars_link_clear(void)
+{
+    mono_clear();
+}
+#endif
 
 #ifdef CSLINK_TEST_ROLE
 /* The test players: select the force, send it around and open the build menu, each in their own way. */
