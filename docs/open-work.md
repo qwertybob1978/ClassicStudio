@@ -20,8 +20,9 @@ the example list and the reports of the finished development tasks. These are wo
 - [ ] 386 build: the digital sound card drivers (Sound Blaster mixing, UltraSound) are not ported to protected mode.
 - [ ] Amiga Panels: no games, File Manager or hardware settings editor (Tracker and Tune Deck are built).
 - [x] [High-resolution matrix](high-resolution-matrix.md): DOS Panels, Amiga Panels and the PCem cards are in it.
-- [ ] [Example list](todo-examples.md): the NES, Sega and Lynx games are offered now but `output/` still holds only their
-  text screen program; rebuild the list with the downloadable binaries.
+- [x] [Example list](todo-examples.md) and `output/` rebuilt with the NES, Sega and Lynx games.
+- [ ] Ember Ledges has five of its six levels on the Apple II; rebuild the Acorn images once the RISC OS compiler is
+  installed again.
 
 ### High-resolution windowed applications on desktops
 

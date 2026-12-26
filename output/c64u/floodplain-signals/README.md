@@ -2,7 +2,7 @@
 
 ![Floodplain Signals (graphics)](thumbnail.png)
 
-Command a squad across three turn-based floodplain battles. Graphical version on the portable graphics layer: tiles and sprites instead of characters.
+Command a squad across five turn-based floodplain battles. Graphical version on the portable graphics layer: tiles and sprites instead of characters.
 
 ## Download
 

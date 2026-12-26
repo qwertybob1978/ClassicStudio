@@ -394,6 +394,14 @@ internal static class PortableGameTemplate
             // It has 23 pictures, so the backend's tile tables need not hold 128: that makes room for the room buffers.
             sources[backend] = "#define RETRO_A2_MAX_TILES 32\n" + sources[backend];
         }
+        // Ember Ledges' six levels no longer fit beside the program on the Apple II: that edition has the first five.
+        if (baseId == LedgeBaseId && backend == "retro_gfx_apple2.c")
+        {
+            var ledge = DataSet.FromJson(sources["ledge.cmdata"]);
+            var rows = ledge.FindTable("screens")!.Rows;
+            if (rows.Count > 105) rows.RemoveRange(105, rows.Count - 105);
+            sources["ledge.cmdata"] = ledge.ToJson();
+        }
         foreach (var realTime in new[] { ArcadeBaseId, LedgeBaseId, CanyonBaseId, CryptBaseId, CometBaseId })
         {
             // The real-time games read their tuning (and terrain, spawns) from <game>.cmdata through <game>_data.h.

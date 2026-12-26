@@ -36,7 +36,7 @@ public static class Apple128k
         SYMBOLS {
             __EXEHDR__:    type = import;
             __FILETYPE__:  type = weak, value = $0006; # ProDOS file type
-            __STACKSIZE__: type = weak, value = $0300; # 768 bytes: the graphical games are shallow
+            __STACKSIZE__: type = weak, value = $02F0; # 752 bytes: the graphical games are shallow
             __HIMEM__:     type = weak, value = $9600; # BASIC.SYSTEM starts here
             __LCADDR__:    type = weak, value = $D400; # behind the ProDOS quit code
             __LCSIZE__:    type = weak, value = $0C00; # rest of bank two

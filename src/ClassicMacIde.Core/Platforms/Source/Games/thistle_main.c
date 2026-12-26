@@ -27,7 +27,11 @@ static long camera;
 static unsigned char shown_mode = 255, frame_count;
 
 #if !FLIGHT_MONO
+#ifdef __SPECTRUM /* the program must end below the top of memory: a shorter list of areas to clear */
+#define ERASE_MAX 128
+#else
 #define ERASE_MAX 220
+#endif
 static short erase[ERASE_MAX][4];
 static unsigned char erase_count;
 

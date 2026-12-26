@@ -10,7 +10,7 @@ Jump between ledges, collect every gem and reach the door: a single-screen platf
 
 ## Run
 
-Built for: Apple IIe (enhanced) — Hi-Res 280 × 192.
+Built for: Apple IIe (enhanced), 128 KB + Language Card — Hi-Res 280 × 192.
 
 The `.po` is a ProDOS data disk without ProDOS (Apple's system is not redistributed). Boot your own ProDOS with BASIC.SYSTEM, copy these files to it (or use it from drive 2) and start the program with `-NAME`, or `BRUN` it.
 

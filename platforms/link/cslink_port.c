@@ -326,8 +326,7 @@ int cslink_port_get(void)
 void cslink_port_close(void)
 {
     if (!opened) return;
-    KillIO(ref_out);
-    KillIO(ref_in);
+    /* Every read and write here is synchronous, so nothing is pending (and Retro68 has no KillIO). */
     SerSetBuf(ref_in, buffer, 0);
     CloseDriver(ref_in);
     CloseDriver(ref_out);

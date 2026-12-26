@@ -153,6 +153,7 @@ public static class WorkshopGameAssets
         var maps = new StringBuilder("typedef struct { unsigned char width, height; const unsigned char *cells;\n" +
             "#if RETRO_GRAPHICS\nconst unsigned char (*pixels)[64];\n#endif\n} ExpeditionMap;\n");
         var mapRows = new StringBuilder();
+        var pictures = new Dictionary<string, string>(StringComparer.Ordinal);     // pixel table text -> its name
         var bytes = config.StaticBytes() + GameSoundExporter.Song(sound).Length + effects.Sum(effect => effect.Data.Length + 2) +
             data.Tables.Sum(t => t.Rows.Count * DataTableExporters.RowSize(data, t) +
                 t.Rows.Sum(row => row.Where((_, col) => t.Columns[col].Type == DataColumnType.String).Sum(s => s.Length + 1)));
@@ -170,12 +171,19 @@ public static class WorkshopGameAssets
                 tiles.Count != TileCount || tiles.TileWidth != 8 || tiles.TileHeight != 8 || tiles.ColorCount != 16)
                 throw new InvalidDataException($"{name}: use the game's map dimensions and existing tile IDs.");
             maps.AppendLine($"static const unsigned char {name}_cells[] = {{ {WorkshopGameContent.Digits(TileExporters.ToScreenBytes(map))} }};");
-            maps.AppendLine("#if RETRO_GRAPHICS");
-            maps.Append(WorkshopGameArt.ExportPixels(name + "_pixels", Enumerable.Range(0, TileCount).Select(i => tiles[i]), remap));
-            maps.AppendLine("#endif");
+            // Maps usually share one set of pictures: keep one table of them, which small machines need.
+            var shape = WorkshopGameArt.ExportPixels("_", Enumerable.Range(0, TileCount).Select(i => tiles[i]), remap);
+            var shared = pictures.TryGetValue(shape, out var pixels);
+            if (!shared)
+            {
+                pictures[shape] = pixels = name + "_pixels";
+                maps.AppendLine("#if RETRO_GRAPHICS");
+                maps.Append(WorkshopGameArt.ExportPixels(pixels, Enumerable.Range(0, TileCount).Select(i => tiles[i]), remap));
+                maps.AppendLine("#endif");
+            }
             mapRows.AppendLine($"    {{ {map.Columns}, {map.Rows}, {name}_cells");
-            mapRows.AppendLine($"#if RETRO_GRAPHICS\n        , {name}_pixels\n#endif\n    }},");
-            bytes += map.Columns * map.Rows + TileCount * 64;
+            mapRows.AppendLine($"#if RETRO_GRAPHICS\n        , {pixels}\n#endif\n    }},");
+            bytes += map.Columns * map.Rows + (shared ? 0 : TileCount * 64);
         }
         if (mapRows.Length > 0) Header("expedition_maps.h", maps.AppendLine("static const ExpeditionMap expedition_maps[] = {").Append(mapRows).AppendLine("};").ToString());
         var frames = WorkshopGameArt.Frames(sprites, game);

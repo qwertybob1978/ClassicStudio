@@ -2,7 +2,7 @@
 
 ![Vector Arena (graphics)](thumbnail.png)
 
-Pilot a wireframe ship through three waves of asteroids.
+Pilot a wireframe ship through six waves of drifting and splitting asteroids.
 
 <!-- no capture -->
 No screenshot of this edition yet.

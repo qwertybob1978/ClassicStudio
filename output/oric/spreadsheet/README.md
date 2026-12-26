@@ -15,7 +15,7 @@ No screenshot of this edition yet.
 
 Built for: Oric Telestrat.
 
-Load the image in the machine or its emulator.
+Load the `.tap` tape with `CLOAD""`.
 
 ## Source
 

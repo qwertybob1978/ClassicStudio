@@ -30,35 +30,51 @@
 </tr>
 <tr>
 <td align="center"><a href="lantern-reach/README.md"><img src="lantern-reach/thumbnail.png" width="240" alt="Lantern Reach (graphics)"><br>Lantern Reach (graphics)</a></td>
-<td align="center"><a href="lucky-reels/README.md"><img src="lucky-reels/thumbnail.png" width="240" alt="Lucky Reels (graphics)"><br>Lucky Reels (graphics)</a></td>
-<td align="center"><a href="lvgl-form/README.md"><img src="lvgl-form/thumbnail.png" width="240" alt="LVGL form"><br>LVGL form</a></td>
+<td align="center"><a href="link-flip-fields/README.md"><img src="link-flip-fields/thumbnail.png" width="240" alt="Flip Fields, two machines (graphics)"><br>Flip Fields, two machines (graphics)</a></td>
+<td align="center"><a href="link-kiln-circuit/README.md"><img src="link-kiln-circuit/thumbnail.png" width="240" alt="Kiln Circuit, two machines (graphics)"><br>Kiln Circuit, two machines (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="link-mars-conquest/README.md"><img src="link-mars-conquest/thumbnail.png" width="240" alt="Mars Conquest, two machines (graphics)"><br>Mars Conquest, two machines (graphics)</a></td>
+<td align="center"><a href="link-pong-duel/README.md"><img src="link-pong-duel/thumbnail.png" width="240" alt="Pong Duel, two machines (graphics)"><br>Pong Duel, two machines (graphics)</a></td>
+<td align="center"><a href="lucky-reels/README.md"><img src="lucky-reels/thumbnail.png" width="240" alt="Lucky Reels (graphics)"><br>Lucky Reels (graphics)</a></td>
+</tr>
+<tr>
+<td align="center"><a href="lvgl-calculator/README.md"><img src="lvgl-calculator/thumbnail.png" width="240" alt="LVGL example: Calculator"><br>LVGL example: Calculator</a></td>
+<td align="center"><a href="lvgl-form/README.md"><img src="lvgl-form/thumbnail.png" width="240" alt="LVGL form"><br>LVGL form</a></td>
+<td align="center"><a href="lvgl-form+full/README.md"><img src="lvgl-form+full/thumbnail.png" width="240" alt="LVGL form (full screen)"><br>LVGL form (full screen)</a></td>
+</tr>
+<tr>
+<td align="center"><a href="lvgl-mixer/README.md"><img src="lvgl-mixer/thumbnail.png" width="240" alt="LVGL example: Colour mixer"><br>LVGL example: Colour mixer</a></td>
+<td align="center"><a href="lvgl-stopwatch/README.md"><img src="lvgl-stopwatch/thumbnail.png" width="240" alt="LVGL example: Stopwatch"><br>LVGL example: Stopwatch</a></td>
+<td align="center"><a href="lvgl-tasks/README.md"><img src="lvgl-tasks/thumbnail.png" width="240" alt="LVGL example: Task list"><br>LVGL example: Task list</a></td>
+</tr>
+<tr>
+<td align="center"><a href="lvgl-temperature/README.md"><img src="lvgl-temperature/thumbnail.png" width="240" alt="LVGL example: Temperature converter"><br>LVGL example: Temperature converter</a></td>
 <td align="center"><a href="mars-conquest/README.md"><img src="mars-conquest/thumbnail.png" width="240" alt="Mars Conquest (graphics)"><br>Mars Conquest (graphics)</a></td>
 <td align="center"><a href="metro-planner/README.md"><img src="metro-planner/thumbnail.png" width="240" alt="Metro Planner (graphics)"><br>Metro Planner (graphics)</a></td>
-<td align="center"><a href="orbit-pinball/README.md"><img src="orbit-pinball/thumbnail.png" width="240" alt="Orbit Pinball (graphics)"><br>Orbit Pinball (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="orbit-pinball/README.md"><img src="orbit-pinball/thumbnail.png" width="240" alt="Orbit Pinball (graphics)"><br>Orbit Pinball (graphics)</a></td>
 <td align="center"><a href="pong-duel/README.md"><img src="pong-duel/thumbnail.png" width="240" alt="Pong Duel (graphics)"><br>Pong Duel (graphics)</a></td>
 <td align="center"><a href="portable-puzzle/README.md"><img src="portable-puzzle/thumbnail.png" width="240" alt="Switchboard puzzle"><br>Switchboard puzzle</a></td>
-<td align="center"><a href="preferences/README.md"><img src="preferences/thumbnail.png" width="240" alt="Launch counter (preferences demo)"><br>Launch counter (preferences demo)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="preferences/README.md"><img src="preferences/thumbnail.png" width="240" alt="Launch counter (preferences demo)"><br>Launch counter (preferences demo)</a></td>
 <td align="center"><a href="spreadsheet/README.md"><img src="spreadsheet/thumbnail.png" width="240" alt="Spreadsheet"><br>Spreadsheet</a></td>
 <td align="center"><a href="starfall-guard/README.md"><img src="starfall-guard/thumbnail.png" width="240" alt="Starfall Guard (graphics)"><br>Starfall Guard (graphics)</a></td>
-<td align="center"><a href="sunset-circuit/README.md"><img src="sunset-circuit/thumbnail.png" width="240" alt="Sunset Circuit (graphics)"><br>Sunset Circuit (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="sunset-circuit/README.md"><img src="sunset-circuit/thumbnail.png" width="240" alt="Sunset Circuit (graphics)"><br>Sunset Circuit (graphics)</a></td>
 <td align="center"><a href="thistle-raid/README.md"><img src="thistle-raid/thumbnail.png" width="240" alt="Thistle Raid (graphics)"><br>Thistle Raid (graphics)</a></td>
 <td align="center"><a href="timer/README.md"><img src="timer/thumbnail.png" width="240" alt="Stopwatch (timer demo)"><br>Stopwatch (timer demo)</a></td>
-<td align="center"><a href="torchlight-crypt/README.md"><img src="torchlight-crypt/thumbnail.png" width="240" alt="Torchlight Crypt (graphics)"><br>Torchlight Crypt (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="torchlight-crypt/README.md"><img src="torchlight-crypt/thumbnail.png" width="240" alt="Torchlight Crypt (graphics)"><br>Torchlight Crypt (graphics)</a></td>
 <td align="center"><a href="touchline-football/README.md"><img src="touchline-football/thumbnail.png" width="240" alt="Touchline Cup (graphics)"><br>Touchline Cup (graphics)</a></td>
 <td align="center"><a href="twentyone-table/README.md"><img src="twentyone-table/thumbnail.png" width="240" alt="Twenty-One Table (graphics)"><br>Twenty-One Table (graphics)</a></td>
-<td align="center"><a href="vector-arena/README.md"><img src="vector-arena/thumbnail.png" width="240" alt="Vector Arena (graphics)"><br>Vector Arena (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="vector-arena/README.md"><img src="vector-arena/thumbnail.png" width="240" alt="Vector Arena (graphics)"><br>Vector Arena (graphics)</a></td>
 <td align="center"><a href="watershed-strategy/README.md"><img src="watershed-strategy/thumbnail.png" width="240" alt="Watershed Councils (graphics)"><br>Watershed Councils (graphics)</a></td>
 <td align="center"><a href="word-processor/README.md"><img src="word-processor/thumbnail.png" width="240" alt="Word processor"><br>Word processor</a></td>
 </tr>

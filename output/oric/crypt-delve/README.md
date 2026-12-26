@@ -2,7 +2,7 @@
 
 ![Crypt Delve](thumbnail.png)
 
-Descend five seeded floors and find a way out of the crypt.
+Descend eight seeded floors and find a way out of the crypt.
 
 <!-- no capture -->
 No screenshot of this edition yet.
@@ -15,7 +15,7 @@ No screenshot of this edition yet.
 
 Built for: Oric Atmos (48 KB).
 
-Load the image in the machine or its emulator.
+Load the `.tap` tape with `CLOAD""`.
 
 ## Source
 

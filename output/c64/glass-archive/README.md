@@ -2,7 +2,7 @@
 
 ![Glass Archive (graphics)](thumbnail.png)
 
-Slip through three guarded galleries and unlock the lifts. Graphical version on the portable graphics layer: tiles and sprites instead of characters.
+Slip through five guarded galleries and unlock the lifts. Graphical version on the portable graphics layer: tiles and sprites instead of characters.
 
 ## Download
 

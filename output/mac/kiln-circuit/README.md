@@ -2,7 +2,7 @@
 
 ![Kiln Circuit (graphics)](thumbnail.png)
 
-Box, kick and guard in a best-of-three match against a CPU or a friend. Graphical version on the portable graphics layer: tiles and sprites instead of characters.
+Box, kick and guard in a best-of-three match against one of five CPU boxers or a friend. Graphical version on the portable graphics layer: tiles and sprites instead of characters.
 
 ## Download
 

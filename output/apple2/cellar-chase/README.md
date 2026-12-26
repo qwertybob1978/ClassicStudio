@@ -10,7 +10,7 @@ Collect every dot while two ghosts hunt you: a real-time maze chase with sprites
 
 ## Run
 
-Built for: Apple IIe (enhanced) — Hi-Res 280 × 192.
+Built for: Apple IIe (enhanced), 128 KB + Language Card — Hi-Res 280 × 192.
 
 The `.po` is a ProDOS data disk without ProDOS (Apple's system is not redistributed). Boot your own ProDOS with BASIC.SYSTEM, copy these files to it (or use it from drive 2) and start the program with `-NAME`, or `BRUN` it.
 

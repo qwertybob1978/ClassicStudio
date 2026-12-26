@@ -2,7 +2,7 @@
 
 ![Starfall Guard (graphics)](thumbnail.png)
 
-Defend the ground against a marching invader formation: a fixed-screen arcade shooter with shields, a saucer and five waves.
+Defend the ground against a marching invader formation: a fixed-screen arcade shooter with shields, a saucer and ten waves.
 
 ## Download
 
@@ -10,7 +10,7 @@ Defend the ground against a marching invader formation: a fixed-screen arcade sh
 
 ## Run
 
-Built for: Apple IIe (enhanced) — Hi-Res 280 × 192.
+Built for: Apple IIe (enhanced), 128 KB + Language Card — Hi-Res 280 × 192.
 
 The `.po` is a ProDOS data disk without ProDOS (Apple's system is not redistributed). Boot your own ProDOS with BASIC.SYSTEM, copy these files to it (or use it from drive 2) and start the program with `-NAME`, or `BRUN` it.
 

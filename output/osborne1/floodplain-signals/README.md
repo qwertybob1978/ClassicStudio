@@ -2,7 +2,7 @@
 
 ![Floodplain Signals](thumbnail.png)
 
-Command a squad across three turn-based floodplain battles.
+Command a squad across five turn-based floodplain battles.
 
 <!-- no capture -->
 No screenshot of this edition yet.

@@ -2,7 +2,7 @@
 
 ![Floodplain Signals](thumbnail.png)
 
-Command a squad across three turn-based floodplain battles.
+Command a squad across five turn-based floodplain battles.
 
 <!-- no capture -->
 No screenshot of this edition yet.
@@ -15,7 +15,7 @@ No screenshot of this edition yet.
 
 Built for: Oric Atmos (48 KB).
 
-Load the image in the machine or its emulator.
+Load the `.tap` tape with `CLOAD""`.
 
 ## Source
 

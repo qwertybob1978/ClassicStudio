@@ -2,7 +2,7 @@
 
 ![Crypt Delve (graphics)](thumbnail.png)
 
-Descend five seeded floors and find a way out of the crypt. Graphical version on the portable graphics layer: tiles and sprites instead of characters.
+Descend eight seeded floors and find a way out of the crypt. Graphical version on the portable graphics layer: tiles and sprites instead of characters.
 
 <!-- no capture -->
 No screenshot of this edition yet.
