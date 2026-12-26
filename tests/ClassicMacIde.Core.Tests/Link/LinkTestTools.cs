@@ -20,7 +20,7 @@ internal sealed class NullModemRelay : IDisposable
     private readonly CancellationTokenSource _stop = new();
 
     /// <param name="emulatorsListen">True when both emulators open the port themselves and the relay connects.</param>
-    public NullModemRelay(bool emulatorsListen = false)
+    public NullModemRelay(bool emulatorsListen = false, bool? secondListens = null)
     {
         _clients = new Task<TcpClient>[2];
         for (var end = 0; end < 2; end++)
@@ -28,7 +28,7 @@ internal sealed class NullModemRelay : IDisposable
             var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
             _ports[end] = ((IPEndPoint)listener.LocalEndpoint).Port;
-            if (emulatorsListen)
+            if (end == 0 ? emulatorsListen : secondListens ?? emulatorsListen)
             {
                 listener.Stop();
                 _clients[end] = ConnectAsync(_ports[end]);

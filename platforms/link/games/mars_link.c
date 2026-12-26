@@ -1,6 +1,10 @@
 /* Mars Conquest, two machines. link_game.h is the game's own main file; its MARS_LINK hooks use mars_link.h. */
 #define CSLINK_GAME_ID 4
 #define MARS_LINK 1
+/* The 1-bit editions have a smaller map and fewer units than the colour ones: they cannot share a battle, so the
+ * map size is the game version and the connect screen refuses such a pair. */
+#include "mars_edition.h"
+#define CSLINK_GAME_VERSION MARS_SIZE
 #include "cslink_game.h"
 #ifdef CSLINK_TEST_ROLE
 static unsigned int mars_link_script(void);

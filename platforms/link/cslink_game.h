@@ -8,7 +8,7 @@
 
 #include "cslink.h"
 #include "cslink_port.h"
-#ifndef __APPLE2__
+#ifdef __DOS__
 #include <time.h>
 #endif
 
@@ -58,14 +58,12 @@ static void link_pump(void)
     while ((byte = cslink_port_get()) >= 0) cslink_receive(&link_session, (unsigned char)byte);
 }
 
-/* The library counts its timeouts in fiftieths of a second. The games' loops do not run at that rate (a fast PC turns
- * a waiting loop a thousand times a second), so the calls are taken from the clock. The Apple II has none: there
- * the screen wait of the loop is the measure. */
+/* The library counts its timeouts in fiftieths of a second. On the other machines a waiting loop waits for the screen,
+ * so one call is one tick. The DOS loop does not (a fast PC turns it a thousand times a second): there the ticks are
+ * taken from the clock. */
 static void link_tick(void)
 {
-#ifdef __APPLE2__
-    cslink_frame(&link_session);
-#else
+#ifdef __DOS__
     static clock_t last;
     static unsigned char started;
     clock_t now = clock();
@@ -81,6 +79,8 @@ static void link_tick(void)
     } else last += (clock_t)due * step;
     started = 1;
     while (due--) cslink_frame(&link_session);
+#else
+    cslink_frame(&link_session);
 #endif
 }
 

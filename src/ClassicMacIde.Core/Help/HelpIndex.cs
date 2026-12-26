@@ -400,6 +400,7 @@ public static class HelpLibrary
         ("tutorial/guides/amiga-mod-tracker.md", "tutorial-amiga-mod-tracker", "Amiga MOD tracker tutorial", "Tutorials"),
         ("docs/platforms-and-examples.md", "platforms-and-examples", "Platforms, examples and tests", "Manuals"),
         ("docs/serial-and-transfer.md", "serial-and-transfer", "Serial and transfer components", "Manuals"),
+        ("docs/serial-link.md", "serial-link", "Two-machine games over a null-modem cable", "Manuals"),
         ("docs/development.md", "development", "Development and validation", "Manuals"),
         ("docs/spreadsheet-formulas.md", "spreadsheet-formulas", "Spreadsheet formula language", "Manuals"),
         ("docs/dos-multitasking.md", "dos-multitasking", "MS-DOS desktop design and limits", "Manuals"),

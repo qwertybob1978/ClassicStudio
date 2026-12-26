@@ -61,3 +61,11 @@ Played with the three-button controller; the buttons and what has been tried are
 On these screens Kiln Circuit runs on the whole native 1-bit screen (720 x 348 and 512 x 342) with pictures of its own.
 Edit them in **kiln_herc.cmsprites** (cells of 22 x 14 pixels) and **kiln_mac.cmsprites** (16 x 14); 0 is black,
 1 is lit and 2 is transparent.
+
+## Two machines
+
+On MS-DOS, Commodore 64 and Ultimate, Amiga, Atari ST and Macintosh the New Project dialog also offers a **two machines** edition of the graphics game: each computer runs the game, joined by a
+serial null-modem cable, and the host is the first racer and the joining player the second.
+
+Start the game on both, press **H** (host) on one and **J** (join) on the other; **S** plays on one machine as usual.
+Cable, connectors and tested combinations: [two-machine games](../../../../serial-link.md).

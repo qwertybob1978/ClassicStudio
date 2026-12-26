@@ -33,3 +33,11 @@ Keep the up, down and fire action IDs and the speed, points and two_players sett
 ## Atari 8-bit and ZX Spectrum
 
 Offered on the Spectrum 48K and 128K and on the Atari 800 and 800XL. See [Atari 8-bit](../../../../platforms/atari-8bit.md) and [ZX Spectrum](../../../../platforms/zx-spectrum.md).
+
+## Two machines
+
+On MS-DOS, Commodore 64 and Ultimate, Apple II (text edition), Amiga, Atari ST and Macintosh the New Project dialog also offers a **two machines** edition: each computer runs the game, joined by a
+serial null-modem cable, and the host has the left paddle and the joining player the right one.
+
+Start the game on both, press **H** (host) on one and **J** (join) on the other; **S** plays on one machine as usual.
+Cable, connectors and tested combinations: [two-machine games](../../../../serial-link.md).

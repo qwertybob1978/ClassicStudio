@@ -121,3 +121,11 @@ colours and become red and brown for the opponent). Each 8 x 8 cell can use thre
 Battles saved with an earlier version of the game cannot be loaded. A project made with the earlier two-mission game does not have the new maps and table columns and no longer builds with this version of the IDE; create a new project and copy your artwork across.
 
 Save the assets and build again to regenerate the C tables. File and object IDs used in the campaign are stable. Keep the existing IDs when changing stats or sprite layers so that references in the maps, tech tree and AI still resolve.
+
+## Two machines
+
+On MS-DOS, Amiga, Atari ST and Macintosh the New Project dialog also offers a **two machines** edition: each computer runs the game, joined by a
+serial null-modem cable, and the host leads the legion and the joining player the Syndicate. There is no computer opponent: destroying the other player's headquarters wins. The host's choice of mission counts, there is no campaign progression, and the mouse is not used. Both machines need the same map: MS-DOS with MS-DOS (48 x 48), and Amiga, Atari ST and Macintosh with each other (64 x 64).
+
+Start the game on both, press **H** (host) on one and **J** (join) on the other; **S** plays on one machine as usual.
+Cable, connectors and tested combinations: [two-machine games](../../../../serial-link.md).
