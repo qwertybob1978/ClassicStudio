@@ -84,7 +84,9 @@ function Assert-InstallerPayload {
     foreach ($entry in $entries) {
         # Check directory names too, including empty and hidden directories.
         if ($entry.Name -match '^(\.|images$|hcm-scrape$|roms?$|amiga[ _-]*files|cc65|retro68|open[ _-]*watcom|watcom|pcem|winuae|dosbox|vice$|x64sc\.|x128\.|applewin|applecommander|z88dk|mini[ _-]*vmac|basilisk)' -or
-            $entry.Name -match '(kickstart|workbench|cloanto|system[ _-]*folder|amiga[ _-]*forever)' -or
+            # The wizard's previews are our own screenshots; some show our programs on the Workbench and are named for it.
+            ($entry.Name -match '(kickstart|workbench|cloanto|system[ _-]*folder|amiga[ _-]*forever)' -and
+                -not ($entry.Extension -eq '.png' -and $entry.FullName.Substring($root.Length + 1) -like 'Previews\*')) -or
             $entry.Extension -in '.rom', '.adf', '.dsk', '.hfv', '.img', '.d64', '.d71', '.d81', '.po', '.2mg',
                                  '.hdf', '.hdv', '.woz', '.iso', '.dmg', '.vhd', '.vhdx', '.bin', '.pdb', '.dbg') {
             throw "Prohibited installer payload path: $($entry.FullName.Substring($root.Length + 1))"
