@@ -12,6 +12,9 @@ higher usable mode), **other** (left to another task).
 |---|---|---|---|
 | Amiga (Workbench 3.1) | 320 x 256 full screen; Workbench window with doubled pixels | 640 x 512 interlaced window | done, see below |
 | Amiga 500 (Workbench 1.3) | 640 x 256 window with doubled pixels | 640 x 256 native art | open |
+| MS-DOS Panels, Hercules to 800 x 600 | windowed desktop at the card's own resolution | (already native) | done, see below |
+| MS-DOS Panels, Compaq Portable 386 | 640 x 400 plasma | (already native) | done, run in 86Box |
+| Amiga Panels | 640 x 256 | 640 x 512 interlaced (`video=lace`) | built, see below |
 | Atari ST/STE, mono monitor | text editions, Mars Conquest; mono window editions with dithered art | 640 x 400, native 1-bit art full screen | done, see below |
 | Atari ST/STE, colour | 320 x 200, 16 colours | 640 x 200 has 4 colours only | none |
 | Macintosh Plus, SE, Classic | 512 x 342 1-bit native art | (already native) | done earlier |
@@ -28,6 +31,17 @@ higher usable mode), **other** (left to another task).
 | Mega Drive | 320 x 224 mode | none | none |
 | NES, Master System, Game Gear, Game Boy, Lynx | fixed | none | none |
 | ZX Spectrum, VIC-20, PET, Plus/4, BBC, CPC, Oric, TRS-80, Sorcerer, Osborne, CP/M | one usable mode for these programs | not examined | open |
+
+## Panels desktops
+
+MS-DOS Panels draws at the resolution of its display driver: Hercules 720 x 348, CGA 640 x 200, EGA 640 x 350, VGA
+640 x 480, SVGA 800 x 600 (16 or 256 colours) and the Compaq plasma 640 x 400. Which cards each driver serves and in
+which emulator it was run is listed with the [display drivers](dos-multitasking.md). Resolutions above 800 x 600 are not
+used. In PCem only the machines named there were booted (XT, 286, 386DX and a 486 with an S3 Trio64); the other cards
+PCem emulates were not tried.
+
+Amiga Panels uses a 640 x 256 screen; `video=lace` in its settings file asks for 640 x 512, which has not been run.
+Graphics cards (Picasso96, CyberGraphX) are not supported.
 
 ## DOS VGA, 640 x 480
 

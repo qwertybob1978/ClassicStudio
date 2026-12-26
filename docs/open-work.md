@@ -18,8 +18,9 @@ the example list and the reports of the finished development tasks. These are wo
 - [x] MS-DOS Panels offers VGA for the 8088, V20 and 286 (16 colours).
 - [ ] MS-DOS Panels on the 386 VGA: no Tracker or Tune Deck.
 - [ ] Amiga Panels: no games, File Manager or hardware settings editor (Tracker and Tune Deck are built).
-- [ ] [High-resolution matrix](high-resolution-matrix.md): DOS Panels, Amiga Panels and the PCem cards are not in it.
-- [ ] The example list (`todo-examples.md`, local) is stale: NES, Sega and Lynx games are offered now.
+- [x] [High-resolution matrix](high-resolution-matrix.md): DOS Panels, Amiga Panels and the PCem cards are in it.
+- [ ] [Example list](todo-examples.md): the NES, Sega and Lynx games are offered now but `output/` still holds only their
+  text screen program; rebuild the list with the downloadable binaries.
 
 ### High-resolution windowed applications on desktops
 
