@@ -38,7 +38,7 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
   ([description](https://www.seasip.info/VintagePC/compaq3.html)). The memory layout of that mode is not stated there:
   confirm it from an emulator that models the machine before writing the driver.
 - [ ] Two-player games that work across machines (one protocol, so a Macintosh can play a PC).
-- [ ] A read-only **Review** pane, with a refresh control, in place of the form designer on targets without one.
+- [x] A read-only **Review** pane, with a refresh control, in place of the form designer on targets without one.
 
 ### From the finished development tasks
 

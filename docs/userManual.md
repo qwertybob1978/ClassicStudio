@@ -445,6 +445,23 @@ opens.
 ![Light theme](images/theme-light.png)
 ![Dark theme](images/theme-dark.png)
 
+## Review: preview without a form designer
+
+On targets that have no form designer, the Designer tab is called **Review**. It shows what your program looks like,
+without starting an emulator. It is read-only.
+
+![The Review pane showing a frame of a game](images/ide-review.png)
+
+- **A game with graphics** is built for your computer and draws a real frame.
+- **A program that only prints text** is built for your computer and its output is shown.
+- **Other programs** (those that use the target machine directly) get a sketch: window titles, labels, buttons and
+  printed strings read from the source. Nothing is run.
+
+Opening a project shows only the sketch. Press **Refresh** to build and run it; after that, **Update on save** redraws it
+when you save. The line under the preview says which of the three you see. **Keys to play** are given to the program before the picture is taken, for example `ddss`; a full stop waits one
+frame. Frames and output need gcc (MinGW-w64) on your computer. The preview uses the saved files, and colours, speed and
+sound differ on the real target. A preview runs your program on your computer, so review only code you trust.
+
 ## 4. Build and run
 
 Choose a hardware profile available to the project. Set up its compiler and emulator or hardware as

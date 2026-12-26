@@ -1481,6 +1481,13 @@ widgets but the grid layout) is linked as a library.
 [dos-multitasking.md](dos-multitasking.md#built-in-programs-and-icons). `DosDesktopTests` covers the platform, the generated files and the
 build plan; set `CMS_DESKTOP_OUT` to have it write the suite project to a folder.
 
+## Review pane (`CodeReview.cs`, `MainWindow.Review.cs`)
+
+`CodeReview.Applies` shows the pane where the layout has no designer. `Render` picks, in order: a frame (sources with
+`main.c` and `retro_gfx.h`, built by `HostGameTestDriver` against `retro_gfx_host.c`), the printed output of a portable
+program, or `Sketch`, which reads calls and string literals. Programs run with a five second limit. The pane takes the
+Designer tab's place (`DockWorkspace.SetTitle`), so saved dock layouts keep the id `designer`.
+
 ## Amiga Panels (`platforms/amiga/panels`)
 
 The shared shell of MS-DOS Panels (`dwm_shell.c` and the apps) compiled with amiga-gcc; what belongs to the PC is inside

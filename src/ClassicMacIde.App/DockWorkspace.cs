@@ -21,7 +21,7 @@ internal sealed class DockWorkspace
     private sealed class Entry(string id, string title, UIElement content, bool isDocument, TabItem? tab)
     {
         public string Id { get; } = id;
-        public string Title { get; } = title;
+        public string Title { get; set; } = title;
         public UIElement Content { get; } = content;
         public bool IsDocument { get; } = isDocument;
         public TabItem? Tab { get; } = tab;
@@ -164,6 +164,14 @@ internal sealed class DockWorkspace
     {
         if (_entries.TryGetValue(id, out var entry) && entry.Model is { } model)
             model.Title = entry.Title + (dirty ? " *" : "");
+    }
+
+    /// <summary>Renames a document or pane (the Designer's place is titled "Review" where there is no form designer).</summary>
+    internal void SetTitle(string id, string title)
+    {
+        if (!_entries.TryGetValue(id, out var entry) || entry.Title == title) return;
+        entry.Title = title;
+        if (entry.Model is { } model) model.Title = title;
     }
 
     public void RegisterTool(string id, string title, UIElement content) =>

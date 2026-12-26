@@ -109,6 +109,13 @@ applications (calculator, stopwatch, colour mixer, task list, temperature conver
 |---|---|---|
 | ![LVGL form in a GEM window](docs/images/lvgl-atari-st-gem.png) | ![LVGL form in a RISC OS window](docs/images/lvgl-riscpc-wimp.png) | ![1-bit LVGL form on a Macintosh](docs/images/lvgl-mac-1bit.png) |
 
+## Review pane
+
+Targets without a form designer show a read-only **Review** tab in its place: a real frame of a game, the text output of
+a console program, or a sketch from the source ([user manual](docs/userManual.md#review-preview-without-a-form-designer)).
+
+![The Review pane](docs/images/ide-review.png)
+
 ## MS-DOS Panels: a multitasking window system
 
 The **MS-DOS Panels** platform builds a windowing system for a PC with an 8088 or NEC V20 (or, as a 32-bit protected mode build, a 386 with VGA): FreeRTOS tasks, LVGL windows,

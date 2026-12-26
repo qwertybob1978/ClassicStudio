@@ -21,6 +21,7 @@ public partial class MainWindow
     private void InitializeDock()
     {
         WorkspaceTabs.Attach(DockHost);
+        InitializeReview();
         foreach (var tab in new[] { DesignerTab, CodeTab, FlowTab })
         {
             DockStaging.Children.Remove(tab);
@@ -111,7 +112,9 @@ public partial class MainWindow
     /// </summary>
     private void EnforceToolRules(bool force)
     {
-        WorkspaceTabs.ApplyRelevance(WorkspaceTabs.SelectedId, force);
+        // The Review pane takes the Designer's place without the designer's side panes.
+        var front = WorkspaceTabs.SelectedId;
+        WorkspaceTabs.ApplyRelevance(front == EditorIds.Designer && !_editorLayout.Designer ? "review" : front, force);
         _dockDesigner = _editorLayout.Designer;
         ApplyMusicDesignerState(force: true);
     }

@@ -90,7 +90,7 @@ public partial class MainWindow
         };
         _manualPreview = new TextBox
         {
-            IsReadOnly = true, FontFamily = mono, FontSize = 12, Background = Brushes.Black, Foreground = Brushes.LightGray,
+            IsReadOnly = true, FontFamily = mono, FontSize = 12, Background = Brushes.Black, Foreground = Brushes.LightGray, Tag = "art",
             Margin = new Thickness(4), Padding = new Thickness(6), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
         };
         _manualPreviewTitle = new TextBlock { Margin = new Thickness(4) };
