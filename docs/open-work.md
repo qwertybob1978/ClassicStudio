@@ -5,6 +5,51 @@ update the document it came from in the same change.
 
 Marks: `[x]` done, `[~]` in progress, `[ ]` open, `[!]` blocked (needs hardware, a ROM or a decision).
 
+## Inventory of 2026-12-26
+
+Checked against the New Project wizard (every platform, hardware and template), the documentation links, the matrices,
+the example list and the reports of the finished development tasks. These are worked through first.
+
+### Wizard and matrix gaps
+
+- [ ] Colour Macintosh (Mac II 13 and 16 inch, LC III) offers no templates in the wizard although the high-resolution
+  games were built and run on the LC III; Color Classic and PowerBook 165c likewise.
+- [ ] DOS VGA and VGA 640 x 480 are flagged "design and code generation only", although their games and applications
+  build and run.
+- [ ] MS-DOS Panels has no VGA hardware for the 8088 or 286: only Hercules, CGA and the 386 in protected mode.
+- [ ] MS-DOS Panels on the 386 VGA: no Tracker or Tune Deck.
+- [ ] Amiga Panels: one template; no games, File Manager, Tracker, Tune Deck or hardware settings editor.
+- [ ] [High-resolution matrix](high-resolution-matrix.md): DOS Panels, Amiga Panels and the PCem cards are not in it.
+- [ ] The example list (`todo-examples.md`, local) is stale: NES, Sega and Lynx games are offered now.
+
+### High-resolution windowed applications on desktops
+
+Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Workbench, GEM and the RISC OS Wimp.
+
+- [ ] Check each at the high-resolution profile of its machine (Risc PC and Archimedes 640 x 480, Amiga Workbench 3.1,
+  colour Macintosh, Atari ST mono) and offer them there in the wizard.
+- [ ] Windowed tracker and music player for RISC OS, GEM, Amiga and Macintosh (only MS-DOS Panels has them).
+- [ ] Windowed file manager and RetroLink for those desktops where the system has none of its own.
+
+### New targets and features
+
+- [ ] Compaq Portable 386 (and Portable III): amber gas plasma, 640 x 400, a superset of CGA with doubled lines;
+  bit 0 of port 23C6h selects 400-line graphics
+  ([description](https://www.seasip.info/VintagePC/compaq3.html)). The memory layout of that mode is not stated there:
+  confirm it from an emulator that models the machine before writing the driver.
+- [ ] Two-player games that work across machines (one protocol, so a Macintosh can play a PC).
+- [ ] A read-only **Review** pane, with a refresh control, in place of the form designer on targets without one.
+
+### From the finished development tasks
+
+- [ ] No game of the high-resolution rounds was played through; sound was not checked; the Atari STE profile was not run.
+- [ ] Panels: no Voodoo driver, no S3 fills, no VBE linear framebuffer; sound not recorded in PCem; EMS not checked on
+  the XT or 286; a third-party mouse driver not proven; Lantern Reach, Thistle Raid and Ridgefall not in windows.
+- [ ] Courses: IDE menu steps not clicked through; statements about ISTQB, Scrum, Agile and the books not checked
+  online; the measurements of course 3 predate the music player.
+- [ ] The RetroBASIC runtime build test for the Osborne 1 fails with z88dk (seen 2026-12-26, cause unknown).
+- [ ] The IDE was not clicked through for Build & Run on MS-DOS Panels or Amiga Panels.
+
 ## Defects
 
 - [x] The 8-SID "In the Hall of the Mountain King" tutorial (C64 Ultimate) did not build (it now plays 15 of its 18 tracks).
@@ -177,7 +222,6 @@ The matrix is in [high-resolution editions](high-resolution-matrix.md).
 - [x] File Manager, run-length encoded icons, graphical spreadsheet, RetroLink window.
 - [x] 25 graphics games in windows, with a template (HCM on the 386 only).
 - [ ] Lantern Reach, Thistle Raid and Ridgefall in windows (they need a window backend of their own).
-- [ ] Graphical tracker and music player in windows.
 - [ ] Load programs from disk, so that more than about six games can be installed.
 - [ ] Colour surfaces for games and desktop applications in windows (still white on black).
 - [x] Resize windows, mouse cursor shapes, mouse support in the menus, prompts and built-in programs.
@@ -192,7 +236,7 @@ The matrix is in [high-resolution editions](high-resolution-matrix.md).
 - [ ] Tracker and Tune Deck on real hardware and PCem; SB16, GUS, WSS, MIDI and the other cards have not been run there.
 - [ ] Keep module samples in Panels songs (they are replaced by synthesized instruments); smaller song patterns in
   memory, so the games suite can also play music.
-- [ ] Port Panels to the Amiga 500 and 1200 ([design](amiga-panels.md)).
+- [x] Port Panels to the Amiga 500 and 1200, first stage ([design](amiga-panels.md)).
 
 ## Amiga Panels (MS-DOS Panels on the Amiga 500 and 1200)
 
@@ -212,9 +256,9 @@ Start when the other work above is done.
 - [ ] Test the games again after the conversion.
 - [ ] Put an index at the top of the user manual for reading it on the web.
 
-## Programming courses (after the coding standard)
+## Programming courses
 
-- [ ] Five courses: C from the beginning, RetroBASIC, FreeRTOS in depth, game design, and requirements to testing (the outline is kept locally).
+- [x] Five [courses](courses/README.md): C from the beginning, RetroBASIC, FreeRTOS in depth, game design, and requirements to testing.
 
 ## Progress log
 

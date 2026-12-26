@@ -19,7 +19,7 @@ task with one window. This document holds the lasting architecture and the stage
 | 9 | Colour: dithered 1-bit, 16 and 256 colours, window schemes | built, tested in DOSBox |
 | 8 | DOS LVGL forms as programs | built, tested in DOSBox |
 | 10 | Tracker and Tune Deck music windows | built, tested in DOSBox (audio captured); not run on real hardware or PCem |
-| 11 | Amiga 500 and 1200 | **not built** ([design](amiga-panels.md)) |
+| 11 | Amiga 500 and 1200 | first stage built ([Amiga Panels](amiga-panels.md)) |
 
 ## Music: Tracker and Tune Deck
 
