@@ -53,7 +53,8 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
   the XT or 286; a third-party mouse driver not proven; Lantern Reach, Thistle Raid and Ridgefall not in windows.
 - [ ] Courses: IDE menu steps not clicked through; statements about ISTQB, Scrum, Agile and the books not checked
   online; the measurements of course 3 predate the music player.
-- [ ] The RetroBASIC runtime build test for the Osborne 1 fails with z88dk (seen 2026-12-26, cause unknown).
+- [x] The RetroBASIC runtime build test for the Osborne 1 (failed once with z88dk on 2026-12-26; it passed when run again
+  the same day).
 - [ ] The IDE was not clicked through for Build & Run on MS-DOS Panels or Amiga Panels.
 
 ## Defects
