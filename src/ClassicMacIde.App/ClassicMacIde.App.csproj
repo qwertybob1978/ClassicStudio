@@ -68,7 +68,7 @@
     <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
     <AssemblyName>ClassicStudio</AssemblyName>
     <Product>ClassicStudio</Product>
-    <Version>0.3</Version>
+    <Version>0.4</Version>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
