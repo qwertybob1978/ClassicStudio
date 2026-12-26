@@ -20,6 +20,8 @@ run in its emulator. The bugs found are fixed. What could not be checked here:
 - CP/M: the IDE has no emulator for it.
 - Macintosh SE: only the Mac Plus build of Mini vMac is installed; the program ran as a Mac Plus.
 - Sound was not checked in this run.
+- Installer in Windows Sandbox (0.4): install, wizard, build and run of a C64 game passed. The tool script
+  `install-tools.ps1` stops at its agreement as it should; a full download run needs a person to agree.
 
 ### Wizard and matrix gaps
 
