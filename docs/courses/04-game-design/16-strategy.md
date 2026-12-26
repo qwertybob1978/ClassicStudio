@@ -18,6 +18,10 @@ squares are hidden. Terrain slows or blocks movement.
 [Mars Conquest](../../games/types/strategy/rts/mars-conquest.md) changes the objective from mission to mission: collect, destroy, survive, reach a place.
 The same units feel different.
 
+![Watershed Councils, a turn-based strategy game on a map.](../../images/overview/watershed-strategy-dos-vga.png)
+
+*Watershed Councils, a turn-based strategy game on a map.*
+
 ## Follow along
 
 Open the Watershed map in the **Map** editor (`watershed.cmhex`). Move a river or a forest, save, export, build and play

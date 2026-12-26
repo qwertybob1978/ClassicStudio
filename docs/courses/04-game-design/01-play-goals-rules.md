@@ -21,6 +21,10 @@ Look at [Depot Shift](../../games/types/puzzle/logic-and-spatial/sokoban-puzzle.
 short: you push one crate at a time and you cannot pull. The challenge comes from these rules. A crate in a corner can
 never leave it again, so you must think before you move.
 
+![Cellar Chase: a clear goal (collect the dots) and clear rules (do not get caught).](../../images/overview/cellar-chase-dos-vga.png)
+
+*Cellar Chase: a clear goal (collect the dots) and clear rules (do not get caught).*
+
 ## Follow along
 
 In ClassicStudio make and run five games (*File > New*, platform MS-DOS, a graphical game template, **Build & Run**):

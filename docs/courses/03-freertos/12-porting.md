@@ -118,6 +118,10 @@ activity must be cut into steps by hand. FreeRTOS can also run cooperatively (`c
 
 Build this one without the kernel: `wcl -za99 -bt=dos c12.c`, or with any C compiler on your PC.
 
+![The same desktop code on an Amiga, on a small scheduler instead of the DOS port.](../../images/amiga-panels.png)
+
+*The same desktop code on an Amiga, on a small scheduler instead of the DOS port.*
+
 ## Exercises
 
 1. Add a third task with one step to the cooperative program. **Check:** it prints once, after the first `long 1`.

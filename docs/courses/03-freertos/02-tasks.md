@@ -108,6 +108,10 @@ static const char *const states[] = { "running", "ready", "blocked", "stopped", 
 In Panels the shell (the task that draws the screen) has priority 2 and every program has priority 1. So the screen and
 the input stay alive even when a program is busy.
 
+![The Task Manager lists the tasks that the kernel runs.](../../images/dos-desktop-taskman.png)
+
+*The Task Manager lists the tasks that the kernel runs.*
+
 ## Follow along
 
 Save the program as `c02.c` in an empty folder of your own. Open a Windows command prompt in that folder and run the

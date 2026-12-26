@@ -17,6 +17,10 @@ it: clear a cellar, get a harder one.
 [Metro Planner](../../games/types/simulation/city-builder/metro-planner.md) has a slow loop: look at the city, choose a tool, place something, advance a month,
 read the result. The pleasure comes from seeing the city answer.
 
+![Depot Shift: look, push, check the goal squares, and again.](../../images/overview/depot-shift-dos-vga.png)
+
+*Depot Shift: look, push, check the goal squares, and again.*
+
 ## Follow along
 
 Run both games. Time one round of each loop with a watch. Draw each loop as boxes with arrows.

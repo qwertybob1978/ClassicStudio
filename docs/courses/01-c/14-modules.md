@@ -127,6 +127,10 @@ All the state is in a `Counter` that the caller owns. So a program can have many
 The games keep their state in `static` variables of the engine instead. That is simpler and small, but allows only one
 game at a time. Choose what the program needs.
 
+![A new project: the wizard creates the source files that this chapter splits into modules.](../../images/start-wizard.png)
+
+*A new project: the wizard creates the source files that this chapter splits into modules.*
+
 ## Follow along
 
 1. In a Depot Shift project, open `depot_engine.h`. Check that it includes no drawing header.

@@ -16,6 +16,10 @@ Feel comes from numbers. In [Ember Ledges](../../games/types/action/platform/sin
 floatier jump. The levels are built for a jump of about 30 pixels, with ledges three rows apart and gaps of at most two
 squares. Change the jump and you change the levels too.
 
+![The Game Tests pane plays scripted keys, which helps you check the controls.](../../images/game-tests-pane.png)
+
+*The Game Tests pane plays scripted keys, which helps you check the controls.*
+
 ## Follow along
 
 1. Make an Ember Ledges project and run it. Jump ten times.

@@ -13,6 +13,10 @@ do?" "What surprised you?"
 The **Tests** pane of the IDE plays a game by script and shows whether each ending can still be reached. That tells you the
 game works; only people can tell you whether it is good. See [game tests](../../userManual.md#7-game-tests-tests-pane).
 
+![Scripted tests repeat a play session; people find what scripts do not.](../../images/game-tests-pane.png)
+
+*Scripted tests repeat a play session; people find what scripts do not.*
+
 ## Follow along
 
 In one of your template projects choose *Window > Editors > Tests*, then **Generate all** and **Run all** (needs gcc).

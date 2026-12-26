@@ -59,6 +59,14 @@ END SUB
 `entry.TEXT` reads and sets the text box, `items.ADD` adds a row, `items.COUNT` counts rows, and `MSGBOX` shows a message.
 Choose the template **RetroBASIC window application** for your project, then replace `src/main.bas`.
 
+![A RetroBASIC window on the Atari ST (GEM).](../../images/retrobasic/window-atari-st-gem.png)
+
+*A RetroBASIC window on the Atari ST (GEM).*
+
+![The same kind of window on the Amiga Workbench.](../../images/retrobasic/window-amiga-workbench.png)
+
+*The same kind of window on the Amiga Workbench.*
+
 ## Follow along
 
 Build and run. Type an item, press Tab to reach **Add**, press Enter. Then press Add with an empty box.

@@ -82,6 +82,10 @@ VICE emulator. On DOS the same program says that there is none:
 
 `HAS("graphics")` is -1 (true) only where these statements work.
 
+![What coloured graphics on a DOS screen look like.](../../images/games/depot-dos-vga.png)
+
+*What coloured graphics on a DOS screen look like.*
+
 ## Exercises
 
 1. Make the star move up and down as well, bouncing from all four sides. **Check:** it never overwrites the frame.

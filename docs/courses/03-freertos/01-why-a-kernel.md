@@ -81,6 +81,10 @@ the task). `vTaskStartScheduler` starts the kernel. It returns only after some t
 `vTaskDelay(9)` means "wake me after 9 ticks, about half a second". While `ping` sleeps, `pong` can run. A task function
 must never simply return: it deletes itself with `vTaskDelete(NULL)`.
 
+![MS-DOS Panels: several programs on screen at once, each one a FreeRTOS task.](../../images/dos-desktop-taskman.png)
+
+*MS-DOS Panels: several programs on screen at once, each one a FreeRTOS task.*
+
 ## Follow along
 
 Save the program as `c01.c` in an empty folder of your own. Open a Windows command prompt in that folder and run the

@@ -180,3 +180,7 @@ Check for the current edition:
 - The Open Watcom documentation.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*
+![A larger program built from the same parts: the spreadsheet on DOS.](../../images/apps/spreadsheet-dos-vga.png)
+
+*A larger program built from the same parts: the spreadsheet on DOS.*
+

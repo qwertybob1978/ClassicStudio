@@ -16,6 +16,10 @@ Most games here keep the rules in an **engine** file and the drawing in another.
 the world by one frame and the drawing code reads the result. This split makes it possible to test the rules without a
 screen. If programming is new to you, take [course 1](../01-c/README.md) first, or ask a programmer to help with this part.
 
+![The program that reads the assets.](../../images/ide-code-editor.png)
+
+*The program that reads the assets.*
+
 ## Follow along
 
 Open `src/maze_engine.h` of a Cellar Chase project. Find where a dot is eaten. Do not change anything yet. Then follow

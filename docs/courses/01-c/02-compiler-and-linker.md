@@ -157,6 +157,10 @@ the end is how Open Watcom writes function names in object files.
 
 In a ClassicStudio project the same messages appear in the **Output** pane, and in the **Problems** tab.
 
+![The code editor of ClassicStudio, where you read the code that the compiler turns into a program.](../../images/ide-code-editor.png)
+
+*The code editor of ClassicStudio, where you read the code that the compiler turns into a program.*
+
 ## Follow along
 
 1. Create the three files above and build with `wcl`.

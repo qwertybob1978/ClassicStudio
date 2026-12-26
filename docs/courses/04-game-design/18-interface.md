@@ -16,6 +16,10 @@ speed, time, lap and position: four values a racer needs. The repository has a r
 black-and-white Macintosh): art and layout are made for that screen, not converted from colour. Look at how
 [HCM](../../games/types/adventure/investigation/hcm.md) appears in the screenshots of its editions.
 
+![Sunset Circuit keeps speed and time in view without covering the road.](../../images/overview/sunset-circuit-dos-vga.png)
+
+*Sunset Circuit keeps speed and time in view without covering the road.*
+
 ## Follow along
 
 Run one game on a one-colour and a colour profile. Draw both screens and mark what differs.

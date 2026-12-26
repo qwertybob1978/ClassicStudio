@@ -10,6 +10,10 @@ A release has a version number, a change list, the built files, the manual, the 
 the tag of the released version in git, so that you can rebuild it. **Maintenance** means: repair faults, adapt to new
 environments, add features, and keep the code easy to change.
 
+![Releasing for an old computer can mean writing a floppy disk.](../../images/apps/floppy-write.png)
+
+*Releasing for an old computer can mean writing a floppy disk.*
+
 ## Follow along
 
 Make a release of your spreadsheet: update the manual text for `MEDIAN`, tag the commit (`git tag v1.1`), build from the

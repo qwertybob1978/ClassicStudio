@@ -17,6 +17,10 @@ The **Sprites** editor draws with the left button and erases with the right; **A
 
 Readability comes first. A figure must stand out from the floor. On a one-colour screen use outline, pattern and shape.
 
+![Pictures are edited pixel by pixel in an editor.](../../images/editors/charset.png)
+
+*Pictures are edited pixel by pixel in an editor.*
+
 ## Follow along
 
 In your project open the **Sprites** editor. Change the worker. Save, export, build.

@@ -10,6 +10,37 @@ At the end the numbers and texts of your game are in editable tables.
 **Rules** pack (`twentyone.cmrules`: start chips, bets, dealer rule). Mars Conquest keeps even its story in a table, so it
 can be changed and translated in the editor.
 
+![The rules editor changes how a game behaves without changing its code.](../../images/editors/rules.png)
+
+*The rules editor changes how a game behaves without changing its code.*
+
+The start of the tuning table of Starfall Guard, from [arcade.cmdata](../../../src/ClassicMacIde.Core/Platforms/Source/Games/arcade.cmdata). Each column has limits, so a typing mistake cannot create an impossible game:
+
+```json
+{
+  "Format": "cmdata",
+  "Version": 1,
+  "Tables": [
+    {
+      "Name": "tuning",
+      "Columns": [
+        {
+          "Name": "lives",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 9
+        },
+        {
+          "Name": "cannon_speed",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 4
+        },
+        {
+          "Name": "shot_speed",
+          "Type": "UInt8",
+```
+
 ## Follow along
 
 Open `twentyone.cmrules` in the **Rules** editor of a Twenty-One project. Change `dealer_stands`, press **Validate**,

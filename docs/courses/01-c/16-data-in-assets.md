@@ -50,6 +50,10 @@ reaches level 3.
 - A table has limits (a `Min` and a `Max`), and the editor keeps them.
 - One change in one place affects every machine that the game is built for.
 
+![An editor for data that lives outside the program code.](../../images/editors/rules.png)
+
+*An editor for data that lives outside the program code.*
+
 ## Follow along
 
 1. Create an **Ember Ledges (graphics)** project. Open `assets/data/ledge.cmdata` in the **Data** editor. Look at the

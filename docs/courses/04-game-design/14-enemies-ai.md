@@ -19,6 +19,10 @@ The computer player of [Flip Fields](../../games/types/board/reversi/flip-fields
 discs. On medium and hard it looks several moves ahead and values corners highly. The easy rule is simple and plays
 badly, which is useful.
 
+![The ghosts of Cellar Chase are the enemies studied here.](../../images/overview/cellar-chase-c64.png)
+
+*The ghosts of Cellar Chase are the enemies studied here.*
+
 ## Follow along
 
 Play Flip Fields on easy and on hard. In Cellar Chase, stand still in one place and watch the two ghosts.

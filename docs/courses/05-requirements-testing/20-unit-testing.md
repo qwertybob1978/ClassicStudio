@@ -25,6 +25,10 @@ static void check(const char *name, int condition)
 
 The program returns 0 when everything passed, so that scripts can see it.
 
+![Test results in the IDE.](../../images/game-tests-pane.png)
+
+*Test results in the IDE.*
+
 ## Follow along
 
 Look at the test files of chapters 17, 18 and 21. Add one check of your own to one of them and make it fail on purpose.

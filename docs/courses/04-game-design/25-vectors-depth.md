@@ -16,6 +16,10 @@ At the end you know how the repository makes depth, and what it costs a designer
 Lantern Reach draws wireframe ships with a shared mesh engine; meshes are edited in the **Mesh** editor. Depth changes the
 design: the player sees less of what is coming, so warnings and size carry information.
 
+![Lantern Reach draws space with lines only.](../../images/lantern-reach-hercules.png)
+
+*Lantern Reach draws space with lines only.*
+
 ## Follow along
 
 Make a Sunset Circuit project. Change one segment in the **Track** editor to a sharp curve. Build and drive it.

@@ -17,6 +17,10 @@ is one attempt at the final answer.
 
 Each part has a design reason: time cost makes questions matter; gates give an order; one attempt makes the end count.
 
+![Crypt Delve: a small story told through its rooms.](../../images/overview/crypt-delve-dos-vga.png)
+
+*Crypt Delve: a small story told through its rooms.*
+
 ## Follow along
 
 Play one case. Write down each clue, where you found it and what it ruled out.

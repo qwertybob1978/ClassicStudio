@@ -15,6 +15,10 @@ A ClassicStudio project has `src/` (code and generated files), `assets/` (conten
 `build/`. The content is edited with editors and exported to headers when you build. Designers can then change the game
 without touching the code. [User manual: the workspace](../../userManual.md#2-the-workspace).
 
+![The wizard creates the project layout for you.](../../images/start-wizard.png)
+
+*The wizard creates the project layout for you.*
+
 ## Follow along
 
 1. Make a Depot Shift project.

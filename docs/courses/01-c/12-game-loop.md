@@ -108,6 +108,10 @@ int main(void)
 height 27
 ```
 
+![Depot Shift on a Hercules screen: every move is one turn of the game loop.](../../images/games/depot-dos-hercules.png)
+
+*Depot Shift on a Hercules screen: every move is one turn of the game loop.*
+
 ## Follow along
 
 1. Create an **Ember Ledges (graphics)** project (Hercules profile). Build, play and jump with `W` or the space bar.

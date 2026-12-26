@@ -11,6 +11,10 @@ tile maps with objects (Cellar Chase: walls, the keeper **P** and the ghosts **A
 strategy maps (Watershed). The Level editor of Cellar Chase has **Validate**, which reports dots that the keeper cannot
 reach. A tool that checks content saves many hours. See [editing a level](../../userManual.md#editing-a-level).
 
+![A map editor: you paint the level and see it at once.](../../images/terrain-editor.png)
+
+*A map editor: you paint the level and see it at once.*
+
 ## Follow along
 
 Make a Cellar Chase project, open `assets/levels/maze.cmlevel`, close a corridor so that a dot cannot be reached, and

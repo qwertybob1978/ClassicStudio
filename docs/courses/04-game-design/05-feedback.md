@@ -19,6 +19,10 @@ the plunger, and a multiplier. The bar tells you, before the ball moves, how har
 [Cellar Chase](../../games/types/maze/maze/maze-chase.md) plays a blip for each dot, a rising sound for the power lantern and a falling sound
 when you are caught. **M** turns the sound off and on.
 
+![Pinball gives feedback all the time: lights, score and sound.](../../images/overview/orbit-pinball-dos-vga.png)
+
+*Pinball gives feedback all the time: lights, score and sound.*
+
 ## Follow along
 
 Play Cellar Chase for two minutes with sound, then press **M** and play again. Then play Orbit Pinball once with your

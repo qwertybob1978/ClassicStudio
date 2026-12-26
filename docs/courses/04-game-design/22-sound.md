@@ -15,6 +15,10 @@ The **Sound** editor is a tracker: a tool where you place notes in rows. Machine
 SID chip three, the Amiga four. **Test tune** puts a built-in tune in the song, so you can test a machine before you
 compose. See [sound](../../userManual.md#sound) and the [sound tutorial](../../sound-tutorial.md).
 
+![The Music Designer for DOS sound.](../../images/music-designer-dos.png)
+
+*The Music Designer for DOS sound.*
+
 ## Follow along
 
 Open the sound document of your project. Press **Test tune** and listen. Use Undo, then change one effect.

@@ -119,6 +119,10 @@ The shell starts a program like this:
 
 [dos-multitasking.md](../../dos-multitasking.md) describes the design and its limits.
 
+![A design with several tasks: the Tracker plays music while its window and the desktop stay responsive.](../../images/dos-panels-tracker.png)
+
+*A design with several tasks: the Tracker plays music while its window and the desktop stay responsive.*
+
 ## Follow along
 
 Save the program as `c10.c` in an empty folder of your own. Open a Windows command prompt in that folder and run the

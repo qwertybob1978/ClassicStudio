@@ -16,6 +16,10 @@ At the end you can put the numbers of a game in a table and find a broken one.
 Its manual gives a rule for editors: keep each local selling price at or below the purchase price, so that nobody can
 make money without leaving port. That is an exploit prevented by a rule about numbers.
 
+![Metro Planner: money, costs and income shape every decision.](../../images/overview/metro-planner-dos-vga.png)
+
+*Metro Planner: money, costs and income shape every decision.*
+
 ## Follow along
 
 Copy the prices of the four ports into a spreadsheet (your own, or the one of ClassicStudio). For each route, calculate

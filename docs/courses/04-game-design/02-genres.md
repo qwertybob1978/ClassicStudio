@@ -18,6 +18,18 @@ with the same story can feel completely different when one asks you to aim and t
 The repository lists its archetypes in the [game progress list](../../game-progress.md) and the manuals under
 `docs/games/types`. The folders are a simple sorting by genre.
 
+![A shooting game.](../../images/overview/starfall-guard-dos-vga.png)
+
+*A shooting game.*
+
+![A card game.](../../images/overview/twentyone-table-dos-vga.png)
+
+*A card game.*
+
+![A management game.](../../images/overview/harbor-management-dos-vga.png)
+
+*A management game.*
+
 ## Follow along
 
 Open five of the game manuals. For each, name the core mechanic as one verb. Then make a table: game, verb, real time or

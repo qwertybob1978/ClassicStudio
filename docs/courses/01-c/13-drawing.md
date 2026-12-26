@@ -59,6 +59,14 @@ The DOS code **clips**: it cuts a rectangle to the screen before drawing.
     if (y1 > RETRO_GFX_HEIGHT) y1 = RETRO_GFX_HEIGHT;
 ```
 
+![The same game drawn for Hercules, in black and white ...](../../images/games/depot-dos-hercules.png)
+
+*The same game drawn for Hercules, in black and white ...*
+
+![... and for VGA, in colour. The rules are the same; only the drawing code differs.](../../images/games/depot-dos-vga.png)
+
+*... and for VGA, in colour. The rules are the same; only the drawing code differs.*
+
 ## Practise on a small screen of your own
 
 To understand drawing, draw into an array of characters and print it:
