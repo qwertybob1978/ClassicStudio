@@ -48,8 +48,8 @@ public sealed class DocumentationLinkTests
         }
     }
 
-    /// <summary>Markdown lines outside fenced code blocks, with inline code spans blanked out.</summary>
-    private static IEnumerable<string> ProseLines(string path)
+    /// <summary>Markdown lines outside fenced code blocks, with inline code spans blanked out unless a heading is wanted whole.</summary>
+    private static IEnumerable<string> ProseLines(string path, bool blankCode = true)
     {
         var inFence = false;
         foreach (var line in File.ReadLines(path))
@@ -63,7 +63,7 @@ public sealed class DocumentationLinkTests
 
             if (!inFence)
             {
-                yield return Regex.Replace(line, "`[^`]*`", "``");
+                yield return blankCode ? Regex.Replace(line, "`[^`]*`", "``") : line;
             }
         }
     }
@@ -92,7 +92,8 @@ public sealed class DocumentationLinkTests
     {
         var anchors = new HashSet<string>(StringComparer.Ordinal);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var line in ProseLines(markdownPath))
+        // GitHub makes a heading's anchor from its code spans too.
+        foreach (var line in ProseLines(markdownPath, blankCode: false))
         {
             var match = HeadingPattern.Match(line);
             if (!match.Success)

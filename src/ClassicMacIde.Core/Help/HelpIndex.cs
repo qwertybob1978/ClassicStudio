@@ -213,8 +213,6 @@ public sealed class HelpIndex
             return new HelpLink(HelpLinkKind.Topic, sourceId, href);
         }
 
-        // GitHub keeps a hyphen for every dropped character (" > " gives two); the help slugs have one.
-        anchor = Regex.Replace(anchor, "-{2,}", "-");
         return _anchors.TryGetValue(sourceId + "#" + anchor, out var topicId)
             ? new HelpLink(HelpLinkKind.Topic, topicId, href)
             : new HelpLink(HelpLinkKind.Broken, null, href);
@@ -244,6 +242,10 @@ public sealed class HelpIndex
 
         return broken;
     }
+
+    /// <summary>The anchor GitHub gives a heading, which the contents lists of the manuals link to.</summary>
+    private static string GitHubSlug(string heading) =>
+        Regex.Replace(heading.Replace("`", string.Empty).ToLowerInvariant(), @"[^\w\- ]", string.Empty).Replace(' ', '-');
 
     public static string Slug(string heading, bool keepNumber = false)
     {
@@ -282,6 +284,7 @@ public sealed class HelpIndex
                 if (ReferenceEquals(current, root) && root.Blocks.Count == 0 && builders.Count == 1)
                 {
                     _anchors[source.Id + "#" + Slug(block.Text)] = root.Id;
+                    _anchors[source.Id + "#" + GitHubSlug(block.Text)] = root.Id;
                     continue;
                 }
             }
@@ -305,6 +308,7 @@ public sealed class HelpIndex
 
                 current = topic;
                 _anchors[source.Id + "#" + slug] = topic.Id;
+                _anchors[source.Id + "#" + GitHubSlug(block.Text)] = topic.Id;
                 _anchors[source.Id + "#" + Slug(block.Text, keepNumber: true)] = topic.Id;
                 continue;
             }
@@ -312,6 +316,7 @@ public sealed class HelpIndex
             if (block.Kind == BlockKind.Heading)
             {
                 _anchors.TryAdd(source.Id + "#" + Slug(block.Text), current.Id);
+                _anchors.TryAdd(source.Id + "#" + GitHubSlug(block.Text), current.Id);
                 _anchors.TryAdd(source.Id + "#" + Slug(block.Text, keepNumber: true), current.Id);
             }
 
