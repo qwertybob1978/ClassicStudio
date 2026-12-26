@@ -54,6 +54,12 @@ public class RetroPlatformWizardTests
         Assert.True(plus.CanBuildAndRun);
         Assert.Equal(new GraphicsProfile(512, 342, 1, PaletteModel.Fixed), plus.Graphics);
         Assert.False(system7.Hardware.Single(hardware => hardware.Id == "mac-ii-68k").CanBuildAndRun);
+        foreach (var id in new[] { "mac-lc-iii-68k", "mac-color-classic-68k", "mac-powerbook-165c-68k" })
+            Assert.True(system7.Hardware.Single(hardware => hardware.Id == id).CanBuildAndRun, id);
+        // Every 68k Macintosh is offered programs; the Power Macintosh has no compiler.
+        foreach (var hardware in system7.Hardware)
+            Assert.Equal(hardware.Id != "power-mac-6100-ppc",
+                mac.GetTemplates(system7, hardware, RetroSoftwareType.Game).Count > 0);
         Assert.DoesNotContain(
             mac.Versions.Single(version => version.Id == "system-6").Hardware,
             hardware => hardware.Id == "mac-ii-68k");

@@ -12,10 +12,9 @@ the example list and the reports of the finished development tasks. These are wo
 
 ### Wizard and matrix gaps
 
-- [ ] Colour Macintosh (Mac II 13 and 16 inch, LC III) offers no templates in the wizard although the high-resolution
-  games were built and run on the LC III; Color Classic and PowerBook 165c likewise.
-- [ ] DOS VGA and VGA 640 x 480 are flagged "design and code generation only", although their games and applications
-  build and run.
+- [x] Colour Macintosh (Mac II, LC III, Color Classic, PowerBook 165c) is offered its templates in the wizard; the Mac II
+  profiles build but have no emulator here.
+- [x] DOS VGA and VGA 640 x 480 are no longer flagged "design and code generation only" (a designer form on them still is).
 - [ ] MS-DOS Panels has no VGA hardware for the 8088 or 286: only Hercules, CGA and the 386 in protected mode.
 - [ ] MS-DOS Panels on the 386 VGA: no Tracker or Tune Deck.
 - [ ] Amiga Panels: one template; no games, File Manager, Tracker, Tune Deck or hardware settings editor.
@@ -35,8 +34,11 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
 
 - [ ] Compaq Portable 386 (and Portable III): amber gas plasma, 640 x 400, a superset of CGA with doubled lines;
   bit 0 of port 23C6h selects 400-line graphics
-  ([description](https://www.seasip.info/VintagePC/compaq3.html)). The memory layout of that mode is not stated there:
-  confirm it from an emulator that models the machine before writing the driver.
+  ([description](https://www.seasip.info/VintagePC/compaq3.html)). Memory layout, read from the
+  [86Box emulator source](https://github.com/86Box/86Box/blob/master/src/video/vid_cga_compaq_plasma.c): segment B800h,
+  80 bytes a line, four banks of 2000h bytes (line y at (y & 3) * 2000h + (y / 4) * 80), leftmost pixel in bit 7.
+  Detect it by "COMPAQ" at F000:FFEAh and monitor type 4 in bits 4 to 7 of port 1BC6h. Neither source gives a BIOS
+  mode number for 400 lines, so the program sets the CGA graphics mode and then the port bit.
 - [ ] Two-player games that work across machines (one protocol, so a Macintosh can play a PC).
 - [x] A read-only **Review** pane, with a refresh control, in place of the form designer on targets without one.
 

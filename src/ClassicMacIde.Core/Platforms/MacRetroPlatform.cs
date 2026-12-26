@@ -92,7 +92,9 @@ public sealed class MacRetroPlatform : IDesignerPlatform
     {
         ArgumentNullException.ThrowIfNull(version);
         ArgumentNullException.ThrowIfNull(hardware);
-        var lvgl = softwareType == RetroSoftwareType.Desktop && hardware.CanBuildAndRun
+        // Templates need a compiler (68k), not an emulator: the Macintosh II profiles build but have no emulator here.
+        var builds = TargetProfiles.Any(profile => profile.Id == hardware.Id && profile.CanBuild);
+        var lvgl = softwareType == RetroSoftwareType.Desktop && builds
             ? [new RetroProjectTemplate(
                 Source.MacLvglForm.TemplateId, "LVGL form",
                 "A window built from LVGL widgets (the same widget set as DOS and the Amiga), drawn through QuickDraw. " +
@@ -102,12 +104,12 @@ public sealed class MacRetroPlatform : IDesignerPlatform
                 "The same form on the whole screen, menu bar covered; Command-Q or Esc leaves.", RetroSoftwareType.Desktop),
               .. Source.LvglExamples.Templates()]
             : Array.Empty<RetroProjectTemplate>();
-        if (softwareType == RetroSoftwareType.Desktop && hardware.CanBuildAndRun)
+        if (softwareType == RetroSoftwareType.Desktop && builds)
         {
             lvgl = [.. lvgl, Source.Apps.SpreadsheetApp.Template(Id)];
         }
 
-        RetroProjectTemplate[] offered = hardware.CanBuildAndRun
+        RetroProjectTemplate[] offered = builds
             ? MacProjectTemplates.All
                 .Where(template => softwareType == (Source.PortableGameTemplate.IsGame(template.Id) ? RetroSoftwareType.Game : RetroSoftwareType.Desktop))
                 .Where(template => !Source.PortableGameTemplate.IsGraphics(template.Id) || Source.PortableGameTemplate.GraphicsAvailable(Id))
@@ -150,8 +152,12 @@ public sealed class MacRetroPlatform : IDesignerPlatform
                 profile.ScreenHeight,
                 profile.ColorDepthBits,
                 profile.ColorDepthBits == 1 ? PaletteModel.Fixed : PaletteModel.Clut),
-            CanBuildAndRun: profile.CanBuild && profile.SupportsBuildAndTest,
-            Notes: profile.VerificationState == TargetVerificationState.Candidate
-                ? "Candidate target: it builds but has not been verified in an emulator."
-                : null);
+            CanBuildAndRun: profile.CanBuild && profile.SupportedEmulators.Count > 0,
+            Notes: profile.VerificationState != TargetVerificationState.Candidate
+                ? null
+                : !profile.CanBuild
+                    ? "Design only: there is no compiler for this processor."
+                    : profile.SupportedEmulators.Contains(MacEmulator.BasiliskII)
+                        ? "Candidate target: run it in Basilisk II; it is not fully verified."
+                        : "Candidate target: it builds, but no emulator here runs it.");
 }

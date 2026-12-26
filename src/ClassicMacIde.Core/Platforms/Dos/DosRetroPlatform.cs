@@ -58,7 +58,8 @@ public sealed class DosRetroPlatform : IDesignerPlatform
             var graphics = Source.PortableGameTemplate.GraphicsTemplatesFor(PlatformId, hardware.Id);
             if (Source.HiResEditions.IsHiRes(hardware.Id))
                 return [.. graphics.Where(template => Source.HiResEditions.OffersGame(template.Id))];
-            RetroProjectTemplate[] games = hardware.CanBuildAndRun
+            // The text games need a profile with a FreeRTOS driver; the VGA profiles run the programs that draw themselves.
+            RetroProjectTemplate[] games = TargetProfiles.Any(profile => profile.Id == hardware.Id && profile.BuildSupported)
                 ? [new RetroProjectTemplate("portable-puzzle", "Switchboard puzzle",
                     "A turn-based grid puzzle with native Hercules or CGA graphics.", RetroSoftwareType.Game),
                     Source.PortableGameTemplate.Harbor, Source.PortableGameTemplate.Watershed, Source.PortableGameTemplate.Touchline, Source.PortableGameTemplate.Depot,
@@ -207,8 +208,10 @@ public sealed class DosRetroPlatform : IDesignerPlatform
     }
 
     /// <summary>The spreadsheet is a native 640x480 VGA application: it is offered for the 386 VGA display.</summary>
-    private static bool SpreadsheetOffered(string profileId) =>
-        profileId is "dos-80386-vga" or Source.HiResEditions.DosVga;
+    private static bool SpreadsheetOffered(string profileId) => IsVga(profileId);
+
+    /// <summary>The 386 VGA profiles: mode 13h and 640 x 480.</summary>
+    private static bool IsVga(string profileId) => profileId is "dos-80386-vga" or Source.HiResEditions.DosVga;
 
     public IReadOnlyList<string> WriteGeneratedSources(ClassicMacProject project, string projectDirectory)
     {
@@ -292,8 +295,10 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                 profile.ScreenWidth, profile.ScreenHeight, profile.ColorDepthBits,
                 profile.ColorMode == DisplayColorMode.Monochrome ? PaletteModel.Fixed : profile.ColorDepthBits >= 16 ? PaletteModel.Rgb : PaletteModel.Clut,
                 HardwareSprites: sprites),
-            CanBuildAndRun: profile.BuildSupported,
-            Notes: profile.BuildSupported
+            CanBuildAndRun: profile.BuildSupported || IsVga(profile.Id),
+            Notes: IsVga(profile.Id)
+                ? "Games and applications that draw the screen themselves build and run; a designer form is design and code generation only."
+                : profile.BuildSupported
                 ? null
                 : "Design and code generation only; there is no runtime for this display yet.");
 
