@@ -1,5 +1,60 @@
 # ClassicStudio Developer Manual
 
+## Contents
+
+- [Build the Windows installer](#build-the-windows-installer)
+- [Scope and compatibility](#scope-and-compatibility)
+- [Architecture](#architecture)
+- [Projects, files, and code](#projects-files-and-code)
+- [Editing, settings, and startup](#editing-settings-and-startup)
+- [MCP server for AI assistants](#mcp-server-for-ai-assistants)
+- [Assistant pane (AI)](#assistant-pane-ai)
+- [Code assistance (completion, IntelliCode, AI helpers)](#code-assistance-completion-intellicode-ai-helpers)
+- [Feedback and crash reports](#feedback-and-crash-reports)
+- [Workspaces, game profiles and editor layouts](#workspaces-game-profiles-and-editor-layouts)
+- [DOS extended PC package (PicoMEM and EMS)](#dos-extended-pc-package-picomem-and-ems)
+- [Rule: 1-bit screens use native, dedicated graphics](#rule-1-bit-screens-use-native-dedicated-graphics)
+- [Music and voice budget](#music-and-voice-budget)
+- [Word processor examples (portable core and platform interfaces)](#word-processor-examples-portable-core-and-platform-interfaces)
+- [Table games (board, cards, casino)](#table-games-board-cards-casino)
+- [Licence headers](#licence-headers)
+- [Docking workspace (AvalonDock)](#docking-workspace-avalondock)
+- [Amiga Workbench window library (retro_wb)](#amiga-workbench-window-library-retro_wb)
+- [Spreadsheet example application](#spreadsheet-example-application)
+- [RetroBASIC](#retrobasic)
+- [Two-machine games (`platforms/link`)](#two-machine-games-platformslink)
+- [RetroLink (serial transfer and debugging)](#retrolink-serial-transfer-and-debugging)
+- [MS-DOS Panels (`platforms/dos/desktop`)](#ms-dos-panels-platformsdosdesktop)
+- [Review pane (`CodeReview.cs`, `MainWindow.Review.cs`)](#review-pane-codereviewcs-mainwindowreviewcs)
+- [Amiga Panels (`platforms/amiga/panels`)](#amiga-panels-platformsamigapanels)
+- [Adding a widget](#adding-a-widget)
+- [Testing](#testing)
+- [Themes](#themes)
+- [Help system](#help-system)
+- [Performance work](#performance-work)
+- [Split screen, dual screen and the large tile Mars edition](#split-screen-dual-screen-and-the-large-tile-mars-edition)
+- [Game specifications and the content rule](#game-specifications-and-the-content-rule)
+- [The flight games (Lantern Reach and Thistle Raid)](#the-flight-games-lantern-reach-and-thistle-raid)
+- [Ridgefall and the height-field renderer](#ridgefall-and-the-height-field-renderer)
+- [Atari 8-bit, ZX Spectrum and VIC-20](#atari-8-bit-zx-spectrum-and-vic-20)
+- [Text-stage machines (`RetroMachines`)](#text-stage-machines-retromachines)
+- [Atari ST and STE](#atari-st-and-ste)
+- [Acorn Archimedes, Risc PC and A7000](#acorn-archimedes-risc-pc-and-a7000)
+- [Desktop windows (GEM and Wimp editions)](#desktop-windows-gem-and-wimp-editions)
+- [Atari Lynx](#atari-lynx)
+- [Sega Mega Drive](#sega-mega-drive)
+- [Nintendo NES](#nintendo-nes)
+- [Sega Master System and Game Gear](#sega-master-system-and-game-gear)
+- [MSX1 and MSX2](#msx1-and-msx2)
+- [Game Boy](#game-boy)
+- [Video recording (`Video/`)](#video-recording-video)
+- [Downloadable images (`tools/ExportOutput`)](#downloadable-images-toolsexportoutput)
+- [Tool installer script](#tool-installer-script)
+- [Template previews in the New Project wizard](#template-previews-in-the-new-project-wizard)
+- [Help viewer (HTML, Mermaid)](#help-viewer-html-mermaid)
+- [Portable LVGL (cs_gui)](#portable-lvgl-cs_gui)
+- [Courses (`docs/courses/`)](#courses-docscourses)
+
 ## Build the Windows installer
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and
@@ -1517,6 +1572,11 @@ chip memory before it adds the server, and `vTaskSuspendAll` counts in `panels_s
 song alone while it is being changed.
 
 The plan for the rest is in [amiga-panels.md](amiga-panels.md).
+
+**MS-DOS Panels 386 and 86Box.** The flat build takes the music engine with `music/dwm_music_flat.c` in place of the
+digital drivers (`dospcm.c`), so only the synthesizer cards play. `Box86Runner` starts the Compaq Portable edition: it
+writes `build/86box/` (machine configuration and boot floppy made by `DosBootDisk`), and the Compaq target is the only one
+it supports.
 
 ## Adding a widget
 
