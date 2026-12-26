@@ -24,7 +24,7 @@ public static class FreeRTOSx86GuiCodeGenerator
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(controls);
         ArgumentNullException.ThrowIfNull(widgetRegistry);
-        if (profile.GraphicsBackendId is not ("hercules" or "cga" or "vga"))
+        if (profile.GraphicsBackendId is not ("hercules" or "cga" or "vga" or "compaq"))
         {
             throw new NotSupportedException(
                 $"DOS graphics backend '{profile.GraphicsBackendId}' is not supported.");

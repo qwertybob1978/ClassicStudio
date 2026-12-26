@@ -536,6 +536,10 @@ pixels.
 and the VGA spreadsheet are not Hercules builds and keep their own settings. PCem has no V20, so **Run** starts a
 Hercules program on its 8 MHz 286 with a 287 (the ROM `ami286/amic206.bin` is needed); DOSBox-X runs it as an 80186.
 
+**Compaq Portable III and 386.** The DOS hardware **Compaq Portable III / 386, amber plasma 640 x 400** builds the games
+for the Compaq panel; **Run** only builds, as no emulator of the IDE shows that mode. See
+[DOS PC](platforms/dos-pc.md#compaq-portable-iii-and-portable-386).
+
 `nec_v20.h` gives the NEC-only instructions (bit set, clear, test and invert; packed BCD add and subtract). An 8088
 crashes on them, so test `nec_v20_present()` first. Profiles for the 80386 keep their 386 code and take only the
 coprocessor choice. The FreeRTOS programs do not save coprocessor registers when they switch tasks: use floating point
@@ -682,8 +686,9 @@ The music goes on while you use other programs, and stops when both windows are 
 At most seven programs run at once, fewer when memory is short (an expanded memory manager helps). On a 4.77 MHz 8088
 the screen is redrawn slowly: the Task Manager's list takes several seconds to appear.
 
-**Displays.** The desktop detects Hercules, CGA, EGA or VGA. To choose yourself, start `DWM /v:NAME` or put
-`video=NAME` in `DWM.CFG`: `hercules`, `cga`, `olivetti` (M24/6300, 640 x 400), `t3100` (Toshiba T3100e), `ega`,
+**Displays.** The desktop detects Hercules, CGA, EGA, VGA or a Compaq plasma panel. To choose yourself, start `DWM /v:NAME` or put
+`video=NAME` in `DWM.CFG`: `hercules`, `cga`, `olivetti` (M24/6300, 640 x 400), `t3100` (Toshiba T3100e), `compaq`
+(Portable III and 386 plasma, 640 x 400), `ega`,
 `vga`, `svga800` (800 x 600 on an SVGA card; falls back to VGA), `genius` (728 x 1008) or `wyse700` (1280 x 800).
 Hercules, CGA, Olivetti, T3100e, Genius and Wyse are black and white (dithered); EGA, VGA and `svga800` show 16
 colours; SVGA cards show 256 colours with `svga256` (detected) or `svga256-800`.

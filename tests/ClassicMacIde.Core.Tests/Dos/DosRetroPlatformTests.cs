@@ -102,4 +102,37 @@ public sealed class DosRetroPlatformTests : IDisposable
         Assert.Equal("mac", ClassicMacProjectSerializer.PeekPlatformId("{\"targetProfileId\":\"mac-se-68k\"}"));
         Assert.Equal("mac", ClassicMacProjectSerializer.PeekPlatformId("{}"));
     }
+
+    [Fact]
+    public void TheCompaqPanelOffersGamesWithNativeOneBitArt()
+    {
+        var platform = DesignerPlatforms.For("dos-x86");
+        var version = platform.Versions.Single(item => item.Hardware.Any(hardware => hardware.Id == "dos-80386-compaq"));
+        var hardware = version.Hardware.Single(item => item.Id == "dos-80386-compaq");
+        var games = platform.GetTemplates(version, hardware, RetroSoftwareType.Game).Select(item => item.Id).ToList();
+        Assert.Contains("depot-shift+gfx", games);
+        Assert.DoesNotContain("mars-conquest+gfx", games);
+        Assert.Empty(platform.GetTemplates(version, hardware, RetroSoftwareType.Desktop));
+        var profile = platform.TargetProfiles.Single(item => item.Id == "dos-80386-compaq");
+        var project = platform.CreateProject("depot-shift+gfx", "Depot", profile);
+        Assert.Contains("RETRO_COMPAQ", project.SourceFiles["retro_gfx_dos.c"]);
+    }
+
+    /// <summary>Compiles every Compaq edition; passes without doing anything when Open Watcom is not installed.</summary>
+    [Fact]
+    public void EveryCompaqGameBuilds()
+    {
+        if (!File.Exists(Path.Combine(Link.LinkTestTools.Watcom, "binnt64", "wcl.exe"))) return;
+        var platform = DesignerPlatforms.For("dos-x86");
+        var version = platform.Versions.Single(item => item.Hardware.Any(hardware => hardware.Id == "dos-80386-compaq"));
+        var hardware = version.Hardware.Single(item => item.Id == "dos-80386-compaq");
+        var failed = new List<string>();
+        foreach (var template in platform.GetTemplates(version, hardware, RetroSoftwareType.Game).Where(item => !item.Id.StartsWith(ClassicMacIde.Core.Platforms.Source.LinkEditions.Prefix, StringComparison.Ordinal)))
+        {
+            var folder = Link.LinkTestTools.CreateProject("dos-x86", template.Id, hardware.Id);
+            try { Link.LinkTestTools.BuildDos(folder, "dos-compaq"); }
+            catch (Exception error) { failed.Add(template.Id + ": " + string.Join(" | ", error.Message.Split('\n').Where(line => line.Contains("Error", StringComparison.Ordinal)).Take(3))); }
+        }
+        Assert.True(failed.Count == 0, string.Join("\n", failed));
+    }
 }

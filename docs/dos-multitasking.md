@@ -126,6 +126,7 @@ Every driver shows 1, 4 or 8 bits per pixel (see **Colour**). `DWM /v:NAME` or `
 | `cga` | 640 x 200 | CGA, Compaq CGA, ColorPlus, Sigma 400, PC1512, PC200, Tandy, PCjr, T1000, PGC and Image Manager 1024 in CGA mode | DOSBox (CGA, Tandy, PCjr) |
 | `olivetti` | 640 x 400 | Olivetti M24 | not yet |
 | `t3100` | 640 x 400 | Toshiba T3100e | not yet |
+| `compaq` | 640 x 400 | Compaq Portable III and Portable 386 plasma | 86Box (Portable 386) |
 | `ega` | 640 x 350 | EGA, ATI EGA Wonder 800+, PC1640 | DOSBox (EGA) |
 | `vga` | 640 x 480 | VGA, PS/1 and every SVGA card | DOSBox |
 | `svga800` | 800 x 600 | SVGA cards: VBE mode 102h, mode 6Ah or the chip's own mode; not detected, ask for it | DOSBox (S3, ET3000, ET4000, Paradise) |

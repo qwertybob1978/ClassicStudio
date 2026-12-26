@@ -63,6 +63,27 @@ built with Open Watcom and started in DOSBox 0.74 for one screenshot each; they 
 
 ![Metro Planner at 640 x 480](../images/games/metro-dos-vga-hires.png)
 
+## Compaq Portable III and Portable 386
+
+These portables have an amber gas plasma panel. It behaves as a CGA and also shows 640 x 400: a program sets the CGA
+graphics mode and then bit 0 of port 23C6h ([description](https://www.seasip.info/VintagePC/compaq3.html)).
+
+1. **File > New**, platform **MS-DOS**, hardware **Compaq Portable III / 386, amber plasma 640 x 400**, type **Game**.
+2. **Run > Build and Run** builds `build/FRTOSGUI.EXE` and does not start it: DOSBox-X and PCem do not show the panel's
+   400 lines.
+3. Copy the program to the Compaq (or a disk image for 86Box, which models the machine) and run it.
+
+The games draw on the whole panel in black and white with the 16 x 14 art of the compact Macintosh and Atari ST
+monochrome editions. Offered are the games that have this art, plus Vector Arena, Crypt Delve and Pong Duel. MS-DOS
+Panels also has a `compaq` display driver, chosen by itself on these machines.
+
+Depot Shift and the Panels desktop were run in 86Box 6.0 as a Compaq Portable 386 (keyboard not exercised; the other
+games were compiled, not run; no real Compaq).
+
+![Depot Shift on the Compaq plasma panel](../images/games/depot-compaq.png)
+
+![MS-DOS Panels on the Compaq plasma panel](../images/dos-panels-compaq.png)
+
 ## Build and run
 
 1. Open a DOS project, select a profile and use **Tools > Options** to check Open Watcom and your emulator paths.

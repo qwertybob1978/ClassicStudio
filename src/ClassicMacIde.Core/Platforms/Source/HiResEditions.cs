@@ -9,6 +9,12 @@ internal static class HiResEditions
     /// <summary>The DOS profile of VGA mode 12h (640 x 480, 16 colours).</summary>
     internal const string DosVga = "dos-80386-vga-hires";
 
+    /// <summary>
+    /// The DOS profile of the Compaq Portable III and 386: a 640 x 400 one-bit plasma panel. Its games draw on the
+    /// native 1-bit canvas with the 16 x 14 art, so it offers the games that have such art.
+    /// </summary>
+    internal const string DosCompaq = "dos-80386-compaq";
+
     /// <summary>The Risc PC profile of mode 28 (640 x 480, 256 colours).</summary>
     internal const string RiscPc = AcornComputers.RiscPcHires;
 

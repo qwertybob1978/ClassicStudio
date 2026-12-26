@@ -10,6 +10,7 @@
  *              PGC and Image Manager in CGA mode), 640 x 200
  *   olivetti   Olivetti M24 / AT&T 6300, 640 x 400
  *   t3100      Toshiba T3100e plasma, 640 x 400
+ *   compaq     Compaq Portable III and Portable 386 plasma, 640 x 400
  *   ega        EGA, ATI EGA Wonder, PC1640, 640 x 350
  *   vga        VGA, PS/1 and every SVGA card, 640 x 480
  *   svga800    SVGA cards, 800 x 600 in 16 colours (VBE mode 102h, mode 6Ah or the chip's own mode)

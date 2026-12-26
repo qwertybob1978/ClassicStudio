@@ -23,7 +23,7 @@
 #endif
 
 enum { KIND_HERCULES, KIND_CGA, KIND_OLIVETTI, KIND_T3100, KIND_EGA, KIND_VGA, KIND_SVGA800, KIND_GENIUS, KIND_WYSE,
-       KIND_SVGA256, KIND_SVGA256_800 };
+       KIND_SVGA256, KIND_SVGA256_800, KIND_COMPAQ };
 
 typedef struct VideoDriver {
     const char *name, *title;
@@ -45,6 +45,7 @@ static const VideoDriver drivers[] = {
     { "wyse700", "Wyse 1280x800", 1280, 800, 160, 0xA000, 1, KIND_WYSE, 1 },
     { "svga256", "SVGA 640x480, 256 colours", 640, 480, 640, 0xA000, 1, KIND_SVGA256, 8 },
     { "svga256-800", "SVGA 800x600, 256 colours", 800, 600, 800, 0xA000, 1, KIND_SVGA256_800, 8 },
+    { "compaq", "Compaq plasma 640x400", 640, 400, 80, 0xB800, 4, KIND_COMPAQ, 1 },
 };
 #define DRIVERS ((int)(sizeof drivers / sizeof drivers[0]))
 
@@ -153,6 +154,12 @@ static int has_second_page(void)
     return found;
 }
 
+/* A Compaq portable with the 640 x 400 plasma panel: the maker's name in the BIOS and monitor type 4 at port 1BC6h. */
+static int compaq_panel(void)
+{
+    return _fmemcmp(MK_FP(0xF000, 0xFFEA), "COMPAQ", 6) == 0 && (inp(0x1BC6) >> 4) == 4;
+}
+
 /* The driver of the card in the machine, or -1 (MDA: text only). */
 static int detect(void)
 {
@@ -160,6 +167,7 @@ static int detect(void)
     unsigned char first, i;
     unsigned spin;
 
+    if (compaq_panel()) return KIND_COMPAQ;
     regs.w.ax = 0x1A00;                  /* display combination code: answered by VGA BIOSes */
     int86(0x10, &regs, &regs);
     if (regs.h.al == 0x1A && (regs.h.bl == 7 || regs.h.bl == 8 || regs.h.bl >= 0x0A))
@@ -284,6 +292,10 @@ void dwm_video_set_mode(void)
         set_bios_mode(0x06);
         outp(0x3DE, 0x01);               /* 400 separate lines */
         break;
+    case KIND_COMPAQ:
+        set_bios_mode(0x06);
+        outp(0x23C6, inp(0x23C6) | 0x01);   /* the panel's 400 lines, four banks as on the Olivetti */
+        break;
     case KIND_T3100:
         set_bios_mode(0x06);
         for (i = 0; i < 12; ++i) {
@@ -334,6 +346,7 @@ void dwm_video_set_mode(void)
 void dwm_video_shutdown(void)
 {
     if (video->kind == KIND_HERCULES) hgc_asm_shutdown();
+    if (video->kind == KIND_COMPAQ) outp(0x23C6, inp(0x23C6) & ~0x01);
     if (video->kind == KIND_GENIUS) {
         outp(0x3D8, 0x00);
         outp(0x3B0, 0x00);

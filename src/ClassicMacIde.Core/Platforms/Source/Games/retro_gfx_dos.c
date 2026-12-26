@@ -176,9 +176,16 @@ static void gfx_write_pixel(short x, short y, unsigned char pen)
 #else
 #define GFX_FAR_ALLOC(n) _fmalloc(n)
 #endif
+#if defined(RETRO_COMPAQ)
+/* Compaq Portable III and Portable 386: the amber plasma panel's 640 x 400 mode, a CGA with four banks of lines. */
+#define NAT_W 640
+#define NAT_H 400
+#define NAT_CW 16
+#else
 #define NAT_W 720
 #define NAT_H 348
 #define NAT_CW 22
+#endif
 #define NAT_FAR __far
 #define NAT_GLYPH(code, row, x) (gfx_font[(code) - 32][row] & (1 << (x)))
 #include "retro_mono_canvas.h"
@@ -219,8 +226,13 @@ static void nat_present(void)
     short y;
     nat_compose();
     for (y = nat_show_top; y < nat_show_bottom; ++y)
+#if defined(RETRO_COMPAQ)
+        _fmemcpy(MK_FP(0xB800, (unsigned)((y & 3) * 0x2000u) + (unsigned)(y >> 2) * 80u),
+                 nat_out + (unsigned)y * NAT_STRIDE_BYTES, NAT_STRIDE_BYTES);
+#else
         _fmemcpy(MK_FP(0xB000, (unsigned)((y & 3) * 0x2000u) + (unsigned)(y >> 2) * 90u),
                  nat_out + (unsigned)y * NAT_STRIDE_BYTES, NAT_STRIDE_BYTES);
+#endif
 }
 #endif
 #define NAT_DRAW(call) if (nat_screen) { call; return; }
@@ -539,9 +551,19 @@ void retro_gfx_present(void)
 #elif defined(GFX_CGA2)
 #define GFX_MOUSE_MAP { 64, GFX_VERTICAL_OFFSET, 2, 1, 1, 1 }
 #define GFX_NATIVE_WIDTH 640
+#elif defined(RETRO_COMPAQ)
+#define GFX_MOUSE_MAP { 64, 32, 2, 1, 7, 4 }
+#define GFX_NATIVE_WIDTH 640
 #else
 #define GFX_MOUSE_MAP { 104, 30, 2, 1, 3, 2 }
 #define GFX_NATIVE_WIDTH 720
+#endif
+#if defined(RETRO_COMPAQ)
+#define GFX_SCREEN_RIGHT 639
+#define GFX_SCREEN_BOTTOM 399
+#else
+#define GFX_SCREEN_RIGHT 719
+#define GFX_SCREEN_BOTTOM 347
 #endif
 
 static unsigned char gfx_store_fb[(unsigned)GFX_STRIDE * RETRO_GFX_HEIGHT];
@@ -575,14 +597,14 @@ static unsigned short gfx_cal_raw[4];   /* x0, y0, x1, y1 */
 
 static unsigned short gfx_herc_x(unsigned short raw)
 {
-    return gfx_cal_valid ? (unsigned short)dosmouse_cal_map(raw, gfx_cal_raw[0], gfx_cal_raw[2], GFX_CAL_X0, GFX_CAL_X1, 719)
-                         : dosmouse_scale(raw, gfx_mouse_raw_x, 719);
+    return gfx_cal_valid ? (unsigned short)dosmouse_cal_map(raw, gfx_cal_raw[0], gfx_cal_raw[2], GFX_CAL_X0, GFX_CAL_X1, GFX_SCREEN_RIGHT)
+                         : dosmouse_scale(raw, gfx_mouse_raw_x, GFX_SCREEN_RIGHT);
 }
 
 static unsigned short gfx_herc_y(unsigned short raw)
 {
-    return gfx_cal_valid ? (unsigned short)dosmouse_cal_map(raw, gfx_cal_raw[1], gfx_cal_raw[3], GFX_CAL_Y0, GFX_CAL_Y1, 347)
-                         : dosmouse_scale(raw, gfx_mouse_raw_y, 347);
+    return gfx_cal_valid ? (unsigned short)dosmouse_cal_map(raw, gfx_cal_raw[1], gfx_cal_raw[3], GFX_CAL_Y0, GFX_CAL_Y1, GFX_SCREEN_BOTTOM)
+                         : dosmouse_scale(raw, gfx_mouse_raw_y, GFX_SCREEN_BOTTOM);
 }
 
 static void gfx_cal_load(void)
@@ -604,7 +626,7 @@ static void gfx_mouse_update(void)
 {
 #if defined(GFX_HERC)
     static const DosMouseMap portable = GFX_MOUSE_MAP;
-    static const DosMouseMap native = { NAT_OX, NAT_OY, 11, 4, 7, 4 }; /* the 22 x 14 cells of the native screen */
+    static const DosMouseMap native = { NAT_OX, NAT_OY, NAT_CW / 2, 4, 7, 4 }; /* the NAT_CW x 14 cells of the native screen */
     DosMouseMap map = nat_screen ? native : portable;
 #else
     static const DosMouseMap map = GFX_MOUSE_MAP;
@@ -620,7 +642,7 @@ static void gfx_mouse_update(void)
         dosmouse_motion(&gfx_mouse, &dx, &dy);
         dosmouse_follow(&gfx_mouse_px, &gfx_mouse_py, dx, dy,
                         gfx_herc_x(gfx_mouse.x), gfx_herc_y(gfx_mouse.y),
-                        &gfx_mouse_last_x, &gfx_mouse_last_y, 719, 347);
+                        &gfx_mouse_last_x, &gfx_mouse_last_y, GFX_SCREEN_RIGHT, GFX_SCREEN_BOTTOM);
     }
     else
     {
@@ -908,6 +930,10 @@ int retro_gfx_open(const char *title)
 #elif defined(GFX_CGA2)
     gfx_bios_mode(0x06);
     _fmemset(MK_FP(0xB800, 0), 0, 16384u);
+#elif defined(RETRO_COMPAQ)
+    gfx_bios_mode(0x06);                      /* CGA graphics, then the panel's 400 lines (port 23C6h, bit 0) */
+    outp(0x23C6, inp(0x23C6) | 0x01);
+    _fmemset(MK_FP(0xB800, 0), 0, 32768u);
 #else
     {
         static const unsigned char crtc[12] = { 0x35, 0x2D, 0x2E, 0x07, 0x5B, 0x02, 0x57, 0x57, 0x02, 0x03, 0x00, 0x00 };
@@ -932,8 +958,8 @@ int retro_gfx_open(const char *title)
          * range is left alone; the fixed mapping onto the screen is all real hardware needs. */
         gfx_mouse_raw_x = dosmouse_find_mode("text80x25")->virtual_w - 1;
         gfx_mouse_raw_y = dosmouse_find_mode("text80x25")->virtual_h - 1;
-        gfx_mouse_px = 360;
-        gfx_mouse_py = 174;
+        gfx_mouse_px = (GFX_SCREEN_RIGHT + 1) / 2;
+        gfx_mouse_py = (GFX_SCREEN_BOTTOM + 1) / 2;
         gfx_emulator = (unsigned char)dosmouse_emulator();
         if (gfx_emulator)
         {
@@ -946,6 +972,10 @@ int retro_gfx_open(const char *title)
 #endif
         gfx_mouse_update();
     }
+#if defined(RETRO_COMPAQ)
+    retro_gfx_mono_begin();                   /* every program draws on the native page: there is no other 400-line path */
+    if (!nat_screen) { retro_gfx_close(); return 1; }
+#endif
     retro_gfx_clear(RETRO_BLACK);
     retro_gfx_present();
     return 0;
@@ -961,7 +991,10 @@ void retro_gfx_close(void)
     }
 #endif
     nosound();
-#if defined(GFX_HERC)
+#if defined(RETRO_COMPAQ)
+    outp(0x23C6, inp(0x23C6) & ~0x01);
+    gfx_bios_mode(0x03);
+#elif defined(GFX_HERC)
     outp(0x3B8, 0x00);
     outp(0x3BF, 0x00);
     gfx_bios_mode(0x07);
@@ -981,6 +1014,9 @@ void retro_gfx_get_info(RetroGfxInfo *info)
 #elif defined(GFX_CGA2)
     info->native_width = 640; info->native_height = 200; info->colors = 2; info->scale = 2;
     info->dithered = 1; info->pixel_aspect_x100 = 83;
+#elif defined(RETRO_COMPAQ)
+    info->native_width = 640; info->native_height = 400; info->colors = 2; info->scale = 2;
+    info->dithered = 0; info->pixel_aspect_x100 = 100;
 #else
     info->native_width = 720; info->native_height = 348; info->colors = 2; info->scale = 2;
     info->dithered = 1; info->pixel_aspect_x100 = 86;

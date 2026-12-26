@@ -56,7 +56,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
         {
             // Graphical variants follow the selected card: VGA mode 13h, CGA 320 or 640, Hercules.
             var graphics = Source.PortableGameTemplate.GraphicsTemplatesFor(PlatformId, hardware.Id);
-            if (Source.HiResEditions.IsHiRes(hardware.Id))
+            if (Source.HiResEditions.IsHiRes(hardware.Id) || hardware.Id == Source.HiResEditions.DosCompaq)
                 return [.. graphics.Where(template => Source.HiResEditions.OffersGame(template.Id))];
             // The text games need a profile with a FreeRTOS driver; the VGA profiles run the programs that draw themselves.
             RetroProjectTemplate[] games = TargetProfiles.Any(profile => profile.Id == hardware.Id && profile.BuildSupported)
@@ -67,6 +67,12 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                 : [.. graphics];
             return [.. games, .. Source.LinkEditions.Variants(PlatformId, hardware.Id, games)];
         }
+        // Only the games have an edition for the Compaq panel so far.
+        if (softwareType == RetroSoftwareType.Desktop && hardware.Id == Source.HiResEditions.DosCompaq)
+        {
+            return [];
+        }
+
         if (softwareType == RetroSoftwareType.Desktop && Source.HiResEditions.IsHiRes(hardware.Id))
         {
             // Programs that use the whole 640 x 480 screen (or the text screen) themselves.
@@ -205,6 +211,11 @@ public sealed class DosRetroPlatform : IDesignerPlatform
             Source.HiResEditions.ConvertDosGame(files, templateId);
         }
 
+        if (profile.Id == Source.HiResEditions.DosCompaq && !Source.HiResEditions.OffersGame(templateId))
+        {
+            throw new ArgumentException($"'{templateId}' has no 640 x 400 one-bit edition.", nameof(templateId));
+        }
+
         return new MacTemplateOutput(project, files);
     }
 
@@ -297,7 +308,9 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                 profile.ColorMode == DisplayColorMode.Monochrome ? PaletteModel.Fixed : profile.ColorDepthBits >= 16 ? PaletteModel.Rgb : PaletteModel.Clut,
                 HardwareSprites: sprites),
             CanBuildAndRun: profile.BuildSupported || IsVga(profile.Id),
-            Notes: IsVga(profile.Id)
+            Notes: profile.Id == Source.HiResEditions.DosCompaq
+                ? "Builds the game with its 1-bit art; the IDE has no emulator for this panel: copy it to the machine (or run it in 86Box)."
+                : IsVga(profile.Id)
                 ? "Games and applications that draw the screen themselves build and run; a designer form is design and code generation only."
                 : profile.BuildSupported
                 ? null

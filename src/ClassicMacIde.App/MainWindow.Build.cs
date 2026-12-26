@@ -621,7 +621,9 @@ public partial class MainWindow
         }
         start.Environment["FREERTOSX86_DISPLAY"] = Core.Platforms.Dos.PcemInstall.DisplayBackendFor(buildProfile);
         var pcem = UsePcem && !smokeTest;
-        if (pcem)
+        // No emulator here shows the Compaq panel's 400 lines: build the program and leave it in build/.
+        var buildOnly = buildProfile.GraphicsBackendId == "compaq";
+        if (pcem || buildOnly)
         {
             start.ArgumentList.Add("-NoLaunch");
         }

@@ -51,6 +51,18 @@ public static class FreeRTOSx86TargetProfiles
                 isFullScreen: true,
                 buildSupported: false) { PlatformId = DosRetroPlatform.PlatformId },
             new(
+                Source.HiResEditions.DosCompaq,
+                "DOS — Compaq Portable III / 386, amber plasma 640 × 400, 1-bit games",
+                MacArchitecture.Intel80386,
+                640,
+                400,
+                DisplayColorMode.Monochrome,
+                1,
+                TargetVerificationState.Candidate,
+                graphicsBackendId: "compaq",
+                isFullScreen: true,
+                buildSupported: false) { PlatformId = DosRetroPlatform.PlatformId },
+            new(
                 "dos-8088-cga-320-palette0",
                 "DOS FreeRTOS — 8088 / CGA 320 × 200 (Palette 0)",
                 MacArchitecture.Intel8088,

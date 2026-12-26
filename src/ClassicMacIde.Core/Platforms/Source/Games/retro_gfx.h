@@ -69,7 +69,7 @@ void retro_gfx_text(unsigned char col, unsigned char row, unsigned char color, c
  * first call switches to the whole native screen (on a colour Macintosh it does nothing). The bitmap must stay valid. */
 #if defined(GFX_HERC) || defined(macintosh) || defined(RETRO_HOST_MONO)
 #define RETRO_GFX_MONO_ART 1
-#if defined(GFX_HERC) || (defined(RETRO_HOST_MONO) && RETRO_HOST_MONO == 2)
+#if (defined(GFX_HERC) && !defined(RETRO_COMPAQ)) || (defined(RETRO_HOST_MONO) && RETRO_HOST_MONO == 2)
 #define RETRO_MONO_CW 22
 #else
 #define RETRO_MONO_CW 16

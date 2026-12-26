@@ -1300,7 +1300,7 @@ int main(int argc, char **argv)
 #endif
     }
     if (!dwm_video_select(video != NULL ? video : dwm_settings.video)) {
-        puts("DWM: no graphics display. MDA is text only; otherwise use /v:hercules, cga, olivetti, t3100, ega,");
+        puts("DWM: no graphics display. MDA is text only; otherwise use /v:hercules, cga, olivetti, t3100, compaq, ega,");
         puts("     vga, svga800, svga256, svga256-800, genius or wyse700.");
         return 1;
     }

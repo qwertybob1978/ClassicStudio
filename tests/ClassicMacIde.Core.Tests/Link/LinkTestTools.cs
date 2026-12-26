@@ -172,7 +172,8 @@ internal static class LinkTestTools
     public static string BuildDos(string projectDirectory, string profileId)
     {
         var script = Path.Combine(Repository, "platforms", "dos", "runtime", "build.bat");
-        var display = profileId.Contains("vga", StringComparison.Ordinal) ? "vga"
+        var display = profileId.Contains("compaq", StringComparison.Ordinal) ? "compaq"
+            : profileId.Contains("vga", StringComparison.Ordinal) ? "vga"
             : profileId.Contains("cga-640", StringComparison.Ordinal) ? "cga640"
             : profileId.Contains("cga-320", StringComparison.Ordinal) ? "cga320" : "hercules";
         var (code, output) = Run("cmd.exe", projectDirectory,

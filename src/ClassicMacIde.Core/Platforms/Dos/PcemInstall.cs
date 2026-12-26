@@ -94,6 +94,7 @@ public sealed class PcemInstall
     public static string DisplayBackendFor(MacTargetProfile profile) =>
         (profile.ScreenWidth, profile.ScreenHeight, profile.ColorDepthBits, profile.GraphicsBackendId) switch
         {
+            (_, _, _, "compaq") => "compaq",
             (640, 200, 1, _) => "cga640",
             (320, 200, 2, _) => "cga320",
             (320, 200, 8, _) or (_, _, _, "vga") => "vga",
