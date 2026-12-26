@@ -90,11 +90,18 @@ $configStamp = (Get-Item -LiteralPath (Join-Path $desktop 'lv_conf.h')).LastWrit
 
 # The files every redraw goes through are built for speed, the rest for size: an 8088 spends its time in them.
 $fast = '^(dwm_mono|dwm_font|dwm_video|gui|lv_obj|lv_obj_style|lv_obj_draw|lv_obj_pos|lv_obj_tree|lv_style|lv_refr|lv_area|lv_mem|lv_txt|lv_font|lv_event|lv_draw_label|lv_draw_sw_letter|lv_draw_sw_rect|lv_draw_sw_blend|lv_color)\.c$'
+function ConvertTo-WatcomLine([string[]] $arguments) {
+    @($arguments | ForEach-Object {
+            if ($_ -notmatch '\s') { $_ } elseif ($_ -match '^(-[a-z0-9]+=?)(.*)$') { "$($Matches[1])`"$($Matches[2])`"" } else { "`"$_`"" }
+        }) -join ' '
+}
 function Invoke-Compiler([string] $source, [string] $object, [string[]] $extra) {
     $arguments = $common + $extra + @("-fo=$object", $source)
     if ((Split-Path -Leaf $source) -match $fast) { $arguments = @($arguments | ForEach-Object { if ($_ -eq '-os') { '-ox' } else { $_ } }) }
     $ErrorActionPreference = 'Continue'
-    $log = & $compiler @arguments 2>&1
+    # wcc takes a path with spaces only in quotes of its own, which PowerShell cannot pass: hand it the line in a variable.
+    $env:CMS_WCC = ConvertTo-WatcomLine $arguments
+    $log = & $compiler '@CMS_WCC' 2>&1
     $ErrorActionPreference = 'Stop'
     if ($LASTEXITCODE -ne 0) {
         $log | Out-String | Write-Host
@@ -135,8 +142,11 @@ $newest = ($lvglObjects | ForEach-Object { (Get-Item -LiteralPath $_).LastWriteT
 if (-not (Test-Path -LiteralPath $lvglLibrary) -or (Get-Item -LiteralPath $lvglLibrary).LastWriteTimeUtc -lt $newest) {
     Remove-Item -LiteralPath $lvglLibrary -ErrorAction SilentlyContinue
     $members = Join-Path $objects 'lvgl.cmd'
-    Set-Content -LiteralPath $members -Value ($lvglObjects | ForEach-Object { "+$_" }) -Encoding ASCII
-    & wlib.exe -q -n -b -p=512 $lvglLibrary "@$members"
+    Set-Content -LiteralPath $members -Value ($lvglObjects | ForEach-Object { "+$(Split-Path -Leaf $_)" }) -Encoding ASCII
+    # Run beside the files and name them without their folder: these tools cannot take a path with spaces.
+    Push-Location -LiteralPath $objects
+    & wlib.exe -q -n -b -p=512 (Split-Path -Leaf $lvglLibrary) '@lvgl.cmd'
+    Pop-Location
     if ($LASTEXITCODE -ne 0) { throw 'wlib failed for LVGL.' }
 }
 $portSources = if ($flat) { @("$desktop\port32\port.c") }
@@ -156,13 +166,15 @@ if ($flat) {
         $link.Add((Get-Object $source.FullName "flat_$($source.BaseName)" $kernelArgs $headerStamp))
     }
     $switch = Join-Path $objects 'portasm.obj'
-    & wasm.exe -q -3r "-fo=$switch" "$desktop\port32\portasm.asm"
+    $env:CMS_WCC = ConvertTo-WatcomLine @('-q', '-3r', "-fo=$switch", "$desktop\port32\portasm.asm")
+    & wasm.exe '@CMS_WCC'
     if ($LASTEXITCODE -ne 0) { throw 'portasm.asm did not assemble.' }
     $link.Add($switch)
 } else {
     # Both routine sets are linked: the Hercules assembler and the C driver for every other card (dwm_video.c).
     $hgc = Join-Path $objects 'hgc.obj'
-    & wasm.exe -q -0 "-fo=$hgc" "$runtime\hgc.asm"
+    $env:CMS_WCC = ConvertTo-WatcomLine @('-q', '-0', "-fo=$hgc", "$runtime\hgc.asm")
+    & wasm.exe '@CMS_WCC'
     if ($LASTEXITCODE -ne 0) { throw 'hgc.asm did not assemble.' }
     $link.Add($hgc)
 }
@@ -355,7 +367,9 @@ $directives = $system + @( 'option quiet', "option map='$(Join-Path $out 'DWM.MA
     ($link | ForEach-Object { "file '$_'" }) + "library '$lvglLibrary'"
 Set-Content -LiteralPath $response -Value $directives -Encoding ASCII
 $ErrorActionPreference = 'Continue'
-$log = & wlink.exe "@$response" 2>&1
+Push-Location -LiteralPath $objects
+$log = & wlink.exe '@link.lnk' 2>&1
+Pop-Location
 $ErrorActionPreference = 'Stop'
 if ($LASTEXITCODE -ne 0) {
     $log | Out-String | Write-Host
