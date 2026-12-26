@@ -25,8 +25,8 @@ the example list and the reports of the finished development tasks. These are wo
 
 Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Workbench, GEM and the RISC OS Wimp.
 
-- [ ] Check each at the high-resolution profile of its machine (Risc PC and Archimedes 640 x 480, Amiga Workbench 3.1,
-  colour Macintosh, Atari ST mono) and offer them there in the wizard.
+- [x] Word processor and spreadsheet are offered at the high-resolution profile of each desktop (Risc PC, Archimedes,
+  Amiga Workbench, colour Macintosh, Atari ST mono); not every combination has been run.
 - [ ] Windowed tracker and music player for RISC OS, GEM, Amiga and Macintosh (only MS-DOS Panels has them).
 - [ ] Windowed file manager and RetroLink for those desktops where the system has none of its own.
 

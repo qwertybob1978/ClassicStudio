@@ -60,6 +60,8 @@ public class RetroPlatformWizardTests
         foreach (var hardware in system7.Hardware)
             Assert.Equal(hardware.Id != "power-mac-6100-ppc",
                 mac.GetTemplates(system7, hardware, RetroSoftwareType.Game).Count > 0);
+        Assert.Contains(mac.GetTemplates(system7, system7.Hardware.Single(hardware => hardware.Id == "mac-ii-68k"), RetroSoftwareType.Desktop),
+            template => template.Id == "word-processor");
         Assert.DoesNotContain(
             mac.Versions.Single(version => version.Id == "system-6").Hardware,
             hardware => hardware.Id == "mac-ii-68k");

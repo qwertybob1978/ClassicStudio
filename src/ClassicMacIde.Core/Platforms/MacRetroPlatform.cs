@@ -116,7 +116,7 @@ public sealed class MacRetroPlatform : IDesignerPlatform
                 .Select(template => new RetroProjectTemplate(
                     template.Id, template.DisplayName, template.Description, softwareType))
                 .Concat(lvgl)
-                .Concat(Source.Apps.WordProcessorTemplate.For(Id, hardware, softwareType))
+                .Concat(Source.Apps.WordProcessorTemplate.For(Id, hardware with { CanBuildAndRun = builds }, softwareType))
                 .ToArray()
             : [];
         return [.. offered, .. Source.LinkEditions.Variants(Id, hardware.Id, offered)];
