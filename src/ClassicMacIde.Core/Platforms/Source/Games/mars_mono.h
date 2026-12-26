@@ -232,7 +232,7 @@ static void mars_map_view(void)
 static unsigned char mars_kind(unsigned char tx, unsigned char ty)
 {
     unsigned int cell = mars_cell(tx, ty);
-    if (!mars_bit(mars_fog[0], cell)) return 0;
+    if (!mars_bit(mars_fog[MARS_ME], cell)) return 0;
     if (mars_occ[cell]) return mars_actors[(mars_occ[cell] & 127) - 1].team ? 5 : 4;
     if (mars_tile(cell) == 7 || mars_beacon_at(cell)) return 3;
     return mars_ground(cell) ? 1 : 2;
@@ -320,7 +320,7 @@ static void mars_menu_draw(short x, short y, unsigned char number)
         name = mars_stats[i].name;
         memset(line, ' ', MARS_LIST_WIDTH);
         line[MARS_LIST_WIDTH] = '\0';
-        line[0] = i == mars_choice ? '>' : (mars_available(0, i) ? ' ' : '-');
+        line[0] = i == mars_choice ? '>' : (mars_available(MARS_ME, i) ? ' ' : '-');
         for (k = 0; k < MARS_LIST_NAME && name[k]; ++k) line[k + 1] = name[k];
         value = mars_stats[i].cost;
         k = MARS_LIST_WIDTH;
@@ -342,7 +342,7 @@ static void mars_status(short x, short y, unsigned char width)
     line[width] = '\0';
     mono_text(x, y, line, 0, 0);
     if (selected == 1) {
-        for (i = 0; i < MARS_CAP; ++i) if (mars_actors[i].hp && !mars_actors[i].team && mars_bit(mars_selection, i)) break;
+        for (i = 0; i < MARS_CAP; ++i) if (mars_actors[i].hp && mars_actors[i].team == MARS_ME && mars_bit(mars_selection, i)) break;
         if (i < MARS_CAP) {
             mono_text(x, y, mars_stats[mars_actors[i].type].name, 0, 0);
             mono_label((short)(x + 13 * 8), y, "Health ", mars_actors[i].hp, 12, 0);
@@ -353,8 +353,8 @@ static void mars_status(short x, short y, unsigned char width)
     mono_label(x, y, "Selected ", selected, 12, 0);
     if (mars_objective == MARS_GOAL_SURVIVE)
         mono_label((short)(x + 13 * 8), y, "Hold s ", (unsigned short)(mars_goal_value - mars_ticks / 10), 15, 0);
-    else mono_label((short)(x + 13 * 8), y, "Ferrite ", mars_sides[0].mined, 15, 0);
-    mono_label((short)(x + 29 * 8), y, "HQ ", mars_actors[mars_heads[0]].hp, 8, 0);
+    else mono_label((short)(x + 13 * 8), y, "Ferrite ", mars_sides[MARS_ME].mined, 15, 0);
+    mono_label((short)(x + 29 * 8), y, "HQ ", mars_actors[mars_heads[MARS_ME]].hp, 8, 0);
 }
 
 static void mars_native_panel(unsigned char update)
@@ -367,8 +367,8 @@ static void mars_native_panel(unsigned char update)
         mono_text(MARS_PANEL_X, 2, " COMMAND DESK", (unsigned char)(MARS_PANEL_W / 8), 1);
         mars_status(8, 2, (unsigned char)((MARS_PANEL_X - 8) / 8));
         mono_frame((short)(MARS_RADAR_X - 2), (short)(MARS_RADAR_Y - 2), (short)(MARS_MINI_PX + 4), (short)(MARS_MINI_PX + 4), MONO_SET);
-        mono_label(x, MARS_INFO_Y, "Credits ", mars_sides[0].credits, (unsigned char)(MARS_LIST_WIDTH), 0);
-        mono_label(x, (short)(MARS_INFO_Y + 10), mars_sides[0].power < 0 ? "Power -" : "Power +", (unsigned short)abs(mars_sides[0].power),
+        mono_label(x, MARS_INFO_Y, "Credits ", mars_sides[MARS_ME].credits, (unsigned char)(MARS_LIST_WIDTH), 0);
+        mono_label(x, (short)(MARS_INFO_Y + 10), mars_sides[MARS_ME].power < 0 ? "Power -" : "Power +", (unsigned short)abs(mars_sides[MARS_ME].power),
                    (unsigned char)(MARS_LIST_WIDTH), 0);
         mono_rect(MARS_PANEL_X, (short)(MARS_INFO_Y + 22), (short)MARS_PANEL_W, 1, MONO_SET);
         if (mars_menu || mars_ctx) mars_menu_draw(x, MARS_MENU_Y, MARS_LIST_ROWS);
@@ -379,7 +379,7 @@ static void mars_native_panel(unsigned char update)
                 mono_text(x, (short)(MARS_MENU_Y + row * MARS_MENU_ROW_H), row < 12 ? orders[row] : "", MARS_LIST_WIDTH, (unsigned char)(row == 0));
         }
         y = (short)(MARS_MENU_END + 2);
-        if (mars_sides[0].queue.type != MARS_NONE) mono_label(x, y, "Building ETA ", mars_sides[0].queue.left / 10, (unsigned char)MARS_LIST_WIDTH, 0);
+        if (mars_sides[MARS_ME].queue.type != MARS_NONE) mono_label(x, y, "Building ETA ", mars_sides[MARS_ME].queue.left / 10, (unsigned char)MARS_LIST_WIDTH, 0);
         else mono_text(x, y, "Production idle", MARS_LIST_WIDTH, 0);
     }
     mars_radar(MARS_RADAR_X, MARS_RADAR_Y, MARS_RADAR_SPAN);

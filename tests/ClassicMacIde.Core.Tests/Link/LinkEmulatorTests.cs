@@ -15,6 +15,7 @@ public sealed class LinkEmulatorTests(ITestOutputHelper log)
     [InlineData("flip-fields")]
     [InlineData("kiln-circuit+gfx")]
     [InlineData("pong-duel+gfx")]
+    [InlineData("mars-conquest+gfx")]
     public async Task TwoDosMachinesPlayTheSameMatch(string game)
     {
         if (LinkTestTools.DosBox is null || !File.Exists(Path.Combine(LinkTestTools.Watcom, "binnt64", "wcl.exe"))) return;
@@ -43,6 +44,58 @@ public sealed class LinkEmulatorTests(ITestOutputHelper log)
         Assert.Contains("link=", results[0]);
     }
 
+    [Theory]
+    [InlineData("pong-duel+gfx")]
+    [InlineData("flip-fields+gfx")]
+    [InlineData("kiln-circuit+gfx")]
+    public async Task TwoCommodore64sPlayTheSameMatch(string game)
+    {
+        if (Basic.BasicTestTools.Cc65 is not { } cc65 || LinkTestTools.Vice() is not { } vice) return;
+        var c1541 = Path.Combine(Path.GetDirectoryName(vice)!, "c1541.exe");
+        using var relay = new NullModemRelay();
+        var sides = new[] { 1, 2 }.Select(role =>
+        {
+            var folder = LinkTestTools.CreateProject("c64", LinkEditions.Prefix + game, "c64-pal");
+            LinkTestTools.MakeTestSide(folder, role);
+            var plan = LinkTestTools.BuildSource("c64", "c64-pal", folder);
+            var disk = Path.Combine(folder, "log.d64");
+            Assert.Equal(0, LinkTestTools.Run(c1541, folder, null, ["-format", "link,01", "d64", disk]).Code);
+            return (Folder: folder, plan.ProgramPath, Disk: disk);
+        }).ToArray();
+
+        var emulators = sides.Select((side, index) => LinkTestTools.Start(vice, side.Folder, null,
+            "-default", "-minimized", "+sound",
+            "-acia1", "-acia1base", "0xde00", "-acia1mode", "1", "-acia1irq", "1", "-myaciadev", "0",
+            "-rsdev1", "127.0.0.1:" + relay.Port(index), "-rsdev1baud", "9600", "+rsdev1ip232",
+            "+drive8truedrive", "-trapdevice8", "-8", side.Disk,
+            "-autostartprgmode", "1", "-autostart", side.ProgramPath)).ToArray();
+        var results = new string[2];
+        try
+        {
+            var started = DateTime.UtcNow;
+            while (results.Any(result => result is null) && DateTime.UtcNow - started < TimeSpan.FromMinutes(5))
+            {
+                await Task.Delay(5000);
+                for (var side = 0; side < 2; side++)
+                {
+                    var text = Path.Combine(sides[side].Folder, "link.txt");
+                    File.Delete(text);
+                    LinkTestTools.Run(c1541, sides[side].Folder, null, ["-attach", sides[side].Disk, "-read", "link.log", text], 30);
+                    if (File.Exists(text) && File.ReadAllText(text).Contains("LINK=", StringComparison.OrdinalIgnoreCase))
+                        results[side] = File.ReadAllText(text).Trim();
+                }
+            }
+        }
+        finally
+        {
+            foreach (var emulator in emulators) LinkTestTools.Stop(emulator);
+        }
+
+        log.WriteLine($"{game}: host '{results[0]}', guest '{results[1]}', {relay.Bytes[0]}+{relay.Bytes[1]} bytes");
+        Assert.All(results, Assert.NotNull);
+        Assert.Equal(StripErrors(results[0]), StripErrors(results[1]));
+    }
+
     /// <summary>The link state and error counts may differ (the first side to finish says goodbye).</summary>
-    private static string StripErrors(string result) => result[..result.IndexOf(" link=", StringComparison.Ordinal)];
+    private static string StripErrors(string result) => result[..result.IndexOf(" link=", StringComparison.OrdinalIgnoreCase)];
 }

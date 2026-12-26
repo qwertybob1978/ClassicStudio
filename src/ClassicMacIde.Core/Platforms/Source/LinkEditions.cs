@@ -21,6 +21,7 @@ public static class LinkEditions
         [PortableGameTemplate.PongDuelId] = "pong_link.c",
         [PortableGameTemplate.KilnId] = "kiln_link.c",
         [PortableGameTemplate.FlipId] = "flip_link.c",
+        [PortableGameTemplate.MarsId] = "mars_link.c",
     };
 
     /// <summary>The base ids of the games with a two-machine edition.</summary>
@@ -41,7 +42,7 @@ public static class LinkEditions
         !Supports(platformId) || AmigaWorkbench.IsWorkbench(hardwareId) || DualScreenEditions.IsDual(hardwareId) ||
         Petwin.C128Native.IsNative(hardwareId)
             ? []
-            : offered.Where(template => Games.ContainsKey(PortableGameTemplate.BaseId(template.Id)))
+            : offered.Where(template => Games.ContainsKey(PortableGameTemplate.BaseId(template.Id)) && Fits(platformId, template.Id))
                 .Select(template => new RetroProjectTemplate(
                     Prefix + template.Id,
                     template.DisplayName.Replace(" (graphics)", "", StringComparison.Ordinal) + ", two machines" +
@@ -49,6 +50,10 @@ public static class LinkEditions
                     "One player per machine over a null-modem cable (see docs/serial-link.md); without a cable it plays " +
                     "on this machine as before. " + template.Description,
                     template.SoftwareType));
+
+    /// <summary>Mars Conquest is linked on the 16 and 32 bit machines only: the 8-bit editions have no memory left.</summary>
+    private static bool Fits(string platformId, string templateId) =>
+        PortableGameTemplate.BaseId(templateId) != PortableGameTemplate.MarsId || platformId is "dos-x86" or "amiga" or "atari-st" or "mac";
 
     /// <summary>Turns the files of the game into the files of its two-machine edition.</summary>
     public static Dictionary<string, string> Apply(IReadOnlyDictionary<string, string> gameFiles, string templateId)
@@ -60,7 +65,17 @@ public static class LinkEditions
         }
 
         files[GameFile] = game;
+        if (files.ContainsKey("mars_engine.h")) files["mars_link.h"] = Read("mars_link.h");
         files["main.c"] = Read(Games[PortableGameTemplate.BaseId(BaseTemplate(templateId))]);
+        // The library needs about 3 KB, and on the 6502 machines the program, its data and the tile tables must stay
+        // below the video memory: these games use few tiles, so the backend's tables are made to fit them.
+        var tiles = PortableGameTemplate.BaseId(BaseTemplate(templateId)) == PortableGameTemplate.FlipId ? 48 : 16;
+        foreach (var (backend, symbol) in new[] { ("retro_gfx_c64.c", "RETRO_C64_MAX_TILES"), ("retro_gfx_apple2.c", "RETRO_A2_MAX_TILES") })
+        {
+            if (files.TryGetValue(backend, out var source) && !source.Contains("#define " + symbol + " ", StringComparison.Ordinal))
+                files[backend] = $"#define {symbol} {tiles}\n" + source;
+        }
+
         foreach (var name in Library)
         {
             files[name] = Read(name);

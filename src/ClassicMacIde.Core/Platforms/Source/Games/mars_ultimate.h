@@ -50,7 +50,7 @@ static void mars_native_panel(unsigned char update)
 {
     if (update) {
         retro_gfx_text(0, 0, 7, "MARS CONQUEST   /   ULTIMATE OPS");
-        mars_text_num(24, 8, "CR", mars_sides[0].credits, 7, 8);
+        mars_text_num(24, 8, "CR", mars_sides[MARS_ME].credits, 7, 8);
         mars_text_num(24, 9, "ARMY", MARS_CAP, 3, 8);
         if (mars_menu || mars_ctx) mars_menu_draw(24, 11, 10);
         else {

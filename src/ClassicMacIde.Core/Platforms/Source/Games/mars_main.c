@@ -53,15 +53,15 @@ static void mars_choice_move(int delta)
 
 static void mars_pick_build(void)
 {
-    if (!mars_available(0, mars_choice) || mars_stats[mars_choice].cost > mars_sides[0].credits) return;
+    if (!mars_available(MARS_ME, mars_choice) || mars_stats[mars_choice].cost > mars_sides[MARS_ME].credits) return;
     if (mars_stats[mars_choice].structure) mars_placing = mars_choice;
-    else if (!mars_produce(0, mars_choice, mars_cursor_x, mars_cursor_y)) return;
+    else if (!mars_produce(MARS_ME, mars_choice, mars_cursor_x, mars_cursor_y)) return;
     mars_menu = 0;
 }
 
 static void mars_place(void)
 {
-    if (mars_produce(0, mars_placing, mars_cursor_x, mars_cursor_y)) {
+    if (mars_produce(MARS_ME, mars_placing, mars_cursor_x, mars_cursor_y)) {
         mars_placing = MARS_NONE;
         mars_cue(MARS_EVENT_PLACED);
     }
@@ -126,7 +126,7 @@ static unsigned char mars_pointer_event(void)
         if (release & 1 && mars_drag) mars_select_drag(col, row);
         if (pressed & 2) {
             cell = mars_cell(col, row);
-            if (mars_occ[cell] && mars_actors[(mars_occ[cell] & 127) - 1].team)
+            if (mars_occ[cell] && mars_actors[(mars_occ[cell] & 127) - 1].team != MARS_ME)
                 mars_order(MARS_ATTACK, cell);
             else mars_order(MARS_MOVE, cell);
         }
@@ -147,7 +147,7 @@ static void mars_overview_draw(void)
         for (x = 0; x < mars_size; ++x) {
             cell = mars_cell(x, y);
             color = 0;
-            if (mars_bit(mars_fog[0], cell)) {
+            if (mars_bit(mars_fog[MARS_ME], cell)) {
                 color = mars_ground(cell) ? 12 : 11;
                 if (mars_tile(cell) == 7) color = 8;
                 if (mars_beacon_at(cell)) color = 1;
@@ -163,7 +163,7 @@ static void mars_overview_draw(void)
 static void mars_input(unsigned int keys, int key)
 {
     int dx, dy;
-    unsigned char group, pointer = mars_pointer_event();
+    unsigned char group, pointer = MARS_VERSUS ? 0 : mars_pointer_event();
     unsigned short cell = mars_cell(mars_cursor_x, mars_cursor_y);
     if (key == 81 || key == 27) { mars_end = MARS_QUIT; return; }
 #ifdef MARS_SAVE_ENABLED
@@ -219,8 +219,8 @@ static void mars_input(unsigned int keys, int key)
         mars_store = 0;
     }
 #if !MARS_COMPACT
-    if (KEY(upgrade) && mars_sides[0].owned[MARS_COLLEGIUM] && !mars_sides[0].upgrade && mars_sides[0].credits >= mars_econ->upgrade) {
-        mars_sides[0].credits -= mars_econ->upgrade; mars_sides[0].upgrade = 1;
+    if (KEY(upgrade) && mars_sides[MARS_ME].owned[MARS_COLLEGIUM] && !mars_sides[MARS_ME].upgrade && mars_sides[MARS_ME].credits >= mars_econ->upgrade) {
+        mars_sides[MARS_ME].credits -= mars_econ->upgrade; mars_sides[MARS_ME].upgrade = 1;
         mars_cue(MARS_EVENT_COMPLETE);
     }
 #endif
@@ -241,6 +241,10 @@ static void mars_briefing(const char *const *lines)
 }
 #endif
 
+#ifdef MARS_LINK
+#include "mars_link.h"
+#endif
+
 static int mars_wait_key(void)
 {
     do {
@@ -249,6 +253,12 @@ static int mars_wait_key(void)
         retro_mars_vic_lock();
 #endif
         if (retro_input_key()) return retro_input_key();
+#ifdef MARS_LINK
+        {
+            int scripted = mars_link_idle();
+            if (scripted) return scripted;
+        }
+#endif
         mars_sound_frame();
         retro_gfx_present();
     } while (1);
@@ -263,8 +273,8 @@ static void mars_start(unsigned char mission)
         0
 #endif
     );
-    mars_cursor_x = mars_x(&mars_actors[mars_heads[0]]);
-    mars_cursor_y = mars_y(&mars_actors[mars_heads[0]]);
+    mars_cursor_x = mars_x(&mars_actors[mars_heads[MARS_ME]]);
+    mars_cursor_y = mars_y(&mars_actors[mars_heads[MARS_ME]]);
     mars_center(mars_cursor_x, mars_cursor_y);
     mars_menu = mars_store = mars_overview = mars_ctx = mars_armed = 0;
 #if (!MARS_COMPACT && !defined(MARS_EDITION_ULTIMATE)) || defined(MARS_VIC_POINTER)
@@ -288,6 +298,9 @@ int main(void)
     mars_end = -1;
     retro_input_init(&cfg_mars);
     mars_native_open(); mars_load_tiles();
+#ifdef MARS_LINK
+    mars_link_connect();
+#endif
     mars_briefing(mars_story_intro);
     key = mars_wait_key();
 #ifdef RETRO_TEST_HOOKS
@@ -296,6 +309,9 @@ int main(void)
     if (key == 81 || key == 27) { mars_end = MARS_QUIT; active = 0; }
     else if (key == RETRO_QUIT) active = 0;
     else if (key >= 49 && key < 49 + MARS_MISSIONS) mission = (unsigned char)(key - 49);
+#ifdef MARS_LINK
+    if (active) mission = mars_link_mission(mission);
+#endif
     while (active) {
 #ifndef RETRO_TEST_HOOKS
         mars_briefing(mars_story_briefs[mission]);
@@ -303,6 +319,9 @@ int main(void)
         if (key == 81 || key == 27 || key == RETRO_QUIT) { mars_end = MARS_QUIT; break; }
 #endif
         mars_start(mission);
+#ifdef MARS_LINK
+        mars_link_begin();
+#endif
         while (mars_end < 0) {
             retro_input_poll();
 #ifdef __C128__
@@ -317,6 +336,11 @@ int main(void)
                 break;
             }
             keys = retro_input_actions(1);
+#ifdef MARS_LINK
+            if (mars_versus) {
+                if (!mars_link_step(keys, key)) break;
+            } else
+#endif
             mars_input(keys, key);
             if (mars_end >= 0) break;
             ++mars_phase;
@@ -339,7 +363,7 @@ int main(void)
         active = 0;
 #else
         /* A victory leads on to the next mission's briefing; the last one, or a defeat, ends the campaign. */
-        if (mars_end < MARS_QUIT && !(mars_end & 1) && mission + 1 < MARS_MISSIONS) ++mission;
+        if (!MARS_VERSUS && mars_end < MARS_QUIT && !(mars_end & 1) && mission + 1 < MARS_MISSIONS) ++mission;
         else active = 0;
 #endif
     }
