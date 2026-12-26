@@ -52,14 +52,15 @@ public sealed record MacFormProperties
         var clientHeight = GetClientHeight(profile);
         var maximumWidth = profile.ScreenWidth - (profile.IsFullScreen ? 0 : 50);
         var maximumHeight = profile.ScreenHeight - (profile.IsFullScreen ? 0 : 80);
-        if (clientWidth is < 100 || clientWidth > maximumWidth)
+        // A lo-res screen is narrower than the smallest window form elsewhere: its whole width is the least there.
+        if (clientWidth < Math.Min(100, maximumWidth) || clientWidth > maximumWidth)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(Width),
                 $"Form client width must be from 100 to {maximumWidth} pixels.");
         }
 
-        if (clientHeight is < 60 || clientHeight > maximumHeight)
+        if (clientHeight < Math.Min(60, maximumHeight) || clientHeight > maximumHeight)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(Height),
