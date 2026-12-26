@@ -29,6 +29,19 @@ public static class MarsProjectAssets
         foreach (var (name, value) in Export(edition, files.GetValueOrDefault)) files[name] = value;
     }
 
+    /// <summary>Turns the files of an edition into those of its two-machine form (before the link code is added).</summary>
+    internal static void MakeLinked(Dictionary<string, string> files)
+    {
+        var backend = files.Keys.Single(name => name.StartsWith("retro_gfx_", StringComparison.Ordinal) && name.EndsWith(".c", StringComparison.Ordinal));
+        var edition = EditionOf(files["mars_edition.h"], backend).ForTwoMachines();
+        files["mars_edition.h"] = EditionHeader(edition);
+        for (var i = 0; i < MarsContent.MapNames.Length; i++)
+            files[MarsContent.MapNames[i] + ".cmlevel"] = MarsContent.Map(edition, i).ToJson();
+        foreach (var (name, value) in Export(edition, files.GetValueOrDefault)) files[name] = value;
+        foreach (var script in GameTestGenerator.ForGame(GameTestGames.Find(PortableGameTemplate.MarsId)!, files))
+            files[script.Name + GameTestScript.FileExtension] = script.ToJson();
+    }
+
     internal static void Add(Dictionary<string, string> files, string backend, string? hardware)
     {
         var edition = MarsEdition.For(backend, hardware);
@@ -91,6 +104,7 @@ public static class MarsProjectAssets
         {NativeLines(edition)}
         #define MARS_EDITION_{edition.Id.ToUpperInvariant()} 1
         {(edition.Large ? "#define MARS_LARGE 1\n#define MARS_CELL 16" : "")}
+        {(edition.LinkedFrom > 0 ? "#define MARS_LINKED " + edition.LinkedFrom.ToString(CultureInfo.InvariantCulture) : "")}
         #if defined(__CC65__) && (defined(MARS_EDITION_VIC) || defined(MARS_EDITION_C128) || defined(MARS_EDITION_ULTIMATE))
         #define MARS_NATIVE_VIC 1
         #endif
@@ -117,20 +131,28 @@ public static class MarsProjectAssets
     {
         var source = Path.Combine(project, sourceFolder);
         var target = File.ReadAllText(Path.Combine(source, "mars_edition.h"));
-        var backend = Directory.EnumerateFiles(source, "retro_gfx_*.c").Select(Path.GetFileName).Single();
+        var backend = Directory.EnumerateFiles(source, "retro_gfx_*.c").Select(Path.GetFileName).Single()!;
+        var edition = EditionOf(target, backend);
+        if (target.Contains("#define MARS_LINKED ", StringComparison.Ordinal)) edition = edition.ForTwoMachines();
+        return Export(edition, file => GameWorkspace.FindData(project, sourceFolder, file) is { } path ? File.ReadAllText(path) : null);
+    }
+
+    /// <summary>The edition a project's <c>mars_edition.h</c> and graphics backend were made for.</summary>
+    private static MarsEdition EditionOf(string target, string backend)
+    {
         var profile = target.Contains("#define MARS_EDITION_ULTIMATE 1", StringComparison.Ordinal) ? PlatformFamily.UltimateU64 :
             target.Contains("#define MARS_EDITION_C128 1", StringComparison.Ordinal) ? "c128-native-40" :
             target.Contains("MARS_MONO 1", StringComparison.Ordinal) ? "mac-plus-68k" : "dos-80386-vga";
         if (backend == "retro_gfx_desk.c") backend = "retro_gfx_atarist.c";   // the windowed edition of the ST colour game
         if (backend == "retro_gfx_dos.c" && profile == "mac-plus-68k")
             profile = target.Contains("MARS_NATIVE_MONO 1", StringComparison.Ordinal) ? "dos-8088-hercules" : "dos-8088-cga-640";
-        else if (backend == "retro_gfx_dos.c" && target.Contains("MARS_SIZE 48", StringComparison.Ordinal))
+        else if (backend == "retro_gfx_dos.c" && target.Contains("MARS_SIZE 48", StringComparison.Ordinal) &&
+            !target.Contains("MARS_LINKED 64", StringComparison.Ordinal))
             profile = "dos-8088-cga-320-palette1";
         if (backend == "retro_gfx_atarist.c")
             profile = target.Contains("MARS_NATIVE_MONO 1", StringComparison.Ordinal) ? "atari-st-mono" : "atari-st-color";
-        var edition = MarsEdition.For(backend!, profile);
-        if (target.Contains("#define MARS_LARGE 1", StringComparison.Ordinal)) edition = edition with { Large = true };
-        return Export(edition, file => GameWorkspace.FindData(project, sourceFolder, file) is { } path ? File.ReadAllText(path) : null);
+        var edition = MarsEdition.For(backend, profile);
+        return target.Contains("#define MARS_LARGE 1", StringComparison.Ordinal) ? edition with { Large = true } : edition;
     }
 
     internal static Dictionary<string, string> Export(MarsEdition edition, Func<string, string?> read)

@@ -127,7 +127,7 @@ Save the assets and build again to regenerate the C tables. File and object IDs 
 ## Two machines
 
 On MS-DOS, Amiga, Atari ST and Macintosh the New Project dialog also offers a **two machines** edition: each computer runs the game, joined by a
-serial null-modem cable, and the host leads the legion and the joining player the Syndicate. There is no computer opponent: destroying the other player's headquarters wins. The host's choice of mission counts, there is no campaign progression, and the mouse is not used. Both machines need the same map: MS-DOS with MS-DOS (48 x 48), and Amiga, Atari ST and Macintosh with each other (64 x 64).
+serial null-modem cable, and the host leads the legion and the joining player the Syndicate. There is no computer opponent: destroying the other player's headquarters wins. The host's choice of mission counts, there is no campaign progression, and the mouse is not used. The two-machine edition uses the same 48 x 48 maps and 32 units everywhere, so a PC can play an Amiga, an Atari ST or a Macintosh (run so far: PC with PC, Amiga with Amiga, PC with Amiga).
 
 Start the game on both, press **H** (host) on one and **J** (join) on the other; **S** plays on one machine as usual.
 Cable, connectors and tested combinations: [two-machine games](../../../../serial-link.md).

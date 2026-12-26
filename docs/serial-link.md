@@ -172,7 +172,8 @@ shifter between it and any RS-232 port.
 ### Cross-platform pairs
 
 The protocol does not depend on the machine, so the same game can be played between two different machines (for
-example a PC and a C64) with the matching cable above. The two builds must be of the same game and rules version.
+example a PC and a C64) with the matching cable above. The two builds must be of the same game and rules version. The
+two-machine edition of Mars Conquest therefore uses the same 48 x 48 maps and 32 units on every machine.
 See [progress](#progress) for the pairs that were tried; the others are untested.
 
 ### Where the pinouts come from
@@ -250,7 +251,7 @@ with the test build and reported the same result.
 | C64 and C64 (VICE) | pair, graphics | pair, graphics | pair, graphics | not offered |
 | PC and C64 (DOSBox, VICE) | pair, graphics | pair, graphics | pair, graphics | not offered |
 | Amiga and Amiga (WinUAE, A1200) | pair, graphics | pair, graphics | pair, graphics | pair, graphics |
-| PC and Amiga (DOSBox, WinUAE) | pair, graphics | pair, graphics | pair, graphics | refused (different maps) |
+| PC and Amiga (DOSBox, WinUAE) | pair, graphics | pair, graphics | pair, graphics | pair, graphics |
 | Atari ST (Hatari) | not run | builds; sends correct frames; receiving not testable | not run | not run |
 | Apple II | builds (text), not run | builds (text), not run | not offered | not offered |
 | Macintosh | not built, not run | not built, not run | not built, not run | not built, not run |
@@ -265,7 +266,4 @@ Open:
 
 - Run the Atari ST pair on a Linux or macOS Hatari, or on two real machines.
 - Run the Apple II editions (AppleWin offers the Super Serial Card over TCP) and build and run the Macintosh editions.
-- MS-DOS Mars Conquest gets the 48 by 48 one-bit edition on every display, because the DOS platform passes no hardware
-  profile to that game. This is older than the link work and also affects single-player builds. Fixing it would let a
-  VGA PC play the 64 by 64 machines.
 - Two-player modes for the games listed as candidates above, and drivers for the machines without one.

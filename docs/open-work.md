@@ -40,7 +40,8 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
   80 bytes a line, four banks of 2000h bytes (line y at (y & 3) * 2000h + (y / 4) * 80), leftmost pixel in bit 7.
   Detect it by "COMPAQ" at F000:FFEAh and monitor type 4 in bits 4 to 7 of port 1BC6h. Neither source gives a BIOS
   mode number for 400 lines, so the program sets the CGA graphics mode and then the port bit.
-- [ ] Two-player games that work across machines (one protocol, so a Macintosh can play a PC).
+- [~] Two-player games that work across machines: PC, C64 and Amiga pairs have played. Macintosh, Atari ST and Apple II
+  pairs are still to be run (see [serial link](serial-link.md)).
 - [x] A read-only **Review** pane, with a refresh control, in place of the form designer on targets without one.
 
 ### From the finished development tasks
@@ -93,8 +94,7 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
 - [ ] Two-machine games still to be run: Atari ST (Hatari for Windows cannot receive serial input), Apple II and
   Macintosh.
 - [x] MS-DOS Mars Conquest gets the edition of its display (VGA 64 x 64 map, native Hercules).
-- [ ] Two-machine Mars Conquest: a VGA PC (64 x 64) can no longer play a CGA or Hercules PC (48 x 48); give the
-  two-machine editions one map size (with cross-machine play).
+- [x] Two-machine Mars Conquest has one map size and seed on every machine; a PC plays an Amiga.
 - [!] Testing on real serial hardware (needs the owner's equipment).
 
 ## Games

@@ -9,8 +9,14 @@ namespace ClassicMacIde.Core.Platforms.Source;
 /// a full-screen native renderer (repository rule 6): the Hercules card (720 x 348) and the compact Macintosh (512 x 342).
 /// </summary>
 internal sealed record MarsEdition(string Id, int Size, int Cap, int Slice, bool Compact, bool Mono, bool Native = false,
-    bool Large = false)
+    bool Large = false, int LinkedFrom = 0)
 {
+    /// <summary>
+    /// The two-machine form of this edition: one map size, unit limit and map seed on every machine, so that a PC can
+    /// play an Amiga, a Macintosh or an Atari ST. <see cref="LinkedFrom"/> keeps the edition's own map size.
+    /// </summary>
+    internal MarsEdition ForTwoMachines() => this with { Size = 48, Cap = 32, LinkedFrom = LinkedFrom > 0 ? LinkedFrom : Size };
+
     internal int ScreenWidth => Id switch { "mac" => 512, "stmono" => 640, _ => 720 };
     internal int ScreenHeight => Id switch { "mac" => 342, "stmono" => 400, _ => 348 };
 
@@ -185,7 +191,7 @@ internal static class MarsContent
     {
         var test = mission == Missions;
         var size = test ? 16 : edition.Size;
-        var seed = edition.Id switch { "mac" => 5, "amiga" => 13, "vic" => 23, "c128" => 31, "iie" => 41, "ultimate" => 53, _ => 67 };
+        var seed = (edition.LinkedFrom > 0 ? "two machines" : edition.Id) switch { "mac" => 5, "amiga" => 13, "vic" => 23, "c128" => 31, "iie" => 41, "ultimate" => 53, _ => 67 };
         var layout = test ? null : MarsLayouts.All[mission];
         var map = new LevelDocument
         {

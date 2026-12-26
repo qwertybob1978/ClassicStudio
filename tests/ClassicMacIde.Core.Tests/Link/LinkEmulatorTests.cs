@@ -140,12 +140,12 @@ public sealed class LinkEmulatorTests(ITestOutputHelper log)
         Assert.Equal(StripErrors(results[0]!), StripErrors(results[1]!));
     }
 
-    /// <summary>A PC (16 bit int) and an Amiga (32 bit int) play each other. Mars Conquest is not here: the DOS edition
-    /// has the small map and the Amiga the large one, and the link refuses such a pair.</summary>
+    /// <summary>A PC (16 bit int) and an Amiga (32 bit int) play each other.</summary>
     [Theory]
     [InlineData("flip-fields+gfx")]
     [InlineData("pong-duel+gfx")]
     [InlineData("kiln-circuit+gfx")]
+    [InlineData("mars-conquest+gfx")]
     public async Task APcAndAnAmigaPlayTheSameMatch(string game)
     {
         var winuae = new WinUaeRunner();

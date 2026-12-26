@@ -46,6 +46,27 @@ public sealed class LinkProjectTests
         Assert.Equal(mars, ids.Any(id => id.StartsWith(LinkEditions.Prefix + "mars-conquest", StringComparison.Ordinal)));
     }
 
+    [Fact]
+    public void TwoMachineMarsIsTheSameBattleOnEveryMachine()
+    {
+        var battles = new[] { ("dos-x86", "dos-80386-vga"), ("dos-x86", "dos-8088-hercules"), ("amiga", "amiga-500"), ("atari-st", "atari-st-color") }
+            .Select(target =>
+            {
+                var folder = LinkTestTools.CreateProject(target.Item1, LinkEditions.Prefix + "mars-conquest+gfx", target.Item2);
+                var source = Path.Combine(folder, "src");
+                var created = File.ReadAllText(Path.Combine(source, "mars_edition.h"));
+                Assert.Contains("#define MARS_SIZE 48", created);
+                Assert.Contains("#define MARS_CAP 32", created);
+                // Exporting the project's assets again keeps the two-machine size.
+                var platform = DesignerPlatforms.For(target.Item1);
+                ClassicMacIde.Core.Platforms.Source.MarsProjectAssets.Refresh(folder, "src");
+                Assert.Contains("#define MARS_SIZE 48", File.ReadAllText(Path.Combine(source, "mars_edition.h")));
+                var maps = File.ReadAllText(Path.Combine(source, "mars_maps.h"));
+                return maps[maps.IndexOf("#", StringComparison.Ordinal)..];
+            }).ToList();
+        Assert.All(battles, maps => Assert.Equal(battles[0], maps));
+    }
+
     /// <summary>Compiles and links each edition; passes without doing anything when the compiler is not installed.</summary>
     [Theory]
     [InlineData("amiga", "amiga-500", "pong-duel+gfx")]

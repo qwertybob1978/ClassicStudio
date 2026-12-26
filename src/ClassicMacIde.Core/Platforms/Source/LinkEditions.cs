@@ -69,6 +69,7 @@ public static class LinkEditions
     public static Dictionary<string, string> Apply(IReadOnlyDictionary<string, string> gameFiles, string templateId)
     {
         var files = gameFiles.ToDictionary(file => file.Key, file => file.Value);
+        if (files.ContainsKey("mars_engine.h")) MarsProjectAssets.MakeLinked(files);
         if (!files.Remove("main.c", out var game))
         {
             throw new InvalidOperationException($"'{templateId}' has no main.c to link two machines to.");
