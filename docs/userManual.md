@@ -3,6 +3,22 @@
 This manual explains how to do things in the IDE. For architecture, file formats and extension points see the
 [developer manual](developerManual.md). The [example gallery](platforms-and-examples.md) shows the same game across several targets.
 
+## Contents
+
+- [Learn to program](#learn-to-program)
+- [Install and start](#install-and-start)
+- [Start wizard](#start-wizard)
+- [1. Create a project](#1-create-a-project)
+- [2. The workspace](#2-the-workspace)
+- [3. Which editors you see](#3-which-editors-you-see)
+- [4. Build and run](#4-build-and-run)
+- [5. Editing assets](#5-editing-assets)
+- [6. Tool directories (Tools > Options)](#6-tool-directories-tools--options)
+- [7. Game tests (Tests pane)](#7-game-tests-tests-pane)
+- [8. Example programs](#8-example-programs)
+- [9. The assistant and code assistance](#9-the-assistant-and-code-assistance)
+- [10. Feedback, about and help](#10-feedback-about-and-help)
+
 ## Learn to program
 
 If you are new to programming, or to this kind of work, start with the [courses](courses/README.md). They use MS-DOS
@@ -107,7 +123,6 @@ cannot show (the status bar names the tile):
   Watershed Councils) has that limit per 4 x 4 quarter.
 - **Atari 8-bit:** pixels are two wide, so give both pixels of each pair (columns 0-1, 2-3, ...) the same colour. Doubled
   art has no such limit.
-
 
 The desktop application templates:
 
@@ -405,6 +420,7 @@ Public License v3 (GPLv3)". The project root also gets a `LICENSE-NOTICE.md` tha
 GPLv3; it covers the data files (`.cmdata`, `.cmsprites` and similar), which carry no header of their own. Generated
 files get the header again after every regeneration, and a file that already has it is never changed. Leave the header
 in place when you share your game under the same terms; it is plain comment text and does not affect the build.
+
 ### Tool panes
 
 The code editor and the four tool panes of the docking workspace:
@@ -445,7 +461,7 @@ opens.
 ![Light theme](images/theme-light.png)
 ![Dark theme](images/theme-dark.png)
 
-## Review: preview without a form designer
+### Review: preview without a form designer
 
 On targets that have no form designer, the Designer tab is called **Review**. It shows what your program looks like,
 without starting an emulator. It is read-only.
@@ -829,6 +845,61 @@ machine with 16 KB, shows the text pages, without the pictures.
 
 ![The Touchline Cup manual](images/commodore/dual-manual-touchline.png)
 
+### Save or write a compiled floppy
+
+1. Build the project. Open **Home > Disk image** with the floppy icon and save the image for your target. Atari 8-bit gives a bootable 90 KB
+   `.atr`, the ZX Spectrum a +3 `.dsk`, an MSX disk build a 720 KB or 360 KB `.dsk`, the VIC-20 a `.d64` and the Atari ST a 720 KB `.st` or `.msa` (see their [platform guides](platforms/)). For
+   Macintosh or DOS, select a capacity that matches your drive. For Commodore, select D64, D71 or D81 and review
+   the disk name and two-character ID.
+2. To write a physical disk, set it up once with **Tools > Floppy Setup Wizard**: choose the interface, find its
+   tool, detect the hardware, test the drive and choose **Finish**. The wizard also opens on your first write when no
+   floppy tool is found. Change individual settings later in **Tools > Floppy Hardware**. Use **Detect** to
+   check the connection. For Greaseweazle, use **Refresh ports** to list COM ports and set the drive type for the
+   selected slot. Insert a disk and use **Check speed** to test the selected drive.
+3. Open **Home > Write to floppy**. Check the image format, destination and verification setting. On a Commodore
+   target, choose XUM1541 / ZoomFloppy or Greaseweazle. Enable **Format the 1541 disk first** when using XUM1541
+   with a blank 1541 disk and OpenCBM's formatter.
+4. Choose **Prepare only…** to save an image and display the commands without running them. To use the drive,
+   insert a suitable disk and choose **Write floppy**. The XUM1541 check identifies the drive and reads the directory
+   of a formatted Commodore disk before asking you to confirm the overwrite. Watch the track progress and output,
+   then choose **Open log** for the saved result.
+
+See the [floppy hardware guide](floppy-hardware.md) for disk formats and drive requirements.
+
+### Two-machine games over a null-modem cable
+
+Pong Duel, Flip Fields, Kiln Circuit and Mars Conquest can be played on two computers joined by a serial cable.
+
+1. **New Project**: choose the machine (MS-DOS, Commodore 64 or Ultimate, Apple II, Amiga, Atari ST or Macintosh) and
+   the game entry ending in **two machines**. Mars Conquest is not offered on the 8-bit machines; the
+   Apple II has the text editions of Pong Duel and Flip Fields. In Mars Conquest a PC can only play a PC: the MS-DOS
+   edition has a smaller map than the Amiga, Atari ST and Macintosh editions.
+2. Build, copy the program to both machines and connect the cable with both switched off
+   ([connectors, pin tables and diagrams](serial-link.md#wiring)).
+3. Start it on both and press **H** on one and **J** on the other (**1**/**2**: serial port; **S**: play alone).
+
+To try it on one PC with two emulators, start `python tools/NullModem/relay.py 6401 6402` and see
+[emulators](serial-link.md#emulators). Which combinations have been run is listed
+[there](serial-link.md#progress); no real serial hardware has been tried.
+
+### RetroLink: send, run and debug over serial
+
+**Window > RetroLink** (Commodore 64 and MS-DOS projects) talks to a RetroLink agent running on the target or in its
+emulator. It has only been tried with emulators; see the [RetroLink plan](retrolink-plan.md) for cables, and read its
+warning about RS-232 and TTL levels before wiring a real machine.
+
+![The RetroLink window](images/apps/retrolink-window.png)
+
+1. Build the agent with `platforms/retrolink/build.ps1` and start it on the target ([how](../platforms/retrolink/README.md)).
+2. Choose the link: **Wait for an emulator** (enter a port number, then point the emulator's serial port to
+   `127.0.0.1` and that port), **Connect to host:port**, or **Serial (COM) port** with the speed the agent uses
+   (C64: 2400; MS-DOS: 9600 unless you started it differently).
+3. Press **Connect**. The window shows the machine and what its agent offers; other controls stay off.
+4. **Send file...** copies a file to the target (C64: drive 8; MS-DOS: current directory, 8.3 name) and checks it.
+   **Run** starts it where the agent can (MS-DOS).
+5. Enter an address (`$C000`, or `B800:0000` on a PC) to **Read** or **Write** memory. On the C64, **Execute** calls
+   code that ends in `RTS`; **Set breakpoint** stops it once and shows the registers; **Resume** continues.
+6. Lines logged by the target appear in the large box; type at the bottom and press Enter to send console input.
 
 ## 5. Editing assets
 
@@ -944,6 +1015,7 @@ Hex or province maps for the strategy game.
 ### Rules
 
 A pack of puzzle levels, board set-ups or a card deal. Pick the kind (Sokoban, Sliding tiles, Board, Cards),
+
 ### SID tracker player (sound project)
 
 The template **SID tracker player** (Commodore 64, Commodore 128 native in 40 or 80 columns, Commodore 64 Ultimate) makes a music
@@ -1406,62 +1478,6 @@ manually entered port. Greaseweazle has its own **Refresh ports** button in Opti
 
 ![COM port selection in ClassicStudio's Serial Terminal](images/apps/serial-port-selection.png)
 
-### Save or write a compiled floppy
-
-1. Build the project. Open **Home > Disk image** with the floppy icon and save the image for your target. Atari 8-bit gives a bootable 90 KB
-   `.atr`, the ZX Spectrum a +3 `.dsk`, an MSX disk build a 720 KB or 360 KB `.dsk`, the VIC-20 a `.d64` and the Atari ST a 720 KB `.st` or `.msa` (see their [platform guides](platforms/)). For
-   Macintosh or DOS, select a capacity that matches your drive. For Commodore, select D64, D71 or D81 and review
-   the disk name and two-character ID.
-2. To write a physical disk, set it up once with **Tools > Floppy Setup Wizard**: choose the interface, find its
-   tool, detect the hardware, test the drive and choose **Finish**. The wizard also opens on your first write when no
-   floppy tool is found. Change individual settings later in **Tools > Floppy Hardware**. Use **Detect** to
-   check the connection. For Greaseweazle, use **Refresh ports** to list COM ports and set the drive type for the
-   selected slot. Insert a disk and use **Check speed** to test the selected drive.
-3. Open **Home > Write to floppy**. Check the image format, destination and verification setting. On a Commodore
-   target, choose XUM1541 / ZoomFloppy or Greaseweazle. Enable **Format the 1541 disk first** when using XUM1541
-   with a blank 1541 disk and OpenCBM's formatter.
-4. Choose **Prepare only…** to save an image and display the commands without running them. To use the drive,
-   insert a suitable disk and choose **Write floppy**. The XUM1541 check identifies the drive and reads the directory
-   of a formatted Commodore disk before asking you to confirm the overwrite. Watch the track progress and output,
-   then choose **Open log** for the saved result.
-
-See the [floppy hardware guide](floppy-hardware.md) for disk formats and drive requirements.
-
-### Two-machine games over a null-modem cable
-
-Pong Duel, Flip Fields, Kiln Circuit and Mars Conquest can be played on two computers joined by a serial cable.
-
-1. **New Project**: choose the machine (MS-DOS, Commodore 64 or Ultimate, Apple II, Amiga, Atari ST or Macintosh) and
-   the game entry ending in **two machines**. Mars Conquest is not offered on the 8-bit machines; the
-   Apple II has the text editions of Pong Duel and Flip Fields. In Mars Conquest a PC can only play a PC: the MS-DOS
-   edition has a smaller map than the Amiga, Atari ST and Macintosh editions.
-2. Build, copy the program to both machines and connect the cable with both switched off
-   ([connectors, pin tables and diagrams](serial-link.md#wiring)).
-3. Start it on both and press **H** on one and **J** on the other (**1**/**2**: serial port; **S**: play alone).
-
-To try it on one PC with two emulators, start `python tools/NullModem/relay.py 6401 6402` and see
-[emulators](serial-link.md#emulators). Which combinations have been run is listed
-[there](serial-link.md#progress); no real serial hardware has been tried.
-
-### RetroLink: send, run and debug over serial
-
-**Window > RetroLink** (Commodore 64 and MS-DOS projects) talks to a RetroLink agent running on the target or in its
-emulator. It has only been tried with emulators; see the [RetroLink plan](retrolink-plan.md) for cables, and read its
-warning about RS-232 and TTL levels before wiring a real machine.
-
-![The RetroLink window](images/apps/retrolink-window.png)
-
-1. Build the agent with `platforms/retrolink/build.ps1` and start it on the target ([how](../platforms/retrolink/README.md)).
-2. Choose the link: **Wait for an emulator** (enter a port number, then point the emulator's serial port to
-   `127.0.0.1` and that port), **Connect to host:port**, or **Serial (COM) port** with the speed the agent uses
-   (C64: 2400; MS-DOS: 9600 unless you started it differently).
-3. Press **Connect**. The window shows the machine and what its agent offers; other controls stay off.
-4. **Send file...** copies a file to the target (C64: drive 8; MS-DOS: current directory, 8.3 name) and checks it.
-   **Run** starts it where the agent can (MS-DOS).
-5. Enter an address (`$C000`, or `B800:0000` on a PC) to **Read** or **Write** memory. On the C64, **Execute** calls
-   code that ends in `RTS`; **Set breakpoint** stops it once and shows the registers; **Resume** continues.
-6. Lines logged by the target appear in the large box; type at the bottom and press Enter to send console input.
-
 ## 7. Game tests (Tests pane)
 
 The Tests pane plays your game by script and tells you whether each ending can still be reached. Use it after you change
@@ -1491,7 +1507,11 @@ signal to adjust the script, or the game.
 Game tests need gcc. Without it the pane still generates and exports scripts; running them is skipped with a message.
 The text variants of a game are tested through the graphical build of the same engine.
 
-## HCM museum mystery
+## 8. Example programs
+
+The example projects of the New Project wizard, one by one.
+
+### HCM museum mystery
 
 1. Choose **File → New Project**, select your platform and machine, then pick **Game** and **HCM**
    (text) or **HCM (graphics)**. Choose the 80-column native profile for a two-column C128 screen.
@@ -1511,7 +1531,7 @@ The text variants of a game are tested through the graphical build of the same e
 
 [HCM manual, clue map and controls](games/types/adventure/investigation/hcm.md)
 
-## Amiga programs in a Workbench window
+### Amiga programs in a Workbench window
 
 1. **File > New Project**, choose **Amiga**, the version **Workbench window** and the hardware **Amiga 500, Workbench
    window** or **Amiga 1200, Workbench window**.
@@ -1527,7 +1547,7 @@ Choose the hardware **Amiga 1200, Workbench window, high resolution** in the sam
 `<game>_hires.cmsprites`, edit the 16 x 16 cells and **Build & Run**. See the
 [Amiga guide](platforms/amiga.md#high-resolution-workbench-editions).
 
-## Spreadsheet example
+### Spreadsheet example
 
 1. In **File > New Project**, choose a supported platform and hardware profile, then choose
    **Desktop > Spreadsheet** and finish the wizard.
@@ -1552,7 +1572,7 @@ for display limits and controls.
 ![Word processor on a C128 in 80 columns](images/commodore/c128-wordprocessor-80.png)
 ![Spreadsheet on a C128 in 80 columns](images/commodore/c128-spreadsheet-80.png)
 
-## Real-time game templates and their editors
+### Real-time game templates and their editors
 
 ### Play Mars Conquest
 
@@ -1604,7 +1624,7 @@ waves, which you can extend as a design aid. Each game has a manual under `docs/
    After you change the level the stored routes may no longer fit: regenerate or edit the `.cmtest` files.
 
  
-## Party RPG, tactics, fighting and stealth examples
+### Party RPG, tactics, fighting and stealth examples
 
 ### Bellroot Caravan
 
@@ -1635,7 +1655,8 @@ waves, which you can extend as a design aid. Each game has a manual under `docs/
 4. Choose **Build & Run**. Use **WASD** to move and **E** to wait. In **Tests**, run **win**, **lose** and **quit**. [Glass Archive manual](games/types/action/stealth/glass-archive.md)
 
 The IDE regenerates the runtime tables from saved asset documents for Build & Run and host tests. Keep the asset names, columns, state names and tile IDs that the engines reference. For text targets the maps still open in Tiles. The sound documents include original loops, effects and ending jingles. Graphical editions use the shared sound layer, with effects only on Apple II. Text editions keep their scores editable and playable in the Music designer.
-## Table games: board, cards and casino
+
+### Table games: board, cards and casino
 
 Three examples use the Rules and Data editors instead of a level map. Pick the template in New Project (each also has a
 graphics variant), then **Build and Run**.
@@ -1670,7 +1691,7 @@ Each has a Tests pane entry with a script per ending (win, lose, quit; draw for 
    score at or above the goal), *lose* (below the goal) and *quit*. If you make the table much harder or change the goal a
    script can stop reaching its ending; the pane shows which step differed.
 
-## Word processor examples
+### Word processor examples
 
 Choose **Desktop application > Word processor** on a supported profile. The workspace contains the
 portable C core, a platform frontend, `wp_config.h` and an editable welcome document.
@@ -1679,7 +1700,11 @@ A `.wps` document is text with style markers. The [platform guides](#platforms) 
 capacity and the available UI. See the [save and open procedure](platforms-and-examples.md#save-and-open-are-tested)
 for the template's self-test.
 
-## The assistant
+## 9. The assistant and code assistance
+
+Help while writing code.
+
+### The assistant
 
 **Window > Assistant** opens a chat at the bottom of the window.
 
@@ -1698,7 +1723,7 @@ Tick **Show Codifractic** to see the assistant's pet: a small robot that thinks 
 
 What you type, and what the tools read from the project, is sent to the connection you chose: use the local connection when the project must not leave the PC.
 
-## Code assistance
+### Code assistance
 
 The C editor (`.c` and `.h` files of your project) helps you write code. Completion, parameter help and IntelliCode run on
 your PC; the AI helpers use the connection of the [assistant](#the-assistant). Everything is under
@@ -1767,7 +1792,11 @@ your network. **AI code helpers** unticked turns every one of these off.
 | Tab / Esc | Accept / dismiss a suggestion; Esc also cancels a running request |
 | F1 | Reference of the name at the caret |
 
-## Feedback and crash reports
+## 10. Feedback, about and help
+
+Reporting problems, the About box and the built-in help.
+
+### Feedback and crash reports
 
 **Help > Send feedback...** opens a form: category (Tip, Suggestion, RFC, Bug, Question), urgency with 1 to 5 stars, a title, a description and an optional name. Two boxes add facts only when you tick them: **system information** (version, Windows, runtime, platform of the open project) and the **last lines of the build output**. The **preview** shows exactly what would be sent and you can edit it. Keys, your user name, your computer name and your profile folder are removed from the report automatically.
 
@@ -1780,10 +1809,11 @@ The address is set in **Tools > Options > Feedback** (or `FeedbackEmail` in `set
 
 If ClassicStudio hits an unexpected error it opens a **crash dialog** instead of failing silently: it names the error, lets you describe what you were doing, shows the scrubbed report in an editable box and offers the same three buttons. After an error in the window you can keep working, but save your project first; after an error that cannot be recovered the IDE closes when you close the dialog.
 
-## About box and support
+### About box and support
 
 **Help > About** shows the version, the author, a summary of the GPLv3 licence and a **Support by buying me a coffee** button that opens the donation page in your browser. The IDE stays free; the button is optional.
-## Using the help
+
+### Using the help
 
 **Help > IDE Help** opens the help window; **F1** opens it on the topic of the editor or pane you are working in (the
 Sprites editor, the Output pane, the Tests pane and so on).

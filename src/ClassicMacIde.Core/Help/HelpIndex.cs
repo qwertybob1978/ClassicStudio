@@ -213,6 +213,8 @@ public sealed class HelpIndex
             return new HelpLink(HelpLinkKind.Topic, sourceId, href);
         }
 
+        // GitHub keeps a hyphen for every dropped character (" > " gives two); the help slugs have one.
+        anchor = Regex.Replace(anchor, "-{2,}", "-");
         return _anchors.TryGetValue(sourceId + "#" + anchor, out var topicId)
             ? new HelpLink(HelpLinkKind.Topic, topicId, href)
             : new HelpLink(HelpLinkKind.Broken, null, href);
