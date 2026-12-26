@@ -54,9 +54,10 @@ public sealed class MachineRunner : IEmulatorRunner
         // B-em selects the model with -m<n> and boots the disk with -autoboot (as if SHIFT+BREAK were pressed).
         ["b-em"] = new("B-em", "B_EM", "b-em", ["b-em.exe"],
             (profile, program) => [.. profile.EmulatorArguments, "-autoboot", program]),
-        // The disk image holds one program, GAME; the override is also what makes Caprice32 see the disk.
+        // The disk image holds one program, GAME; the override is also what makes Caprice32 see the disk. It looks for
+        // its rom folder in the folder it runs in.
         ["caprice32"] = new("Caprice32", "CAPRICE32", "caprice32", ["cap32.exe"],
-            (profile, program) => [.. profile.EmulatorArguments, "-a", "run\"game", program]),
+            (profile, program) => [.. profile.EmulatorArguments, "-a", "run\"game", program], RunsInOwnFolder: true),
         // A disk image given without an option goes into drive 0 and boots.
         ["trs80gp"] = new("trs80gp", "TRS80GP", "trs80gp", ["trs80gp.exe", Path.Combine("windows", "trs80gp.exe")],
             (profile, program) => [.. profile.EmulatorArguments, program]),
