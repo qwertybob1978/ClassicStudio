@@ -19,7 +19,7 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1 -Comp
 
 The script starts with a disclaimer: you use it at your own permission and risk, the author accepts no liability, and
 nothing happens until you type `I AGREE` in capitals. It installs cc65, VICE, Z88DK, AppleWin, AppleCommander,
-DOSBox-X, PCem, openMSX (MSX, with the free C-BIOS), Mesen (Nintendo NES, Sega Master System and Game Gear), RetroArch with the Handy core (Atari Lynx), SGDK and BlastEm (Sega Mega Drive), Open Watcom, WinUAE, Mini vMac (stock Mac II build), Altirra (Atari 8-bit, with its own replacement
+DOSBox-X, PCem, 86Box (Compaq Portable; no ROMs), openMSX (MSX, with the free C-BIOS), Mesen (Nintendo NES, Sega Master System and Game Gear), RetroArch with the Handy core (Atari Lynx), SGDK and BlastEm (Sega Mega Drive), Open Watcom, WinUAE, Mini vMac (stock Mac II build), Altirra (Atari 8-bit, with its own replacement
 OS), Caprice32 (Amstrad CPC), MAME (Exidy Sorcerer and Osborne 1; about 90 MB, no ROMs: see the [Sorcerer guide](platforms/exidy-sorcerer.md)), Hatari and the Atari ST MiNT GCC (about 1 GB unpacked), ArcEm and RPCEmu (Acorn; no ROM or RISC OS disc,
 see the [Acorn guide](platforms/archimedes.md)), GBDK-2020 and SameBoy (Game Boy), and the FreeRTOS kernel. It also installs Fuse (ZX Spectrum), whose official package
 includes the Spectrum ROMs under Amstrad's permission; the Caprice32 release likewise carries the Amstrad ROMs, as VICE does the
@@ -79,7 +79,7 @@ Set-Location C:\src\ClassicStudio
 | Platform | Toolchain and run target |
 |---|---|
 | [Macintosh](platforms/macintosh.md) | Retro68, Mini vMac or Basilisk II for 68k, PowerPC candidate |
-| [MS-DOS / PC](platforms/dos-pc.md) | Open Watcom, DOSBox-X or PCem, FreeRTOS/LVGL forms |
+| [MS-DOS / PC](platforms/dos-pc.md) | Open Watcom, DOSBox-X or PCem (86Box for the Compaq Portable), FreeRTOS/LVGL forms |
 | [Amiga](platforms/amiga.md) | amiga-gcc, WinUAE |
 | [Commodore 64 / 128](platforms/commodore-64.md) | cc65, VICE |
 | [Commodore 64 Ultimate](platforms/commodore-64.md#commodore-64-ultimate) | cc65, VICE or Ultimate hardware |

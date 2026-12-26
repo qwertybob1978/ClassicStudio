@@ -288,10 +288,94 @@ public sealed class PcemRunner : IEmulatorRunner
     }
 }
 
+/// <summary>
+/// 86Box, for the one DOS target neither DOSBox-X nor PCem has: the Compaq Portable III / 386 with its 640 x 400 plasma
+/// panel. The program goes on a boot floppy made from the user's own DOS disk; the machine's ROMs are the user's.
+/// </summary>
+public sealed class Box86Runner : IEmulatorRunner
+{
+    private readonly Func<string, string?>? _environment;
+
+    /// <param name="environment">Where the boot disk folder is looked up (default: the tool directory settings).</param>
+    public Box86Runner(Func<string, string?>? environment = null) => _environment = environment;
+
+    public string Id => "86box";
+
+    public string DisplayName => "86Box";
+
+    public string PlatformId => "dos-x86";
+
+    public string? Locate(string repositoryRoot, Func<string, string?>? environment = null)
+    {
+        environment ??= ToolDirectories.Environment;
+        var configured = environment("BOX86");
+        if (!string.IsNullOrWhiteSpace(configured) && File.Exists(configured))
+        {
+            return configured;
+        }
+
+        var local = Path.Combine(repositoryRoot, ".local-tools", "86box", "86Box.exe");
+        return File.Exists(local) ? local : null;
+    }
+
+    public bool Supports(MacTargetProfile profile) =>
+        (profile.PlatformId == PlatformId || profile.PlatformId == Dos.DosDesktopRetroPlatform.PlatformId) &&
+        profile.GraphicsBackendId == "compaq";
+
+    /// <summary>
+    /// Writes <c>build/86box/</c> (the machine and its boot floppy; the CMOS 86Box saves there is kept) and starts 86Box.
+    /// Throws <see cref="InvalidOperationException"/> when the ROMs, the DOS boot disk or the program are missing.
+    /// </summary>
+    public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request)
+    {
+        var roms = Path.Combine(Path.GetDirectoryName(executable)!, "roms");
+        if (!Directory.Exists(Path.Combine(roms, "machines", "portableiii")))
+        {
+            throw new InvalidOperationException(
+                $"86Box needs the ROMs of the Compaq Portable III in {roms} (machines\\portableiii); they are not included.");
+        }
+
+        var environment = _environment ?? ToolDirectories.Environment;
+        var configured = request.SystemDiskPath ?? environment(Dos.DosBootDisk.EnvironmentVariable)
+            ?? ToolDirectories.CreateResolver().Resolve(Dos.DosBootDisk.ToolId).Path;
+        var source = (string.IsNullOrWhiteSpace(configured) ? null : Dos.DosBootDisk.FindIn(configured))
+            ?? throw new InvalidOperationException(
+                "86Box needs a bootable DOS floppy image you own (MS-DOS, PC DOS, FreeDOS or SvarDOS). Set Tools > Options > DOS boot disk.");
+        if (!File.Exists(request.ProgramPath))
+        {
+            throw new InvalidOperationException($"Build the project first: {request.ProgramPath} does not exist.");
+        }
+
+        var folder = Path.Combine(request.ProjectDirectory, "build", "86box");
+        Directory.CreateDirectory(folder);
+        var image = Dos.DosBootDisk.Create(source, Dos.Fat12Geometry.K1440, Path.GetFileName(request.ProgramPath).ToUpperInvariant(),
+            File.ReadAllBytes(request.ProgramPath), null, Source.RidgefallProject.DataFiles(request.ProgramPath));
+        try
+        {
+            File.WriteAllBytes(Path.Combine(folder, "boot.img"), image);
+        }
+        catch (IOException error)
+        {
+            throw new InvalidOperationException("Could not replace the boot floppy. Close the 86Box window of the previous run first.", error);
+        }
+
+        File.WriteAllText(Path.Combine(folder, "86box.cfg"), CreateConfig());
+        return new EmulatorLaunch(executable, ["-P", folder, "-R", roms], Path.GetDirectoryName(executable)!);
+    }
+
+    /// <summary>A Compaq Portable 386 with 1 MB and a 1.44 MB drive holding <c>boot.img</c>.</summary>
+    public static string CreateConfig() => string.Join("\n",
+        "[Machine]", "cpu_family = i386dx", "cpu_multi = 1", "cpu_speed = 20000000", "cpu_use_dynarec = 0",
+        "machine = portableiii386", "mem_size = 1024", "",
+        "[Video]", "gfxcard = internal", "",
+        "[Input devices]", "keyboard_type = keyboard_at", "mouse_type = none", "",
+        "[Floppy and CD-ROM drives]", "fdd_01_fn = boot.img", "fdd_01_type = 35_2hd", "fdd_02_type = none", "");
+}
+
 /// <summary>All known runners.</summary>
 public static class EmulatorRunners
 {
-    public static IReadOnlyList<IEmulatorRunner> All { get; } = [new DosboxXRunner(), new PcemRunner(), new ViceRunner("c64"), new ViceRunner(PlatformFamily.UltimateId), new ViceRunner("c128"), new AppleWinRunner(), new WinUaeRunner(),
+    public static IReadOnlyList<IEmulatorRunner> All { get; } = [new Box86Runner(), new DosboxXRunner(), new PcemRunner(), new ViceRunner("c64"), new ViceRunner(PlatformFamily.UltimateId), new ViceRunner("c128"), new AppleWinRunner(), new WinUaeRunner(),
         new ViceRunner(Source.ClassicComputers.Vic20Id), new AltirraRunner(), new FuseRunner(), new HatariRunner(), new ArcEmRunner(), new RpcEmuRunner(), new OpenMsxRunner(), new MesenRunner(), new MesenRunner(Source.Sega.SmsId), new MesenRunner(Source.Sega.GameGearId), new SameBoyRunner(), new RetroArchRunner(), new BlastEmRunner(),
         .. Source.RetroMachines.All.Select(machine => new MachineRunner(machine))];
 

@@ -537,7 +537,7 @@ and the VGA spreadsheet are not Hercules builds and keep their own settings. PCe
 Hercules program on its 8 MHz 286 with a 287 (the ROM `ami286/amic206.bin` is needed); DOSBox-X runs it as an 80186.
 
 **Compaq Portable III and 386.** The DOS hardware **Compaq Portable III / 386, amber plasma 640 x 400** builds the games
-for the Compaq panel; **Run** only builds, as no emulator of the IDE shows that mode. See
+for the Compaq panel; **Run** starts them in 86Box, with your own Compaq ROMs and DOS boot disk. See
 [DOS PC](platforms/dos-pc.md#compaq-portable-iii-and-portable-386).
 
 `nec_v20.h` gives the NEC-only instructions (bit set, clear, test and invert; packed BCD add and subtract). An 8088
@@ -1395,6 +1395,7 @@ for the settings used by each target.
 - **Help > Install tools** can install Basilisk II and Greaseweazle. Use the installer script's `xum1541` component
   for OpenCBM. [Installing tools](installing-tools.md)
 - **PCem**, **PCem ROMs** and **DOS boot disk (PCem)** serve [PCem runs](platforms/dos-pc.md#run-in-pcem).
+- **86Box** serves the [Compaq Portable](platforms/dos-pc.md#compaq-portable-iii-and-portable-386), with the same boot disk.
 - Settings live in `%LOCALAPPDATA%\ClassicStudio\settings.json` per user.
 
 ![Tools > Options > Greaseweazle](images/apps/floppy-options.png)

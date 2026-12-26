@@ -69,9 +69,19 @@ These portables have an amber gas plasma panel. It behaves as a CGA and also sho
 graphics mode and then bit 0 of port 23C6h ([description](https://www.seasip.info/VintagePC/compaq3.html)).
 
 1. **File > New**, platform **MS-DOS**, hardware **Compaq Portable III / 386, amber plasma 640 x 400**, type **Game**.
-2. **Run > Build and Run** builds `build/FRTOSGUI.EXE` and does not start it: DOSBox-X and PCem do not show the panel's
-   400 lines.
-3. Copy the program to the Compaq (or a disk image for 86Box, which models the machine) and run it.
+2. **Run > Build and Run** builds `build/FRTOSGUI.EXE` and starts it in [86Box](https://github.com/86Box/86Box) as a
+   Compaq Portable 386, whatever emulator the toolbar names: DOSBox-X and PCem do not show the panel's 400 lines.
+3. Or copy the program to a real Compaq.
+
+For step 2 you need:
+
+- 86Box: install it with `scripts\windows\install-tools.ps1 -Components 86box`, or set **Tools > Options > 86Box**;
+- the ROMs of the Portable III and its video in the `roms` folder beside `86Box.exe` (86Box publishes them apart from the
+  program; none are included here);
+- a bootable DOS floppy image you own, set in **Tools > Options > DOS boot disk (PCem)**.
+
+The IDE writes the machine and its boot floppy to `build/86box/`. On its first start the Compaq BIOS reports
+`162-System Options Not Set`: press **F1** in the 86Box window to go on.
 
 The games draw on the whole panel in black and white with the 16 x 14 art of the compact Macintosh and Atari ST
 monochrome editions. Offered are the games that have this art, plus Vector Arena, Crypt Delve and Pong Duel. MS-DOS

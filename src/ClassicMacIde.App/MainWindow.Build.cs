@@ -56,15 +56,15 @@ public partial class MainWindow
         StatusText.Text = UsePcem ? "Build & Run starts DOS programs in PCem." : "Build & Run starts DOS programs in DOSBox-X.";
     }
 
-    /// <summary>Starts the freshly built DOS program in PCem.</summary>
-    private void RunInPcem(string projectDirectory, MacTargetProfile profile)
+    /// <summary>Starts the freshly built DOS program in PCem, or in <paramref name="other"/>.</summary>
+    private void RunInPcem(string projectDirectory, MacTargetProfile profile, IEmulatorRunner? other = null)
     {
-        var runner = new PcemRunner();
+        var runner = other ?? new PcemRunner();
         var executable = runner.Locate(FindRepositoryRoot() ?? projectDirectory);
         if (executable is null)
         {
-            AppendBuildOutput("Built, but PCem was not found. Set Tools > Options > PCem.");
-            StatusText.Text = "DOS build finished; PCem was not found.";
+            AppendBuildOutput($"Built, but {runner.DisplayName} was not found. Set Tools > Options > {runner.DisplayName}.");
+            StatusText.Text = $"DOS build finished; {runner.DisplayName} was not found.";
             return;
         }
 
@@ -82,13 +82,13 @@ public partial class MainWindow
             }
 
             using var process = Process.Start(start);
-            AppendBuildOutput("Started PCem with " + string.Join(' ', launch.Arguments));
-            StatusText.Text = "Running in PCem.";
+            AppendBuildOutput($"Started {runner.DisplayName} with " + string.Join(' ', launch.Arguments));
+            StatusText.Text = $"Running in {runner.DisplayName}.";
         }
         catch (Exception error) when (error is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            AppendBuildOutput("PCem: " + error.Message);
-            StatusText.Text = "DOS build finished; PCem did not start (see Output).";
+            AppendBuildOutput(runner.DisplayName + ": " + error.Message);
+            StatusText.Text = $"DOS build finished; {runner.DisplayName} did not start (see Output).";
         }
     }
 
@@ -621,9 +621,9 @@ public partial class MainWindow
         }
         start.Environment["FREERTOSX86_DISPLAY"] = Core.Platforms.Dos.PcemInstall.DisplayBackendFor(buildProfile);
         var pcem = UsePcem && !smokeTest;
-        // No emulator here shows the Compaq panel's 400 lines: build the program and leave it in build/.
-        var buildOnly = buildProfile.GraphicsBackendId == "compaq";
-        if (pcem || buildOnly)
+        // Only 86Box shows the Compaq panel's 400 lines, whatever the toolbar's choice of emulator.
+        var compaq = buildProfile.GraphicsBackendId == "compaq" && !smokeTest;
+        if (pcem || buildProfile.GraphicsBackendId == "compaq")
         {
             start.ArgumentList.Add("-NoLaunch");
         }
@@ -659,7 +659,11 @@ public partial class MainWindow
             StatusText.Text = process.ExitCode == 0
                 ? "DOS build finished."
                 : $"DOS build failed (exit code {process.ExitCode}).";
-            if (pcem && process.ExitCode == 0)
+            if (compaq && process.ExitCode == 0)
+            {
+                RunInPcem(Path.GetDirectoryName(_projectFilePath)!, buildProfile, new Box86Runner());
+            }
+            else if (pcem && process.ExitCode == 0)
             {
                 RunInPcem(Path.GetDirectoryName(_projectFilePath)!, buildProfile);
             }

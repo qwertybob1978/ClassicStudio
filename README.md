@@ -152,7 +152,7 @@ Paula's four channels.
 | Platform | Toolchain and run target |
 |---|---|
 | [Macintosh](docs/platforms/macintosh.md) | Retro68, Mini vMac or Basilisk II for 68k, PowerPC candidate |
-| [MS-DOS / PC](docs/platforms/dos-pc.md) | Open Watcom, DOSBox-X or PCem, FreeRTOS/LVGL forms |
+| [MS-DOS / PC](docs/platforms/dos-pc.md) | Open Watcom, DOSBox-X or PCem (86Box for the Compaq Portable), FreeRTOS/LVGL forms |
 | [MS-DOS Panels](docs/dos-multitasking.md) | Open Watcom 16-bit, FreeRTOS and LVGL; DOSBox or PCem (tested in emulators) |
 | [Amiga](docs/platforms/amiga.md) | amiga-gcc, WinUAE |
 | [Commodore 64 / 128](docs/platforms/commodore-64.md) | cc65, VICE |

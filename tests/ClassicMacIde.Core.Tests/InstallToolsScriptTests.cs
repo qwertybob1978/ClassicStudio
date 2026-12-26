@@ -29,6 +29,7 @@ public sealed class InstallToolsScriptTests
     [InlineData("applewin")]
     [InlineData("dosbox-x")]
     [InlineData("pcem")]
+    [InlineData("86box")]
     [InlineData("winuae")]
     [InlineData("minivmac")]
     [InlineData("basilisk")]

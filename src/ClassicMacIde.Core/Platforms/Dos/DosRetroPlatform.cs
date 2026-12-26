@@ -309,7 +309,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                 HardwareSprites: sprites),
             CanBuildAndRun: profile.BuildSupported || IsVga(profile.Id),
             Notes: profile.Id == Source.HiResEditions.DosCompaq
-                ? "Builds the game with its 1-bit art; the IDE has no emulator for this panel: copy it to the machine (or run it in 86Box)."
+                ? "Builds the game with its 1-bit art and runs it in 86Box (your own ROMs and DOS boot disk)."
                 : IsVga(profile.Id)
                 ? "Games and applications that draw the screen themselves build and run; a designer form is design and code generation only."
                 : profile.BuildSupported

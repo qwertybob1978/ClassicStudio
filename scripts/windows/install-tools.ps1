@@ -12,7 +12,7 @@
   directories, setting "ToolPaths"), so the IDE finds it without environment variables. Restart the IDE afterwards.
 
   Components (default set: everything that is a plain download):
-    cc65 vice z88dk applewin applecommander dosbox-x pcem watcom winuae minivmac basilisk greaseweazle freertos altirra caprice32
+    cc65 vice z88dk applewin applecommander dosbox-x pcem 86box watcom winuae minivmac basilisk greaseweazle freertos altirra caprice32
     fuse hatari atari-gcc arcem rpcemu openmsx mesen mame gbdk sameboy retroarch sgdk blastem java ffmpeg
   Optional (named explicitly, or -All):
     dosbox     DOSBox 0.74-3 through winget, for Run > Record Video
@@ -328,6 +328,17 @@ $core['pcem'] = @{
     Extra   = { # also register the (empty) roms folder
         $pcem = Find-Folder (Join-Path $ToolsRoot 'pcem') { param($d) Has-File $d @('PCem.exe') } 2
         if ($pcem -and (Test-Path (Join-Path $pcem 'roms'))) { @{ 'pcem-roms' = (Join-Path $pcem 'roms') } } else { @{} }
+    }
+}
+$core['86box'] = @{
+    Setting = '86box'; Label = '86Box (PC emulator for the Compaq Portable III / 386; ROMs are not included)'
+    Check   = { Find-Folder (Join-Path $ToolsRoot '86box') { param($d) Has-File $d @('86Box.exe') } 2 }
+    Install = {
+        $asset = Get-GitHubAsset '86Box/86Box' '^86Box-Windows-64-b\d+\.zip$'
+        $zip = Save-Download $asset.Url $asset.Name
+        Expand-Into $zip (Join-Path $ToolsRoot '86box')
+        $boxHome = Find-Folder (Join-Path $ToolsRoot '86box') { param($d) Has-File $d @('86Box.exe') } 2
+        if ($boxHome) { New-Item -ItemType Directory -Force -Path (Join-Path $boxHome 'roms') | Out-Null }
     }
 }
 $core['watcom'] = @{

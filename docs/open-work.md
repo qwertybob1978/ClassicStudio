@@ -34,8 +34,8 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
 ### New targets and features
 
 - [x] Compaq Portable 386 (and Portable III): amber gas plasma, 640 x 400. Games and a Panels driver; Depot Shift and the
-  desktop run in 86Box. Open: the other games there, editions of the word processor and spreadsheet, and 86Box as an
-  emulator of the IDE (Run, installer script, settings); it was set up by hand for this test.
+  desktop run in 86Box, which Build and Run now starts for the games. Open: the other games there, editions of the word
+  processor and spreadsheet, and a run of the Panels desktop from the IDE.
   ([description](https://www.seasip.info/VintagePC/compaq3.html)). Memory layout, read from the
   [86Box emulator source](https://github.com/86Box/86Box/blob/master/src/video/vid_cga_compaq_plasma.c): segment B800h,
   80 bytes a line, four banks of 2000h bytes (line y at (y & 3) * 2000h + (y / 4) * 80), leftmost pixel in bit 7.

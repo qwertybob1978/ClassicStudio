@@ -130,6 +130,8 @@ public static class ToolDirectoryCatalog
             root => NonEmpty(Local(root, "dosbox-x"), @"C:\Program Files\DOSBox-X")),
         Exe("pcem", "PCem", "DOS", "Folder with PCem.exe.", "PCEM", ["PCem.exe"],
             PcemDefaultFolders),
+        Exe("86box", "86Box", "DOS", "Folder with 86Box.exe, used for the Compaq Portable III / 386; its roms folder holds the machine's ROMs (not included).", "BOX86", ["86Box.exe"],
+            root => NonEmpty(Local(root, "86box"))),
         Dir(Platforms.Dos.DosBootDisk.ToolId, "DOS boot disk (PCem)", "DOS", "Folder with a bootable DOS floppy image you own (BOOT.IMG, or any .img), used to start programs in PCem. Only read; never shipped.", Platforms.Dos.DosBootDisk.EnvironmentVariable,
             dir => Platforms.Dos.DosBootDisk.FindIn(dir) is not null,
             root => NonEmpty(Local(root, "dos-boot")).Concat(PcemDefaultFolders(root).Select(folder => System.IO.Path.Combine(folder, "images")))),
