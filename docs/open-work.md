@@ -10,6 +10,17 @@ Marks: `[x]` done, `[~]` in progress, `[ ]` open, `[!]` blocked (needs hardware,
 Checked against the New Project wizard (every platform, hardware and template), the documentation links, the matrices,
 the example list and the reports of the finished development tasks. These are worked through first.
 
+### End-to-end wizard run of 2026-12-26
+
+Every template was built once on each platform, in folders with spaces in their names, and one program per platform was
+run in its emulator. The bugs found are fixed. What could not be checked here:
+
+- Acorn Archimedes and Risc PC: the RISC OS compiler is not installed, so nothing was built or run.
+- Exidy Sorcerer and Osborne 1: MAME has no ROMs for these machines; the programs build.
+- CP/M: the IDE has no emulator for it.
+- Macintosh SE: only the Mac Plus build of Mini vMac is installed; the program ran as a Mac Plus.
+- Sound was not checked in this run.
+
 ### Wizard and matrix gaps
 
 - [x] Colour Macintosh (Mac II, LC III, Color Classic, PowerBook 165c) is offered its templates in the wizard; the Mac II
