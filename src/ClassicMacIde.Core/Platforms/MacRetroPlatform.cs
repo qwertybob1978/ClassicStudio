@@ -19,7 +19,14 @@ public sealed class MacRetroPlatform : IDesignerPlatform
     public DesignerNonVisualComponentRegistry CreateComponentRegistry() =>
         ClassicMacNonVisualComponentCatalog.CreateRegistry();
 
-    public MacTemplateOutput CreateProject(string templateId, string projectName, MacTargetProfile profile) =>
+    public MacTemplateOutput CreateProject(string templateId, string projectName, MacTargetProfile profile)
+    {
+        if (!Source.LinkEditions.Handles(templateId)) return CreateEdition(templateId, projectName, profile);
+        var game = CreateEdition(Source.LinkEditions.BaseTemplate(templateId), projectName, profile);
+        return game with { SourceFiles = Source.LinkEditions.Apply(game.SourceFiles, templateId) };
+    }
+
+    private MacTemplateOutput CreateEdition(string templateId, string projectName, MacTargetProfile profile) =>
         Source.Apps.SpreadsheetApp.IsSpreadsheet(templateId)
             ? new(new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, new MacFormProperties(), null, Id),
                 Source.Apps.SpreadsheetApp.SourceFiles(Id))
@@ -100,7 +107,7 @@ public sealed class MacRetroPlatform : IDesignerPlatform
             lvgl = [.. lvgl, Source.Apps.SpreadsheetApp.Template(Id)];
         }
 
-        return hardware.CanBuildAndRun
+        RetroProjectTemplate[] offered = hardware.CanBuildAndRun
             ? MacProjectTemplates.All
                 .Where(template => softwareType == (Source.PortableGameTemplate.IsGame(template.Id) ? RetroSoftwareType.Game : RetroSoftwareType.Desktop))
                 .Where(template => !Source.PortableGameTemplate.IsGraphics(template.Id) || Source.PortableGameTemplate.GraphicsAvailable(Id))
@@ -110,6 +117,7 @@ public sealed class MacRetroPlatform : IDesignerPlatform
                 .Concat(Source.Apps.WordProcessorTemplate.For(Id, hardware, softwareType))
                 .ToArray()
             : [];
+        return [.. offered, .. Source.LinkEditions.Variants(Id, hardware.Id, offered)];
     }
 
     private static IReadOnlyList<RetroPlatformVersion> CreateVersions()
