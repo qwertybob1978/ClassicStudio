@@ -290,7 +290,11 @@ static void psg_stop(void)
 
 static int tandy_start(void)
 {
+#if defined(__386__)
+    unsigned char* model = (unsigned char*)0xFFFFEUL;          /* flat: the BIOS model byte at its linear address */
+#else
     unsigned char __far* model = (unsigned char __far*)MK_FP(0xF000, 0xFFFE);
+#endif
     psg_port = options.port ? options.port : 0xC0;
     psg_clock = 3579545UL;
     if (*model == 0xFD) outp(0x61, inp(0x61) | 0x60);      /* PCjr: connect the sound chip */

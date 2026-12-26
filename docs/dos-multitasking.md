@@ -104,8 +104,11 @@ The hardware profile **386 protected mode, VGA** (or `-Cpu 386`, or `cpu=80386` 
   scheduler does not start.
 - **Sources.** The programs are compiled from a copy in which `regs.x` becomes `regs.w` (32-bit register unions), and
   `__far` is defined away.
-- **Limits.** No Hercules or EGA, no expanded memory (none is needed: all memory is flat), and no Tracker or Tune Deck
-  (their sound card drivers are 16-bit real mode code; the build leaves them out with a warning).
+- **Music.** The Tracker and Tune Deck play on the synthesizer cards only: OPL2 and OPL3 (AdLib, Sound Blaster), and the
+  PC speaker. The digital drivers (Sound Blaster mixing, Gravis UltraSound and the others of `dospcm.c`) program DMA and
+  interrupts from real mode and are not part of this build; choose `blaster`, `opl3` or `adlib` as the music card. Songs
+  with samples are played with the instruments' FM settings. A recording from DOSBox was checked to have sound.
+- **Limits.** No Hercules or EGA, and no expanded memory (none is needed: all memory is flat).
 
 ### VESA and S3
 

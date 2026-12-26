@@ -184,8 +184,10 @@ function Add-MusicEngine {
     if ($headerStamp -gt $stamp) { $stamp = $headerStamp }
     # -fi is already in $kernelArgs; song_data.h is the desktop's (no song is linked).
     $arguments = $kernelArgs + @('-dRETRO_DWM=1', "-i=$engine", "-i=$players")
+    # The digital sound card drivers are 16-bit real mode code; the 32-bit build has the synthesizer cards only.
+    $digital = if ($flat) { Join-Path $engine 'dwm_music_flat.c' } else { Join-Path $players 'dospcm.c' }
     foreach ($source in (Join-Path $engine 'dwm_music.c'), (Join-Path $engine 'dwm_music_ui.c'), (Join-Path $engine 'song_data.c'), (Join-Path $players 'dosplayer.c'),
-        (Join-Path $players 'dossongs.c'), (Join-Path $players 'dossynth.c'), (Join-Path $players 'dospcm.c')) {
+        (Join-Path $players 'dossongs.c'), (Join-Path $players 'dossynth.c'), $digital) {
         # An object made from the other copy of the players is as stale as an old one.
         $name = "music_$([IO.Path]::GetFileNameWithoutExtension($source))"
         $origin = Join-Path $objects "$name.from"
@@ -206,10 +208,6 @@ foreach ($line in Get-Content -LiteralPath $appsFile) {
     $stack = if ($fields.Count -gt 4 -and $fields[4].Trim()) { [int]$fields[4] } else { 1536 }
     $flags = if ($fields.Count -gt 5 -and $fields[5].Trim()) { [int]$fields[5] } else { 0 }
     if ($id -notmatch '^[a-z][a-z0-9_]{0,10}$') { throw "apps.cfg: '$id' is not a program id (a-z, 0-9, up to 11 characters)." }
-    # The sound card drivers of the music programs are 16-bit real mode code.
-    if ($flat -and $kind -eq 'builtin' -and $id -in 'tracker', 'deck') {
-        Write-Warning "$title is not available in the 32-bit (386) build and is left out."; continue
-    }
     $count++
     $icon = if ($fields.Count -gt 6 -and $fields[6].Trim()) { $fields[6].Trim() }
             elseif ($icons -contains $id) { $id }

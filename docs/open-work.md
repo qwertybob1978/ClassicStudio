@@ -16,7 +16,8 @@ the example list and the reports of the finished development tasks. These are wo
   profiles build but have no emulator here.
 - [x] DOS VGA and VGA 640 x 480 are no longer flagged "design and code generation only" (a designer form on them still is).
 - [x] MS-DOS Panels offers VGA for the 8088, V20 and 286 (16 colours).
-- [ ] MS-DOS Panels on the 386 VGA: no Tracker or Tune Deck.
+- [x] MS-DOS Panels on the 386 VGA has the Tracker and Tune Deck, on the FM chip and the PC speaker.
+- [ ] 386 build: the digital sound card drivers (Sound Blaster mixing, UltraSound) are not ported to protected mode.
 - [ ] Amiga Panels: no games, File Manager or hardware settings editor (Tracker and Tune Deck are built).
 - [x] [High-resolution matrix](high-resolution-matrix.md): DOS Panels, Amiga Panels and the PCem cards are in it.
 - [ ] [Example list](todo-examples.md): the NES, Sega and Lynx games are offered now but `output/` still holds only their
