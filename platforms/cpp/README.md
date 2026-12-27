@@ -60,7 +60,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Breakwater Ledger | `harbor_*`, `management_engine.h` | P | graphics, text | done |
 | Watershed Councils | `watershed_*`, `strategy_engine.h` | P | graphics, text | done |
 | Touchline Cup | `touchline_*`, `football_*` | P | graphics, text | done |
-| Starfall Guard | `arcade_*` | P | graphics | not started |
+| Starfall Guard | `arcade_*` | P | graphics | done |
 | Ember Ledges | `ledge_*` | P | graphics | done |
 | Canyon Strike | `canyon_*` | P | graphics | not started |
 | Torchlight Crypt | `crypt_*` | P | graphics | not started |

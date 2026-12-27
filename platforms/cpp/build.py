@@ -48,6 +48,8 @@ PROGRAMS = {
                            "rare": "r"},
     "ember-ledges": {"template": "ember-ledges+gfx", "model": ["world.cpp"], "keys": "addwww es",
                      "rare": "pr"},
+    "starfall-guard": {"template": "starfall-guard+gfx", "model": ["world.cpp"],
+                       "keys": "ad    s", "rare": "pr"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")
