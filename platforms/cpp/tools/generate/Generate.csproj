@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Exports the IDE's C projects (with the headers made from the game assets) for the C++ copies.
+       It references an already built ClassicStudio, so that it never builds into src/. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <CoreDir Condition="'$(CoreDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\src\ClassicMacIde.Cli\bin\Debug\net10.0</CoreDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="ClassicMacIde.Core">
+      <HintPath>$(CoreDir)\ClassicMacIde.Core.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

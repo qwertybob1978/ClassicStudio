@@ -1,0 +1,114 @@
+# C++ editions of the games and apps
+
+C++ copies of the programs that exist in C, for the platforms with a C++ compiler. The C originals are not changed.
+This page is the inventory: what exists, where it runs and how far its C++ copy is. Keep it current.
+
+## How a copy is made
+
+- C++98, no exceptions, RTTI, standard library or `new`; no global object with a constructor
+  ([coding standard](../../docs/cpp-coding-standard.md)). The models are plain classes in static memory with `reset()`,
+  `start()` or `load()` instead of a constructor.
+- Rules (model), keys (session), drawing (view) and the program (`main.cpp`) are separate. Sounds and
+  `retro_gfx_present()` stay in `main.cpp`: `retro_sound.h` advances the tune from the file that includes it.
+- The platform layer (`retro_gfx_<platform>.c`, `retro_game_<platform>.c`) stays in C and is linked in.
+- Art, levels, rules and sounds come from the headers that ClassicStudio exports from the assets. Nothing is retyped;
+  screen texts are copied from the C program.
+
+| Folder | What it holds |
+|---|---|
+| `games/<name>/` | the C++ program |
+| `common/` | what the copies share |
+| `tests/` | unit tests of the rules and keys |
+| `tools/` | the source exporter and the trace layers of the golden runs |
+
+## Build and test
+
+ClassicStudio must have been built once (the exporter references `src/ClassicMacIde.Cli/bin/Debug`).
+
+```
+python platforms/cpp/build.py <program|all> <step...> --work <folder outside the repository>
+```
+
+| Step | What it does |
+|---|---|
+| `test` | unit tests with MinGW `g++ -std=c++98 -Wall -Wextra -Werror -pedantic` |
+| `golden` | runs the C program and the C++ program on a PC backend with the same random key scripts and compares every frame and tone (graphics, built three ways: colour, Macintosh and Hercules art) or every screen call (text). The frame compared is the 256 x 192 logical screen: the native 1-bit pixels are not compared |
+| `dos` | Open Watcom, 16-bit, `-wx -we` for the C++ files (W014 unused and, in the views, W716 are off: they come from the shared C headers) |
+| `dosrun` | starts the DOS program in DOSBox-X (VGA and Hercules), types Q, checks that it ends |
+| `amiga`, `atarist`, `arch`, `riscpc`, `mac` | cross builds with the flags of the IDE's own build plan |
+
+## State
+
+"Done" means: unit tests pass, the golden runs are identical to the C program, and it builds on every platform below.
+The DOS editions were also started and quit in DOSBox-X. **None has been run on an emulator of the other platforms, and
+nobody has looked at or played the C++ programs on screen.** Random key scripts do not reach every part of a game (later
+levels in particular).
+
+### Games on the portable layer
+
+Platforms: **P** = MS-DOS, Amiga, Macintosh, Atari ST (colour), Archimedes, Risc PC. The Atari ST monochrome monitor
+offers only some games; those builds are not covered yet, for any program.
+
+| Game | C sources | Platforms | Editions | C++ copy |
+|---|---|---|---|---|
+| Cellar Chase | `maze_*` | P | graphics | done |
+| Depot Shift | `depot_*` | P | graphics, text | done |
+| Flip Fields | `flip_*` | P | graphics, text | done |
+| Twenty-One Table | `twentyone_*` | P | graphics, text | done |
+| Lucky Reels | `reels_*` | P | graphics, text | done |
+| Switchboard puzzle | `main.c` | P | text | not started |
+| Breakwater Ledger | `harbor_*`, `management_engine.h` | P | graphics, text | not started |
+| Watershed Councils | `watershed_*`, `strategy_engine.h` | P | graphics, text | not started |
+| Touchline Cup | `touchline_*`, `football_*` | P | graphics, text | not started |
+| Starfall Guard | `arcade_*` | P | graphics | not started |
+| Ember Ledges | `ledge_*` | P | graphics | not started |
+| Canyon Strike | `canyon_*` | P | graphics | not started |
+| Torchlight Crypt | `crypt_*` | P | graphics | not started |
+| Comet Courier | `comet_*` | P | graphics | not started |
+| Sunset Circuit | `race_*` | P | graphics | not started |
+| Vector Arena | `vector_arena_*`, `retro_mesh.*` | P | graphics | not started |
+| Orbit Pinball | `pinball_*` | P | graphics | not started |
+| Crypt Delve | `crypt_delve_*`, `retro_gen.*` | P | graphics, text | not started |
+| Pong Duel | `pong_duel_*`, `retro_input.*` | P | graphics, text | not started |
+| Bellroot Caravan | `bellroot_*` | P | graphics, text | not started |
+| Floodplain Signals | `floodplain_*` | P | graphics, text | not started |
+| Kiln Circuit | `kiln_circuit_*` | P | graphics, text | not started |
+| Glass Archive | `glass_archive_*` | P | graphics, text | not started |
+| HCM | `hcm_*` | P | graphics, text | not started |
+| Metro Planner | `metro_*` | P | graphics | not started |
+| Mars Conquest | `mars_*` | DOS, Amiga, Macintosh, Atari ST | graphics | not started |
+| Lantern Reach | `lantern_*`, `flight_*` | DOS (not CGA), Amiga, Macintosh, Atari ST mono | graphics | not started |
+| Thistle Raid | `thistle_*`, `flight_*` | as Lantern Reach | graphics | not started |
+| Ridgefall | `ridge_*`, `retro_terrain.*` | DOS VGA (386) | graphics | not started |
+
+Windowed editions of these games (Amiga Workbench, DOS Panels, Atari GEM, RISC OS Wimp) reuse the game code with another
+backend (`retro_gfx_amigawb.c`, `retro_game_dwm.c`, `retro_game_desk.c`); `build.py` does not build those yet. Link play
+editions (`platforms/link/games/`) are not started either.
+
+### Apps and desktop programs
+
+| Program | C sources | Platforms with a C++ compiler | C++ copy |
+|---|---|---|---|
+| Stopwatch | `platforms/lvgl/examples/stopwatch.c` | DOS, Amiga, Atari ST, Acorn | `platforms/panelspp/examples/stopwatch`: PC tests pass; DOS backend only |
+| Calculator | `platforms/lvgl/examples/calculator.c`, `desktop/apps/app_calc.c` | same | `panelspp/examples/calculator`: as above |
+| Temperature converter | `platforms/lvgl/examples/temperature.c` | same | `panelspp/examples/temperature`: as above |
+| Task list | `platforms/lvgl/examples/tasks.c` | same | `panelspp/examples/tasks`: as above |
+| Mixer | `platforms/lvgl/examples/mixer.c` | same | not started |
+| Clock, Task Manager, File Manager, Control panel, Tune Deck, Tracker, RetroLink, Spreadsheet window | `platforms/dos/desktop/apps/` | DOS (Amiga Panels has Tracker and Tune Deck) | not started |
+| Spreadsheet | `Apps/sheet.c`, `ss_*.c` | DOS, Amiga, Macintosh, Atari ST, Acorn | not started |
+| Word processor | `Apps/wp_*.c` | DOS, Amiga, Macintosh, Atari ST, Acorn | not started |
+| Macintosh Tune Deck and RetroLink | `platforms/mac/apps/` | Macintosh | not started |
+| RISC OS Wimp programs | `RiscOs/Wimp/` | Archimedes, Risc PC | not started |
+| Tutorial samples | `tutorial/samples/` (those for DOS, Amiga or Macintosh) | per sample | not started |
+
+The four PanelsPP examples were not built with Open Watcom or run in this round.
+
+## Next
+
+1. Breakwater Ledger, Watershed Councils, Touchline Cup and the Switchboard puzzle (turn based, like the done ones).
+2. The `expedition_*` games (Bellroot, Floodplain, Kiln, Glass), then Pong Duel and Crypt Delve.
+3. The real-time games, then HCM, Metro, the flight games, Mars Conquest and Ridgefall.
+4. The apps: a PanelsPP backend for each window system comes first.
+
+To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to
+`PROGRAMS` in `build.py` and `tests/test_<name>.cpp`, then run all steps.
