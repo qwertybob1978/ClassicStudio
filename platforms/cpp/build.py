@@ -43,6 +43,9 @@ PROGRAMS = {
     "watershed-strategy": {"template": "watershed-strategy+gfx", "text": "watershed-strategy",
                            "model": ["realm.cpp", "session.cpp"],
                            "keys": "wasd" * 3 + "gfbnree", "rare": "1"},
+    "touchline-football": {"template": "touchline-football+gfx", "text": "touchline-football",
+                           "model": ["match.cpp", "session.cpp"], "keys": "wasd" * 3 + "gpt ike",
+                           "rare": "r"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")

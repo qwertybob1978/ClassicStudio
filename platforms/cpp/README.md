@@ -59,7 +59,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Switchboard puzzle | `main.c` | P | text | done |
 | Breakwater Ledger | `harbor_*`, `management_engine.h` | P | graphics, text | done |
 | Watershed Councils | `watershed_*`, `strategy_engine.h` | P | graphics, text | done |
-| Touchline Cup | `touchline_*`, `football_*` | P | graphics, text | not started |
+| Touchline Cup | `touchline_*`, `football_*` | P | graphics, text | done |
 | Starfall Guard | `arcade_*` | P | graphics | not started |
 | Ember Ledges | `ledge_*` | P | graphics | not started |
 | Canyon Strike | `canyon_*` | P | graphics | not started |
@@ -105,7 +105,7 @@ The four PanelsPP examples were not built with Open Watcom or run in this round.
 
 ## Next
 
-1. Touchline Cup (turn based, like the done ones).
+1. The frame-based games (arcade, platform, canyon, crypt, comet and the rest).
 2. The `expedition_*` games (Bellroot, Floodplain, Kiln, Glass), then Pong Duel and Crypt Delve.
 3. The real-time games, then HCM, Metro, the flight games, Mars Conquest and Ridgefall.
 4. The apps: a PanelsPP backend for each window system comes first.
