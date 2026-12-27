@@ -64,6 +64,8 @@ PROGRAMS = {
                        "variants": {"reduced": ["-DRACE_REDUCED=1"]}},
     "vector-arena": {"template": "vector-arena+gfx", "model": ["arena.cpp"],
                      "keys": "aadd wws   ", "rare": "p"},
+    "pong-duel": {"template": "pong-duel+gfx", "text": "pong-duel", "model": ["match.cpp"],
+                  "keys": "wsiikk  ad", "rare": "op\r"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")
@@ -143,7 +145,8 @@ class Builder:
         generated = self.host(name)
         exe = self.work / name / "test.exe"
         models = [CPP / "games" / name / m for m in PROGRAMS[name]["model"]]
-        objects = self.objects(generated, self.work / name / "test-objects", [], self.gcc_env())
+        objects = self.objects(generated, self.work / name / "test-objects", ["-DRETRO_GRAPHICS=1"],
+                               self.gcc_env())
         if objects and (generated / "retro_gfx_host.c").exists():  # the libraries draw
             backend = self.work / name / "test-objects" / "retro_gfx_host.o"
             run([Path(GCC) / "gcc.exe", "-std=gnu99", "-I", generated, "-c", generated / "retro_gfx_host.c",
