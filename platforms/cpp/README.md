@@ -61,7 +61,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Watershed Councils | `watershed_*`, `strategy_engine.h` | P | graphics, text | done |
 | Touchline Cup | `touchline_*`, `football_*` | P | graphics, text | done |
 | Starfall Guard | `arcade_*` | P | graphics | not started |
-| Ember Ledges | `ledge_*` | P | graphics | not started |
+| Ember Ledges | `ledge_*` | P | graphics | done |
 | Canyon Strike | `canyon_*` | P | graphics | not started |
 | Torchlight Crypt | `crypt_*` | P | graphics | not started |
 | Comet Courier | `comet_*` | P | graphics | not started |

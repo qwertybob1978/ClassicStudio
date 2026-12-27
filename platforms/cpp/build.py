@@ -46,6 +46,8 @@ PROGRAMS = {
     "touchline-football": {"template": "touchline-football+gfx", "text": "touchline-football",
                            "model": ["match.cpp", "session.cpp"], "keys": "wasd" * 3 + "gpt ike",
                            "rare": "r"},
+    "ember-ledges": {"template": "ember-ledges+gfx", "model": ["world.cpp"], "keys": "addwww es",
+                     "rare": "pr"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")
