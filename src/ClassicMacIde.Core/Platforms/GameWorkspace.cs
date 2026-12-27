@@ -120,7 +120,8 @@ public static class GameWorkspace
         // A sound project has no game content: it gets the sound folder, and on DOS the folder of the tracker's font.
         var sourcePath = Path.Combine(projectDirectory, sourceFolder);
         IReadOnlyList<string> assetFolders = Sound.DosTrackerProject.IsSoundProject(sourcePath) ? ["assets/sound", "assets/charsets"]
-            : Sound.SidTrackerProject.IsSoundProject(sourcePath) || Sound.ModTrackerProject.IsSoundProject(sourcePath) ? ["assets/sound"]
+            : Sound.SidTrackerProject.IsSoundProject(sourcePath) || Sound.ModTrackerProject.IsSoundProject(sourcePath) ||
+              Source.MacDesktopApps.IsMusicProject(sourcePath) ? ["assets/sound"]
             : AssetFolders(platformId, profile);
         foreach (var folder in assetFolders.Concat(["docs", "build", sourceFolder]))
         {

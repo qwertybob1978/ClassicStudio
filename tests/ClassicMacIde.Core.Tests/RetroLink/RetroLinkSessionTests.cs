@@ -120,7 +120,7 @@ public sealed class RetroLinkSessionTests
     [InlineData("c64", true)]
     [InlineData("c64u", true)]
     [InlineData("dos-x86", true)]
-    [InlineData("mac", false)]
+    [InlineData("mac", true)]
     [InlineData("amiga", false)]
     [InlineData(null, false)]
     public void TheWindowIsOfferedOnlyWhereThereIsAnAgent(string? platform, bool shown) =>

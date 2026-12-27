@@ -862,6 +862,23 @@ public sealed class EditorLayoutTests
     }
 
     [Fact]
+    public void TheMacintoshMusicPlayerShowsTheSoundEditor()
+    {
+        var directory = Directory.CreateTempSubdirectory("layout-macdeck-");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(directory.FullName, "src"));
+            Assert.DoesNotContain(EditorIds.Sound, EditorLayouts.ProjectEditors(directory.FullName));
+            File.WriteAllText(Path.Combine(directory.FullName, "src", "md_main.c"), "int main(void) { return 0; }");
+            Assert.Contains(EditorIds.Sound, EditorLayouts.ProjectEditors(directory.FullName));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void TheDosDesktopShowsTheCodeEditorOnly()
     {
         Assert.Empty(EditorLayouts.Defaults("dos-desktop", ProjectKind.Application, null).Ids);

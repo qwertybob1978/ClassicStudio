@@ -59,6 +59,9 @@ param(
 
     [string]$BasiliskSerialB,
 
+    # Basilisk II is started silent unless the program is one whose point is sound.
+    [switch]$Sound,
+
     [ValidateSet(1, 8)]
     [int]$GuestScreenDepthBits = 1
 )
@@ -753,7 +756,7 @@ try {
             "--cpu",
             "3",
             "--nosound",
-            "true",
+            $(if ($Sound) { "false" } else { "true" }),
             "--nogui",
             "true"
         )

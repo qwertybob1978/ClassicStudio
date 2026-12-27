@@ -690,6 +690,8 @@ public partial class MainWindow
     {
         if (CurrentProjectHasSource(textBackend) || CurrentProjectHasSource("ss_mac.c") || CurrentProjectHasSource("ss_dos.c") ||
             CurrentProjectHasSource(MacProjectSourceWriter.WordProcessorBackend) || CurrentProjectHasSource("wp_dos_text.c") ||
+            CurrentProjectHasSource(Core.Platforms.Source.MacDesktopApps.TuneDeckBackend) ||
+            CurrentProjectHasSource(Core.Platforms.Source.MacDesktopApps.RetroLinkBackend) ||
             CurrentProjectHasSource(Core.Sound.DosTrackerProject.PlayerFile) ||
             CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.EngineFile))
         {

@@ -43,8 +43,14 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
 
 - [x] Word processor and spreadsheet are offered at the high-resolution profile of each desktop (Risc PC, Archimedes,
   Amiga Workbench, colour Macintosh, Atari ST mono); not every combination has been run.
-- [ ] Windowed tracker and music player for RISC OS, GEM, Amiga and Macintosh (only MS-DOS Panels has them).
-- [ ] Windowed file manager and RetroLink for those desktops where the system has none of its own.
+- [x] Windowed tracker and music player for the Macintosh (template **Tracker and Tune Deck**): 1-bit on compact Macs,
+  colour on colour Macs; run with sound in Mini vMac and Basilisk II, not on a real Macintosh. On a Plus it uses nearly
+  the whole processor, so the windows redraw slowly while a song plays.
+- [ ] Windowed tracker and music player for RISC OS and GEM; a stand-alone one for the Amiga Workbench (MS-DOS Panels
+  and Amiga Panels have them).
+- [x] RetroLink window for the Macintosh (the Finder is its file manager). Open: it has not been tried over a serial
+  link; neither emulator used here gives a test port.
+- [ ] Windowed file manager and RetroLink for the other desktops where the system has none of its own.
 
 ### New targets and features
 

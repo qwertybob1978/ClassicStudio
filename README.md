@@ -141,6 +141,20 @@ Paula's four channels.
 |---|---|
 | ![Amiga Panels on an Amiga 1200](docs/images/amiga-panels.png) | ![The Tracker window of Amiga Panels](docs/images/amiga-panels-tracker.png) |
 
+**Macintosh** needs no desktop of its own, so it gets ordinary applications: **Tracker and Tune Deck**, a music player
+with a playlist and a pattern view (black and white on the Plus, SE and Classic, colour on colour Macs), and
+**RetroLink**, which receives files from the IDE over a serial port
+([user manual](docs/userManual.md#macintosh-tune-deck-tracker-and-retrolink)). They were run in Mini vMac and
+Basilisk II, not on a real Macintosh, and the RetroLink serial link has not been tried at all.
+
+| Tune Deck on a Macintosh Plus | Tracker on a Macintosh Plus |
+|---|---|
+| ![The Tune Deck on a Macintosh Plus](docs/images/mac-tune-deck.png) | ![The Tracker on a Macintosh Plus](docs/images/mac-tracker.png) |
+
+| Both windows on a colour Macintosh | RetroLink |
+|---|---|
+| ![Tune Deck and Tracker on a colour Macintosh](docs/images/mac-tune-deck-colour.png) | ![The RetroLink window on a Macintosh](docs/images/mac-retrolink.png) |
+
 | Tracker | Tune Deck |
 |---|---|
 | ![The Tracker window of MS-DOS Panels](docs/images/dos-panels-tracker.png) | ![The Tune Deck music player](docs/images/dos-panels-tune-deck.png) |

@@ -88,7 +88,8 @@ public static class PlatformRelevance
                 or PlatformCommand.BuildAndTest or PlatformCommand.SerialAgentConnection =>
                 mac ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             PlatformCommand.RetroLink =>
-                platformId is "c64" or PlatformFamily.UltimateId or DosId ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
+                mac || platformId is "c64" or PlatformFamily.UltimateId or DosId
+                    ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             PlatformCommand.DosEmulatorChoice => platformId is DosId or DosDesktopId ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             PlatformCommand.NativePreview => platformId == DosId ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             PlatformCommand.RunOnHardware => platformId == PlatformFamily.UltimateId ? PlatformCommandState.Shown : PlatformCommandState.Hidden,

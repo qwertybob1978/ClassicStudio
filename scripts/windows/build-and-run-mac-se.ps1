@@ -254,6 +254,10 @@ try {
         HfsBridgeScriptPath = $bridgeScript
         AutoStartApplication = $true
     }
+    # A project with songs (the Tracker and Tune Deck) is heard in Basilisk II too.
+    if (Test-Path -LiteralPath (Join-Path $SourceDirectory "songs.r") -PathType Leaf) {
+        $bootParameters.Sound = $true
+    }
     if ($TestRequestPath) {
         $bootParameters.StartupRequestPath = $TestRequestPath
         $bootParameters.StartupTelemetryPath = $TelemetryPath

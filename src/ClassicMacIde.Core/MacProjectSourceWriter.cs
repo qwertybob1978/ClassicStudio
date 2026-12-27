@@ -39,7 +39,11 @@ public static class MacProjectSourceWriter
     /// <summary>The standalone-game backend present in a project's source folder, or null for a form project.</summary>
     public static string? FindStandaloneBackend(string sourceDirectory)
     {
-        foreach (var backend in new[] { StandaloneGameBackend, GraphicsGameBackend, SpreadsheetBackend, WordProcessorBackend })
+        foreach (var backend in new[]
+        {
+            StandaloneGameBackend, GraphicsGameBackend, SpreadsheetBackend, WordProcessorBackend,
+            Platforms.Source.MacDesktopApps.TuneDeckBackend, Platforms.Source.MacDesktopApps.RetroLinkBackend,
+        })
         {
             if (File.Exists(Path.Combine(sourceDirectory, backend)))
             {
@@ -54,6 +58,12 @@ public static class MacProjectSourceWriter
     public static IReadOnlyList<string> WriteStandaloneGameBuild(string sourceDirectory, string appName)
     {
         const string fileName = "CMakeLists.txt";
+        if (FindStandaloneBackend(sourceDirectory) is Platforms.Source.MacDesktopApps.TuneDeckBackend or
+            Platforms.Source.MacDesktopApps.RetroLinkBackend)
+        {
+            return Platforms.Source.MacDesktopApps.WriteBuild(sourceDirectory, appName, FindStandaloneBackend(sourceDirectory)!);
+        }
+
         var project = Path.GetDirectoryName(Path.GetFullPath(sourceDirectory))!;
         var source = Path.GetFileName(sourceDirectory);
         string[] assetFiles = [.. Platforms.Source.WorkshopGameAssets.Refresh(project, source, "mac"),

@@ -126,6 +126,8 @@ The Macintosh II profiles have no configured emulator (Basilisk II does not run 
 Under **Desktop application**, choose a native form such as **Blank window**, **Click counter**, **Alert demo**,
 **Stopwatch** or **Launch counter**, or select **LVGL form**. Native forms use the Toolbox event loop, with
 keyboard and mouse input and the guest System appearance. Sound in games uses the Mac Sound Manager.
+**Tracker and Tune Deck** (a music player) and **RetroLink** are also offered there
+([how to use them](../userManual.md#macintosh-tune-deck-tracker-and-retrolink)).
 The Plus and SE are 512 × 342 monochrome. The emulator-backed colour profiles have 8-bit windows at
 512 × 384 (Color Classic), 640 × 400 (PowerBook 165c) and 640 × 480 (LC III). Check the application's memory partition in
 the Finder settings. The LVGL runtime requests a 2 MB partition.
