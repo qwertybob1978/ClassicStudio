@@ -49,6 +49,8 @@ public static class TemplatePreviews
             ["riscpc"] = "platforms/riscpc-spreadsheet.png",
             ["archimedes"] = "platforms/riscpc-spreadsheet.png",
         },
+        ["workbench-tracker"] = new() { ["amiga"] = "apps/tracker-amiga-workbench.png" },
+        ["workbench-retrolink"] = new() { ["amiga"] = "apps/retrolink-amiga-workbench.png" },
         ["hello-window"] = new() { ["archimedes"] = "platforms/archimedes-hello-window.png" },
         ["gfxwin-form"] = new() { ["c64"] = "gfxwin-c64-form.png", ["c64u"] = "gfxwin-c64-form.png" },
         ["petwin-form"] = new()

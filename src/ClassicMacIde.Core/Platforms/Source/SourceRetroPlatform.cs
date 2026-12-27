@@ -84,6 +84,11 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
             templates = [.. templates, Apps.SpreadsheetApp.Template(Id)];
         }
 
+        if (softwareType == RetroSoftwareType.Desktop && AmigaWorkbench.IsWorkbench(hardware.Id))
+        {
+            templates = [.. templates, .. AmigaWorkbench.WindowTemplates];
+        }
+
         // Desktop-window editions (GEM, Wimp) of the games and applications offered above.
         templates = [.. templates, .. DesktopEditions.Variants(Id, hardware.Id, templates, softwareType)];
 
@@ -267,6 +272,12 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         {
             var split = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
             return new MacTemplateOutput(split, SplitScreenProject.Files());
+        }
+
+        if (AmigaWorkbench.IsWorkbench(profile.Id) && AmigaWorkbench.IsWindowTemplate(templateId))
+        {
+            var window = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new MacTemplateOutput(window, AmigaWorkbench.WindowSources(templateId, profile.Id));
         }
 
         var controls = _form?.CreateTemplateControls(templateId, profile) ?? [];

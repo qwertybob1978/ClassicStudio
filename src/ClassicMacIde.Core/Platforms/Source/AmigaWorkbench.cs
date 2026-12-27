@@ -33,6 +33,53 @@ public static class AmigaWorkbench
         return HiResEditions.OffersGame(templateId);
     }
 
+    /// <summary>The windowed MOD tracker and music player (trk_amigawb.c around modplayer.c).</summary>
+    public const string TrackerTemplateId = "workbench-tracker";
+
+    /// <summary>The target side of RetroLink in a window (rl_amigawb.c around platforms/retrolink).</summary>
+    public const string RetroLinkTemplateId = "workbench-retrolink";
+
+    /// <summary>The programs that exist only as Workbench windows.</summary>
+    public static IReadOnlyList<RetroProjectTemplate> WindowTemplates { get; } =
+    [
+        new(TrackerTemplateId, "Tracker and music player (window)",
+            "A MOD tracker and music player in a Workbench window: playlist, patterns and meters for Paula's four channels. " +
+            "The project's song is edited in the Sound tab.", RetroSoftwareType.Desktop),
+        new(RetroLinkTemplateId, "RetroLink (window)",
+            "The IDE's serial link as a Workbench window: receive files, read and write memory and exchange console lines. " +
+            "Tested in WinUAE only.", RetroSoftwareType.Desktop),
+    ];
+
+    public static bool IsWindowTemplate(string templateId) => templateId is TrackerTemplateId or RetroLinkTemplateId;
+
+    /// <summary>The source files of one of <see cref="WindowTemplates"/>.</summary>
+    public static Dictionary<string, string> WindowSources(string templateId, string? profileId)
+    {
+        var files = templateId == TrackerTemplateId
+            ? new Dictionary<string, string>
+            {
+                ["main.c"] = Read("trk_amigawb.c"),
+                [Sound.ModTrackerProject.PlayerFile] = Sound.SoundTrackerExporters.Resource(Sound.ModTrackerProject.PlayerFile),
+                ["modplayer.h"] = Sound.SoundTrackerExporters.Resource("modplayer.h"),
+            }
+            : new Dictionary<string, string>
+            {
+                ["main.c"] = (profileId == A500 ? "#define RL_START_SPEED 4\r\n" : "") + Read("rl_amigawb.c"),
+                ["retrolink.c"] = Read("retrolink.c"),
+                ["retrolink.h"] = RetroLinkHeader(profileId),
+            };
+        foreach (var (name, content) in Library(profileId)) files[name] = content;
+        return files;
+    }
+
+    /// <summary>
+    /// retrolink.h as the project gets it. In WinUAE an Amiga 500 loses a byte now and then while Paula receives, which
+    /// fails the frame's checksum. Frames of 128 bytes make the retry cheap, and its program starts at 2400 baud (main.c,
+    /// RL_START_SPEED), where the emulator test passes; at 9600 baud transfers stalled.
+    /// </summary>
+    private static string RetroLinkHeader(string? profileId) =>
+        (profileId == A500 ? "#define RL_MAX_PAYLOAD 128\r\n" : "") + Read("retrolink.h");
+
     /// <summary>False for the templates that take the whole machine over and so have no window edition.</summary>
     public static bool Offers(string templateId) =>
         templateId is not ("game-loop" or AmigaLvglForm.TemplateId) && templateId != Sound.ModTrackerProject.TemplateId &&
