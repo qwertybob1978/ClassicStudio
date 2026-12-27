@@ -92,7 +92,8 @@ public static class AmigaWorkbench
     /// <summary>The embedded program source of the given name (wp_amigawb.c, ss_amigawb.c).</summary>
     public static string Read(string name)
     {
-        using var stream = typeof(AmigaWorkbench).Assembly.GetManifestResourceStream("ClassicMacIde.Workbench." + name)
+        using var stream = typeof(AmigaWorkbench).Assembly.GetManifestResourceStream(
+            (name.StartsWith("retrolink.", StringComparison.Ordinal) ? "ClassicMacIde.RetroLink." : "ClassicMacIde.Workbench.") + name)
             ?? throw new InvalidOperationException($"Missing Amiga Workbench source '{name}'.");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();

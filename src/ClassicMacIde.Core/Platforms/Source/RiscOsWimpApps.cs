@@ -107,7 +107,8 @@ public static class RiscOsWimpApps
 
     private static string Read(string name)
     {
-        using var stream = typeof(RiscOsWimpApps).Assembly.GetManifestResourceStream("ClassicMacIde.WimpApps." + name)
+        using var stream = typeof(RiscOsWimpApps).Assembly.GetManifestResourceStream(
+            (name.StartsWith("retrolink.", StringComparison.Ordinal) ? "ClassicMacIde.RetroLink." : "ClassicMacIde.WimpApps.") + name)
             ?? throw new InvalidOperationException($"The embedded RISC OS source '{name}' is missing.");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
