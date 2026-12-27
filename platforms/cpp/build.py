@@ -52,6 +52,8 @@ PROGRAMS = {
                        "keys": "ad    s", "rare": "pr"},
     "canyon-strike": {"template": "canyon-strike+gfx", "model": ["world.cpp"],
                       "keys": "wsadxx    ", "rare": "pr"},
+    "torchlight-crypt": {"template": "torchlight-crypt+gfx", "model": ["world.cpp"],
+                         "keys": "wsaddddssx  ", "rare": "pr"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")

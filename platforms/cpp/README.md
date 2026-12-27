@@ -63,7 +63,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Starfall Guard | `arcade_*` | P | graphics | done |
 | Ember Ledges | `ledge_*` | P | graphics | done |
 | Canyon Strike | `canyon_*` | P | graphics | done |
-| Torchlight Crypt | `crypt_*` | P | graphics | not started |
+| Torchlight Crypt | `crypt_*` | P | graphics | done |
 | Comet Courier | `comet_*` | P | graphics | not started |
 | Sunset Circuit | `race_*` | P | graphics | not started |
 | Vector Arena | `vector_arena_*`, `retro_mesh.*` | P | graphics | not started |
