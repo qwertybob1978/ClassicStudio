@@ -19,7 +19,8 @@ Every wiring drawing is a **draft**: check it against the machine's service manu
 | IDE window (**Window > RetroLink**) | first version | driven against the PC reference agent |
 | Macintosh Serial Agent (protocol 1) | unchanged | the IDE session can talk protocol 1; only tried against a scripted peer |
 | FreeRTOS DOS agent (`platforms/dos/runtime/dos_agent.c`) | transfer mode corrected | not built or run in this step |
-| Amiga, Atari ST, Apple II and others | planned | none |
+| Atari ST agent (GEM window in the ST Panels, `platforms/atari-st/panels/link.c`) | first version | builds; the window opens its port in Hatari; no connection tested |
+| Amiga, Apple II and others | planned | none |
 | Real serial hardware | **open (owner)** | none |
 
 ## Audit of what existed before

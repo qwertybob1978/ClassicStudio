@@ -383,6 +383,9 @@ public sealed record SourceBuildPlan(
                     var defines = new List<string>();
                     if (Source.AtariSt.IsMono(profileId)) defines.Add("-DRETRO_ST_MONO=1");
                     if (Source.AtariSt.IsSte(profileId)) defines.Add("-DRETRO_STE=1");
+                    // Sources shared with the DOS tracker include <dos.h> and <conio.h>: the project's stand-ins.
+                    var compat = Path.Combine(sourceDirectory, Source.AtariStPanels.CompatFolder);
+                    if (Directory.Exists(compat)) defines.Add("-I" + compat);
                     var gem = sources.Any(path => File.ReadAllText(path).Contains("<gem.h>", StringComparison.Ordinal));
                     if (AmigaGccToolchain.UsesLvgl(sources) && !HasLvglSources(repositoryRoot))
                     {

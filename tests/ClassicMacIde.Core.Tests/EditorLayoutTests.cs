@@ -128,6 +128,25 @@ public sealed class EditorLayoutTests
     }
 
     [Fact]
+    public void TheAtariStPanelsProjectShowsTheSoundEditorForItsSongs()
+    {
+        var directory = Directory.CreateTempSubdirectory("cms-layout-");
+        try
+        {
+            var source = directory.CreateSubdirectory("src");
+            File.WriteAllText(Path.Combine(source.FullName, "st_music.c"), "");
+            Assert.DoesNotContain(EditorIds.Sound, EditorLayouts.ProjectEditors(directory.FullName));
+
+            File.WriteAllText(Path.Combine(source.FullName, "sequencer.c"), "");
+            Assert.Contains(EditorIds.Sound, EditorLayouts.ProjectEditors(directory.FullName));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void GameBoyOffersOnlyTheEditorsAHandheldGameIsBuiltFrom()
     {
         var capable = EditorLayouts.Capabilities("gameboy", "gb");

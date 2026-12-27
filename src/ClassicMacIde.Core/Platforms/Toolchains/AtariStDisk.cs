@@ -20,7 +20,8 @@ public static class AtariStDisk
     private const int Clusters = (Size - DataOffset) / ClusterBytes;
 
     /// <summary>A bootable-by-AUTO disk holding <paramref name="program"/> as <c>NAME.PRG</c>.</summary>
-    public static byte[] Create(string programName, byte[] program, bool autoStart)
+    public static byte[] Create(string programName, byte[] program, bool autoStart,
+        IEnumerable<(string Name, byte[] Data)>? files = null)
     {
         var name = programName.ToUpperInvariant();
         if (name.Length is 0 or > 8 || !name.All(char.IsAsciiLetterOrDigit))
@@ -66,6 +67,18 @@ public static class AtariStDisk
         var cluster = Allocate(program.Length);
         Entry(image, programRoot, name, "PRG", 0x20, cluster, program.Length);
         program.CopyTo(image, DataOffset + (cluster - 2) * ClusterBytes);
+
+        // Further files (the songs of the music windows) go into the root folder, after the program.
+        var entry = RootOffset + 32;       // the first entry is the program or the AUTO folder
+        foreach (var (fileName, data) in files ?? [])
+        {
+            if (entry >= DataOffset) throw new InvalidDataException("Too many files for the root folder of the floppy.");
+            var at = Allocate(data.Length);
+            Entry(image, entry, Path.GetFileNameWithoutExtension(fileName), Path.GetExtension(fileName).TrimStart('.'), 0x20, at, data.Length);
+            data.CopyTo(image, DataOffset + (at - 2) * ClusterBytes);
+            entry += 32;
+        }
+
         fat.CopyTo(image, SectorSize);
         fat.CopyTo(image, SectorSize * (1 + FatSectors));
         BootSector(image, SHA256.HashData(program));

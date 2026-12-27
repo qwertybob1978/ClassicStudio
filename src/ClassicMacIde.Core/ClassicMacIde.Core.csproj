@@ -34,6 +34,8 @@
     <EmbeddedResource Include="Platforms\Source\Trs80\*.*" LogicalName="ClassicMacIde.Trs80.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Platforms\Source\AmigaWorkbench\*.c;Platforms\Source\AmigaWorkbench\*.h" LogicalName="ClassicMacIde.Workbench.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Platforms\Source\Apps\*.c;Platforms\Source\Apps\*.h;Platforms\Source\Apps\*.r" LogicalName="ClassicMacIde.Apps.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\platforms\atari-st\panels\*.c;..\..\platforms\atari-st\panels\*.h;..\..\platforms\atari-st\panels\compat\*.h" LogicalName="ClassicMacIde.StPanels.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\platforms\dos\desktop\music\song_data.c;..\..\platforms\dos\desktop\music\song_data.h;..\..\platforms\retrolink\src\retrolink.c;..\..\platforms\retrolink\include\retrolink.h" LogicalName="ClassicMacIde.StPanels.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Sound\Players\*.s;Sound\Players\*.c;Sound\Players\*.h;Sound\Players\*.cmchars" LogicalName="ClassicMacIde.Players.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Sound\Examples\*.mod;Sound\Examples\*.mid" LogicalName="ClassicMacIde.MusicExamples.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Basic\Runtime\*.c;Basic\Runtime\*.h" LogicalName="ClassicMacIde.Basic.Runtime.%(Filename)%(Extension)" />

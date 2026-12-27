@@ -127,6 +127,13 @@ while other programs run.
 straight into it ([user manual](docs/userManual.md#amiga-panels), [state and plan](docs/amiga-panels.md)). It does not
 yet have the games, File Manager, Tracker or Tune Deck.
 
+**Atari ST and STE** have the music windows as a GEM application, **Tracker and Tune Deck (GEM windows)**: the pattern
+view, a player with a list of the project's songs and a RetroLink window, on the monochrome monitor (medium resolution
+works too). Checked in Hatari, not on real hardware
+([user manual](docs/userManual.md#tracker-and-tune-deck-on-the-atari-st)).
+
+![Tracker and Tune Deck on the Atari ST GEM desktop](docs/images/apps/panels-atari-st.png)
+
 ![Amiga Panels on an Amiga 1200](docs/images/amiga-panels.png)
 
 | Tracker | Tune Deck |

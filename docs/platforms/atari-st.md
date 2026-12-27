@@ -84,6 +84,21 @@ text and restore the old resolution on exit. See the on-screen menu lines for th
 
 ![Word processor on the monochrome monitor](../images/apps/word-processor-atari-st-mono.png)
 
+## Tracker and Tune Deck
+
+**Tracker and Tune Deck (GEM windows)** is offered for the two monochrome profiles
+([how to use it](../userManual.md#tracker-and-tune-deck-on-the-atari-st)). It plays on the YM2149 only, with four-track
+arrangements of the bundled songs.
+
+![Tracker and Tune Deck](../images/apps/panels-atari-st.png)
+
+In Hatari 2.6.1 with EmuTOS (ST, 1 MB) these were seen on the monochrome monitor: both windows with 18 songs, playback
+with audible sound, window switching, song selection, the song list in the Tracker, a converted MOD song, a mouse click
+on the Play button, and the RetroLink window opening its port. The layout also ran in medium resolution, and low
+resolution showed the alert. **Not** checked: the menu entries, moving and resizing windows, the STE profile, a floppy
+boot, a RetroLink connection (Hatari on Windows sent its serial output to a file but delivered no input from one) and
+real hardware.
+
 ## GEM desktop editions
 
 Every game, the word processor and the spreadsheet also come as GEM applications: in the New Project wizard pick the
@@ -145,7 +160,8 @@ vectors, not by a physical keyboard. Sound was not listened to. The other games 
 
 ## Not included yet
 
-Serial transfer and the Agent for the RS-232 port, debugging, a GEM form designer, MOD playback through DMA sound, hard
+Running programs over the serial link (the RetroLink window of Panels only transfers files, memory and console lines,
+and is untested), debugging, a GEM form designer, MOD playback through DMA sound, hard
 disk images, and testing on real hardware, replicas or an original TOS.
 
 ## LVGL forms

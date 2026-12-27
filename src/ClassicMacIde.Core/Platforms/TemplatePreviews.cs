@@ -21,6 +21,7 @@ public static class TemplatePreviews
     // Desktop applications: template id -> platform id -> image under docs/images.
     private static readonly Dictionary<string, Dictionary<string, string>> Desktop = new(StringComparer.Ordinal)
     {
+        ["st-panels"] = new() { ["atari-st"] = "apps/panels-atari-st.png" },
         ["word-processor"] = new()
         {
             ["mac"] = "apps/word-processor-mac-plus.png",
