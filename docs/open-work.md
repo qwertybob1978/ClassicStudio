@@ -36,6 +36,7 @@ Marks: `[x]` done, `[~]` in progress, `[ ]` open, `[!]` blocked (needs hardware,
 - [x] Plan and start RetroLink: debug and control of machines with a UART ([plan](retrolink-plan.md)): protocol, IDE
   window, C agent core, and C64 and MS-DOS agents tested in emulators only.
 - [ ] RetroLink agents for Amiga and Atari ST; move the Mac Serial Agent onto the shared core.
+- [~] RetroLink agent for RISC OS in a Wimp window: built and started in RPCEmu; no data has been sent over a serial line.
 - [ ] RetroLink debugger in the editor (symbols, breakpoints, step, watch); build and deploy agents from the IDE.
 - [ ] KiCad serial schematics per platform, reviewed (the plan holds text drafts).
 - [!] Testing on real serial hardware (needs the owner's equipment).
@@ -140,6 +141,15 @@ The matrix is in [high-resolution editions](high-resolution-matrix.md).
 - [ ] The RetroBASIC plan still says nothing is implemented.
 - [ ] [Documentation review](documentation-review.md): seven verification gaps.
 - [ ] Tidy the old feature port plan (`feature-port-plan.md`, local) and toolchain inventory (`toolchain-inventory.md`, local).
+
+## RISC OS desktop applications (2026-12-27)
+
+- [x] Tracker and Tune Deck with a playlist, in a Wimp window on the Archimedes and Risc PC (RPCEmu and ArcEm).
+- [x] RetroLink agent window (see Serial link).
+- [x] The Archimedes and Risc PC images in `output/` rebuilt from the current templates.
+- [ ] Listen to the player's sound; try it on a 1 MB machine; drag a song to it.
+- [ ] Sample playback (the player uses the built-in voice); repaint the title on RISC OS 3.
+- [ ] `output/` has no images of the other Wimp window editions (games `+win`).
 
 ## Commodore dual screen, split screen and large tiles (2026-12-25)
 

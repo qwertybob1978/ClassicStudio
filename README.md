@@ -109,6 +109,17 @@ applications (calculator, stopwatch, colour mixer, task list, temperature conver
 |---|---|---|
 | ![LVGL form in a GEM window](docs/images/lvgl-atari-st-gem.png) | ![LVGL form in a RISC OS window](docs/images/lvgl-riscpc-wimp.png) | ![1-bit LVGL form on a Macintosh](docs/images/lvgl-mac-1bit.png) |
 
+## Music and serial link on the RISC OS desktop
+
+On the Archimedes and the Risc PC two Wimp programs are in **File > New**: **Tracker and Tune Deck**, one player with a
+playlist of the bundled songs and a Tracker view of the pattern that is playing, and a **RetroLink agent** for the IDE's
+serial link. The player uses the built-in RISC OS sound voice, not the songs' samples; the sound was not listened to and
+the serial link was not tried ([user manual](docs/userManual.md#tracker-and-tune-deck-on-the-risc-os-desktop)).
+
+| Tune Deck | Tracker |
+|---|---|
+| ![The Tune Deck on RISC OS](docs/images/apps/riscos-tune-deck.png) | ![The Tracker view on RISC OS](docs/images/apps/riscos-tracker.png) |
+
 ## MS-DOS Panels: a multitasking window system
 
 The **MS-DOS Panels** platform builds a windowing system for a PC with an 8088 or NEC V20 (or, as a 32-bit protected mode build, a 386 with VGA): FreeRTOS tasks, LVGL windows,
@@ -286,7 +297,7 @@ To build from source, see the [developer manual](docs/developerManual.md#build-t
 | How it works | [Developer manual](docs/developerManual.md), [development and validation](docs/development.md) |
 | What is tested | [Compatibility matrix](docs/compatibility-matrix.md), [game progress](docs/game-progress.md) |
 | Specifications | Games: [Mars Conquest](docs/game-specs/mars-conquest.md), [Ridgefall](docs/game-specs/bump-mapped-fps.md). Editors: [level](docs/editor-specs/level-editor.md), [tech](docs/editor-specs/tech-editor.md), [terrain](docs/editor-specs/terrain-editor.md), [unit](docs/editor-specs/unit-editor.md). [C64 Ultimate](docs/platform-specs/c64-ultimate.md) |
-| Hardware | [Serial and transfer](docs/serial-and-transfer.md), [serial agent](docs/serial-agent-deployment.md), [RetroLink: transfer and debugging over serial](docs/retrolink-plan.md) (C64 and MS-DOS agents, emulator-tested only) |
+| Hardware | [Serial and transfer](docs/serial-and-transfer.md), [serial agent](docs/serial-agent-deployment.md), [RetroLink: transfer and debugging over serial](docs/retrolink-plan.md) (C64 and MS-DOS agents, emulator-tested only; a RISC OS agent, not tried on a link) |
 | Ideas | [Improvement manual](docs/improvement-manual.md), [WYSIWYG editing](docs/wysiwyg-editing.md) |
 
 The [documentation index](docs/README.md) lists everything.

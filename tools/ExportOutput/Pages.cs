@@ -77,6 +77,8 @@ internal static class Pages
                 ("c64" or "c64u", "gfxwin-form") => "gfxwin-c64-form.png",
                 ("trs80", "text-screen") => "platforms/trs80-text-program.png",
                 ("vic20", "text-screen") => "platforms/vic20-unexpanded.png",
+                ("archimedes" or "riscpc", "wimp-music") => "apps/riscos-tune-deck.png",
+                ("archimedes" or "riscpc", "wimp-retrolink") => "apps/riscos-retrolink.png",
                 _ => "none",
             },
         ];

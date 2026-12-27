@@ -1811,6 +1811,31 @@ is `archimedes`, so editors, palette, sound chip (`vidc`) and game backends are 
 - Tests: `AcornTests`. Set `CMS_RISCOS_BUILD` to a folder (and `RISCOS_GCC`) to build every template with the real
   compiler.
 
+### Wimp music program and RetroLink agent
+
+`Platforms/Source/RiscOsWimpApps.cs` offers `wimp-music+win` and `wimp-retrolink+win` (the `+win` suffix keeps them on
+the high-resolution profiles). Sources are in `Platforms/Source/RiscOs/Wimp`, written on `desk.h`; two small C libraries
+there can be used by any RISC OS program:
+
+| Library | What |
+|---|---|
+| `riscos_tune.h` / `.c` | `riscos_tune_open`, `_note`, `_off`, `_close` (eight channels, `Sound_Control`) and `riscos_dir_next` (`OS_GBPB 9`) |
+| `riscos_serial.h` / `.c` | `riscos_serial_open`, `_read`, `_write`, `_close` (`OS_SerialOp`, 8N1, 1200 to 19200) |
+
+- The sequencer is the DOS tracker's `dosplayer.c`, copied unchanged; `dosaudio.h` is copied with its two DOS includes
+  replaced by an empty `__far`. `wimp_music.c` turns `voice_tick` into notes and drives the ticks from
+  `OS_ReadMonotonicTime` between `Wimp_PollIdle` calls.
+- Songs are `.CTS` files (`DosTrackerProject.SongFileOf(project, samples: false)`); `wimp_songs.c` loads one into fixed
+  buffers (96 KB file, 256 KB patterns, 32 songs). `SourceBuildPlan` passes `RiscOsWimpApps.SongFiles` to
+  `AcornPackage.Write`, which puts them in `!Name/Songs` as data files (`&FFD`).
+- `!Run` sets `CStudio$Dir` to the application folder for every Acorn program. The RPCEmu runner copies the
+  application with its sub-folders.
+- `assets/sound/` is filled with the bundled songs when empty (`RiscOsWimpApps.Refresh`), and
+  `EditorLayouts.ProjectEditors` shows the Sound editor for a project with `src/wimp_songs.c`.
+- The agent is `platforms/retrolink` (`retrolink.h`, `retrolink.c`, embedded from there) with `wimp_retrolink.c` for the
+  callbacks: memory is limited to the program's slot, files are written beside the application.
+- Tests: `RiscOsWimpAppTests`.
+
 ## Desktop windows (GEM and Wimp editions)
 
 `Platforms/Source/Desk/` is a small C library for one window on a native desktop, usable by any C program:

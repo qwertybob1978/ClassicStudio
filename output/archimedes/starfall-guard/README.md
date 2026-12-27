@@ -2,7 +2,7 @@
 
 ![Starfall Guard (graphics)](thumbnail.png)
 
-Defend the ground against a marching invader formation: a fixed-screen arcade shooter with shields, a saucer and five waves.
+Defend the ground against a marching invader formation: a fixed-screen arcade shooter with shields, a saucer and ten waves.
 
 <!-- no capture -->
 No screenshot of this edition yet.

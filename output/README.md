@@ -4,8 +4,8 @@ Ready-to-run disk, cartridge and tape images of the examples that come with Clas
 
 | Machine | Examples |
 |---|---|
-| [Acorn Archimedes](archimedes/README.md) | 29 |
-| [Acorn Risc PC and A7000](riscpc/README.md) | 29 |
+| [Acorn Archimedes](archimedes/README.md) | 31 |
+| [Acorn Risc PC and A7000](riscpc/README.md) | 31 |
 | [Amstrad CPC](cpc/README.md) | 18 |
 | [Apple II / IIe](apple2/README.md) | 30 |
 | [Atari 8-bit](atari8/README.md) | 29 |

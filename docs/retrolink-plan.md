@@ -17,6 +17,7 @@ Every wiring drawing is a **draft**: check it against the machine's service manu
 | Commodore 64 agent (ACIA cartridge) | first version | VICE: memory, EXEC, breakpoints, registers, resume, console, log, file to disk |
 | MS-DOS agent | first version | DOSBox: memory, file transfer, RUN, console, log |
 | IDE window (**Window > RetroLink**) | first version | driven against the PC reference agent |
+| RISC OS agent (Archimedes, Risc PC; a Wimp window) | first version | built and started in RPCEmu; **no data sent over a link** |
 | Macintosh Serial Agent (protocol 1) | unchanged | the IDE session can talk protocol 1; only tried against a scripted peer |
 | FreeRTOS DOS agent (`platforms/dos/runtime/dos_agent.c`) | transfer mode corrected | not built or run in this step |
 | Amiga, Atari ST, Apple II and others | planned | none |
@@ -60,7 +61,7 @@ Every wiring drawing is a **draft**: check it against the machine's service manu
 | Atari 8-bit | SIO bus; RS-232 needs an 850 or similar interface | SIO is **5 V TTL** | to be researched | later |
 | ZX Spectrum | Interface 1; 128K has a bit-banged port; 48K none | RS-232 via the interface | to be researched | later |
 | BBC Micro, Master | built-in 6850, RS423 | RS423 | to be researched | later |
-| Archimedes, Risc PC | 6551 RS423 (A300/A400/A3000 option); PC-style port (Risc PC) | RS423 / RS-232 | ArcEm, RPCEmu: to be researched | later |
+| Archimedes, Risc PC | 6551 RS423 (A300/A400/A3000 option); PC-style port (Risc PC) | RS423 / RS-232 | ArcEm, RPCEmu: to be researched | first Wimp agent, untested on a link |
 | MSX | RS-232 cartridge (8251), not standard equipment | RS-232 | openMSX: to be researched | later |
 | Amstrad CPC | add-on serial interface | RS-232 | to be researched | later |
 | TRS-80 I/III/4 | RS-232 board (option on some models) | RS-232 | trs80gp: to be researched | later |

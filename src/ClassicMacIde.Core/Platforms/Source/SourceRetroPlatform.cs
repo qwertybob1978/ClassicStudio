@@ -104,6 +104,12 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
             templates = [.. templates, MarsProjectAssets.LargeTemplate];
         }
 
+        if (softwareType == RetroSoftwareType.Desktop)
+        {
+            // The music program and the RetroLink agent of the RISC OS desktop.
+            templates = [.. templates, .. RiscOsWimpApps.Templates(Id)];
+        }
+
         if (HiResEditions.IsHiResRiscOs(hardware.Id))
         {
             // Games with native art, and the two applications as tasks of the (high-resolution) Wimp desktop.
@@ -174,6 +180,14 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
             }
 
             return LvglForms.CreateProject(Id, templateId, projectName, profile);
+        }
+
+        if (RiscOsWimpApps.Handles(templateId) && AcornComputers.Includes(Id))
+        {
+            var window = new MacFormProperties { Width = profile.ScreenWidth, Height = profile.ScreenHeight };
+            return new MacTemplateOutput(
+                new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, window, null, Id),
+                RiscOsWimpApps.SourceFiles(Id, templateId));
         }
 
         if (DesktopEditions.Supports(Id) && DesktopEditions.IsWindowed(templateId))
@@ -419,6 +433,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         var written = new List<string>(WorkshopGameAssets.Refresh(projectDirectory, SourceFolderName, RetroMachines.Includes(Id) ? "cpm-z80" : PlatformFamily.Base(Id)));
         written.AddRange(Sound.SidTrackerProject.Refresh(projectDirectory, SourceFolderName, Id));
         written.AddRange(Sound.ModTrackerProject.Refresh(projectDirectory, SourceFolderName, Id));
+        written.AddRange(RiscOsWimpApps.Refresh(projectDirectory, SourceFolderName));
         written.AddRange(MarsProjectAssets.Refresh(projectDirectory, SourceFolderName));
         written.AddRange(SplitScreenProject.Refresh(projectDirectory, SourceFolderName));
         if (RetroMachines.Find(Id) is { } machine)
