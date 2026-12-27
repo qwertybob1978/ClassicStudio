@@ -64,7 +64,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Ember Ledges | `ledge_*` | P | graphics | done |
 | Canyon Strike | `canyon_*` | P | graphics | done |
 | Torchlight Crypt | `crypt_*` | P | graphics | done |
-| Comet Courier | `comet_*` | P | graphics | not started |
+| Comet Courier | `comet_*` | P | graphics | done |
 | Sunset Circuit | `race_*` | P | graphics | not started |
 | Vector Arena | `vector_arena_*`, `retro_mesh.*` | P | graphics | not started |
 | Orbit Pinball | `pinball_*` | P | graphics | not started |
