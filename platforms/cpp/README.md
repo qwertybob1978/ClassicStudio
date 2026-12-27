@@ -56,7 +56,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Flip Fields | `flip_*` | P | graphics, text | done |
 | Twenty-One Table | `twentyone_*` | P | graphics, text | done |
 | Lucky Reels | `reels_*` | P | graphics, text | done |
-| Switchboard puzzle | `main.c` | P | text | not started |
+| Switchboard puzzle | `main.c` | P | text | done |
 | Breakwater Ledger | `harbor_*`, `management_engine.h` | P | graphics, text | not started |
 | Watershed Councils | `watershed_*`, `strategy_engine.h` | P | graphics, text | not started |
 | Touchline Cup | `touchline_*`, `football_*` | P | graphics, text | not started |

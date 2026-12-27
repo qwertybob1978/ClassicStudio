@@ -25,6 +25,8 @@ CHECK_DIR = REPO / "platforms" / "panelspp" / "tests"
 
 # name -> template, the C++ sources besides main.cpp that the tests need, and the keys of the game.
 PROGRAMS = {
+    # A program with only a character-cell edition has its template under "text" and no "template".
+    "switchboard": {"text": "portable-puzzle", "model": ["board.cpp"], "keys": "wasd  r"},
     "cellar-chase": {"template": "cellar-chase+gfx", "model": ["maze.cpp"], "keys": "wasdwasdwasdpr"},
     "depot-shift": {"template": "depot-shift+gfx", "text": "depot-shift",
                     "model": ["depot.cpp", "session.cpp"], "keys": "wasd" * 8 + "urn"},
@@ -371,12 +373,14 @@ def main():
     work.mkdir(parents=True, exist_ok=True)
     failures = []
     for name in PROGRAMS if args.program == "all" else [args.program]:
-        for text in [False, True] if "text" in PROGRAMS[name] else [False]:
+        editions = [False] if "template" in PROGRAMS[name] else []
+        editions += [True] if "text" in PROGRAMS[name] else []
+        for text in editions:
             edition = name + (" (text)" if text else "")
             builder = Builder(work / "text" if text else work, text)
             print(edition)
             for step in STEPS if "all" in args.steps else args.steps:
-                if text and step == "test":
+                if text and step == "test" and False in editions:
                     continue
                 try:
                     getattr(builder, step)(name)
