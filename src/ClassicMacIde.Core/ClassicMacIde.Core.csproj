@@ -10,6 +10,8 @@
     <InternalsVisibleTo Include="ClassicMacIde.Core.Tests" />
     <EmbeddedResource Include="..\..\platforms\link\*.c;..\..\platforms\link\*.h;..\..\platforms\link\games\*.c;..\..\platforms\link\games\*.h" LogicalName="ClassicMacIde.Link.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\platforms\mac\apps\*.*" LogicalName="ClassicMacIde.MacApps.%(Filename)%(Extension)" />
+    <!-- Code assistance reads the PanelsPP API from the library's own headers. -->
+    <EmbeddedResource Include="..\..\platforms\panelspp\include\pp\*.hpp" LogicalName="PanelsPP/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\platforms\lvgl\examples\*.c" LogicalName="ClassicMacIde.LvglExamples.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\platforms\c64\petwin\petwin.h" LogicalName="petwin/petwin.h" />
     <EmbeddedResource Include="..\..\platforms\c64\petwin\petwin.c" LogicalName="petwin/petwin.c" />

@@ -107,7 +107,7 @@ public partial class MainWindow
 
         var definitionName = Path.GetExtension(path).ToLowerInvariant() switch
         {
-            ".c" or ".h" or ".r" => "C++",
+            ".c" or ".h" or ".r" or ".cpp" or ".hpp" or ".cc" or ".cxx" or ".hh" => "C++",
             ".cs" => "C#",
             ".json" or ".cmideproj" => "JavaScript",
             ".xml" => "XML",

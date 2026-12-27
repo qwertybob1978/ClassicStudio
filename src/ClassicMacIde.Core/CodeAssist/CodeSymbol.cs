@@ -15,6 +15,8 @@ public enum CodeSymbolKind
     Keyword,
     Snippet,
     Header,
+    Class,
+    Namespace,
 }
 
 /// <summary>
@@ -30,7 +32,8 @@ public sealed record CodeSymbol(
     IReadOnlyList<string> Parameters,
     string ReturnType = "",
     string Parent = "",
-    bool Variadic = false)
+    bool Variadic = false,
+    bool Hidden = false)
 {
     public static CodeSymbol Simple(string name, CodeSymbolKind kind, string description, string source = "") =>
         new(name, kind, name, description, source, []);

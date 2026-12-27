@@ -163,7 +163,7 @@ public partial class MainWindow
     private void FlushCurrentFileToIndex()
     {
         if (!_assistFileDirty || _openCodeFilePath is null ||
-            Path.GetExtension(_openCodeFilePath).ToLowerInvariant() is not (".c" or ".h") ||
+            !IsCFamilyFile(_openCodeFilePath) ||
             CodeEditor.Document.TextLength > 400_000)
         {
             return;
@@ -264,7 +264,7 @@ public partial class MainWindow
 
         EnsureAssistReady();
         FlushCurrentFileToIndex();
-        var info = _assistEngine.Signature(CodeEditor.Text, CodeEditor.CaretOffset);
+        var info = _assistEngine.Signature(CodeEditor.Text, CodeEditor.CaretOffset, IsCppEditorFile);
         if (info is null)
         {
             HideSignature();
@@ -361,7 +361,7 @@ public partial class MainWindow
 
         EnsureAssistReady();
         FlushCurrentFileToIndex();
-        var info = _assistEngine.QuickInfo(word);
+        var info = _assistEngine.QuickInfoAt(CodeEditor.Text, offset, IsCppEditorFile);
         if (info is null)
         {
             return;

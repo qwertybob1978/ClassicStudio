@@ -45,7 +45,7 @@ public partial class MainWindow
                         "toolbox" => "Toolbox",
                         "library" => "library",
                         "snippet" => "snippet",
-                        "keyword" => "C",
+                        "keyword" => "keyword",
                         "file" => "file",
                         _ => string.Empty,
                     },
@@ -107,7 +107,16 @@ public partial class MainWindow
     private bool IsCEditorFile =>
         _openCodeFilePath is not null &&
         !CodeEditor.IsReadOnly &&
-        Path.GetExtension(_openCodeFilePath).ToLowerInvariant() is ".c" or ".h";
+        IsCFamilyFile(_openCodeFilePath);
+
+    private static bool IsCFamilyFile(string path) =>
+        ProjectSymbolIndex.IsCppFile(path) || Path.GetExtension(path).ToLowerInvariant() is ".c" or ".h";
+
+    /// <summary>True when the open file is read as C++: by its extension, or a ".h" next to C++ sources.</summary>
+    private bool IsCppEditorFile =>
+        _openCodeFilePath is not null &&
+        (ProjectSymbolIndex.IsCppFile(_openCodeFilePath) ||
+         Path.GetExtension(_openCodeFilePath).Equals(".h", StringComparison.OrdinalIgnoreCase) && _assistIndex.HasCppFiles);
 
     private string ToolboxIndexPath =>
         Path.Combine(
@@ -206,6 +215,7 @@ public partial class MainWindow
         var opens = c switch
         {
             '.' => true,
+            ':' => IsCppEditorFile && CodeEditor.CaretOffset >= 2 && CodeEditor.Text[CodeEditor.CaretOffset - 2] == ':',
             '>' => CodeEditor.CaretOffset >= 2 && CodeEditor.Text[CodeEditor.CaretOffset - 2] == '-',
             '<' or '"' => LineBeforeCaret().TrimStart().StartsWith("#include", StringComparison.Ordinal),
             _ => (char.IsLetter(c) || c == '_') && Assist.CompleteWhileTyping,
@@ -244,7 +254,8 @@ public partial class MainWindow
         var caret = CodeEditor.CaretOffset;
         var request = ++_completionRequest;
         var engine = _assistEngine;
-        var items = await Task.Run(() => engine.Complete(text, caret, forced));
+        var cpp = IsCppEditorFile;
+        var items = await Task.Run(() => engine.Complete(text, caret, forced, cpp: cpp));
         if (request != _completionRequest || caret != CodeEditor.CaretOffset || !IsCEditorFile)
         {
             return;
@@ -261,7 +272,7 @@ public partial class MainWindow
             return;
         }
 
-        var context = CompletionEngine.Analyze(text, caret);
+        var context = CompletionEngine.Analyze(text, caret, IsCppEditorFile);
         _completionWindow = new CompletionWindow(CodeEditor.TextArea)
         {
             StartOffset = context.PrefixStart,
@@ -309,7 +320,7 @@ public partial class MainWindow
         EnsureAssistReady();
         FlushCurrentFileToIndex();
         var function = _toolbox.FirstOrDefault(f => f.Name == word);
-        var info = _assistEngine.QuickInfo(word);
+        var info = _assistEngine.QuickInfoAt(CodeEditor.Text, CodeEditor.CaretOffset, IsCppEditorFile);
         StatusText.Text = function is not null
             ? function.Trap is null ? function.Signature : $"{function.Signature}   [trap {function.Trap}]"
             : info is not null

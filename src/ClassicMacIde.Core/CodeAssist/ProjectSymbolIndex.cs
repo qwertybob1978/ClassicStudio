@@ -16,12 +16,19 @@ public sealed partial class ProjectSymbolIndex
         "build", "bin", "obj", ".git", ".vs", "out", "output", "node_modules", "dist", "release", "debug",
     };
 
-    private static readonly HashSet<string> SourceExtensions = new(StringComparer.OrdinalIgnoreCase) { ".c", ".h" };
+    private static readonly HashSet<string> SourceExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".c", ".h", ".cpp", ".hpp", ".cc", ".cxx", ".hh",
+    };
+
+    /// <summary>True for a file name that is always read as C++.</summary>
+    public static bool IsCppFile(string path) =>
+        Path.GetExtension(path).ToLowerInvariant() is ".cpp" or ".hpp" or ".cc" or ".cxx" or ".hh";
 
     private readonly object _gate = new();
     private readonly Dictionary<string, FileEntry> _files = new(StringComparer.OrdinalIgnoreCase);
 
-    private sealed record FileEntry(DateTime Stamp, long Length, IReadOnlyList<CodeSymbol> Symbols);
+    private sealed record FileEntry(DateTime Stamp, long Length, IReadOnlyList<CodeSymbol> Symbols, bool PanelsPP);
 
     /// <summary>Number of files currently indexed.</summary>
     public int FileCount
@@ -144,12 +151,24 @@ public sealed partial class ProjectSymbolIndex
         lock (_gate) { _files.Clear(); }
     }
 
+    /// <summary>True when the project has C++ sources, so its ".h" files are edited as C++ too.</summary>
+    public bool HasCppFiles
+    {
+        get { lock (_gate) { return _files.Keys.Any(IsCppFile); } }
+    }
+
+    /// <summary>True when a file of the project includes a PanelsPP header.</summary>
+    public bool UsesPanelsPP
+    {
+        get { lock (_gate) { return _files.Values.Any(file => file.PanelsPP); } }
+    }
+
     /// <summary>The paths of the indexed header files.</summary>
     public IReadOnlyList<string> HeaderFiles()
     {
         lock (_gate)
         {
-            return [.. _files.Keys.Where(path => path.EndsWith(".h", StringComparison.OrdinalIgnoreCase))];
+            return [.. _files.Keys.Where(path => Path.GetExtension(path).ToLowerInvariant() is ".h" or ".hpp" or ".hh")];
         }
     }
 
@@ -162,7 +181,8 @@ public sealed partial class ProjectSymbolIndex
     private void SetFile(string path, string text, DateTime stamp, long length)
     {
         var symbols = Extract(text, Path.GetFileName(path));
-        lock (_gate) { _files[path] = new FileEntry(stamp, length, symbols); }
+        var panels = text.Contains("\"pp/", StringComparison.Ordinal) || text.Contains("<pp/", StringComparison.Ordinal);
+        lock (_gate) { _files[path] = new FileEntry(stamp, length, symbols, panels); }
     }
 
     /// <summary>All symbols of the project, optionally leaving out one file (the one being edited, which is parsed fresh).</summary>
@@ -263,8 +283,20 @@ public sealed partial class ProjectSymbolIndex
         return builder.ToString();
     }
 
-    /// <summary>Extracts the declared symbols of one C source or header text. Pure; used by the index and the tests.</summary>
-    public static IReadOnlyList<CodeSymbol> Extract(string text, string source)
+    [GeneratedRegex(@"^\s*(?:class\s+[A-Za-z_]\w*\s*(?::|\{|$)|namespace\b|template\s*<)", RegexOptions.Multiline)]
+    private static partial Regex CppOnly();
+
+    /// <summary>
+    /// Extracts the declared symbols of one source or header text, by the file's language (a ".h" that declares classes,
+    /// namespaces or templates is C++). Pure; used by the index and the tests.
+    /// </summary>
+    public static IReadOnlyList<CodeSymbol> Extract(string text, string source) =>
+        IsCppFile(source) || source.EndsWith(".h", StringComparison.OrdinalIgnoreCase) && CppOnly().IsMatch(StripCommentsAndStrings(text))
+            ? CppSymbolExtractor.Extract(text, source)
+            : ExtractC(text, source);
+
+    /// <summary>The C reading of a text.</summary>
+    public static IReadOnlyList<CodeSymbol> ExtractC(string text, string source)
     {
         var symbols = new List<CodeSymbol>();
         var clean = StripCommentsAndStrings(text);

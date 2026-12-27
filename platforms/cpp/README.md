@@ -69,7 +69,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Vector Arena | `vector_arena_*`, `retro_mesh.*` | P | graphics | done |
 | Orbit Pinball | `pinball_*` | P | graphics | done |
 | Crypt Delve | `crypt_delve_*`, `retro_gen.*` | P | graphics, text | not started |
-| Pong Duel | `pong_duel_*`, `retro_input.*` | P | graphics, text | not started |
+| Pong Duel | `pong_duel_*`, `retro_input.*` | P | graphics, text | done |
 | Bellroot Caravan | `bellroot_*` | P | graphics, text | not started |
 | Floodplain Signals | `floodplain_*` | P | graphics, text | not started |
 | Kiln Circuit | `kiln_circuit_*` | P | graphics, text | not started |
@@ -103,11 +103,16 @@ editions (`platforms/link/games/`) are not started either.
 
 The four PanelsPP examples were not built with Open Watcom or run in this round.
 
+## IDE support
+
+Done: C++ colours and code completion (members, `::`, the class around the caret, signature help, hover, PanelsPP; see
+the [user manual](../../docs/userManual.md#c-files)). Not done: building `.cpp` files and New Project templates.
+
 ## Next
 
-1. Crypt Delve and Pong Duel (build.py already compiles the C libraries of a game).
-2. The `expedition_*` games (Bellroot, Floodplain, Kiln, Glass), then Pong Duel and Crypt Delve.
-3. The real-time games, then HCM, Metro, the flight games, Mars Conquest and Ridgefall.
+1. Crypt Delve.
+2. The `expedition_*` games (Bellroot, Floodplain, Kiln, Glass).
+3. HCM, Metro, the flight games, Mars Conquest and Ridgefall.
 4. The apps: a PanelsPP backend for each window system comes first.
 
 To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to

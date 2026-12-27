@@ -427,7 +427,7 @@ The code editor and the four tool panes of the docking workspace:
 
 ### Code editor
 
-The **Code** document edits the source file you opened from the Project pane, with C syntax colours, completion and
+The **Code** document edits the source file you opened from the Project pane, with C or C++ syntax colours, completion and
 error markers on targets with **Run > Check Code**. **File > Save File** writes it. [Code assistance](#code-assistance)
 below lists the completion, parameter help and AI helpers of this editor.
 
@@ -1900,6 +1900,25 @@ your PC; the AI helpers use the connection of the [assistant](#the-assistant). E
 * Type the opening parenthesis (or press **Ctrl+Shift+Space**) to see the **parameter tooltip**; the parameter you are on
   is bold. Hold the mouse over a name for its signature and description. **F1** shows the same in the status bar.
 * A snippet expands in place; the first placeholder is selected so you can type over it.
+
+### C++ files
+
+`.cpp`, `.hpp`, `.cc`, `.cxx` and `.hh` files (and the `.h` files of a project that has them) are coloured and assisted as
+C++. On top of what C files get:
+
+* The list after `.` or `->` shows the members of the object's class and its base classes, also for `this->`, members of
+  members and the result of a call. Private and protected members appear only inside the class.
+* After `::` it shows what is in a namespace or class.
+* Inside a member function the class's own members are listed first.
+* The parameter tooltip and the hover text work for methods and constructors.
+* C++ keywords and snippets (`class`, `namespace`, `template`, `externc`, `ppwindow`) are offered.
+* The classes of [PanelsPP](../platforms/panelspp/README.md) are known as soon as a source includes a `pp/` header.
+
+This reads declarations; it is not a compiler. It does not expand macros, instantiate templates (the members of
+`List<T, N>` are listed, but the type of an element is not followed), choose between overloads (the tooltip shows the one
+with the most parameters for a constructor, else the first), or tell apart two classes with the same name in different
+namespaces. There is no go-to-definition, in C or C++. Errors appear in the Problems list after a build or compile, as for
+C; **Run > Check Code** checks C files only.
 
 ### IntelliCode ranking
 

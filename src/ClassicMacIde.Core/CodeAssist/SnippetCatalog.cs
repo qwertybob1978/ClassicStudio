@@ -45,9 +45,22 @@ public static partial class SnippetCatalog
         new("dosmain", "MS-DOS video mode switch", "_setvideomode(${1:_VRES16COLOR});\n$0\n_setvideomode(_DEFAULTMODE);", ["dos-x86"]),
     ];
 
-    /// <summary>Snippets that apply to a platform.</summary>
-    public static IReadOnlyList<CodeSnippet> For(string platformId) =>
-        [.. All.Where(snippet => snippet.Platforms.Length == 0 ||
+    /// <summary>Snippets for C++ files only; a trigger that C has too replaces the C snippet.</summary>
+    public static IReadOnlyList<CodeSnippet> Cpp { get; } =
+    [
+        new("class", "Class with a public and a private part", "class ${1:Name}\n{\n  public:\n    $0\n\n  private:\n};", AllPlatforms),
+        new("struct", "Struct type", "struct ${1:Name} {\n    $0\n};", AllPlatforms),
+        new("enum", "Enum type", "enum ${1:Name} { ${2:FIRST}$0 };", AllPlatforms),
+        new("namespace", "Namespace", "namespace ${1:name}\n{\n\n$0\n\n} // namespace ${1:name}", AllPlatforms),
+        new("fori", "Counting loop with a declared counter", "for (int ${1:i} = 0; ${1:i} < ${2:count}; ++${1:i})\n{\n    $0\n}", AllPlatforms),
+        new("template", "Class template", "template <class ${1:T}> class ${2:Name}\n{\n  public:\n    $0\n};", AllPlatforms),
+        new("externc", "Declarations of C code", "extern \"C\" {\n$0\n}", AllPlatforms),
+        new("ppwindow", "PanelsPP window and program", "class ${1:MainWindow} : public pp::Window\n{\n  public:\n    explicit ${1:MainWindow}(pp::Backend &backend) : pp::Window(backend)\n    {\n    }\n\n    bool start()\n    {\n        if (!open(\"${2:Title}\", ${3:160}, ${4:100})) {\n            return false;\n        }\n        $0\n        return true;\n    }\n};\n\nPP_PROGRAM(${1:MainWindow})", ["dos-x86"]),
+    ];
+
+    /// <summary>Snippets that apply to a platform, in a C or a C++ file.</summary>
+    public static IReadOnlyList<CodeSnippet> For(string platformId, bool cpp = false) =>
+        [.. (cpp ? Cpp.Concat(All.Where(s => Cpp.All(own => own.Trigger != s.Trigger))) : All).Where(snippet => snippet.Platforms.Length == 0 ||
             snippet.Platforms.Contains(platformId, StringComparer.OrdinalIgnoreCase) ||
             snippet.Platforms.Contains(Platforms.PlatformFamily.Base(platformId), StringComparer.OrdinalIgnoreCase))];
 

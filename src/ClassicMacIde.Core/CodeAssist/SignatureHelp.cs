@@ -79,7 +79,7 @@ public static class SignatureHelp
         }
 
         var symbol = lookup(name);
-        if (symbol is null || (symbol.Kind != CodeSymbolKind.Function && !(symbol.Kind == CodeSymbolKind.Macro && symbol.Signature.Contains('('))))
+        if (symbol is null || (symbol.Kind != CodeSymbolKind.Function && !((symbol.Kind is CodeSymbolKind.Macro or CodeSymbolKind.Member) && symbol.Signature.Contains('('))))
         {
             return null;
         }

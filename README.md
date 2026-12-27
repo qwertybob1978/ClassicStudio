@@ -143,7 +143,8 @@ editors that fit the project's platform and kind, and targets without a form des
 </table>
 
 - **Edit** levels, tiles, sprites, palettes, terrain, meshes, maps, rules and data without leaving the IDE.
-- **Code** with completion, parameter help and project symbols ([code assistance](docs/userManual.md#code-assistance)).
+- **Code** with completion, parameter help and project symbols, in C and [C++](docs/userManual.md#c-files)
+  ([code assistance](docs/userManual.md#code-assistance)).
 - **Ask the assistant** (Claude, OpenAI or a local model); every change it makes needs your approval
   ([assistant](docs/userManual.md#the-assistant)).
 - **Build, test and run** in an emulator with one command, with scripted game tests and an MCP server for AI assistants.
@@ -154,9 +155,9 @@ editors that fit the project's platform and kind, and targets without a form des
 
 [`platforms/cpp`](platforms/cpp/README.md) holds C++98 copies of the portable games, written as classes with the rules
 apart from the drawing and the keys. The C sources are unchanged. So far: Cellar Chase, Depot Shift, Flip Fields,
-Twenty-One Table, Lucky Reels, the Switchboard puzzle, Breakwater Ledger, Watershed Councils, Touchline Cup, Ember Ledges, Starfall Guard, Canyon Strike, Torchlight Crypt, Comet Courier, Orbit Pinball, Sunset Circuit and Vector Arena, for
+Twenty-One Table, Lucky Reels, the Switchboard puzzle, Breakwater Ledger, Watershed Councils, Touchline Cup, Ember Ledges, Starfall Guard, Canyon Strike, Torchlight Crypt, Comet Courier, Orbit Pinball, Sunset Circuit, Vector Arena and Pong Duel, for
 MS-DOS, Amiga, Macintosh, Atari ST (colour), Archimedes and Risc PC. They are built and compared with the C programs by
-`platforms/cpp/build.py`; the IDE does not create or build C++ projects yet, and
+`platforms/cpp/build.py`; the IDE edits C++ with colours and code completion but does not create or build C++ projects yet, and
 [`platforms/panelspp`](platforms/panelspp/README.md) is an early C++ window library for DOS. The list of what is done
 and what is not is in the [C++ README](platforms/cpp/README.md).
 

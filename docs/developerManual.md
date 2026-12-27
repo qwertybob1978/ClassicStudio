@@ -580,6 +580,7 @@ Pure logic is in `ClassicMacIde.Core/CodeAssist` (no UI types, unit-tested); the
 | --- | --- | --- |
 | Symbols | `CodeSymbol` | name, kind, signature, description, source header, parameters; `FromPrototype` parses `int f(int a)` |
 | Project index | `ProjectSymbolIndex` | regex-based C extractor on comment- and string-stripped text (functions, macros, structs/unions/enums with members, typedefs, globals); incremental per file by timestamp and length; skips `build`, `bin`, `obj`, `.git` ...; thread-safe; `Refresh` is cancellable and runs on a background task, `UpdateFile` indexes unsaved text |
+| C++ symbols | `CppSymbolExtractor` | a declaration parser for C++ files (namespaces, classes with bases and access, methods, data, enum constants); `CompletionEngine.Cpp.cs` finds the class around the caret, resolves member and `::` lists and the lookup for signature help and hover. The PanelsPP API is read from `platforms/panelspp/include/pp/*.hpp`, embedded in Core. Tests: `CppCodeAssistTests` |
 | Library catalogs | `SymbolCatalog.Sections` | curated names and signatures per header with a platform filter (platform ids as in `RetroPlatform`; `PlatformFamily.Base` maps c64u to c64) |
 | Engine | `CompletionEngine` | `Analyze` (context kind and IntelliCode key), `Complete` (merge, filter, rank), `Signature`, `QuickInfo`, `Lookup`; ranking = match quality + origin weight + included-header bonus + 40 x IntelliCode boost |
 | Snippets | `SnippetCatalog` | `${1:name}`, `$0`; `Expand` indents continuation lines and returns the caret and selection |

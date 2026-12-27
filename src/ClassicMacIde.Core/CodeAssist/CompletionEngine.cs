@@ -10,6 +10,7 @@ public enum CompletionContextKind
     Member,
     Include,
     Directive,
+    Scope,
 }
 
 /// <summary>The syntactic context of the caret. <see cref="Key"/> is the IntelliCode context the picks are filed under.</summary>
@@ -91,7 +92,7 @@ public sealed partial class CompletionEngine
     private static partial Regex IncludedHeader();
 
     /// <summary>Works out the context at the caret.</summary>
-    public static CompletionContext Analyze(string text, int caret)
+    public static CompletionContext Analyze(string text, int caret, bool cpp = false)
     {
         caret = Math.Clamp(caret, 0, text.Length);
         var lineStart = text.LastIndexOf('\n', Math.Max(0, caret - 1)) + 1;
@@ -127,6 +128,18 @@ public sealed partial class CompletionEngine
         while (before > 0 && text[before - 1] is ' ' or '\t')
         {
             before--;
+        }
+
+        if (cpp && before >= 2 && text[before - 2] == ':' && text[before - 1] == ':')
+        {
+            var scope = ExpressionBefore(text, before - 2);
+            return new CompletionContext(CompletionContextKind.Scope, prefix, start, $"scope:{scope}", scope);
+        }
+
+        if (cpp && before >= 1 && (text[before - 1] == '.' || (before >= 2 && text[before - 2] == '-' && text[before - 1] == '>')))
+        {
+            var expression = ExpressionBefore(text, text[before - 1] == '.' ? before - 1 : before - 2);
+            return new CompletionContext(CompletionContextKind.Member, prefix, start, $"member:{(expression.Length == 0 ? "?" : expression)}", expression);
         }
 
         if (before >= 1 && (text[before - 1] == '.' || (before >= 2 && text[before - 2] == '-' && text[before - 1] == '>')))
@@ -200,19 +213,21 @@ public sealed partial class CompletionEngine
     /// names with no prefix typed. <paramref name="currentFile"/> is the open file (its own declarations come from the text).
     /// </summary>
     public IReadOnlyList<CompletionItem> Complete(
-        string text, int caret, bool forced, int limit = 80, CancellationToken cancellationToken = default)
+        string text, int caret, bool forced, int limit = 80, CancellationToken cancellationToken = default, bool cpp = false)
     {
-        var context = Analyze(text, caret);
+        var context = Analyze(text, caret, cpp);
         switch (context.Kind)
         {
             case CompletionContextKind.None:
                 return [];
             case CompletionContextKind.Include:
-                return Rank(IncludeItems(context), context, limit);
+                return Rank(IncludeItems(context, text, cpp), context, limit);
             case CompletionContextKind.Directive:
                 return Rank(Directives.Select(d => new CompletionItem(d, d, CodeSymbolKind.Keyword, "#" + d, "Preprocessor directive.", 0, "directive")), context, limit);
             case CompletionContextKind.Member:
-                return Rank(MemberItems(text, caret, context), context, limit);
+                return Rank(cpp ? CppMemberItems(text, caret, context) : MemberItems(text, caret, context), context, limit);
+            case CompletionContextKind.Scope:
+                return Rank(ScopeItems(text, caret, context), context, limit);
         }
 
         if (context.Prefix.Length == 0 && !forced)
@@ -233,9 +248,24 @@ public sealed partial class CompletionEngine
         }
 
         // 1. Project symbols (including the open file, kept current by UpdateFile).
-        foreach (var symbol in Index.Snapshot())
+        var symbols = cpp ? CppSymbols(text) : Index.Snapshot();
+        var own = cpp ? EnclosingClass(text, caret) : null;
+        if (own is not null)
         {
-            Add(FromSymbol(symbol, "project", 14, included));
+            // Inside a class its own members and those of its bases come first.
+            foreach (var member in CppMembers(symbols, own, true))
+            {
+                Add(FromSymbol(member, "project", 18, included));
+            }
+        }
+
+        foreach (var symbol in symbols)
+        {
+            // Members of other classes cannot be named without an object or "Class::".
+            if (!cpp || symbol.Kind != CodeSymbolKind.Member && !(symbol.Hidden && symbol.Parent != own))
+            {
+                Add(FromSymbol(symbol, "project", 14, included));
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -263,14 +293,15 @@ public sealed partial class CompletionEngine
         }
 
         // 4. Snippets and keywords.
-        foreach (var snippet in SnippetCatalog.For(PlatformId))
+        foreach (var snippet in SnippetCatalog.For(PlatformId, cpp))
         {
             Add(new CompletionItem(snippet.Trigger, snippet.Trigger, CodeSymbolKind.Snippet, "snippet: " + snippet.Description, snippet.Description, 3, "snippet", null, snippet));
         }
 
-        foreach (var keyword in Keywords)
+        var language = cpp ? "C++" : "C";
+        foreach (var keyword in cpp ? Keywords.Union(CppKeywords) : Keywords)
         {
-            Add(new CompletionItem(keyword, keyword, CodeSymbolKind.Keyword, "C keyword", "C keyword or standard type.", 0, "keyword"));
+            Add(new CompletionItem(keyword, keyword, CodeSymbolKind.Keyword, language + " keyword", language + " keyword or standard type.", 0, "keyword"));
         }
 
         // 5. Other words of the open file.
@@ -310,9 +341,16 @@ public sealed partial class CompletionEngine
         return set;
     }
 
-    private IEnumerable<CompletionItem> IncludeItems(CompletionContext context)
+    private IEnumerable<CompletionItem> IncludeItems(CompletionContext context, string text, bool cpp)
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (cpp)
+        {
+            foreach (var header in PanelsPPHeaders.Where(names.Add))
+            {
+                yield return new CompletionItem(header, header, CodeSymbolKind.Header, "PanelsPP header", "Header of the PanelsPP class library.", UsesPanelsPP(text) ? 9 : 4, "library");
+            }
+        }
         if (context.IncludeQuote == "\"")
         {
             foreach (var header in ProjectHeaders)
@@ -511,13 +549,56 @@ public sealed partial class CompletionEngine
             ?? SymbolCatalog.Find(PlatformId, name);
 
     /// <summary>Signature help for the call at the caret.</summary>
-    public SignatureInfo? Signature(string text, int caret) =>
-        SignatureHelp.Find(text, caret, Lookup);
+    public SignatureInfo? Signature(string text, int caret, bool cpp = false)
+    {
+        if (!cpp)
+        {
+            return SignatureHelp.Find(text, caret, Lookup);
+        }
+
+        if (SignatureHelp.CallAt(text, caret) is not var (name, _, open))
+        {
+            return null;
+        }
+
+        var start = open;
+        while (start > 0 && char.IsWhiteSpace(text[start - 1]))
+        {
+            start--;
+        }
+
+        start -= name.Length;
+        return start < 0 ? null : SignatureHelp.Find(text, caret, wanted => LookupCpp(text, start, wanted, called: true));
+    }
+
+    /// <summary>Quick info for the name at an offset of the text, which in C++ depends on what is written before it.</summary>
+    public string? QuickInfoAt(string text, int offset, bool cpp)
+    {
+        var word = CodeCompletionProvider.WordAt(text, offset);
+        if (word.Length == 0 || char.IsDigit(word[0]))
+        {
+            return null;
+        }
+
+        if (!cpp)
+        {
+            return QuickInfo(word);
+        }
+
+        var start = Math.Clamp(offset, 0, text.Length);
+        while (start > 0 && (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] == '_'))
+        {
+            start--;
+        }
+
+        return Describe(LookupCpp(text, start, word, called: false));
+    }
 
     /// <summary>Quick info text for a name (hover), or null when it is unknown.</summary>
-    public string? QuickInfo(string name)
+    public string? QuickInfo(string name) => Describe(Lookup(name));
+
+    private static string? Describe(CodeSymbol? symbol)
     {
-        var symbol = Lookup(name);
         if (symbol is null)
         {
             return null;
