@@ -4,7 +4,7 @@
     python build.py <program|all> <step...> --work <folder>
 
 Steps: test (PC unit tests), golden (the C and the C++ program on the PC test backend, frame by
-frame), dos, dosrun, amiga, atarist, arch, riscpc, mac. --work is a folder outside the repository.
+frame), dos, dosrun, amiga, atarist, arch, riscpc, mac, ide (the IDE's C++ templates, built the IDE's way). --work is a folder outside the repository.
 
 The art, level, rule and sound headers are made from the game's assets by ClassicStudio itself
 (tools/generate), so nothing is typed here twice. ClassicStudio must have been built once.
@@ -452,7 +452,54 @@ class Builder:
         print(f"  mac: DesignerForm.dsk {(build / 'DesignerForm.dsk').stat().st_size} bytes")
 
 
-STEPS = ["test", "golden", "dos", "dosrun", "amiga", "atarist", "arch", "riscpc", "mac"]
+    # ---- the IDE's own build of its C++ templates ------------------------------
+
+    IDE_TARGETS = [("amiga", "amiga-500"), ("atari-st", "atari-st-color"), ("archimedes", "arc-a3000"),
+                   ("riscpc", "riscpc-610")]
+
+    def ide(self, name):
+        """Makes the project New Project makes for the C++ template and builds it the way the IDE does."""
+        self.generator_env = {
+            "ATARI_GCC_HOME": os.environ.get("ATARI_GCC_HOME", r"G:\EMULATOR\atari-st\toolchain\mingw64"),
+            "RISCOS_GCC": os.environ.get("RISCOS_GCC", "/mnt/g/EMULATOR/archimedes/toolchain/apcs26")}
+        template = "cpp-" + self.template(name)
+
+        def make(platform, profile):
+            out = self.work / name / ("ide-" + platform + "-" + profile)
+            self.generate("project", platform, profile, template, "OUT", out=out)
+            return out
+
+        for platform, profile in self.IDE_TARGETS:
+            prj = make(platform, profile)
+            plan = json.loads((prj / "plan.json").read_text())
+            if plan["Missing"]:
+                raise RuntimeError(f"ide {platform}: missing {plan['Missing']}")
+            for step in plan["Steps"]:
+                run([step["FileName"], *step["Arguments"]], cwd=step["WorkingDirectory"], env=step["Environment"],
+                    quiet=True)
+            program = Path(plan["ProgramPath"])
+            if platform in ("archimedes", "riscpc"):  # the IDE wraps the image after the build
+                program = prj / "build" / "RunImage"
+            print(f"  ide {platform}: {program.name} {program.stat().st_size} bytes")
+
+        for display, profile in [("hercules", "dos-8088-hercules"), ("vga", "dos-80386-vga")]:
+            if self.text and display == "vga":
+                continue
+            prj = make("dos-x86", profile)
+            run(["cmd.exe", "/d", "/c", REPO / "platforms/dos/runtime/build.bat", prj], quiet=True,
+                env={"WATCOM": WATCOM, "FREERTOSX86_DISPLAY": display})
+            print(f"  ide dos {display}: FRTOSGUI.EXE {(prj / 'build/FRTOSGUI.EXE').stat().st_size} bytes")
+
+        prj = make("mac", "mac-plus-68k")
+        build = self.work / name / "ide-mac-build"
+        if build.exists():
+            shutil.rmtree(build)
+        run(["wsl.exe", "-e", "bash", self.wsl_path(REPO / "scripts/wsl/build-hello-mac.sh"),
+             self.wsl_path(prj / "src"), self.wsl_path(build), "DesignerForm"], quiet=True)
+        print(f"  ide mac: DesignerForm.dsk {(build / 'DesignerForm.dsk').stat().st_size} bytes")
+
+
+STEPS = ["test", "golden", "dos", "dosrun", "amiga", "atarist", "arch", "riscpc", "mac", "ide"]
 
 
 def main():

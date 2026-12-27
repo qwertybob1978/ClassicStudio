@@ -34,6 +34,7 @@ python platforms/cpp/build.py <program|all> <step...> --work <folder outside the
 |---|---|
 | `test` | unit tests with MinGW `g++ -std=c++98 -Wall -Wextra -Werror -pedantic` |
 | `golden` | runs the C program and the C++ program on a PC backend with the same random key scripts and compares every frame and tone (graphics, built three ways: colour, Macintosh and Hercules art) or every screen call (text). The frame compared is the 256 x 192 logical screen: the native 1-bit pixels are not compared |
+| `ide` | makes each program's C++ template as New Project does and builds it as Build and Run does, on every platform (for CI; needs all the toolchains) |
 | `dos` | Open Watcom, 16-bit, `-wx -we` for the C++ files (W014 unused and, in the views, W716 are off: they come from the shared C headers) |
 | `dosrun` | starts the DOS program in DOSBox-X (VGA and Hercules), types Q, checks that it ends |
 | `amiga`, `atarist`, `arch`, `riscpc`, `mac` | cross builds with the flags of the IDE's own build plan |
@@ -107,7 +108,9 @@ The four PanelsPP examples were not built with Open Watcom or run in this round.
 ## IDE support
 
 Done: C++ colours and code completion (members, `::`, the class around the caret, signature help, hover, PanelsPP; see
-the [user manual](../../docs/userManual.md#c-files)). Not done: building `.cpp` files and New Project templates.
+the [user manual](../../docs/userManual.md#c-files)); New Project templates named "..., C++" for every game above; Build
+and Run of `.cpp` files on the six platforms. A new game also needs an entry in `CppEditions.Games`
+(`src/ClassicMacIde.Core/Platforms/Source/CppEditions.cs`).
 
 ## Next
 

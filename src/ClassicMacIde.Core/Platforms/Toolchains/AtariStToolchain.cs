@@ -116,6 +116,34 @@ public sealed record AtariStToolchain(string Home)
     private static string ResponseFile(IEnumerable<string> arguments) =>
         string.Join('\n', arguments.Select(argument => "\"" + argument.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"")) + "\n";
 
+    /// <summary>
+    /// The steps of a program with C++ sources: every file is compiled by itself into <paramref name="objectDirectory"/>,
+    /// and the C compiler links, so no C++ runtime library is needed.
+    /// </summary>
+    public IReadOnlyList<ToolCommand> CreateCppBuild(IReadOnlyList<string> sources, string objectDirectory, string outputPath,
+        string workingDirectory, bool graphics, IReadOnlyList<string> defines, bool gem = false, bool fps = false)
+    {
+        var build = CreateBuild([], outputPath, workingDirectory, graphics, defines, gem, fps);
+        // The flags of the plain C build, without its output, libraries and linker options.
+        var link = build.Arguments.TakeWhile(argument => argument != "-o").Where(argument => argument != "-std=gnu99").ToArray();
+        var compile = link.Where(argument => argument != "-s" && !argument.StartsWith("-L", StringComparison.Ordinal)).ToArray();
+        Directory.CreateDirectory(objectDirectory);
+        var steps = new List<ToolCommand>();
+        var objects = new List<string>();
+        foreach (var source in sources)
+        {
+            var target = Path.Combine(objectDirectory, Path.GetFileNameWithoutExtension(source) + ".o");
+            objects.Add(target);
+            var cpp = CppSource.Is(source);
+            var step = Run([.. compile, .. cpp ? CppSource.Flags.Split(' ') : ["-std=gnu99"], "-c", source, "-o", target],
+                workingDirectory);
+            steps.Add(cpp ? step with { FileName = Compiler.Replace(CompilerName, "m68k-atari-mintelf-g++", StringComparison.Ordinal) } : step);
+        }
+
+        steps.Add(Run([.. link, "-o", outputPath, .. objects, .. gem ? new[] { "-lgem" } : []], workingDirectory));
+        return steps;
+    }
+
     /// <param name="gem">Link GEMlib (the GEM applications).</param>
     public ToolCommand CreateBuild(IReadOnlyList<string> sources, string outputPath, string workingDirectory,
         bool graphics, IReadOnlyList<string> defines, bool gem = false, bool fps = false)

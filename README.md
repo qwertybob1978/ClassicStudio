@@ -157,7 +157,8 @@ editors that fit the project's platform and kind, and targets without a form des
 apart from the drawing and the keys. The C sources are unchanged. So far: Cellar Chase, Depot Shift, Flip Fields,
 Twenty-One Table, Lucky Reels, the Switchboard puzzle, Breakwater Ledger, Watershed Councils, Touchline Cup, Ember Ledges, Starfall Guard, Canyon Strike, Torchlight Crypt, Comet Courier, Orbit Pinball, Sunset Circuit, Vector Arena, Pong Duel, Crypt Delve, Bellroot Caravan, Floodplain Signals, Glass Archive, Kiln Circuit and HCM, for
 MS-DOS, Amiga, Macintosh, Atari ST (colour), Archimedes and Risc PC. They are built and compared with the C programs by
-`platforms/cpp/build.py`; the IDE edits C++ with colours and code completion but does not create or build C++ projects yet, and
+`platforms/cpp/build.py`; in the IDE, New Project offers each of them as a C++ template, edits it with code completion and builds it,
+and
 [`platforms/panelspp`](platforms/panelspp/README.md) is an early C++ window library for DOS. The list of what is done
 and what is not is in the [C++ README](platforms/cpp/README.md).
 

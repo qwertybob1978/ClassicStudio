@@ -124,7 +124,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
                 : DesktopEditions.IsWindowed(template.Id)).ToArray();
         }
 
-        templates = [.. templates, .. LinkEditions.Variants(Id, hardware.Id, templates)];
+        templates = [.. templates, .. CppEditions.Variants(Id, hardware.Id, templates), .. LinkEditions.Variants(Id, hardware.Id, templates)];
 
         return _lvgl && softwareType == RetroSoftwareType.Desktop && !AmigaWorkbench.IsHires(hardware.Id)
             ? [.. templates, new RetroProjectTemplate(
@@ -146,6 +146,12 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
     public MacTemplateOutput CreateProject(string templateId, string projectName, MacTargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
+        if (CppEditions.Handles(templateId))
+        {
+            var game = CreateProject(CppEditions.BaseTemplate(templateId), projectName, profile);
+            return game with { SourceFiles = CppEditions.Apply(game.SourceFiles, templateId, Id) };
+        }
+
         if (LinkEditions.Handles(templateId))
         {
             var game = CreateProject(LinkEditions.BaseTemplate(templateId), projectName, profile);
@@ -483,7 +489,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         }
 
         var main = Path.Combine(directory, "main.c");
-        if (!File.Exists(main))
+        if (!File.Exists(main) && !File.Exists(Path.Combine(directory, "main.cpp")))   // a C++ program has its own
         {
             File.WriteAllText(main, LicenseHeader.Apply(main, _mainSource("hello", project.Name)), Utf8NoBom);
             written.Add("main.c");

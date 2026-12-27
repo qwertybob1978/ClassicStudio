@@ -50,6 +50,15 @@ public sealed record SourceBuildPlan(
         var sources = Directory.Exists(sourceDirectory)
             ? Directory.EnumerateFiles(sourceDirectory, "*.c").OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToArray()
             : [];
+        // A C++ program (the C++ editions, or the user's own): its .cpp files are built next to the .c files.
+        var cppSources = Directory.Exists(sourceDirectory)
+            ? Directory.EnumerateFiles(sourceDirectory, "*.cpp").OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToArray()
+            : [];
+        if (cppSources.Length > 0 && Source.CppEditions.Supports(platformId))
+        {
+            sources = [.. sources, .. cppSources];
+        }
+
         // A graphical portable game carries a retro_gfx_<platform>.c backend; it is built with -DRETRO_GRAPHICS=1.
         var graphics = sources.Any(path => Path.GetFileName(path).StartsWith("retro_gfx_", StringComparison.OrdinalIgnoreCase) &&
                                            !Path.GetFileName(path).Equals("retro_gfx_host.c", StringComparison.OrdinalIgnoreCase));
@@ -407,6 +416,11 @@ public sealed record SourceBuildPlan(
                             Source.LvglForms.LvglDirectory(repositoryRoot), Source.LvglForms.RuntimeDirectory(repositoryRoot),
                             Source.LvglForms.LvglSources(repositoryRoot), [.. sources, .. drivers],
                             Path.Combine(buildDirectory, mono ? "lvgl-mono" : "lvgl-colour"), program, projectDirectory, defines, gem, files));
+                    }
+                    else if (cppSources.Length > 0)
+                    {
+                        steps.AddRange(atari.CreateCppBuild(sources, Path.Combine(buildDirectory, "obj"), program, projectDirectory,
+                            graphics, defines, gem, fps));
                     }
                     else
                     {

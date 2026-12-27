@@ -100,9 +100,28 @@ public static class MacProjectSourceWriter
                 target_compile_definitions({appName} PRIVATE RETRO_ASM_MAC_SPAN=1)
             endif()
             """ : "";
+        // A C++ program: its .cpp files take the place of main.c. No C++ runtime is linked (the C compiler links), so
+        // CMake must not try to link a C++ test program.
+        var cppSources = Directory.EnumerateFiles(sourceDirectory, "*.cpp").Select(Path.GetFileName)
+            .OfType<string>().Order(StringComparer.Ordinal).ToArray();
+        var languages = "C";
+        var beforeProject = "";
+        if (cppSources.Length > 0)
+        {
+            application = application.Replace("main.c ", string.Concat(cppSources.Select(name => "\"" + name + "\" ")), StringComparison.Ordinal);
+            languages = "C CXX";
+            beforeProject = "set(CMAKE_CXX_COMPILER_WORKS TRUE)";
+            graphicsOptions += $"""
+
+                target_compile_options({appName} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-std=c++98 -fno-exceptions -fno-rtti -fcheck-new>)
+                set_target_properties({appName} PROPERTIES LINKER_LANGUAGE C)
+                """;
+        }
+
         var content = $"""
             cmake_minimum_required(VERSION 3.13)
-            project({appName} C)
+            {beforeProject}
+            project({appName} {languages})
             {application}
             set_target_properties({appName} PROPERTIES
                 COMPILE_OPTIONS -ffunction-sections

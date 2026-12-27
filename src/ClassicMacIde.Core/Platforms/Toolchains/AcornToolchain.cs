@@ -56,6 +56,19 @@ public sealed class AcornToolchain
         {
             var name = Path.GetFileNameWithoutExtension(file) + ".o";
             objects.Add(name);
+            if (CppSource.Is(file))
+            {
+                // cms_main.h gives the renamed main() C linkage, so the start-up code finds it.
+                var entry = Path.Combine(source, "cms_main.h");
+                script.Append("\"$P/bin/g++\" -c ").Append(flags.Replace(" -ffreestanding", "", StringComparison.Ordinal))
+                    .Append(" -fno-exceptions -fno-rtti -fcheck-new ")
+                    .Append(Path.GetFileName(file).Equals("main.cpp", StringComparison.OrdinalIgnoreCase) && File.Exists(entry)
+                        ? "-include " + Wsl(entry) + " " : "")
+                    .Append("-I ").Append(Wsl(source)).Append(" -isystem \"$I\" ")
+                    .Append(Wsl(file)).Append(" -o ").Append(Quote(name)).Append("; ");
+                continue;
+            }
+
             script.Append("\"$P/bin/gcc\" -c ").Append(flags).Append(" -I ").Append(Wsl(source)).Append(" -isystem \"$I\" ")
                 .Append(Wsl(file)).Append(" -o ").Append(Quote(name)).Append("; ");
         }

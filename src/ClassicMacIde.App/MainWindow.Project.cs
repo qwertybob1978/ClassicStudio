@@ -364,7 +364,7 @@ public partial class MainWindow
         if (CurrentProjectKind != ProjectKind.Application)
         {
             var entry = new[] { MacProjectSourceWriter.SpreadsheetBackend, MacProjectSourceWriter.WordProcessorBackend,
-                    "ss_dos.c", "wp_dos_text.c", "main.c" }
+                    "ss_dos.c", "wp_dos_text.c", "main.cpp", "main.c" }
                 .Select(file => Path.Combine(sourceDirectory, file)).FirstOrDefault(File.Exists);
             if (entry is not null)
             {

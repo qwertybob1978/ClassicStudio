@@ -9,6 +9,14 @@ public sealed record ToolCommand(
     string? StdinFile = null);
 
 /// <summary>The compiler define that selects the graphical variant of the portable games.</summary>
+/// <summary>The C++ dialect of every platform: C++98 without exceptions, RTTI or a C++ runtime; new returns null.</summary>
+internal static class CppSource
+{
+    public const string Flags = "-std=c++98 -fno-exceptions -fno-rtti -fcheck-new";
+
+    public static bool Is(string path) => path.EndsWith(".cpp", StringComparison.OrdinalIgnoreCase);
+}
+
 internal static class GraphicsDefineHelper
 {
     public static IReadOnlyList<string> Of(bool graphics) => graphics ? ["-DRETRO_GRAPHICS=1"] : [];
@@ -252,9 +260,30 @@ public sealed record AmigaGccToolchain(string WslPrefix)
             ? "-m68000 -DRETRO_GRAPHICS=1 -DRETRO_GFX_CELL_DIFF=1 " +
               (fps ? "-DRETRO_FPS=1 " : "") + (blitterTiles ? "-DRETRO_ASM_AMIGA_BLIT=1 " : "")
             : "";
-        var script = $"export PATH={WslPrefix}/bin:$PATH && cd \"$(wslpath '{workingDirectory}')\" && " +
-                     $"m68k-amigaos-gcc -O2 {(kickstart13 ? "-mcrt=nix13" : "-noixemul")} {(fixedPoint ? "-DSS_FIXED=1 " : "")}{graphicsFlags}-o \"$(wslpath '{outputPath}')\" " +
-                     string.Join(' ', sources.Select(source => $"\"$(wslpath '{source}')\"")) + math;
+        var flags = $"-O2 {(kickstart13 ? "-mcrt=nix13" : "-noixemul")} {(fixedPoint ? "-DSS_FIXED=1 " : "")}{graphicsFlags}";
+        string Wsl(string path) => $"\"$(wslpath '{path}')\"";
+        var script = $"export PATH={WslPrefix}/bin:$PATH && cd {Wsl(workingDirectory)} && ";
+        if (!sources.Any(CppSource.Is))
+        {
+            script += $"m68k-amigaos-gcc {flags}-o {Wsl(outputPath)} " + string.Join(' ', sources.Select(Wsl)) + math;
+        }
+        else
+        {
+            // Each file goes to its own compiler; g++ links.
+            var objects = Path.Combine(Path.GetDirectoryName(outputPath)!, "obj");
+            script += $"mkdir -p {Wsl(objects)} && ";
+            var names = new List<string>();
+            foreach (var source in sources)
+            {
+                var name = Wsl(Path.Combine(objects, Path.GetFileNameWithoutExtension(source) + ".o"));
+                names.Add(name);
+                var compiler = CppSource.Is(source) ? $"m68k-amigaos-g++ {CppSource.Flags} " : "m68k-amigaos-gcc ";
+                script += $"{compiler}{flags}-c {Wsl(source)} -o {name} && ";
+            }
+
+            script += $"m68k-amigaos-g++ {flags}{CppSource.Flags} -o {Wsl(outputPath)} " + string.Join(' ', names) + math;
+        }
+
         return new ToolCommand("wsl.exe", ["-e", "bash", "-lc", script], workingDirectory);
     }
 

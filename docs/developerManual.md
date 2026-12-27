@@ -1181,7 +1181,15 @@ that maps keys and reports what happened, view files for the graphics and text e
 presents frames and plays sounds (`retro_sound.h` wraps those calls per translation unit). The C backends and the
 asset headers are used as they are. The code is C++98 without exceptions, RTTI, the standard library or global objects
 with constructors. `tools/generate` exports a template's sources through `PortableGameTemplate`; `build.py` tests the
-model on the PC, compares the C and C++ programs call by call on the host backend and cross builds each platform. A
+model on the PC, compares the C and C++ programs call by call on the host backend and cross builds each platform.
+
+In the IDE, `CppEditions` offers the template `cpp-<base template>` next to the C one and makes it from the C project:
+`main.c` is removed and the sources of `platforms/cpp` (embedded in Core as `CppGames/...`) are put in `src/`, all in one
+folder. A new game needs an entry in `CppEditions.Games`; `CppEditionTests` checks the folders and the includes.
+A project with `.cpp` files is built by `SourceBuildPlan` (Amiga: `gcc` for C, `g++` for C++ and linking; Atari ST:
+`CreateCppBuild`, one step per file, linked by the C compiler; Acorn: `g++` per C++ file, `cms_main.h` for `main()`), by
+`MacProjectSourceWriter` (CMake with `CXX`, linked by C) and by the `:BuildCpp` part of `platforms/dos/runtime/build.bat`
+(`wpp` and `wcc`). This works for a user's own `.cpp` files in a game project too. A
 game's C libraries (`retro_input.c`, `retro_mesh.c`, `retro_gen.c`, the key table `cfg_controls.c`) are compiled as C and
 linked in. Games of one family share sources: a `"shared"` list in their `PROGRAMS` entry adds `games/expedition/` (screen
 and main loop) and `games/expedition-grid/` (maps) to the build of the four expedition games. To add

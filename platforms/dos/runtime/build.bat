@@ -62,6 +62,7 @@ if exist "%SOURCE_DIR%\ridge_engine.h" goto :BuildRidge
 set "GFX_SOURCE="
 for %%F in ("%SOURCE_DIR%\retro_gfx_*.c") do set "GFX_SOURCE=%%~fF"
 if exist "%SOURCE_DIR%\ss_dos.c" goto :BuildSheet
+if exist "%SOURCE_DIR%\main.cpp" goto :BuildCpp
 if defined GFX_SOURCE goto :BuildRetroGraphics
 if exist "%SOURCE_DIR%\retro_game_dos.c" goto :BuildRetroGame
 if exist "%SOURCE_DIR%\wp_dos_text.c" goto :BuildTextProgram
@@ -395,6 +396,54 @@ if /I "%GAME_DISPLAY%"=="cga640.c" (
 if errorlevel 1 goto :BuildFailed
 popd
 echo Built "%OUTPUT%\FRTOSGUI.EXE" for 8086-compatible DOS.
+exit /b 0
+
+:BuildCpp
+rem A C++ program (the C++ editions of the games): wpp compiles the .cpp files, wcc the backend and the C libraries.
+if /I "%~2"=="SMOKE" (
+    echo Use Build and Run for the standalone game. This standalone game has no LVGL smoke mailbox.
+    exit /b 2
+)
+if not exist "%OUTPUT%" mkdir "%OUTPUT%"
+if errorlevel 1 exit /b 2
+call "%WATCOM%\owsetenv.bat" >nul
+if errorlevel 1 exit /b 2
+pushd "%OUTPUT%"
+if errorlevel 1 exit /b 2
+set "GFX_DEFINE="
+if not defined GFX_SOURCE goto :CppText
+set "GFX_DEFINE=-dRETRO_GFX_CELL_DIFF=1 -dRETRO_GRAPHICS=1 -dGFX_HERC"
+if /I "%FREERTOSX86_DISPLAY%"=="cga640" set "GFX_DEFINE=-dRETRO_GFX_CELL_DIFF=1 -dRETRO_GRAPHICS=1 -dGFX_CGA2"
+if /I "%FREERTOSX86_DISPLAY%"=="cga320" set "GFX_DEFINE=-dRETRO_GFX_CELL_DIFF=1 -dRETRO_GRAPHICS=1 -dGFX_CGA4"
+if /I "%FREERTOSX86_DISPLAY%"=="vga" set "GFX_DEFINE=-dRETRO_GFX_CELL_DIFF=1 -dRETRO_GRAPHICS=1 -dGFX_VGA"
+if "%RETRO_FPS%"=="1" set "GFX_DEFINE=%GFX_DEFINE% -dRETRO_FPS=1"
+set "CPP_BACKEND="%GFX_SOURCE%""
+goto :CppBuild
+:CppText
+rem Character cells: the text backend, with the Hercules routines or the CGA 640 code.
+if /I "%FREERTOSX86_DISPLAY%"=="cga640" (
+    set "CPP_BACKEND="%SOURCE_DIR%\retro_game_dos.c" "%~dp0cga640.c""
+) else (
+    wasm -q -0 -fo=hgc.obj "%~dp0hgc.asm"
+    if errorlevel 1 goto :BuildFailed
+    set "CPP_BACKEND="%SOURCE_DIR%\retro_game_dos.c" hgc.obj"
+)
+:CppBuild
+call :PortableAssetSources %GFX_DEFINE%
+if errorlevel 1 goto :BuildFailed
+call :ExtendedSources
+if errorlevel 1 goto :BuildFailed
+type nul >cpp_objects.rsp
+for %%F in ("%SOURCE_DIR%\*.cpp") do (
+    wpp -q -bt=dos -wcd=14 -wcd=716 %XPC_ARGS% %CPU_ARGS% %FPU_ARGS% -ml -ox -oh -oi -ol+ %GFX_DEFINE% -i="%~dp0." -i="%SOURCE_DIR%" -fo="%%~nF.obj" "%%~fF"
+    if errorlevel 1 goto :BuildFailed
+    echo file %%~nF.obj>>cpp_objects.rsp
+)
+wcl -q -za99 -bt=dos %XPC_ARGS% %XPC_OBJECTS% %CPU_ARGS% %FPU_ARGS% -ml -ox -oh -oi -ol+ %GFX_DEFINE% -i="%~dp0." -i="%SOURCE_DIR%" -fe=FRTOSGUI.EXE ^
+    %CPP_BACKEND% @cpp_objects.rsp %GAME_ASSETS%
+if errorlevel 1 goto :BuildFailed
+popd
+echo Built "%OUTPUT%\FRTOSGUI.EXE" from the C++ sources (cpu=%DOS_CPU%, fpu=%DOS_FPU%).
 exit /b 0
 
 :PortableAssetSources

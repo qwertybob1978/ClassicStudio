@@ -65,7 +65,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                     Source.PortableGameTemplate.Harbor, Source.PortableGameTemplate.Watershed, Source.PortableGameTemplate.Touchline, Source.PortableGameTemplate.Depot,
                     Source.PortableGameTemplate.Hcm, Source.PortableGameTemplate.CryptDelve, Source.PortableGameTemplate.PongDuel, .. Source.WorkshopGameAssets.TextTemplates, .. Source.PortableGameTemplate.TableGames, .. graphics, .. Source.RidgefallProject.Supports(PlatformId, hardware.Id) ? new[] { RidgefallTemplate } : []]
                 : [.. graphics];
-            return [.. games, .. Source.LinkEditions.Variants(PlatformId, hardware.Id, games)];
+            return [.. games, .. Source.CppEditions.Variants(PlatformId, hardware.Id, games), .. Source.LinkEditions.Variants(PlatformId, hardware.Id, games)];
         }
         // The two applications have native 640 x 400 one-bit editions for the Compaq panel.
         if (softwareType == RetroSoftwareType.Desktop && hardware.Id == Source.HiResEditions.DosCompaq)
@@ -115,6 +115,12 @@ public sealed class DosRetroPlatform : IDesignerPlatform
         if (profile.PlatformId != PlatformId)
         {
             throw new ArgumentException($"Profile '{profile.Id}' is not a DOS profile.", nameof(profile));
+        }
+
+        if (Source.CppEditions.Handles(templateId))
+        {
+            var game = CreateProject(Source.CppEditions.BaseTemplate(templateId), projectName, profile);
+            return game with { SourceFiles = Source.CppEditions.Apply(game.SourceFiles, templateId, PlatformId) };
         }
 
         if (Source.LinkEditions.Handles(templateId))

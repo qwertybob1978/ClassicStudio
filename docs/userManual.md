@@ -1847,15 +1847,22 @@ for the template's self-test.
 
 ### C++ editions of the games
 
-Some games also exist in C++, in `platforms/cpp/games/`. The IDE has no C++ project template yet: build them from a
-terminal in the repository, after ClassicStudio has been built once and the platform's toolchain is installed.
+The games listed in [`platforms/cpp/README.md`](../platforms/cpp/README.md) also exist in C++ (C++98 with classes), for
+MS-DOS, Amiga, Macintosh, Atari ST, Archimedes and Risc PC.
 
-1. Choose a folder outside the repository for the build output.
-2. Run `python platforms/cpp/build.py <game> <step> --work <folder>`, for example
-   `python platforms/cpp/build.py cellar-chase dos --work C:\temp\cpp`.
-3. The programs are written under the work folder (`dos-vga/cpp/GAME.EXE` for that example).
+1. Choose **File > New Project**, then the platform and the hardware.
+2. Choose **Game**, then the template whose name ends in **C++** (or **C++ (graphics)**), for example *Cellar Chase, C++
+   (graphics)*, and create the project.
+3. The C++ sources are in `src/` (`main.cpp`, classes in `.hpp` and `.cpp` files) next to the C screen backend and the
+   data headers. Edit levels, sprites, sounds and rules in the editors as in the C project.
+4. Press **Build and Run**, as for any project. The platform's C++ compiler comes with the same toolchain as its C
+   compiler (Open Watcom `wpp`, `m68k-amigaos-g++`, the Retro68 and Atari ST `g++`, the RISC OS `g++`).
 
-The steps and the games are listed in [`platforms/cpp/README.md`](../platforms/cpp/README.md).
+Not offered: Workbench, 640-wide and windowed editions, two-machine (serial link) editions, and platforms without a C++
+compiler. Some C headers of the C game may remain in `src/`; the C++ program does not include them.
+
+To test and build all of them from a terminal instead, run `python platforms/cpp/build.py <game> <step> --work <folder>`
+(see the C++ README).
 
 ## 9. The assistant and code assistance
 

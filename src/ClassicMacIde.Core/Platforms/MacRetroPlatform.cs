@@ -21,6 +21,12 @@ public sealed class MacRetroPlatform : IDesignerPlatform
 
     public MacTemplateOutput CreateProject(string templateId, string projectName, MacTargetProfile profile)
     {
+        if (Source.CppEditions.Handles(templateId))
+        {
+            var edition = CreateEdition(Source.CppEditions.BaseTemplate(templateId), projectName, profile);
+            return edition with { SourceFiles = Source.CppEditions.Apply(edition.SourceFiles, templateId, Id) };
+        }
+
         if (!Source.LinkEditions.Handles(templateId)) return CreateEdition(templateId, projectName, profile);
         var game = CreateEdition(Source.LinkEditions.BaseTemplate(templateId), projectName, profile);
         return game with { SourceFiles = Source.LinkEditions.Apply(game.SourceFiles, templateId) };
@@ -121,7 +127,7 @@ public sealed class MacRetroPlatform : IDesignerPlatform
                 .Concat(Source.Apps.WordProcessorTemplate.For(Id, hardware with { CanBuildAndRun = builds }, softwareType))
                 .ToArray()
             : [];
-        return [.. offered, .. Source.LinkEditions.Variants(Id, hardware.Id, offered)];
+        return [.. offered, .. Source.CppEditions.Variants(Id, hardware.Id, offered), .. Source.LinkEditions.Variants(Id, hardware.Id, offered)];
     }
 
     private static IReadOnlyList<RetroPlatformVersion> CreateVersions()

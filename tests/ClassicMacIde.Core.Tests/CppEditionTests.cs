@@ -1,0 +1,93 @@
+using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
+
+namespace ClassicMacIde.Core.Tests;
+
+public sealed class CppEditionTests
+{
+    private static readonly string[] Platforms = ["dos-x86", "amiga", "atari-st", "mac", "archimedes", "riscpc"];
+
+    private static IEnumerable<(IDesignerPlatform Platform, MacTargetProfile Profile, RetroProjectTemplate Template)> Offered(string platformId)
+    {
+        var platform = DesignerPlatforms.For(platformId);
+        foreach (var version in platform.Versions)
+            foreach (var hardware in version.Hardware)
+                if (platform.TargetProfiles.FirstOrDefault(profile => profile.Id == hardware.Id) is { } profile)
+                    foreach (var template in platform.GetTemplates(version, hardware, RetroSoftwareType.Game))
+                        if (CppEditions.Handles(template.Id))
+                            yield return (platform, profile, template);
+    }
+
+    [Theory]
+    [InlineData("dos-x86")]
+    [InlineData("amiga")]
+    [InlineData("atari-st")]
+    [InlineData("mac")]
+    [InlineData("archimedes")]
+    [InlineData("riscpc")]
+    public void EveryOfferedEditionHasItsSourcesAndNoCMain(string platformId)
+    {
+        var offered = Offered(platformId).DistinctBy(item => (item.Profile.Id, item.Template.Id)).ToArray();
+        Assert.NotEmpty(offered);
+        foreach (var (platform, profile, template) in offered)
+        {
+            var files = platform.CreateProject(template.Id, "Game", profile).SourceFiles;
+            Assert.Contains("main.cpp", files.Keys);
+            Assert.DoesNotContain("main.c", files.Keys);
+            // Every C++ header the sources include is in the project (the C headers depend on #if: compiling checks those).
+            foreach (var (name, content) in files.Where(file => file.Key.EndsWith(".cpp") || file.Key.EndsWith(".hpp")))
+                foreach (System.Text.RegularExpressions.Match include in
+                         System.Text.RegularExpressions.Regex.Matches(content, "#include \"([^\"]+[.]hpp)\""))
+                    Assert.True(files.ContainsKey(include.Groups[1].Value),
+                        $"{platformId} {profile.Id} {template.Id}: {name} includes the missing {include.Groups[1].Value}");
+        }
+    }
+
+    [Theory]
+    [InlineData("dos-x86", "dos-8088-hercules")]
+    [InlineData("amiga", "amiga-500")]
+    [InlineData("atari-st", "atari-st-color")]
+    [InlineData("mac", "mac-plus-68k")]
+    [InlineData("archimedes", "arc-a3000")]
+    [InlineData("riscpc", "riscpc-610")]
+    public void ASavedProjectStaysWithoutACMain(string platformId, string profileId)
+    {
+        var directory = Directory.CreateTempSubdirectory("cms-cpp-").FullName;
+        try
+        {
+            var platform = DesignerPlatforms.For(platformId);
+            var profile = platform.TargetProfiles.Single(item => item.Id == profileId);
+            var path = GameWorkspace.CreateProject(platform, "cpp-cellar-chase+gfx", profile, Path.Combine(directory, "Game.cmideproj"));
+            platform.WriteGeneratedSources(ClassicMacProjectSerializer.Load(path, platform.CreateWidgetRegistry(), platform.CreateComponentRegistry()), directory);
+            var source = Path.Combine(directory, GameWorkspace.SourceFolder);
+            Assert.True(File.Exists(Path.Combine(source, "main.cpp")));
+            Assert.False(File.Exists(Path.Combine(source, "main.c")));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    [Fact]
+    public void EveryGameFolderBelongsToAnEdition()
+    {
+        var folders = Directory.GetDirectories(Path.Combine(RepositoryRoot(), "platforms", "cpp", "games"))
+            .Select(Path.GetFileName).ToArray();
+        var assembly = typeof(CppEditions).Assembly;
+        var used = Offered("dos-x86").Select(item => item.Template.Id).Distinct().ToArray();
+        Assert.Equal(folders.Length - 2 /* the two shared folders */, CppEditions.GameIds.Count);
+        Assert.Equal(CppEditions.GameIds.Count, used.Select(id => CppEditions.BaseTemplate(id).Replace("+gfx", "")).Distinct().Count());
+    }
+
+    [Fact]
+    public void PlatformsWithoutACppCompilerOfferNoEdition() =>
+        Assert.All(new[] { "c64", "apple2", "cpm-z80" }, id => Assert.Empty(Offered(id)));
+
+    private static string RepositoryRoot()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+            if (File.Exists(Path.Combine(directory.FullName, "ClassicMacIde.slnx"))) return directory.FullName;
+        throw new InvalidOperationException("The repository root was not found.");
+    }
+}

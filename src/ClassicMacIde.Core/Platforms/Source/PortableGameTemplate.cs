@@ -152,7 +152,8 @@ internal static class PortableGameTemplate
 
     internal static string BaseId(string templateId) => IsGraphics(templateId) ? templateId[..^GraphicsSuffix.Length] : templateId;
 
-    internal static bool IsGame(string templateId) => LinkEditions.Handles(templateId) ? IsGame(LinkEditions.BaseTemplate(templateId)) : IsGraphics(templateId)
+    internal static bool IsGame(string templateId) => CppEditions.Handles(templateId) ? IsGame(CppEditions.BaseTemplate(templateId))
+        : LinkEditions.Handles(templateId) ? IsGame(LinkEditions.BaseTemplate(templateId)) : IsGraphics(templateId)
         ? BaseId(templateId) is HarborId or WatershedId or TouchlineId or DepotId or "cellar-chase" or ArcadeBaseId or LedgeBaseId or CanyonBaseId or CryptBaseId or CometBaseId or RaceBaseId or PinballBaseId or HcmId or FlipId or TwentyOneId or ReelsId
             or VectorArenaId or CryptDelveId or PongDuelId or MetroId or BellrootId or FloodplainId or KilnId or GlassId or MarsId or LanternId or ThistleId
         : templateId is PuzzleId or HarborId or WatershedId or TouchlineId or DepotId or HcmId or CryptDelveId or PongDuelId or BellrootId or FloodplainId or FlipId or TwentyOneId or ReelsId;
