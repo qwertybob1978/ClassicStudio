@@ -1195,6 +1195,10 @@ linked in. Games of one family share sources: a `"shared"` list in their `PROGRA
 and main loop) and `games/expedition-grid/` (maps) to the build of the four expedition games. To add
 a game, write the classes, add a `PROGRAMS` entry in `build.py` and a `tests/test_<name>.cpp`.
 
+Mars Conquest is the largest: C++ constant tables are duplicated in each file that includes them, so only `world.cpp`
+includes `mars_maps.h`, and the DOS build adds `-zt=256` to move data out of the 64K default data segment (`build.bat`
+does so when `mars_engine.h` is present). Its save file is the same as the C game's.
+
 ## Table games (board, cards, casino)
 
 `Flip Fields`, `Twenty-One Table` and `Lucky Reels` live in `Platforms/Source/Games` (`flip_*`, `twentyone_*`, `reels_*`,

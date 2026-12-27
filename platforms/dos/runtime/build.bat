@@ -442,6 +442,8 @@ if /I "%FREERTOSX86_DISPLAY%"=="cga640" (
     set "CPP_BACKEND="%SOURCE_DIR%\retro_game_dos.c" hgc.obj"
 )
 :CppBuild
+rem Mars Conquest's tables do not fit the one data segment: large objects get far segments of their own.
+if exist "%SOURCE_DIR%\mars_engine.h" set "GFX_DEFINE=%GFX_DEFINE% -zt=256"
 call :PortableAssetSources %GFX_DEFINE%
 if errorlevel 1 goto :BuildFailed
 call :ExtendedSources

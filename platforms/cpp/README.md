@@ -79,7 +79,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Glass Archive | `glass_archive_*`, `expedition_*` | P | graphics | done |
 | HCM | `hcm_*` | P | graphics, text | done |
 | Metro Planner | `metro_*` | P | graphics | done |
-| Mars Conquest | `mars_*` | DOS, Amiga, Macintosh, Atari ST | graphics | not started |
+| Mars Conquest | `mars_*` | DOS, Amiga, Macintosh, Atari ST | graphics | done |
 | Lantern Reach | `lantern_*`, `flight_*` | DOS (not CGA), Amiga, Macintosh, Atari ST mono | graphics | done |
 | Thistle Raid | `thistle_*`, `flight_*` | as Lantern Reach | graphics | done |
 | Ridgefall | `ridge_*`, `retro_terrain.*` | DOS VGA (386) | graphics | done |
@@ -115,7 +115,7 @@ and Run of `.cpp` files on the six platforms. A new game also needs an entry in 
 
 ## Next
 
-1. Mars Conquest.
+1. The windowed, 640-wide and link play editions.
 2. The apps: a PanelsPP backend for each window system comes first.
 
 To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to

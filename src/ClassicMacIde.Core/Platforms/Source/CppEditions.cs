@@ -46,6 +46,7 @@ public static class CppEditions
         ["thistle-raid"] = ["thistle-raid", "flight"],
         ["lantern-reach"] = ["lantern-reach", "flight"],
         ["metro-planner"] = ["metro-planner"],
+        [PortableGameTemplate.MarsId] = ["mars-conquest"],
         [RidgefallProject.TemplateId] = ["ridgefall"],
     };
 

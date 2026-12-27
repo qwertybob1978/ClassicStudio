@@ -96,6 +96,14 @@ PROGRAMS = {
     # files, so it has test, golden and build steps of its own (Builder.ridge_*).
     "ridgefall": {"template": "ridgefall", "ridge": True, "videos": ["vga"],
                   "skip": ["amiga", "atarist", "arch", "riscpc", "mac"]},
+    # Mars Conquest has a colour screen with a side panel of its own per machine, and native 1-bit
+    # screens ("exports": the sources of other hardware; "panels": another machine's colour panel).
+    "mars-conquest": {"template": "mars-conquest+gfx", "model": ["world.cpp", "paths.cpp", "ai.cpp", "save.cpp"],
+                      "keys": "wwkkjjll    asbhfxrvg123\r\rm+", "rare": "po", "seeds": 9, "frames": 9000,
+                      "prefix": "\r.....\r", "skip": ["arch", "riscpc"], "dosflags": ["-zt=256"],
+                      "exports": {"hercules1": ("dos-8088-hercules", 31320), "mac1": ("mac-plus-68k", 21888),
+                                  "stmono": ("atari-st-mono", 32000)},
+                      "panels": {"amiga": "mars_amiga.h", "stcolour": "mars_st.h", "maccolour": "mars_mac.h"}},
     "hcm": {"template": "hcm+gfx", "text": "hcm", "model": ["museum.cpp"],
             "keys": "123456789" * 2 + "  bbbgnac" + "cmsk", "rare": "rpy\r"},
 }
@@ -287,7 +295,7 @@ class Builder:
         run([Path(GCC) / "g++.exe", *STRICT, *self.includes(name, generated), "-I", CHECK_DIR,
              CPP / "tests" / f"test_{name.replace('-', '_')}.cpp", *models, *objects, "-o", exe],
             env=self.gcc_env())
-        print("  " + run([exe], env=self.gcc_env()).strip().splitlines()[-1])
+        print("  " + run([exe], cwd=self.work / name, env=self.gcc_env()).strip().splitlines()[-1])
 
     def objects(self, folder, out, defines, env):
         """Compiles the game's C libraries for the PC."""
@@ -320,6 +328,12 @@ class Builder:
         if "native" in program:
             variants["native"] = [f"-DCMS_MONO_BYTES={90 * 348}"]
             exports["native"] = self.host(name, program["native"])
+        for variant, (hardware, size) in program.get("exports", {}).items():
+            variants[variant] = [f"-DCMS_MONO_BYTES={size}"]
+            exports[variant] = self.host(name, hardware)
+        for variant, panel in program.get("panels", {}).items():
+            variants[variant] = ["-DCMS_MARS_POINTER=1"]
+            exports[variant] = self.panel(name, generated, variant, panel)
         for variant, defines in variants.items():
             generated = exports[variant]
             out = self.work / name / ("golden-" + variant)
@@ -342,6 +356,22 @@ class Builder:
             total += self.compare(name, variant, out, env)
         print(f"  C and C++ identical over {total} frames and sound calls")
 
+    def panel(self, name, generated, variant, panel):
+        """A copy of the host's sources with another machine's Mars panel."""
+        out = self.work / name / ("host-" + variant)
+        if out.exists():
+            shutil.rmtree(out)
+        shutil.copytree(generated, out)
+        games = REPO / "src/ClassicMacIde.Core/Platforms/Source/Games"
+        shutil.copy(games / panel, out / "mars_target.h")
+        macro = {"mars_amiga.h": "AMIGA", "mars_st.h": "ST", "mars_mac.h": "MAC"}[panel]
+        edition = out / "mars_edition.h"
+        text = edition.read_text()
+        if "#define MARS_EDITION_DOS 1" not in text:
+            raise RuntimeError("mars_edition.h does not name the DOS edition")
+        edition.write_text(text.replace("#define MARS_EDITION_DOS 1", f"#define MARS_EDITION_{macro} 1"))
+        return out
+
     def golden_text(self, name, generated):
         out = self.work / name / "golden-text"
         out.mkdir(parents=True, exist_ok=True)
@@ -360,7 +390,7 @@ class Builder:
     def compare(self, name, variant, out, env):
             program = PROGRAMS[name]
             total = 0
-            for seed in range(6):
+            for seed in range(program.get("seeds", 6)):
                 keys = self.script(program, seed)
                 results = []
                 for which in ("c", "cpp"):
@@ -386,7 +416,7 @@ class Builder:
         extra = program.get("rare", "")
         rate = (0.02, 0.08, 0.3)[seed % 3]
         out = []
-        for _ in range(3000):
+        for _ in range(program.get("frames", 3000)):
             if chance.random() < rate:
                 pick = chance.choice(keys)
                 if extra and chance.random() < 0.03:
@@ -394,7 +424,7 @@ class Builder:
                 out.append(pick)
             else:
                 out.append(".")
-        return "".join(out)
+        return program.get("prefix", "") + "".join(out)
 
     # ---- targets --------------------------------------------------------------
 
@@ -419,7 +449,8 @@ class Builder:
             out.mkdir()
             flags = ["-q", "-bt=dos", "-0", "-fpi", "-ml", "-ox", "-oh", "-oi", "-ol+",
                      *([] if self.text else ["-dRETRO_GFX_CELL_DIFF=1", "-dRETRO_GRAPHICS=1", "-d" + define]),
-                     "-i=" + str(REPO / "platforms" / "dos" / "runtime"), "-i=" + str(src)]
+                     "-i=" + str(REPO / "platforms" / "dos" / "runtime"), "-i=" + str(src),
+                     *PROGRAMS[name].get("dosflags", [])]
             for backend in [*backends(src), *libraries(src)]:
                 run([tool("wcc"), "-za99", *flags, "-fo=" + backend.stem + ".obj", backend],
                     cwd=out, env=env, quiet=True)

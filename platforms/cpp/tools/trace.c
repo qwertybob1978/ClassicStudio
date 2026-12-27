@@ -24,10 +24,16 @@ void __wrap_retro_gfx_tone(unsigned char voice, unsigned char note, unsigned cha
     __real_retro_gfx_tone(voice, note, noise);
 }
 
+#ifdef CMS_MARS_POINTER
+/* The pointer of Mars Conquest's colour screens on the Amiga, the Macintosh and the Atari ST. */
+unsigned char retro_mars_pointer(short *x, short *y) { (void)x; (void)y; return 0; }
+#endif
+
 #ifdef CMS_MONO_BYTES
 /* The flight games' native 1-bit editions draw into a packed screen of their own. */
 static unsigned char mono[CMS_MONO_BYTES];
 unsigned char *mars_mono_screen(void) { return mono; }
+unsigned char mars_mono_pointer(short *x, short *y) { (void)x; (void)y; return 0; }
 void mars_mono_dirty(short top, short bottom) { (void)top; (void)bottom; }
 #endif
 
