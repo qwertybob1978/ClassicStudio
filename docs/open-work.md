@@ -108,8 +108,10 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
   ([serial link](serial-link.md)).
 - [ ] Two-player modes for Touchline Football, Starfall Guard, Canyon Strike, Sunset Circuit and Vector Arena; link
   drivers for MSX, BBC, Archimedes, ZX Spectrum and CP/M; editions for C128, Plus/4 and Atari 8-bit.
-- [ ] Two-machine games still to be run: Atari ST (Hatari for Windows cannot receive serial input), Apple II and
-  Macintosh.
+- [x] Two-machine games run on the Atari ST (Linux Hatari in WSL), the colour Macintosh (QEMU Quadra 800) and the
+  Apple II (AppleWin), among themselves and against a PC ([progress](serial-link.md#progress)).
+- [ ] Two-machine games on a Macintosh Plus or SE: Mini vMac has no serial port and MAME's Macintosh Plus garbles
+  what it sends.
 - [x] MS-DOS Mars Conquest gets the edition of its display (VGA 64 x 64 map, native Hercules).
 - [x] Two-machine Mars Conquest has one map size and seed on every machine; a PC plays an Amiga.
 - [!] Testing on real serial hardware (needs the owner's equipment).

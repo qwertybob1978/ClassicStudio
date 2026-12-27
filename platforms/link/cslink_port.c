@@ -289,7 +289,9 @@ void cslink_port_close(void)
 #elif defined(macintosh)
 /* ---- Classic Macintosh: the Serial Manager (.AOut/.AIn modem port, .BOut/.BIn printer port). ---- */
 #include <Devices.h>
+#include <Files.h>
 #include <Serial.h>
+#include <string.h>
 
 static short ref_in, ref_out;
 static char buffer[1024];
@@ -298,11 +300,16 @@ static unsigned char opened;
 int cslink_port_open(unsigned char port, unsigned long baud)
 {
     short rate = (short)(baud == 2400UL ? baud2400 : baud == 19200UL ? baud19200 : baud9600);
+    SerShk handshake;
     if (OpenDriver(port == 2 ? "\p.BOut" : "\p.AOut", &ref_out) != noErr) return 1;
     if (OpenDriver(port == 2 ? "\p.BIn" : "\p.AIn", &ref_in) != noErr) return 1;
     SerSetBuf(ref_in, buffer, (short)sizeof(buffer));
     SerReset(ref_in, (short)(rate + data8 + noParity + stop10));
     SerReset(ref_out, (short)(rate + data8 + noParity + stop10));
+    /* No handshake: the writes are synchronous, and with CTS flow control (which the driver may still have from
+     * another program) a peer that is not ready would stop the game in FSWrite for ever. */
+    memset(&handshake, 0, sizeof(handshake));
+    SerHShake(ref_out, &handshake);
     opened = 1;
     return 0;
 }
@@ -330,6 +337,9 @@ void cslink_port_close(void)
     SerSetBuf(ref_in, buffer, 0);
     CloseDriver(ref_in);
     CloseDriver(ref_out);
+    /* A file the game wrote just before (the test build's log) reaches the disk even if the machine is switched off
+     * next. */
+    FlushVol(0, 0);
     opened = 0;
 }
 
