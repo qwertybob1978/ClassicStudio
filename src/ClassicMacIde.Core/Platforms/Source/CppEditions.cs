@@ -43,6 +43,7 @@ public static class CppEditions
         ["glass-archive"] = ["glass-archive", .. Grid],
         ["kiln-circuit"] = ["kiln-circuit", "expedition"],
         ["hcm"] = ["hcm"],
+        ["thistle-raid"] = ["thistle-raid", "flight"],
         ["metro-planner"] = ["metro-planner"],
     };
 

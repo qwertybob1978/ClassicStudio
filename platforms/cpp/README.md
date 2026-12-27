@@ -80,7 +80,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Metro Planner | `metro_*` | P | graphics | done |
 | Mars Conquest | `mars_*` | DOS, Amiga, Macintosh, Atari ST | graphics | not started |
 | Lantern Reach | `lantern_*`, `flight_*` | DOS (not CGA), Amiga, Macintosh, Atari ST mono | graphics | not started |
-| Thistle Raid | `thistle_*`, `flight_*` | as Lantern Reach | graphics | not started |
+| Thistle Raid | `thistle_*`, `flight_*` | as Lantern Reach | graphics | done |
 | Ridgefall | `ridge_*`, `retro_terrain.*` | DOS VGA (386) | graphics | not started |
 
 Windowed editions of these games (Amiga Workbench, DOS Panels, Atari GEM, RISC OS Wimp) reuse the game code with another

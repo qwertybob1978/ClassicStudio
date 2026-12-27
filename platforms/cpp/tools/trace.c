@@ -24,8 +24,22 @@ void __wrap_retro_gfx_tone(unsigned char voice, unsigned char note, unsigned cha
     __real_retro_gfx_tone(voice, note, noise);
 }
 
+#ifdef CMS_MONO_BYTES
+/* The flight games' native 1-bit editions draw into a packed screen of their own. */
+static unsigned char mono[CMS_MONO_BYTES];
+unsigned char *mars_mono_screen(void) { return mono; }
+void mars_mono_dirty(short top, short bottom) { (void)top; (void)bottom; }
+#endif
+
 void __wrap_retro_gfx_present(void)
 {
     __real_retro_gfx_present();
     fprintf(trace(), "frame %08lx\n", retro_gfx_host_checksum());
+#ifdef CMS_MONO_BYTES
+    {
+        unsigned long sum = 2166136261ul, i;
+        for (i = 0; i < CMS_MONO_BYTES; ++i) sum = ((sum ^ mono[i]) * 16777619ul) & 0xfffffffful;
+        fprintf(trace(), "mono %08lx\n", sum);
+    }
+#endif
 }

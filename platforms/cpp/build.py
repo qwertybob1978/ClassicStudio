@@ -84,6 +84,11 @@ PROGRAMS = {
                      "keys": "adefgr  jluiop", "rare": "mhqv"},
     "metro-planner": {"template": "metro-planner+gfx", "model": ["city.cpp"],
                       "keys": "wasd" * 4 + "    12345456786nnnnnpv+-e", "rare": "RC"},
+    # The flight games have their own art and screen size per machine: "native" is the Hercules export.
+    "thistle-raid": {"template": "thistle-raid+gfx", "shared": ["flight"], "model": ["raid.cpp"],
+                     "keys": "rrrrwwssaadd    eef", "native": "dos-8088-hercules",
+                     # As the C game: no CGA, no Acorn, and the Atari ST's monochrome screen only.
+                     "videos": ["vga", "hercules"], "st": "atari-st-mono", "skip": ["arch", "riscpc"]},
     "hcm": {"template": "hcm+gfx", "text": "hcm", "model": ["museum.cpp"],
             "keys": "123456789" * 2 + "  bbbgnac" + "cmsk", "rare": "rpy\r"},
 }
@@ -162,9 +167,9 @@ class Builder:
     def includes(self, name, generated):
         return [a for folder in [*self.include_folders(name), generated] for a in ("-I", folder)]
 
-    def host(self, name):
-        out = self.work / name / "host"
-        self.generate("host", self.template(name), "OUT", out=out)
+    def host(self, name, hardware=None):
+        out = self.work / name / ("host-" + hardware if hardware else "host")
+        self.generate("host", self.template(name), "OUT", *([hardware] if hardware else []), out=out)
         shutil.copy(REPO / "src/ClassicMacIde.Core/Platforms/Source/Games/retro_gfx_host.h", out)
         return out
 
@@ -213,21 +218,28 @@ class Builder:
         wrap = CPP / "tools" / "trace.c"
         wraps = "-Wl," + ",".join(f"--wrap={f}" for f in ("retro_gfx_tone", "retro_gfx_present"))
         total = 0
+        exports = {variant: generated for variant in variants}
+        if "native" in program:
+            variants["native"] = [f"-DCMS_MONO_BYTES={90 * 348}"]
+            exports["native"] = self.host(name, program["native"])
         for variant, defines in variants.items():
+            generated = exports[variant]
             out = self.work / name / ("golden-" + variant)
             out.mkdir(parents=True, exist_ok=True)
             defines = ["-DRETRO_GRAPHICS=1", "-DRETRO_GFX_CELL_DIFF=1", *defines] if gfx else defines
             env = self.gcc_env()
             objects = self.objects(generated, out, defines, env)
+            # flight_mono.c takes the place of the host's drawing calls: it comes first.
+            link = [wraps, *(["-Wl,--allow-multiple-definition"] if variant == "native" else [])]
             for source in [generated / "retro_gfx_host.c", wrap]:
                 obj = out / (source.stem + ".o")
                 run([Path(GCC) / "gcc.exe", "-std=gnu99", "-O1", *defines, "-I", generated,
                      "-c", source, "-o", obj], env=env, quiet=True)
                 objects.append(obj)
             run([Path(GCC) / "gcc.exe", "-std=gnu99", "-O1", *defines, "-I", generated,
-                 generated / "main.c", *objects, wraps, "-o", out / "c.exe"], env=env, quiet=True)
+                 generated / "main.c", *objects, *link, "-o", out / "c.exe"], env=env, quiet=True)
             run([Path(GCC) / "g++.exe", "-std=c++98", "-O1", "-Wall", *defines,
-                 *self.includes(name, generated), *self.sources(name), *objects, wraps,
+                 *self.includes(name, generated), *self.sources(name), *objects, *link,
                  "-o", out / "cpp.exe"], env=env, quiet=True)
             total += self.compare(name, variant, out, env)
         print(f"  C and C++ identical over {total} frames and sound calls")
@@ -300,6 +312,8 @@ class Builder:
         tool = lambda t: os.path.join(WATCOM, "binnt64", t + ".exe")
         # The character-cell edition is one program for every screen.
         profiles = {"text": ("dos-8088-hercules", "")} if self.text else DOS_PROFILES
+        if not self.text:
+            profiles = {v: p for v, p in profiles.items() if v in PROGRAMS[name].get("videos", DOS_PROFILES)}
         for video, (profile, define) in profiles.items():
             prj = self.project(name, "dos-x86", profile, "dos-" + video)
             src = prj / "src"
@@ -371,7 +385,7 @@ class Builder:
     def atarist(self, name):
         root = os.environ.get("ATARI_GCC_HOME", r"G:\EMULATOR\atari-st\toolchain\mingw64")
         self.generator_env = {"ATARI_GCC_HOME": root}
-        prj = self.project(name, "atari-st", "atari-st-color", "atarist")
+        prj = self.project(name, "atari-st", PROGRAMS[name].get("st", "atari-st-color"), "atarist")
         step = json.loads((prj / "plan.json").read_text())["Steps"][0]
         arguments = step["Arguments"]
         flags = [a for a in arguments[:arguments.index("-o")] if a != "-std=gnu99"]
@@ -471,7 +485,12 @@ class Builder:
             self.generate("project", platform, profile, template, "OUT", out=out)
             return out
 
+        skip = PROGRAMS[name].get("skip", [])
         for platform, profile in self.IDE_TARGETS:
+            if {"archimedes": "arch", "riscpc": "riscpc"}.get(platform) in skip:
+                continue
+            if platform == "atari-st":
+                profile = PROGRAMS[name].get("st", profile)
             prj = make(platform, profile)
             plan = json.loads((prj / "plan.json").read_text())
             if plan["Missing"]:
@@ -524,6 +543,8 @@ def main():
             print(edition)
             for step in STEPS if "all" in args.steps else args.steps:
                 if text and step == "test" and False in editions:
+                    continue
+                if step in PROGRAMS[name].get("skip", []):
                     continue
                 try:
                     getattr(builder, step)(name)
