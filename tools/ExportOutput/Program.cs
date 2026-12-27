@@ -47,7 +47,9 @@ foreach (var platform in catalog.All)
     // A game that has a graphical and a text edition is published once, as the graphical one.
     foreach (var template in templates.Values.Where(t => t.Id != "blank" && !templates.ContainsKey(t.Id + "+gfx")))
     {
-        var slug = template.Id.EndsWith("+gfx") ? template.Id[..^4] : template.Id;
+        // The Wimp programs exist only as desktop editions: their folders do without the suffix.
+        var slug = template.Id.EndsWith("+gfx") || ClassicMacIde.Core.Platforms.Source.RiscOsWimpApps.Handles(template.Id)
+            ? template.Id[..^4] : template.Id;
         if (onlyExamples?.Contains(slug) == false) continue;
         jobs.Add(new Job(designer, template, slug, Profiles.For(designer, template.Id)));
     }

@@ -50,6 +50,10 @@
 </tr>
 <tr>
 <td align="center"><a href="watershed-strategy/README.md"><img src="watershed-strategy/thumbnail.png" width="240" alt="Watershed Councils (graphics)"><br>Watershed Councils (graphics)</a></td>
+<td align="center"><a href="wimp-music/README.md"><img src="wimp-music/thumbnail.png" width="240" alt="Tracker and Tune Deck (Wimp desktop)"><br>Tracker and Tune Deck (Wimp desktop)</a></td>
+<td align="center"><a href="wimp-retrolink/README.md"><img src="wimp-retrolink/thumbnail.png" width="240" alt="RetroLink agent (Wimp desktop)"><br>RetroLink agent (Wimp desktop)</a></td>
+</tr>
+<tr>
 <td align="center"><a href="word-processor/README.md"><img src="word-processor/thumbnail.png" width="240" alt="Word processor"><br>Word processor</a></td>
 </tr>
 </table>

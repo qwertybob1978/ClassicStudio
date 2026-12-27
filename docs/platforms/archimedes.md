@@ -115,6 +115,19 @@ processor (icon bar icon, menu and submenu, Save as, close and reopen), the spre
 Depot Shift. In ArcEm (ArcLibre 0.10.0, ARM2, 2 MB): the word processor and Depot Shift. Typing in the documents,
 mouse selection, drag and drop, scrolling, playing the games with keys or mouse and sound have **not** been tried.
 
+## Tracker, Tune Deck and RetroLink
+
+Two more desktop templates are offered on every Acorn profile: **Tracker and Tune Deck (Wimp desktop)** and **RetroLink
+agent (Wimp desktop)**; see the [user manual](../userManual.md#tracker-and-tune-deck-on-the-risc-os-desktop) for how to
+use them and what they leave out.
+
+Checked (GCCSDK APCS-26 build): in RPCEmu (RISC OS 5.30, Risc PC 610) the player's playlist, play, pause, next, seek,
+volume, repeat, channel mute, both views, the menu and Quit, and the agent's window, speed choice and Start; in ArcEm
+(ArcLibre 0.10.0, ARM2, 2 MB) the player started from its floppy, played and showed the Tracker view. The sound was not
+listened to, a file was not dragged to the window, and nothing was sent over a serial line.
+
+![The Tracker view](../images/apps/riscos-tracker.png)
+
 ## Editors
 
 A game project offers the editors of its genre: Sprites and Tiles (16 logical colours), Level, Map, Data, Flow, Entities,
@@ -130,11 +143,12 @@ set editor or form designer. Desktop and text programs open in the code editor.
 | Mars Conquest | No: it has no Acorn art and map edition yet |
 | Spreadsheet | Yes, a Wimp task with a text window; numbers have two decimals (no floating point unit) |
 | Word processor | Yes, the WordStar-style editor in a Wimp text window |
+| Tracker and Tune Deck, RetroLink agent | Yes, Wimp programs (above) |
 | MOD/SID/DOS tracker sound projects, widget forms | No |
 
 ## Not done
 
-The serial link (RetroLink, remote debug and transfer) has no RISC OS agent, although these machines have a serial port.
+The RetroLink agent has not been tried on a serial line, and offers no run, execute or breakpoints.
 Hard disc images and `!Name` archives for download are not made. Sound is limited to the game tunes and effects.
 
 ## LVGL forms

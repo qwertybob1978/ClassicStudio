@@ -137,9 +137,11 @@ public sealed class RpcEmuRunner : IEmulatorRunner
         var name = Path.GetFileName(application);
         var target = Path.Combine(hostfs, name);
         Directory.CreateDirectory(target);
-        foreach (var file in Directory.EnumerateFiles(application))
+        foreach (var file in Directory.EnumerateFiles(application, "*", SearchOption.AllDirectories))
         {
-            File.Copy(file, Path.Combine(target, Path.GetFileName(file)), overwrite: true);
+            var copy = Path.Combine(target, Path.GetRelativePath(application, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(file, copy, overwrite: true);
         }
 
         var tasks = Path.Combine(hostfs, "!Boot", "Choices", "Boot", "Tasks");

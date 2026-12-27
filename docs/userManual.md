@@ -884,7 +884,7 @@ To try it on one PC with two emulators, start `python tools/NullModem/relay.py 6
 
 ### RetroLink: send, run and debug over serial
 
-**Window > RetroLink** (Commodore 64 and MS-DOS projects) talks to a RetroLink agent running on the target or in its
+**Window > RetroLink** (Commodore 64, MS-DOS, Archimedes and Risc PC projects) talks to a RetroLink agent running on the target or in its
 emulator. It has only been tried with emulators; see the [RetroLink plan](retrolink-plan.md) for cables, and read its
 warning about RS-232 and TTL levels before wiring a real machine.
 
@@ -900,6 +900,49 @@ warning about RS-232 and TTL levels before wiring a real machine.
 5. Enter an address (`$C000`, or `B800:0000` on a PC) to **Read** or **Write** memory. On the C64, **Execute** calls
    code that ends in `RTS`; **Set breakpoint** stops it once and shows the registers; **Resume** continues.
 6. Lines logged by the target appear in the large box; type at the bottom and press Enter to send console input.
+
+### Tracker and Tune Deck on the RISC OS desktop
+
+For the Archimedes and the Risc PC (every profile).
+
+1. **File > New**, choose the platform and machine, the type **Desktop** and **Tracker and Tune Deck (Wimp desktop)**.
+2. The project gets the bundled songs in `assets/sound/`. Edit them, or add your own, in the **Sound** editor; keep at
+   most 32.
+3. **Build & Run**. The build puts the songs in the application's `Songs` folder, in the folder `build/!Name` and on the
+   `.adf` disc. An icon appears on the icon bar and the window opens.
+4. In the **Tune Deck** view click a song to choose it and click it again (or press Return) to play it. The buttons give
+   previous, play, pause, stop, next and repeat one; click the volume bar or the position bar to set them.
+5. **Tracker** (the button, or V) shows the pattern that is playing. Click a channel's name to mute it; Left and Right
+   show the other channels; + and - move through the order list.
+6. The Menu button on the window or the icon gives the Song, View and Sound menus and **Quit**. Closing the window
+   leaves the music playing; click the icon to get the window back.
+
+Keys: Space play or pause, S stop, N or B next or previous song, R repeat one, < and > volume, Up and Down choose a song,
+1 to 9 and 0 mute channels 1 to 10. A `.CTS` song file (the format of the MS-DOS players) dragged to the window joins the
+list.
+
+![The Tune Deck on RISC OS](images/apps/riscos-tune-deck.png)
+
+**What it does not do.** The notes are played on the built-in RISC OS voice on eight channels: samples, instrument
+waveforms, smooth pitch slides and vibrato are not reproduced, and a song with more than eight tracks shares channels.
+Music pauses when another program keeps the desktop busy. On RISC OS 3 the title bar stays **Tune Deck** in the Tracker
+view. It was run in RPCEmu and ArcEm, where the sound was not listened to; it was not run on real hardware or on a 1 MB
+machine.
+
+### RetroLink agent on the RISC OS desktop
+
+1. **File > New**, choose the Acorn platform, the type **Desktop** and **RetroLink agent (Wimp desktop)**, then
+   **Build** and start it on the machine.
+2. Choose the speed (click the speed button, or B: 1200 to 19200) and press **Start** (or Return).
+3. In the IDE open **Window > RetroLink**, choose **Serial (COM) port** with the same speed and press **Connect**.
+   **Send file...** saves into the folder that holds the application (names of at most ten characters); memory **Read**
+   and **Write** reach only the agent's own 640 KB slot (`&8000` to `&A7FFF`); console lines appear in the window and
+   are echoed back. **Run**, **Execute** and breakpoints are not offered.
+
+The agent was started in RPCEmu, where it set up the serial port; **no data has been sent over a serial line**, in an
+emulator or on real hardware. Read the warning about levels and wiring in the [RetroLink plan](retrolink-plan.md) first.
+
+![The RetroLink agent on RISC OS](images/apps/riscos-retrolink.png)
 
 ## 5. Editing assets
 

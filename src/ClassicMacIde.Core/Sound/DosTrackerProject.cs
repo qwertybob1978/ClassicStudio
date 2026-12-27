@@ -140,7 +140,8 @@ public static class DosTrackerProject
     }
 
     /// <summary>A song as a <c>.CTS</c> file (the layout is described in <c>dossongs.c</c>).</summary>
-    public static byte[] SongFileOf(SoundProject project)
+    /// <param name="samples">False leaves the samples out, for players that only use the notes.</param>
+    public static byte[] SongFileOf(SoundProject project, bool samples = true)
     {
         var (tracks, hz, speed, used, instruments) = Layout(project);
         using var stream = new MemoryStream();
@@ -167,6 +168,7 @@ public static class DosTrackerProject
         {
             var instrument = instruments[i];
             var sample = SampleOf(project, i, instrument);
+            if (!samples) { sample = sample with { Data = [], LoopStart = 0, LoopLength = 0 }; }
             var values = ValuesOf(instrument, hz);
             Text(instrument.Name, 9);
             to.Write((byte)instrument.Waveform);

@@ -448,7 +448,9 @@ public sealed record SourceBuildPlan(
                     // The high-resolution games keep two 512 x 384 canvases and 16 x 16 tiles: more than the ordinary 640 KB slot.
                     var slot = AmigaGccToolchain.UsesLvgl(sources) || Source.HiResEditions.IsHiResRiscOs(profileId)
                         ? AcornPackage.LvglSlotKb : AcornPackage.DefaultSlotKb;
-                    post.Add(() => AcornPackage.Write(runImage, buildDirectory, disc, name, desktop, DateTime.Now, slot));
+                    var music = Source.RiscOsWimpApps.IsMusicProject(sourceDirectory);
+                    post.Add(() => AcornPackage.Write(runImage, buildDirectory, disc, name, desktop, DateTime.Now, slot,
+                        music ? Source.RiscOsWimpApps.SongFiles(projectDirectory) : null));
                 }
                 else
                 {
