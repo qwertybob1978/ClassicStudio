@@ -44,6 +44,7 @@ public static class CppEditions
         ["kiln-circuit"] = ["kiln-circuit", "expedition"],
         ["hcm"] = ["hcm"],
         ["thistle-raid"] = ["thistle-raid", "flight"],
+        ["lantern-reach"] = ["lantern-reach", "flight"],
         ["metro-planner"] = ["metro-planner"],
     };
 

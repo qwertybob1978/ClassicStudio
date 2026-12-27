@@ -18,6 +18,7 @@ This page is the inventory: what exists, where it runs and how far its C++ copy 
 |---|---|
 | `games/<name>/` | the C++ program |
 | `games/expedition/`, `games/expedition-grid/` | the screen, main loop and maps that the four expedition games share |
+| `games/flight/` | the screen helpers that Lantern Reach and Thistle Raid share |
 | `common/` | what the copies share |
 | `tests/` | unit tests of the rules and keys |
 | `tools/` | the source exporter and the trace layers of the golden runs |
@@ -79,7 +80,7 @@ offers only some games; those builds are not covered yet, for any program.
 | HCM | `hcm_*` | P | graphics, text | done |
 | Metro Planner | `metro_*` | P | graphics | done |
 | Mars Conquest | `mars_*` | DOS, Amiga, Macintosh, Atari ST | graphics | not started |
-| Lantern Reach | `lantern_*`, `flight_*` | DOS (not CGA), Amiga, Macintosh, Atari ST mono | graphics | not started |
+| Lantern Reach | `lantern_*`, `flight_*` | DOS (not CGA), Amiga, Macintosh, Atari ST mono | graphics | done |
 | Thistle Raid | `thistle_*`, `flight_*` | as Lantern Reach | graphics | done |
 | Ridgefall | `ridge_*`, `retro_terrain.*` | DOS VGA (386) | graphics | not started |
 
@@ -114,7 +115,7 @@ and Run of `.cpp` files on the six platforms. A new game also needs an entry in 
 
 ## Next
 
-1. The flight games, Mars Conquest and Ridgefall.
+1. Mars Conquest and Ridgefall.
 2. The apps: a PanelsPP backend for each window system comes first.
 
 To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to

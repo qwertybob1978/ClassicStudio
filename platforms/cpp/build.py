@@ -89,6 +89,9 @@ PROGRAMS = {
                      "keys": "rrrrwwssaadd    eef", "native": "dos-8088-hercules",
                      # As the C game: no CGA, no Acorn, and the Atari ST's monochrome screen only.
                      "videos": ["vga", "hercules"], "st": "atari-st-mono", "skip": ["arch", "riscpc"]},
+    "lantern-reach": {"template": "lantern-reach+gfx", "shared": ["flight"], "model": ["reach.cpp"],
+                      "keys": "wsad" * 3 + "rfrf    eef", "native": "dos-8088-hercules",
+                      "videos": ["vga", "hercules"], "st": "atari-st-mono", "skip": ["arch", "riscpc"]},
     "hcm": {"template": "hcm+gfx", "text": "hcm", "model": ["museum.cpp"],
             "keys": "123456789" * 2 + "  bbbgnac" + "cmsk", "rare": "rpy\r"},
 }
