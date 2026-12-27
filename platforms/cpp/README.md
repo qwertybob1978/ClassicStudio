@@ -75,7 +75,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Floodplain Signals | `floodplain_*`, `expedition_*` | P | graphics, text | done |
 | Kiln Circuit | `kiln_circuit_*`, `expedition_*` | P | graphics | done |
 | Glass Archive | `glass_archive_*`, `expedition_*` | P | graphics | done |
-| HCM | `hcm_*` | P | graphics, text | not started |
+| HCM | `hcm_*` | P | graphics, text | done |
 | Metro Planner | `metro_*` | P | graphics | not started |
 | Mars Conquest | `mars_*` | DOS, Amiga, Macintosh, Atari ST | graphics | not started |
 | Lantern Reach | `lantern_*`, `flight_*` | DOS (not CGA), Amiga, Macintosh, Atari ST mono | graphics | not started |
@@ -111,7 +111,7 @@ the [user manual](../../docs/userManual.md#c-files)). Not done: building `.cpp` 
 
 ## Next
 
-1. HCM, Metro, the flight games, Mars Conquest and Ridgefall.
+1. Metro, the flight games, Mars Conquest and Ridgefall.
 2. The apps: a PanelsPP backend for each window system comes first.
 
 To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to
