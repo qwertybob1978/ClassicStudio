@@ -62,6 +62,8 @@ PROGRAMS = {
                        "keys": "wwwwaadds", "rare": "xpr",
                        # the reduced edition is what the Amiga builds
                        "variants": {"reduced": ["-DRACE_REDUCED=1"]}},
+    "vector-arena": {"template": "vector-arena+gfx", "model": ["arena.cpp"],
+                     "keys": "aadd wws   ", "rare": "p"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")
@@ -90,6 +92,16 @@ def run(command, cwd=None, env=None, quiet=False):
     if not quiet and re.search(r"\bwarning\b", text, re.I):
         print(text[-3000:])
     return text
+
+
+def backends(folder):
+    return [*folder.glob("retro_gfx_*.c"), *folder.glob("retro_game_*.c")]
+
+
+def libraries(folder):
+    """The C files of a game that are neither its program nor a platform backend (meshes, input)."""
+    return sorted(p for p in folder.glob("*.c")
+                  if p.name != "main.c" and not p.name.startswith(("retro_gfx_", "retro_game_")))
 
 
 class Builder:
@@ -131,10 +143,27 @@ class Builder:
         generated = self.host(name)
         exe = self.work / name / "test.exe"
         models = [CPP / "games" / name / m for m in PROGRAMS[name]["model"]]
+        objects = self.objects(generated, self.work / name / "test-objects", [], self.gcc_env())
+        if objects and (generated / "retro_gfx_host.c").exists():  # the libraries draw
+            backend = self.work / name / "test-objects" / "retro_gfx_host.o"
+            run([Path(GCC) / "gcc.exe", "-std=gnu99", "-I", generated, "-c", generated / "retro_gfx_host.c",
+                 "-o", backend], env=self.gcc_env(), quiet=True)
+            objects.append(backend)
         run([Path(GCC) / "g++.exe", *STRICT, *self.includes(name, generated), "-I", CHECK_DIR,
-             CPP / "tests" / f"test_{name.replace('-', '_')}.cpp", *models, "-o", exe],
+             CPP / "tests" / f"test_{name.replace('-', '_')}.cpp", *models, *objects, "-o", exe],
             env=self.gcc_env())
         print("  " + run([exe], env=self.gcc_env()).strip().splitlines()[-1])
+
+    def objects(self, folder, out, defines, env):
+        """Compiles the game's C libraries for the PC."""
+        out.mkdir(parents=True, exist_ok=True)
+        result = []
+        for source in libraries(folder):
+            obj = out / (source.stem + ".o")
+            run([Path(GCC) / "gcc.exe", "-std=gnu99", "-O1", *defines, "-I", folder,
+                 "-c", source, "-o", obj], env=env, quiet=True)
+            result.append(obj)
+        return result
 
     def gcc_env(self):
         return {"PATH": GCC + os.pathsep + os.environ["PATH"]}
@@ -157,7 +186,7 @@ class Builder:
             out.mkdir(parents=True, exist_ok=True)
             defines = ["-DRETRO_GRAPHICS=1", "-DRETRO_GFX_CELL_DIFF=1", *defines] if gfx else defines
             env = self.gcc_env()
-            objects = []
+            objects = self.objects(generated, out, defines, env)
             for source in [generated / "retro_gfx_host.c", wrap]:
                 obj = out / (source.stem + ".o")
                 run([Path(GCC) / "gcc.exe", "-std=gnu99", "-O1", *defines, "-I", generated,
@@ -178,10 +207,11 @@ class Builder:
         obj = out / "text_trace.o"
         run([Path(GCC) / "gcc.exe", "-std=gnu99", "-I", generated, "-c", CPP / "tools" / "text_trace.c",
              "-o", obj], env=env, quiet=True)
-        run([Path(GCC) / "gcc.exe", "-std=gnu99", "-I", generated, generated / "main.c", obj,
+        others = self.objects(generated, out, [], env)
+        run([Path(GCC) / "gcc.exe", "-std=gnu99", "-I", generated, generated / "main.c", obj, *others,
              "-o", out / "c.exe"], env=env, quiet=True)
         run([Path(GCC) / "g++.exe", "-std=c++98", "-Wall", *self.includes(name, generated),
-             *self.sources(name), obj, "-o", out / "cpp.exe"], env=env, quiet=True)
+             *self.sources(name), obj, *others, "-o", out / "cpp.exe"], env=env, quiet=True)
         total = self.compare(name, "text", out, env)
         print(f"  C and C++ identical over {total} screen calls")
 
@@ -246,7 +276,7 @@ class Builder:
             flags = ["-q", "-bt=dos", "-0", "-fpi", "-ml", "-ox", "-oh", "-oi", "-ol+",
                      *([] if self.text else ["-dRETRO_GFX_CELL_DIFF=1", "-dRETRO_GRAPHICS=1", "-d" + define]),
                      "-i=" + str(REPO / "platforms" / "dos" / "runtime"), "-i=" + str(src)]
-            for backend in [*src.glob("retro_gfx_*.c"), *src.glob("retro_game_*.c")]:
+            for backend in [*backends(src), *libraries(src)]:
                 run([tool("wcc"), "-za99", *flags, "-fo=" + backend.stem + ".obj", backend],
                     cwd=out, env=env, quiet=True)
             if self.text:  # the Hercules routines of the text backend
@@ -296,9 +326,13 @@ class Builder:
         src = self.wsl_path(prj / "src")
         common = self.wsl_path(CPP / "common")
         cpps = " ".join(f"'{self.wsl_path(s)}'" for s in self.sources(name))
+        c_files = [*backends(prj / "src"), *libraries(prj / "src")]
+        compile_c = " && ".join(f"m68k-amigaos-gcc {flags} -c '{self.wsl_path(f)}' -o {f.stem}.o"
+                                for f in c_files)
+        c_objects = " ".join(f"{f.stem}.o" for f in c_files)
         script = (f"export PATH=~/amiga/opt/bin:$PATH && cd '{self.wsl_path(prj / 'build')}' && "
-                  f"for f in '{src}'/retro_g*.c; do m68k-amigaos-gcc {flags} -c \"$f\" -o backend.o; done && "
-                  f"m68k-amigaos-g++ {flags} {AMIGA_CXX} {GCC_WARN} -I'{common}' -I'{src}' {cpps} backend.o -o game && "
+                  f"{compile_c} && "
+                  f"m68k-amigaos-g++ {flags} {AMIGA_CXX} {GCC_WARN} -I'{common}' -I'{src}' {cpps} {c_objects} -o game && "
                   "stat -c 'amiga: game %s bytes' game")
         print("  " + run(["wsl.exe", "-e", "bash", "-lc", script]).strip().splitlines()[-1])
 
@@ -312,11 +346,14 @@ class Builder:
         compile_flags = [a for a in flags if a != "-s" and not a.startswith("-L")]
         env = step["Environment"]
         out = prj / "build"
-        backend = next((prj / "src").glob("retro_g*_atari*.c"))
-        run([step["FileName"], *compile_flags, "-std=gnu99", "-c", backend, "-o", out / "backend.o"],
-            env=env, quiet=True)
+        atari = [*(prj / "src").glob("retro_gfx_atari*.c"), *(prj / "src").glob("retro_game_atari*.c")]
         gxx = step["FileName"].replace("-gcc.exe", "-g++.exe")
-        objects = [out / "backend.o"]
+        objects = []
+        for source in [*atari, *libraries(prj / "src")]:
+            obj = out / (source.stem + ".o")
+            run([step["FileName"], *compile_flags, "-std=gnu99", "-c", source, "-o", obj],
+                env=env, quiet=True)
+            objects.append(obj)
         for source in self.sources(name):
             obj = out / (source.stem + ".o")
             run([gxx, *compile_flags, *AMIGA_CXX.split(), *GCC_WARN.split(), "-I", CPP / "common",

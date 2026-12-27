@@ -154,7 +154,7 @@ editors that fit the project's platform and kind, and targets without a form des
 
 [`platforms/cpp`](platforms/cpp/README.md) holds C++98 copies of the portable games, written as classes with the rules
 apart from the drawing and the keys. The C sources are unchanged. So far: Cellar Chase, Depot Shift, Flip Fields,
-Twenty-One Table, Lucky Reels, the Switchboard puzzle, Breakwater Ledger, Watershed Councils, Touchline Cup, Ember Ledges, Starfall Guard, Canyon Strike, Torchlight Crypt, Comet Courier, Orbit Pinball and Sunset Circuit, for
+Twenty-One Table, Lucky Reels, the Switchboard puzzle, Breakwater Ledger, Watershed Councils, Touchline Cup, Ember Ledges, Starfall Guard, Canyon Strike, Torchlight Crypt, Comet Courier, Orbit Pinball, Sunset Circuit and Vector Arena, for
 MS-DOS, Amiga, Macintosh, Atari ST (colour), Archimedes and Risc PC. They are built and compared with the C programs by
 `platforms/cpp/build.py`; the IDE does not create or build C++ projects yet, and
 [`platforms/panelspp`](platforms/panelspp/README.md) is an early C++ window library for DOS. The list of what is done

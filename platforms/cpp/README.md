@@ -66,7 +66,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Torchlight Crypt | `crypt_*` | P | graphics | done |
 | Comet Courier | `comet_*` | P | graphics | done |
 | Sunset Circuit | `race_*` | P | graphics | done |
-| Vector Arena | `vector_arena_*`, `retro_mesh.*` | P | graphics | not started |
+| Vector Arena | `vector_arena_*`, `retro_mesh.*` | P | graphics | done |
 | Orbit Pinball | `pinball_*` | P | graphics | done |
 | Crypt Delve | `crypt_delve_*`, `retro_gen.*` | P | graphics, text | not started |
 | Pong Duel | `pong_duel_*`, `retro_input.*` | P | graphics, text | not started |
@@ -105,7 +105,7 @@ The four PanelsPP examples were not built with Open Watcom or run in this round.
 
 ## Next
 
-1. Vector Arena (it also needs the mesh library compiled by build.py).
+1. Crypt Delve and Pong Duel (build.py already compiles the C libraries of a game).
 2. The `expedition_*` games (Bellroot, Floodplain, Kiln, Glass), then Pong Duel and Crypt Delve.
 3. The real-time games, then HCM, Metro, the flight games, Mars Conquest and Ridgefall.
 4. The apps: a PanelsPP backend for each window system comes first.
