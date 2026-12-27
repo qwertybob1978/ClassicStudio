@@ -66,6 +66,8 @@ PROGRAMS = {
                      "keys": "aadd wws   ", "rare": "p"},
     "pong-duel": {"template": "pong-duel+gfx", "text": "pong-duel", "model": ["match.cpp"],
                   "keys": "wsiikk  ad", "rare": "op\r"},
+    "crypt-delve": {"template": "crypt-delve+gfx", "text": "crypt-delve", "model": ["delve.cpp"],
+                    "keys": "wsadwsad  ", "rare": "q"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")

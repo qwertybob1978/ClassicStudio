@@ -68,7 +68,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Sunset Circuit | `race_*` | P | graphics | done |
 | Vector Arena | `vector_arena_*`, `retro_mesh.*` | P | graphics | done |
 | Orbit Pinball | `pinball_*` | P | graphics | done |
-| Crypt Delve | `crypt_delve_*`, `retro_gen.*` | P | graphics, text | not started |
+| Crypt Delve | `crypt_delve_*`, `retro_gen.*` | P | graphics, text | done |
 | Pong Duel | `pong_duel_*`, `retro_input.*` | P | graphics, text | done |
 | Bellroot Caravan | `bellroot_*` | P | graphics, text | not started |
 | Floodplain Signals | `floodplain_*` | P | graphics, text | not started |
@@ -110,10 +110,9 @@ the [user manual](../../docs/userManual.md#c-files)). Not done: building `.cpp` 
 
 ## Next
 
-1. Crypt Delve.
-2. The `expedition_*` games (Bellroot, Floodplain, Kiln, Glass).
-3. HCM, Metro, the flight games, Mars Conquest and Ridgefall.
-4. The apps: a PanelsPP backend for each window system comes first.
+1. The `expedition_*` games (Bellroot, Floodplain, Kiln, Glass).
+2. HCM, Metro, the flight games, Mars Conquest and Ridgefall.
+3. The apps: a PanelsPP backend for each window system comes first.
 
 To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to
 `PROGRAMS` in `build.py` and `tests/test_<name>.cpp`, then run all steps.
