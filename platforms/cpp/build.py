@@ -82,6 +82,8 @@ PROGRAMS = {
                       "keys": "wasd" * 3 + "ee", "rare": "q"},
     "kiln-circuit": {"template": "kiln-circuit+gfx", "shared": ["expedition"], "model": ["bout.cpp"],
                      "keys": "adefgr  jluiop", "rare": "mhqv"},
+    "metro-planner": {"template": "metro-planner+gfx", "model": ["city.cpp"],
+                      "keys": "wasd" * 4 + "    12345456786nnnnnpv+-e", "rare": "RC"},
     "hcm": {"template": "hcm+gfx", "text": "hcm", "model": ["museum.cpp"],
             "keys": "123456789" * 2 + "  bbbgnac" + "cmsk", "rare": "rpy\r"},
 }

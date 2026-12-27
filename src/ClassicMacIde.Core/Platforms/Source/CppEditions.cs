@@ -43,6 +43,7 @@ public static class CppEditions
         ["glass-archive"] = ["glass-archive", .. Grid],
         ["kiln-circuit"] = ["kiln-circuit", "expedition"],
         ["hcm"] = ["hcm"],
+        ["metro-planner"] = ["metro-planner"],
     };
 
     /// <summary>The base ids of the games with a C++ edition.</summary>

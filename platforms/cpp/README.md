@@ -77,7 +77,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Kiln Circuit | `kiln_circuit_*`, `expedition_*` | P | graphics | done |
 | Glass Archive | `glass_archive_*`, `expedition_*` | P | graphics | done |
 | HCM | `hcm_*` | P | graphics, text | done |
-| Metro Planner | `metro_*` | P | graphics | not started |
+| Metro Planner | `metro_*` | P | graphics | done |
 | Mars Conquest | `mars_*` | DOS, Amiga, Macintosh, Atari ST | graphics | not started |
 | Lantern Reach | `lantern_*`, `flight_*` | DOS (not CGA), Amiga, Macintosh, Atari ST mono | graphics | not started |
 | Thistle Raid | `thistle_*`, `flight_*` | as Lantern Reach | graphics | not started |
@@ -114,7 +114,7 @@ and Run of `.cpp` files on the six platforms. A new game also needs an entry in 
 
 ## Next
 
-1. Metro, the flight games, Mars Conquest and Ridgefall.
+1. The flight games, Mars Conquest and Ridgefall.
 2. The apps: a PanelsPP backend for each window system comes first.
 
 To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to
