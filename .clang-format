@@ -1,0 +1,20 @@
+# The layout rules of docs/coding-standard.md. Keep the include order: it matters on several compilers.
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 100
+BreakBeforeBraces: Linux
+InsertBraces: true
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+IndentCaseLabels: true
+SortIncludes: Never
+BreakStringLiterals: false
+ReflowComments: Always
+PointerAlignment: Right
+MaxEmptyLinesToKeep: 1

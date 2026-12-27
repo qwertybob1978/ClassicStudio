@@ -1,7 +1,7 @@
 #ifndef LV_CONF_H
 #define LV_CONF_H
-/* LVGL v8.3 for the classic Macintosh (Retro68, 68k, QuickDraw). LV_COLOR_DEPTH is 1 (Mac Plus/SE) or 8 (colour Macs);
-   the project's CMakeLists.txt defines it from the target profile. */
+/* LVGL v8.3 for the classic Macintosh (Retro68, 68k, QuickDraw). LV_COLOR_DEPTH is 1 (Mac Plus/SE)
+   or 8 (colour Macs); the project's CMakeLists.txt defines it from the target profile. */
 #ifndef LV_COLOR_DEPTH
 #define LV_COLOR_DEPTH 1
 #endif
@@ -10,8 +10,8 @@
 #define LV_COLOR_SCREEN_TRANSP 0
 #define LV_MEM_CUSTOM 1
 #define LV_MEM_CUSTOM_INCLUDE <stdlib.h>
-#define LV_MEM_CUSTOM_ALLOC   malloc
-#define LV_MEM_CUSTOM_FREE    free
+#define LV_MEM_CUSTOM_ALLOC malloc
+#define LV_MEM_CUSTOM_FREE free
 #define LV_MEM_CUSTOM_REALLOC realloc
 #define LV_DISP_DEF_REFR_PERIOD 30
 #define LV_INDEV_DEF_READ_PERIOD 20

@@ -1,5 +1,5 @@
-#ifndef PANELS_SEMPHR_H
-#define PANELS_SEMPHR_H
+#ifndef CMS_PANELS_SEMPHR_H
+#define CMS_PANELS_SEMPHR_H
 
 #include "FreeRTOS.h"
 

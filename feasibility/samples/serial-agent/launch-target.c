@@ -19,8 +19,9 @@ int main(void)
     InitCursor();
 
     dialog = GetNewDialog(128, NULL, (WindowPtr)-1);
-    if (dialog == NULL)
+    if (dialog == NULL) {
         return 1;
+    }
     ModalDialog(NULL, &item);
     DisposeDialog(dialog);
     return 0;

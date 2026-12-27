@@ -259,3 +259,5 @@ tests/unit/game-coverage.test.ts
 !/docs/images/apps/tracker-amiga-workbench-hires.png
 !/docs/images/apps/retrolink-amiga-workbench.png
 !/docs/images/commodore/
+# Local report on old programming discs.
+cdpoint-report.md

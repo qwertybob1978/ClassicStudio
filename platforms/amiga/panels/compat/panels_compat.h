@@ -1,6 +1,7 @@
-/* Forced into every source of the Amiga build: the 16-bit DOS words the shared Panels sources use. */
-#ifndef PANELS_COMPAT_H
-#define PANELS_COMPAT_H
+/* Forced into every source of the Amiga build: the 16-bit DOS words the shared Panels sources use.
+ */
+#ifndef CMS_PANELS_COMPAT_H
+#define CMS_PANELS_COMPAT_H
 #include <string.h>
 #define __far
 #define __near

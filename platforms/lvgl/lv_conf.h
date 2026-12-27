@@ -1,6 +1,6 @@
 /*
- * LVGL v8.3 configuration of the Atari ST / STE and Acorn (RISC OS) editions. The build defines LV_COLOR_DEPTH:
- * 1 for the Atari monochrome monitor, 8 (RGB332) everywhere else.
+ * LVGL v8.3 configuration of the Atari ST / STE and Acorn (RISC OS) editions. The build defines
+ * LV_COLOR_DEPTH: 1 for the Atari monochrome monitor, 8 (RGB332) everywhere else.
  */
 #ifndef LV_CONF_H
 #define LV_CONF_H
@@ -14,14 +14,16 @@
 #endif
 #define LV_COLOR_SCREEN_TRANSP 0
 
-/* LVGL's own heap (a static array), so no C library heap is needed: the RISC OS runtime's free() does nothing. */
+/* LVGL's own heap (a static array), so no C library heap is needed: the RISC OS runtime's free()
+ * does nothing. */
 #define LV_MEM_CUSTOM 0
 #ifndef CS_LVGL_HEAP_KB
 #define CS_LVGL_HEAP_KB 96
 #endif
 #define LV_MEM_SIZE (CS_LVGL_HEAP_KB * 1024U)
 #define LV_MEM_ADR 0
-/* The 68000 aligns 32-bit arrays to 2 bytes only, but LVGL's allocator wants its pool on a 4 byte boundary. */
+/* The 68000 aligns 32-bit arrays to 2 bytes only, but LVGL's allocator wants its pool on a 4 byte
+ * boundary. */
 #ifndef __arm__
 #define LV_ATTRIBUTE_LARGE_RAM_ARRAY __attribute__((aligned(4)))
 #endif

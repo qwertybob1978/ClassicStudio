@@ -1,14 +1,16 @@
-/* The 16 colours of the colour drivers that have no more (ST low resolution, RISC OS canvas), and the table that
- * turns an LVGL RGB332 value into the nearest of them. Include it in one source file. */
-#ifndef CS_GUI_PALETTE_H
-#define CS_GUI_PALETTE_H
+/* The 16 colours of the colour drivers that have no more (ST low resolution, RISC OS canvas), and
+ * the table that turns an LVGL RGB332 value into the nearest of them. Include it in one source
+ * file. */
+#ifndef CMS_CS_GUI_PALETTE_H
+#define CMS_CS_GUI_PALETTE_H
 
 #include "lvgl.h"
 
 static const unsigned char cs_rgb16[16][3] = {
-    { 255, 255, 255 }, { 0, 0, 0 }, { 224, 224, 224 }, { 96, 96, 96 }, { 34, 150, 243 }, { 144, 202, 249 },
-    { 244, 67, 54 }, { 76, 175, 80 }, { 255, 235, 59 }, { 0, 188, 212 }, { 156, 39, 176 }, { 232, 244, 253 },
-    { 255, 152, 0 }, { 245, 245, 245 }, { 21, 67, 128 }, { 33, 100, 40 },
+    {255, 255, 255}, {0, 0, 0},       {224, 224, 224}, {96, 96, 96},
+    {34, 150, 243},  {144, 202, 249}, {244, 67, 54},   {76, 175, 80},
+    {255, 235, 59},  {0, 188, 212},   {156, 39, 176},  {232, 244, 253},
+    {255, 152, 0},   {245, 245, 245}, {21, 67, 128},   {33, 100, 40},
 };
 
 static unsigned char cs_nearest[256];
@@ -28,7 +30,10 @@ static void cs_build_nearest(void)
         for (i = 0; i < 16; ++i) {
             long dr = r - cs_rgb16[i][0], dg = g - cs_rgb16[i][1], db = b - cs_rgb16[i][2];
             long distance = dr * dr * 3 + dg * dg * 4 + db * db * 2;
-            if (distance < best) { best = distance; cs_nearest[code] = (unsigned char)i; }
+            if (distance < best) {
+                best = distance;
+                cs_nearest[code] = (unsigned char)i;
+            }
         }
     }
 }

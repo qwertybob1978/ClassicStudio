@@ -1,8 +1,9 @@
 /*
- * cs_gui on the whole screen of the Atari ST / STE: low resolution (320 x 200, 16 colours) on a colour monitor, high
- * resolution (640 x 400, one bit) on a monochrome monitor, written straight into screen memory. The mouse is read
- * through the IKBD vector and drawn by LVGL; keys come from the BIOS; time from the 200 Hz timer. Esc ends the
- * program. It starts from the desktop or from the command line.
+ * cs_gui on the whole screen of the Atari ST / STE: low resolution (320 x 200, 16 colours) on a
+ * colour monitor, high resolution (640 x 400, one bit) on a monochrome monitor, written straight
+ * into screen memory. The mouse is read through the IKBD vector and drawn by LVGL; keys come from
+ * the BIOS; time from the 200 Hz timer. Esc ends the program. It starts from the desktop or from
+ * the command line.
  */
 #include "cs_gui.h"
 #include "cs_gui_cursor.h"
@@ -17,7 +18,8 @@
 #include "cs_gui_palette.h"
 #endif
 
-/* MiNTLib's start-up gives the program this much stack: the default of a few KB is far too little for LVGL. */
+/* MiNTLib's start-up gives the program this much stack: the default of a few KB is far too little
+ * for LVGL. */
 long _stksize = 32768L;
 
 static lv_color_t pixels[640 * BUFFER_LINES];
@@ -29,8 +31,8 @@ static unsigned char *screen;
 static int quit, key_code, key_pending;
 static unsigned long last;
 
-/* One area into screen memory. Low resolution keeps 16 pixels in four words (one per plane), high resolution one bit
- * per pixel with 1 = black. */
+/* One area into screen memory. Low resolution keeps 16 pixels in four words (one per plane), high
+ * resolution one bit per pixel with 1 = black. */
 static void flush(lv_disp_drv_t *driver, const lv_area_t *area, lv_color_t *colors)
 {
     int x, y, width = area->x2 - area->x1 + 1;
@@ -39,8 +41,11 @@ static void flush(lv_disp_drv_t *driver, const lv_area_t *area, lv_color_t *colo
         unsigned char *row = screen + (long)y * 80;
         for (x = area->x1; x <= area->x2; ++x, ++colors) {
             unsigned char mask = (unsigned char)(0x80 >> (x & 7));
-            if (colors->full) row[x >> 3] &= (unsigned char)~mask;
-            else row[x >> 3] |= mask;
+            if (colors->full) {
+                row[x >> 3] &= (unsigned char)~mask;
+            } else {
+                row[x >> 3] |= mask;
+            }
         }
         (void)width;
 #else
@@ -51,8 +56,11 @@ static void flush(lv_disp_drv_t *driver, const lv_area_t *area, lv_color_t *colo
             unsigned char colour = cs_nearest[colors->full];
             int plane;
             for (plane = 0; plane < 4; ++plane) {
-                if (colour & (1 << plane)) word[plane] |= mask;
-                else word[plane] &= (unsigned short)~mask;
+                if (colour & (1 << plane)) {
+                    word[plane] |= mask;
+                } else {
+                    word[plane] &= (unsigned short)~mask;
+                }
             }
         }
         (void)width;
@@ -81,31 +89,50 @@ static uint32_t map_key(unsigned short key)
 {
     int scan = key >> 8, ascii = key & 0xFF;
     switch (scan) {
-    case 0x48: return LV_KEY_UP;
-    case 0x50: return LV_KEY_DOWN;
-    case 0x4B: return LV_KEY_LEFT;
-    case 0x4D: return LV_KEY_RIGHT;
-    case 0x47: return LV_KEY_HOME;
-    case 0x53: return LV_KEY_DEL;
-    default: break;
+        case 0x48:
+            return LV_KEY_UP;
+        case 0x50:
+            return LV_KEY_DOWN;
+        case 0x4B:
+            return LV_KEY_LEFT;
+        case 0x4D:
+            return LV_KEY_RIGHT;
+        case 0x47:
+            return LV_KEY_HOME;
+        case 0x53:
+            return LV_KEY_DEL;
+        default:
+            break;
     }
-    if (ascii == 13) return LV_KEY_ENTER;
-    if (ascii == 8) return LV_KEY_BACKSPACE;
-    if (ascii == 9) return LV_KEY_NEXT;
+    if (ascii == 13) {
+        return LV_KEY_ENTER;
+    }
+    if (ascii == 8) {
+        return LV_KEY_BACKSPACE;
+    }
+    if (ascii == 9) {
+        return LV_KEY_NEXT;
+    }
     return (uint32_t)ascii;
 }
 
 int cs_gui_open(void)
 {
     int i;
-    if (!MONO && st_monochrome()) return 2;       /* a colour program needs the colour monitor */
-    if (MONO && !st_monochrome()) return 2;
+    if (!MONO && st_monochrome()) {
+        return 2; /* a colour program needs the colour monitor */
+    }
+    if (MONO && !st_monochrome()) {
+        return 2;
+    }
     screen = st_screen_start(0);
 #if MONO
     (void)i;
 #else
     cs_build_nearest();
-    for (i = 0; i < 16; ++i) Setcolor(i, st_color(cs_rgb16[i][0], cs_rgb16[i][1], cs_rgb16[i][2]));
+    for (i = 0; i < 16; ++i) {
+        Setcolor(i, st_color(cs_rgb16[i][0], cs_rgb16[i][1], cs_rgb16[i][2]));
+    }
 #endif
     st_input_start(1, WIDTH / 2, HEIGHT / 2);
     lv_init();
@@ -116,7 +143,9 @@ int cs_gui_open(void)
     display_driver.draw_buf = &draw_buffer;
     display_driver.flush_cb = flush;
     display = lv_disp_drv_register(&display_driver);
-    if (MONO) cs_gui_mono_theme(display);
+    if (MONO) {
+        cs_gui_mono_theme(display);
+    }
     lv_indev_drv_init(&mouse_driver);
     mouse_driver.type = LV_INDEV_TYPE_POINTER;
     mouse_driver.read_cb = read_mouse;
@@ -130,17 +159,27 @@ int cs_gui_open(void)
     return 0;
 }
 
-lv_obj_t *cs_gui_screen(void) { return lv_disp_get_scr_act(display); }
-void cs_gui_quit(void) { quit = 1; }
-int cs_gui_is_mono(void) { return MONO; }
+lv_obj_t *cs_gui_screen(void)
+{
+    return lv_disp_get_scr_act(display);
+}
+void cs_gui_quit(void)
+{
+    quit = 1;
+}
+int cs_gui_is_mono(void)
+{
+    return MONO;
+}
 
 int cs_gui_step(void)
 {
     unsigned long now = st_ticks();
     unsigned short key = key_pending ? 0 : st_read_key();
     if (key) {
-        if ((key & 0xFF) == 27) quit = 1;
-        else {
+        if ((key & 0xFF) == 27) {
+            quit = 1;
+        } else {
             key_code = (int)map_key(key);
             key_pending = key_code != 0;
         }

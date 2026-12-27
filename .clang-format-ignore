@@ -1,0 +1,20 @@
+# Sources that the IDE ships or rewrites as text. Their generators and tests match exact lines, so
+# clang-format must leave them as they are. See docs/coding-standard.md.
+src/**
+tutorial/**
+platforms/dos/desktop/**
+platforms/dos/runtime/dos_mouse.h
+platforms/dos/runtime/extended/**
+platforms/link/**
+platforms/mac/apps/**
+platforms/lvgl/examples/**
+platforms/c64/**
+platforms/retrolink/**
+platforms/atari-st/panels/**
+# Watcom assembly blocks, quoted by the courses.
+platforms/amiga/panels/panels_rtos.c
+platforms/dos/runtime/cga640.c
+platforms/dos/runtime/gui.c
+platforms/dos/runtime/hgc_asm.h
+platforms/dos/runtime/portasm.h
+platforms/dos/runtime/v20/nec_v20.h

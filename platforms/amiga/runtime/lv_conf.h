@@ -1,7 +1,8 @@
 #ifndef LV_CONF_H
 #define LV_CONF_H
 
-/* LVGL v8.3 for AmigaOS (amiga-gcc, libnix). Indexed 8-bit colour: the runtime builds the palette. */
+/* LVGL v8.3 for AmigaOS (amiga-gcc, libnix). Indexed 8-bit colour: the runtime builds the palette.
+ */
 #define LV_COLOR_DEPTH 8
 #define LV_COLOR_16_SWAP 0
 #define LV_BIG_ENDIAN_SYSTEM 1
@@ -9,8 +10,8 @@
 
 #define LV_MEM_CUSTOM 1
 #define LV_MEM_CUSTOM_INCLUDE "amiga_mem.h"
-#define LV_MEM_CUSTOM_ALLOC   amiga_mem_alloc
-#define LV_MEM_CUSTOM_FREE    amiga_mem_free
+#define LV_MEM_CUSTOM_ALLOC amiga_mem_alloc
+#define LV_MEM_CUSTOM_FREE amiga_mem_free
 #define LV_MEM_CUSTOM_REALLOC amiga_mem_realloc
 
 #define LV_DISP_DEF_REFR_PERIOD 30

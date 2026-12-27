@@ -1,5 +1,5 @@
-#ifndef AMIGA_MEM_H
-#define AMIGA_MEM_H
+#ifndef CMS_AMIGA_MEM_H
+#define CMS_AMIGA_MEM_H
 #include <stddef.h>
 /* LVGL heap on exec AllocMem: a size header precedes every block so realloc and free work. */
 void *amiga_mem_alloc(size_t size);

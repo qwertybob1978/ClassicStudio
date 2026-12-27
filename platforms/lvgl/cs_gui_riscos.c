@@ -1,7 +1,7 @@
 /*
- * cs_gui on the whole screen of RISC OS: the 320 x 256 canvas of riscos_screen.c (a 256-colour mode, 16 colours),
- * the pointer from the mouse hardware drawn by LVGL, keys from the keyboard. Esc ends the program and returns the
- * old screen mode.
+ * cs_gui on the whole screen of RISC OS: the 320 x 256 canvas of riscos_screen.c (a 256-colour
+ * mode, 16 colours), the pointer from the mouse hardware drawn by LVGL, keys from the keyboard. Esc
+ * ends the program and returns the old screen mode.
  */
 #include "cs_gui.h"
 #include "cs_gui_cursor.h"
@@ -29,7 +29,9 @@ static void flush(lv_disp_drv_t *driver, const lv_area_t *area, lv_color_t *colo
     int x, y, width = area->x2 - area->x1 + 1;
     for (y = area->y1; y <= area->y2; ++y) {
         unsigned char *row = canvas + y * WIDTH + area->x1;
-        for (x = 0; x < width; ++x) row[x] = cs_nearest[colors[x].full];
+        for (x = 0; x < width; ++x) {
+            row[x] = cs_nearest[colors[x].full];
+        }
         colors += width;
     }
     changed = 1;
@@ -39,7 +41,7 @@ static void flush(lv_disp_drv_t *driver, const lv_area_t *area, lv_color_t *colo
 /* How many OS units a canvas pixel is, and where the canvas starts. */
 static void measure_screen(void)
 {
-    static const int wanted[] = { 4, 5, 11, 12, -1 };     /* XEig, YEig, XWindLimit, YWindLimit */
+    static const int wanted[] = {4, 5, 11, 12, -1}; /* XEig, YEig, XWindLimit, YWindLimit */
     int values[4];
     riscos_vdu_variables(wanted, values);
     units_x = riscos_screen_scale_x() << values[0];
@@ -50,7 +52,7 @@ static void measure_screen(void)
 
 static void read_mouse(lv_indev_drv_t *driver, lv_indev_data_t *data)
 {
-    static const int wanted[] = { 4, 11, -1 };
+    static const int wanted[] = {4, 11, -1};
     int values[2], x, y, buttons, left;
     (void)driver;
     riscos_mouse(&x, &y, &buttons);
@@ -60,7 +62,7 @@ static void read_mouse(lv_indev_drv_t *driver, lv_indev_data_t *data)
     y = (units_high - 1 - y) / units_y;
     data->point.x = (lv_coord_t)(x < 0 ? 0 : (x >= WIDTH ? WIDTH - 1 : x));
     data->point.y = (lv_coord_t)(y < 0 ? 0 : (y >= HEIGHT ? HEIGHT - 1 : y));
-    data->state = (buttons & 4) ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;   /* Select */
+    data->state = (buttons & 4) ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED; /* Select */
 }
 
 static void read_key(lv_indev_drv_t *driver, lv_indev_data_t *data)
@@ -74,7 +76,9 @@ static void read_key(lv_indev_drv_t *driver, lv_indev_data_t *data)
 int cs_gui_open(void)
 {
     cs_build_nearest();
-    if (!riscos_screen_open(WIDTH, HEIGHT, cs_rgb16)) return 1;
+    if (!riscos_screen_open(WIDTH, HEIGHT, cs_rgb16)) {
+        return 1;
+    }
     measure_screen();
     lv_init();
     lv_disp_draw_buf_init(&draw_buffer, pixels, NULL, WIDTH * BUFFER_LINES);
@@ -97,21 +101,36 @@ int cs_gui_open(void)
     return 0;
 }
 
-lv_obj_t *cs_gui_screen(void) { return lv_disp_get_scr_act(display); }
-void cs_gui_quit(void) { quit = 1; }
-int cs_gui_is_mono(void) { return 0; }
+lv_obj_t *cs_gui_screen(void)
+{
+    return lv_disp_get_scr_act(display);
+}
+void cs_gui_quit(void)
+{
+    quit = 1;
+}
+int cs_gui_is_mono(void)
+{
+    return 0;
+}
 
 int cs_gui_step(void)
 {
     unsigned long now = riscos_time();
     int key = key_pending ? -1 : riscos_inkey();
     if (key >= 0) {
-        if (key == 27) quit = 1;
-        else {
+        if (key == 27) {
+            quit = 1;
+        } else {
             /* riscos_screen_open makes the cursor keys return 136..139 */
-            key_code = key == 136 ? LV_KEY_LEFT : key == 137 ? LV_KEY_RIGHT : key == 138 ? LV_KEY_DOWN
-                : key == 139 ? LV_KEY_UP : key == 13 ? LV_KEY_ENTER : key == 127 || key == 8 ? LV_KEY_BACKSPACE
-                : key == 9 ? LV_KEY_NEXT : key;
+            key_code = key == 136               ? LV_KEY_LEFT
+                       : key == 137             ? LV_KEY_RIGHT
+                       : key == 138             ? LV_KEY_DOWN
+                       : key == 139             ? LV_KEY_UP
+                       : key == 13              ? LV_KEY_ENTER
+                       : key == 127 || key == 8 ? LV_KEY_BACKSPACE
+                       : key == 9               ? LV_KEY_NEXT
+                                                : key;
             key_pending = 1;
         }
     }
@@ -126,4 +145,7 @@ int cs_gui_step(void)
     return !quit;
 }
 
-void cs_gui_close(void) { riscos_screen_close(); }
+void cs_gui_close(void)
+{
+    riscos_screen_close();
+}

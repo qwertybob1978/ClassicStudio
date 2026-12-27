@@ -1,14 +1,13 @@
-#ifndef FREERTOSX86_GUI_H
-#define FREERTOSX86_GUI_H
+#ifndef CMS_FREERTOSX86_GUI_H
+#define CMS_FREERTOSX86_GUI_H
 
-#define GUI_OK                 0U
-#define GUI_MOUSE_UNAVAILABLE  1U
-#define GUI_ERROR              2U
-#define GUI_MOUSE_LEFT         1U
-#define GUI_MOUSE_RIGHT        2U
+#define GUI_OK 0U
+#define GUI_MOUSE_UNAVAILABLE 1U
+#define GUI_ERROR 2U
+#define GUI_MOUSE_LEFT 1U
+#define GUI_MOUSE_RIGHT 2U
 
-typedef struct GuiMouseState
-{
+typedef struct GuiMouseState {
     unsigned short x;
     unsigned short y;
     unsigned char buttons;
@@ -25,27 +24,23 @@ unsigned short gui_hgc_pages_match(void);
 void gui_shutdown(void);
 void gui_clear(void);
 void gui_pixel(unsigned short x, unsigned short y, unsigned char color);
-void gui_line(unsigned short x1, unsigned short y1,
-              unsigned short x2, unsigned short y2);
-void gui_rectangle(unsigned short x, unsigned short y,
-                   unsigned short width, unsigned short height,
+void gui_line(unsigned short x1, unsigned short y1, unsigned short x2, unsigned short y2);
+void gui_rectangle(unsigned short x, unsigned short y, unsigned short width, unsigned short height,
                    unsigned char filled);
-void gui_circle(unsigned short centerX, unsigned short centerY,
-                unsigned short radius, unsigned char filled);
-void gui_text(unsigned short x, unsigned short y, const char * text);
-void gui_button(unsigned short x, unsigned short y,
-                unsigned short width, unsigned short height,
-                const char * text);
-void gui_checkbox(unsigned short x, unsigned short y,
-                  const char * text, unsigned char checked);
-unsigned short gui_mouse_poll(GuiMouseState * state);
+void gui_circle(unsigned short centerX, unsigned short centerY, unsigned short radius,
+                unsigned char filled);
+void gui_text(unsigned short x, unsigned short y, const char *text);
+void gui_button(unsigned short x, unsigned short y, unsigned short width, unsigned short height,
+                const char *text);
+void gui_checkbox(unsigned short x, unsigned short y, const char *text, unsigned char checked);
+unsigned short gui_mouse_poll(GuiMouseState *state);
 /* Test scripts: report this mouse state instead of the driver's (NULL: the driver again). */
-void gui_mouse_inject(const GuiMouseState * state);
+void gui_mouse_inject(const GuiMouseState *state);
 /* The Hercules page on the screen (0 or 1). */
 unsigned short gui_visible_page(void);
 unsigned short gui_should_exit(void);
-/* Keys the application reads itself: the next key (an extended key is 0x100 plus its scan code), or 0 when none
-   is waiting. Escape ends the program unless gui_set_escape_exits(0) was called. */
+/* Keys the application reads itself: the next key (an extended key is 0x100 plus its scan code), or
+   0 when none is waiting. Escape ends the program unless gui_set_escape_exits(0) was called. */
 unsigned short gui_read_key(void);
 void gui_set_escape_exits(unsigned short enabled);
 

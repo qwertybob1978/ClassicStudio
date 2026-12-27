@@ -1,5 +1,5 @@
-#ifndef PANELS_QUEUE_H
-#define PANELS_QUEUE_H
+#ifndef CMS_PANELS_QUEUE_H
+#define CMS_PANELS_QUEUE_H
 
 #include "FreeRTOS.h"
 

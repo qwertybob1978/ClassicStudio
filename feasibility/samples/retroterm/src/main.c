@@ -46,10 +46,10 @@ static const unsigned char gLogFileName[] = {
 /** @name Macintosh Serial Manager driver names
  * @{
  */
-static const unsigned char gModemInputDriverName[] = { 4, '.', 'A', 'I', 'n' };
-static const unsigned char gModemOutputDriverName[] = { 5, '.', 'A', 'O', 'u', 't' };
-static const unsigned char gPrinterInputDriverName[] = { 4, '.', 'B', 'I', 'n' };
-static const unsigned char gPrinterOutputDriverName[] = { 5, '.', 'B', 'O', 'u', 't' };
+static const unsigned char gModemInputDriverName[] = {4, '.', 'A', 'I', 'n'};
+static const unsigned char gModemOutputDriverName[] = {5, '.', 'A', 'O', 'u', 't'};
+static const unsigned char gPrinterInputDriverName[] = {4, '.', 'B', 'I', 'n'};
+static const unsigned char gPrinterOutputDriverName[] = {5, '.', 'B', 'O', 'u', 't'};
 /** @} */
 
 /**
@@ -130,21 +130,16 @@ static void TerminalDrawPopupIndicator(short item);
  * @param directoryId HFS directory ID.
  * @return The File Manager result code.
  */
-static OSErr TerminalPrepareLogFile(
-    short volumeRefNum,
-    long directoryId)
+static OSErr TerminalPrepareLogFile(short volumeRefNum, long directoryId)
 {
-    OSErr error = FSMakeFSSpec(
-        volumeRefNum,
-        directoryId,
-        (ConstStringPtr)gLogFileName,
-        &gLogFileSpec);
+    OSErr error =
+        FSMakeFSSpec(volumeRefNum, directoryId, (ConstStringPtr)gLogFileName, &gLogFileSpec);
 
-    if (error == fnfErr)
-    {
+    if (error == fnfErr) {
         error = FSpCreate(&gLogFileSpec, 'RTrm', 'TEXT', smSystemScript);
-        if (error == dupFNErr)
+        if (error == dupFNErr) {
             error = noErr;
+        }
     }
     return error;
 }
@@ -161,8 +156,9 @@ static OSErr TerminalFindLogFile(void)
     unsigned char processName[64];
     OSErr error;
 
-    if (gLogFileSpecReady)
+    if (gLogFileSpecReady) {
         return noErr;
+    }
 
     memset(&currentProcess, 0, sizeof(currentProcess));
     memset(&processInfo, 0, sizeof(processInfo));
@@ -173,21 +169,22 @@ static OSErr TerminalFindLogFile(void)
     processInfo.processAppSpec = &applicationFile;
 
     error = GetCurrentProcess(&currentProcess);
-    if (error == noErr)
+    if (error == noErr) {
         error = GetProcessInformation(&currentProcess, &processInfo);
-    if (error == noErr)
-        error = TerminalPrepareLogFile(
-            applicationFile.vRefNum,
-            applicationFile.parID);
-
-    if (error != noErr)
-    {
-        error = TerminalPrepareLogFile(0, 0);
-        if (error == noErr)
-            gLogUsesDefaultDirectory = true;
     }
-    if (error == noErr)
+    if (error == noErr) {
+        error = TerminalPrepareLogFile(applicationFile.vRefNum, applicationFile.parID);
+    }
+
+    if (error != noErr) {
+        error = TerminalPrepareLogFile(0, 0);
+        if (error == noErr) {
+            gLogUsesDefaultDirectory = true;
+        }
+    }
+    if (error == noErr) {
         gLogFileSpecReady = true;
+    }
     return error;
 }
 
@@ -207,34 +204,40 @@ static OSErr TerminalAppendLog(const char *message)
     OSErr error;
     OSErr closeError;
 
-    if (message == NULL || strlen(message) > 220)
+    if (message == NULL || strlen(message) > 220) {
         return paramErr;
+    }
 
     error = TerminalFindLogFile();
-    if (error != noErr)
+    if (error != noErr) {
         return error;
+    }
     error = FSpOpenDF(&gLogFileSpec, fsWrPerm, &fileRef);
-    if (error != noErr)
+    if (error != noErr) {
         return error;
+    }
 
     error = GetEOF(fileRef, &fileLength);
-    if (error == noErr && fileLength >= RETROTERM_LOG_MAX_SIZE)
+    if (error == noErr && fileLength >= RETROTERM_LOG_MAX_SIZE) {
         error = SetEOF(fileRef, 0);
-    if (error == noErr)
+    }
+    if (error == noErr) {
         error = SetFPos(fileRef, fsFromLEOF, 0);
-    if (error == noErr)
-    {
+    }
+    if (error == noErr) {
         GetDateTime(&timestamp);
         lineLength = sprintf(line, "T=%lu %s\r", timestamp, message);
         writeLength = lineLength;
         error = FSWrite(fileRef, &writeLength, (Ptr)line);
-        if (error == noErr && writeLength != lineLength)
+        if (error == noErr && writeLength != lineLength) {
             error = dskFulErr;
+        }
     }
 
     closeError = FSClose(fileRef);
-    if (error == noErr)
+    if (error == noErr) {
         error = closeError;
+    }
     return error;
 }
 
@@ -246,11 +249,13 @@ static void TerminalLog(const char *message)
 {
     OSErr error;
 
-    if (gLogError != noErr)
+    if (gLogError != noErr) {
         return;
+    }
     error = TerminalAppendLog(message);
-    if (error != noErr)
+    if (error != noErr) {
         gLogError = error;
+    }
 }
 
 /**
@@ -277,13 +282,8 @@ static void TerminalLogMemory(const char *stage)
     long largestBlock = MaxMem(&grow);
     char message[160];
 
-    sprintf(
-        message,
-        "MEMORY stage=%s free=%ld largest=%ld grow=%ld",
-        stage,
-        freeBytes,
-        largestBlock,
-        grow);
+    sprintf(message, "MEMORY stage=%s free=%ld largest=%ld grow=%ld", stage, freeBytes,
+            largestBlock, grow);
     TerminalLog(message);
 }
 
@@ -299,16 +299,9 @@ static void TerminalLogDialogItem(short item)
     char message[160];
 
     GetDialogItem(gDialog, item, &itemType, &itemHandle, &bounds);
-    sprintf(
-        message,
-        "DITL item=%d type=%d handle=%d bounds=%d,%d,%d,%d",
-        (int)item,
-        (int)itemType,
-        itemHandle != NULL,
-        (int)bounds.top,
-        (int)bounds.left,
-        (int)bounds.bottom,
-        (int)bounds.right);
+    sprintf(message, "DITL item=%d type=%d handle=%d bounds=%d,%d,%d,%d", (int)item, (int)itemType,
+            itemHandle != NULL, (int)bounds.top, (int)bounds.left, (int)bounds.bottom,
+            (int)bounds.right);
     TerminalLog(message);
 }
 
@@ -324,31 +317,29 @@ static void TerminalSetStatus(const char *text)
     Rect bounds;
     size_t length = strlen(text);
 
-    if (length > 255)
+    if (length > 255) {
         length = 255;
+    }
     pascalText[0] = (unsigned char)length;
     memcpy(pascalText + 1, text, length);
-    if (!gStartupComplete)
+    if (!gStartupComplete) {
         TerminalLog("STARTUP_STATUS_SET_BEGIN");
-    GetDialogItem(
-        gDialog,
-        RETROTERM_STATUS_ITEM,
-        &itemType,
-        &itemHandle,
-        &bounds);
+    }
+    GetDialogItem(gDialog, RETROTERM_STATUS_ITEM, &itemType, &itemHandle, &bounds);
     (void)itemType;
     (void)bounds;
-    if (itemHandle == NULL)
-    {
+    if (itemHandle == NULL) {
         TerminalLog("STARTUP_STATUS_ITEM_NULL");
         return;
     }
     SetDialogItemText(itemHandle, (StringPtr)pascalText);
-    if (!gStartupComplete)
+    if (!gStartupComplete) {
         TerminalLog("STARTUP_STATUS_TEXT_SET");
+    }
     DrawDialog(gDialog);
-    if (!gStartupComplete)
+    if (!gStartupComplete) {
         TerminalLog("STARTUP_DIALOG_DRAW_DONE");
+    }
     TerminalDrawPopupIndicator(RETROTERM_PORT_ITEM);
     TerminalDrawPopupIndicator(RETROTERM_BAUD_ITEM);
     TerminalDrawTextView();
@@ -362,12 +353,14 @@ static void TerminalSetTerminalText(const char *text)
 {
     size_t length = strlen(text);
 
-    if (length > 255)
+    if (length > 255) {
         length = 255;
+    }
     gTerminalText[0] = (unsigned char)length;
     memcpy(gTerminalText + 1, text, length);
-    if (!gStartupComplete)
+    if (!gStartupComplete) {
         TerminalLog("STARTUP_TERMINAL_TEXT_SET_BEGIN");
+    }
     TerminalRefreshView();
 }
 
@@ -384,15 +377,15 @@ static void TerminalSetControlTitle(short item, const char *text)
     Rect bounds;
     size_t length = strlen(text);
 
-    if (length > 255)
+    if (length > 255) {
         length = 255;
+    }
     pascalText[0] = (unsigned char)length;
     memcpy(pascalText + 1, text, length);
     GetDialogItem(gDialog, item, &itemType, &itemHandle, &bounds);
     (void)itemType;
     (void)bounds;
-    if (itemHandle == NULL)
-    {
+    if (itemHandle == NULL) {
         TerminalLogValue("CONTROL_TITLE_ITEM_NULL", item);
         return;
     }
@@ -411,15 +404,12 @@ static void TerminalUpdateControls(void)
     GetDialogItem(gDialog, RETROTERM_PORT_ITEM, &itemType, &itemHandle, &bounds);
     (void)itemType;
     (void)bounds;
-    if (gSerialInputRef != 0 || gSerialOutputRef != 0)
-    {
+    if (gSerialInputRef != 0 || gSerialOutputRef != 0) {
         HiliteControl((ControlHandle)itemHandle, 255);
         GetDialogItem(gDialog, RETROTERM_BAUD_ITEM, &itemType, &itemHandle, &bounds);
         HiliteControl((ControlHandle)itemHandle, 255);
         TerminalSetControlTitle(RETROTERM_OPEN_ITEM, "Close");
-    }
-    else
-    {
+    } else {
         HiliteControl((ControlHandle)itemHandle, 0);
         GetDialogItem(gDialog, RETROTERM_BAUD_ITEM, &itemType, &itemHandle, &bounds);
         HiliteControl((ControlHandle)itemHandle, 0);
@@ -437,23 +427,23 @@ static OSErr TerminalCloseDrivers(void)
     OSErr error;
 
     TerminalLog("SERIAL_CLOSE_BEGIN");
-    if (gSerialOutputRef != 0)
-    {
+    if (gSerialOutputRef != 0) {
         error = CloseDriver(gSerialOutputRef);
         TerminalLogValue("SERIAL_CLOSE_OUTPUT", error);
-        if (error == noErr)
+        if (error == noErr) {
             gSerialOutputRef = 0;
-        else
+        } else {
             firstError = error;
+        }
     }
-    if (gSerialInputRef != 0)
-    {
+    if (gSerialInputRef != 0) {
         error = CloseDriver(gSerialInputRef);
         TerminalLogValue("SERIAL_CLOSE_INPUT", error);
-        if (error == noErr)
+        if (error == noErr) {
             gSerialInputRef = 0;
-        else if (firstError == noErr)
+        } else if (firstError == noErr) {
             firstError = error;
+        }
     }
     TerminalUpdateControls();
     return firstError;
@@ -466,12 +456,9 @@ static OSErr TerminalCloseDrivers(void)
 static OSErr TerminalOpenPort(void)
 {
     Boolean usePrinter = (Boolean)(gPortSelection == 2);
-    const unsigned char *inputName = usePrinter
-        ? gPrinterInputDriverName
-        : gModemInputDriverName;
-    const unsigned char *outputName = usePrinter
-        ? gPrinterOutputDriverName
-        : gModemOutputDriverName;
+    const unsigned char *inputName = usePrinter ? gPrinterInputDriverName : gModemInputDriverName;
+    const unsigned char *outputName =
+        usePrinter ? gPrinterOutputDriverName : gModemOutputDriverName;
     short configuration = gBaudRates[gBaudSelection - 1] + stop10 + data8 + noParity;
     SerShk handshake;
     OSErr error;
@@ -479,50 +466,41 @@ static OSErr TerminalOpenPort(void)
     char status[96];
     LONGINT bufferSize = RETROTERM_SERIAL_BUFFER_SIZE;
 
-    TerminalLogValue(
-        gPortSelection == 2 ? "SERIAL_OPEN_PRINTER_BAUD" : "SERIAL_OPEN_MODEM_BAUD",
-        gBaudRateValues[gBaudSelection - 1]);
+    TerminalLogValue(gPortSelection == 2 ? "SERIAL_OPEN_PRINTER_BAUD" : "SERIAL_OPEN_MODEM_BAUD",
+                     gBaudRateValues[gBaudSelection - 1]);
     error = OpenDriver((ConstStringPtr)inputName, &gSerialInputRef);
     TerminalLogValue("SERIAL_OPEN_INPUT", error);
-    if (error == noErr)
-    {
+    if (error == noErr) {
         error = OpenDriver((ConstStringPtr)outputName, &gSerialOutputRef);
         TerminalLogValue("SERIAL_OPEN_OUTPUT", error);
     }
-    if (error == noErr)
-    {
+    if (error == noErr) {
         error = SerReset(gSerialInputRef, configuration);
         TerminalLogValue("SERIAL_RESET_INPUT", error);
     }
-    if (error == noErr)
-    {
+    if (error == noErr) {
         error = SerReset(gSerialOutputRef, configuration);
         TerminalLogValue("SERIAL_RESET_OUTPUT", error);
     }
-    if (error == noErr)
-    {
-        error = SerSetBuf(
-            gSerialInputRef,
-            (Ptr)gSerialBuffer,
-            (short)bufferSize);
+    if (error == noErr) {
+        error = SerSetBuf(gSerialInputRef, (Ptr)gSerialBuffer, (short)bufferSize);
         TerminalLogValue("SERIAL_SET_BUFFER", error);
     }
     memset(&handshake, 0, sizeof(handshake));
-    if (error == noErr)
-    {
+    if (error == noErr) {
         error = SerHShake(gSerialInputRef, &handshake);
         TerminalLogValue("SERIAL_SET_HANDSHAKE", error);
     }
 
-    if (error != noErr)
-    {
+    if (error != noErr) {
         TerminalLogValue("SERIAL_OPEN_FAILURE", error);
         closeError = TerminalCloseDrivers();
         TerminalLogValue("SERIAL_OPEN_CLEANUP", closeError);
-        if (closeError != noErr)
+        if (closeError != noErr) {
             sprintf(status, "Open error %d; close error %d.", (int)error, (int)closeError);
-        else
+        } else {
             sprintf(status, "Open failed (serial error %d).", (int)error);
+        }
         TerminalSetStatus(status);
         return error;
     }
@@ -530,11 +508,8 @@ static OSErr TerminalOpenPort(void)
     TerminalLog("SERIAL_OPEN_SUCCESS");
     TerminalUpdateControls();
     gTerminalFocused = true;
-    sprintf(
-        status,
-        "Opened %s at %ld baud, 8-N-1.",
-        usePrinter ? "PRINTER" : "MODEM",
-        gBaudRateValues[gBaudSelection - 1]);
+    sprintf(status, "Opened %s at %ld baud, 8-N-1.", usePrinter ? "PRINTER" : "MODEM",
+            gBaudRateValues[gBaudSelection - 1]);
     TerminalSetStatus(status);
     return noErr;
 }
@@ -552,10 +527,9 @@ static OSErr TerminalClosePort(void)
     TerminalLogValue("SERIAL_TOTAL_RX_BYTES", (long)gReceivedByteCount);
     TerminalLogValue("SERIAL_TOTAL_TX_BYTES", (long)gSentByteCount);
     gTerminalFocused = false;
-    if (error == noErr)
+    if (error == noErr) {
         TerminalSetStatus("Port closed.");
-    else
-    {
+    } else {
         sprintf(status, "Close failed (serial error %d).", (int)error);
         TerminalSetStatus(status);
     }
@@ -567,8 +541,7 @@ static OSErr TerminalClosePort(void)
  */
 static void TerminalAdvanceLine(void)
 {
-    if (gTerminalText[0] == 255)
-    {
+    if (gTerminalText[0] == 255) {
         memmove(gTerminalText + 1, gTerminalText + 2, 254);
         gTerminalText[0] = 254;
     }
@@ -586,37 +559,36 @@ static void TerminalAppendByte(unsigned char value)
 {
     short spaces;
 
-    if (value == '\r')
-    {
+    if (value == '\r') {
         TerminalAdvanceLine();
         return;
     }
-    if (value == '\n')
-    {
-        if (!gPreviousByteWasCR)
+    if (value == '\n') {
+        if (!gPreviousByteWasCR) {
             TerminalAdvanceLine();
+        }
         gPreviousByteWasCR = false;
         return;
     }
     gPreviousByteWasCR = false;
 
-    if (value == '\b' || value == 0x7F)
-    {
-        if (gTerminalText[0] > 0)
+    if (value == '\b' || value == 0x7F) {
+        if (gTerminalText[0] > 0) {
             --gTerminalText[0];
+        }
         return;
     }
-    if (value == '\t')
-    {
+    if (value == '\t') {
         spaces = 4;
-        while (spaces-- > 0)
+        while (spaces-- > 0) {
             TerminalAppendByte(' ');
+        }
         return;
     }
-    if (value < 0x20 || value > 0x7E)
+    if (value < 0x20 || value > 0x7E) {
         return;
-    if (gTerminalText[0] == 255)
-    {
+    }
+    if (gTerminalText[0] == 255) {
         memmove(gTerminalText + 1, gTerminalText + 2, 254);
         gTerminalText[0] = 254;
     }
@@ -628,13 +600,16 @@ static void TerminalAppendByte(unsigned char value)
  */
 static void TerminalRefreshView(void)
 {
-    if (gDialog == NULL)
+    if (gDialog == NULL) {
         return;
-    if (!gStartupComplete)
+    }
+    if (!gStartupComplete) {
         TerminalLog("STARTUP_TERMINAL_REFRESH_BEGIN");
+    }
     TerminalDrawTextView();
-    if (!gStartupComplete)
+    if (!gStartupComplete) {
         TerminalLog("STARTUP_TERMINAL_DRAW_DONE");
+    }
 }
 
 /**
@@ -648,23 +623,23 @@ static void TerminalPollSerial(void)
     short index;
     Boolean changed = false;
 
-    if (gSerialInputRef == 0)
+    if (gSerialInputRef == 0) {
         return;
+    }
     error = SerGetBuf(gSerialInputRef, &available);
-    if (error != noErr)
-    {
+    if (error != noErr) {
         char status[72];
         TerminalLogValue("SERIAL_GET_BUFFER_ERROR", error);
         sprintf(status, "Read status failed (serial error %d).", (int)error);
         TerminalSetStatus(status);
         return;
     }
-    if (available <= 0)
+    if (available <= 0) {
         return;
+    }
     count = available > RETROTERM_READ_SIZE ? RETROTERM_READ_SIZE : available;
     error = FSRead(gSerialInputRef, &count, gReadBuffer);
-    if (error != noErr)
-    {
+    if (error != noErr) {
         char status[72];
         TerminalLogValue("SERIAL_READ_ERROR", error);
         sprintf(status, "Read failed (serial error %d).", (int)error);
@@ -673,13 +648,13 @@ static void TerminalPollSerial(void)
     }
     gReceivedByteCount += (unsigned long)count;
     TerminalLogValue("SERIAL_RX_BATCH_BYTES", count);
-    for (index = 0; index < count; ++index)
-    {
+    for (index = 0; index < count; ++index) {
         TerminalAppendByte(gReadBuffer[index]);
         changed = true;
     }
-    if (changed)
+    if (changed) {
         TerminalRefreshView();
+    }
 }
 
 /**
@@ -689,13 +664,8 @@ static void TerminalPollSerial(void)
  */
 static Boolean TerminalCanSend(unsigned char value)
 {
-    return (Boolean)(
-        (value >= 0x20 && value <= 0x7E) ||
-        value == '\r' ||
-        value == '\n' ||
-        value == '\t' ||
-        value == '\b' ||
-        value == 0x7F);
+    return (Boolean)((value >= 0x20 && value <= 0x7E) || value == '\r' || value == '\n' ||
+                     value == '\t' || value == '\b' || value == 0x7F);
 }
 
 /**
@@ -708,24 +678,22 @@ static void TerminalSendCharacter(unsigned char value)
     OSErr error;
     char status[72];
 
-    if (!TerminalCanSend(value))
+    if (!TerminalCanSend(value)) {
         return;
-    if (gSerialOutputRef == 0)
-    {
+    }
+    if (gSerialOutputRef == 0) {
         TerminalSetStatus("Port is closed. Open it before typing.");
         return;
     }
     error = FSWrite(gSerialOutputRef, &count, &value);
-    if (error != noErr || count != 1)
-    {
+    if (error != noErr || count != 1) {
         TerminalLogValue("SERIAL_WRITE_ERROR", error);
         sprintf(status, "Write failed (serial error %d).", (int)error);
         TerminalSetStatus(status);
         return;
     }
     ++gSentByteCount;
-    if (gLocalEcho)
-    {
+    if (gLocalEcho) {
         TerminalAppendByte(value);
         TerminalRefreshView();
     }
@@ -738,10 +706,7 @@ static void TerminalSendCharacter(unsigned char value)
  * @param selection In/out selected menu item; zero means no selection.
  * @note The selected item is written through @p selection when chosen.
  */
-static void TerminalShowPopup(
-    short item,
-    MenuHandle menu,
-    short *selection)
+static void TerminalShowPopup(short item, MenuHandle menu, short *selection)
 {
     short itemType;
     Handle itemHandle;
@@ -759,8 +724,9 @@ static void TerminalShowPopup(
     SetPort(previousPort);
     result = PopUpMenuSelect(menu, popupPoint.v, popupPoint.h, *selection);
     selectedItem = (short)(result & 0xFFFF);
-    if (selectedItem <= 0)
+    if (selectedItem <= 0) {
         return;
+    }
     *selection = selectedItem;
     TerminalLogValue("POPUP_SELECTED_ITEM", selectedItem);
     GetMenuItemText(menu, selectedItem, title);
@@ -785,8 +751,9 @@ static void TerminalDrawPopupIndicator(short item)
     short y;
 
     GetDialogItem(gDialog, item, &itemType, &itemHandle, &bounds);
-    if (itemHandle == NULL)
+    if (itemHandle == NULL) {
         return;
+    }
     x = (short)(bounds.right - 9);
     y = (short)((bounds.top + bounds.bottom) / 2);
     GetPort(&previousPort);
@@ -825,20 +792,15 @@ static void TerminalDrawTextView(void)
     short lineHeight;
     short availableWidth;
 
-    GetDialogItem(
-        gDialog,
-        RETROTERM_TERMINAL_ITEM,
-        &itemType,
-        &itemHandle,
-        &bounds);
-    if (itemHandle == NULL)
-    {
+    GetDialogItem(gDialog, RETROTERM_TERMINAL_ITEM, &itemType, &itemHandle, &bounds);
+    if (itemHandle == NULL) {
         TerminalLog("TEXT_VIEW_ITEM_NULL");
         return;
     }
 
-    if (!gStartupComplete)
+    if (!gStartupComplete) {
         TerminalLog("STARTUP_TEXT_VIEW_DRAW_BEGIN");
+    }
     GetPort(&previousPort);
     SetPort(dialogPort);
     previousFont = dialogPort->txFont;
@@ -850,37 +812,35 @@ static void TerminalDrawTextView(void)
     GetFontInfo(&fontInfo);
 
     lineHeight = (short)(fontInfo.ascent + fontInfo.descent + fontInfo.leading);
-    if (lineHeight <= 0)
+    if (lineHeight <= 0) {
         lineHeight = 12;
+    }
     visibleRows = (short)((bounds.bottom - bounds.top - 8) / lineHeight);
-    if (visibleRows < 1)
+    if (visibleRows < 1) {
         visibleRows = 1;
+    }
     availableWidth = (short)(bounds.right - bounds.left - 8);
 
-    for (index = 0; index <= textLength; ++index)
-    {
-        if (index == textLength || gTerminalText[index + 1] == '\r')
-        {
+    for (index = 0; index <= textLength; ++index) {
+        if (index == textLength || gTerminalText[index + 1] == '\r') {
             short logicalLineLength = (short)(index - lineStart);
             short offset = 0;
 
-            if (logicalLineLength == 0)
-            {
+            if (logicalLineLength == 0) {
                 lineStarts[lineCount] = lineStart;
                 lineLengths[lineCount++] = 0;
             }
-            while (offset < logicalLineLength)
-            {
+            while (offset < logicalLineLength) {
                 short wrappedLength = 0;
 
                 while (offset + wrappedLength < logicalLineLength &&
-                    TextWidth(
-                        (Ptr)(gTerminalText + 1 + lineStart + offset),
-                        0,
-                        (short)(wrappedLength + 1)) <= availableWidth)
+                       TextWidth((Ptr)(gTerminalText + 1 + lineStart + offset), 0,
+                                 (short)(wrappedLength + 1)) <= availableWidth) {
                     ++wrappedLength;
-                if (wrappedLength == 0)
+                }
+                if (wrappedLength == 0) {
                     wrappedLength = 1;
+                }
                 lineStarts[lineCount] = (short)(lineStart + offset);
                 lineLengths[lineCount++] = wrappedLength;
                 offset = (short)(offset + wrappedLength);
@@ -889,19 +849,14 @@ static void TerminalDrawTextView(void)
         }
     }
 
-    firstVisibleLine = lineCount > visibleRows
-        ? (short)(lineCount - visibleRows)
-        : 0;
+    firstVisibleLine = lineCount > visibleRows ? (short)(lineCount - visibleRows) : 0;
 
     EraseRect(&bounds);
     FrameRect(&bounds);
-    for (index = firstVisibleLine; index < lineCount && row < visibleRows; ++index)
-    {
+    for (index = firstVisibleLine; index < lineCount && row < visibleRows; ++index) {
         short lineLength = lineLengths[index];
-        if (lineLength > 0)
-        {
-            short baseline = (short)(
-                bounds.top + 4 + row * lineHeight + fontInfo.ascent);
+        if (lineLength > 0) {
+            short baseline = (short)(bounds.top + 4 + row * lineHeight + fontInfo.ascent);
             Ptr lineText = (Ptr)(gTerminalText + 1 + lineStarts[index]);
             MoveTo((short)(bounds.left + 4), baseline);
             DrawText(lineText, 0, lineLength);
@@ -912,8 +867,9 @@ static void TerminalDrawTextView(void)
     TextSize(previousSize);
     TextFace(previousFace);
     SetPort(previousPort);
-    if (!gStartupComplete)
+    if (!gStartupComplete) {
         TerminalLog("STARTUP_TEXT_VIEW_DRAW_DONE");
+    }
 }
 
 /**
@@ -932,24 +888,13 @@ static Boolean TerminalTrackLocalEchoCheckbox(Point globalMouse)
     GetPort(&previousPort);
     SetPort((GrafPtr)gDialog);
     GlobalToLocal(&localMouse);
-    GetDialogItem(
-        gDialog,
-        RETROTERM_ECHO_ITEM,
-        &itemType,
-        &itemHandle,
-        &bounds);
-    if (itemHandle == NULL ||
-        (itemType & ctrlItem) == 0 ||
-        !PtInRect(localMouse, &bounds))
-    {
+    GetDialogItem(gDialog, RETROTERM_ECHO_ITEM, &itemType, &itemHandle, &bounds);
+    if (itemHandle == NULL || (itemType & ctrlItem) == 0 || !PtInRect(localMouse, &bounds)) {
         SetPort(previousPort);
         return false;
     }
 
-    TrackControl(
-        (ControlHandle)itemHandle,
-        globalMouse,
-        (ControlActionUPP)0);
+    TrackControl((ControlHandle)itemHandle, globalMouse, (ControlActionUPP)0);
     SetPort((GrafPtr)gDialog);
     Draw1Control((ControlHandle)itemHandle);
     SetPort(previousPort);
@@ -969,35 +914,32 @@ static Boolean TerminalTrackPopupMenu(Point globalMouse)
 {
     Point localMouse = globalMouse;
     GrafPtr previousPort;
-    short items[2] = { RETROTERM_PORT_ITEM, RETROTERM_BAUD_ITEM };
+    short items[2] = {RETROTERM_PORT_ITEM, RETROTERM_BAUD_ITEM};
     short index;
     short itemType;
     Handle itemHandle;
     Rect bounds;
 
-    if (gSerialInputRef != 0 || gSerialOutputRef != 0)
+    if (gSerialInputRef != 0 || gSerialOutputRef != 0) {
         return false;
+    }
     GetPort(&previousPort);
     SetPort((GrafPtr)gDialog);
     GlobalToLocal(&localMouse);
-    for (index = 0; index < 2; ++index)
-    {
+    for (index = 0; index < 2; ++index) {
         short item = items[index];
         GetDialogItem(gDialog, item, &itemType, &itemHandle, &bounds);
-        if (PtInRect(localMouse, &bounds))
-        {
+        if (PtInRect(localMouse, &bounds)) {
             SetPort(previousPort);
-            TerminalShowPopup(
-                item,
-                item == RETROTERM_PORT_ITEM ? gPortMenu : gBaudMenu,
-                item == RETROTERM_PORT_ITEM ? &gPortSelection : &gBaudSelection);
-            TerminalLogValue(
-                item == RETROTERM_PORT_ITEM ? "PORT_SELECTION" : "BAUD_SELECTION",
-                item == RETROTERM_PORT_ITEM ? gPortSelection : gBaudSelection);
-            if (item == RETROTERM_PORT_ITEM)
+            TerminalShowPopup(item, item == RETROTERM_PORT_ITEM ? gPortMenu : gBaudMenu,
+                              item == RETROTERM_PORT_ITEM ? &gPortSelection : &gBaudSelection);
+            TerminalLogValue(item == RETROTERM_PORT_ITEM ? "PORT_SELECTION" : "BAUD_SELECTION",
+                             item == RETROTERM_PORT_ITEM ? gPortSelection : gBaudSelection);
+            if (item == RETROTERM_PORT_ITEM) {
                 TerminalSetStatus("Port selection changed. Open the port to connect.");
-            else
+            } else {
                 TerminalSetStatus("Baud rate changed. Open the port to connect.");
+            }
             TerminalDrawPopupIndicator(item);
             return true;
         }
@@ -1017,39 +959,26 @@ static void TerminalHandleDialogItem(short item)
     Rect bounds;
 
     TerminalLogValue("DIALOG_ITEM_HIT", item);
-    if (item == RETROTERM_PORT_ITEM)
-    {
+    if (item == RETROTERM_PORT_ITEM) {
         TerminalShowPopup(item, gPortMenu, &gPortSelection);
         TerminalSetStatus("Port selection changed. Open the port to connect.");
-    }
-    else if (item == RETROTERM_BAUD_ITEM)
-    {
+    } else if (item == RETROTERM_BAUD_ITEM) {
         TerminalShowPopup(item, gBaudMenu, &gBaudSelection);
         TerminalSetStatus("Baud rate changed. Open the port to connect.");
-    }
-    else if (item == RETROTERM_OPEN_ITEM)
-    {
-        if (gSerialInputRef != 0 || gSerialOutputRef != 0)
+    } else if (item == RETROTERM_OPEN_ITEM) {
+        if (gSerialInputRef != 0 || gSerialOutputRef != 0) {
             TerminalClosePort();
-        else
+        } else {
             TerminalOpenPort();
-    }
-    else if (item == RETROTERM_ECHO_ITEM)
-    {
-        GetDialogItem(
-            gDialog,
-            item,
-            &itemType,
-            &itemHandle,
-            &bounds);
+        }
+    } else if (item == RETROTERM_ECHO_ITEM) {
+        GetDialogItem(gDialog, item, &itemType, &itemHandle, &bounds);
         (void)itemType;
         (void)bounds;
         gLocalEcho = (Boolean)(GetControlValue((ControlHandle)itemHandle) != 0);
         TerminalLogValue("LOCAL_ECHO", gLocalEcho);
         TerminalSetStatus(gLocalEcho ? "Local Echo is on." : "Local Echo is off.");
-    }
-    else if (item == RETROTERM_QUIT_ITEM)
-    {
+    } else if (item == RETROTERM_QUIT_ITEM) {
         TerminalLog("APP_QUIT_BUTTON_CLICKED");
         gQuitRequested = true;
     }
@@ -1065,31 +994,29 @@ static Boolean TerminalFocusViewOnMouseDown(const EventRecord *event)
     WindowPtr clickedWindow = NULL;
     short windowPart = FindWindow(event->where, &clickedWindow);
 
-    if (clickedWindow != (WindowPtr)gDialog)
+    if (clickedWindow != (WindowPtr)gDialog) {
         return false;
-    if (windowPart == inDrag)
-    {
+    }
+    if (windowPart == inDrag) {
         DragWindow((WindowPtr)gDialog, event->where, &qd.screenBits.bounds);
         return false;
     }
-    if (windowPart == inGoAway)
-    {
-        if (TrackGoAway((WindowPtr)gDialog, event->where))
-        {
+    if (windowPart == inGoAway) {
+        if (TrackGoAway((WindowPtr)gDialog, event->where)) {
             TerminalLog("APP_CLOSE_BOX_CLICKED");
             return true;
         }
         return false;
     }
-    if (windowPart != inContent)
+    if (windowPart != inContent) {
         return false;
+    }
 
     {
         Point localPoint = event->where;
         SetPort((GrafPtr)gDialog);
         GlobalToLocal(&localPoint);
-        if (PtInRect(localPoint, &gTerminalViewBounds))
-        {
+        if (PtInRect(localPoint, &gTerminalViewBounds)) {
             gTerminalFocused = true;
             return false;
         }
@@ -1108,8 +1035,9 @@ int main(void)
     EventRecord event;
 
     TerminalLog("APP_MAIN_ENTER version=0.2");
-    if (gLogUsesDefaultDirectory)
+    if (gLogUsesDefaultDirectory) {
         TerminalLog("LOG_LOCATION=default-directory-fallback");
+    }
     TerminalLog("INIT_GRAF_BEGIN");
     InitGraf(&qd.thePort);
     TerminalLog("INIT_GRAF_DONE");
@@ -1133,16 +1061,16 @@ int main(void)
     TerminalLog("GET_DIALOG_BEGIN id=128");
     gDialog = GetNewDialog(RETROTERM_DIALOG_ID, NULL, (WindowPtr)-1);
     TerminalLogValue("GET_DIALOG_RESULT", gDialog != NULL);
-    if (gDialog != NULL)
+    if (gDialog != NULL) {
         TerminalLogMemory("dialog-loaded");
+    }
     TerminalLog("GET_PORT_MENU_BEGIN id=259");
     gPortMenu = GetMenu(RETROTERM_PORT_MENU_ID);
     TerminalLogValue("GET_PORT_MENU_RESULT", gPortMenu != NULL);
     TerminalLog("GET_BAUD_MENU_BEGIN id=261");
     gBaudMenu = GetMenu(RETROTERM_BAUD_MENU_ID);
     TerminalLogValue("GET_BAUD_MENU_RESULT", gBaudMenu != NULL);
-    if (gDialog == NULL || gPortMenu == NULL || gBaudMenu == NULL)
-    {
+    if (gDialog == NULL || gPortMenu == NULL || gBaudMenu == NULL) {
         TerminalLog("STARTUP_RESOURCE_FAILURE");
         return 1;
     }
@@ -1158,7 +1086,8 @@ int main(void)
         short itemType;
         Handle itemHandle;
         TerminalLog("GET_TERMINAL_BOUNDS_BEGIN");
-        GetDialogItem(gDialog, RETROTERM_TERMINAL_ITEM, &itemType, &itemHandle, &gTerminalViewBounds);
+        GetDialogItem(gDialog, RETROTERM_TERMINAL_ITEM, &itemType, &itemHandle,
+                      &gTerminalViewBounds);
         TerminalLogValue("GET_TERMINAL_BOUNDS_HANDLE", itemHandle != NULL);
         TerminalLogValue("TERMINAL_ITEM_TYPE", itemType);
     }
@@ -1168,24 +1097,14 @@ int main(void)
         Rect bounds;
         Str255 title;
 
-        GetDialogItem(
-            gDialog,
-            RETROTERM_PORT_ITEM,
-            &itemType,
-            &itemHandle,
-            &bounds);
+        GetDialogItem(gDialog, RETROTERM_PORT_ITEM, &itemType, &itemHandle, &bounds);
         TerminalLog("PORT_MENU_TITLE_BEGIN");
         GetMenuItemText(gPortMenu, gPortSelection, title);
         TerminalLog("PORT_MENU_TITLE_DONE");
         SetControlTitle((ControlHandle)itemHandle, title);
         TerminalLog("PORT_CONTROL_TITLE_SET");
 
-        GetDialogItem(
-            gDialog,
-            RETROTERM_BAUD_ITEM,
-            &itemType,
-            &itemHandle,
-            &bounds);
+        GetDialogItem(gDialog, RETROTERM_BAUD_ITEM, &itemType, &itemHandle, &bounds);
         TerminalLog("BAUD_MENU_TITLE_BEGIN");
         GetMenuItemText(gBaudMenu, gBaudSelection, title);
         TerminalLog("BAUD_MENU_TITLE_DONE");
@@ -1216,25 +1135,21 @@ int main(void)
     TerminalLog("INITIAL_BAUD_INDICATOR_DONE");
     TerminalLogMemory("startup-complete");
     TerminalLog("STARTUP_COMPLETE");
-    if (gLogError != noErr)
-    {
+    if (gLogError != noErr) {
         char status[80];
         sprintf(status, "Debug log unavailable (error %d).", (int)gLogError);
         TerminalSetStatus(status);
     }
     gStartupComplete = true;
 
-    while (running && !gQuitRequested)
-    {
+    while (running && !gQuitRequested) {
         short itemHit = 0;
         DialogPtr selectedDialog = gDialog;
 
         WaitNextEvent(everyEvent, &event, 1, (RgnHandle)0);
         TerminalPollSerial();
 
-        if (event.what == updateEvt &&
-            (WindowPtr)event.message == (WindowPtr)gDialog)
-        {
+        if (event.what == updateEvt && (WindowPtr)event.message == (WindowPtr)gDialog) {
             BeginUpdate((WindowPtr)gDialog);
             DrawDialog(gDialog);
             TerminalDrawPopupIndicator(RETROTERM_PORT_ITEM);
@@ -1244,32 +1159,28 @@ int main(void)
             continue;
         }
 
-        if (event.what == mouseDown)
-        {
-            if (TerminalFocusViewOnMouseDown(&event))
-            {
+        if (event.what == mouseDown) {
+            if (TerminalFocusViewOnMouseDown(&event)) {
                 running = false;
                 continue;
             }
             if (TerminalTrackPopupMenu(event.where) ||
-                TerminalTrackLocalEchoCheckbox(event.where))
+                TerminalTrackLocalEchoCheckbox(event.where)) {
                 continue;
+            }
         }
-        if (event.what == keyDown || event.what == autoKey)
-        {
-            if (gTerminalFocused)
-            {
+        if (event.what == keyDown || event.what == autoKey) {
+            if (gTerminalFocused) {
                 unsigned char value = (unsigned char)(event.message & charCodeMask);
                 TerminalSendCharacter(value);
                 continue;
             }
         }
-        if (IsDialogEvent(&event))
-        {
+        if (IsDialogEvent(&event)) {
             DialogSelect(&event, &selectedDialog, &itemHit);
-            if (selectedDialog == gDialog &&
-                itemHit > 0)
+            if (selectedDialog == gDialog && itemHit > 0) {
                 TerminalHandleDialogItem(itemHit);
+            }
         }
     }
 

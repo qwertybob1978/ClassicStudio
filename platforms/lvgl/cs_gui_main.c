@@ -4,9 +4,12 @@
 int main(void)
 {
     int error = cs_gui_open();
-    if (error) return error;
+    if (error) {
+        return error;
+    }
     form_create(cs_gui_screen());
-    while (cs_gui_step()) {}
+    while (cs_gui_step()) {
+    }
     cs_gui_close();
     return 0;
 }

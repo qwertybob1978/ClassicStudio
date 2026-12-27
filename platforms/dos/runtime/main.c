@@ -18,11 +18,10 @@ static StackType_t xIdleTaskStack[configMINIMAL_STACK_SIZE];
 static unsigned short usSmokeTest;
 static unsigned short usSmokeHgcPagesMatch;
 
-static void prvWriteSmokeResult(const char * status)
+static void prvWriteSmokeResult(const char *status)
 {
-    FILE * resultFile = fopen("RESULT.TXT", "w");
-    if (resultFile == NULL)
-    {
+    FILE *resultFile = fopen("RESULT.TXT", "w");
+    if (resultFile == NULL) {
         return;
     }
 
@@ -41,13 +40,8 @@ static void prvWriteSmokeResult(const char * status)
         unsigned long interruptBytes;
         unsigned long polledBytes;
 
-        dos_agent_get_smoke_diagnostics(
-            &receivedBytes,
-            &validFrames,
-            &invalidCrcFrames,
-            &taskRuns,
-            &interruptBytes,
-            &polledBytes);
+        dos_agent_get_smoke_diagnostics(&receivedBytes, &validFrames, &invalidCrcFrames, &taskRuns,
+                                        &interruptBytes, &polledBytes);
         fprintf(resultFile, "agent_rx_bytes=%lu\n", receivedBytes);
         fprintf(resultFile, "agent_valid_frames=%lu\n", validFrames);
         fprintf(resultFile, "agent_invalid_crc_frames=%lu\n", invalidCrcFrames);
@@ -59,23 +53,19 @@ static void prvWriteSmokeResult(const char * status)
     fclose(resultFile);
 }
 
-static void prvExitTask(void * parameters)
+static void prvExitTask(void *parameters)
 {
     unsigned short smokeTicks = 0U;
 
     (void)parameters;
-    for (;;)
-    {
+    for (;;) {
         if (((usSmokeTest != 0U) && (smokeTicks >= 36U)) ||
-            ((usSmokeTest == 0U) && (gui_should_exit() != 0U)))
-        {
+            ((usSmokeTest == 0U) && (gui_should_exit() != 0U))) {
             vTaskEndScheduler();
         }
-        if (usSmokeTest != 0U)
-        {
+        if (usSmokeTest != 0U) {
             smokeTicks++;
-            if ((smokeTicks % 18U) == 0U)
-            {
+            if ((smokeTicks % 18U) == 0U) {
                 prvWriteSmokeResult("RUNNING");
             }
         }
@@ -83,10 +73,8 @@ static void prvExitTask(void * parameters)
     }
 }
 
-void vApplicationGetIdleTaskMemory(
-    StaticTask_t ** taskTCBBuffer,
-    StackType_t ** taskStackBuffer,
-    configSTACK_DEPTH_TYPE * taskStackSize)
+void vApplicationGetIdleTaskMemory(StaticTask_t **taskTCBBuffer, StackType_t **taskStackBuffer,
+                                   configSTACK_DEPTH_TYPE *taskStackSize)
 {
     *taskTCBBuffer = &xIdleTaskTCB;
     *taskStackBuffer = xIdleTaskStack;
@@ -105,37 +93,17 @@ int main(void)
 #endif
 
     puts("FreeRTOSx86Studio DOS GUI — press ESC to return to DOS.");
-    if (dos_agent_initialize() != DOS_AGENT_OK)
-    {
+    if (dos_agent_initialize() != DOS_AGENT_OK) {
         puts("Unable to initialize the serial Agent. Check DOSAGENT.CFG.");
         return 1;
     }
-    guiTask = xTaskCreateStatic(
-        vFreeRTOSx86GuiTask,
-        "GuiTask",
-        configGUI_TASK_STACK_SIZE,
-        NULL,
-        (UBaseType_t)2U,
-        xGuiTaskStack,
-        &xGuiTaskTCB);
-    agentTask = xTaskCreateStatic(
-        dos_agent_task,
-        "Agent",
-        configMINIMAL_STACK_SIZE,
-        NULL,
-        (UBaseType_t)1U,
-        xAgentTaskStack,
-        &xAgentTaskTCB);
-    exitTask = xTaskCreateStatic(
-        prvExitTask,
-        "ExitTask",
-        configMINIMAL_STACK_SIZE,
-        NULL,
-        (UBaseType_t)1U,
-        xExitTaskStack,
-        &xExitTaskTCB);
-    if ((guiTask == NULL) || (agentTask == NULL) || (exitTask == NULL))
-    {
+    guiTask = xTaskCreateStatic(vFreeRTOSx86GuiTask, "GuiTask", configGUI_TASK_STACK_SIZE, NULL,
+                                (UBaseType_t)2U, xGuiTaskStack, &xGuiTaskTCB);
+    agentTask = xTaskCreateStatic(dos_agent_task, "Agent", configMINIMAL_STACK_SIZE, NULL,
+                                  (UBaseType_t)1U, xAgentTaskStack, &xAgentTaskTCB);
+    exitTask = xTaskCreateStatic(prvExitTask, "ExitTask", configMINIMAL_STACK_SIZE, NULL,
+                                 (UBaseType_t)1U, xExitTaskStack, &xExitTaskTCB);
+    if ((guiTask == NULL) || (agentTask == NULL) || (exitTask == NULL)) {
         puts("Unable to create the GUI tasks.");
         dos_agent_shutdown();
         return 1;
@@ -143,8 +111,7 @@ int main(void)
 
     vTaskStartScheduler();
 #if defined(FREERTOSX86_SMOKE)
-    if (usSmokeTest != 0U)
-    {
+    if (usSmokeTest != 0U) {
         usSmokeHgcPagesMatch = gui_hgc_pages_match();
     }
 #endif
@@ -153,10 +120,8 @@ int main(void)
 #endif
     gui_shutdown();
     dos_agent_shutdown();
-    if (usSmokeTest != 0U)
-    {
-        prvWriteSmokeResult(
-            (gui_form_was_drawn() != 0U) ? "PASS" : "FAIL");
+    if (usSmokeTest != 0U) {
+        prvWriteSmokeResult((gui_form_was_drawn() != 0U) ? "PASS" : "FAIL");
     }
     puts("FreeRTOS GUI stopped.");
     return 0;

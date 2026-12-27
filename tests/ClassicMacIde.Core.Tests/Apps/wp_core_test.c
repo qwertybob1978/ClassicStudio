@@ -5,14 +5,24 @@
 
 static int failures;
 static int checks;
-#define CHECK(cond) do { ++checks; if (!(cond)) { ++failures; printf("FAIL line %d: %s\n", __LINE__, #cond); } } while (0)
+#define CHECK(cond)                                                                                \
+    do {                                                                                           \
+        ++checks;                                                                                  \
+        if (!(cond)) {                                                                             \
+            ++failures;                                                                            \
+            printf("FAIL line %d: %s\n", __LINE__, #cond);                                         \
+        }                                                                                          \
+    } while (0)
 
 static char text[400];
 static unsigned char style[400];
 static char other_text[400];
 static unsigned char other_style[400];
 
-static void type(wp_doc *d, const char *s) { wp_insert_text(d, s); }
+static void type(wp_doc *d, const char *s)
+{
+    wp_insert_text(d, s);
+}
 
 int main(void)
 {
@@ -28,16 +38,19 @@ int main(void)
     /* insert, cursor, delete */
     type(&d, "Hello world");
     CHECK(d.len == 11 && d.cursor == 11 && d.dirty);
-    wp_left(&d, 0); wp_left(&d, 0);
+    wp_left(&d, 0);
+    wp_left(&d, 0);
     wp_insert(&d, '!');
     CHECK(d.len == 12 && memcmp(d.text, "Hello wor!ld", 12) == 0);
     wp_backspace(&d);
     CHECK(d.len == 11 && memcmp(d.text, "Hello world", 11) == 0);
     wp_delete(&d);
     CHECK(d.len == 10 && memcmp(d.text, "Hello word", 10) == 0);
-    wp_doc_start(&d, 0); wp_backspace(&d);
+    wp_doc_start(&d, 0);
+    wp_backspace(&d);
     CHECK(d.len == 10);
-    wp_doc_end(&d, 0); wp_delete(&d);
+    wp_doc_end(&d, 0);
+    wp_delete(&d);
     CHECK(d.len == 10);
 
     /* full buffer */
@@ -49,7 +62,7 @@ int main(void)
     /* word wrap */
     wp_init(&d, text, style, 300);
     type(&d, "the quick brown fox jumps");
-    CHECK(wp_row_count(&d, 10) == 3);               /* "the quick " "brown fox " "jumps" */
+    CHECK(wp_row_count(&d, 10) == 3); /* "the quick " "brown fox " "jumps" */
     CHECK(wp_row_start(&d, 10, 1) == 10);
     CHECK(wp_row_start(&d, 10, 2) == 20);
     CHECK(wp_row_start(&d, 10, 3) == WP_NONE);
@@ -71,12 +84,17 @@ int main(void)
     wp_init(&d, text, style, 300);
     type(&d, "first line\nab\nthird line");
     wp_doc_start(&d, 0);
-    wp_right(&d, 0); wp_right(&d, 0); wp_right(&d, 0); wp_right(&d, 0); wp_right(&d, 0);
+    wp_right(&d, 0);
+    wp_right(&d, 0);
+    wp_right(&d, 0);
+    wp_right(&d, 0);
+    wp_right(&d, 0);
     wp_down(&d, 40, 0);
-    CHECK(d.cursor == 13);                            /* clamped to the end of "ab" */
+    CHECK(d.cursor == 13); /* clamped to the end of "ab" */
     wp_down(&d, 40, 0);
-    CHECK(d.cursor == 14 + 5);                        /* goal column 5 restored in "third line" */
-    wp_up(&d, 40, 0); wp_up(&d, 40, 0);
+    CHECK(d.cursor == 14 + 5); /* goal column 5 restored in "third line" */
+    wp_up(&d, 40, 0);
+    wp_up(&d, 40, 0);
     CHECK(d.cursor == 5);
     wp_end(&d, 40, 0);
     CHECK(d.cursor == 10);
@@ -94,7 +112,8 @@ int main(void)
     CHECK(wp_has_selection(&d) && wp_sel_start(&d) == 4 && wp_sel_end(&d) == 7);
     wp_insert(&d, 'X');
     CHECK(d.len == 11 && memcmp(d.text, "one X three", 11) == 0);
-    wp_select_all(&d); wp_delete(&d);
+    wp_select_all(&d);
+    wp_delete(&d);
     CHECK(d.len == 0);
 
     /* find and replace */
@@ -124,7 +143,8 @@ int main(void)
     type(&d, "plain bold plain");
     wp_select(&d, 6, 10);
     wp_toggle_style(&d, WP_BOLD);
-    CHECK(wp_style_at(&d, 5) == 0 && wp_style_at(&d, 6) == WP_BOLD && wp_style_at(&d, 9) == WP_BOLD && wp_style_at(&d, 10) == 0);
+    CHECK(wp_style_at(&d, 5) == 0 && wp_style_at(&d, 6) == WP_BOLD &&
+          wp_style_at(&d, 9) == WP_BOLD && wp_style_at(&d, 10) == 0);
     wp_toggle_style(&d, WP_ITALIC);
     CHECK(wp_style_at(&d, 7) == (WP_BOLD | WP_ITALIC));
     wp_toggle_style(&d, WP_BOLD);
@@ -154,27 +174,32 @@ int main(void)
     CHECK(wp_save(&d, "wp_core_test.tmp"));
     wp_init(&e, other_text, other_style, 300);
     CHECK(wp_load(&e, "wp_core_test.tmp"));
-    CHECK(e.len == d.len && memcmp(e.text, d.text, d.len) == 0 && memcmp(e.style, d.style, d.len) == 0);
+    CHECK(e.len == d.len && memcmp(e.text, d.text, d.len) == 0 &&
+          memcmp(e.style, d.style, d.len) == 0);
     remove("wp_core_test.tmp");
     CHECK(wp_load(&e, "no/such/file") == 0);
 
-    /* click placement: a visual row and column map to a position, clamped to the row and to the text */
+    /* click placement: a visual row and column map to a position, clamped to the row and to the
+     * text */
     wp_init(&e, other_text, other_style, 300);
     wp_deserialize(&e, "abcdef\nxy\nlast line", 20);
     CHECK(wp_pos_at(&e, 40, 0, 0) == 0);
     CHECK(wp_pos_at(&e, 40, 0, 3) == 3);
-    CHECK(wp_pos_at(&e, 40, 0, 30) == 6);      /* past the end of row 0: its last position */
+    CHECK(wp_pos_at(&e, 40, 0, 30) == 6); /* past the end of row 0: its last position */
     CHECK(wp_pos_at(&e, 40, 1, 1) == 8);
     CHECK(wp_pos_at(&e, 40, 1, 9) == 9);
     CHECK(wp_pos_at(&e, 40, 2, 4) == 14);
-    CHECK(wp_pos_at(&e, 40, 20, 0) == e.len);  /* below the text: the end */
-    CHECK(wp_pos_at(&e, 3, 1, 0) == 3);        /* wrapped rows */
-    /* a document filled to its capacity with every style and alignment survives a file round trip */
+    CHECK(wp_pos_at(&e, 40, 20, 0) == e.len); /* below the text: the end */
+    CHECK(wp_pos_at(&e, 3, 1, 0) == 3);       /* wrapped rows */
+    /* a document filled to its capacity with every style and alignment survives a file round trip
+     */
     wp_init(&d, text, style, 300);
     {
         unsigned int i;
         for (i = 0; i < 200; i++) {
-            if (i % 13 == 0) { wp_toggle_style(&d, (unsigned char)(1 << (i % 3))); }
+            if (i % 13 == 0) {
+                wp_toggle_style(&d, (unsigned char)(1 << (i % 3)));
+            }
             wp_insert(&d, i % 29 == 28 ? '\n' : (char)('a' + i % 26));
         }
         wp_set_align(&d, WP_RIGHT);
@@ -183,9 +208,11 @@ int main(void)
     CHECK(d.dirty == 0);
     wp_init(&e, other_text, other_style, 300);
     CHECK(wp_load(&e, "wp_core_full.tmp"));
-    CHECK(e.len == d.len && memcmp(e.text, d.text, d.len) == 0 && memcmp(e.style, d.style, d.len) == 0);
+    CHECK(e.len == d.len && memcmp(e.text, d.text, d.len) == 0 &&
+          memcmp(e.style, d.style, d.len) == 0);
     CHECK(e.align == WP_RIGHT && e.dirty == 0);
-    /* the saved file loaded into a document that is too small is refused or truncated, never overruns */
+    /* the saved file loaded into a document that is too small is refused or truncated, never
+     * overruns */
     wp_init(&e, other_text, other_style, 50);
     wp_load(&e, "wp_core_full.tmp");
     CHECK(e.len <= 50);

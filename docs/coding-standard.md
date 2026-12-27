@@ -1,8 +1,11 @@
 # C coding standard
 
-This is the standard for C code in this repository that people are meant to read: course code, solutions, and (in a
-later task) the templates, examples and tutorials. The existing sample projects are **not converted yet**, so you will
-see older style in them.
+This is the standard for the C code of this repository: course code, solutions, templates, examples, tutorials and
+runtimes. Write new code this way.
+
+The older sources that the IDE ships as templates or rewrites as text are **not converted yet**: the platform
+generators and tests match their exact lines. `.clang-format-ignore` lists them. Third-party code and headers generated
+from asset files are left as they are too.
 
 ## Why have a standard
 
@@ -21,6 +24,9 @@ A rule in a standard is a decision that you do not have to make again.
 5. Do not depend on the size of `int`. It is 16 bits under DOS and 32 bits on a modern PC.
 
 ## Layout
+
+The file `.clang-format` in the repository root holds these rules for the `clang-format` tool. Run it on the files you
+change. Check the result: keep sprite and data tables readable, and do not let it reformat `#asm` blocks.
 
 - Indent with 4 spaces. Never use tab characters.
 - Lines are at most 100 characters.
@@ -51,6 +57,10 @@ static int clamp(int value, int low, int high)
 | Enumeration values | `UPPER_SNAKE_CASE` with a common prefix | `BJ_WIN`, `BJ_LOSE` |
 | Files | `lower_snake_case` | `depot_engine.h` |
 
+Some names are fixed by something outside the file and keep their own style: an operating system or library
+interface (FreeRTOS and its hooks, the Macintosh Toolbox), the form designer's events and bridge functions, and names
+that projects made with earlier versions already use.
+
 - Give a module a short prefix for its public names (`bj_`, `wp_`, `ss_`).
 - A name says what the thing is for. Short names (`i`, `x`) are good only in a few lines of code.
 - No magic numbers: give a number a name when its meaning is not obvious. `0` and `1` are usually obvious.
@@ -74,7 +84,9 @@ static int clamp(int value, int low, int high)
 
 - A **module** is a header (`name.h`) and a source file (`name.c`). The header holds what other files may use; the
   source holds the rest.
-- Every header has an include guard: `#ifndef CMS_NAME_H`, `#define CMS_NAME_H`, `#endif`.
+- Every header has an include guard: `#ifndef CMS_NAME_H`, `#define CMS_NAME_H`, `#endif`. `NAME` may include the
+  folder or product when two headers have the same file name. A name that a library looks for keeps the library's
+  spelling: LVGL checks for `LV_CONF_H` in `lv_conf.h`.
 - Helpers used only in one file are `static`.
 - A header includes what it needs itself.
 - Keep the game rules (the *model*) apart from drawing and input (the *view* and *controller*). Rules that do not draw

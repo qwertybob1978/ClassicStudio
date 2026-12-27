@@ -1,11 +1,11 @@
 /*
- * The DOS desktop's LVGL settings, without the widgets no Amiga program uses: a 1 MB Amiga 500 needs the memory.
- * Switch one on again here when a program that uses it joins the Amiga desktop.
+ * The DOS desktop's LVGL settings, without the widgets no Amiga program uses: a 1 MB Amiga 500
+ * needs the memory. Switch one on again here when a program that uses it joins the Amiga desktop.
  */
 #include "../../dos/desktop/lv_conf.h"
 
-#ifndef PANELS_AMIGA_LV_CONF_H
-#define PANELS_AMIGA_LV_CONF_H
+#ifndef CMS_PANELS_AMIGA_LV_CONF_H
+#define CMS_PANELS_AMIGA_LV_CONF_H
 #undef LV_USE_CALENDAR
 #define LV_USE_CALENDAR 0
 #undef LV_USE_CHART

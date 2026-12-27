@@ -14,18 +14,12 @@
 #include "widgets/lv_textarea.h"
 #include "user_events.h"
 
-static const char * xButtonMap2[] =
-{
-    "One",
-    "Two",
-    "Three",
-    ""
-};
+static const char *xButtonMap2[] = {"One", "Two", "Three", ""};
 static void prvDrawForm(void)
 {
-    lv_obj_t * obj;
-    lv_obj_t * label;
-    lv_obj_t * child;
+    lv_obj_t *obj;
+    lv_obj_t *label;
+    lv_obj_t *child;
 
     lv_obj_set_style_bg_color(lv_scr_act(), lv_color_black(), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(lv_scr_act(), LV_OPA_COVER, LV_PART_MAIN);
@@ -70,14 +64,12 @@ static void prvDrawForm(void)
     lv_obj_set_style_bg_color(obj, lv_color_hex(0x000000), LV_PART_MAIN);
 }
 
-void vFreeRTOSx86GuiTask(void * pvParameters)
+void vFreeRTOSx86GuiTask(void *pvParameters)
 {
     (void)pvParameters;
 
-    if (gui_initialize() != GUI_OK)
-    {
-        for (;;)
-        {
+    if (gui_initialize() != GUI_OK) {
+        for (;;) {
             vTaskDelay((TickType_t)1U);
         }
     }
@@ -86,8 +78,7 @@ void vFreeRTOSx86GuiTask(void * pvParameters)
     prvDrawForm();
     gui_mark_form_drawn();
     dos_agent_log(1U, "LVGL GUI initialized");
-    for (;;)
-    {
+    for (;;) {
         gui_process();
         vTaskDelay((TickType_t)1U);
     }
