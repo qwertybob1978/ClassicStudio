@@ -245,4 +245,7 @@ tests/unit/game-coverage.test.ts
 !/docs/images/dos-panels-compaq.png
 !/docs/retrolink-plan.md
 !/docs/images/apps/retrolink-window.png
+!/docs/images/apps/tracker-amiga-workbench.png
+!/docs/images/apps/tracker-amiga-workbench-hires.png
+!/docs/images/apps/retrolink-amiga-workbench.png
 !/docs/images/commodore/

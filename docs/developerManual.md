@@ -1280,6 +1280,16 @@ file and builds it like any graphical game; a project with `retro_wb.c` builds `
 library in another program, add `retro_wb.c` and `retro_wb.h` to its `src` folder. Tests: `AmigaWorkbenchTests` and the
 Workbench rows of `RetroToolchainTests`.
 
+`trk_amigawb.c` (tracker) and `rl_amigawb.c` (RetroLink) are the two desktop applications of
+`AmigaWorkbench.WindowTemplates`; `WindowSources` lists the files of each. The tracker plays through `modplayer.c` and
+gets its songs the same way as other projects with that file (`ModTrackerProject.Refresh`). The RetroLink edition carries
+the shared agent core (`platforms/retrolink`, embedded by the .csproj). It drives Paula's UART itself with an interrupt on
+`INTB_RBF` and signals its task only when the receive ring was empty. For the A500, `WindowSources` defines
+`RL_MAX_PAYLOAD` as 128 and `RL_START_SPEED` as 2400 baud. Tests: `AmigaWorkbenchWindowTests` (set
+`CMS_AMIGA_WINDOWS_OUT` to keep the build and a WinUAE configuration) and
+`RetroLinkEmulatorTests.TheRetroLinkWindowOfWorkbenchReceivesFiles` (set `CMS_WINUAE_TESTS`; it opens WinUAE with the
+serial port on a local TCP port).
+
 ## Spreadsheet example application
 
 `GameWorkspace.CreateProject` writes the wizard, example game and word processor workspaces through the same path.

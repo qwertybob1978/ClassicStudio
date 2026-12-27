@@ -1540,6 +1540,25 @@ The example projects of the New Project wizard, one by one.
    gadget. Controls, menus and what an ADF needs are in the
    [Amiga platform guide](platforms/amiga.md#workbench-window-editions).
 
+### MOD tracker and player on the Workbench
+
+1. **File > New Project**, choose **Amiga**, the version **Workbench window**, the hardware and **Desktop > Tracker and music
+   player (window)**. **Build & Run**.
+2. The playlist holds the project's song first, then the example songs. Click a song and press **Play**, or press Return.
+   **Open...** adds another MOD file.
+3. Keys: Space play and pause, S stop, N and B next and previous song, R repeat, Up and Down select, Left and Right (or
+   `-` and `+`) change position, 1 to 4 mute a channel, O open, C compact or full window, Q or Esc quit.
+4. To change the project's song, edit it in the IDE's Sound editor and **Build & Run** again. The window plays and
+   shows songs; it does not edit notes.
+
+### RetroLink in a Workbench window
+
+1. Create **Desktop > RetroLink (window)** the same way and copy the program to the Amiga (or **Build & Run**).
+2. Connect the serial port to the PC with a null-modem cable. Press **Start**. An Amiga 500 starts at 2400 baud, the
+   others at 9600; **B** changes the speed while stopped.
+3. In the IDE open the RetroLink window, pick the COM port and the same speed, and connect. Files you send arrive in the
+   program's drawer; memory can be read and written and console lines are shown. The window does not run programs.
+
 ### High resolution (640 x 512)
 
 Choose the hardware **Amiga 1200, Workbench window, high resolution** in the same version for a window on an interlaced

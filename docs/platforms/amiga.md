@@ -67,6 +67,24 @@ from a Shell, or give it an icon and double-click it. ClassicStudio never includ
 ![Spreadsheet on the Amiga 1200 Workbench screen](../images/apps/spreadsheet-amiga-1200-workbench.png)
 ![Depot Shift in a Workbench window, Amiga 500](../images/games/depot-amiga-500-workbench.png)
 
+## Tracker and RetroLink windows
+
+*Desktop > Tracker and music player (window)* and *Desktop > RetroLink (window)* are offered on the three
+Workbench hardware choices (A500, A1200, A1200 high resolution). Both run on Kickstart 1.3.
+
+![MOD tracker, Amiga 500](../images/apps/tracker-amiga-workbench.png)
+
+* **Tracker**: transport buttons, playlist (the project's song, then `songs/` or `DH1:songs`, then files opened with the
+  requester), pattern view of the four channels with meters, sample wave forms when the window is at least 300 lines
+  high, and a compact player in a small window. Sound goes through `audio.device`. Keys are listed in the
+  [user manual](../userManual.md#mod-tracker-and-player-on-the-workbench). It does not edit patterns.
+* **RetroLink**: allocates the serial port from `misc.resource` (so it cannot run while another program owns it), sends
+  files into its own drawer, reads and writes memory and shows console lines. It does not run programs. Start it as
+  `program start` to listen at once. On an Amiga 500 frames are 128 bytes and the window opens at 2400 baud: in WinUAE
+  transfers at 9600 baud stalled on lost bytes. Not tried on real hardware.
+
+![RetroLink window](../images/apps/retrolink-amiga-workbench.png)
+
 ## High-resolution Workbench editions
 
 Choose the version **Workbench window** and the hardware **Amiga 1200, Workbench window, high resolution**. The programs

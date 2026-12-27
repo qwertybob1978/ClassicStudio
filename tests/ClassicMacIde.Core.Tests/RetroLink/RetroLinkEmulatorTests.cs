@@ -23,6 +23,86 @@ public sealed class RetroLinkEmulatorTests
         return null;
     }
 
+    /// <summary>
+    /// The Workbench window on an emulated Amiga 500 (Kickstart 1.3) and 1200, its serial port a TCP server on 127.0.0.1. WinUAE has no headless
+    /// mode, so this opens a window and runs only when CMS_WINUAE_TESTS is set.
+    /// </summary>
+    [Theory]
+    [InlineData(ClassicMacIde.Core.Platforms.Source.AmigaWorkbench.A500, 0x70000u)]
+    [InlineData(ClassicMacIde.Core.Platforms.Source.AmigaWorkbench.A1200, 0x1F0000u)]
+    public async Task TheRetroLinkWindowOfWorkbenchReceivesFiles(string profileId, uint freeChipMemory)
+    {
+        var platform = ClassicMacIde.Core.Platforms.Source.SourceRetroPlatform.CreateAmiga();
+        var profile = platform.TargetProfiles.Single(item => item.Id == profileId);
+        var runner = EmulatorRunners.For(profile)!;
+        var winuae = runner.Locate(BasicTestTools.RepositoryRoot);
+        if (Environment.GetEnvironmentVariable("CMS_WINUAE_TESTS") is null || winuae is null ||
+            ClassicMacIde.Core.Platforms.Toolchains.AmigaGccToolchain.Locate() is null) return;
+
+        var folder = Directory.CreateTempSubdirectory("retrolink-amiga-").FullName;
+        var file = Path.Combine(folder, "link.cmideproj");
+        ClassicMacIde.Core.Platforms.GameWorkspace.CreateProject(platform,
+            ClassicMacIde.Core.Platforms.Source.AmigaWorkbench.RetroLinkTemplateId, profile, file);
+        var plan = ClassicMacIde.Core.Platforms.Toolchains.SourceBuildPlan.Create("amiga", profile.Id, "link", folder,
+            BasicTestTools.RepositoryRoot);
+        var build = Directory.CreateDirectory(Path.Combine(folder, "build")).FullName;
+        foreach (var step in plan.Steps) RetroLinkTools.Run(step.FileName, step.WorkingDirectory, [.. step.Arguments]);
+
+        var launch = runner.CreateLaunch(winuae, new EmulatorRunRequest(folder, plan.ProgramPath, profile));
+        var startup = Path.Combine(build, "s", "Startup-Sequence");
+        var script = (await File.ReadAllTextAsync(startup)).Replace("DH1:link\n", "DH1:link start\n");
+        await File.WriteAllTextAsync(startup, script);
+        var bootFloppy = Path.Combine(build, "amiga-run-boot.adf");             // Kickstart 1.3 boots this instead
+        if (File.Exists(bootFloppy))
+            await File.WriteAllBytesAsync(bootFloppy, ClassicMacIde.Core.Platforms.Emulators.AmigaBootMedia.CreateBootDisk(
+                "Project", new Dictionary<string, byte[]> { ["s/Startup-Sequence"] = System.Text.Encoding.Latin1.GetBytes(script) }));
+        int port;
+        using (var free = TcpRetroLink.Listen()) port = free.Port;
+        await File.AppendAllLinesAsync(Path.Combine(build, "winuae-run.uae"),
+        [
+            $"win32.serial_port=TCP://127.0.0.1:{port}",
+            "win32.inactive_pause=false", "win32.active_not_captured_pause=false", "win32.iconified_pause=false",
+        ]);
+
+        using var emulator = Start(launch.FileName, folder, [], [.. launch.Arguments]);
+        try
+        {
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(120));
+            IRetroLinkTransport? transport = null;
+            while (transport is null)
+            {
+                try { transport = await TcpRetroLink.ConnectAsync("127.0.0.1", port, limit.Token); }
+                catch (System.Net.Sockets.SocketException) { await Task.Delay(500, limit.Token); }
+            }
+
+            await using var session = new RetroLinkSession(transport,
+                new RetroLinkOptions { Attempts = 60, ResponseTimeout = TimeSpan.FromSeconds(2) });
+            var logs = new ConcurrentQueue<string>();
+            session.LogReceived += record => logs.Enqueue(record.Text);
+            var agent = await session.ConnectAsync(limit.Token);
+            Assert.Equal("Amiga Workbench", agent.Name);
+
+            var data = Enumerable.Range(0, 5000).Select(i => (byte)(i * 7)).ToArray();
+            await session.PutAsync(data, "probe.bin", cancellationToken: limit.Token);
+            await WaitFor(() => File.Exists(Path.Combine(build, "probe.bin")) &&
+                                new FileInfo(Path.Combine(build, "probe.bin")).Length == data.Length);
+            Assert.Equal(data, await File.ReadAllBytesAsync(Path.Combine(build, "probe.bin"), limit.Token));
+
+            // Chip memory that nothing uses this early: write and read back.
+            var pattern = "RETROLINK"u8.ToArray();
+            await session.WriteMemoryAsync(freeChipMemory, pattern, limit.Token);
+            Assert.Equal(pattern, await session.ReadMemoryAsync(freeChipMemory, pattern.Length, limit.Token));
+
+            await session.SendConsoleAsync("PING", limit.Token);
+            await WaitFor(() => string.Concat(logs).Contains("PING", StringComparison.Ordinal));
+            if (Environment.GetEnvironmentVariable("CMS_WINUAE_HOLD") is { } hold) await Task.Delay(TimeSpan.FromSeconds(int.Parse(hold)));
+        }
+        finally
+        {
+            Stop(emulator);
+        }
+    }
+
     [Fact]
     public async Task DosAgentInDosboxTransfersRunsAndPokes()
     {
