@@ -1181,7 +1181,10 @@ that maps keys and reports what happened, view files for the graphics and text e
 presents frames and plays sounds (`retro_sound.h` wraps those calls per translation unit). The C backends and the
 asset headers are used as they are. The code is C++98 without exceptions, RTTI, the standard library or global objects
 with constructors. `tools/generate` exports a template's sources through `PortableGameTemplate`; `build.py` tests the
-model on the PC, compares the C and C++ programs call by call on the host backend and cross builds each platform. To add
+model on the PC, compares the C and C++ programs call by call on the host backend and cross builds each platform. A
+game's C libraries (`retro_input.c`, `retro_mesh.c`, `retro_gen.c`, the key table `cfg_controls.c`) are compiled as C and
+linked in. Games of one family share sources: a `"shared"` list in their `PROGRAMS` entry adds `games/expedition/` (screen
+and main loop) and `games/expedition-grid/` (maps) to the build of the four expedition games. To add
 a game, write the classes, add a `PROGRAMS` entry in `build.py` and a `tests/test_<name>.cpp`.
 
 ## Table games (board, cards, casino)

@@ -17,6 +17,7 @@ This page is the inventory: what exists, where it runs and how far its C++ copy 
 | Folder | What it holds |
 |---|---|
 | `games/<name>/` | the C++ program |
+| `games/expedition/`, `games/expedition-grid/` | the screen, main loop and maps that the four expedition games share |
 | `common/` | what the copies share |
 | `tests/` | unit tests of the rules and keys |
 | `tools/` | the source exporter and the trace layers of the golden runs |
@@ -70,10 +71,10 @@ offers only some games; those builds are not covered yet, for any program.
 | Orbit Pinball | `pinball_*` | P | graphics | done |
 | Crypt Delve | `crypt_delve_*`, `retro_gen.*` | P | graphics, text | done |
 | Pong Duel | `pong_duel_*`, `retro_input.*` | P | graphics, text | done |
-| Bellroot Caravan | `bellroot_*` | P | graphics, text | not started |
-| Floodplain Signals | `floodplain_*` | P | graphics, text | not started |
-| Kiln Circuit | `kiln_circuit_*` | P | graphics, text | not started |
-| Glass Archive | `glass_archive_*` | P | graphics, text | not started |
+| Bellroot Caravan | `bellroot_*`, `expedition_*` | P | graphics, text | done |
+| Floodplain Signals | `floodplain_*`, `expedition_*` | P | graphics, text | done |
+| Kiln Circuit | `kiln_circuit_*`, `expedition_*` | P | graphics | done |
+| Glass Archive | `glass_archive_*`, `expedition_*` | P | graphics | done |
 | HCM | `hcm_*` | P | graphics, text | not started |
 | Metro Planner | `metro_*` | P | graphics | not started |
 | Mars Conquest | `mars_*` | DOS, Amiga, Macintosh, Atari ST | graphics | not started |
@@ -110,9 +111,8 @@ the [user manual](../../docs/userManual.md#c-files)). Not done: building `.cpp` 
 
 ## Next
 
-1. The `expedition_*` games (Bellroot, Floodplain, Kiln, Glass).
-2. HCM, Metro, the flight games, Mars Conquest and Ridgefall.
-3. The apps: a PanelsPP backend for each window system comes first.
+1. HCM, Metro, the flight games, Mars Conquest and Ridgefall.
+2. The apps: a PanelsPP backend for each window system comes first.
 
 To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to
 `PROGRAMS` in `build.py` and `tests/test_<name>.cpp`, then run all steps.

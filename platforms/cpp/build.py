@@ -68,6 +68,22 @@ PROGRAMS = {
                   "keys": "wsiikk  ad", "rare": "op\r"},
     "crypt-delve": {"template": "crypt-delve+gfx", "text": "crypt-delve", "model": ["delve.cpp"],
                     "keys": "wsadwsad  ", "rare": "q"},
+    # The expedition games share the sources of games/expedition and, for the maps, expedition-grid.
+    "bellroot-caravan": {"template": "bellroot-caravan+gfx", "text": "bellroot-caravan",
+                         "shared": ["expedition", "expedition-grid"],
+                         "model": ["caravan.cpp", "../expedition-grid/atlas.cpp"],
+                         "keys": "wwssaaddddee   kin f", "rare": "q"},
+    "floodplain-signals": {"template": "floodplain-signals+gfx", "text": "floodplain-signals",
+                           "shared": ["expedition", "expedition-grid"],
+                           "model": ["campaign.cpp", "../expedition-grid/atlas.cpp"],
+                           "keys": "wasd" * 3 + "eeeenr", "rare": "q"},
+    "glass-archive": {"template": "glass-archive+gfx", "shared": ["expedition", "expedition-grid"],
+                      "model": ["heist.cpp", "../expedition-grid/atlas.cpp"],
+                      "keys": "wasd" * 3 + "ee", "rare": "q"},
+    "kiln-circuit": {"template": "kiln-circuit+gfx", "shared": ["expedition"], "model": ["bout.cpp"],
+                     "keys": "adefgr  jluiop", "rare": "mhqv"},
+    "hcm": {"template": "hcm+gfx", "text": "hcm", "model": ["museum.cpp"],
+            "keys": "123456789" * 2 + "  bbbgnac" + "cmsk", "rare": "rpy\r"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")
@@ -129,11 +145,20 @@ class Builder:
     def template(self, name):
         return PROGRAMS[name]["text" if self.text else "template"]
 
+    def folders(self, name):
+        return [CPP / "games" / f for f in [name, *PROGRAMS[name].get("shared", [])]]
+
     def sources(self, name):
-        return sorted((CPP / "games" / name).glob("*.cpp"))
+        return [s for folder in self.folders(name) for s in sorted(folder.glob("*.cpp"))]
+
+    def headers(self, name):
+        return [h for folder in [CPP / "common", *self.folders(name)] for h in folder.glob("*.hpp")]
+
+    def include_folders(self, name):
+        return [CPP / "common", *self.folders(name)]
 
     def includes(self, name, generated):
-        return ["-I", CPP / "common", "-I", CPP / "games" / name, "-I", generated]
+        return [a for folder in [*self.include_folders(name), generated] for a in ("-I", folder)]
 
     def host(self, name):
         out = self.work / name / "host"
@@ -291,8 +316,8 @@ class Builder:
                 # W014 (unused): the C headers of the portable games define static functions and
                 # tables that not every file uses.
                 # W716: retro_art.h, included by the views, narrows in a conditional expression.
-                art = ["-wcd=716"] if source.name.endswith("view.cpp") else []
-                run([tool("wpp"), "-wx", "-we", "-wcd=14", *art, *flags, "-i=" + str(CPP / "common"),
+                art = ["-wcd=716"] if source.name.endswith(("view.cpp", "screen.cpp")) else []
+                run([tool("wpp"), "-wx", "-we", "-wcd=14", *art, *flags, *["-i=" + str(f) for f in self.include_folders(name)],
                      "-fo=" + source.stem + ".obj", source], cwd=out, env=env)
             run([tool("wcl"), "-q", "-bt=dos", "-ml", "-fe=GAME.EXE", *sorted(p.name for p in out.glob("*.obj"))],
                 cwd=out, env=env)
@@ -329,7 +354,7 @@ class Builder:
         step = json.loads((prj / "plan.json").read_text())["Steps"][0]
         flags = re.search(r"m68k-amigaos-gcc (.*?) -o ", step["Arguments"][-1]).group(1)
         src = self.wsl_path(prj / "src")
-        common = self.wsl_path(CPP / "common")
+        includes = " ".join(f"-I'{self.wsl_path(f)}'" for f in self.include_folders(name))
         cpps = " ".join(f"'{self.wsl_path(s)}'" for s in self.sources(name))
         c_files = [*backends(prj / "src"), *libraries(prj / "src")]
         compile_c = " && ".join(f"m68k-amigaos-gcc {flags} -c '{self.wsl_path(f)}' -o {f.stem}.o"
@@ -337,7 +362,7 @@ class Builder:
         c_objects = " ".join(f"{f.stem}.o" for f in c_files)
         script = (f"export PATH=~/amiga/opt/bin:$PATH && cd '{self.wsl_path(prj / 'build')}' && "
                   f"{compile_c} && "
-                  f"m68k-amigaos-g++ {flags} {AMIGA_CXX} {GCC_WARN} -I'{common}' -I'{src}' {cpps} {c_objects} -o game && "
+                  f"m68k-amigaos-g++ {flags} {AMIGA_CXX} {GCC_WARN} {includes} -I'{src}' {cpps} {c_objects} -o game && "
                   "stat -c 'amiga: game %s bytes' game")
         print("  " + run(["wsl.exe", "-e", "bash", "-lc", script]).strip().splitlines()[-1])
 
@@ -361,7 +386,8 @@ class Builder:
             objects.append(obj)
         for source in self.sources(name):
             obj = out / (source.stem + ".o")
-            run([gxx, *compile_flags, *AMIGA_CXX.split(), *GCC_WARN.split(), "-I", CPP / "common",
+            run([gxx, *compile_flags, *AMIGA_CXX.split(), *GCC_WARN.split(),
+                 *[a for f in self.include_folders(name) for a in ("-I", f)],
                  "-I", prj / "src", "-c", source, "-o", obj], env=env)
             objects.append(obj)
         # Linked by the C compiler: no C++ runtime is needed, and libstdc++ does not work here.
@@ -379,13 +405,14 @@ class Builder:
         flags = main.group(1)
         src = self.wsl_path(prj / "src")
         common = self.wsl_path(CPP / "common")
+        includes = " ".join(f"-I'{self.wsl_path(f)}'" for f in self.include_folders(name))
         steps = []
         objects = []
         cxx = flags.replace(" -ffreestanding", "")
         for source in self.sources(name):
             obj = f"cpp_{source.stem}.o"
             first = f"-include '{common}/cms_main.h' " if source.name == "main.cpp" else ""
-            steps.append(f'"$P/bin/g++" -c {cxx} {first}-fno-exceptions -fno-rtti -fcheck-new -I\'{common}\' '
+            steps.append(f'"$P/bin/g++" -c {cxx} {first}-fno-exceptions -fno-rtti -fcheck-new {includes} '
                          f"'{self.wsl_path(source)}' -o {obj};")
             objects.append(f"'{obj}'")
         steps.append(f'"$P/bin/gcc" -c {flags} \'{common}/pure_virtual.c\' -o pure_virtual.o;')
@@ -405,8 +432,7 @@ class Builder:
     def mac(self, name):
         prj = self.project(name, "mac", "mac-plus-68k", "mac")
         src = prj / "src"
-        for source in [*self.sources(name), *(CPP / "common").glob("*.hpp"),
-                       *(CPP / "games" / name).glob("*.hpp")]:
+        for source in [*self.sources(name), *self.headers(name)]:
             shutil.copy(source, src / source.name)
         (src / "main.c").unlink()
         cmake = (src / "CMakeLists.txt").read_text()
