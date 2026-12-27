@@ -34,6 +34,7 @@ public static class AtariSt
     [
         new(HelloTemplateId, "TOS program", "A console program for TOS that prints text and waits for a key.", RetroSoftwareType.Desktop),
         new(GemTemplateId, "GEM window", "A GEM desktop application with a window, built with gemlib (AES and VDI).", RetroSoftwareType.Desktop),
+        AtariStPanels.Template,
         new(SteSoundTemplateId, "Sound demo (YM2149 and STE DMA)", "Plays a tune on the YM2149 and, on an STE, a sample through DMA sound.", RetroSoftwareType.Desktop),
         new("portable-puzzle", "Switchboard puzzle", "A turn-based grid puzzle.", RetroSoftwareType.Game),
         PortableGameTemplate.Harbor,

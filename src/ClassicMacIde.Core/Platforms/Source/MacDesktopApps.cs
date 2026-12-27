@@ -144,7 +144,7 @@ public static class MacDesktopApps
     private static string Read(string name)
     {
         using var stream = typeof(MacDesktopApps).Assembly.GetManifestResourceStream(
-            (name.StartsWith("retrolink.", StringComparison.Ordinal) ? "ClassicMacIde.RetroLink." : "ClassicMacIde.MacApps.") + name)
+            (name.StartsWith("retrolink.", StringComparison.Ordinal) ? "ClassicMacIde.RetroLink." : name.StartsWith("song_data.", StringComparison.Ordinal) ? "ClassicMacIde.SongData." : "ClassicMacIde.MacApps.") + name)
             ?? throw new InvalidOperationException($"Missing Macintosh application resource '{name}'.");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();

@@ -63,6 +63,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         var templates = _meta.GetTemplates(version, hardware, softwareType)
             .Where(template => _form?.OffersTemplate(template.Id, hardware.Id) ?? true)
             .Where(template => RetroMachines.Offers(Id, hardware.Id, template.Id))
+            .Where(template => template.Id != AtariStPanels.TemplateId || AtariStPanels.Offers(hardware.Id))
             .Where(template => Id != Nes.Id || Nes.Offers(template.Id))
             .Where(template => !Sega.Includes(Id) || Sega.Offers(Id, template.Id))
             .Where(template => Id != MegaDrive.Id || MegaDrive.Offers(template.Id))
@@ -206,6 +207,11 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         if (DesktopEditions.Supports(Id) && DesktopEditions.IsWindowed(templateId))
         {
             return DesktopEditions.Create(this, templateId, projectName, profile);
+        }
+
+        if (templateId == AtariStPanels.TemplateId && AtariStPanels.Offers(profile.Id))
+        {
+            return AtariStPanels.CreateProject(projectName, profile);
         }
 
         if (Basic.BasicTemplates.Handles(templateId))
@@ -453,6 +459,11 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         written.AddRange(Sound.SidTrackerProject.Refresh(projectDirectory, SourceFolderName, Id));
         written.AddRange(Sound.ModTrackerProject.Refresh(projectDirectory, SourceFolderName, Id));
         written.AddRange(RiscOsWimpApps.Refresh(projectDirectory, SourceFolderName));
+        if (Id == AtariSt.Id)
+        {
+            written.AddRange(Sound.AtariStPanelsMusic.Refresh(projectDirectory, SourceFolderName));
+        }
+
         written.AddRange(MarsProjectAssets.Refresh(projectDirectory, SourceFolderName));
         written.AddRange(SplitScreenProject.Refresh(projectDirectory, SourceFolderName));
         if (RetroMachines.Find(Id) is { } machine)

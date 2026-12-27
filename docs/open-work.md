@@ -109,7 +109,8 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
 
 - [x] Plan and start RetroLink: debug and control of machines with a UART ([plan](retrolink-plan.md)): protocol, IDE
   window, C agent core, and C64 and MS-DOS agents tested in emulators only.
-- [ ] RetroLink agents for Amiga and Atari ST; move the Mac Serial Agent onto the shared core.
+- [ ] RetroLink agents for Amiga and Atari ST (the ST has a first, untested one in its Panels windows, the Amiga one in a
+  Workbench window); move the Mac Serial Agent onto the shared core.
 - [~] RetroLink agent for RISC OS in a Wimp window: built and started in RPCEmu; no data has been sent over a serial line.
 - [ ] RetroLink debugger in the editor (symbols, breakpoints, step, watch); build and deploy agents from the IDE.
 - [ ] KiCad serial schematics per platform, reviewed (the plan holds text drafts).
@@ -140,6 +141,14 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
 - [x] Atari ST GEM and RISC OS Wimp desktop editions; Mac menus.
 - [ ] Amiga Workbench window editions of the text games.
 - [ ] Check mouse, window resizing and sound of the new window editions in emulators.
+
+## High-resolution windowed applications on desktops
+
+- [x] Atari ST GEM: Tracker, Tune Deck with song list and a RetroLink window
+  ([Atari ST](platforms/atari-st.md#tracker-and-tune-deck)); playback checked in Hatari.
+- [ ] Atari ST Panels: try the menus, window move and resize, the STE profile, a floppy boot and a RetroLink connection
+  (needs a pipe bridge or real hardware).
+- [ ] Atari ST Panels: STE DMA sound and MOD sample playback; more than four tracks per song.
 
 ## Screenshots and downloads
 

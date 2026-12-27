@@ -810,6 +810,48 @@ Macintosh.
 
 ![The RetroLink window on a Macintosh](images/mac-retrolink.png)
 
+### Tracker and Tune Deck on the Atari ST
+
+A GEM application with the music windows of Panels: a **Tracker** that shows the pattern as it plays, the **Tune Deck**
+player with a list of the songs, and a **RetroLink** window for the serial port. GEM has its own file manager, so there
+is none here.
+
+![Tracker and Tune Deck on the Atari ST](images/apps/panels-atari-st.png)
+
+**You need** the Atari ST toolchain and Hatari ([Atari ST and STE](platforms/atari-st.md)).
+
+1. **File > New**, platform **Atari ST / STE**, hardware **Atari ST, monochrome monitor** or **Atari STE, monochrome
+   monitor**.
+2. Choose **Tracker and Tune Deck (GEM windows)**. It is offered only for the monochrome profiles, because the windows
+   need 640 columns.
+3. Optionally edit the songs in `assets/sound/` with the Sound editor. The project starts with the bundled songs, cut to
+   four tracks. The first build writes them when the folder has no song; the build keeps at most 32 songs.
+4. **Build & Run**. The program and one `.CTS` file per song are written to `build/`, and Hatari starts the program. The
+   program lists the `.CTS` files of its own folder. **Home > Disk image** puts the program and the songs on the floppy.
+
+| Do this | With |
+|---|---|
+| Play or pause; stop | `Space`; `S` (or the buttons, or the **Music** menu) |
+| Next or previous song; repeat one | `N` / `B`; `R` |
+| Volume | `<` / `>`, the Tune Deck also `+` / `-` and its volume bar |
+| Show the Tracker, Tune Deck or RetroLink; next window; quit | `Control-1` / `2` / `3`; `Control-W`; `Control-Q` |
+| Tracker: previous or next order | `-` / `+` or the up and down buttons |
+| Tracker: scroll tracks; mute a track | `Left` / `Right`; `1` to `9` and `0`, or click the track's name |
+| Tracker: list of songs | `L`, then `Up` / `Down` and `Return`; `Esc` closes it |
+| Tune Deck: choose and play a song | `Up` / `Down` and `Return`, or click it twice |
+| Tune Deck: move in the song | `Left` / `Right` or click the position bar |
+
+The windows move, resize and close like other GEM windows. In medium resolution (colour monitor, 640 x 200) the program
+runs too; in low resolution it says that it needs 640 columns.
+
+**RetroLink:** press `Control-3`, choose the speed with `S` (19200, 9600, 4800 or 2400 baud) and press `Return`. The
+IDE's RetroLink window can then send files into the program's folder, read and write memory and exchange console lines.
+It cannot run a program. This window has not been tested with a connection: neither an emulator nor real hardware.
+
+**Limits:** the YM2149 has three voices, so the four tracks share them (the bass and the loudest sounds win; percussion
+is noise). Sample instruments of MOD songs are replaced by the chip's sounds. The STE's DMA sound is not used. The
+windows redraw a few times a second while a song plays.
+
 ### Split screen (C64 and C128)
 
 A split screen cuts the VIC-II picture at a text row: for example a bitmap playfield on top and a text panel below. It is

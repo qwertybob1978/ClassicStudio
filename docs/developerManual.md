@@ -1925,6 +1925,29 @@ dedicated 1-bit edition must be added there. `EditorLayouts.Capabilities` drops 
 profiles (`EditorLayoutTests.AtariStEditorsFollowTheProjectAndTheMonitor`). `AtariStTests` builds every template for
 every profile when `ATARI_GCC_HOME` points to the compiler (about ten minutes).
 
+### Panels windows (`platforms/atari-st/panels`)
+
+The template `st-panels` (`Platforms/Source/AtariStPanels.cs`, monochrome profiles only) is a plain GEM program, not the
+LVGL shell of MS-DOS Panels. Its sources are embedded in `ClassicMacIde.Core` and copied into `src/` of the project.
+
+| File | Content |
+|---|---|
+| `main.c` | event loop, menu bar, shortcuts, window placement |
+| `gemui.c` | several windows over AES and VDI, rectangle list redraw, direct screen text on byte boundaries |
+| `tracker.c`, `deck.c`, `link.c` | the three windows |
+| `st_music.c` | sequencer on MFP Timer A, allocation of the tracks to the three YM2149 voices, song list |
+| `compat/dos.h`, `compat/conio.h` | stand-ins so that the DOS sources compile |
+
+The sequencer and song loader are the DOS tracker's `dosplayer.c` and `dossongs.c` (copied as `sequencer.c` and
+`songfile.c`), and the serial window uses the RetroLink agent core. `Sound/AtariStPanelsMusic.cs` writes the bundled
+songs to `assets/sound/` when it has none (trimmed to `ArrangedTracks`, because more tracks cost too much of the 8 MHz
+processor) and exports `build/*.CTS` without samples before each build. `ProjectDiskImage` adds these files to the
+floppy. `SourceBuildPlan` adds `-I src/compat`. `EditorLayouts` shows the Sound editor for these projects.
+
+A new window: add a `Window` with its paint, key and click functions, register it with `ui_window_add`, and add a menu
+command in `main.c`. A new source file goes into `AtariStPanels.Own`. `AtariStPanelsTests` covers the template and
+builds it when `ATARI_GCC_HOME` is set; `CMS_ST_PANELS_OUT` keeps the built project.
+
 ## Acorn Archimedes, Risc PC and A7000
 
 `Platforms/Source/AcornComputers.cs` registers `archimedes` (26-bit) and `riscpc` (32-bit). `PlatformFamily.Base("riscpc")`

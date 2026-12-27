@@ -474,6 +474,8 @@ public static class EditorLayouts
         if (Source.RiscOsWimpApps.IsMusicProject(Path.Combine(projectDirectory, GameWorkspace.SourceFolder))) editors.Add(EditorIds.Sound);
         // And those of the Macintosh Tracker and Tune Deck.
         if (Source.MacDesktopApps.IsMusicProject(Path.Combine(projectDirectory, GameWorkspace.SourceFolder))) editors.Add(EditorIds.Sound);
+        // The songs of the Atari ST's Tracker and Tune Deck windows.
+        if (AtariStPanelsMusic.IsMusicProject(Path.Combine(projectDirectory, GameWorkspace.SourceFolder))) editors.Add(EditorIds.Sound);
         var assets = Path.Combine(projectDirectory, GameWorkspace.AssetsFolder);
         if (!Directory.Exists(assets)) return editors;
         bool Has(string extension) => Directory.EnumerateFiles(assets, "*" + extension, SearchOption.AllDirectories).Any();
