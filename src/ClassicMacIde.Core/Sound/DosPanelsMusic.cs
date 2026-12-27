@@ -45,16 +45,7 @@ public static class DosPanelsMusic
         if (!IsMusicProject(Path.Combine(projectDirectory, sourceFolder))) { return []; }
 
         var assets = Path.Combine(projectDirectory, "assets", "sound");
-        Directory.CreateDirectory(assets);
-        var written = new List<string>();
-        if (Directory.GetFiles(assets, "*" + SoundProject.Extension).Length == 0)
-        {
-            foreach (var example in SoundExamples.All)
-            {
-                Song(example).Save(Path.Combine(assets, example.Id + SoundProject.Extension));
-                written.Add(example.Id + SoundProject.Extension);
-            }
-        }
+        var written = EnsureSongs(assets);
 
         var build = Path.Combine(projectDirectory, "build");
         Directory.CreateDirectory(build);
@@ -72,6 +63,23 @@ public static class DosPanelsMusic
         foreach (var stale in Directory.GetFiles(build, "*.CTS").Where(file => !names.Contains(Path.GetFileName(file))))
         {
             File.Delete(stale);
+        }
+
+        return written;
+    }
+
+    /// <summary>Writes every bundled song into <paramref name="assets"/> when it holds none. Returns the files written.</summary>
+    public static List<string> EnsureSongs(string assets)
+    {
+        Directory.CreateDirectory(assets);
+        var written = new List<string>();
+        if (Directory.GetFiles(assets, "*" + SoundProject.Extension).Length == 0)
+        {
+            foreach (var example in SoundExamples.All)
+            {
+                Song(example).Save(Path.Combine(assets, example.Id + SoundProject.Extension));
+                written.Add(example.Id + SoundProject.Extension);
+            }
         }
 
         return written;

@@ -27,6 +27,7 @@
 - [MS-DOS Panels (`platforms/dos/desktop`)](#ms-dos-panels-platformsdosdesktop)
 - [Review pane (`CodeReview.cs`, `MainWindow.Review.cs`)](#review-pane-codereviewcs-mainwindowreviewcs)
 - [Amiga Panels (`platforms/amiga/panels`)](#amiga-panels-platformsamigapanels)
+- [Macintosh desktop applications (`platforms/mac/apps`)](#macintosh-desktop-applications-platformsmacapps)
 - [Adding a widget](#adding-a-widget)
 - [Testing](#testing)
 - [Themes](#themes)
@@ -1493,7 +1494,9 @@ and the platform id in `LinkEditions.Supports`. The editions use the editors of 
   table and wiring drafts in [retrolink-plan.md](retrolink-plan.md).
 * Target side: `platforms/retrolink` ([README](../platforms/retrolink/README.md)). The core is C89 and knows no hardware;
   an `rl_platform` supplies callbacks, and a NULL callback removes the capability. New machine: one folder with the UART
-  driver (interrupt driven on slow processors) and the callbacks, a target in `build.ps1` and an emulator test.
+  driver (interrupt driven on slow processors) and the callbacks, a target in `build.ps1` and an emulator test. The
+  Macintosh agent is an application instead: see
+  [Macintosh desktop applications](#macintosh-desktop-applications-platformsmacapps) (no serial test yet).
 * IDE side: `ClassicMacIde.Core/RetroLink`: `IRetroLinkTransport` (TCP, pipes, or any stream; the App wraps COM ports),
   `RetroLinkSession` (one request at a time, log records at any time, protocol 1 and XMODEM for the Mac agent) and
   `RetroLinkText`. The window is `ClassicMacIde.App/RetroLinkWindow`; it is shown for the platforms named by
@@ -1598,6 +1601,30 @@ processor; `SS_COMPAQ` and `WP_COMPAQ`, written into the project's config header
 cannot redraw the whole panel for every key, so both views draw only what changed: the word processor keeps the 80 x 25
 cells it has shown, the spreadsheet a hash of each cell, heading and the chart. New drawing has to keep that in mind:
 whatever paints over a part must also forget its mark.
+
+## Macintosh desktop applications (`platforms/mac/apps`)
+
+The Toolbox counterparts of the Panels Tracker, Tune Deck and RetroLink windows. `Platforms/Source/MacDesktopApps.cs`
+holds the two templates (`tune-deck`, `retrolink`): it copies the sources (embedded as `ClassicMacIde.MacApps.*`) into
+the project, and `MacProjectSourceWriter` calls its `WriteBuild`, which writes `CMakeLists.txt` and, for the player,
+`src/songs.r` (one `'CtsS'` resource per `assets/sound/*.cmsound`, in the DOS tracker's `.CTS` format).
+`MacDesktopAppsTests` covers this and compiles both applications with Retro68; set `CMS_MACAPPS_BUILD` to keep the
+output.
+
+* `md_main.c`: both windows, menus and drawing. Art for 1-bit screens is in `md_art.c`; colour is used when the main
+  screen is 4 bits or deeper. A compact Macintosh refreshes less often than a 68020.
+* `mac_music.c`: the `music_*` engine. The sequencer and song loader are the DOS tracker's (`md_sequencer.c`,
+  `md_songfile.c`; not under the DOS names, which would mark the workspace as a DOS tracker project). `mac_songio.c`
+  answers the loader's `fopen` and `fread` from the resources.
+* Sound on a 68020 or later: eight voices at 11 kHz through `SndPlayDoubleBuffer`, called with its own inline trap
+  (selector `$00200008`; the Multiversal Interfaces declare another one).
+* Sound on a 68000: `SndPlayDoubleBuffer` stays silent there and chained `bufferCmd`s leave a gap per buffer, so one
+  looped buffer is played and refilled behind the play position, which is derived from `TickCount`. Four voices at
+  5.6 kHz, mixed in bytes. This takes nearly all of a Plus, so there is no headroom for more voices or faster drawing.
+* Basilisk II is started with `--nosound true` unless the project has `songs.r` (`build-and-run-mac-se.ps1`,
+  `boot-mac-se.ps1 -Sound`). Mini vMac runs faster than a Plus by default; to judge speed set it to 1x.
+* `rl_mac.c`: the RetroLink window over the shared core (`platforms/retrolink`) and the Serial Driver. It offers files,
+  RAM read and write and the console.
 
 ## Adding a widget
 

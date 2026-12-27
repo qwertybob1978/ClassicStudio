@@ -771,6 +771,45 @@ off.
 
 ![The Tracker window of Amiga Panels](images/amiga-panels-tracker.png)
 
+### Macintosh: Tune Deck, Tracker and RetroLink
+
+Two ordinary applications for System 6 and 7. They need Retro68, like other Macintosh projects.
+
+**Make the project.** **File > New**, platform **Macintosh**, choose the hardware, then under **Desktop application**
+pick **Tracker and Tune Deck** or **RetroLink**. Build and run as usual.
+
+**Songs.** The first build puts the bundled songs into `assets/sound/`. Edit, add or remove them in the Sound editor;
+every build writes up to 32 of them into the application (18 are bundled).
+
+**Tune Deck** is the player. Click a song and click it again, or choose it with Up and Down and press Return. Space
+plays and pauses. The buttons are previous, play, pause, stop, next and repeat; the bars beside them set the volume, and
+a click in the position bar jumps in the song. **Tracker** shows the pattern that plays; **<** and **>** buttons (or Left
+and Right) show more channels, and a click above a channel mutes it (so do the keys 1-9 and 0).
+
+| Key | Action |
+|---|---|
+| Space / Return | Play or pause / play the selected song |
+| Tab, or Command-1 and Command-2 | Change window, Tune Deck, Tracker |
+| P, S, N, B, R | Pause, stop, next, previous, repeat one |
+| Left and Right, + and - | Previous or next position in the song (in the Tracker, Left and Right scroll channels) |
+| < and > | Volume down and up |
+
+On a Macintosh Plus, SE or Classic the music is mixed with four voices at about 5.6 kHz and uses most of the processor:
+the windows, the Tracker above all, react and redraw slowly while a song plays. A 68020 or later mixes eight voices at
+about 11 kHz. On a screen of 640 x 400 or larger both windows are shown side by side.
+
+![The Tune Deck on a Macintosh Plus](images/mac-tune-deck.png)
+
+![Tune Deck and Tracker on a colour Macintosh](images/mac-tune-deck-colour.png)
+
+**RetroLink** is the target side of **Window > RetroLink** in the IDE. Choose the modem or printer port and the speed,
+then press **Start** (Return, or Command-G). Files sent by the IDE arrive in the folder the application is in, as data
+files of type TEXT; the Finder is the file manager. The IDE can also read and write RAM and exchange console lines; it
+cannot run the file or set breakpoints. **The serial link has not been tried**, neither in an emulator nor on a real
+Macintosh.
+
+![The RetroLink window on a Macintosh](images/mac-retrolink.png)
+
 ### Split screen (C64 and C128)
 
 A split screen cuts the VIC-II picture at a text row: for example a bitmap playfield on top and a text panel below. It is
@@ -885,16 +924,17 @@ To try it on one PC with two emulators, start `python tools/NullModem/relay.py 6
 
 ### RetroLink: send, run and debug over serial
 
-**Window > RetroLink** (Commodore 64, MS-DOS, Archimedes and Risc PC projects) talks to a RetroLink agent running on the target or in its
+**Window > RetroLink** (Commodore 64, MS-DOS, Macintosh, Archimedes and Risc PC projects) talks to a RetroLink agent running on the target or in its
 emulator. It has only been tried with emulators; see the [RetroLink plan](retrolink-plan.md) for cables, and read its
 warning about RS-232 and TTL levels before wiring a real machine.
 
 ![The RetroLink window](images/apps/retrolink-window.png)
 
 1. Build the agent with `platforms/retrolink/build.ps1` and start it on the target ([how](../platforms/retrolink/README.md)).
+   On a Macintosh the agent is the [RetroLink template](#macintosh-tune-deck-tracker-and-retrolink).
 2. Choose the link: **Wait for an emulator** (enter a port number, then point the emulator's serial port to
    `127.0.0.1` and that port), **Connect to host:port**, or **Serial (COM) port** with the speed the agent uses
-   (C64: 2400; MS-DOS: 9600 unless you started it differently).
+   (C64: 2400; MS-DOS and Macintosh: 9600 unless you chose another).
 3. Press **Connect**. The window shows the machine and what its agent offers; other controls stay off.
 4. **Send file...** copies a file to the target (C64: drive 8; MS-DOS: current directory, 8.3 name) and checks it.
    **Run** starts it where the agent can (MS-DOS).

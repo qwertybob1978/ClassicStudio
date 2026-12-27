@@ -45,11 +45,14 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
 
 - [x] Word processor and spreadsheet are offered at the high-resolution profile of each desktop (Risc PC, Archimedes,
   Amiga Workbench, colour Macintosh, Atari ST mono); not every combination has been run.
-- [ ] Windowed tracker and music player for RISC OS, GEM, Amiga and Macintosh (only MS-DOS Panels has them).
-  Amiga Workbench is done: a player with playlist and pattern view (no note editing), run in WinUAE on A500 and A1200
-  high resolution. Not run: A1200 normal resolution, real hardware.
-- [ ] Windowed file manager and RetroLink for those desktops where the system has none of its own.
-  Amiga Workbench has RetroLink (WinUAE only). Open there: why an A500 loses bytes at 9600 baud.
+- [x] Windowed tracker and music player for RISC OS (**Tracker and Tune Deck**, run in RPCEmu and ArcEm), the Amiga
+  Workbench (playlist and pattern view, no note editing; run in WinUAE on the A500 and A1200 high resolution) and the
+  Macintosh (1-bit on compact Macs, colour on colour Macs; run with sound in Mini vMac and Basilisk II; a Plus redraws
+  slowly while a song plays). Not run on real hardware.
+- [ ] Windowed tracker and music player for GEM.
+- [x] RetroLink window for the RISC OS desktop, the Amiga Workbench and the Macintosh (their own file managers serve).
+  Open: it has not been tried over a serial link on RISC OS or the Macintosh; why an A500 loses bytes at 9600 baud.
+- [ ] Windowed file manager and RetroLink for GEM.
 
 ### New targets and features
 

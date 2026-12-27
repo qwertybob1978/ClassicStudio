@@ -32,6 +32,8 @@ public sealed class MacRetroPlatform : IDesignerPlatform
                 Source.Apps.SpreadsheetApp.SourceFiles(Id))
             : Source.Apps.WordProcessorTemplate.Handles(templateId)
             ? Source.Apps.WordProcessorTemplate.Create(Id, templateId, projectName, profile)
+            : Source.MacDesktopApps.Handles(templateId)
+            ? Source.MacDesktopApps.Create(templateId, projectName, profile)
             : Source.LvglExamples.Handles(templateId)
             ? Source.MacLvglForm.CreateExample(templateId, projectName, profile)
             : templateId is Source.MacLvglForm.TemplateId or Source.MacLvglForm.FullScreenTemplateId
@@ -106,7 +108,7 @@ public sealed class MacRetroPlatform : IDesignerPlatform
             : Array.Empty<RetroProjectTemplate>();
         if (softwareType == RetroSoftwareType.Desktop && builds)
         {
-            lvgl = [.. lvgl, Source.Apps.SpreadsheetApp.Template(Id)];
+            lvgl = [.. lvgl, Source.Apps.SpreadsheetApp.Template(Id), .. Source.MacDesktopApps.Templates()];
         }
 
         RetroProjectTemplate[] offered = builds

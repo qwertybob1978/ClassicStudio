@@ -9,6 +9,7 @@ too. **Not tested on real hardware.**
 | `c64/` | Commodore 64 with a SwiftLink-type ACIA cartridge at $DE00 (cc65) |
 | `dos/` | MS-DOS with an 8250/16550 port (Open Watcom) |
 | (RISC OS) | the Wimp agent is a New Project template: `src/ClassicMacIde.Core/Platforms/Source/RiscOs/Wimp/wimp_retrolink.c` |
+| [`../mac/apps/rl_mac.c`](../mac/apps/rl_mac.c) | Macintosh application over the Serial Driver (Retro68; not tried over a serial link) |
 | `host/` | reference agent for the PC (standard input and output), used by the tests |
 | `build.ps1` | `-Target c64`, `dos` or `host` |
 
