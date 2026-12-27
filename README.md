@@ -150,6 +150,16 @@ editors that fit the project's platform and kind, and targets without a form des
 - **Ship**: disk, cartridge and tape images, real floppies through Greaseweazle and OpenCBM
   ([floppy hardware](docs/floppy-hardware.md)), and [video recording](docs/userManual.md#record-a-video-dos) of a program.
 
+## C++ editions (in progress)
+
+[`platforms/cpp`](platforms/cpp/README.md) holds C++98 copies of the portable games, written as classes with the rules
+apart from the drawing and the keys. The C sources are unchanged. So far: Cellar Chase, Depot Shift, Flip Fields,
+Twenty-One Table, Lucky Reels, the Switchboard puzzle, Breakwater Ledger, Watershed Councils and Touchline Cup, for
+MS-DOS, Amiga, Macintosh, Atari ST (colour), Archimedes and Risc PC. They are built and compared with the C programs by
+`platforms/cpp/build.py`; the IDE does not create or build C++ projects yet, and
+[`platforms/panelspp`](platforms/panelspp/README.md) is an early C++ window library for DOS. The list of what is done
+and what is not is in the [C++ README](platforms/cpp/README.md).
+
 ## Supported platforms
 
 Each guide lists the templates, compiler, emulator, media and how far the platform is tested.

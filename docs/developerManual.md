@@ -1173,6 +1173,16 @@ overlap or leaving the screen), and compile tests per toolchain that skip when i
 `LiveAppBuildTests` (with `CMS_LIVE_APPS=<platform>:<profile>`, `CMS_REPO_ROOT`, `CMS_LIVE_OUT`) builds the workspaces
 through `SourceBuildPlan` and writes `launch.txt` for a manual run.
 
+## C++ editions of the games (`platforms/cpp`)
+
+Each game has a folder under `platforms/cpp/games/`: a model class that knows no screen and no keys, a session class
+that maps keys and reports what happened, view files for the graphics and text editions, and `main.cpp`, which alone
+presents frames and plays sounds (`retro_sound.h` wraps those calls per translation unit). The C backends and the
+asset headers are used as they are. The code is C++98 without exceptions, RTTI, the standard library or global objects
+with constructors. `tools/generate` exports a template's sources through `PortableGameTemplate`; `build.py` tests the
+model on the PC, compares the C and C++ programs call by call on the host backend and cross builds each platform. To add
+a game, write the classes, add a `PROGRAMS` entry in `build.py` and a `tests/test_<name>.cpp`.
+
 ## Table games (board, cards, casino)
 
 `Flip Fields`, `Twenty-One Table` and `Lucky Reels` live in `Platforms/Source/Games` (`flip_*`, `twentyone_*`, `reels_*`,

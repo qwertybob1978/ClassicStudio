@@ -1845,6 +1845,18 @@ A `.wps` document is text with style markers. The [platform guides](#platforms) 
 capacity and the available UI. See the [save and open procedure](platforms-and-examples.md#save-and-open-are-tested)
 for the template's self-test.
 
+### C++ editions of the games
+
+Some games also exist in C++, in `platforms/cpp/games/`. The IDE has no C++ project template yet: build them from a
+terminal in the repository, after ClassicStudio has been built once and the platform's toolchain is installed.
+
+1. Choose a folder outside the repository for the build output.
+2. Run `python platforms/cpp/build.py <game> <step> --work <folder>`, for example
+   `python platforms/cpp/build.py cellar-chase dos --work C:\temp\cpp`.
+3. The programs are written under the work folder (`dos-vga/cpp/GAME.EXE` for that example).
+
+The steps and the games are listed in [`platforms/cpp/README.md`](../platforms/cpp/README.md).
+
 ## 9. The assistant and code assistance
 
 Help while writing code.
