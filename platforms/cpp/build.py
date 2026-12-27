@@ -58,6 +58,10 @@ PROGRAMS = {
                       "keys": "adddwwwsx  ", "rare": "pr"},
     "orbit-pinball": {"template": "orbit-pinball+gfx", "model": ["world.cpp", "physics.cpp"],
                       "keys": "aadd    zm", "rare": "wsprx"},
+    "sunset-circuit": {"template": "sunset-circuit+gfx", "model": ["world.cpp", "road.cpp"],
+                       "keys": "wwwwaadds", "rare": "xpr",
+                       # the reduced edition is what the Amiga builds
+                       "variants": {"reduced": ["-DRACE_REDUCED=1"]}},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")
@@ -143,7 +147,8 @@ class Builder:
             self.golden_text(name, generated)
             return
         gfx = True
-        variants = {"colour": [], "mac": ["-DRETRO_HOST_MONO=1"], "hercules": ["-DRETRO_HOST_MONO=2"]}
+        variants = {"colour": [], "mac": ["-DRETRO_HOST_MONO=1"], "hercules": ["-DRETRO_HOST_MONO=2"],
+                    **program.get("variants", {})}
         wrap = CPP / "tools" / "trace.c"
         wraps = "-Wl," + ",".join(f"--wrap={f}" for f in ("retro_gfx_tone", "retro_gfx_present"))
         total = 0
