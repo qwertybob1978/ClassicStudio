@@ -67,7 +67,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Comet Courier | `comet_*` | P | graphics | done |
 | Sunset Circuit | `race_*` | P | graphics | not started |
 | Vector Arena | `vector_arena_*`, `retro_mesh.*` | P | graphics | not started |
-| Orbit Pinball | `pinball_*` | P | graphics | not started |
+| Orbit Pinball | `pinball_*` | P | graphics | done |
 | Crypt Delve | `crypt_delve_*`, `retro_gen.*` | P | graphics, text | not started |
 | Pong Duel | `pong_duel_*`, `retro_input.*` | P | graphics, text | not started |
 | Bellroot Caravan | `bellroot_*` | P | graphics, text | not started |

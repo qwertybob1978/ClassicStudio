@@ -56,6 +56,8 @@ PROGRAMS = {
                          "keys": "wsaddddssx  ", "rare": "pr"},
     "comet-courier": {"template": "comet-courier+gfx", "model": ["world.cpp"],
                       "keys": "adddwwwsx  ", "rare": "pr"},
+    "orbit-pinball": {"template": "orbit-pinball+gfx", "model": ["world.cpp", "physics.cpp"],
+                      "keys": "aadd    zm", "rare": "wsprx"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")
