@@ -52,7 +52,7 @@ public static class FreeRTOSx86TargetProfiles
                 buildSupported: false) { PlatformId = DosRetroPlatform.PlatformId },
             new(
                 Source.HiResEditions.DosCompaq,
-                "DOS — Compaq Portable III / 386, amber plasma 640 × 400, 1-bit games",
+                "DOS — Compaq Portable III / 386, amber plasma 640 × 400, 1-bit games and applications",
                 MacArchitecture.Intel80386,
                 640,
                 400,

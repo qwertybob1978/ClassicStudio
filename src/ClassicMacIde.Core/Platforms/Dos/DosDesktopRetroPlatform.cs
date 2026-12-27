@@ -16,6 +16,8 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
     public const string Vga8088ProfileId = "dos-desktop-8088-vga";
     /// <summary>The 32-bit protected mode build for a 386 with VGA or SVGA (DOS/32A).</summary>
     public const string ProtectedProfileId = "dos-desktop-386-vga";
+    /// <summary>The 16-bit desktop on a Compaq Portable III or 386: its 640 x 400 plasma panel, run in 86Box.</summary>
+    public const string CompaqProfileId = "dos-desktop-compaq";
     public const string DesktopTemplateId = "desktop";
     public const string SuiteTemplateId = "desktop-suite";
     public const string LvglTemplateId = "desktop-lvgl";
@@ -54,6 +56,9 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
         new MacTargetProfile(Vga8088ProfileId, "DOS Panels: 8088/V20/286, VGA 640 x 480", MacArchitecture.Intel8088, 640, 480,
             DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "vga", isFullScreen: true)
         { PlatformId = PlatformId },
+        new MacTargetProfile(CompaqProfileId, "DOS Panels: Compaq Portable III / 386, amber plasma 640 x 400", MacArchitecture.Intel80386, 640, 400,
+            DisplayColorMode.Monochrome, 1, TargetVerificationState.Candidate, graphicsBackendId: "compaq", isFullScreen: true)
+        { PlatformId = PlatformId },
     });
 
     public IReadOnlyList<RetroPlatformVersion> Versions { get; } =
@@ -66,6 +71,9 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
                 new GraphicsProfile(640, 480, 4, PaletteModel.Fixed, HardwareSprites: false), CanBuildAndRun: true),
             new RetroHardwareSpec(Profiles[3].Id, Profiles[3].DisplayName, "Intel 8088, NEC V20 or 80286", 640, "VGA 640x480, 16 colours",
                 new GraphicsProfile(640, 480, 4, PaletteModel.Fixed, HardwareSprites: false), CanBuildAndRun: true),
+            new RetroHardwareSpec(Profiles[4].Id, Profiles[4].DisplayName, "Intel 80286 or 80386", 640, "Compaq plasma 640x400, 1-bit",
+                new GraphicsProfile(640, 400, 1, PaletteModel.Fixed, HardwareSprites: false), CanBuildAndRun: true,
+                Notes: "Runs in 86Box as a Compaq Portable 386 (your own ROMs and DOS boot disk)."),
         ]),
     ];
 

@@ -68,7 +68,8 @@ built with Open Watcom and started in DOSBox 0.74 for one screenshot each; they 
 These portables have an amber gas plasma panel. It behaves as a CGA and also shows 640 x 400: a program sets the CGA
 graphics mode and then bit 0 of port 23C6h ([description](https://www.seasip.info/VintagePC/compaq3.html)).
 
-1. **File > New**, platform **MS-DOS**, hardware **Compaq Portable III / 386, amber plasma 640 x 400**, type **Game**.
+1. **File > New**, platform **MS-DOS**, hardware **Compaq Portable III / 386, amber plasma 640 x 400**. Choose type
+   **Game**, or **Desktop** for the **Spreadsheet** or the **Word processor**.
 2. **Run > Build and Run** builds `build/FRTOSGUI.EXE` and starts it in [86Box](https://github.com/86Box/86Box) as a
    Compaq Portable 386, whatever emulator the toolbar names: DOSBox-X and PCem do not show the panel's 400 lines.
 3. Or copy the program to a real Compaq.
@@ -80,15 +81,48 @@ For step 2 you need:
   program; none are included here);
 - a bootable DOS floppy image you own, set in **Tools > Options > DOS boot disk (PCem)**.
 
-The IDE writes the machine and its boot floppy to `build/86box/`. On its first start the Compaq BIOS reports
-`162-System Options Not Set`: press **F1** in the 86Box window to go on.
+The IDE writes the machine, its settings memory and its boot floppy to `build/86box/`, so a new machine boots without
+asking for the setup disk. What you change in the machine's setup stays there.
+
+### Games
 
 The games draw on the whole panel in black and white with the 16 x 14 art of the compact Macintosh and Atari ST
-monochrome editions. Offered are the games that have this art, plus Vector Arena, Crypt Delve and Pong Duel. MS-DOS
-Panels also has a `compaq` display driver, chosen by itself on these machines.
+monochrome editions. Offered are the games that have this art, plus Vector Arena, Crypt Delve and Pong Duel.
 
-Depot Shift and the Panels desktop were run in 86Box 6.0 as a Compaq Portable 386 (keyboard not exercised; the other
-games were compiled, not run; no real Compaq).
+### Spreadsheet and word processor
+
+Both use the whole panel, dark dots on lit amber, with a font and toolbar pictures drawn for it. They take the keys of
+the [VGA spreadsheet](#build-and-run) and of the text mode word processor, and a mouse if the DOS disk loads a driver.
+
+- **Spreadsheet:** title bar, toolbar, formula bar, 13 rows of the 26 x 100 grid and a bar chart (F9 hides it and shows
+  19 rows). Numbers are right aligned, formulas are in italic, errors in bold.
+- **Word processor:** menu bar (F10), toolbar, ruler and 21 lines of 78 characters; bold, italic and underlined text
+  look as they are. Ctrl+B, Ctrl+T and Ctrl+U set the styles, Ctrl+S saves, Ctrl+O opens, Ctrl+Q quits. The document
+  holds 20,000 characters.
+
+![The spreadsheet on the Compaq plasma panel](../images/apps/compaq-spreadsheet.png)
+
+![The word processor on the Compaq plasma panel](../images/apps/compaq-word-processor.png)
+
+### Panels desktop
+
+For MS-DOS Panels choose platform **MS-DOS Panels**, hardware **DOS Panels: Compaq Portable III / 386**. The desktop has
+a `compaq` display driver, which it also chooses by itself when a Hercules build runs on these machines. **Build and
+Run** starts it in 86Box. The 86Box machine has no mouse.
+
+The desktop lives in the 640 KB of DOS. Without an expanded memory manager on your DOS disk, the template with games and
+applications has room for only a program or two beside the desktop and then says **Not enough memory to start the
+program**: remove the programs you do not need from `src/apps.cfg`, which also makes `DWM.EXE` smaller.
+
+### What has been tried
+
+In 86Box 6.0 as a Compaq Portable 386 (not on a real Compaq):
+
+- all 23 games were started and drew their first screen; none was played through, and sound was not checked;
+- the spreadsheet and the word processor saved and reopened a file, took typed text and formulas, and (word processor)
+  opened a menu and used the styles, with the keys fed in by the test build; their mouse was not tried;
+- the Panels desktop started from **Build and Run**, with the word processor in a window (the template with games and
+  applications, its games removed from `apps.cfg`).
 
 ![Depot Shift on the Compaq plasma panel](../images/games/depot-compaq.png)
 

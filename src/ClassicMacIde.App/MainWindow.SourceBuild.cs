@@ -109,9 +109,10 @@ public partial class MainWindow
                 return plan;
             }
 
-            // DOS has two emulators: the one chosen in the toolbar.
+            // DOS has two emulators, chosen in the toolbar; only 86Box shows the Compaq panel.
+            var dosEmulator = profile.GraphicsBackendId == "compaq" ? "86box" : UsePcem ? "pcem" : "dosbox-x";
             var runner = EmulatorRunners.All.FirstOrDefault(item => item.PlatformId == plan.RunnerPlatformId && item.Supports(profile) &&
-                (item.PlatformId != "dos-x86" || item.Id == (UsePcem ? "pcem" : "dosbox-x")));
+                (item.PlatformId != "dos-x86" || item.Id == dosEmulator));
             var executable = runner?.Locate(repositoryRoot);
             if (runner is null || executable is null)
             {

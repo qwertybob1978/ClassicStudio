@@ -282,6 +282,11 @@ exit /b 0
 
 :BuildSheet
 rem Spreadsheet application: native 640x480 VGA program (sheet.c engine plus ss_dos.c), no kernel and no LVGL.
+rem The Compaq plasma edition is the same program with cpq_screen.c (640x400, 1 bit) in the project.
+set "CPQ_SOURCE="
+set "SHEET_SCREEN=VGA 640x480"
+if exist "%SOURCE_DIR%\cpq_screen.c" set CPQ_SOURCE="%SOURCE_DIR%\cpq_screen.c"
+if defined CPQ_SOURCE set "SHEET_SCREEN=Compaq plasma 640x400"
 if /I "%~2"=="SMOKE" (
     echo Use Build and Run for the spreadsheet. It has no LVGL smoke mailbox.
     exit /b 2
@@ -294,10 +299,10 @@ pushd "%OUTPUT%"
 if errorlevel 1 exit /b 2
 call :ExtendedSources
 if errorlevel 1 goto :BuildFailed
-wcl -q -bt=dos %CPU_ARGS% %FPU_ARGS% -ml -os %XPC_ARGS% %XPC_OBJECTS% -i="%SOURCE_DIR%" -i="%~dp0." -fe=FRTOSGUI.EXE "%SOURCE_DIR%\sheet.c" "%SOURCE_DIR%\ss_dos.c"
+wcl -q -bt=dos %CPU_ARGS% %FPU_ARGS% -ml -os %XPC_ARGS% %XPC_OBJECTS% -i="%SOURCE_DIR%" -i="%~dp0." -fe=FRTOSGUI.EXE "%SOURCE_DIR%\sheet.c" "%SOURCE_DIR%\ss_dos.c" %CPQ_SOURCE%
 if errorlevel 1 goto :BuildFailed
 popd
-echo Built "%OUTPUT%\FRTOSGUI.EXE" (spreadsheet, VGA 640x480).
+echo Built "%OUTPUT%\FRTOSGUI.EXE" (spreadsheet, %SHEET_SCREEN%).
 exit /b 0
 
 :BuildRetroGraphics
@@ -340,6 +345,9 @@ exit /b 0
 
 :BuildTextProgram
 rem Text-mode applications (word processor): one program plus its portable core, no display driver, no LVGL.
+rem The Compaq plasma edition adds cpq_screen.c.
+set "CPQ_SOURCE="
+if exist "%SOURCE_DIR%\cpq_screen.c" set CPQ_SOURCE="%SOURCE_DIR%\cpq_screen.c"
 if not exist "%OUTPUT%" mkdir "%OUTPUT%"
 if errorlevel 1 exit /b 2
 call "%WATCOM%\owsetenv.bat" >nul
@@ -349,7 +357,7 @@ if errorlevel 1 exit /b 2
 call :ExtendedSources
 if errorlevel 1 goto :BuildFailed
 wcl -q -za99 -bt=dos %CPU_ARGS% %FPU_ARGS% -ml -os %XPC_ARGS% %XPC_OBJECTS% -i="%SOURCE_DIR%" -i="%~dp0." -fe=FRTOSGUI.EXE ^
-    "%SOURCE_DIR%\wp_dos_text.c" "%SOURCE_DIR%\wp_core.c"
+    "%SOURCE_DIR%\wp_dos_text.c" "%SOURCE_DIR%\wp_core.c" %CPQ_SOURCE%
 if errorlevel 1 goto :BuildFailed
 popd
 echo Built "%OUTPUT%\FRTOSGUI.EXE" for DOS (cpu=%DOS_CPU%, fpu=%DOS_FPU%).

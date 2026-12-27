@@ -360,7 +360,43 @@ public sealed class Box86Runner : IEmulatorRunner
         }
 
         File.WriteAllText(Path.Combine(folder, "86box.cfg"), CreateConfig());
+        // A machine without settings stops at "162-System Options Not Set": give a new one a set-up CMOS.
+        var cmos = Path.Combine(folder, "nvr", "portableiii386.nvr");
+        if (!File.Exists(cmos))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(cmos)!);
+            File.WriteAllBytes(cmos, CreateCmos());
+        }
+
         return new EmulatorLaunch(executable, ["-P", folder, "-R", roms], Path.GetDirectoryName(executable)!);
+    }
+
+    /// <summary>
+    /// The settings memory of a set-up Portable 386: one 1.44 MB drive, 640 KB, no hard disk, with the checksum of bytes
+    /// 10h to 2Dh in 2Eh and 2Fh as the BIOS expects it.
+    /// </summary>
+    public static byte[] CreateCmos()
+    {
+        var cmos = new byte[64];
+        cmos[6] = cmos[7] = cmos[8] = 1;            // weekday, day, month
+        cmos[9] = 0x26;                             // year
+        cmos[0x0A] = 0x26;                          // the clock's divider and rate
+        cmos[0x0B] = 0x02;                          // 24 hour, BCD
+        cmos[0x0D] = 0x80;                          // battery good
+        cmos[0x10] = 0x40;                          // drive A: 3.5" 1.44 MB
+        cmos[0x14] = 0x21;                          // one floppy drive, 80 column colour
+        cmos[0x15] = 640 & 0xFF;
+        cmos[0x16] = 640 >> 8;
+        var sum = 0;
+        for (var index = 0x10; index < 0x2E; index++)
+        {
+            sum += cmos[index];
+        }
+
+        cmos[0x2E] = (byte)(sum >> 8);
+        cmos[0x2F] = (byte)sum;
+        cmos[0x32] = 0x19;                          // century
+        return cmos;
     }
 
     /// <summary>A Compaq Portable 386 with 1 MB and a 1.44 MB drive holding <c>boot.img</c>.</summary>

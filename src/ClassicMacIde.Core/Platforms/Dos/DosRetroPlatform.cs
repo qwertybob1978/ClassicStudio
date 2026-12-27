@@ -67,10 +67,15 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                 : [.. graphics];
             return [.. games, .. Source.LinkEditions.Variants(PlatformId, hardware.Id, games)];
         }
-        // Only the games have an edition for the Compaq panel so far.
+        // The two applications have native 640 x 400 one-bit editions for the Compaq panel.
         if (softwareType == RetroSoftwareType.Desktop && hardware.Id == Source.HiResEditions.DosCompaq)
         {
-            return [];
+            return [Source.Apps.SpreadsheetApp.Template(PlatformId) with
+                {
+                    Description = "A spreadsheet for the Compaq plasma panel, 640 x 400 in one bit: toolbar of pictures, formula bar, mouse " +
+                        "selection and a bar chart. 26 x 100 cells, double precision.",
+                },
+                .. Source.Apps.WordProcessorTemplate.For(PlatformId, hardware, softwareType)];
         }
 
         if (softwareType == RetroSoftwareType.Desktop && Source.HiResEditions.IsHiRes(hardware.Id))
@@ -127,12 +132,12 @@ public sealed class DosRetroPlatform : IDesignerPlatform
         {
             if (!SpreadsheetOffered(profile.Id))
             {
-                throw new ArgumentException($"The spreadsheet needs a VGA display, not '{profile.Id}'.", nameof(profile));
+                throw new ArgumentException($"The spreadsheet needs a VGA display or the Compaq panel, not '{profile.Id}'.", nameof(profile));
             }
 
             var sheet = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null,
                 new MacFormProperties { ShowTitleBar = false }, null, PlatformId);
-            return new MacTemplateOutput(sheet, Source.Apps.SpreadsheetApp.SourceFiles(PlatformId));
+            return new MacTemplateOutput(sheet, Source.Apps.SpreadsheetApp.SourceFiles(PlatformId, profile));
         }
 
         if (templateId == Source.RidgefallProject.TemplateId)
@@ -219,8 +224,8 @@ public sealed class DosRetroPlatform : IDesignerPlatform
         return new MacTemplateOutput(project, files);
     }
 
-    /// <summary>The spreadsheet is a native 640x480 VGA application: it is offered for the 386 VGA display.</summary>
-    private static bool SpreadsheetOffered(string profileId) => IsVga(profileId);
+    /// <summary>The spreadsheet is a native application: 640x480 on the 386 VGA display, 640x400 on the Compaq panel.</summary>
+    private static bool SpreadsheetOffered(string profileId) => IsVga(profileId) || profileId == Source.HiResEditions.DosCompaq;
 
     /// <summary>The 386 VGA profiles: mode 13h and 640 x 480.</summary>
     private static bool IsVga(string profileId) => profileId is "dos-80386-vga" or Source.HiResEditions.DosVga;
@@ -307,9 +312,9 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                 profile.ScreenWidth, profile.ScreenHeight, profile.ColorDepthBits,
                 profile.ColorMode == DisplayColorMode.Monochrome ? PaletteModel.Fixed : profile.ColorDepthBits >= 16 ? PaletteModel.Rgb : PaletteModel.Clut,
                 HardwareSprites: sprites),
-            CanBuildAndRun: profile.BuildSupported || IsVga(profile.Id),
+            CanBuildAndRun: profile.BuildSupported || IsVga(profile.Id) || profile.Id == Source.HiResEditions.DosCompaq,
             Notes: profile.Id == Source.HiResEditions.DosCompaq
-                ? "Builds the game with its 1-bit art and runs it in 86Box (your own ROMs and DOS boot disk)."
+                ? "Games and the two applications with 1-bit art for the panel; runs in 86Box (your own ROMs and DOS boot disk)."
                 : IsVga(profile.Id)
                 ? "Games and applications that draw the screen themselves build and run; a designer form is design and code generation only."
                 : profile.BuildSupported

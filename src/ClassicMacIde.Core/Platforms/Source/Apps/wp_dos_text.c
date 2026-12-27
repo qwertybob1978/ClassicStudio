@@ -10,6 +10,10 @@
  * Ctrl+A select all, Ctrl+Q quit. Shift is not available through getch, so Ctrl+K starts / stops marking a block.
  * Mouse (INT 33h through dos_mouse.h, optional): click a menu title or item, a toolbar button, or the text to put the
  * caret there. Without a driver the keyboard does everything.
+ *
+ * With WP_COMPAQ (set in wp_config.h) it is the edition for the Compaq Portable III and 386: the same 80 x 25 cells on
+ * the 640 x 400 one-bit plasma panel, drawn by wp_compaq_view.h with its own font, toolbar pictures and ruler, so
+ * bold, italic and underlined text look as they are.
  */
 #include <conio.h>
 #include <dos.h>
@@ -37,6 +41,14 @@
 #define A_BAR 0x70
 #define A_BUTTON 0x30
 #define A_ON 0x1F
+#ifdef WP_COMPAQ
+#undef A_BAR
+#define A_BAR 0x17
+#define A_STYLED 0x80          /* plus the WP_ style bits of a text cell */
+#define A_HOT A_REV            /* the open menu title and the chosen item */
+#else
+#define A_HOT 0x07
+#endif
 
 enum {
     ACT_NONE, ACT_NEW, ACT_OPEN, ACT_SAVE, ACT_SAVEAS, ACT_QUIT, ACT_ALL, ACT_FIND, ACT_AGAIN, ACT_REPLACE,
@@ -54,8 +66,11 @@ static char message[40];
 static unsigned char quit;
 static unsigned char mark;
 static DosMouse mouse;
+static unsigned char toolbar_x[12];
+#ifndef WP_COMPAQ
 static unsigned char mono;
 static unsigned short far *video;
+#endif
 
 static const char *const menu_titles[] = { "File", "Edit", "Format", "Tools" };
 static const char *const file_items[] = { "New  ^N", "Open ^O", "Save ^S", "Save as", "Quit ^Q" };
@@ -72,6 +87,10 @@ static const unsigned char menu_count[] = { 5, 5, 6, 2 };
 static const unsigned char menu_x[] = { 2, 8, 14, 23 };
 
 /* ---- video ---- */
+
+#ifdef WP_COMPAQ
+#include "wp_compaq_view.h"
+#else
 
 static void put(unsigned char x, unsigned char y, char c, unsigned char attr)
 {
@@ -114,12 +133,18 @@ static void init_video(void)
     dosmouse_reset(&mouse);
 }
 
+#endif /* !WP_COMPAQ */
+
 static unsigned char style_attr(unsigned char style)
 {
+#ifdef WP_COMPAQ
+    return (unsigned char)(style ? A_STYLED | (style & 7) : A_NORMAL);
+#else
     if (style & WP_BOLD) return A_BOLD;
     if (style & WP_ITALIC) return A_ITALIC;
     if (style & WP_UNDERLINE) return mono ? 0x01 : A_UNDER;
     return A_NORMAL;
+#endif
 }
 
 /* ---- layout ---- */
@@ -149,7 +174,7 @@ static void say(const char *m)
 
 /* ---- drawing ---- */
 
-static unsigned char toolbar_x[12];
+#ifndef WP_COMPAQ
 
 static void button(unsigned char *x, unsigned char index, const char *label, unsigned char on)
 {
@@ -161,20 +186,23 @@ static void button(unsigned char *x, unsigned char index, const char *label, uns
     *x = (unsigned char)(*x + 2);
 }
 
+#endif /* !WP_COMPAQ */
+
 static void draw_menu_bar(unsigned char hot)
 {
     unsigned char i;
     fill(0, 0, COLS, A_BAR);
     for (i = 0; i < 4; ++i) {
-        write((unsigned char)(menu_x[i] - 1), 0, " ", hot == i ? 0x07 : A_BAR);
-        write(menu_x[i], 0, menu_titles[i], hot == i ? 0x07 : A_BAR);
-        write((unsigned char)(menu_x[i] + strlen(menu_titles[i])), 0, " ", hot == i ? 0x07 : A_BAR);
+        write((unsigned char)(menu_x[i] - 1), 0, " ", hot == i ? A_HOT : A_BAR);
+        write(menu_x[i], 0, menu_titles[i], hot == i ? A_HOT : A_BAR);
+        write((unsigned char)(menu_x[i] + strlen(menu_titles[i])), 0, " ", hot == i ? A_HOT : A_BAR);
     }
     write(34, 0, "F10 menu   ", A_BAR);
     write(46, 0, file_name[0] ? file_name : "Untitled", A_BAR);
     write((unsigned char)(46 + (file_name[0] ? strlen(file_name) : 8)), 0, doc.dirty ? " *" : "  ", A_BAR);
 }
 
+#ifndef WP_COMPAQ
 static void draw_toolbar(void)
 {
     unsigned char x = 1;
@@ -198,6 +226,8 @@ static void draw_toolbar(void)
     toolbar_x[11] = x;
     for (i = 0; i < COLS; ++i) put(i, 2, i % 10 == 0 ? '+' : (char)0xC4, A_NORMAL);
 }
+
+#endif /* !WP_COMPAQ */
 
 static void number(char *out, unsigned int n)
 {
@@ -260,6 +290,9 @@ static void redraw(void)
     unsigned int row = wp_row_of(&doc, WIDTH, doc.cursor, &col);
     if (row < top_row) top_row = row;
     if (row >= top_row + TEXT_ROWS) top_row = row - TEXT_ROWS + 1;
+#ifdef WP_COMPAQ
+    menu_width = 0;
+#endif
     draw_menu_bar(255);
     draw_toolbar();
     draw_text();
@@ -273,22 +306,33 @@ static void redraw(void)
 static unsigned short read_key(unsigned char *mouse_x, unsigned char *mouse_y, unsigned char *clicked)
 {
     *clicked = 0;
+#ifdef WP_COMPAQ
+    present();
+#else
     dosmouse_show(&mouse);
+#endif
     for (;;) {
         if (kbhit()) {
             int c = getch();
+#ifndef WP_COMPAQ
             dosmouse_hide(&mouse);
+#endif
             if (c == 0) return (unsigned short)(0x100 | getch());
             return (unsigned short)c;
         }
         if (mouse.present) {
             dosmouse_poll(&mouse);
+#ifdef WP_COMPAQ
+            follow_pointer();
+#endif
             if (mouse.pressed & DOSMOUSE_LEFT) {
                 /* 80 column text mode: one cell is 8 virtual pixels wide and high */
                 *mouse_x = (unsigned char)dosmouse_text_cell(mouse.x, COLS);
                 *mouse_y = (unsigned char)dosmouse_text_cell(mouse.y, 80);
                 *clicked = 1;
+#ifndef WP_COMPAQ
                 dosmouse_hide(&mouse);
+#endif
                 return 0;
             }
         }
@@ -464,6 +508,7 @@ static unsigned char run_menu(unsigned char start)
     unsigned char clicked;
     unsigned short k;
     for (;;) {
+        draw_toolbar();                 /* clears what the menu before this one left there */
         draw_menu_bar(m);
         draw_text();
         width = 0;
@@ -471,9 +516,14 @@ static unsigned char run_menu(unsigned char start)
             if (strlen(menu_items[m][i]) > width) width = (unsigned char)strlen(menu_items[m][i]);
         }
         for (i = 0; i < menu_count[m]; ++i) {
-            fill((unsigned char)(menu_x[m] - 1), (unsigned char)(1 + i), (unsigned char)(width + 2), i == item ? 0x07 : A_BAR);
-            write(menu_x[m], (unsigned char)(1 + i), menu_items[m][i], i == item ? 0x07 : A_BAR);
+            fill((unsigned char)(menu_x[m] - 1), (unsigned char)(1 + i), (unsigned char)(width + 2), i == item ? A_HOT : A_BAR);
+            write(menu_x[m], (unsigned char)(1 + i), menu_items[m][i], i == item ? A_HOT : A_BAR);
         }
+#ifdef WP_COMPAQ
+        menu_left = (menu_x[m] - 1) * 8;
+        menu_width = (width + 2) * 8;
+        menu_height = menu_count[m] * 16;
+#endif
         k = read_key(&mx, &my, &clicked);
         if (clicked) {
             if (my >= 1 && my <= menu_count[m] && mx >= menu_x[m] - 1 && mx <= menu_x[m] + width) {
@@ -577,6 +627,9 @@ int main(void)
     unsigned char my = 0;
     unsigned char clicked;
     init_video();
+#ifdef WP_COMPAQ
+    if (!screen_open) { puts("WP: not enough memory."); return 1; }
+#endif
     wp_init(&doc, text_store, style_store, WP_CAPACITY);
     wp_deserialize(&doc, wp_welcome, (unsigned int)strlen(wp_welcome));
 #ifdef WP_SELFTEST
@@ -601,6 +654,10 @@ int main(void)
         }
         redraw();
     }
+#ifdef WP_COMPAQ
+    cpq_close();
+#else
     set_cursor(0, 24);
+#endif
     return 0;
 }

@@ -207,9 +207,11 @@ machines, and on the Amiga can also draw real widgets.
 - **DOS VGA 640 x 480 editions** (mode 12h, 16 colours, 386 or later): the portable games with native 16 x 16 art in a 512 x 384 field, plus the spreadsheet and the text word processor ([guide](docs/platforms/dos-pc.md#vga-640-x-480-games)).
 
   ![Depot Shift on DOS VGA at 640 x 480](docs/images/games/depot-dos-vga-hires.png)
-- **Compaq Portable III and 386 editions** (amber plasma, 640 x 400): the games with 1-bit art and an MS-DOS Panels display driver; tried in 86Box, not on a real Compaq ([guide](docs/platforms/dos-pc.md#compaq-portable-iii-and-portable-386)).
+- **Compaq Portable III and 386 editions** (amber plasma, 640 x 400): the games with 1-bit art, a spreadsheet and a word processor drawn for the panel, and the MS-DOS Panels desktop; run in 86Box, not on a real Compaq ([guide](docs/platforms/dos-pc.md#compaq-portable-iii-and-portable-386)).
 
   ![Depot Shift on a Compaq Portable 386](docs/images/games/depot-compaq.png)
+
+  ![Spreadsheet on the Compaq plasma panel](docs/images/apps/compaq-spreadsheet.png)
 - **Risc PC 640 x 480 editions** (mode 28): the same games with their native 16 x 16 art ([guide](docs/platforms/archimedes.md#high-resolution-games-risc-pc)).
 
   ![Depot Shift on a Risc PC at 640 x 480](docs/images/games/depot-riscpc-hires.png)

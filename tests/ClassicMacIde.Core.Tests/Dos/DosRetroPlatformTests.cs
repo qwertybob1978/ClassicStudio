@@ -112,10 +112,41 @@ public sealed class DosRetroPlatformTests : IDisposable
         var games = platform.GetTemplates(version, hardware, RetroSoftwareType.Game).Select(item => item.Id).ToList();
         Assert.Contains("depot-shift+gfx", games);
         Assert.DoesNotContain("mars-conquest+gfx", games);
-        Assert.Empty(platform.GetTemplates(version, hardware, RetroSoftwareType.Desktop));
+        Assert.Equal(["spreadsheet", "word-processor"],
+            platform.GetTemplates(version, hardware, RetroSoftwareType.Desktop).Select(item => item.Id));
         var profile = platform.TargetProfiles.Single(item => item.Id == "dos-80386-compaq");
         var project = platform.CreateProject("depot-shift+gfx", "Depot", profile);
         Assert.Contains("RETRO_COMPAQ", project.SourceFiles["retro_gfx_dos.c"]);
+    }
+
+    /// <summary>The two applications come with the 640 x 400 screen library and its switch, and nothing else does.</summary>
+    [Theory]
+    [InlineData("spreadsheet", "ss_config.h", "SS_COMPAQ", "ss_compaq_view.h")]
+    [InlineData("word-processor", "wp_config.h", "WP_COMPAQ", "wp_compaq_view.h")]
+    public void TheCompaqApplicationsDrawOnThePlasmaPanel(string template, string config, string define, string view)
+    {
+        var platform = DesignerPlatforms.For("dos-x86");
+        var profile = platform.TargetProfiles.Single(item => item.Id == "dos-80386-compaq");
+        var files = platform.CreateProject(template, "App", profile).SourceFiles;
+        Assert.Contains("#define " + define, files[config]);
+        foreach (var name in new[] { "cpq_screen.c", "cpq_screen.h", "cpq_font.h", "cpq_icons.h", view })
+        {
+            Assert.Contains(name, files.Keys);
+        }
+
+        var other = platform.TargetProfiles.Single(item => item.Id == (template == "spreadsheet" ? "dos-80386-vga-hires" : "dos-8088-hercules"));
+        Assert.DoesNotContain("cpq_screen.c", platform.CreateProject(template, "App", other).SourceFiles.Keys);
+    }
+
+    /// <summary>Compiles the two applications; passes without doing anything when Open Watcom is not installed.</summary>
+    [Theory]
+    [InlineData("spreadsheet")]
+    [InlineData("word-processor")]
+    public void TheCompaqApplicationsBuild(string template)
+    {
+        if (!File.Exists(Path.Combine(Link.LinkTestTools.Watcom, "binnt64", "wcl.exe"))) return;
+        var folder = Link.LinkTestTools.CreateProject("dos-x86", template, "dos-80386-compaq");
+        Link.LinkTestTools.BuildDos(folder, "dos-compaq");
     }
 
     /// <summary>Compiles every Compaq edition; passes without doing anything when Open Watcom is not installed.</summary>
