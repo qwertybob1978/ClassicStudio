@@ -37,6 +37,9 @@ PROGRAMS = {
                     "rare": "123pnhmr"},
     "twentyone-table": {"template": "twentyone-table+gfx", "text": "twentyone-table",
                         "model": ["blackjack.cpp", "session.cpp"], "keys": "   eadhhssd", "rare": "r"},
+    "harbor-management": {"template": "harbor-management+gfx", "text": "harbor-management",
+                          "model": ["company.cpp", "session.cpp"], "keys": "gdbbbslfmvvvu",
+                          "rare": "1234"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")
