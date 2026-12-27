@@ -27,6 +27,11 @@ To use your own copies, set **Tools > Options > Atari ST GCC (MiNT)** and **Hata
 **Atari ST TOS image** (`ATARI_TOS`) is optional: another EmuTOS image, or a TOS ROM you dumped from your own machine.
 ClassicStudio never downloads or ships one.
 
+**MinGW runtime.** The Windows compiler loads `libgcc_s_seh-1.dll`, `libstdc++-6.dll`, `libwinpthread-1.dll`,
+`zlib1.dll` and `libzstd.dll`, which its packages do not carry. Install the installer component `mingw` as well (MSYS2
+with `mingw-w64-x86_64-gcc`). The IDE adds `C:\msys64\mingw64\bin`, or the folder set under **Tools > Options >
+MinGW / GCC**, to the compiler's PATH; without these files the build reports the runtime as missing.
+
 ## Tutorial: your first program
 
 1. **File > New**, choose **Atari ST / STE**, a profile, and **TOS program**.

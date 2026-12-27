@@ -635,7 +635,8 @@ public sealed class WinUaeRunner : IEmulatorRunner
         if (request.Profile.PlatformId == AmigaPanelsPlatform.PlatformId)
         {
             // Amiga Panels boots its own floppy (the build wrote it) on every machine: no folder, no Workbench.
-            var lines = CreateConfig(request.Profile.Id, files, programFolder).Split("\r\n")
+            // The desktop has sounds of its own and may carry the Tracker and Tune Deck: always to the PC's speakers.
+            var lines = CreateConfig(request.Profile.Id, files, programFolder, playsMusic: true).Split("\r\n")
                 .Where(line => !line.StartsWith("filesystem2=", StringComparison.Ordinal) && line.Length > 0)
                 .Append($"floppy0={request.ProgramPath}");
             File.WriteAllText(configPath, string.Join("\r\n", lines) + "\r\n");

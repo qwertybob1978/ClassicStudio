@@ -387,6 +387,11 @@ public sealed record SourceBuildPlan(
                     var compat = Path.Combine(sourceDirectory, Source.AtariStPanels.CompatFolder);
                     if (Directory.Exists(compat)) defines.Add("-I" + compat);
                     var gem = sources.Any(path => File.ReadAllText(path).Contains("<gem.h>", StringComparison.Ordinal));
+                    if (atari.LacksRuntime)
+                    {
+                        missing.Add("the MinGW runtime the Atari ST compiler loads (install MSYS2 with mingw-w64-x86_64-gcc, or set Tools > Options > MinGW / GCC)");
+                    }
+
                     if (AmigaGccToolchain.UsesLvgl(sources) && !HasLvglSources(repositoryRoot))
                     {
                         missing.Add(MissingLvglSources);

@@ -198,7 +198,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
 
         if (RiscOsWimpApps.Handles(templateId) && AcornComputers.Includes(Id))
         {
-            var window = new MacFormProperties { Width = profile.ScreenWidth, Height = profile.ScreenHeight };
+            var window = new MacFormProperties { Width = profile.ScreenWidth, Height = profile.ScreenHeight, ShowTitleBar = !profile.IsFullScreen };
             return new MacTemplateOutput(
                 new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, window, null, Id),
                 RiscOsWimpApps.SourceFiles(Id, templateId));

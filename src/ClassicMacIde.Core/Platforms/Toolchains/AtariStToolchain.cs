@@ -17,8 +17,44 @@ public sealed record AtariStToolchain(string Home)
             [environment(EnvironmentVariable), ToolLookup.LocalTools(repositoryRoot, "atari-gcc")],
             directory => File.Exists(Path.Combine(directory, "bin", CompilerName + ".exe")) ||
                          File.Exists(Path.Combine(directory, "bin", CompilerName)));
-        return home is null ? null : new AtariStToolchain(home);
+        return home is null ? null : new AtariStToolchain(home) { RuntimeDirectory = FindRuntime(home, repositoryRoot, environment) };
     }
+
+    /// <summary>The DLL that shows where the MinGW runtime is; the compiler package does not carry it.</summary>
+    private const string RuntimeMarker = "libgcc_s_seh-1.dll";
+
+    /// <summary>
+    /// The folder with the MinGW runtime DLLs the compiler loads (libgcc, libstdc++, winpthread, zlib, zstd), put on
+    /// the compiler's PATH; null when it needs none or none was found.
+    /// </summary>
+    public string? RuntimeDirectory { get; init; }
+
+    /// <summary>True when this Windows toolchain cannot start: it needs the MinGW runtime and there is none.</summary>
+    public bool LacksRuntime => OperatingSystem.IsWindows() && RuntimeDirectory is null &&
+        File.Exists(Compiler) && new FileInfo(Compiler).Length > 0 && !File.Exists(Path.Combine(Home, "bin", RuntimeMarker));
+
+    private static string? FindRuntime(string home, string repositoryRoot, Func<string, string?> environment)
+    {
+        if (!OperatingSystem.IsWindows() || File.Exists(Path.Combine(home, "bin", RuntimeMarker))) return null;
+        var mingw = environment("CMS_GCC"); // the IDE's MinGW setting: gcc.exe, its folder or the MinGW root
+        if (File.Exists(mingw)) mingw = Path.GetDirectoryName(mingw);
+        string?[] candidates =
+        [
+            mingw, mingw is null ? null : Path.Combine(mingw, "bin"),
+            ToolLookup.LocalTools(repositoryRoot, "mingw64") is { } local ? Path.Combine(local, "bin") : null,
+            @"C:\msys64\mingw64\bin", @"C:\mingw64\bin",
+            .. (System.Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries),
+        ];
+        return ToolLookup.FirstExisting(candidates, directory => File.Exists(Path.Combine(directory, RuntimeMarker)));
+    }
+
+    /// <summary>A compiler run, with the MinGW runtime on its PATH.</summary>
+    private ToolCommand Run(IReadOnlyList<string> arguments, string workingDirectory) => new(
+        Compiler, arguments, workingDirectory,
+        RuntimeDirectory is null ? null : new Dictionary<string, string>
+        {
+            ["PATH"] = RuntimeDirectory + Path.PathSeparator + System.Environment.GetEnvironmentVariable("PATH"),
+        });
 
     public string Compiler => Path.Combine(Home, "bin", OperatingSystem.IsWindows() ? CompilerName + ".exe" : CompilerName);
 
@@ -64,7 +100,7 @@ public sealed record AtariStToolchain(string Home)
         {
             var list = objectDirectory + "-compile.rsp";
             files.Add(new BuildFile(list, ResponseFile(flags.Append("-w").Append("-c").Concat(stale))));
-            steps.Add(new ToolCommand(Compiler, ["@" + list], objectDirectory));
+            steps.Add(Run(["@" + list], objectDirectory));
         }
 
         var link = objectDirectory + "-link.rsp";
@@ -72,7 +108,7 @@ public sealed record AtariStToolchain(string Home)
             .Concat(sources).Concat(objects);
         if (gem) arguments = arguments.Append("-lgem");
         files.Add(new BuildFile(link, ResponseFile(arguments)));
-        steps.Add(new ToolCommand(Compiler, ["@" + link], projectDirectory));
+        steps.Add(Run(["@" + link], projectDirectory));
         return steps;
     }
 
@@ -91,8 +127,7 @@ public sealed record AtariStToolchain(string Home)
                 "-L" + Path.Combine(libraries, "lib")]
             : [];
         string[] frameCounter = graphics && fps ? ["-DRETRO_FPS=1"] : [];
-        return new ToolCommand(
-            Compiler,
+        return Run(
             ["-m68000", "-O2", "-fomit-frame-pointer", "-std=gnu99", "-s", .. sysroot, .. defines,
                 .. GraphicsDefineHelper.Of(graphics), .. frameCounter, "-o", outputPath, .. sources, .. gem ? new[] { "-lgem" } : []],
             workingDirectory);

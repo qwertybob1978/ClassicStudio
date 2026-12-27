@@ -41,7 +41,8 @@ public static class AtariStPanels
 
     internal static MacTemplateOutput CreateProject(string projectName, MacTargetProfile profile)
     {
-        var form = new MacFormProperties { Width = profile.ScreenWidth, Height = profile.ScreenHeight };
+        var framed = !profile.IsFullScreen; // the GEM program draws its own windows on the full screen
+        var form = new MacFormProperties { Width = profile.ScreenWidth, Height = profile.ScreenHeight, ShowTitleBar = framed };
         var project = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, AtariSt.Id);
         return new MacTemplateOutput(project, SourceFiles());
     }

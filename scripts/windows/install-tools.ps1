@@ -478,6 +478,9 @@ $core['atari-gcc'] = @{
         @{ name = 'gemlib-0.44.0-mintelf-20240425-dev.tar.xz'; sha256 = '5118CE86936C156DBB11386A3F9F9B29CBACFA5D6FE5A0F4B8E55A2D225DA794' }
         @{ name = 'fdlibm-20240425-mintelf-dev.tar.xz'; sha256 = '24C684E25E8E9E3C5ECF19AB1B7BA4A8AE538C2722CCFBF4447C478A513665E7' }
         )
+        if (-not (Test-Path 'C:\msys64\mingw64\bin\libgcc_s_seh-1.dll')) {
+            Write-Warning 'The Atari compiler loads the MinGW runtime DLLs, which it does not carry. Also install the component mingw.'
+        }
     }
 }
 
