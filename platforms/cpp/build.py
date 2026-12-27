@@ -50,6 +50,8 @@ PROGRAMS = {
                      "rare": "pr"},
     "starfall-guard": {"template": "starfall-guard+gfx", "model": ["world.cpp"],
                        "keys": "ad    s", "rare": "pr"},
+    "canyon-strike": {"template": "canyon-strike+gfx", "model": ["world.cpp"],
+                      "keys": "wsadxx    ", "rare": "pr"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")

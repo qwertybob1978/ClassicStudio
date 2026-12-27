@@ -62,7 +62,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Touchline Cup | `touchline_*`, `football_*` | P | graphics, text | done |
 | Starfall Guard | `arcade_*` | P | graphics | done |
 | Ember Ledges | `ledge_*` | P | graphics | done |
-| Canyon Strike | `canyon_*` | P | graphics | not started |
+| Canyon Strike | `canyon_*` | P | graphics | done |
 | Torchlight Crypt | `crypt_*` | P | graphics | not started |
 | Comet Courier | `comet_*` | P | graphics | not started |
 | Sunset Circuit | `race_*` | P | graphics | not started |
