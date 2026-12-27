@@ -1575,8 +1575,19 @@ The plan for the rest is in [amiga-panels.md](amiga-panels.md).
 
 **MS-DOS Panels 386 and 86Box.** The flat build takes the music engine with `music/dwm_music_flat.c` in place of the
 digital drivers (`dospcm.c`), so only the synthesizer cards play. `Box86Runner` starts the Compaq Portable edition: it
-writes `build/86box/` (machine configuration and boot floppy made by `DosBootDisk`), and the Compaq target is the only one
-it supports.
+writes `build/86box/` (machine configuration, boot floppy made by `DosBootDisk`, and on a new folder a set-up CMOS in
+`nvr/`, without which the BIOS stops at error 162), and the Compaq targets are the only ones it supports: the DOS profile
+`dos-80386-compaq` and the Panels profile `dos-desktop-compaq` (the ordinary 16-bit desktop, whose display driver finds
+the panel itself).
+
+**The Compaq applications.** `cpq_screen.c` (in `Platforms/Source/Apps`) is the 640 x 400 one-bit screen: a buffer in
+far memory, fills and 8 x 16 text in the four banks of the panel, the font `cpq_font.h`, the toolbar pictures
+`cpq_icons.h` and the pointer. `ss_dos.c` and `wp_dos_text.c` are shared with the VGA spreadsheet and the text word
+processor; `SS_COMPAQ` and `WP_COMPAQ`, written into the project's config header, replace their screen code with
+`ss_compaq_view.h` and `wp_compaq_view.h`. `build.bat` adds `cpq_screen.c` when the project has it. A 386 at 20 MHz
+cannot redraw the whole panel for every key, so both views draw only what changed: the word processor keeps the 80 x 25
+cells it has shown, the spreadsheet a hash of each cell, heading and the chart. New drawing has to keep that in mind:
+whatever paints over a part must also forget its mark.
 
 ## Adding a widget
 

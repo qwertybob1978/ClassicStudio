@@ -14,6 +14,7 @@ higher usable mode), **other** (left to another task).
 | Amiga 500 (Workbench 1.3) | 640 x 256 window with doubled pixels | 640 x 256 native art | open |
 | MS-DOS Panels, Hercules to 800 x 600 | windowed desktop at the card's own resolution | (already native) | done, see below |
 | MS-DOS Panels, Compaq Portable 386 | 640 x 400 plasma | (already native) | done, run in 86Box |
+| DOS, Compaq Portable III and 386: games, spreadsheet, word processor | 640 x 400 plasma, 1-bit | (already native) | done, run in 86Box |
 | Amiga Panels | 640 x 256 | 640 x 512 interlaced (`video=lace`) | built, see below |
 | Atari ST/STE, mono monitor | text editions, Mars Conquest; mono window editions with dithered art | 640 x 400, native 1-bit art full screen | done, see below |
 | Atari ST/STE, colour | 320 x 200, 16 colours | 640 x 200 has 4 colours only | none |

@@ -35,6 +35,13 @@ public static class WordProcessorTemplate
             return [];
         }
 
+        if (platformId == "dos-x86" && hardware.Id == HiResEditions.DosCompaq)
+        {
+            return [new RetroProjectTemplate(TemplateId, "Word processor",
+                "A word processor for the Compaq plasma panel, 640 x 400 in one bit: menus, a toolbar of pictures, a ruler, real " +
+                "bold, italic and underlined text, find and replace and word count.", RetroSoftwareType.Desktop)];
+        }
+
         var list = new List<RetroProjectTemplate>();
         if (platformId != "dos-x86" || hardware.CanBuildAndRun)
         {
@@ -114,6 +121,15 @@ public static class WordProcessorTemplate
                 files["wp_config.h"] = Config("#define WP_CAPACITY 30000");
                 form = new MacFormProperties();
                 formTitle = "Word Processor";
+                break;
+            case "dos-x86" when profile.Id == HiResEditions.DosCompaq:
+                files["wp_dos_text.c"] = Read("wp_dos_text.c");
+                foreach (var (name, content) in SpreadsheetApp.CompaqScreenFiles("wp_compaq_view.h"))
+                {
+                    files[name] = content;
+                }
+
+                files["wp_config.h"] = Config("#define WP_CAPACITY 20000\r\n/* The Compaq Portable III and 386 plasma panel: 640 x 400 in one bit. */\r\n#define WP_COMPAQ");
                 break;
             case "dos-x86" when templateId == TextTemplateId:
                 files["wp_dos_text.c"] = Read("wp_dos_text.c");

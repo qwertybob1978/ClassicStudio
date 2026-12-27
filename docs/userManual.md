@@ -553,8 +553,9 @@ and the VGA spreadsheet are not Hercules builds and keep their own settings. PCe
 Hercules program on its 8 MHz 286 with a 287 (the ROM `ami286/amic206.bin` is needed); DOSBox-X runs it as an 80186.
 
 **Compaq Portable III and 386.** The DOS hardware **Compaq Portable III / 386, amber plasma 640 x 400** builds the games
-for the Compaq panel; **Run** starts them in 86Box, with your own Compaq ROMs and DOS boot disk. See
-[DOS PC](platforms/dos-pc.md#compaq-portable-iii-and-portable-386).
+(type **Game**) and a spreadsheet and word processor (type **Desktop**) for the Compaq panel; **Run** starts them in
+86Box, with your own Compaq ROMs and DOS boot disk. MS-DOS Panels has a Compaq hardware choice too. See
+[DOS PC](platforms/dos-pc.md#compaq-portable-iii-and-portable-386) for the steps and the keys.
 
 `nec_v20.h` gives the NEC-only instructions (bit set, clear, test and invert; packed BCD add and subtract). An 8088
 crashes on them, so test `nec_v20_present()` first. Profiles for the 80386 keep their 386 code and take only the
@@ -651,8 +652,8 @@ A desktop for 8088 and NEC V20 PCs in which every program is a task with its own
 **You need** Open Watcom (16-bit, `C:\WATCOM` or `WATCOM`) and the FreeRTOS kernel (`FREERTOS_KERNEL`, see
 [platforms/dos](../platforms/dos/README.md)), and DOSBox-X or PCem to run it.
 
-1. **File > New**, platform **MS-DOS Panels (FreeRTOS multitasking)**, hardware Hercules, CGA or **386 protected mode,
-   VGA**. The Hercules build picks its display when it starts (see **Displays** below); the CGA build lays its games out
+1. **File > New**, platform **MS-DOS Panels (FreeRTOS multitasking)**, hardware Hercules, CGA, **386 protected mode,
+   VGA** or **Compaq Portable III / 386** (run in 86Box). The Hercules build picks its display when it starts (see **Displays** below); the CGA build lays its games out
    for 200 lines. The 386 build is a 32-bit program: `DOS32A.EXE` from the build folder must stay beside `DWM.EXE`, it
    has all the PC's memory, and it has no Tracker or Tune Deck.
 

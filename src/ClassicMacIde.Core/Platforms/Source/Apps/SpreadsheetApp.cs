@@ -67,6 +67,14 @@ public static class SpreadsheetApp
             result[name] = resource == "ss_term_riscos.c" ? AcornComputers.Read(resource) : Read(resource);
         }
 
+        if (PlatformFamily.Base(platformId) == "dos-x86" && profile?.Id == HiResEditions.DosCompaq)
+        {
+            foreach (var (name, content) in CompaqScreenFiles("ss_compaq_view.h"))
+            {
+                result[name] = content;
+            }
+        }
+
         if (platformId == "amiga")
         {
             result["ss_config.h"] = AmigaConfig(profile);
@@ -82,6 +90,11 @@ public static class SpreadsheetApp
         else
         {
             result["ss_config.h"] = TextConfig();
+            if (result.ContainsKey("cpq_screen.c"))
+            {
+                result["ss_config.h"] = result["ss_config.h"].Replace("#define SS_CONFIG_H\r\n",
+                    "#define SS_CONFIG_H\r\n/* The Compaq Portable III and 386 plasma panel: 640 x 400 in one bit. */\r\n#define SS_COMPAQ\r\n", StringComparison.Ordinal);
+            }
         }
 
         if (platformId == RetroMachines.SorcererId)
@@ -113,6 +126,14 @@ public static class SpreadsheetApp
 
         return result;
     }
+
+    /// <summary>
+    /// The files of the Compaq plasma editions of the two applications: the 640 x 400 screen library, its font and toolbar
+    /// pictures, and the application's screen (<paramref name="view"/>).
+    /// </summary>
+    internal static IEnumerable<KeyValuePair<string, string>> CompaqScreenFiles(string view) =>
+        new[] { "cpq_screen.c", "cpq_screen.h", "cpq_font.h", "cpq_icons.h", view }
+            .Select(name => new KeyValuePair<string, string>(name, Read(name)));
 
     /// <summary>
     /// True when the Amiga profile is a high-resolution one (640 pixels wide, at least 480 high: the interlaced and

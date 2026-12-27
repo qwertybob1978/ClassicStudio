@@ -6,6 +6,9 @@
  * from the INT 33h driver (dos_mouse.h; without a driver the keyboard does everything) and the keyboard from the BIOS. The toolbar, the formula bar, the grid and the
  * bar chart are all on screen at once.
  *
+ * With SS_COMPAQ (set in ss_config.h) it is the edition for the Compaq Portable III and 386: 640 x 400 in one bit on
+ * the amber plasma panel, with its own font and toolbar pictures. The screen then comes from ss_compaq_view.h.
+ *
  *   mouse        click a cell, drag to select a range, click a toolbar button
  *   keyboard     type to enter a number, text or =formula; Enter stores it; Tab and the cursor keys move
  *   F2 edit      F5 go to      F9 chart on/off      Ctrl-S save      Ctrl-O open      Esc quit
@@ -24,7 +27,11 @@
 #endif
 
 #define SCREEN_W 640
+#ifdef SS_COMPAQ
+#define SCREEN_H 400
+#else
 #define SCREEN_H 480
+#endif
 #define CHAR_W 8
 #define CHAR_H 16
 
@@ -54,7 +61,11 @@
 #define ROW_H 16
 #define ROWHDR_W 40
 #define STATUS_H 16
+#ifdef SS_COMPAQ
+#define CHART_H 96
+#else
 #define CHART_H 112
+#endif
 
 typedef struct { const char *label; int width; int command; } Tool;
 
@@ -86,12 +97,18 @@ static const Tool tools[] = {
 /* A button is always wide enough for its label plus a 4 pixel margin on each side (the row must still fit 640 pixels); the table width is a minimum. */
 static int tool_w(int i)
 {
+#ifdef SS_COMPAQ
+    return tools[i].label ? 24 : tools[i].width;        /* pictures instead of words */
+#else
     int need = tools[i].label ? (int)strlen(tools[i].label) * CHAR_W + 8 : 0;
     return need > tools[i].width ? need : tools[i].width;
+#endif
 }
 
+#ifndef SS_COMPAQ
 static unsigned char far *vram;
 static unsigned char far *font;       /* BIOS 8x16 font, 256 glyphs */
+#endif
 static DosMouse mouse;
 static int cur_c, cur_r, anchor_c, anchor_r;
 static int top_r, left_c;
@@ -104,6 +121,8 @@ static int quit_flag;
 static int prompt_mode;               /* 0 none, 1 save, 2 open, 3 go to */
 
 /* ------------------------------------------------------------------ video */
+
+#ifndef SS_COMPAQ
 
 static void gc(unsigned char index, unsigned char value)
 {
@@ -245,18 +264,27 @@ static void put_field(int x, int y, const char *text, int len, int fg, int bg, i
     put_text(x, y, line, fg);
 }
 
+#endif /* !SS_COMPAQ */
+
 /* ------------------------------------------------------------------ mouse and keyboard */
 
+#ifndef SS_COMPAQ
 static void mouse_show(void) { dosmouse_show(&mouse); }
 static void mouse_hide(void) { dosmouse_hide(&mouse); }
+#endif
 
-/* VGA mode 12h is a BIOS mode: the driver reports real pixels (640 x 480). Returns 1 while the left button is down. */
+/* VGA mode 12h is a BIOS mode: the driver reports real pixels (640 x 480). In the CGA mode of the Compaq panel it
+ * reports 640 x 200. Returns 1 while the left button is down. */
 static int mouse_state(int *x, int *y)
 {
     if (!mouse.present) { return 0; }
     dosmouse_poll(&mouse);
     *x = (int)mouse.x;
+#ifdef SS_COMPAQ
+    *y = (int)mouse.y * 2;
+#else
     *y = (int)mouse.y;
+#endif
     return (int)(mouse.state & DOSMOUSE_LEFT);
 }
 
@@ -330,6 +358,15 @@ static void say(const char *text)
 }
 
 /* ------------------------------------------------------------------ drawing */
+
+static int is_number(int c, int r)
+{
+    return ss_kind(c, r) == SS_NUMBER || (ss_kind(c, r) == SS_FORMULA && ss_error(c, r) == SS_OK);
+}
+
+#ifdef SS_COMPAQ
+#include "ss_compaq_view.h"
+#else
 
 static void draw_menu(void)
 {
@@ -423,11 +460,6 @@ static void draw_grid(void)
     }
 }
 
-static int is_number(int c, int r)
-{
-    return ss_kind(c, r) == SS_NUMBER || (ss_kind(c, r) == SS_FORMULA && ss_error(c, r) == SS_OK);
-}
-
 /* Bar chart of the selection, or of the numbers of the current column when only one cell is selected. */
 static void draw_chart(void)
 {
@@ -509,6 +541,7 @@ static void draw_all(void)
     draw_status();
     mouse_show();
 }
+#endif /* !SS_COMPAQ */
 
 /* ------------------------------------------------------------------ commands */
 
@@ -787,11 +820,16 @@ static void seed_example(void)
 int main(void)
 {
     int was_down = 0;
-    vram = (unsigned char far *)MK_FP(0xA000, 0);
     seed_example();
+#ifdef SS_COMPAQ
+    if (cpq_open()) { puts("SHEET: not enough memory."); return 1; }
+    dosmouse_reset(&mouse);
+#else
+    vram = (unsigned char far *)MK_FP(0xA000, 0);
     dosmouse_reset(&mouse);   /* no driver: mouse.present stays 0 and the keyboard does everything */
     set_mode(0x12);
     load_font();
+#endif
 #ifdef SS_SELFTEST
     say(ss_selftest());
 #endif
@@ -804,6 +842,9 @@ int main(void)
             draw_all();
         } else {
             int mx, my, down = mouse_state(&mx, &my);
+#ifdef SS_COMPAQ
+            follow_pointer();
+#endif
             if (down && !was_down) {
                 click(mx, my, shift_down());
                 draw_all();
@@ -811,6 +852,10 @@ int main(void)
             was_down = down;
         }
     }
+#ifdef SS_COMPAQ
+    cpq_close();
+#else
     set_mode(0x03);
+#endif
     return 0;
 }
