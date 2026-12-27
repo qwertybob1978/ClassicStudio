@@ -40,6 +40,9 @@ PROGRAMS = {
     "harbor-management": {"template": "harbor-management+gfx", "text": "harbor-management",
                           "model": ["company.cpp", "session.cpp"], "keys": "gdbbbslfmvvvu",
                           "rare": "1234"},
+    "watershed-strategy": {"template": "watershed-strategy+gfx", "text": "watershed-strategy",
+                           "model": ["realm.cpp", "session.cpp"],
+                           "keys": "wasd" * 3 + "gfbnree", "rare": "1"},
 }
 
 GCC = os.environ.get("MINGW_BIN", r"C:\msys64\mingw64\bin")
