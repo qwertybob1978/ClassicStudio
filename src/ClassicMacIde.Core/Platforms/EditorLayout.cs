@@ -235,7 +235,7 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
         if (Has("touchline.cmdata")) return Sports;
         if (Has("harbor.cmdata") || Has("metro.cmdata")) return Management;
         bool Engine(string file) => File.Exists(Path.Combine(projectDirectory, sourceFolder, file));
-        if (Engine(Source.RidgefallProject.EngineFile)) return Terrain3D;
+        if (Engine(Source.RidgefallProject.EngineFile) || Engine(Source.RidgefallProject.CppEngineFile)) return Terrain3D;
         if (Engine("mars_engine.h") || HasAsset(projectDirectory, sourceFolder, TechDocument.FileExtension)) return Rts;
         if (Engine("bellroot_engine.h")) return PartyRpg;
         if (Engine("floodplain_engine.h")) return GridTactics;

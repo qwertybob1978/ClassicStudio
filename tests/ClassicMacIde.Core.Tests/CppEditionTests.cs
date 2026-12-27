@@ -81,6 +81,17 @@ public sealed class CppEditionTests
     }
 
     [Fact]
+    public void RidgefallIsOfferedInBothLanguagesOnThe386VgaProfile()
+    {
+        var platform = DesignerPlatforms.For("dos-x86");
+        var version = platform.Versions.First(v => v.Hardware.Any(h => h.Id == "dos-80386-vga"));
+        var offered = platform.GetTemplates(version, version.Hardware.First(h => h.Id == "dos-80386-vga"), RetroSoftwareType.Game)
+            .Select(template => template.Id).ToList();
+        Assert.Contains("ridgefall", offered);
+        Assert.Contains("cpp-ridgefall", offered);
+    }
+
+    [Fact]
     public void PlatformsWithoutACppCompilerOfferNoEdition() =>
         Assert.All(new[] { "c64", "apple2", "cpm-z80" }, id => Assert.Empty(Offered(id)));
 

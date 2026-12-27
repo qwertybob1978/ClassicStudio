@@ -46,6 +46,7 @@ public static class CppEditions
         ["thistle-raid"] = ["thistle-raid", "flight"],
         ["lantern-reach"] = ["lantern-reach", "flight"],
         ["metro-planner"] = ["metro-planner"],
+        [RidgefallProject.TemplateId] = ["ridgefall"],
     };
 
     /// <summary>The base ids of the games with a C++ edition.</summary>
@@ -88,6 +89,7 @@ public static class CppEditions
             throw new InvalidOperationException($"'{templateId}' has no main.c to replace with C++ sources.");
         }
 
+        files.Remove(RidgefallProject.EngineFile); // Ridgefall's rules are a header of their own
         var acorn = AcornComputers.Includes(platformId);
         var folders = Games[PortableGameTemplate.BaseId(BaseTemplate(templateId))];
         var assembly = typeof(CppEditions).Assembly;

@@ -1799,7 +1799,9 @@ text rows. The DOS wizard passes the selected card to `ReadSourceFiles` for thes
 `Platforms/Source/RidgefallProject.cs` creates the project and exports the assets; the C sources are embedded from
 `Platforms/Source/Games/` (`retro_terrain.[ch]`, `ridge_engine.h`, `ridge_dos.c` as `main.c`). A project with
 `src/ridge_engine.h` uses `GameProfile.Terrain3D`, and `platforms/dos/runtime/build.bat` builds it with `-ml` and
-`-3` unless `dos-compiler.cfg` asks for a V20 or 286.
+`-3` unless `dos-compiler.cfg` asks for a V20 or 286. The C++ edition (`cpp-ridgefall`) replaces `ridge_engine.h`
+and `main.c` with `ridge.hpp`, `ridge.cpp`, `paint.cpp` and `main.cpp`; `RidgefallProject.IsIn` recognises either,
+and the same batch file compiles the `.cpp` files with `wpp`. The renderer stays the C library.
 
 **Terrain document** (`.cmterrain`, `Assets/TerrainDocument.cs`): version, size (64, 128 or 256), heights and
 materials (base64, one byte a cell; material 0 means "by height and slope"), water level, snow line, wade depth, light

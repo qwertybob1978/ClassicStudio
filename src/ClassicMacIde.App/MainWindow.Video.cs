@@ -32,7 +32,8 @@ public partial class MainWindow
         var program = _platform.Id == "dos-x86"
             ? Path.Combine(directory, "build", CurrentProjectHasSource(DosTrackerProject.PlayerFile)
                 ? DosTrackerProject.ProgramName
-                : CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.EngineFile)
+                : (CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.EngineFile) ||
+                        CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.CppEngineFile))
                     ? Core.Platforms.Source.RidgefallProject.ProgramName : "FRTOSGUI.EXE")
             : ProjectDiskImage.FindBuild(projectPath, _platform.Id);
         if (program is null || !File.Exists(program))

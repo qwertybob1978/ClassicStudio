@@ -14,6 +14,9 @@ public static class RidgefallProject
 {
     public const string TemplateId = "ridgefall";
     public const string EngineFile = "ridge_engine.h";
+
+    /// <summary>The rules of the C++ edition, which takes the place of <see cref="EngineFile"/>.</summary>
+    public const string CppEngineFile = "ridge.hpp";
     public const string ProgramName = "RIDGE.EXE";
     public const int SpriteKey = 15;
 
@@ -23,6 +26,10 @@ public static class RidgefallProject
     public static readonly string[] Pictures = ["turret", "drone", "ammo", "health", "beacon", "boost", "grenade", "mine", "wreck", "rifle", "launcher", "minelayer"];
 
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    /// <summary>Whether a source folder holds Ridgefall, in C or in C++.</summary>
+    public static bool IsIn(string sourceDirectory) =>
+        File.Exists(Path.Combine(sourceDirectory, EngineFile)) || File.Exists(Path.Combine(sourceDirectory, CppEngineFile));
 
     public static bool Supports(string platformId, string? profileId) => platformId == "dos-x86" && profileId == "dos-80386-vga";
 
@@ -57,7 +64,7 @@ public static class RidgefallProject
     public static IReadOnlyList<string> Refresh(string projectDirectory, string sourceFolder)
     {
         var source = Path.Combine(projectDirectory, sourceFolder);
-        if (!File.Exists(Path.Combine(source, EngineFile))) { return []; }
+        if (!IsIn(source)) { return []; }
         var assets = Path.Combine(projectDirectory, "assets");
         string Asset(string folder, string name, Func<string> create)
         {

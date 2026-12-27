@@ -73,7 +73,8 @@ public partial class MainWindow
             var launch = runner.CreateLaunch(executable, new EmulatorRunRequest(
                 projectDirectory, Path.Combine(projectDirectory, "build", CurrentProjectHasSource(Core.Sound.DosTrackerProject.PlayerFile)
                     ? Core.Sound.DosTrackerProject.ProgramName
-                    : CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.EngineFile)
+                    : (CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.EngineFile) ||
+                        CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.CppEngineFile))
                         ? Core.Platforms.Source.RidgefallProject.ProgramName : "FRTOSGUI.EXE"), profile, SoundCardId: SelectedSoundCardId));
             var start = new ProcessStartInfo(launch.FileName) { WorkingDirectory = launch.WorkingDirectory, UseShellExecute = false };
             foreach (var argument in launch.Arguments)
@@ -693,7 +694,8 @@ public partial class MainWindow
             CurrentProjectHasSource(Core.Platforms.Source.MacDesktopApps.TuneDeckBackend) ||
             CurrentProjectHasSource(Core.Platforms.Source.MacDesktopApps.RetroLinkBackend) ||
             CurrentProjectHasSource(Core.Sound.DosTrackerProject.PlayerFile) ||
-            CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.EngineFile))
+            (CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.EngineFile) ||
+                        CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.CppEngineFile)))
         {
             return true;
         }

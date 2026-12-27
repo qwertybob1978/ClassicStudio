@@ -159,7 +159,7 @@ public static class GameWorkspace
     private static bool HasGameLayer(string projectDirectory, string sourceFolder) =>
         File.Exists(Path.Combine(projectDirectory, sourceFolder, "retro_game.h")) ||
         File.Exists(Path.Combine(projectDirectory, sourceFolder, "retro_gfx.h")) ||
-        File.Exists(Path.Combine(projectDirectory, sourceFolder, Source.RidgefallProject.EngineFile)) ||
+        Source.RidgefallProject.IsIn(Path.Combine(projectDirectory, sourceFolder)) ||
         Source.MegaDriveSgdk.IsProject(projectDirectory, sourceFolder);
 
     /// <summary>

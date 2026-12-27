@@ -92,6 +92,10 @@ PROGRAMS = {
     "lantern-reach": {"template": "lantern-reach+gfx", "shared": ["flight"], "model": ["reach.cpp"],
                       "keys": "wsad" * 3 + "rfrf    eef", "native": "dos-8088-hercules",
                       "videos": ["vga", "hercules"], "st": "atari-st-mono", "skip": ["arch", "riscpc"]},
+    # Ridgefall is not one of the portable games: a DOS VGA program with a renderer in C and maps in
+    # files, so it has test, golden and build steps of its own (Builder.ridge_*).
+    "ridgefall": {"template": "ridgefall", "ridge": True, "videos": ["vga"],
+                  "skip": ["amiga", "atarist", "arch", "riscpc", "mac"]},
     "hcm": {"template": "hcm+gfx", "text": "hcm", "model": ["museum.cpp"],
             "keys": "123456789" * 2 + "  bbbgnac" + "cmsk", "rare": "rpy\r"},
 }
@@ -177,6 +181,97 @@ class Builder:
         return out
 
     # ---- PC -----------------------------------------------------------------
+
+    # ---- Ridgefall ------------------------------------------------------------
+
+    def ridge_sources(self, name):
+        """The sources and maps of the C project, from the assets."""
+        prj = self.project(name, "dos-x86", "dos-80386-vga", "host")
+        return prj / "src", prj / "build"
+
+    def ridge_test(self, name):
+        src, _ = self.ridge_sources(name)
+        out = self.work / name / "test-objects"
+        out.mkdir(parents=True, exist_ok=True)
+        env = self.gcc_env()
+        run([Path(GCC) / "gcc.exe", "-std=gnu99", "-O1", "-I", src, "-c", src / "retro_terrain.c",
+             "-o", out / "retro_terrain.o"], env=env, quiet=True)
+        run([Path(GCC) / "g++.exe", *STRICT, *self.includes(name, src), "-I", CHECK_DIR,
+             CPP / "tests" / "test_ridgefall.cpp", CPP / "games" / name / "ridge.cpp", out / "retro_terrain.o",
+             "-o", out / "test.exe"], env=env)
+        print("  " + run([out / "test.exe"], env=env).strip().splitlines()[-1])
+
+    def ridge_golden(self, name):
+        """The C and the C++ game on the same maps and keys: state every tick, frame and palette every fifth."""
+        src, maps = self.ridge_sources(name)
+        out = self.work / name / "golden"
+        out.mkdir(parents=True, exist_ok=True)
+        env = self.gcc_env()
+        run([Path(GCC) / "gcc.exe", "-std=gnu99", "-O1", "-I", src, "-c", src / "retro_terrain.c",
+             "-o", out / "retro_terrain.o"], env=env, quiet=True)
+        run([Path(GCC) / "gcc.exe", "-std=gnu99", "-O1", "-I", src, "-I", CPP / "tests",
+             CPP / "tests" / "ridge_golden.c", out / "retro_terrain.o", "-o", out / "c.exe"], env=env, quiet=True)
+        run([Path(GCC) / "g++.exe", "-std=c++98", "-O1", "-Wall", *self.includes(name, src), "-I", CPP / "tests",
+             CPP / "tests" / "ridge_golden.cpp", CPP / "games" / name / "ridge.cpp",
+             CPP / "games" / name / "paint.cpp", out / "retro_terrain.o", "-o", out / "cpp.exe"], env=env, quiet=True)
+        total = 0
+        for mission in range(4):
+            for seed in range(4):
+                arguments = [maps / f"MAP{mission + 1}.DAT", str(mission), str(seed * 977 + 5)]
+                results = [run([out / f"{which}.exe", *arguments], env=env, quiet=True) for which in ("c", "cpp")]
+                if results[0] != results[1]:
+                    a, b = results[0].splitlines(), results[1].splitlines()
+                    line = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+                    raise RuntimeError(f"{name} mission {mission} seed {seed}: differs at line {line}")
+                total += results[0].count("\n")
+        print(f"  C and C++ identical over {total} ticks and frames")
+
+    def ridge_dos(self, name):
+        env = {"WATCOM": WATCOM, "INCLUDE": os.path.join(WATCOM, "H"),
+               "PATH": os.pathsep.join([os.path.join(WATCOM, "binnt64"), os.path.join(WATCOM, "binnt"),
+                                        os.environ["PATH"]])}
+        tool = lambda t: os.path.join(WATCOM, "binnt64", t + ".exe")
+        src, maps = self.ridge_sources(name)
+        # VGA is what the IDE offers; the two 1-bit switches of the source are compiled as well.
+        for video, define in [("vga", []), ("hercules", ["-dGFX_HERC"]), ("cga", ["-dGFX_CGA2"])]:
+            out = self.work / name / ("dos-" + video) / "cpp"
+            if out.exists():
+                shutil.rmtree(out)
+            out.mkdir(parents=True)
+            flags = ["-q", "-bt=dos", "-3", "-ml", "-ox", "-s", *define, "-i=" + str(src)]
+            run([tool("wcc"), *flags, "-fo=retro_terrain.obj", src / "retro_terrain.c"], cwd=out, env=env, quiet=True)
+            for source in self.sources(name):
+                run([tool("wpp"), "-wx", "-we", "-wcd=14", *flags, "-i=" + str(CPP / "games" / name),
+                     "-fo=" + source.stem + ".obj", source], cwd=out, env=env)
+            run([tool("wcl"), "-q", "-bt=dos", "-ml", "-k8192", "-fe=RIDGE.EXE",
+                 *sorted(p.name for p in out.glob("*.obj"))], cwd=out, env=env)
+            for path in maps.glob("MAP*.DAT"):
+                shutil.copy(path, out)
+            print(f"  dos {video}: RIDGE.EXE {(out / 'RIDGE.EXE').stat().st_size} bytes")
+
+    def ridge_dosrun(self, name):
+        """The program plays by itself for five seconds and writes RIDGE.LOG."""
+        for video, machine in (("vga", "svga_s3"), ("hercules", "hercules"), ("cga", "cga")):
+            out = self.work / name / ("dos-" + video) / "cpp"
+            log = out / "RIDGE.LOG"
+            log.unlink(missing_ok=True)
+            (out / "x.conf").write_text(
+                f"[dosbox]\nmachine={machine}\nquit warning=false\n[cpu]\ncputype=386\ncycles=max\n[autoexec]\n"
+                f"mount c \"{out}\"\nc:\nRIDGE.EXE /T:5\nexit\n")
+            subprocess.run([DOSBOX, "-conf", "x.conf", "-fastlaunch", "-nomenu"], cwd=out,
+                           capture_output=True, timeout=120,
+                           env=dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy"))
+            if not log.exists():
+                raise RuntimeError(f"dos {video}: the program wrote no RIDGE.LOG")
+            print(f"  dos {video}: " + " ".join(log.read_text().split()))
+
+    def ridge_ide(self, name):
+        prj = self.work / name / "ide-dos"
+        self.generate("project", "dos-x86", "dos-80386-vga", "cpp-ridgefall", "OUT", out=prj)
+        run(["cmd.exe", "/d", "/c", REPO / "platforms/dos/runtime/build.bat", prj], quiet=True,
+            env={"WATCOM": WATCOM, "FREERTOSX86_DISPLAY": "vga"})
+        print(f"  ide dos vga: RIDGE.EXE {(prj / 'build/RIDGE.EXE').stat().st_size} bytes, "
+              f"{len(list((prj / 'build').glob('MAP*.DAT')))} maps")
 
     def test(self, name):
         generated = self.host(name)
@@ -550,7 +645,8 @@ def main():
                 if step in PROGRAMS[name].get("skip", []):
                     continue
                 try:
-                    getattr(builder, step)(name)
+                    prefix = "ridge_" if PROGRAMS[name].get("ridge") else ""
+                    getattr(builder, prefix + step)(name)
                 except (RuntimeError, subprocess.TimeoutExpired, StopIteration, OSError) as error:
                     print(f"  {step} FAILED: {error}")
                     failures.append(f"{edition} {step}")

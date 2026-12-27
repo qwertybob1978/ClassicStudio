@@ -82,7 +82,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Mars Conquest | `mars_*` | DOS, Amiga, Macintosh, Atari ST | graphics | not started |
 | Lantern Reach | `lantern_*`, `flight_*` | DOS (not CGA), Amiga, Macintosh, Atari ST mono | graphics | done |
 | Thistle Raid | `thistle_*`, `flight_*` | as Lantern Reach | graphics | done |
-| Ridgefall | `ridge_*`, `retro_terrain.*` | DOS VGA (386) | graphics | not started |
+| Ridgefall | `ridge_*`, `retro_terrain.*` | DOS VGA (386) | graphics | done |
 
 Windowed editions of these games (Amiga Workbench, DOS Panels, Atari GEM, RISC OS Wimp) reuse the game code with another
 backend (`retro_gfx_amigawb.c`, `retro_game_dwm.c`, `retro_game_desk.c`); `build.py` does not build those yet. Link play
@@ -115,7 +115,7 @@ and Run of `.cpp` files on the six platforms. A new game also needs an entry in 
 
 ## Next
 
-1. Mars Conquest and Ridgefall.
+1. Mars Conquest.
 2. The apps: a PanelsPP backend for each window system comes first.
 
 To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to

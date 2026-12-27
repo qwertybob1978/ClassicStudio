@@ -37,6 +37,7 @@ rem A Hercules build is standard for a NEC V20 with an 8087. Ridgefall (386) and
 set "HERCULES=1"
 for %%D in (cga640 cga320 vga compaq) do if /I "%FREERTOSX86_DISPLAY%"=="%%D" set "HERCULES="
 if exist "%SOURCE_DIR%\ridge_engine.h" set "HERCULES="
+if exist "%SOURCE_DIR%\ridge.hpp" set "HERCULES="
 if exist "%SOURCE_DIR%\ss_dos.c" set "HERCULES="
 if defined HERCULES set "DOS_CPU=v20"
 if defined HERCULES set "DOS_FPU=8087"
@@ -59,6 +60,7 @@ set "XPC_OBJECTS="
 if exist "%PROJECT%\extended\xpc.h" set "XPC_ARGS=-dXPC_ENABLED -i="%PROJECT%\extended""
 if exist "%SOURCE_DIR%\dosplayer.c" goto :BuildTracker
 if exist "%SOURCE_DIR%\ridge_engine.h" goto :BuildRidge
+if exist "%SOURCE_DIR%\ridge.hpp" goto :BuildRidge
 set "GFX_SOURCE="
 for %%F in ("%SOURCE_DIR%\retro_gfx_*.c") do set "GFX_SOURCE=%%~fF"
 if exist "%SOURCE_DIR%\ss_dos.c" goto :BuildSheet
@@ -249,7 +251,18 @@ if /i "%DOS_CPU%"=="8086" set "CPU_ARGS=-3"
 set "RIDGE_DEFINE="
 if /I "%FREERTOSX86_DISPLAY%"=="hercules" set "RIDGE_DEFINE=-dGFX_HERC"
 if /I "%FREERTOSX86_DISPLAY%"=="cga640" set "RIDGE_DEFINE=-dGFX_CGA2"
-wcl -q -bt=dos %CPU_ARGS% %FPU_ARGS% -ml -ox -s -k8192 %RIDGE_DEFINE% -i="%SOURCE_DIR%" -fe=RIDGE.EXE "%SOURCE_DIR%\main.c" "%SOURCE_DIR%\retro_terrain.c"
+set "RIDGE_MAIN="%SOURCE_DIR%\main.c""
+if not exist "%SOURCE_DIR%\main.cpp" goto :RidgeLink
+rem The C++ edition: wpp compiles the .cpp files, wcl the renderer and links.
+type nul >cpp_objects.rsp
+for %%F in ("%SOURCE_DIR%\*.cpp") do (
+    wpp -q -bt=dos %CPU_ARGS% %FPU_ARGS% -ml -ox -s -wcd=14 %RIDGE_DEFINE% -i="%SOURCE_DIR%" -fo="%%~nF.obj" "%%~fF"
+    if errorlevel 1 goto :BuildFailed
+    echo file %%~nF.obj>>cpp_objects.rsp
+)
+set "RIDGE_MAIN=@cpp_objects.rsp"
+:RidgeLink
+wcl -q -bt=dos %CPU_ARGS% %FPU_ARGS% -ml -ox -s -k8192 %RIDGE_DEFINE% -i="%SOURCE_DIR%" -fe=RIDGE.EXE %RIDGE_MAIN% "%SOURCE_DIR%\retro_terrain.c"
 if errorlevel 1 goto :BuildFailed
 popd
 echo Built "%OUTPUT%\RIDGE.EXE".

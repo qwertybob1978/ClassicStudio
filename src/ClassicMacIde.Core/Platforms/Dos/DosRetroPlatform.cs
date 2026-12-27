@@ -63,8 +63,10 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                 ? [new RetroProjectTemplate("portable-puzzle", "Switchboard puzzle",
                     "A turn-based grid puzzle with native Hercules or CGA graphics.", RetroSoftwareType.Game),
                     Source.PortableGameTemplate.Harbor, Source.PortableGameTemplate.Watershed, Source.PortableGameTemplate.Touchline, Source.PortableGameTemplate.Depot,
-                    Source.PortableGameTemplate.Hcm, Source.PortableGameTemplate.CryptDelve, Source.PortableGameTemplate.PongDuel, .. Source.WorkshopGameAssets.TextTemplates, .. Source.PortableGameTemplate.TableGames, .. graphics, .. Source.RidgefallProject.Supports(PlatformId, hardware.Id) ? new[] { RidgefallTemplate } : []]
+                    Source.PortableGameTemplate.Hcm, Source.PortableGameTemplate.CryptDelve, Source.PortableGameTemplate.PongDuel, .. Source.WorkshopGameAssets.TextTemplates, .. Source.PortableGameTemplate.TableGames, .. graphics]
                 : [.. graphics];
+            // Ridgefall draws on the hardware itself: its profile has no FreeRTOS driver.
+            if (Source.RidgefallProject.Supports(PlatformId, hardware.Id)) games = [.. games, RidgefallTemplate];
             return [.. games, .. Source.CppEditions.Variants(PlatformId, hardware.Id, games), .. Source.LinkEditions.Variants(PlatformId, hardware.Id, games)];
         }
         // The two applications have native 640 x 400 one-bit editions for the Compaq panel.
@@ -247,7 +249,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
             return [];
         }
 
-        if (File.Exists(Path.Combine(directory, Source.RidgefallProject.EngineFile)))
+        if (Source.RidgefallProject.IsIn(directory))
         {
             return Source.RidgefallProject.Refresh(projectDirectory, sourceFolder);
         }
