@@ -8,6 +8,10 @@
 /* Sent in place of the survey map bit, which each machine handles for itself. */
 #define MARS_LINK_QUIT (1U << cfg_mars_action_overview)
 
+/* Frames per simulation tick while two machines play. The editions differ on their own (MARS_FRAME_DIVISOR 4 to 6),
+ * but both machines run in lockstep and must tick on the same frame. */
+#define MARS_LINK_DIVISOR 5
+
 /* What a player sees and has in hand. */
 typedef struct MarsPlayer {
     unsigned char cursor_x, cursor_y, view_x, view_y;

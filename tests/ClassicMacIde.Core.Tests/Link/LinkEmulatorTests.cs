@@ -9,9 +9,9 @@ namespace ClassicMacIde.Core.Tests.Link;
 /// <summary>
 /// Two emulators, one null-modem cable over 127.0.0.1: the test builds of a two-machine edition connect, play a
 /// scripted match and write what they saw; both must agree. No serial port of the PC is named or opened.
-/// Passes without doing anything when the compiler or the emulator is not installed. There is no Atari ST test: Hatari
-/// for Windows sends serial output to a file but never receives (it polls its input with select(), which Windows
-/// only has for sockets).
+/// Passes without doing anything when the compiler or the emulator is not installed. The Atari ST runs in a Linux
+/// Hatari inside WSL (HATARI_LINUX names it): Hatari for Windows never receives serial input. The Macintosh is QEMU's
+/// Quadra 800 (QEMU_M68K, MAC_IMAGES_DIR): neither Mini vMac nor Basilisk II can join a serial port to TCP.
 /// </summary>
 public sealed class LinkEmulatorTests(ITestOutputHelper log)
 {
@@ -175,6 +175,233 @@ public sealed class LinkEmulatorTests(ITestOutputHelper log)
         log.WriteLine($"{game}: PC '{results[0]}', Amiga '{results[1]}', {relay.Bytes[0]}+{relay.Bytes[1]} bytes");
         Assert.All(results, Assert.NotNull);
         Assert.Equal(StripErrors(results[0]!), StripErrors(results[1]!));
+    }
+
+    [Theory]
+    [InlineData("pong-duel+gfx")]
+    [InlineData("flip-fields+gfx")]
+    [InlineData("kiln-circuit+gfx")]
+    [InlineData("mars-conquest+gfx")]
+    public async Task TwoAtariStsPlayTheSameMatch(string game)
+    {
+        if (LinkTestTools.HatariInWsl() is not { } hatari) return;
+        var sides = new List<(string Folder, string Program)>();
+        foreach (var role in new[] { 1, 2 })
+        {
+            if (BuildSt(game, role) is not { } side) return;
+            sides.Add(side);
+        }
+
+        using var relay = new NullModemRelay();
+        var emulators = sides.Select((side, index) => hatari.Start(side.Program, relay.Port(index))).ToArray();
+        string?[] results;
+        try
+        {
+            results = await WaitForLogs([.. sides.Select(side => Path.Combine(Path.GetDirectoryName(side.Program)!, "LINK.LOG"))]);
+        }
+        finally
+        {
+            foreach (var emulator in emulators) emulator.Dispose();
+        }
+
+        log.WriteLine($"{game}: host '{results[0]}', guest '{results[1]}', {relay.Bytes[0]}+{relay.Bytes[1]} bytes");
+        Assert.All(results, Assert.NotNull);
+        Assert.Equal(StripErrors(results[0]!), StripErrors(results[1]!));
+    }
+
+    /// <summary>A PC and an Atari ST play each other.</summary>
+    [Theory]
+    [InlineData("flip-fields+gfx")]
+    [InlineData("pong-duel+gfx")]
+    [InlineData("kiln-circuit+gfx")]
+    [InlineData("mars-conquest+gfx")]
+    public async Task APcAndAnAtariStPlayTheSameMatch(string game)
+    {
+        if (LinkTestTools.HatariInWsl() is not { } hatari || LinkTestTools.DosBox is null ||
+            !File.Exists(Path.Combine(LinkTestTools.Watcom, "binnt64", "wcl.exe"))) return;
+        var folder = LinkTestTools.CreateProject("dos-x86", LinkEditions.Prefix + game, "dos-8088-hercules");
+        LinkTestTools.MakeTestSide(folder, 1);
+        var program = LinkTestTools.BuildDos(folder, "dos-8088-hercules");
+        if (BuildSt(game, 2) is not { } st) return;
+
+        using var relay = new NullModemRelay();
+        var pc = LinkTestTools.StartDosBox(program, relay.Port(0));
+        using var emulator = hatari.Start(st.Program, relay.Port(1));
+        string?[] results;
+        try
+        {
+            results = await WaitForLogs([Path.Combine(Path.GetDirectoryName(program)!, "LINK.LOG"), Path.Combine(Path.GetDirectoryName(st.Program)!, "LINK.LOG")]);
+        }
+        finally
+        {
+            LinkTestTools.Stop(pc);
+        }
+
+        log.WriteLine($"{game}: PC '{results[0]}', Atari ST '{results[1]}', {relay.Bytes[0]}+{relay.Bytes[1]} bytes");
+        Assert.All(results, Assert.NotNull);
+        Assert.Equal(StripErrors(results[0]!), StripErrors(results[1]!));
+    }
+
+    private static (string Folder, string Program)? BuildSt(string game, int role)
+    {
+        var folder = LinkTestTools.CreateProject("atari-st", LinkEditions.Prefix + game, AtariSt.StColor);
+        LinkTestTools.MakeTestSide(folder, role);
+        if (!SourceBuildPlan.Create("atari-st", AtariSt.StColor, "game", folder, LinkTestTools.Repository).CanBuild) return null;
+        return (folder, LinkTestTools.BuildSource("atari-st", AtariSt.StColor, folder).ProgramPath);
+    }
+
+    [Theory]
+    [InlineData("pong-duel+gfx")]
+    [InlineData("flip-fields+gfx")]
+    [InlineData("kiln-circuit+gfx")]
+    [InlineData("mars-conquest+gfx")]
+    public async Task TwoMacintoshesPlayTheSameMatch(string game)
+    {
+        if (QemuMacintosh.Find() is not { } qemu || LinkTestTools.BuildMac(game, 1) is not { } host ||
+            LinkTestTools.BuildMac(game, 2) is not { } guest) return;
+        using var relay = new NullModemRelay();
+        using var first = qemu.Start(host, relay.Port(0));
+        using var second = qemu.Start(guest, relay.Port(1));
+        await WaitForGoodbye(relay);
+        var results = new[] { first.StopAndReadLog(), second.StopAndReadLog() };
+
+        log.WriteLine($"{game}: host '{results[0]}', guest '{results[1]}', {relay.Bytes[0]}+{relay.Bytes[1]} bytes");
+        Assert.All(results, Assert.NotNull);
+        Assert.Equal(StripErrors(results[0]!), StripErrors(results[1]!));
+    }
+
+    /// <summary>A PC and a Macintosh play each other.</summary>
+    [Theory]
+    [InlineData("flip-fields+gfx")]
+    [InlineData("pong-duel+gfx")]
+    [InlineData("kiln-circuit+gfx")]
+    [InlineData("mars-conquest+gfx")]
+    public async Task APcAndAMacintoshPlayTheSameMatch(string game)
+    {
+        if (QemuMacintosh.Find() is not { } qemu || LinkTestTools.DosBox is null ||
+            !File.Exists(Path.Combine(LinkTestTools.Watcom, "binnt64", "wcl.exe"))) return;
+        var folder = LinkTestTools.CreateProject("dos-x86", LinkEditions.Prefix + game, "dos-8088-hercules");
+        LinkTestTools.MakeTestSide(folder, 1);
+        var program = LinkTestTools.BuildDos(folder, "dos-8088-hercules");
+        if (LinkTestTools.BuildMac(game, 2) is not { } mac) return;
+
+        using var relay = new NullModemRelay();
+        using var machine = qemu.Start(mac, relay.Port(1));
+        // The PC starts in a second, the Macintosh boots for half a minute; the link waits for it.
+        var pc = LinkTestTools.StartDosBox(program, relay.Port(0));
+        string? macLog;
+        try
+        {
+            await WaitForGoodbye(relay);
+            macLog = machine.StopAndReadLog();
+        }
+        finally
+        {
+            LinkTestTools.Stop(pc);
+        }
+
+        var pcLog = Path.Combine(Path.GetDirectoryName(program)!, "LINK.LOG");
+        var results = new[] { File.Exists(pcLog) ? File.ReadAllText(pcLog).Trim() : null, macLog };
+        log.WriteLine($"{game}: PC '{results[0]}', Macintosh '{results[1]}', {relay.Bytes[0]}+{relay.Bytes[1]} bytes");
+        Assert.All(results, Assert.NotNull);
+        Assert.Equal(StripErrors(results[0]!), StripErrors(results[1]!));
+    }
+
+    private async Task WaitForGoodbye(NullModemRelay relay)
+    {
+        var started = DateTime.UtcNow;
+        while (!relay.SaidGoodbye && DateTime.UtcNow - started < TimeSpan.FromMinutes(8)) await Task.Delay(1000);
+        log.WriteLine($"Match ended after {(DateTime.UtcNow - started).TotalSeconds:0} s");
+        // The other side finishes the same step and writes its log.
+        await Task.Delay(TimeSpan.FromSeconds(15));
+    }
+
+    /// <summary>The Apple II editions are text programs (the graphics ones have no room for the link library).</summary>
+    [Theory]
+    [InlineData("pong-duel")]
+    [InlineData("flip-fields")]
+    public async Task TwoAppleIIsPlayTheSameMatch(string game)
+    {
+        if (AppleWinMachine.Find() is not { } applewin) return;
+        var sides = new List<string>();
+        foreach (var role in new[] { 1, 2 })
+        {
+            if (BuildApple(game, role) is not { } disk) return;
+            sides.Add(disk);
+        }
+
+        using var relay = new NullModemRelay(emulatorsListen: true);
+        var emulators = sides.Select((disk, index) => applewin.Start(disk, relay.Port(index))).ToArray();
+        var results = await WaitForAppleLogs(applewin, sides, emulators);
+
+        log.WriteLine($"{game}: host '{results[0]}', guest '{results[1]}', {relay.Bytes[0]}+{relay.Bytes[1]} bytes");
+        Assert.All(results, Assert.NotNull);
+        Assert.Equal(StripErrors(results[0]!), StripErrors(results[1]!));
+    }
+
+    [Theory]
+    [InlineData("pong-duel")]
+    [InlineData("flip-fields")]
+    public async Task APcAndAnAppleIIPlayTheSameMatch(string game)
+    {
+        if (AppleWinMachine.Find() is not { } applewin || LinkTestTools.DosBox is null ||
+            !File.Exists(Path.Combine(LinkTestTools.Watcom, "binnt64", "wcl.exe"))) return;
+        var folder = LinkTestTools.CreateProject("dos-x86", LinkEditions.Prefix + game, "dos-8088-hercules");
+        LinkTestTools.MakeTestSide(folder, 1);
+        var program = LinkTestTools.BuildDos(folder, "dos-8088-hercules");
+        if (BuildApple(game, 2) is not { } disk) return;
+
+        using var relay = new NullModemRelay(emulatorsListen: false, secondListens: true);
+        var emulators = new[] { LinkTestTools.StartDosBox(program, relay.Port(0)), applewin.Start(disk, relay.Port(1)) };
+        var results = await WaitForAppleLogs(applewin, [disk], [emulators[1]], emulators[0],
+            Path.Combine(Path.GetDirectoryName(program)!, "LINK.LOG"));
+
+        log.WriteLine($"{game}: Apple II '{results[0]}', PC '{results[1]}', {relay.Bytes[0]}+{relay.Bytes[1]} bytes");
+        Assert.All(results, Assert.NotNull);
+        Assert.Equal(StripErrors(results[0]!).ToUpperInvariant(), StripErrors(results[1]!).ToUpperInvariant());
+    }
+
+    private static string? BuildApple(string game, int role)
+    {
+        var folder = LinkTestTools.CreateProject("apple2", LinkEditions.Prefix + game, "apple-iie");
+        LinkTestTools.MakeTestSide(folder, role);
+        if (!SourceBuildPlan.Create("apple2", "apple-iie", "game", folder, LinkTestTools.Repository).CanBuild) return null;
+        return LinkTestTools.BuildSource("apple2", "apple-iie", folder).ProgramPath;
+    }
+
+    /// <summary>Waits for LINK.LOG on each Apple II disk (and in one host file), then stops every emulator.</summary>
+    private static async Task<string?[]> WaitForAppleLogs(AppleWinMachine applewin, IReadOnlyList<string> disks,
+        System.Diagnostics.Process[] emulators, System.Diagnostics.Process? other = null, string? otherLog = null)
+    {
+        var results = new string?[disks.Count + (otherLog is null ? 0 : 1)];
+        var started = DateTime.UtcNow;
+        try
+        {
+            while (results.Any(result => result is null) && DateTime.UtcNow - started < TimeSpan.FromMinutes(8))
+            {
+                await Task.Delay(5000);
+                for (var side = 0; side < results.Length; side++)
+                {
+                    string? text = null;
+                    if (side < disks.Count) text = applewin.ReadLog(disks[side]);
+                    else if (File.Exists(otherLog))
+                    {
+                        using var stream = new FileStream(otherLog!, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                        text = new StreamReader(stream).ReadToEnd().Trim();
+                    }
+
+                    if (text is not null && text.Contains("link=", StringComparison.OrdinalIgnoreCase) &&
+                        text.Contains("errors=", StringComparison.OrdinalIgnoreCase)) results[side] = text;
+                }
+            }
+        }
+        finally
+        {
+            foreach (var emulator in emulators) LinkTestTools.Stop(emulator);
+            if (other is not null) LinkTestTools.Stop(other);
+        }
+
+        return results;
     }
 
     private static System.Diagnostics.Process StartWinUae(WinUaeRunner winuae, string emulator, MacTargetProfile profile,

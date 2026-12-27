@@ -345,7 +345,11 @@ int main(void)
             if (mars_end >= 0) break;
             ++mars_phase;
 #ifndef RETRO_TEST_HOOKS
+#ifdef MARS_LINK
+            if (mars_phase >= (mars_versus ? MARS_LINK_DIVISOR : MARS_FRAME_DIVISOR))
+#else
             if (mars_phase >= MARS_FRAME_DIVISOR)
+#endif
 #endif
             {
                 mars_phase = 0; mars_tick(); mars_cue(mars_event);

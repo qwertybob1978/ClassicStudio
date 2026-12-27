@@ -32,9 +32,10 @@ minute, leaves, runs a different game or the two games no longer agree, the game
 The two machines run in lockstep: the game advances only when both have exchanged their input, so it runs at the speed
 of the slower machine and the link.
 
-Mars Conquest needs the same map on both machines. The MS-DOS editions use a 48 by 48 map with 32 units, the Amiga,
-Atari ST and Macintosh editions 64 by 64 with 48 units, so a PC plays a PC, and the other three play among
-themselves. A mismatched pair is refused on the connect screen ("the other game does not match").
+The two-machine Mars Conquest uses the same 48 by 48 maps and 32 units on every machine, and both advance the battle
+every fifth frame (alone, the editions use four to six), so any two of the machines
+that offer it can play each other. A mismatched pair (another game or game version) is refused on the connect screen
+("the other game does not match").
 
 ## Games and machines
 
@@ -191,7 +192,8 @@ See [progress](#progress) for the pairs that were tried; the others are untested
 
 ## Emulators
 
-`tools/NullModem/relay.py` is a null-modem cable on this PC only (127.0.0.1): it joins two TCP ports.
+`tools/NullModem/relay.py` is a null-modem cable on this PC only (127.0.0.1): it joins two TCP ports, or a TCP port
+and a program's standard input and output (`exec:`).
 
     python tools/NullModem/relay.py 6401 6402
 
@@ -200,11 +202,31 @@ See [progress](#progress) for the pairs that were tried; the others are untested
 | DOSBox | `[serial]` `serial1=nullmodem server:127.0.0.1 port:6401 transparent:1` (second one: `port:6402`) |
 | VICE (x64sc) | `-acia1 -acia1base 0xde00 -acia1mode 1 -acia1irq 1 -myaciadev 0 -rsdev1 127.0.0.1:6401 -rsdev1baud 9600 +rsdev1ip232` |
 | WinUAE | `win32.serial_port=TCP://127.0.0.1:6402` in the configuration; WinUAE listens, so run the relay with `connect:6402`. If the window will be minimized or in the background, also set `win32.iconified_pause=false` and `win32.inactive_pause=false`: a paused machine does not answer |
-| Hatari for Windows | `--rs232-out <file>` records what the ST sends, but `--rs232-in <file>` never delivers anything (Hatari polls its input with `select()`, which Windows only has for sockets), so two machines cannot be linked |
+| AppleWin 1.32 or newer | `-s2 ssc -ssc-tcp-port 6401`, and in the settings file (`-conf <file.ini>`) the section `[Configuration\Slot 2]` with `Card type=2` and `Serial Port Name=TCP`. AppleWin listens, so run the relay with `connect:6401`. It opens the port when the program first uses the card, and listens on all network interfaces, not only 127.0.0.1 |
+| QEMU (Macintosh Quadra 800) | `qemu-system-m68k -M q800 -bios <Quadra 800 ROM> -drive file=<System 7.5.5 disk>,format=raw,if=none,id=hd -device scsi-hd,scsi-id=0,drive=hd -serial tcp:127.0.0.1:6401 -serial null -nic none`; the first `-serial` is the modem port |
+| Hatari for Linux (on Windows: in WSL) | `tools/NullModem/hatari_serial.py <hatari> --tos <EmuTOS> --harddrive <folder> --auto C:\GAME.PRG` puts the ST's serial port on standard input and output: `relay.py 6401 "exec:wsl.exe --exec python3 /mnt/.../hatari_serial.py ..."` |
+
+Not usable:
+
+| Emulator | Why |
+|---|---|
+| Hatari for Windows | `--rs232-out <file>` records what the ST sends, but `--rs232-in` never delivers anything (Hatari polls its input with `select()`, which Windows only has for sockets) |
+| Mini vMac | no serial port emulation |
+| Basilisk II for Windows | the serial ports can only be real or driver-made COM ports, which were not used |
+| MAME 0.289, Macintosh Plus | `-modem null_modem -bitb socket...` connects, but the bytes the Macintosh sends arrive garbled (bit 7 lost, bytes merged); the same program is correct in QEMU |
 
 Emulator tests: `tests/ClassicMacIde.Core.Tests/Link/LinkEmulatorTests.cs`. They build test editions of the game
 (`#define CSLINK_TEST_ROLE 1` or `2` connect without questions, play a scripted match and write `LINK.LOG`), run two
 emulators and require both logs to agree. They pass without doing anything when the compiler or emulator is missing.
+
+| Emulator | What the tests need (environment variables) |
+|---|---|
+| DOSBox | `WATCOM`, `DOSBOX` |
+| VICE | `CC65_HOME`, `VICE_HOME` |
+| WinUAE | amiga-gcc in WSL, Amiga Forever |
+| Hatari in WSL | `ATARI_GCC_HOME`, `HATARI_LINUX` (a Linux `hatari`, for example unpacked from the Ubuntu package), `ATARI_TOS` |
+| QEMU | Retro68 in WSL, `QEMU_M68K`, `MAC_IMAGES_DIR` with `OS_755_2GB.dsk` and the Quadra 800 ROM you own; each Macintosh works on its own 2 GB copy of the disk |
+| AppleWin | `CC65_HOME`, `APPLEWIN`, `APPLECOMMANDER`; AppleWin must have been started once by hand, so its first-run licence box is answered |
 
 ## Protocol and library
 
@@ -252,18 +274,26 @@ with the test build and reported the same result.
 | PC and C64 (DOSBox, VICE) | pair, graphics | pair, graphics | pair, graphics | not offered |
 | Amiga and Amiga (WinUAE, A1200) | pair, graphics | pair, graphics | pair, graphics | pair, graphics |
 | PC and Amiga (DOSBox, WinUAE) | pair, graphics | pair, graphics | pair, graphics | pair, graphics |
-| Atari ST (Hatari) | not run | builds; sends correct frames; receiving not testable | not run | not run |
-| Apple II | builds (text), not run | builds (text), not run | not offered | not offered |
-| Macintosh | not built, not run | not built, not run | not built, not run | not built, not run |
+| Atari ST and Atari ST (Hatari 2.3.1 in WSL, EmuTOS) | pair, graphics | pair, graphics | pair, graphics | pair, graphics |
+| PC and Atari ST | pair, graphics | pair, graphics | pair, graphics | pair, graphics |
+| Macintosh and Macintosh (QEMU Quadra 800, System 7.5.5) | pair, graphics | pair, graphics | pair, graphics | pair, graphics |
+| PC and Macintosh | pair, graphics | pair, graphics | pair, graphics | pair, graphics |
+| Apple II and Apple II (AppleWin, enhanced //e) | pair, text | pair, text | not offered | not offered |
+| PC and Apple II | pair, text | pair, text | not offered | not offered |
+
+One run of Flip Fields between two Macintoshes stopped at the connect screen (the hosting machine sent nothing for eight
+minutes); the same test passed before and after, and the cause was not found.
 
 Also run: the protocol's host test (lossy and corrupting line, negotiation, desync, version mismatch, cable pull) and
 the template and editor tests.
 
 Not tested at all: real serial hardware and cables, the C64 Ultimate as its own target, Turbo232 and SwiftLink
-hardware, and the connect screen's key handling (the test builds connect without asking).
+hardware, and the connect screen's key handling (the test builds connect without asking). Of the Macintosh only the
+colour Quadra has played: the Plus and SE, and so their 1-bit full-screen graphics, have not played a match. The
+Atari ST played in colour (low resolution), not on the monochrome monitor. No Amiga has played an Atari ST, a
+Macintosh or an Apple II, and no Commodore 64 has played them either.
 
 Open:
 
-- Run the Atari ST pair on a Linux or macOS Hatari, or on two real machines.
-- Run the Apple II editions (AppleWin offers the Super Serial Card over TCP) and build and run the Macintosh editions.
+- A match on a Macintosh Plus or SE (no emulator here gives them a working serial port over TCP) and on real machines.
 - Two-player modes for the games listed as candidates above, and drivers for the machines without one.

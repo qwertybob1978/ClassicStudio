@@ -1487,6 +1487,9 @@ library is copied into the project. The files are embedded resources `ClassicMac
 wrapper, register it in `LinkEditions.Games` and add it to the emulator tests; both machines must stay deterministic
 (shared seed, same input order, no timing-dependent state). To add a machine, add a driver branch in `cslink_port.c`
 and the platform id in `LinkEditions.Supports`. The editions use the editors of their game; they add no asset type.
+`tools/NullModem` holds the virtual cable: `relay.py` for TCP ports and programs, and `hatari_serial.py`, which puts a
+Linux Hatari's serial port on standard input and output. The emulator settings and the environment variables of the
+tests are in [serial-link.md](serial-link.md#emulators).
 
 ## RetroLink (serial transfer and debugging)
 

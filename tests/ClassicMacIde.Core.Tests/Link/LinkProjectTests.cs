@@ -49,7 +49,7 @@ public sealed class LinkProjectTests
     [Fact]
     public void TwoMachineMarsIsTheSameBattleOnEveryMachine()
     {
-        var battles = new[] { ("dos-x86", "dos-80386-vga"), ("dos-x86", "dos-8088-hercules"), ("amiga", "amiga-500"), ("atari-st", "atari-st-color") }
+        var battles = new[] { ("dos-x86", "dos-80386-vga"), ("dos-x86", "dos-8088-hercules"), ("amiga", "amiga-500"), ("atari-st", "atari-st-color"), ("mac", "mac-plus-68k") }
             .Select(target =>
             {
                 var folder = LinkTestTools.CreateProject(target.Item1, LinkEditions.Prefix + "mars-conquest+gfx", target.Item2);
@@ -61,6 +61,9 @@ public sealed class LinkProjectTests
                 var platform = DesignerPlatforms.For(target.Item1);
                 ClassicMacIde.Core.Platforms.Source.MarsProjectAssets.Refresh(folder, "src");
                 Assert.Contains("#define MARS_SIZE 48", File.ReadAllText(Path.Combine(source, "mars_edition.h")));
+                // Both machines tick on the same frame, though the editions have frame rates of their own.
+                Assert.Contains("#define MARS_LINK_DIVISOR 5", File.ReadAllText(Path.Combine(source, "mars_link.h")));
+                Assert.Contains("mars_versus ? MARS_LINK_DIVISOR", File.ReadAllText(Path.Combine(source, "link_game.h")));
                 var maps = File.ReadAllText(Path.Combine(source, "mars_maps.h"));
                 return maps[maps.IndexOf("#", StringComparison.Ordinal)..];
             }).ToList();

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
+using ClassicMacIde.Core;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Toolchains;
@@ -66,6 +67,9 @@ internal sealed class NullModemRelay : IDisposable
 
     public int Port(int end) => _ports[end];
 
+    /// <summary>True once either side has left the match.</summary>
+    public bool SaidGoodbye { get; private set; }
+
     private async Task PumpAsync(int from, int to)
     {
         try
@@ -74,9 +78,17 @@ internal sealed class NullModemRelay : IDisposable
             var target = (await _clients[to]).GetStream();
             var buffer = new byte[256];
             int count;
+            byte last = 0;
             while ((count = await source.ReadAsync(buffer, _stop.Token)) > 0)
             {
                 Interlocked.Add(ref Bytes[from], count);
+                // cslink's goodbye frame starts A5 42: a program says it after it has written its log.
+                for (var index = 0; index < count; index++)
+                {
+                    if (last == 0xA5 && buffer[index] == 0x42) SaidGoodbye = true;
+                    last = buffer[index];
+                }
+
                 await target.WriteAsync(buffer.AsMemory(0, count), _stop.Token);
             }
         }
@@ -222,6 +234,41 @@ internal static class LinkTestTools
         process.WaitForExit(10000);
     }
 
+    /// <summary>
+    /// A Linux Hatari in WSL: HATARI_LINUX is its path (Windows or /mnt/... form), ATARI_TOS the EmuTOS image.
+    /// Null when either is missing.
+    /// </summary>
+    public static WslHatari? HatariInWsl()
+    {
+        var hatari = Environment.GetEnvironmentVariable("HATARI_LINUX");
+        var tos = Environment.GetEnvironmentVariable("ATARI_TOS");
+        if (string.IsNullOrWhiteSpace(hatari) || string.IsNullOrWhiteSpace(tos) || !File.Exists(tos) ||
+            !hatari.StartsWith('/') && !File.Exists(hatari)) return null;
+        return new WslHatari(WslPath(hatari), WslPath(tos));
+    }
+
+    public static string WslPath(string path) => path.StartsWith('/') ? path
+        : "/mnt/" + char.ToLowerInvariant(path[0]) + Path.GetFullPath(path)[2..].Replace('\\', '/');
+
+    /// <summary>
+    /// Builds the test program of one side with Retro68 in WSL, as the IDE does. Returns the MacBinary application, or
+    /// null when Retro68 is not installed.
+    /// </summary>
+    public static string? BuildMac(string game, int role)
+    {
+        if (Run("wsl.exe", Repository, null, ["--exec", "bash", "-c", "test -x $HOME/retro68-build/toolchain/bin/m68k-apple-macos-gcc"]).Code != 0) return null;
+        var folder = CreateProject("mac", ClassicMacIde.Core.Platforms.Source.LinkEditions.Prefix + game, "mac-plus-68k");
+        MakeTestSide(folder, role);
+        var source = Path.Combine(folder, "src");
+        MacProjectSourceWriter.WriteStandaloneGameBuild(source, "DesignerForm");
+        var build = Path.Combine(folder, "build");
+        var (code, output) = Run("wsl.exe", Repository, null,
+            ["--exec", "bash", WslPath(Path.Combine(Repository, "scripts", "wsl", "build-hello-mac.sh")), WslPath(source), WslPath(build), "DesignerForm"], 900);
+        var program = Path.Combine(build, "DesignerForm.bin");
+        Assert.True(code == 0 && File.Exists(program), output);
+        return program;
+    }
+
     /// <summary>A DOSBox running the program with its COM1 on the given TCP port of 127.0.0.1; it closes after the program.</summary>
     public static Process StartDosBox(string program, int port, string machine = "hercules")
     {
@@ -238,5 +285,213 @@ internal static class LinkTestTools
         return Start(DosBox!, drive,
             new Dictionary<string, string> { ["SDL_VIDEODRIVER"] = "dummy", ["SDL_AUDIODRIVER"] = "dummy" },
             "-noconsole", "-conf", configuration);
+    }
+}
+
+/// <summary>Starts Hatari through tools/NullModem/hatari_serial.py and joins its serial port to a relay port.</summary>
+internal sealed record WslHatari(string Program, string Tos)
+{
+    public IDisposable Start(string st, int port) => new Running(this, st, port);
+
+    private sealed class Running : IDisposable
+    {
+        private readonly Process _process;
+        private readonly TcpClient _client = new();
+
+        public Running(WslHatari hatari, string st, int port)
+        {
+            var start = new ProcessStartInfo("wsl.exe")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+            };
+            foreach (var argument in new[]
+            {
+                "--exec", "python3",
+                LinkTestTools.WslPath(Path.Combine(LinkTestTools.Repository, "tools", "NullModem", "hatari_serial.py")),
+                hatari.Program, "--tos", hatari.Tos, "--machine", "st", "--monitor", "rgb", "--memsize", "1",
+                "--sound", "off", "--confirm-quit", "off", "--fast-boot", "on",
+                "--harddrive", LinkTestTools.WslPath(Path.GetDirectoryName(st)!),
+                "--auto", "C:\\" + Path.GetFileName(st).ToUpperInvariant(),
+            }) start.ArgumentList.Add(argument);
+            _process = Process.Start(start)!;
+            _client.Connect(IPAddress.Loopback, port);
+            var network = _client.GetStream();
+            _ = Pump(_process.StandardOutput.BaseStream, network);
+            _ = Pump(network, _process.StandardInput.BaseStream);
+        }
+
+        private static async Task Pump(Stream source, Stream target)
+        {
+            var buffer = new byte[256];
+            try
+            {
+                int count;
+                while ((count = await source.ReadAsync(buffer)) > 0)
+                {
+                    await target.WriteAsync(buffer.AsMemory(0, count));
+                    await target.FlushAsync();
+                }
+            }
+            catch (Exception error) when (error is IOException or ObjectDisposedException or InvalidOperationException)
+            {
+            }
+        }
+
+        public void Dispose()
+        {
+            // End of input stops Hatari inside WSL; killing wsl.exe alone could leave it running.
+            try
+            {
+                _process.StandardInput.Close();
+            }
+            catch (IOException)
+            {
+            }
+
+            if (!_process.WaitForExit(10000)) _process.Kill();
+            _client.Dispose();
+        }
+    }
+}
+
+/// <summary>
+/// QEMU's Quadra 800 with its modem port on a relay port. QEMU_M68K (qemu-system-m68k.exe) and MAC_IMAGES_DIR (with
+/// OS_755_2GB.dsk, a System 7.5.5 hard disk image with a partition map, and the Quadra 800 ROM you own) must be set.
+/// Mini vMac and Basilisk II cannot join a serial port to TCP, and MAME 0.289's Macintosh Plus sends garbled bytes.
+/// Each side works on its own copy of the 2 GB disk in the temporary folder, removed afterwards.
+/// </summary>
+internal sealed record QemuMacintosh(string Program, string Rom, string SystemDisk)
+{
+    private const string Item = ":OS 7.5.5 (minimal):Startup Items";
+
+    public static QemuMacintosh? Find()
+    {
+        var program = Environment.GetEnvironmentVariable("QEMU_M68K");
+        var images = Environment.GetEnvironmentVariable("MAC_IMAGES_DIR");
+        if (program is null || images is null) return null;
+        var disk = Path.Combine(images, "OS_755_2GB.dsk");
+        var rom = Path.Combine(images, "1MB ROMs", "1993-02 - F1ACAD13 - Quadra, Centris 610,650,800.ROM");
+        return File.Exists(program) && File.Exists(rom) && File.Exists(disk) ? new QemuMacintosh(program, rom, disk) : null;
+    }
+
+    public Running Start(string application, int port) => new(this, application, port);
+
+    private static void Hfs(string disk, string commands)
+    {
+        var (code, output) = LinkTestTools.Run("wsl.exe", LinkTestTools.Repository, null,
+        [
+            "--exec", "bash", "-c",
+            "H=$HOME/retro68-build/toolchain/bin; export HOME=$(mktemp -d); $H/hmount '" + LinkTestTools.WslPath(disk) +
+            "' 1 >/dev/null && " + commands + "; status=$?; $H/humount; rm -rf $HOME; exit $status",
+        ]);
+        Assert.True(code == 0, output);
+    }
+
+    internal sealed class Running : IDisposable
+    {
+        private readonly string _folder = Directory.CreateTempSubdirectory("link-qemu-").FullName;
+        private readonly string _disk;
+        private Process? _process;
+
+        public Running(QemuMacintosh mac, string application, int port)
+        {
+            _disk = Path.Combine(_folder, "system.dsk");
+            File.Copy(mac.SystemDisk, _disk);
+            Hfs(_disk, "$H/hcopy -m '" + LinkTestTools.WslPath(application) + "' '" + Item + ":DesignerForm'");
+            var rom = Path.Combine(_folder, "quadra800.rom");
+            File.Copy(mac.Rom, rom);
+            _process = LinkTestTools.Start(mac.Program, _folder, null,
+                "-M", "q800", "-m", "64", "-bios", rom, "-g", "640x480x8",
+                "-drive", "file=" + _disk + ",format=raw,if=none,id=hd", "-device", "scsi-hd,scsi-id=0,drive=hd",
+                "-serial", "tcp:127.0.0.1:" + port, "-serial", "null", "-display", "none", "-nic", "none");
+        }
+
+        /// <summary>Stops the emulator and returns LINK.LOG from its disk, or null.</summary>
+        public string? StopAndReadLog()
+        {
+            Stop();
+            var log = Path.Combine(_folder, "LINK.LOG");
+            var (_, _) = LinkTestTools.Run("wsl.exe", LinkTestTools.Repository, null,
+            [
+                "--exec", "bash", "-c",
+                "H=$HOME/retro68-build/toolchain/bin; export HOME=$(mktemp -d); $H/hmount '" + LinkTestTools.WslPath(_disk) +
+                "' 1 >/dev/null; $H/hcopy -r '" + Item + ":LINK.LOG' '" + LinkTestTools.WslPath(log) + "'; $H/humount; rm -rf $HOME",
+            ]);
+            return File.Exists(log) ? File.ReadAllText(log).Trim() : null;
+        }
+
+        private void Stop()
+        {
+            if (_process is null) return;
+            LinkTestTools.Stop(_process);
+            _process = null;
+        }
+
+        public void Dispose()
+        {
+            Stop();
+            try
+            {
+                Directory.Delete(_folder, recursive: true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+}
+
+/// <summary>
+/// AppleWin with a Super Serial Card in slot 2 on TCP (it listens on the given port; AppleWin 1.32 or newer for
+/// -ssc-tcp-port). APPLEWIN and APPLECOMMANDER name the programs. Its settings come from a file of its own, so the
+/// user's AppleWin setup is not changed. A new settings file would start with AppleWin's first-run licence box, so the
+/// version the user has already accepted (from AppleWin's own settings) is carried into it; without one there is no run.
+/// </summary>
+internal sealed record AppleWinMachine(string Program, string Commander, string AcceptedVersion)
+{
+    public static AppleWinMachine? Find()
+    {
+        var program = Environment.GetEnvironmentVariable("APPLEWIN");
+        var commander = Environment.GetEnvironmentVariable("APPLECOMMANDER");
+        var accepted = OperatingSystem.IsWindows()
+            ? Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\AppleWin\CurrentVersion\Configuration", "Version", null) as string
+            : null;
+        return File.Exists(program) && File.Exists(commander) && accepted is not null
+            ? new AppleWinMachine(program, commander, accepted) : null;
+    }
+
+    public Process Start(string disk, int port)
+    {
+        var folder = Path.GetDirectoryName(disk)!;
+        var configuration = Path.Combine(folder, "applewin.ini");
+        // AppleWin keeps a card's settings in its slot's section.
+        File.WriteAllLines(configuration,
+        [
+            "[Configuration]", "Confirm Reboot=0", "Version=" + AcceptedVersion,
+            @"[Configuration\Slot 2]", "Card type=2", "Serial Port Name=TCP",
+        ]);
+        return LinkTestTools.Start(Program, folder, null,
+            "-conf", configuration, "-model", "apple2ee", "-s2", "ssc", "-ssc-tcp-port", port.ToString(),
+            "-d1", disk, "-no-printscreen-dlg", "-no-printscreen-key", "-no-hook-system-key");
+    }
+
+    /// <summary>LINK.LOG as far as the guest has written it to its disk, or null.</summary>
+    public string? ReadLog(string disk)
+    {
+        var copy = disk + ".read.po";
+        try
+        {
+            File.Copy(disk, copy, overwrite: true);
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+
+        var (code, output) = LinkTestTools.Run(Commander, Path.GetDirectoryName(disk)!, null, ["-g", copy, "LINK.LOG"]);
+        return code == 0 && output.Trim().Length > 0 ? output.Trim().Replace('\r', ' ') : null;
     }
 }
