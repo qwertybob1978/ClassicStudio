@@ -28,7 +28,7 @@ function Get-InstallerAllowedPaths {
         'Markdig.dll', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.Wpf.dll', 'Microsoft.Web.WebView2.WinForms.dll'
         'WebView2Loader.dll', 'runtimes\win-x64\native\WebView2Loader.dll'
         # The tool installer script and its WSL helpers (they download nothing by themselves and bundle no tool).
-        'Tools\install-tools.ps1', 'Tools\wsl\build-retro68.sh', 'Tools\wsl\build-amiga-gcc.sh'
+        'Tools\install-tools.ps1', 'Tools\wsl\build-retro68.sh', 'Tools\wsl\build-amiga-gcc.sh', 'Tools\wsl\build-riscos-gcc.sh'
     )
     $fixedPaths
 

@@ -114,6 +114,23 @@ public sealed class InstallToolsScriptTests
     }
 
     [Fact]
+    public void EveryWslHelperTheScriptRunsShipsWithTheInstalledIde()
+    {
+        var helpers = Regex.Matches(Script(), @"build-[a-z0-9-]+\.sh").Select(m => m.Value).Distinct().ToArray();
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(directory!.FullName, "installer", "InstallerPayload.ps1"))) directory = directory.Parent;
+        var project = File.ReadAllText(Path.Combine(directory.FullName, "src", "ClassicMacIde.App", "ClassicMacIde.App.csproj"));
+        var allowed = File.ReadAllText(Path.Combine(directory.FullName, "installer", "InstallerPayload.ps1"));
+
+        Assert.NotEmpty(helpers);
+        Assert.All(helpers, helper =>
+        {
+            Assert.Contains($@"Tools\wsl\{helper}", project, StringComparison.Ordinal);
+            Assert.Contains($@"Tools\wsl\{helper}", allowed, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
     public void RetroArchPinsBothArchivesByChecksumAndKeepsOnlyTheHandyCore()
     {
         var entry = Regex.Match(Script(), @"(?ms)^\$core\['retroarch'\] = @\{(.*?)^\}").Groups[1].Value;
