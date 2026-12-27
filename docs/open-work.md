@@ -20,8 +20,10 @@ run in its emulator. The bugs found are fixed. What could not be checked here:
 - CP/M: the IDE has no emulator for it.
 - Macintosh SE: only the Mac Plus build of Mini vMac is installed; the program ran as a Mac Plus.
 - Sound was not checked in this run.
-- Installer in Windows Sandbox (0.4): install, wizard, build and run of a C64 game passed. The tool script
-  `install-tools.ps1` stops at its agreement as it should; a full download run needs a person to agree.
+- Installer in Windows Sandbox (0.4): install, wizard, build and run of a C64 game passed.
+- Tool script in Windows Sandbox (`install-tools.ps1 -All`, agreement given for the owner): 35 components installed and
+  set in the IDE settings; a C64 game then built and ran with those tools only. Not installed there, because the Sandbox
+  has no winget and no WSL: DOSBox 0.74-3, MinGW, Retro68, amiga-gcc and the RISC OS compiler.
 
 ### Wizard and matrix gaps
 
