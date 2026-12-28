@@ -24,7 +24,9 @@ param(
     [ValidateSet('hercules', 'cga640')][string] $Display = 'hercules',
     # 8086, v20 (also 80186 and V20 instructions), 286, or 386: a 32-bit protected mode program under DOS/32A.
     [ValidateSet('', '8086', 'v20', '286', '386')][string] $Cpu = '',
-    [string] $OutputDirectory
+    [string] $OutputDirectory,
+    # The desktop shell written as C++ classes (platforms\panelspp\shell) in place of dwm_shell.c.
+    [switch] $CppShell
 )
 $ErrorActionPreference = 'Stop'
 
@@ -158,7 +160,7 @@ foreach ($source in @("$kernel\tasks.c", "$kernel\queue.c", "$kernel\list.c", "$
 }
 
 # The shell and the display.
-foreach ($source in Get-ChildItem -LiteralPath $desktop -Filter dwm_*.c) {
+foreach ($source in Get-ChildItem -LiteralPath $desktop -Filter dwm_*.c | Where-Object { -not ($CppShell -and $_.Name -eq 'dwm_shell.c') }) {
     $link.Add((Get-Object $source.FullName $source.BaseName $kernelArgs $headerStamp))
 }
 $link.Add((Get-Object "$runtime\gui.c" 'gui' $kernelArgs $headerStamp))
@@ -244,6 +246,18 @@ function Add-PanelsPP {
     foreach ($source in @(Get-ChildItem -LiteralPath (Join-Path $panelsPP 'src'), (Join-Path $panelsPP 'dos') -Filter *.cpp)) {
         $object = Join-Path $objects "pp_$($source.BaseName).obj"
         Invoke-CppCompiler $source.FullName $object ((Get-CppArguments (Join-Path $panelsPP 'dos')) + "-nt=pp_$($source.BaseName)_TEXT") $stamp
+        $link.Add($object)
+    }
+}
+
+if ($CppShell) {
+    $shell = Join-Path $panelsPP 'shell'
+    $stamp = (Get-ChildItem -LiteralPath $shell -File | Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum
+    $panelsStamp = Get-PanelsStamp
+    if ($panelsStamp -gt $stamp) { $stamp = $panelsStamp }
+    foreach ($source in Get-ChildItem -LiteralPath $shell -Filter *.cpp) {
+        $object = Join-Path $objects "shell_$($source.BaseName).obj"
+        Invoke-CppCompiler $source.FullName $object ((Get-CppArguments $shell) + "-nt=sh_$($source.BaseName)_TEXT") $stamp
         $link.Add($object)
     }
 }

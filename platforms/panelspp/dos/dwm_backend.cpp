@@ -1,8 +1,11 @@
 /* The Backend of PanelsPP over the DOS desktop. */
 #include "dwm_backend.hpp"
 
-#include <bios.h>
 #include <string.h>
+
+extern "C" {
+#include <bios.h> /* the Amiga's stand-in has no linkage guard of its own */
+}
 
 /* LVGL's inline functions narrow numbers, which -we would stop at: quiet for its headers only. */
 #pragma disable_message(389, 716)

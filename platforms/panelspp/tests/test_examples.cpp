@@ -2,6 +2,7 @@
 #include "calculator_window.hpp"
 #include "check.hpp"
 #include "clock_window.hpp"
+#include "control_window.hpp"
 #include "deck_window.hpp"
 #include "fake_backend.hpp"
 #include "files_window.hpp"
@@ -688,8 +689,125 @@ static void test_spreadsheet()
     remove("pp_test.sht");
 }
 
+namespace
+{
+
+class FakeControl : public control::ControlSystem
+{
+  public:
+    FakeControl() : writes(0), repaints(0), recolours(0), silences(0), tests(0), device(0)
+    {
+    }
+    virtual void read(control::Settings &out)
+    {
+        out = stored;
+    }
+    virtual void write(const control::Settings &in)
+    {
+        stored = in;
+        ++writes;
+    }
+    virtual void repaint()
+    {
+        ++repaints;
+    }
+    virtual void recolour()
+    {
+        ++recolours;
+    }
+    virtual void silence()
+    {
+        ++silences;
+    }
+    virtual void next_device()
+    {
+        device ^= 1;
+    }
+    virtual const char *device_name()
+    {
+        return device ? "Sound Blaster" : "PC speaker";
+    }
+    virtual void test_sound()
+    {
+        ++tests;
+    }
+    virtual bool mono()
+    {
+        return false;
+    }
+    virtual const char *scheme_name(int scheme)
+    {
+        return scheme ? "other" : "standard";
+    }
+    virtual int schemes()
+    {
+        return 2;
+    }
+    virtual bool has_music_cards()
+    {
+        return true;
+    }
+    virtual void information(int line, control::Line &text)
+    {
+        text.assign(line == 0 ? "Processor test" : "more");
+    }
+
+    control::Settings stored;
+    int writes, repaints, recolours, silences, tests, device;
+};
+
+static void test_control_model()
+{
+    FakeControl system;
+    control::ControlPanel panel(system);
+
+    CHECK_TEXT(panel.row(control::ControlPanel::CLOCK).c_str(), "> Clock        24 hours");
+    panel.change();
+    CHECK_TEXT(panel.row(control::ControlPanel::CLOCK).c_str(), "> Clock        12 hours");
+    CHECK(system.stored.clock12 && system.writes == 1);
+    panel.move(1);
+    panel.change();
+    CHECK(system.stored.pattern == 1 && system.repaints == 1);
+    panel.move(1);
+    panel.change();
+    CHECK(!system.stored.sound && system.silences == 1);
+    panel.select(control::ControlPanel::TEST);
+    panel.change();
+    CHECK(system.tests == 1 && system.writes == 3);
+    panel.select(control::ControlPanel::COLOURS);
+    panel.change();
+    CHECK_TEXT(panel.row(control::ControlPanel::COLOURS).c_str(), "> Colours      other");
+    CHECK(system.recolours == 1);
+    panel.select(control::ControlPanel::MUSIC_CARD);
+    panel.change();
+    CHECK(system.stored.music_card.equals("sb16"));
+    panel.select(control::ControlPanel::MUSIC_PORT);
+    panel.change();
+    CHECK_TEXT(panel.row(control::ControlPanel::MUSIC_PORT).c_str(), "> Music port   220h");
+    panel.select(control::ControlPanel::MUSIC_DMA);
+    panel.change();
+    CHECK(system.stored.music_dma == 0);
+    panel.move(1);
+    CHECK(panel.selected() == control::ControlPanel::CLOCK);
+}
+
+static void test_control_window()
+{
+    pp::FakeBackend backend;
+    FakeControl system;
+    control::ControlWindow window(backend, system);
+
+    CHECK(window.start());
+    CHECK(backend.find("> Clock        24 hours") != 0);
+    CHECK(backend.find("Processor test") != 0);
+}
+
+} // namespace
+
 int main()
 {
+    test_control_model();
+    test_control_window();
     test_spreadsheet();
     test_tune_deck();
     test_file_manager();

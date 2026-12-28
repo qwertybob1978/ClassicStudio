@@ -1555,8 +1555,12 @@ looks for `src/music/dosplayer.c`).
 `dos/config.hpp` in front, links PanelsPP (`platforms/panelspp/src` and `dos`) once, compiles C sources of the folder
 with the desktop's C options, and adds the music engine when a source includes `dwm_music.h`. `PP_ENTRY` names the
 program's entry point, so no symbols are renamed: keep each program's classes in a namespace of its own. The default
-stack is 4096 words. In real mode all ten examples do not fit in memory in one desktop, so `panelspp/build-dos.ps1`
+stack is 4096 words. In real mode the examples do not all fit in memory in one desktop, so `panelspp/build-dos.ps1`
 makes three.
+
+**The C++ shell** (`platforms/panelspp/shell`, `build-desktop.ps1 -CppShell`) replaces `dwm_shell.c` with classes that
+implement the same `dwm.h` and `dwm_internal.h` functions; a change of the shell's behaviour is made in both. The rules
+without a screen are in `model.hpp`, tested by `tests/test_shell.cpp`. The classes are static and have no constructors.
 
 **Music** (`platforms/dos/desktop/music`, `apps/app_tracker.c`, `apps/app_deck.c`): see
 [Music in dos-multitasking.md](dos-multitasking.md#music-tracker-and-tune-deck). `Sound/DosPanelsMusic.cs` provides the
@@ -1613,7 +1617,8 @@ The shared shell of MS-DOS Panels (`dwm_shell.c` and the apps) compiled with ami
 `#ifndef __amigaos__`. `panels_rtos.c` provides the FreeRTOS calls as a cooperative scheduler in one AmigaDOS process,
 `panels_amiga.c` the screen, input, memory and Paula tones, and `compat/` the DOS headers. `build.sh <output-folder>`
 runs in WSL. A new shell or app function that uses the PC must be guarded or given an Amiga version, and the script
-rebuilt to check it (remove its `obj-68000` folder after a header change).
+rebuilt to check it (remove its `obj-68000` folder after a header change). `PANELSPP=1` adds the C++ programs of
+PanelsPP (their entries are in `apps_table.c`), `CPPSHELL=1` builds the C++ shell; neither is used by the IDE.
 
 `Platforms/AmigaPanelsPlatform.cs` is the IDE platform (`amiga-desktop`): `SourceBuildPlan` runs `build.sh` and writes
 the boot floppy with `AmigaBootMedia` (program, startup script, `assets/config/panels.cfg` as `DWM.CFG`), and
