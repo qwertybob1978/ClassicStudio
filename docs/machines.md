@@ -284,7 +284,7 @@ characters that you can draw yourself.
 
 **Variations.** Single and double density disks; later the Osborne Executive.
 
-**Special.** A screen of five inches, smaller than many telephones are tall, showing 52 columns of a wider page. It came
+**Special.** A screen of only five inches, smaller than that of many telephones today, showing 52 columns of a wider page. It came
 with a bundle of business programs for CP/M.
 
 **In ClassicStudio.** CP/M text programs on floppy images. Not yet run on an Osborne.
@@ -347,8 +347,8 @@ common in the Netherlands.
 
 ## Oric Atmos and Telestrat (1984)
 
-**Background.** British computers that followed the success of the Spectrum. The Oric-1 came first; the Atmos is its
-improved successor. They were popular in France.
+**Background.** The British Oric-1 followed the success of the Spectrum, and the Atmos was its improved successor. The
+machines were popular in France, and a French company that bought the Oric name made the Telestrat.
 
 **Variations.** Oric-1, Atmos, and the Telestrat with disk and communication features.
 
