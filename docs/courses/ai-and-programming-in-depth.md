@@ -128,11 +128,6 @@ A practical agreement for yourself or a class:
 2. If an assistant writes a program that you cannot explain, is it your program?
 3. What measurement would persuade you that your own use is helping or harming you?
 
-## A note on how this page was made
-
-It was drafted with an AI assistant and is meant to be checked and owned by a person, which is the practice it
-recommends. The quotations were taken from the pages listed below; follow the links before repeating them.
-
 ## References
 
 Consulted December 2026.
