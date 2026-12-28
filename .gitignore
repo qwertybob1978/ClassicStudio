@@ -261,3 +261,6 @@ tests/unit/game-coverage.test.ts
 !/docs/images/commodore/
 # Local report on old programming discs.
 cdpoint-report.md
+
+# Output of scripts/ci
+ci-out/

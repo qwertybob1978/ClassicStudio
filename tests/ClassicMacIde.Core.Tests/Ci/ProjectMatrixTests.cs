@@ -1,0 +1,269 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using ClassicMacIde.Core.Basic;
+using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Dos;
+using ClassicMacIde.Core.Platforms.Emulators;
+using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Sound;
+using Xunit.Abstractions;
+
+namespace ClassicMacIde.Core.Tests;
+
+/// <summary>
+/// The CI check of New Project: creates every template the wizard offers, builds it the way the IDE does and,
+/// if asked, starts it in the platform's emulator. It runs only when <c>CMS_PROJECT_MATRIX</c> names a report
+/// folder. A failure never stops the run: every combination is reported as passed, failed or skipped.
+/// <list type="bullet">
+/// <item><c>CMS_PROJECT_MATRIX_ONLY</c>: comma-separated platform ids or <c>platform/profile</c> pairs.</item>
+/// <item><c>CMS_PROJECT_MATRIX_RUN=1</c>: also start each program; it passes if the emulator is still running
+/// after a few seconds. The screen is not inspected.</item>
+/// </list>
+/// </summary>
+public sealed class ProjectMatrixTests(ITestOutputHelper console)
+{
+    private static readonly TimeSpan BuildLimit = TimeSpan.FromMinutes(15);
+
+    private sealed record Result(string Platform, string Profile, string Template, string Status, string Detail, double Seconds);
+
+    private sealed class Skip(string reason) : Exception(reason);
+
+    private sealed record Item(IRetroPlatform Platform, string Profile, string Template);
+
+    [Fact]
+    public void EveryWizardTemplateCreatesAndBuilds()
+    {
+        if (Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX") is not { Length: > 0 } report) return;
+        Directory.CreateDirectory(report);
+        var root = RetroCompileTests.RepoRoot();
+        var only = Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_ONLY")?.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        var launch = Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_RUN") == "1";
+        var items = Items()
+            .Where(item => only is null || only.Contains(item.Platform.Id) || only.Contains($"{item.Platform.Id}/{item.Profile}"))
+            .ToList();
+        var results = new List<Result>();
+        foreach (var item in items)
+        {
+            var work = Directory.CreateTempSubdirectory("cms-matrix-");
+            var clock = Stopwatch.StartNew();
+            string status = "passed", detail = string.Empty;
+            try
+            {
+                detail = Check(item, work.FullName, root, launch);
+            }
+            catch (Skip skip)
+            {
+                (status, detail) = ("skipped", skip.Message);
+            }
+            catch (Exception error)   // one broken template must not hide the others
+            {
+                (status, detail) = ("failed", error.Message);
+            }
+
+            results.Add(new(item.Platform.Id, item.Profile, item.Template, status, detail, Math.Round(clock.Elapsed.TotalSeconds, 1)));
+            console.WriteLine($"{status,-7} {item.Platform.Id} {item.Profile} {item.Template} {detail}");
+            Write(report, results);   // after every item, so a cancelled job still leaves a report
+            try { work.Delete(recursive: true); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        }
+
+        Assert.NotEmpty(results);
+        var failed = results.Where(result => result.Status == "failed").ToList();
+        Assert.True(failed.Count == 0, $"{failed.Count} of {results.Count} templates failed:\n" +
+            string.Join("\n", failed.Select(f => $"{f.Platform} {f.Profile} {f.Template}: {f.Detail}")));
+    }
+
+    private static IEnumerable<Item> Items()
+    {
+        var seen = new HashSet<string>();
+        foreach (var platform in RetroPlatformCatalog.CreateDefault().All)
+        foreach (var version in platform.Versions)
+        foreach (var hardware in version.Hardware)
+        foreach (var type in platform.GetSoftwareTypes(hardware))
+        foreach (var template in platform.GetTemplates(version, hardware, type))
+        {
+            if (seen.Add($"{platform.Id}|{hardware.Id}|{template.Id}"))
+                yield return new(platform, hardware.Id, template.Id);
+        }
+    }
+
+    /// <summary>Creates and builds one combination; returns a note for the report.</summary>
+    private static string Check(Item item, string work, string root, bool launch)
+    {
+        if (item.Platform is not IDesignerPlatform platform) throw new Skip("the platform cannot create projects yet");
+        var profile = platform.TargetProfiles.FirstOrDefault(p => p.Id == item.Profile) ?? TargetProfileCatalog.Find(item.Profile)
+            ?? throw new Skip("no target profile");
+        var file = Path.Combine(work, "Probe", "Probe.cmideproj");
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        file = SoundTutorialProject.IsTrackerTemplate(item.Template)
+            ? SoundTutorialProject.CreateAt(file, SoundTutorialProject.Songs[0].Id, profile.Id)
+            : GameWorkspace.CreateProject(platform, item.Template, profile, file);
+        var directory = Path.GetDirectoryName(file)!;
+        var source = Path.Combine(directory, GameWorkspace.SourceFolder);
+        var language = JsonDocument.Parse(File.ReadAllText(file)).RootElement.EnumerateObject()
+            .FirstOrDefault(p => p.Name.Equals("language", StringComparison.OrdinalIgnoreCase));
+        var basic = language.Value.ValueKind == JsonValueKind.String &&
+                    language.Value.GetString() == ClassicMacProject.BasicLanguage;
+
+        if (!basic && platform.Id == "mac") return BuildMac(directory, source, root);
+        if (!basic && platform.Id == "dos-x86") return BuildDos(directory, profile);
+
+        SourceBuildPlan plan;
+        if (basic)
+        {
+            var result = BasicBuild.Create(platform.Id, profile.Id, "Probe", directory, root);
+            plan = result.Plan ?? throw new InvalidOperationException(
+                result.Problem ?? string.Join(" | ", result.Diagnostics.Take(3)));
+        }
+        else
+        {
+            plan = SourceBuildPlan.Create(platform.Id, profile.Id, "Probe", directory, root);
+        }
+
+        if (!plan.CanBuild) throw new Skip("toolchain missing: " + string.Join("; ", plan.Missing));
+        Directory.CreateDirectory(Path.Combine(directory, "build"));
+        foreach (var copy in plan.Copies) File.Copy(copy.Source, copy.Destination, overwrite: true);
+        foreach (var content in plan.Files) File.WriteAllText(content.Path, content.Content);
+        foreach (var step in plan.Steps)
+        {
+            var start = new ProcessStartInfo(step.FileName) { WorkingDirectory = step.WorkingDirectory };
+            foreach (var argument in step.Arguments) start.ArgumentList.Add(argument);
+            if (step.Environment is not null)
+            {
+                foreach (var (key, value) in step.Environment) start.Environment[key] = value;
+            }
+
+            Run(start);
+        }
+
+        foreach (var action in plan.PostSteps ?? []) action();
+        if (!File.Exists(plan.ProgramPath)) throw new InvalidOperationException("no program was produced");
+        if (!launch) return "built";
+        if (plan.RunnerPlatformId is null) return "built (the IDE has no emulator for it)";
+        return Launch(plan, profile, directory, root);
+    }
+
+    private static string Launch(SourceBuildPlan plan, MacTargetProfile profile, string directory, string root)
+    {
+        var runner = EmulatorRunners.All.FirstOrDefault(r => r.PlatformId == plan.RunnerPlatformId && r.Supports(profile));
+        var executable = runner?.Locate(root);
+        if (runner is null || executable is null) return "built; not started: no emulator";
+        var command = runner.CreateLaunch(executable, new EmulatorRunRequest(directory, plan.EmulatorPath, profile,
+            plan.SystemDiskPath, CartridgePath: plan.CartridgePath));
+        var start = new ProcessStartInfo(command.FileName) { WorkingDirectory = command.WorkingDirectory, UseShellExecute = false };
+        foreach (var argument in command.Arguments) start.ArgumentList.Add(argument);
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("the emulator did not start");
+        try
+        {
+            if (process.WaitForExit(TimeSpan.FromSeconds(8)) && process.ExitCode != 0)
+                throw new InvalidOperationException($"{runner.DisplayName} exited with code {process.ExitCode}");
+            return $"built and started in {runner.DisplayName} (screen not checked)";
+        }
+        finally
+        {
+            // Only the process tree this test started.
+            if (!process.HasExited) process.Kill(entireProcessTree: true);
+        }
+    }
+
+    private static string BuildDos(string directory, MacTargetProfile profile)
+    {
+        var tools = DosToolchain.Locate([AppContext.BaseDirectory]);
+        var standalone = File.Exists(Path.Combine(directory, "src", "retro_game_dos.c"));
+        if (!profile.BuildSupported && !standalone) throw new Skip("the IDE has no build toolchain for this target");
+        var missing = tools.GetMissing(requiresKernel: !standalone);
+        if (missing.Count > 0) throw new Skip("toolchain missing: " + string.Join("; ", missing));
+        var start = new ProcessStartInfo("powershell.exe") { WorkingDirectory = directory };
+        foreach (var argument in new[]
+                 {
+                     "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                     Path.Combine(tools.RuntimeDirectory!, "build-and-run.ps1"), "-ProjectDirectory", directory, "-NoLaunch",
+                 })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        start.Environment["WATCOM"] = tools.WatcomDirectory!;
+        if (tools.KernelDirectory is not null) start.Environment["FREERTOS_KERNEL"] = tools.KernelDirectory;
+        start.Environment["FREERTOSX86_DISPLAY"] = PcemInstall.DisplayBackendFor(profile);
+        Run(start);
+        return "built";
+    }
+
+    private static string BuildMac(string directory, string source, string root)
+    {
+        var cmake = Path.Combine(source, "CMakeLists.txt");
+        if (!File.Exists(cmake)) throw new Skip("built from the form designer by the IDE only; not covered here");
+        var name = Regex.Match(File.ReadAllText(cmake), @"add_application\s*\(\s*(\w+)") is { Success: true } match
+            ? match.Groups[1].Value
+            : "DesignerForm";
+        var build = Path.Combine(directory, "build", "mac");
+        var start = new ProcessStartInfo("wsl.exe") { WorkingDirectory = directory };
+        foreach (var argument in new[]
+                 {
+                     "-d", ToolDirectories.WslDistribution, "-e", "bash", Linux(Path.Combine(root, "scripts", "wsl", "build-hello-mac.sh")),
+                     Linux(source), Linux(build), name, ToolDirectories.Retro68Toolchain,
+                 })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        Run(start);
+        return "built";
+
+        static string Linux(string path) =>
+            "/mnt/" + char.ToLowerInvariant(path[0]) + path[2..].Replace('\\', '/');
+    }
+
+    /// <summary>Runs a build step; a non-zero exit or a hang fails with the lines that name an error.</summary>
+    private static void Run(ProcessStartInfo start)
+    {
+        start.UseShellExecute = false;
+        start.CreateNoWindow = true;
+        start.RedirectStandardOutput = true;
+        start.RedirectStandardError = true;
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("could not start " + start.FileName);
+        var output = process.StandardOutput.ReadToEndAsync();
+        var errors = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(BuildLimit))
+        {
+            process.Kill(entireProcessTree: true);
+            throw new TimeoutException($"{Path.GetFileName(start.FileName)} did not finish in {BuildLimit.TotalMinutes} minutes");
+        }
+
+        if (process.ExitCode == 0) return;
+        var lines = (output.Result + "\n" + errors.Result).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var telling = lines.Where(l => Regex.IsMatch(l, "error|overflow|not found|missing", RegexOptions.IgnoreCase)).Take(5).ToArray();
+        throw new InvalidOperationException($"{Path.GetFileName(start.FileName)} exit {process.ExitCode}: " +
+            string.Join(" | ", telling.Length > 0 ? telling : lines.TakeLast(5)));
+    }
+
+    private static void Write(string folder, IReadOnlyList<Result> results)
+    {
+        File.WriteAllText(Path.Combine(folder, "projects.json"),
+            JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true }));
+        var suite = new XElement("testsuite",
+            new XAttribute("name", "New Project templates"),
+            new XAttribute("tests", results.Count),
+            new XAttribute("failures", results.Count(r => r.Status == "failed")),
+            new XAttribute("skipped", results.Count(r => r.Status == "skipped")),
+            results.Select(r => new XElement("testcase",
+                new XAttribute("classname", $"{r.Platform}.{r.Profile}"),
+                new XAttribute("name", r.Template),
+                new XAttribute("time", r.Seconds),
+                r.Status == "failed" ? new XElement("failure", new XAttribute("message", Clean(r.Detail))) : null,
+                r.Status == "skipped" ? new XElement("skipped", new XAttribute("message", Clean(r.Detail))) : null)));
+        new XDocument(new XElement("testsuites", suite)).Save(Path.Combine(folder, "projects.junit.xml"));
+        var text = new StringBuilder("# New Project templates\n\n| Platform | Profile | Template | Result | Detail |\n|---|---|---|---|---|\n");
+        foreach (var r in results.OrderBy(r => r.Status == "failed" ? 0 : r.Status == "skipped" ? 1 : 2))
+            text.Append($"| {r.Platform} | {r.Profile} | {r.Template} | {r.Status} | {Clean(r.Detail).Replace("|", "/")} |\n");
+        File.WriteAllText(Path.Combine(folder, "projects.md"), text.ToString());
+
+        static string Clean(string value) =>
+            new(value.Replace('\n', ' ').Replace('\r', ' ').Where(c => c >= ' ').ToArray());
+    }
+}

@@ -2378,3 +2378,8 @@ comment before a fenced block says what the block is:
 An `edit:` marker is followed directly by two blocks, the text to find (exactly once) and its replacement. A new file
 under `tests/` is compiled with gcc and run, and compiled with Open Watcom. DOS builds are skipped when the tools are
 missing. Every course page names the author; see `docs/courses/LICENSE.md`.
+
+## Continuous integration
+
+The GitLab pipeline, the one-time setup of its Windows runner and the preflight check are described in
+[ci.md](ci.md). New templates are picked up by `ProjectMatrixTests` without changes to the pipeline.

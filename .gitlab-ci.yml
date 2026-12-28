@@ -1,0 +1,80 @@
+# Runs on the Windows 11 runner "ClassicStudio", set up once with scripts/ci/setup-runner.ps1 (see docs/ci.md).
+# A failing job does not stop the pipeline: every stage runs, and "report" merges the results.
+
+stages: [preflight, test, package, report]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+variables:
+  # .local-tools is a junction to the runner's tools while a job runs; git clean must never follow it.
+  GIT_CLEAN_FLAGS: -ffdx -e .local-tools -e ci-out
+  GIT_DEPTH: "20"
+
+default:
+  tags: [ClassicStudio]
+
+.stage:
+  # One machine, one desktop: jobs never overlap.
+  resource_group: classicstudio-runner
+  script:
+    - powershell -NoProfile -ExecutionPolicy Bypass -File scripts\ci\run-tests.ps1 -Stage $env:CI_STAGES
+  artifacts:
+    when: always
+    expire_in: 2 weeks
+    paths: [ci-out/]
+    exclude: ["ci-out/**/dist/*.exe", "ci-out/**/*.wsb"]
+
+preflight:
+  extends: .stage
+  stage: preflight
+  timeout: 30m
+  variables: { CI_STAGES: preflight }
+  before_script:
+    - if (Test-Path ci-out) { Remove-Item ci-out -Recurse -Force }
+
+unit:
+  extends: .stage
+  stage: test
+  when: always
+  timeout: 4h
+  variables: { CI_STAGES: "build,unit,deno" }
+
+cpp:
+  extends: .stage
+  stage: test
+  when: always
+  timeout: 6h
+  variables: { CI_STAGES: "cpp,panelspp" }
+
+ide:
+  extends: .stage
+  stage: test
+  when: always
+  timeout: 7h
+  variables: { CI_STAGES: "smoke,projects" }
+
+installer:
+  extends: .stage
+  stage: package
+  when: always
+  timeout: 2h
+  variables: { CI_STAGES: "installer,sandbox" }
+
+report:
+  extends: .stage
+  stage: report
+  when: always
+  timeout: 15m
+  variables: { CI_STAGES: report }
+  artifacts:
+    when: always
+    expire_in: 4 weeks
+    paths: [ci-out/report.md, ci-out/junit.xml]
+    reports:
+      junit: ci-out/junit.xml
