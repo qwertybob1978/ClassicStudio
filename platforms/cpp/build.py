@@ -719,6 +719,27 @@ def sheet_golden(work):
     print("  golden: spreadsheet, 24 runs of 20000 keys, the same screens")
 
 
+SAMPLES = {"notepad": "NotepadCpp", "text-adventure": "TextAdventureCpp", "serial-terminal": "SerialTerminalCpp",
+           "hello-mac": "HelloMacCpp"}
+
+
+def samples(work):
+    """The C++ copies of the Macintosh tutorial samples: their classes on the PC, then Retro68 builds."""
+    out = work / "apps" / "samples"
+    out.mkdir(parents=True, exist_ok=True)
+    run(["g++", "-std=c++98", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", CPP / "samples" / "text-adventure",
+         "-I", CPP / "samples" / "serial-terminal", CPP / "tests" / "test_samples.cpp", "-o", out / "test.exe"],
+        quiet=True)
+    print("  " + run([out / "test.exe"]).strip())
+    builder = Builder(work)
+    for folder, name in SAMPLES.items():
+        build = out / folder
+        shutil.rmtree(build, ignore_errors=True)
+        run(["wsl.exe", "-e", "bash", builder.wsl_path(REPO / "scripts/wsl/build-hello-mac.sh"),
+             builder.wsl_path(CPP / "samples" / folder), builder.wsl_path(build), name], quiet=True)
+        print(f"  mac: {name}.dsk {(build / (name + '.dsk')).stat().st_size} bytes")
+
+
 def apps(work):
     """The C++ applications template of MS-DOS Panels, made and built as the IDE does, in real and protected mode."""
     builder = Builder(work)
@@ -765,6 +786,7 @@ def main():
         print("applications")
         try:
             sheet_golden(work)
+            samples(work)
             apps(work)
         except (RuntimeError, subprocess.TimeoutExpired, StopIteration, OSError) as error:
             print(f"  ide FAILED: {error}")

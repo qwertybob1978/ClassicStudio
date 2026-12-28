@@ -116,7 +116,7 @@ the models have PC tests; they build with Open Watcom and ran under DOSBox-X.
 | Spreadsheet, graphical programs | `Apps/ss_dos.c`, `ss_amiga.c`, `ss_mac.c` | DOS, Amiga, Macintosh | not started |
 | Word processor | `Apps/wp_*.c` | same | not started |
 | Macintosh and RISC OS desktop apps (Tune Deck, RetroLink, Wimp programs) | `platforms/mac/apps/`, `RiscOs/Wimp/` | Macintosh, Acorn | not started |
-| Tutorial samples | `tutorial/samples/` | Macintosh, Amiga | `samples/hello-mac` done (builds; not run). Notepad, text adventure, serial terminal (designer forms) and the Amiga MOD tracker: not started |
+| Tutorial samples | `tutorial/samples/` | Macintosh, Amiga | `samples/`: hello-mac, notepad, text-adventure, serial-terminal (classes with PC tests in `tests/test_samples.cpp`; Retro68 builds; not run). `designer_form.*` there is what the form designer writes for the C project. Amiga MOD tracker: not started |
 
 ## IDE support
 
