@@ -20,6 +20,15 @@ At the end you can split a program into rules, view and input, and use one set o
 | `depot_gfx.h` and `retro_art.h` | view | pictures and drawing |
 | `main.c` | controller | the loop that reads keys and calls the model |
 
+```mermaid
+flowchart TD
+    C[main.c: controller] --> M[depot_engine.h: model]
+    C --> V[depot_gfx.h: view]
+    V -->|reads| M
+```
+
+Each arrow means "uses". No arrow leaves the model: it uses neither of the other two.
+
 The model never draws. It knows nothing about pixels or keys. So the same rules also run in a **text** version, where
 `main.c` shows the board with characters:
 

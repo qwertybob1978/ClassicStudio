@@ -23,6 +23,13 @@ int *p = &lives;    /* p holds the address of lives */
 - `int *p` means "`p` points to an `int`".
 - `*p` means "the thing that `p` points to".
 
+```mermaid
+flowchart LR
+    P["p: holds the address of lives"] -->|points to| L["lives: 3"]
+```
+
+The arrow is the address. `*p = 2;` follows the arrow and changes what is in the second box.
+
 A pointer that points nowhere is `NULL`. Using `*p` when `p` is `NULL` or has no valid value is a serious fault. Under
 DOS nothing stops you: the program may crash, or change something else.
 

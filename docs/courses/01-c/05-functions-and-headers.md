@@ -69,6 +69,15 @@ Each `return` leaves the function at once. So the order matters: three equal sym
 
 A module has a header that says **what** and a source file that says **how**.
 
+```mermaid
+flowchart TD
+    A[main.c] -->|includes| H[money.h]
+    B[money.c] -->|includes| H
+    A -->|calls| B
+```
+
+Both source files include the header, so the compiler can check that the call and the function agree.
+
 <!-- program: money/money.h -->
 ```c
 #ifndef CMS_MONEY_H

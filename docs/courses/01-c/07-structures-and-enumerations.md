@@ -32,6 +32,23 @@ Use a dot to reach a member: `units[0].strength`. With a pointer to a structure,
 
 A structure can be copied with `=`. It cannot be compared with `==`; compare the members you care about.
 
+You can draw a structure as a box with its members:
+
+```mermaid
+classDiagram
+    class Unit {
+        +unsigned char cell
+        +unsigned char side
+        +unsigned char type
+        +unsigned char strength
+        +unsigned char moves
+    }
+```
+
+The `+` means that every part of the program may read and change the member. A C structure holds only data; the
+functions that work on it stand outside it. In C++ a **class** can keep its data private and hold its functions inside
+(see [course 6, chapter 3](../06-cpp/03-classes-and-objects.md)).
+
 ## An enumeration
 
 <!-- quote: src/ClassicMacIde.Core/Platforms/Source/Games/strategy_engine.h -->

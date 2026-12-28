@@ -32,6 +32,17 @@ the loop does three things:
 2. **update**: what happens in the world in one tick?
 3. **draw**: show the result.
 
+```mermaid
+flowchart TD
+    A[read a key without waiting] --> B[update the world by one tick]
+    B --> C[draw the frame]
+    C --> D{still running}
+    D -->|yes| A
+    D -->|no| E[end]
+```
+
+The arrow that goes back to the top is what makes it a loop.
+
 `retro_poll_key` **does not wait**. It returns 0 when no key was pressed. If it waited, the enemies would stop between
 key presses.
 

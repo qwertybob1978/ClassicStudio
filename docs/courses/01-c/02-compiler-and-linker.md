@@ -12,11 +12,17 @@ At the end you can write a program in two files, build it by hand, and read a co
 - **Linker**: joins object files and library code into one program (`.EXE`).
 - **Header file** (`.h`): a list of what a source file offers to other files.
 
+```mermaid
+flowchart LR
+    A[main.c] -->|compiler| B[main.obj]
+    C[greet.c] -->|compiler| D[greet.obj]
+    B --> E[linker]
+    D --> E
+    F[library] --> E
+    E --> G[HELLO.EXE]
 ```
-main.c  --compiler-->  main.obj  --\
-                                     >--linker-->  HELLO.EXE
-greet.c --compiler-->  greet.obj --/
-```
+
+Each source file is compiled on its own. Only the linker sees them together, with the library code such as `printf`.
 
 ## Set up a command window
 
