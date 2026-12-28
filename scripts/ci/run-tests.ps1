@@ -3,6 +3,8 @@
   Runs every automated test of ClassicStudio. A failure never stops the run; a report follows at the end.
 .DESCRIPTION
   Stages: preflight, build, unit, deno, cpp, panelspp, smoke, projects, installer, sandbox, report.
+  'projects' is the reduced New Project run: one machine profile per platform. 'projects-full' runs every profile; it
+  takes days, is not part of 'all', and honours CMS_PROJECT_MATRIX_ONLY to run it a platform at a time.
   Each writes <OutputDir>\<stage>\result.json and its logs; 'report' merges them into report.md and junit.xml.
   Exit code 1 when a stage that ran has a failure. 'skipped' means not covered, never passed.
 .EXAMPLE
@@ -17,8 +19,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 if (-not $OutputDir) { $OutputDir = Join-Path $RepoRoot 'ci-out' }
 $Stage = @($Stage | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
-$all = @('preflight', 'build', 'unit', 'deno', 'cpp', 'panelspp', 'smoke', 'projects', 'installer', 'sandbox', 'report')
-if ($Stage -contains 'all') { $Stage = $all }
+$all = @('preflight', 'build', 'unit', 'deno', 'cpp', 'panelspp', 'smoke', 'projects', 'projects-full', 'installer', 'sandbox', 'report')
+if ($Stage -contains 'all') { $Stage = @($all | Where-Object { $_ -ne 'projects-full' }) }
 $unknown = @($Stage | Where-Object { $all -notcontains $_ })
 if ($unknown) { throw "Unknown stage: $($unknown -join ', '). Known: $($all -join ', ')." }
 Import-RunnerEnvironment
@@ -80,8 +82,7 @@ $python = 'python.exe'
 $testProject = 'tests\ClassicMacIde.Core.Tests'
 $work = Join-Path $env:TEMP 'cms-ci'
 
-function Invoke-Stage([string]$name) {
-    $folder = Join-Path $OutputDir $name
+function Invoke-Stage([string]$name, [string]$folder) {
     switch ($name) {
         'build' {
             [void](Test-Command 'solution (Release)' 'dotnet.exe' @('build', 'ClassicMacIde.slnx', '-c', 'Release', '--nologo') 30)
@@ -133,14 +134,16 @@ function Invoke-Stage([string]$name) {
                 [void](Test-Command "IDE opens $($project.BaseName)" $exe @('--smoke-test', $project.FullName) 10)
             }
         }
-        'projects' {
+        { $_ -in 'projects', 'projects-full' } {
+            $env:CMS_PROJECT_MATRIX_ONE_PROFILE = if ($name -eq 'projects') { '1' } else { '0' }
+            $minutes = if ($name -eq 'projects') { 360 } else { 2880 }
             $env:CMS_PROJECT_MATRIX = $folder
             $env:CMS_PROJECT_MATRIX_RUN = '1'
             New-Item -ItemType Directory -Force $folder | Out-Null
             Remove-Item (Join-Path $folder 'projects.json') -Force -ErrorAction SilentlyContinue
             $log = Join-Path $folder 'dotnet-test.log'
-            $code = Invoke-Logged 'dotnet.exe' @('test', $testProject, '-c', 'Release', '--nologo', '--filter', 'FullyQualifiedName~ProjectMatrixTests') $log 360
-            Remove-Item env:CMS_PROJECT_MATRIX, env:CMS_PROJECT_MATRIX_RUN
+            $code = Invoke-Logged 'dotnet.exe' @('test', $testProject, '-c', 'Release', '--nologo', '--filter', 'FullyQualifiedName~ProjectMatrixTests.EveryWizardTemplateCreatesAndBuilds') $log $minutes
+            Remove-Item env:CMS_PROJECT_MATRIX, env:CMS_PROJECT_MATRIX_RUN, env:CMS_PROJECT_MATRIX_ONE_PROFILE
             $json = Join-Path $folder 'projects.json'
             if (Test-Path $json) {
                 foreach ($r in (Get-Content $json -Raw | ConvertFrom-Json | ForEach-Object { $_ })) {
@@ -168,8 +171,10 @@ function Invoke-Stage([string]$name) {
 function Write-Report {
     $merged = @()
     foreach ($name in $all) {
-        $json = Join-Path $OutputDir "$name\result.json"
-        if (Test-Path $json) { $merged += @(Get-Content $json -Raw | ConvertFrom-Json | ForEach-Object { $_ }) }
+        # A stage that ran in parts (the full run, one platform each) has one result file per part.
+        foreach ($json in Get-ChildItem (Join-Path $OutputDir $name) -Recurse -Filter result.json -ErrorAction SilentlyContinue) {
+            $merged += @(Get-Content $json.FullName -Raw | ConvertFrom-Json | ForEach-Object { $_ })
+        }
     }
     $count = { param($items, $status) @($items | Where-Object status -eq $status).Count }
     $lines = @('# ClassicStudio test report', '', "Commit $(& git -C $RepoRoot rev-parse --short HEAD), $(Get-Date -Format s).", '',
@@ -216,6 +221,9 @@ try {
         $script:current = $name
         $script:results = @()
         $folder = Join-Path $OutputDir $name
+        if ($name -eq 'projects-full' -and $env:CMS_PROJECT_MATRIX_ONLY) {
+            $folder = Join-Path $folder ($env:CMS_PROJECT_MATRIX_ONLY -replace '[^\w.-]', '_')
+        }
         New-Item -ItemType Directory -Force $folder | Out-Null
         Remove-Item (Join-Path $folder 'result.json') -Force -ErrorAction SilentlyContinue
         if ($name -eq 'preflight') {
@@ -228,7 +236,7 @@ try {
             }
         }
         else {
-            try { Invoke-Stage $name }
+            try { Invoke-Stage $name $folder }
             catch { Add-Result "stage $name" 'failed' (Hide-Personal $_.Exception.Message) }
         }
         # Sandbox writes guest results itself; they are rewritten here with the stage's other results.

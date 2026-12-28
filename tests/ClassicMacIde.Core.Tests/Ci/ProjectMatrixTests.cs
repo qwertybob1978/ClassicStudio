@@ -22,6 +22,7 @@ namespace ClassicMacIde.Core.Tests;
 /// <list type="bullet">
 /// <item><c>CMS_PROJECT_MATRIX_ONLY</c>: comma-separated platform ids or <c>platform/profile</c> pairs.</item>
 /// <item><c>CMS_PROJECT_MATRIX_RUN=1</c>: try to verify a first frame on supported emulators.</item>
+/// <item><c>CMS_PROJECT_MATRIX_ONE_PROFILE=1</c>: the reduced run, one machine profile per platform.</item>
 /// <item><c>CMS_PROJECT_MATRIX_GAMES=1</c>: include only the wizard's game templates.</item>
 /// <item><c>CMS_PROJECT_MATRIX_TEMPLATES</c>: comma-separated template ids.</item>
 /// <item><c>CMS_PROJECT_MATRIX_INVENTORY=1</c>: list combinations without building them.</item>
@@ -63,6 +64,7 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
             .Where(item => !games || item.Type == RetroSoftwareType.Game)
             .Where(item => templates is null || templates.Contains(item.Template))
             .ToList();
+        if (Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_ONE_PROFILE") == "1") items = OneProfilePerPlatform(items);
         Assert.NotEmpty(items);
         var results = new List<Result>();
         if (inventory)
@@ -103,6 +105,38 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         var failed = results.Where(result => result.Status == "failed").ToList();
         Assert.True(failed.Count == 0, $"{failed.Count} of {results.Count} templates failed:\n" +
             string.Join("\n", failed.Select(f => $"{f.Platform} {f.Profile} {f.Template}: {f.Detail}")));
+    }
+
+    /// <summary>
+    /// The reduced run: for each platform the profile that offers the most templates (the first one on a tie), so a
+    /// profile the IDE cannot build yet is not the one that is picked.
+    /// </summary>
+    private static List<Item> OneProfilePerPlatform(IReadOnlyList<Item> items)
+    {
+        var chosen = items.GroupBy(item => item.Platform.Id)
+            .ToDictionary(group => group.Key, group => group.GroupBy(item => item.Profile).MaxBy(profile => profile.Count())!.Key);
+        return [.. items.Where(item => chosen[item.Platform.Id] == item.Profile)];
+    }
+
+    [Fact]
+    public void TheReducedRunKeepsOneProfileAndEveryPlatform()
+    {
+        var all = Items().ToList();
+        var reduced = OneProfilePerPlatform(all);
+
+        Assert.Equal(all.Select(item => item.Platform.Id).Distinct(), reduced.Select(item => item.Platform.Id).Distinct());
+        Assert.All(reduced.GroupBy(item => item.Platform.Id), platform => Assert.Single(platform.Select(item => item.Profile).Distinct()));
+        Assert.Equal("c64-pal", reduced.First(item => item.Platform.Id == "c64").Profile);
+    }
+
+    [Fact]
+    public void TheFullPipelineRunCoversEveryPlatform()
+    {
+        var pipeline = File.ReadAllText(Path.Combine(RetroCompileTests.RepoRoot(), ".gitlab-ci.yml"));
+        var listed = Regex.Match(pipeline, @"PLATFORM:\s*\[(?<ids>[^\]]*)\]").Groups["ids"].Value
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        Assert.Equal(Items().Select(item => item.Platform.Id).Distinct().Order(), listed.Order());
     }
 
     private static IEnumerable<Item> Items()

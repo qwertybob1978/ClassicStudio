@@ -9,7 +9,7 @@ Needed: Windows 11 Pro or Enterprise (for Windows Sandbox), virtualisation enabl
 and an account that stays signed in.
 
 1. In GitLab: *Settings > CI/CD > Runners > New project runner*. Give it the tag `ClassicStudio` and a maximum job
-   timeout of at least 7 hours. Copy the authentication token.
+   timeout of at least 7 hours (2 days for the full New Project run). Copy the authentication token.
 2. Put your own ROMs and system disks in one folder, in these subfolders: `amiga` (the Amiga Files folder, with
    `Shared\`), `mac`, `pcem`, `mame`, `cpm128`, `arclibre`, `dos-boot`, `msxdos`, `atari-tos`. Nothing is downloaded
    for them, and they never go into the repository or into job artifacts.
@@ -41,9 +41,25 @@ something required is missing; `warn` means some tests are not covered.
 | `preflight` | preflight | the runner itself |
 | `unit` | build, unit, deno | the solution, the .NET tests (missing tools count as failures), the Deno tests |
 | `cpp` | cpp, panelspp | the C++ games on the PC, against the C games, built and run under DOS, and the PanelsPP tests |
-| `ide` | smoke, projects | IDE start and sample projects; every New Project template created, built and started |
+| `ide` | smoke, projects | IDE start and sample projects; the **reduced** New Project run |
+| `projects-full` | projects-full | the **full** New Project run, one job per platform; only by hand or on schedule |
 | `installer` | installer, sandbox | both installers; install, start and uninstall in a fresh Windows Sandbox |
 | `report` | report | `report.md` and a JUnit file GitLab shows with the pipeline |
+
+## Reduced and full New Project runs
+
+Both create every New Project template, build it and, where the IDE has an emulator, start it.
+
+| Run | Covers | Size (December 2026) | When |
+|---|---|---|---|
+| Reduced, stage `projects` | one machine profile per platform: the one that offers the most templates | about 1,400 combinations | every pipeline |
+| Full, stage `projects-full` | every profile of every platform | about 48,500 combinations, several days | by hand, or on a schedule |
+
+The reduced run finds a template that no longer builds on a platform. It does not find a fault that shows on one
+machine model only, so run the full one before a release. In GitLab, open a pipeline started from **Build > Pipelines >
+New pipeline** (or a scheduled one) and start the `projects-full` jobs you want. For a schedule that runs all of them,
+add the variable `CMS_FULL_MATRIX` with the value `1`. The runner does one job at a time, so other pipelines wait while
+the full run is busy.
 
 A failure never stops the run. **Skipped means not covered, not passed**; the report lists each with its reason.
 
@@ -53,9 +69,11 @@ nobody looks at the screen. Mouse and keyboard behaviour in the IDE is only cove
 The same run works by hand:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\ci\run-tests.ps1                  # everything
+powershell -ExecutionPolicy Bypass -File scripts\ci\run-tests.ps1                  # everything except projects-full
+powershell -ExecutionPolicy Bypass -File scripts\ci\run-tests.ps1 -Stage projects,report        # reduced
+powershell -ExecutionPolicy Bypass -File scripts\ci\run-tests.ps1 -Stage projects-full,report   # full, takes days
 powershell -ExecutionPolicy Bypass -File scripts\ci\run-tests.ps1 -Stage smoke,report
 ```
 
 To check a few templates only, set `CMS_PROJECT_MATRIX_ONLY` (for example `c64,amiga/amiga-500`) before the
-`projects` stage.
+`projects` or `projects-full` stage.
