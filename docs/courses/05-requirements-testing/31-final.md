@@ -31,6 +31,8 @@ Use the chapters as your checklist. Estimate first (chapter 12) and compare at t
 
 - A large change. Choose a small one and complete every step.
 
+**In depth:** [background and reference for this chapter](in-depth/31-final.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 31](solutions/31-final.md).

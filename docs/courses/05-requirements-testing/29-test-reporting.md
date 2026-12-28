@@ -31,6 +31,8 @@ Write the plan before you run the tests of part C again, and the report after.
 
 - "We stop when the time is up" without saying what risk remains.
 
+**In depth:** [background and reference for this chapter](in-depth/29-test-reporting.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 29](solutions/29-test-reporting.md).

@@ -28,6 +28,8 @@ tag and check the built program once more.
 
 - Changing a released file without a new version number.
 
+**In depth:** [background and reference for this chapter](in-depth/30-release.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 30](solutions/30-release.md).

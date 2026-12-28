@@ -63,6 +63,45 @@ One example runs through the course: a teacher asks for a `MEDIAN` function in t
 | 30 | [Release, support and maintenance](30-release.md) | [solutions](solutions/30-release.md) |
 | 31 | [Retrospective and final project](31-final.md) | [solutions](solutions/31-final.md) |
 
+## In depth
+
+Every chapter has a companion page with background, history, methods and reference tables. It goes further than the course
+needs and is written for advanced readers; you can skip it without missing anything that the exercises use.
+
+| Chapter | In depth |
+|---|---|
+| 1 | [Why projects fail, and the cost of finding faults late](in-depth/01-why-projects-fail.md) |
+| 2 | [Life cycles: waterfall, iterative, V-Model, Agile](in-depth/02-life-cycles.md) |
+| 3 | [The V-Model: levels of specification and test](in-depth/03-v-model.md) |
+| 4 | [Agile values and principles](in-depth/04-agile.md) |
+| 5 | [Scrum: accountabilities, events, artefacts and the definition of done](in-depth/05-scrum.md) |
+| 6 | [Kanban and other methods](in-depth/06-kanban.md) |
+| 7 | [Stakeholders and elicitation](in-depth/07-stakeholders.md) |
+| 8 | [Writing requirements: functional, quality, constraints, testable](in-depth/08-writing-requirements.md) |
+| 9 | [User stories and acceptance criteria](in-depth/09-user-stories.md) |
+| 10 | [Traceability](in-depth/10-traceability.md) |
+| 11 | [Architecture and design documents](in-depth/11-design-documents.md) |
+| 12 | [Estimating, planning and risk](in-depth/12-estimating-risk.md) |
+| 13 | [Version control, review and coding standards](in-depth/13-version-control.md) |
+| 14 | [What testing can and cannot show](in-depth/14-testing-principles.md) |
+| 15 | [ISTQB: the scheme, the words and the test process](in-depth/15-istqb.md) |
+| 16 | [Test levels and test types](in-depth/16-levels-types.md) |
+| 17 | [Black box design: classes, boundaries, tables, states](in-depth/17-black-box.md) |
+| 18 | [White box design: statement and branch coverage](in-depth/18-white-box.md) |
+| 19 | [Static testing: reviews, warnings and analysis](in-depth/19-static-testing.md) |
+| 20 | [Unit testing C on the host](in-depth/20-unit-testing.md) |
+| 21 | [Test-driven development](in-depth/21-tdd.md) |
+| 22 | [Test doubles and design for testability](in-depth/22-test-doubles.md) |
+| 23 | [Integration testing](in-depth/23-integration.md) |
+| 24 | [System testing in emulators and automation](in-depth/24-system-testing.md) |
+| 25 | [Performance, compatibility and hardware testing](in-depth/25-nonfunctional.md) |
+| 26 | [Acceptance testing](in-depth/26-acceptance.md) |
+| 27 | [Faults: reporting, triage and regression](in-depth/27-faults.md) |
+| 28 | [Continuous integration and build automation](in-depth/28-ci.md) |
+| 29 | [Test planning, reporting and when to stop](in-depth/29-test-reporting.md) |
+| 30 | [Release, support and maintenance](in-depth/30-release.md) |
+| 31 | [Retrospective and final project](in-depth/31-final.md) |
+
 ## Reading for the whole course
 
 The course can be followed without these. Karl Wiegers and Joy Beatty, *Software Requirements*; Mike Cohn, *User Stories

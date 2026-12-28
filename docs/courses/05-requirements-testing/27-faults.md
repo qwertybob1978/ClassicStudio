@@ -28,6 +28,8 @@ Put a fault in your `MEDIAN` on purpose: remove the sorting. Run the tests. Writ
 
 - "It does not work" without steps.
 
+**In depth:** [background and reference for this chapter](in-depth/27-faults.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 27](solutions/27-faults.md).

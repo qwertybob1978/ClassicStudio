@@ -27,6 +27,8 @@ Run the spreadsheet with `MEDIAN` for your "teacher". Let them enter their own m
 
 - The developer performing the acceptance test alone.
 
+**In depth:** [background and reference for this chapter](in-depth/26-acceptance.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 26](solutions/26-acceptance.md).
