@@ -23,6 +23,7 @@ This page is the inventory: what exists, where it runs and how far its C++ copy 
 | `common/` | what the copies share; `cms_link.hpp` is the C++ counterpart of `cslink_game.h` |
 | `tests/` | unit tests of the rules and keys |
 | `tools/` | the source exporter and the trace layers of the golden runs |
+| `apps/<name>/` | the C++ program of an application template |
 | `samples/` | copies of tutorial samples |
 
 ## Build and test
@@ -111,7 +112,8 @@ the models have PC tests; they build with Open Watcom and ran under DOSBox-X.
 | Clock, Task Manager, File Manager, Tune Deck | `desktop/apps/app_*.c` | DOS | done |
 | Spreadsheet window | `desktop/apps/grid_sheet.c` | DOS | done: the window in C++, on the C engine `sheet.c` |
 | Control panel, Tracker, RetroLink | `desktop/apps/app_*.c` | DOS (Amiga Panels has a Tracker) | done for DOS; RetroLink was not connected to a host |
-| Spreadsheet engine and screen program | `Apps/sheet.c`, `ss_*.c` | DOS, Amiga, Macintosh, Atari ST, Acorn | not started |
+| Spreadsheet, character-cell program | `Apps/ss_text.c` | Atari ST, Archimedes | done (`apps/spreadsheet`): 24 runs of 20000 random keys give the same screens as the C program on a screen in memory; builds as the IDE does on both; not run on an emulator. The engine `sheet.c` and the terminal stay C |
+| Spreadsheet, graphical programs | `Apps/ss_dos.c`, `ss_amiga.c`, `ss_mac.c` | DOS, Amiga, Macintosh | not started |
 | Word processor | `Apps/wp_*.c` | same | not started |
 | Macintosh and RISC OS desktop apps (Tune Deck, RetroLink, Wimp programs) | `platforms/mac/apps/`, `RiscOs/Wimp/` | Macintosh, Acorn | not started |
 | Tutorial samples | `tutorial/samples/` | Macintosh, Amiga | `samples/hello-mac` done (builds; not run). Notepad, text adventure, serial terminal (designer forms) and the Amiga MOD tracker: not started |

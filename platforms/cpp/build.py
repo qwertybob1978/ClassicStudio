@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 CPP = Path(__file__).resolve().parent
@@ -400,7 +401,6 @@ class Builder:
                     folder = out / f"{which}{seed}"
                     if folder.exists():
                         shutil.rmtree(folder)
-                    folder.mkdir()
                     run([out / f"{which}.exe"], cwd=folder, quiet=True,
                         env=dict(env, RETRO_HOST_KEYS=keys, CMS_TRACE="trace.txt"))
                     results.append((folder / "trace.txt").read_bytes())
@@ -693,6 +693,32 @@ class Builder:
 STEPS = ["test", "golden", "dos", "dosrun", "amiga", "atarist", "arch", "riscpc", "mac", "ide", "editions"]
 
 
+def sheet_golden(work):
+    """The C and the C++ text spreadsheet on a screen in memory: random keys, every screen compared."""
+    source = REPO / "src/ClassicMacIde.Core/Platforms/Source/Apps"
+    out = work / "apps" / "sheet-golden"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "ss_config.h").write_text("#ifndef SS_CONFIG_H\n#define SS_CONFIG_H\n#endif\n")
+    term = CPP / "tests" / "sheet_golden_term.c"
+    for numbers in [[], ["-DSS_FIXED"]]:
+        flags = ["-O1", *numbers, "-I", out, "-I", source]
+        for c_file, obj in [(source / "sheet.c", "sheet.o"), (term, "term.o"), (source / "ss_text.c", "ss_text.o"),
+                            (source / "ss_main_text.c", "main.o")]:
+            run(["gcc", "-std=gnu99", *flags, "-c", c_file, "-o", out / obj], quiet=True)
+        run(["gcc", out / "main.o", out / "ss_text.o", out / "sheet.o", out / "term.o", "-o", out / "c.exe"], quiet=True)
+        run(["g++", "-std=c++98", "-Wall", "-Wextra", "-Werror", "-pedantic", *flags,
+             *sorted((CPP / "apps" / "spreadsheet").glob("*.cpp")), out / "sheet.o", out / "term.o",
+             "-o", out / "cpp.exe"], quiet=True)
+        for seed in range(1, 13):
+            results = []
+            for program in ["c", "cpp"]:
+                folder = Path(tempfile.mkdtemp(prefix=program + "-", dir=out))
+                results.append(run([out / (program + ".exe")], cwd=folder, env={"CMS_SEED": str(seed)}, quiet=True))
+            if results[0] != results[1] or "done" not in results[0]:
+                raise RuntimeError(f"sheet golden: seed {seed} {numbers} differs")
+    print("  golden: spreadsheet, 24 runs of 20000 keys, the same screens")
+
+
 def apps(work):
     """The C++ applications template of MS-DOS Panels, made and built as the IDE does, in real and protected mode."""
     builder = Builder(work)
@@ -706,6 +732,22 @@ def apps(work):
             run([step["FileName"], *step["Arguments"]], cwd=step["WorkingDirectory"], env=step["Environment"],
                 quiet=True)
         print(f"  ide {profile}: DWM.EXE {Path(plan['ProgramPath']).stat().st_size} bytes")
+    builder.generator_env = {
+        "ATARI_GCC_HOME": os.environ.get("ATARI_GCC_HOME", r"G:\EMULATOR\atari-st\toolchain\mingw64"),
+        "RISCOS_GCC": os.environ.get("RISCOS_GCC", "/mnt/g/EMULATOR/archimedes/toolchain/apcs26")}
+    for platform, profile in [("atari-st", "atari-st-color"), ("archimedes", "arc-a3000")]:
+        out = work / "apps" / ("sheet-" + platform)
+        builder.generate("project", platform, profile, "cpp-spreadsheet", "OUT", out=out)
+        plan = json.loads((out / "plan.json").read_text())
+        if plan["Missing"]:
+            raise RuntimeError(f"apps: missing {plan['Missing']}")
+        if not (out / "src" / "main.cpp").exists():
+            raise RuntimeError(f"apps: {platform} has no main.cpp")
+        for step in plan["Steps"]:
+            run([step["FileName"], *step["Arguments"]], cwd=step["WorkingDirectory"], env=step["Environment"],
+                quiet=True)
+        program = out / "build" / "RunImage" if platform == "archimedes" else Path(plan["ProgramPath"])
+        print(f"  ide {platform}: spreadsheet {program.stat().st_size} bytes")
 
 
 def main():
@@ -722,6 +764,7 @@ def main():
     if args.program == "apps" or args.program == "all" and ("ide" in args.steps or "all" in args.steps):
         print("applications")
         try:
+            sheet_golden(work)
             apps(work)
         except (RuntimeError, subprocess.TimeoutExpired, StopIteration, OSError) as error:
             print(f"  ide FAILED: {error}")

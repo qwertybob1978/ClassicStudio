@@ -14,6 +14,12 @@ public static class CppEditions
 
     private const string ResourcePrefix = "CppGames/";
 
+    /// <summary>The folder of platforms/cpp/apps/spreadsheet: the text-mode spreadsheet's screen as a class.</summary>
+    private const string SheetResourcePrefix = "CppApps/spreadsheet/";
+
+    /// <summary>The platforms whose C spreadsheet is the character-cell one (ss_text.c), which has the C++ edition.</summary>
+    private static bool HasSheet(string platformId) => platformId is "atari-st" or AcornComputers.ArchimedesId;
+
     /// <summary>The folders of platforms/cpp/link: the main.cpp of each two-machine edition.</summary>
     private const string LinkResourcePrefix = "CppLink/";
 
@@ -71,6 +77,7 @@ public static class CppEditions
         PortableGameTemplate.BaseId(DesktopEditions.BaseTemplate(LinkEditions.BaseTemplate(templateId)));
 
     private static bool Exists(string templateId) =>
+        templateId == Apps.SpreadsheetApp.TemplateId ||
         Games.ContainsKey(GameId(templateId)) && (!LinkEditions.Handles(templateId) || Linked.Contains(GameId(templateId)));
 
     public static bool Handles(string templateId) =>
@@ -80,15 +87,17 @@ public static class CppEditions
     /// <summary>The template an edition is made from; any other template id is returned as it is.</summary>
     public static string BaseTemplate(string templateId) => Handles(templateId) ? templateId[Prefix.Length..] : templateId;
 
-    /// <summary>The C++ editions of the games in <paramref name="offered"/>, for a platform and hardware profile.</summary>
+    /// <summary>The C++ editions of the games (and the text spreadsheet) in <paramref name="offered"/>, for a platform and hardware profile.</summary>
     public static IEnumerable<RetroProjectTemplate> Variants(string platformId, string hardwareId, IEnumerable<RetroProjectTemplate> offered) =>
         !Supports(platformId)
             ? []
-            : offered.Where(template => Exists(template.Id))
+            : offered.Where(template => Exists(template.Id) &&
+                    (template.Id != Apps.SpreadsheetApp.TemplateId || HasSheet(platformId)))
                 .Select(template => new RetroProjectTemplate(
                     Prefix + template.Id,
                     Name(template.DisplayName),
-                    "The same game written in C++98 with classes (no exceptions, RTTI or standard library). " + template.Description,
+                    (template.Id == Apps.SpreadsheetApp.TemplateId ? "The same program" : "The same game") +
+                    " written in C++98 with classes (no exceptions, RTTI or standard library). " + template.Description,
                     template.SoftwareType));
 
     /// <summary>The C template's name with the language in front of what it says in brackets.</summary>
@@ -105,6 +114,11 @@ public static class CppEditions
         if (!files.Remove("main.c"))
         {
             throw new InvalidOperationException($"'{templateId}' has no main.c to replace with C++ sources.");
+        }
+
+        if (BaseTemplate(templateId) == Apps.SpreadsheetApp.TemplateId)
+        {
+            return ApplySheet(files, platformId);
         }
 
         files.Remove(RidgefallProject.EngineFile); // Ridgefall's rules are a header of their own
@@ -144,6 +158,29 @@ public static class CppEditions
                 if (files.ContainsKey(name) || !files.Values.Any(content => content.Contains(include, StringComparison.Ordinal))) continue;
                 files[name] = Read(assembly, resource);
                 added = true;
+            }
+        }
+
+        return files;
+    }
+
+    /// <summary>The engine (sheet.c) and the terminal of the machine stay C; ss_text.c is replaced by the C++ screen.</summary>
+    private static Dictionary<string, string> ApplySheet(Dictionary<string, string> files, string platformId)
+    {
+        files.Remove("ss_text.c");
+        var acorn = AcornComputers.Includes(platformId);
+        var assembly = typeof(CppEditions).Assembly;
+        foreach (var resource in assembly.GetManifestResourceNames())
+        {
+            // The names keep the folder separator of the machine that built the assembly.
+            var path = resource.Replace('\\', '/');
+            if (path.StartsWith(SheetResourcePrefix, StringComparison.Ordinal))
+            {
+                files[path[SheetResourcePrefix.Length..]] = Read(assembly, resource);
+            }
+            else if (acorn && resource.StartsWith(ResourcePrefix + "common/", StringComparison.Ordinal) && !resource.EndsWith(".hpp", StringComparison.Ordinal))
+            {
+                files[resource[(ResourcePrefix.Length + "common/".Length)..]] = Read(assembly, resource);
             }
         }
 

@@ -80,6 +80,23 @@ public sealed class CppEditionTests
         Assert.Equal(CppEditions.GameIds.Count, used.Select(id => LinkEditions.BaseTemplate(CppEditions.BaseTemplate(id)).Replace("+gfx", "")).Distinct().Count());
     }
 
+    [Theory]
+    [InlineData("atari-st", "atari-st-color")]
+    [InlineData("archimedes", "arc-a3000")]
+    public void TheTextSpreadsheetHasACppEdition(string platformId, string profileId)
+    {
+        var platform = DesignerPlatforms.For(platformId);
+        var version = platform.Versions.First(v => v.Hardware.Any(h => h.Id == profileId));
+        var offered = platform.GetTemplates(version, version.Hardware.First(h => h.Id == profileId), RetroSoftwareType.Desktop);
+        Assert.Contains(offered, template => template.Id == "cpp-spreadsheet");
+        var files = platform.CreateProject("cpp-spreadsheet", "Sheet", platform.TargetProfiles.Single(p => p.Id == profileId)).SourceFiles;
+        Assert.Contains("main.cpp", files.Keys);
+        Assert.Contains("sheet_screen.cpp", files.Keys);
+        Assert.Contains("sheet.c", files.Keys);
+        Assert.DoesNotContain("main.c", files.Keys);
+        Assert.DoesNotContain("ss_text.c", files.Keys);
+    }
+
     [Fact]
     public void RidgefallIsOfferedInBothLanguagesOnThe386VgaProfile()
     {

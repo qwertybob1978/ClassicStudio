@@ -1,0 +1,13 @@
+/*
+ * Built using ClassicStudio, the retro IDE by Maarten Roest (https://github.com/qwertybob1978/ClassicStudio).
+ * Licensed under the GNU General Public License v3 (GPLv3). See LICENSE-NOTICE.md.
+ */
+
+extern "C" {
+#include "designer_form.h"
+}
+
+int main()
+{
+    return MacStudioRunForm();
+}
