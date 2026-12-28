@@ -2,43 +2,100 @@
 
 ## Goal
 
-At the end you can tell "is a" from "has a" and choose between inheritance and a member.
+At the end you can tell "is a" from "has a", and choose between inheritance and a member.
 
-## Explanation
+## Words you need
 
-`class Ghost : public Sprite` makes a `Ghost` that has everything a `Sprite` has, and can be used wherever a `Sprite&`
-is wanted. The `Sprite` part is built first, by its own constructor, named in the initialiser list.
+- **Inheritance**: making a new class from an existing one. The new class gets everything the old one has.
+- **Base class**: the class you start from. **Derived class**: the new class.
+- **Slicing**: losing the extra part of a derived object when you copy it into a base object.
 
-**Design lesson: is-a and has-a.** A ghost *is a* sprite. A sprite *has a* position: that is a member, not a base
-class. Inherit only when every promise of the base class holds for the new one. When in doubt, use a member.
+## Is a, and has a
 
-**Memory: object layout.** An object of a derived class is the base's members followed by its own. `sizeof(Ghost)` is
-at least `sizeof(Sprite)`. Passing a `Ghost` **by value** as a `Sprite` cuts the extra part off (**slicing**), so pass
-references.
+A game has things on the screen. Each has a position. A ghost is one such thing, and it can also be frightened:
 
-**Coding standard rule.** Public inheritance only for is-a.
+<!-- quote: docs/courses/06-cpp/solutions/ch08.cpp -->
+```cpp
+class Ghost : public Sprite
+{
+  public:
+    Ghost(int x, int y) : Sprite(x, y), scared_(false)
+```
 
-**Practice: metaphor.** Give the parts of the program names from one picture that everybody shares: sprites and ghosts,
-windows and buttons, a desk and its folders.
+`class Ghost : public Sprite` says: a `Ghost` **is a** `Sprite`. It has everything a `Sprite` has, and you can use it
+wherever a `Sprite &` is wanted. In the initialiser list, `Sprite(x, y)` builds the base part first.
 
-**Testing: equivalence classes.** Inputs that behave alike form a class; test one of each. For `points()`: scared, and
-not scared.
+The same file also gives a `Sprite` a position as a member. A sprite **has a** position. It is not a kind of position.
+
+```mermaid
+classDiagram
+    class Position {
+        -int x_
+        -int y_
+        +move(dx, dy)
+    }
+    class Sprite {
+        +position() Position
+    }
+    class Ghost {
+        -bool scared_
+        +scare()
+        +points() int
+    }
+    Sprite <|-- Ghost : is a
+    Sprite *-- Position : has a
+```
+
+The hollow triangle points to the base class. The filled diamond means that the position is part of the sprite and ends
+with it.
+
+## When to inherit
+
+Why does this difference matter? Because inheritance is a promise: **everything that is true of the base class is also
+true of the derived class**. Code written for a `Sprite` will be used with your `Ghost`, and it must still work. A member
+makes no such promise; it is only a part.
+
+So inherit only when the sentence "a ghost is a sprite" is true in every way. When you are not sure, use a member. You
+can change a member without surprising anyone.
+
+A classic trap: a square "is a" rectangle in mathematics. But if a `Rectangle` has `set_width`, code that uses it expects
+the height to stay the same. A square cannot keep that promise.
+
+## What an object looks like in memory
+
+An object of a derived class is the base class's members, followed by its own. So `sizeof(Ghost)` is at least
+`sizeof(Sprite)`. If you pass a `Ghost` **by value** to a function that wants a `Sprite`, only the `Sprite` part is
+copied and the rest is cut off. This is **slicing**. Pass objects by reference, and it cannot happen.
+
+## Names
+
+Give the parts of your program names from one picture that everyone in the team knows: sprites and ghosts, windows and
+buttons, a desk and its folders. Such a shared picture is called a **metaphor**, and it makes talking about the design
+much easier.
+
+## Testing: groups of inputs
+
+Inputs that the program treats in the same way form an **equivalence class**. You do not need to test every number; test
+one from each class. For `points()` there are two: a scared ghost and one that is not scared.
 
 ## Follow along
 
-Run `python build.py 8`. Then look at `platforms/panelspp/include/pp/widget.hpp`: a `CheckBox` is a `Button`, which is
-a `Widget`. Which promises does `Button` make that `CheckBox` keeps?
+1. Run `python build.py 8`. You see `4 checks, 0 failed`.
+2. Open `platforms/panelspp/include/pp/widget.hpp`. A `CheckBox` is a `Button`, and a `Button` is a `Widget`. Which
+   promises of `Button` does `CheckBox` keep?
 
 ## Exercises
 
-1. Add `class Fruit : public Sprite` with `int points() const`. *Check:* `nudge` works on it.
-2. A `Square` derived from a `Rectangle` with `set_width`: write the test that shows the trouble.
+1. **Fruit.** Add `class Fruit : public Sprite` with `int points() const`. *Check:* `nudge` works on a fruit.
+2. **The square.** Write `Rectangle` with `set_width` and `set_height`, and `Square` derived from it.
+   *Check:* write the test that shows the trouble.
 
-## Solutions
+[Solutions](solutions/08-inheritance.md)
 
-[`solutions/ch08.cpp`](solutions/ch08.cpp).
+## Common mistakes
 
-## What can go wrong
+- Inheriting only to use some code. Use a member instead.
+- A function in the derived class with the same name hides **all** functions of that name in the base class.
+- Deep trees of classes. Two levels are usually enough.
 
-- A function in the derived class with the same name hides all overloads of the base.
-- Deep trees. Two levels are usually enough.
+*You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

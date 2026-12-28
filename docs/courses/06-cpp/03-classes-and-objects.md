@@ -2,60 +2,136 @@
 
 ## Goal
 
-At the end you can write a class that keeps its data to itself, and test it.
+At the end you can say how a class differs from a struct, write a class that keeps its data to itself, make objects from
+it and test them.
 
 ## Words you need
 
-- **Class**: the description of a kind of thing: its data and its functions.
-- **Object**: one thing made from that description.
+- **Class**: the description of a kind of thing: the data it has and the things it can do.
+- **Object**: one thing made from that description. A class `Counter` can have many objects.
 - **Member**: data or a function inside a class.
+- **Public** and **private**: what code outside the class may use, and what only the class itself may use.
+- **Unit test**: a test of one small part, such as one class, on its own.
 
-## Explanation
+## Why classes?
 
-In C, a `struct` holds data and functions elsewhere change it. Anything can change it. A class puts both together and
-decides what the outside may do:
+In C you write a `struct` for the data, and functions somewhere else that change it. Nothing stops any line of the
+program from changing the data directly. Suppose a counter must never go above 999. In C, every place that changes the
+number must remember that rule. One forgotten place is a bug, and you may search for it for a long time.
 
+A **class** puts the data and the functions together, and decides what the outside may touch:
+
+<!-- quote: docs/courses/06-cpp/solutions/ch03.cpp -->
 ```cpp
 class Counter
 {
   public:
-    int value() const { return value_; }
-    void press();
-  private:
-    int value_;
-};
+    Counter() : value_(0), limit_(999)
+    {
+    }
+    int value() const
+    {
+        return value_;
+    }
+    void press()
+    {
+        if (value_ < limit_) ++value_;
+    }
 ```
 
-Only `Counter`'s functions can touch `value_`. A `const` after a function's name promises that it changes nothing.
+Read it from the top:
 
-**Design lesson: encapsulation.** The rule "never above 999" is written once, in `press()`. Because nothing else can
-set `value_`, the rule cannot be broken.
+- `public:` starts the part that everyone may use.
+- `Counter() : value_(0), limit_(999)` runs when an object is made. Chapter 4 explains it.
+- `int value() const` gives the number back. The word `const` after the brackets promises that this function does not
+  change the object.
+- `press()` adds one, but only below the limit.
+- Lower in the file, after `private:`, are `value_` and `limit_`. Only the functions of `Counter` can touch them.
 
-**Memory: objects on the stack.** `Counter counter;` needs no `new`. The object lives until the end of its block, and
-its size is the size of its data: functions cost no memory per object.
+## Struct and class side by side
 
-**Coding standard rule.** Classes are PascalCase, functions lower_snake_case, data members end in `_`.
+The picture shows the C way on the left and the class on the right. In the picture, `+` means public and `-` means
+private.
 
-**Practice: simple design.** Write what today's test needs. `Counter` has no "set value" because nobody asks for it.
+```mermaid
+classDiagram
+    class CounterData {
+        +int value
+        +int limit
+    }
+    class Counter {
+        -int value_
+        -int limit_
+        +value() int
+        +press()
+        +reset()
+    }
+```
 
-**Testing: unit tests.** A unit test checks one class on its own. The course's framework is
-[`solutions/cpptest.hpp`](solutions/cpptest.hpp): a counter of checks, a counter of failures, and three macros. Read
-it. It is a macro, not a function, because only a macro knows the file and line of the check, and only a macro can
-print the condition as text (`#condition`).
+The `struct` has only data, and all of it is open. The class hides its data and offers functions. In C++ the words
+`struct` and `class` are almost the same thing: in a `struct` everything is public until you say otherwise, and in a
+`class` everything is private until you say otherwise. We use `struct` for a plain bundle of values, and `class` for a
+thing with rules.
+
+## Encapsulation
+
+Because nothing outside the class can set `value_`, the rule "never above 999" is written **once**, in `press()`, and
+nobody can break it. Keeping data inside and offering functions is called **encapsulation**. It is the first and most
+important idea of object-oriented design. When a number is wrong, you know that only a few functions can be the cause.
+
+## Objects on the stack
+
+```cpp
+Counter counter;
+counter.press();
+```
+
+This makes an object. You do not ask for memory yourself and you do not give it back. The object lives until the end of
+the block it is declared in. Its size is only the size of its data: the functions exist once in the program, however
+many counters you make. So a class costs no more memory than a `struct`, which matters on a machine with 640 KB.
+
+## Write only what you need
+
+`Counter` has no function to set the value to any number. Nobody asked for one. **Simple design** means: write what
+today's need and today's test ask for. Code you write "for later" must still be read, tested and repaired, and often
+"later" never comes.
+
+## Your first test framework
+
+A test checks your code for you, every time, much faster than you can. Ours is the small file
+[`solutions/cpptest.hpp`](solutions/cpptest.hpp). Read it. It counts the checks and the failures, and it gives you
+three words:
+
+- `CHECK(condition)`: the condition must be true.
+- `CHECK_EQ(actual, expected)`: two numbers must be equal. When they are not, you see both.
+- `CHECK_TEXT(actual, expected)`: two texts must be equal.
+
+These are **macros**, not functions. Why? Only a macro knows the file and the line where you wrote it, and only a macro
+can turn your condition into text to print. That is why a failure tells you exactly where to look.
+
+Each test is a function with a name that reads like a sentence, such as `stops_at_999`. When it fails, the name already
+says what is broken.
 
 ## Follow along
 
-1. Read [`solutions/ch03.cpp`](solutions/ch03.cpp): each test is a function with a sentence for a name.
-2. Run `python build.py 3`.
-3. Change the limit to 99 and run. Read which check failed and on which line.
+1. Read [`solutions/ch03.cpp`](solutions/ch03.cpp).
+2. Run `python build.py 3`. You see `5 checks, 0 failed`.
+3. Change the limit from 999 to 99 and run again. Read which check failed, on which line, and the two numbers. Then put
+   999 back.
 
 ## Exercises
 
-1. Write the test `counts_and_goes_back` before you look at it, then add `undo()`. *Check:* the test passes.
-2. Add `bool at_limit() const`. *Check:* one test for false and one for true.
-3. Try to write `counter.value_ = 5;` in a test. *Check:* the compiler refuses.
+1. **Undo.** Before you look at `undo()` in the file, write the test `counts_and_goes_back` yourself. Then write
+   `undo()`, which goes back by one but never below zero. *Check:* your test passes.
+2. **At the limit.** Add `bool at_limit() const`. *Check:* one test where it is `false` and one where it is `true`.
+3. **Private means private.** Write `counter.value_ = 5;` in a test. *Check:* the compiler refuses. Read its message.
 
-## What can go wrong
+[Solutions](solutions/03-classes-and-objects.md)
 
-- A forgotten semicolon after the closing brace of a class gives confusing messages on the next line.
-- A function that could be `const` but is not cannot be called through a `const` reference.
+## Common mistakes
+
+- Forgetting the semicolon after the closing brace of a class. The compiler then complains about the **next** line.
+- A function that only reads but is not marked `const`. You cannot call it through a `const` reference.
+- Making everything `public`. Then the class protects nothing.
+
+*You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

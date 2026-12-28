@@ -2,48 +2,103 @@
 
 ## Goal
 
-At the end you can call one function on many kinds of object and get each one's own behaviour.
+At the end you can call one function on many kinds of object, and each object does it in its own way.
 
-## Explanation
+## Words you need
 
-Without `virtual`, the type of the **pointer** decides which function runs. With `virtual`, the type of the **object**
-decides:
+- **Virtual function**: a function that a derived class may replace, and that is chosen by the object at run time.
+- **Override**: to write your own version of a virtual function in a derived class.
+- **Pure virtual function**: a virtual function with no body in the base class, written `= 0`.
+- **Polymorphism**: "many forms": one call, different behaviour.
 
+## The problem
+
+In C, a program that handles boxes and triangles usually stores a type number in a `struct` and writes a `switch`:
+"if it is a box, do this; if it is a triangle, do that". Then the same `switch` appears in the drawing code, the saving
+code and the counting code. When you add a circle, you must find every one of them.
+
+## The solution
+
+<!-- quote: docs/courses/06-cpp/solutions/ch09.cpp -->
 ```cpp
-const Shape *shapes[2] = {&box, &triangle};
-shapes[0]->area();   // Box::area
+class Shape
+{
+  public:
+    virtual ~Shape()
+    {
+    }
+    virtual long area() const = 0;
 ```
 
-`= 0` makes a function **pure**: the class cannot be made into an object, and derived classes must write it.
+`Shape` says what every shape can do: it can give its area. `= 0` means `Shape` cannot say how, so you cannot make a
+plain `Shape`; each derived class must write `area()`. `Box` and `Triangle` do.
 
-**Design lesson: polymorphism.** `total_area` does not know which shapes exist. A new shape needs no change in it. That
-replaces the `switch` on a type number that C programs grow.
+<!-- quote: docs/courses/06-cpp/solutions/ch09.cpp -->
+```cpp
+long total_area(const Shape *const *shapes, int count)
+{
+    long total = 0;
+    for (int i = 0; i < count; ++i) total += shapes[i]->area();
+    return total;
+}
+```
 
-**Memory: vtables.** Each class with virtual functions has one table of function addresses; each object holds one
-pointer to it. That is 2 or 4 bytes per object on DOS and 4 on the Amiga, and a call goes through two addresses.
-Cheap, but not for every pixel of a picture.
+`total_area` does not know which shapes exist. It asks each one. **A new shape needs no change here.** That is why this
+is worth learning: you add code without touching code that already works.
 
-**Coding standard rule.** A class that is deleted through a base pointer has a virtual destructor.
+## What happens at the call
 
-**Practice: refactoring.** Turn a `switch` on a kind into classes, one kind at a time, tests green after each.
+Without the word `virtual`, the type of the **pointer** decides which function runs. With `virtual`, the type of the
+**object** decides:
 
-**Testing: substitution.** Run the same checks on each derived class: whatever is true of a `Shape` must be true of
-all.
+```mermaid
+sequenceDiagram
+    participant total_area
+    participant box as Box
+    participant triangle as Triangle
+    total_area->>box: area()
+    box-->>total_area: 60000
+    total_area->>triangle: area()
+    triangle-->>total_area: 25
+```
+
+## What it costs
+
+The compiler makes one table of function addresses for each class with virtual functions, called the **vtable**. Each
+object holds one pointer to its class's table. On MS-DOS that pointer is 2 or 4 bytes, on the Amiga 4. A virtual call
+looks up the address and then jumps. This is cheap, but do not do it once for every pixel of a picture.
+
+## The virtual destructor
+
+Look at `virtual ~Shape()`. If you delete a `Box` through a `Shape *` and the destructor is not virtual, only the
+`Shape` part is cleaned up. So our rule: **a class that is deleted through a base pointer has a virtual destructor.**
+
+## Changing old code safely
+
+Turning a `switch` into classes is a refactoring (chapter 5). Do it for one kind at a time, and run the tests after each.
+
+## Testing: substitution
+
+What is true of a `Shape` must be true of every shape. So run the same checks on each derived class.
 
 ## Follow along
 
-Run `python build.py 9`. Remove `virtual` from `Shape::name` and see which check fails.
+1. Run `python build.py 9`. You see `3 checks, 0 failed`.
+2. Remove the word `virtual` from `name()` in `Shape` and run. Which check fails, and why? Put it back.
 
 ## Exercises
 
-1. Add a `Circle` (use 355 / 113 for pi with `long`). *Check:* add it to the array; `total_area` is unchanged.
-2. Write `int largest(const Shape *const *shapes, int count)`, the index of the largest.
+1. **Circle.** Add a `Circle`; use `355 / 113` for pi, with `long`. *Check:* add it to the array; `total_area` does not
+   change.
+2. **The largest.** Write `int largest(const Shape *const *shapes, int count)`, which gives the index of the largest.
 
-## Solutions
+[Solutions](solutions/09-virtual-functions.md)
 
-[`solutions/ch09.cpp`](solutions/ch09.cpp).
+## Common mistakes
 
-## What can go wrong
+- A missing `const` in the derived function. Then it is a **different** function, and the base class's version is called.
+  Copy the declaration exactly.
+- Calling a virtual function from a constructor. The base class's version runs, because the derived part does not exist
+  yet.
 
-- A missing `const` in the derived function makes a different function: the base's is called. Copy the declaration.
-- Calling a virtual function from a constructor calls the base's version.
+*You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*
