@@ -1,6 +1,9 @@
 # 17. Final project: in depth
 
-[Back to the chapter](../17-final-project.md) | Reference material for advanced readers.
+[Back to the chapter](../17-final-project.md)
+
+Welcome, and well done for getting this far! This page is about finishing: keeping the project small enough to
+complete, and handing it to other people with care.
 
 ## Scoping
 
@@ -21,6 +24,8 @@ Each stage is a program that builds and can be shown. Commit at each one, so tha
 
 ## A definition of done
 
+You will be tempted to call it finished a little early, so decide the rule while you are still fresh.
+
 Agree, before starting, what "finished" means: builds without warnings, tests pass, runs on the slowest target you claim,
 has a short manual, and somebody else has played it without your help.
 
@@ -33,5 +38,10 @@ Keep the source state that produced it (a tag in version control), so that a rep
 
 Your own code and art are yours to license; state the terms. Other people's work is not: do not distribute ROM images,
 system disks, fonts or graphics for which you have no permission, and record the licence of every library you include.
+
+## Your next step
+
+Write your "not in this version" list today. Then enjoy building what is left: a small finished game is something to be
+proud of.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

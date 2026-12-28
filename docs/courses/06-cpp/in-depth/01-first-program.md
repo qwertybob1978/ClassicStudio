@@ -1,6 +1,9 @@
 # 1. The first C++ program: in depth
 
-[Back to the chapter](../01-first-program.md) | Reference material for advanced readers.
+[Back to the chapter](../01-first-program.md)
+
+Welcome! You have written your first C++ program. If you are curious about where the language comes from and why it
+differs from C in small ways, you are in the right place. Read as much as you enjoy; the course does not depend on it.
 
 ## Origins
 
@@ -20,6 +23,9 @@ why array access is unchecked. The principle has limits: exceptions and run-time
 when a program hardly uses them, which is why small machines commonly disable them.
 
 ## How C++ differs from C in small things
+
+These are worth knowing because the same line can mean something else in the two languages, and you may well move code
+from one to the other.
 
 | Matter | C | C++ |
 |---|---|---|
@@ -44,6 +50,11 @@ Open Watcom (`wpp` for 16-bit, `wpp386` for 32-bit) builds for DOS; GCC builds f
 for the Amiga and the classic Macintosh. Their objects cannot be linked together, because name decoration differs: for a
 function taking `const Shape &`, Watcom produced a name of the form `W?by_virtual$N(RNX$Shape$$)I`, and GCC 6.5
 `__Z10by_virtualRK5Shape`.
+
+## Your next step
+
+Build the same one-line program with `printf` and with `<iostream>` and compare the file sizes. Measuring it yourself is
+the best start for every later question about cost.
 
 ## Further reading
 

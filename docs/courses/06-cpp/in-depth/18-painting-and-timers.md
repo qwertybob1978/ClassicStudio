@@ -1,6 +1,9 @@
 # 18. Painting and timers: in depth
 
-[Back to the chapter](../18-painting-and-timers.md) | Reference material for advanced readers.
+[Back to the chapter](../18-painting-and-timers.md)
+
+Welcome! Drawing and timing are where a program comes alive, and where a slow machine lets you feel every wasted call.
+Let us look at both.
 
 ## Retained and immediate drawing
 
@@ -30,5 +33,10 @@ const unsigned long seconds = (backend().now() - started_) / 1000u;
 
 On a slow machine the number of drawing calls matters. In the course's example a bar is drawn as lines two pixels apart,
 which halves the calls; a filled rectangle would be cheaper still.
+
+## Your next step
+
+Make a clock that uses `now()` and another that counts ticks, and leave both running for a while. Watching them drift
+apart is the best explanation there is.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

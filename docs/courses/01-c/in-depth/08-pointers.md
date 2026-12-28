@@ -1,6 +1,9 @@
 # 8. Pointers: in depth
 
-[Back to the chapter](../08-pointers.md) | Reference material for advanced readers.
+[Back to the chapter](../08-pointers.md)
+
+Welcome! Pointers have a reputation, but they follow a few clear rules. This page collects those rules, including the
+special story of near and far pointers on the PC. Take it one section at a time.
 
 ## Address, object, type
 
@@ -9,6 +12,9 @@ read. Arithmetic is defined only within one array, or one element past its end. 
 `0` and compares unequal to every object; C does not require that it be stored as all zero bits, though it commonly is.
 
 ## Where `const` goes
+
+Why does the position matter? Because `const` protects either what is pointed at or the pointer itself, and you want to
+say which one you mean.
 
 | Declaration | May change the value | May change the pointer |
 |---|---|---|
@@ -44,6 +50,8 @@ lets the compiler optimize copies.
 
 An 8086 forms an address as `segment * 16 + offset`, so many pairs name the same byte.
 
+The three kinds trade speed for reach, so it helps to see them side by side:
+
 | Kind | Holds | Range of arithmetic |
 |---|---|---|
 | near | offset only | one segment |
@@ -58,6 +66,11 @@ expect; compare linear addresses if it matters. In Open Watcom, `<i86.h>` provid
 Returning the address of a local variable, using a block after `free`, and keeping a pointer into a buffer that `realloc`
 has moved are three faces of one mistake: the pointer outlived the object. State in a comment who owns each pointer that
 is stored.
+
+## Your next step
+
+Declare the three `const` forms from the table and try to break each one. The compiler's messages will fix the rule in
+your memory better than any table can.
 
 ## Further reading
 

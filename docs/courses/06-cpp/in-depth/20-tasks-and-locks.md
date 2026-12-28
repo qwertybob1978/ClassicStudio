@@ -1,6 +1,9 @@
 # 20. Tasks and locks: in depth
 
-[Back to the chapter](../20-tasks-and-locks.md) | Reference material for advanced readers.
+[Back to the chapter](../20-tasks-and-locks.md)
+
+Welcome! With several tasks, faults can appear once in a hundred runs. Knowing the classic traps is your best defence,
+and here they are.
 
 ## The FreeRTOS model
 
@@ -44,5 +47,10 @@ lives, and keep destructors free of waiting.
 
 Do not assume that reading or writing a variable is indivisible: on a 16-bit processor a 32-bit value takes two
 operations, and a task switch can fall between them. `volatile` does not make an operation atomic.
+
+## Your next step
+
+Write down every lock in your program and the order in which you take them. If you keep one order everywhere, one whole
+kind of fault is gone. [Course 3](../../03-freertos/README.md) is waiting when you want more.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

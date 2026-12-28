@@ -1,8 +1,14 @@
 # 19. Lists and containers: in depth
 
-[Back to the chapter](../19-lists-and-containers.md) | Reference material for advanced readers.
+[Back to the chapter](../19-lists-and-containers.md)
+
+Welcome! Choosing where to keep your items is one of the most common decisions in programming. This page helps you make
+it with open eyes.
 
 ## Choosing a structure
+
+Why compare them? Because the best choice depends on what you do most often: reading, adding at the end or inserting in
+the middle.
 
 | Structure | Get by index | Insert at end | Insert in the middle | Remarks |
 |---|---|---|---|---|
@@ -35,5 +41,10 @@ In a real-mode program each far pointer costs four bytes.
 
 C++98 offers `vector`, `deque`, `list`, `set` and `map`. They assume exceptions for allocation failure and add code to the
 program; this course does not use them on the small targets.
+
+## Your next step
+
+For each list in your program, write down how many items it can really hold. With small numbers you can stay with the
+simplest array and feel good about it.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

@@ -1,8 +1,14 @@
 # 4. Constructors and destructors: in depth
 
-[Back to the chapter](../04-constructors-and-destructors.md) | Reference material for advanced readers.
+[Back to the chapter](../04-constructors-and-destructors.md)
+
+Welcome! Constructors and destructors run without being called, so it pays to know exactly when. Here you find the
+order, and the few places where it can catch you out.
 
 ## The order of construction
+
+Why does the order matter? Because one member may use another while it is being made, and then the other must already
+exist.
 
 1. virtual base classes, then direct base classes in the order they are listed in the class;
 2. non-static members **in the order of their declaration**, whatever the order of the initializer list;
@@ -43,5 +49,10 @@ called.
 
 Returning an object by value may or may not copy it; compilers are permitted to construct the result directly in the
 caller's storage. In our test `make()` performed no copy with either compiler.
+
+## Your next step
+
+Give two small classes a `printf` in constructor and destructor, put them in a third class and watch the order. Then
+swap the two declarations and watch it change.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

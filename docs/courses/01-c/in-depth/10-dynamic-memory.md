@@ -1,6 +1,9 @@
 # 10. Allocating and releasing memory: in depth
 
-[Back to the chapter](../10-dynamic-memory.md) | Reference material for advanced readers.
+[Back to the chapter](../10-dynamic-memory.md)
+
+Welcome! `malloc` and `free` look like magic, but behind them is a simple list that you could write yourself. Once you
+see it, fragmentation and leaks stop being mysteries.
 
 ## How a heap works
 
@@ -51,6 +54,8 @@ A count that is not zero at exit means a leak. Watcom also supplies `_heapchk`, 
 
 ## Alternatives to the heap
 
+You do not have to use the heap at all. Each of these gives up some freedom and gets certainty in return.
+
 | Technique | Idea | Cost |
 |---|---|---|
 | fixed array | a capacity chosen at compile time | unused room |
@@ -60,5 +65,10 @@ A count that is not zero at exit means a leak. Watcom also supplies `_heapchk`, 
 Games favour these because they cannot fail in the middle of play and take constant time. The classic Macintosh took
 another road to fight fragmentation: **handles**, pointers to pointers, let the system move a block while programs kept
 the handle.
+
+## Your next step
+
+Wrap `malloc` and `free` as shown and print the count when your program ends. If it is not zero, you have a friendly
+little puzzle to solve.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

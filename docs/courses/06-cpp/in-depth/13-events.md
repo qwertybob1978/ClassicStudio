@@ -1,8 +1,13 @@
 # 13. Events: signals and slots: in depth
 
-[Back to the chapter](../13-events.md) | Reference material for advanced readers.
+[Back to the chapter](../13-events.md)
+
+Welcome! Signals let one part of a program speak without knowing who listens. Here you can see other ways to do the
+same, how PanelsPP does it, and the places where you need care.
 
 ## Ways to call back
+
+Why choose one over another? You trade safety checks by the compiler against code size, as you can see here:
 
 | Technique | Type safe | Cost |
 |---|---|---|
@@ -43,5 +48,10 @@ entries and remove them later.
 
 This is the **Observer** of *Design Patterns*. Its variants differ in whether the message carries the new data ("push") or
 merely says that something changed ("pull").
+
+## Your next step
+
+Read `pp/signal.hpp` from top to bottom. It is short, you now know every idea in it, and reading real code is a fine way
+to learn.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

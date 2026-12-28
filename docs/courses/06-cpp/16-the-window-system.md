@@ -28,8 +28,12 @@ second line says: when this button is clicked, call `on_add` of this window (cha
 ```mermaid
 classDiagram
     class Window {
-        +start()
+        +open(title, width, height) bool
+        +add(widget)
         +step() bool
+    }
+    class TallyWindow {
+        +start() bool
     }
     class Widget
     class Backend

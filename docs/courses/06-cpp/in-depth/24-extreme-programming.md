@@ -1,6 +1,9 @@
 # 24. Extreme Programming: in depth
 
-[Back to the chapter](../24-extreme-programming.md) | Reference material for advanced readers.
+[Back to the chapter](../24-extreme-programming.md)
+
+Welcome! You have practised Extreme Programming piece by piece. Here is its story, and an honest look at what it can and
+cannot do for you.
 
 ## Origin
 
@@ -8,6 +11,8 @@ Kent Beck shaped Extreme Programming while working on a payroll project at Chrys
 book *Extreme Programming Explained* appeared in 1999. In 2001 Beck was among the authors of the Agile Manifesto.
 
 ## The practices of the first edition
+
+It is useful to see them all together, so that you know which ones you have not tried yet.
 
 Planning game, small releases, metaphor, simple design, testing, refactoring, pair programming, collective ownership,
 continuous integration, the forty-hour week, an on-site customer and coding standards. The second edition reorganized
@@ -29,6 +34,11 @@ writing the test first, recover part of it.
 
 Studies of pair programming and test-first development report mixed results that depend on task and experience. Adopt a
 practice, observe what it does for your work, and keep what helps.
+
+## Your next step
+
+Choose one practice you have not tried, give it a week and write down what you noticed. You are the best judge of what
+helps you.
 
 ## Further reading
 

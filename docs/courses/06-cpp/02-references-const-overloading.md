@@ -59,7 +59,7 @@ int main()
 `Score &score` says: "`score` is another name for the caller's object". There is no copy. Inside the function you write
 `score.points`, as if the object were your own. `bool` is a type with two values, `true` and `false`.
 
-**When do you use a reference and when a pointer?** A reference always points at a real object, and it cannot move to
+**When do you use a reference and when a pointer?** A reference always refers to a real object, and it cannot move to
 another one later. So use a reference when there **must** be an object. Use a pointer when "no object" is a possible
 answer, because a pointer can be 0 and a reference cannot. This choice tells the reader something, which is why it
 matters.

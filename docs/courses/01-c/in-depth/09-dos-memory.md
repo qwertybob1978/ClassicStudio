@@ -1,8 +1,13 @@
 # 9. Memory under DOS: in depth
 
-[Back to the chapter](../09-dos-memory.md) | Reference material for advanced readers.
+[Back to the chapter](../09-dos-memory.md)
+
+Welcome! The memory of an early PC has a map with a long history, and knowing your way round it explains many things
+that otherwise look like magic. Come and explore.
 
 ## The first megabyte
+
+You need this map whenever your program writes to the screen or reads something the BIOS keeps for you.
 
 ```mermaid
 flowchart TD
@@ -34,6 +39,9 @@ receives all free memory when it starts; the C start-up code gives back what it 
 
 ## Beyond one megabyte
 
+Programs soon needed more than 640 KB, and several answers appeared. You will see these names in manuals and settings
+of old software:
+
 | Scheme | Idea |
 |---|---|
 | EMS | pages of 16 KB are mapped into a 64 KB window below 1 MB |
@@ -47,6 +55,9 @@ address lines and wrapped such addresses to zero, while the 80286 did not. To ke
 added a switch for the twenty-first line, the **A20 gate**, traditionally controlled through the keyboard controller.
 
 ## Memory models in one table
+
+Why choose at all? Small pointers are faster and shorter; large ones reach more memory. The model is that choice, made
+for the whole program.
 
 | Model | Code | Data |
 |---|---|---|
@@ -63,5 +74,10 @@ In our measurement a data pointer and a function pointer were 2 bytes in the sma
 Real mode has none. A wrong far pointer can overwrite an interrupt vector, and the machine then fails at the next timer
 tick, far from the guilty line. This is why it pays to test logic on a protected PC first and to keep hardware access in
 one small module.
+
+## Your next step
+
+Build a program that prints the address of a global variable, a local variable and a function in the small and in the
+large model. Then find those addresses on the map above.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

@@ -24,7 +24,7 @@ classDiagram
         -unsigned long elapsed_
         -bool running_
         +toggle(now)
-        +elapsed(now) long
+        +elapsed(now) unsigned long
     }
 ```
 

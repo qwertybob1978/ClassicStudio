@@ -1,6 +1,9 @@
 # 5. const and information hiding: in depth
 
-[Back to the chapter](../05-const-and-information-hiding.md) | Reference material for advanced readers.
+[Back to the chapter](../05-const-and-information-hiding.md)
+
+Welcome! Deciding what a class shows is design work, and you have already started doing it. This page gives you a few
+more ideas to think with, from hiding decisions to hiding code.
 
 ## Invariants
 
@@ -49,5 +52,9 @@ such as `pp::Window` being a friend of `pp::Widget` in PanelsPP.
 
 A function that takes `const Model &` states that it only reads. `const` spreads: once one function is `const`, those it
 calls must be too. Introduce it early, since adding it late forces many changes at once.
+
+## Your next step
+
+Look at one of your classes and name the decision it hides. If you cannot name one, that is a good place to improve.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

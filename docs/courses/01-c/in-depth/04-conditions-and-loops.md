@@ -1,6 +1,9 @@
 # 4. Conditions and loops: in depth
 
-[Back to the chapter](../04-conditions-and-loops.md) | Reference material for advanced readers.
+[Back to the chapter](../04-conditions-and-loops.md)
+
+Welcome! You already write conditions and loops every day. This page shows you the fine print: what C promises about the
+order of things, the traps that catch experienced programmers too, and what the compiler makes of your `switch`.
 
 ## Truth in C
 
@@ -13,6 +16,8 @@ effects are complete before the right one runs. Most other operators give no suc
 happen first.
 
 ## Classic traps
+
+Each of these compiles happily and then surprises you, which is exactly why they are worth learning by heart.
 
 - `if (x = 0)` assigns and is always false. Compilers warn when asked; keep warnings as errors.
 - A *dangling `else`* belongs to the nearest unmatched `if`, whatever the indentation suggests. Braces remove the doubt.
@@ -50,6 +55,11 @@ free_buffer:
 done:
     return result;
 ```
+
+## Your next step
+
+Pick one trap from the list, write it on purpose in a test program and switch on all warnings. Check whether your
+compiler notices. Then you know how far you can trust it.
 
 ## Further reading
 

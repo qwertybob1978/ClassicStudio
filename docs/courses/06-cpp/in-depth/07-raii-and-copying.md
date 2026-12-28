@@ -1,6 +1,9 @@
 # 7. RAII and copying: in depth
 
-[Back to the chapter](../07-raii-and-copying.md) | Reference material for advanced readers.
+[Back to the chapter](../07-raii-and-copying.md)
+
+Welcome! RAII is one of the most helpful ideas in C++, and you can use it for far more than memory. Let us look at it a
+little more closely, including how to write a safe assignment.
 
 ## RAII
 
@@ -29,11 +32,14 @@ both:
 ```cpp
 Buffer &Buffer::operator=(const Buffer &other)
 {
-    Buffer copy(other);          // may fail, *this unchanged
+    Buffer copy(other);          // if this throws, *this is unchanged
     swap(copy);                  // exchange the pointers
     return *this;                // copy releases the old block
 }
 ```
+
+This relies on a copy that **throws** when it fails. Where `new` returns null instead, as on the small machines of this
+course, you have to check that the copy got its memory before you swap, or you lose the old value.
 
 ## Forbidding copies
 
@@ -50,5 +56,10 @@ test printed zero copies. Do not put necessary work in a copy constructor.
 
 C++98's `std::auto_ptr` transferred ownership on *copy*, which surprised containers and readers alike; it was deprecated
 in C++11 in favour of `unique_ptr`, which transfers only by an explicit move.
+
+## Your next step
+
+Find one place where you still close or release something by hand, and give it a small class with a destructor. Enjoy
+deleting the lines you no longer need.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

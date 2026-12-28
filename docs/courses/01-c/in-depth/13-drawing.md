@@ -1,6 +1,9 @@
 # 13. Drawing: text mode, Hercules and VGA: in depth
 
-[Back to the chapter](../13-drawing.md) | Reference material for advanced readers.
+[Back to the chapter](../13-drawing.md)
+
+Welcome! Under every picture there is memory, laid out in the way the card likes to read it. Once you know the layout,
+you can draw fast and understand odd stripes when you get it wrong.
 
 ## Text mode
 
@@ -8,6 +11,8 @@ A colour text screen of 80 by 25 is 4,000 bytes at `B800h`: for each cell a char
 low four bits the foreground, the next three the background, the top bit blinking by default).
 
 ## Graphics memory is not always linear
+
+You need this to work out where a pixel lives. Only one of these modes lets you simply count along:
 
 | Mode | Layout |
 |---|---|
@@ -25,6 +30,9 @@ memory is written during display.
 Michael Abrash's articles.
 
 ## Flicker and how to avoid it
+
+Why does a picture flicker? Because the screen shows memory while you are still changing it. You can avoid that in
+three ways.
 
 Drawing directly on screen shows half-finished pictures. The remedies:
 
@@ -50,6 +58,11 @@ an error term and steps in the other direction when the error passes a threshold
         if (e2 <= dx) { err += dx; y0 += sy; }
     }
 ```
+
+## Your next step
+
+Plot a single pixel in each corner of the screen using the formula for your card. When all four appear where you expect
+them, the rest is only loops.
 
 ## Further reading
 

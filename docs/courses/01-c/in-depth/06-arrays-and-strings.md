@@ -1,6 +1,9 @@
 # 6. Arrays and strings: in depth
 
-[Back to the chapter](../06-arrays-and-strings.md) | Reference material for advanced readers.
+[Back to the chapter](../06-arrays-and-strings.md)
+
+Welcome! Arrays and strings are where many C programs go wrong. If you understand what the compiler really does with
+them, you can avoid most of those faults. Let us look more closely.
 
 ## Arrays and pointers are related, not identical
 
@@ -29,6 +32,9 @@ flowchart LR
 
 ## Unsafe functions and safer habits
 
+Why single these out? Because each of them writes as much as it likes, or forgets the terminator, and C will not stop
+you.
+
 | Function | Hazard |
 |---|---|
 | `strcpy`, `strcat` | no limit at all |
@@ -45,5 +51,10 @@ A `char` holds a code, not a letter. The meaning depends on the machine: code pa
 box-drawing characters), PETSCII on Commodore machines, ATASCII on Atari 8-bit computers and Mac Roman on the classic
 Macintosh. Only the ASCII range of 0 to 127 can be assumed to be roughly common, and even PETSCII and ATASCII depart from
 it.
+
+## Your next step
+
+Write the small safe copy function described above, and test it with a source that is shorter than, equal to and longer
+than the buffer. You will use it in every program from now on.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

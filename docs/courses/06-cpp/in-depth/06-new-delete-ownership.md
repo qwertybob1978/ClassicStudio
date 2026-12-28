@@ -1,6 +1,9 @@
 # 6. new, delete and ownership: in depth
 
-[Back to the chapter](../06-new-delete-ownership.md) | Reference material for advanced readers.
+[Back to the chapter](../06-new-delete-ownership.md)
+
+Welcome! `new` and `delete` do two jobs each, and on small machines they behave a little differently from the textbook.
+Here you can see what really happens, so that your programs stay safe on every target.
 
 ## What `new` does
 
@@ -34,6 +37,9 @@ destructor yourself.
 
 ## Ownership vocabulary
 
+Why agree on words? Because most memory faults are two people, or two pieces of code, who disagree about who releases
+an object.
+
 | Word | Meaning |
 |---|---|
 | owner | must release the object |
@@ -47,5 +53,10 @@ so, as `pp::Window::add` does.
 
 Unless the base class has a virtual destructor, `delete base_pointer` on a derived object is undefined behaviour, and in
 practice the derived destructor is skipped.
+
+## Your next step
+
+Draw your own program's objects and write "owner" or "borrower" on each arrow. Where you hesitate, you have found
+something worth a comment.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

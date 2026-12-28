@@ -1,6 +1,9 @@
 # 16. Data in assets, not in code: in depth
 
-[Back to the chapter](../16-data-in-assets.md) | Reference material for advanced readers.
+[Back to the chapter](../16-data-in-assets.md)
+
+Welcome! Putting levels and rules in files lets you shape your game without touching its code. Here you can read about
+the choices behind that idea, including how old games squeezed their data.
 
 ## Data-driven design
 
@@ -17,6 +20,8 @@ flowchart LR
 ```
 
 ## Build time or run time
+
+Which should you choose? It depends on who changes the data and when, so compare the two:
 
 | | compiled into the program | loaded from a file |
 |---|---|---|
@@ -46,5 +51,10 @@ decoding. Decompression cost matters on a slow processor, since loading happens 
 
 See [file formats](../../../retro-reference/file-formats.md) and
 [game techniques](../../../retro-reference/game-techniques.md).
+
+## Your next step
+
+Write a few lines of run-length encoding for one of your maps and compare the sizes. Then try it on random bytes, and
+see why the warning above is there.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

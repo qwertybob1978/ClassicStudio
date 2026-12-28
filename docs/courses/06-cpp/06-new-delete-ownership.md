@@ -24,8 +24,10 @@ delete note;
 
 `new[]` makes an array, and it goes with `delete[]`. Do not mix the two forms.
 
-In normal C++, `new` reports a lack of memory with an exception. We do not use exceptions, so for our compilers `new`
-returns 0 (a null pointer) when there is no memory. **Check the result** before you use it.
+In standard C++, `new` reports a lack of memory with an exception. We do not use exceptions. On our old machines `new`
+returns 0 (a null pointer) instead when there is no memory, so **check the result** before you use it. The `g++` on your
+PC follows the standard: there, the program stops instead. The check does no harm on the PC, and it is needed on the
+old machines.
 
 ## Who owns what?
 
@@ -62,7 +64,8 @@ classDiagram
 `clear()` deletes all notes, and `~Tune` calls `clear()`. So a `Tune` on the stack cleans up everything by itself at the
 end of its block. You write the cleaning once, and you cannot forget it later.
 
-The two private lines in the class (`Tune(const Tune &);` and the line after it) forbid copying. Chapter 7 explains why
+In [`solutions/ch06.cpp`](solutions/ch06.cpp), two private lines in the class (`Tune(const Tune &);` and the line
+after it) forbid copying. Chapter 7 explains why
 that is needed.
 
 PanelsPP, the window library of this repository, uses the same rule: a window owns its widgets. When you write
@@ -102,7 +105,8 @@ two people like this is called **pair review**. If they cannot find the line, yo
 ## Common mistakes
 
 - `delete` twice, or using an object after `delete`. If the pointer lives on, set it to 0 after `delete`.
-- `delete` for memory that `new[]` made. Only the first destructor runs, and the program may crash.
+- `delete` for memory that `new[]` made. C++ does not say what happens then: often only the first destructor runs, and
+  the program may crash. Always pair `new[]` with `delete[]`.
 - Returning early from a function and forgetting the `delete` below. Chapter 7 solves this.
 
 **In depth:** [background and reference for advanced readers](in-depth/06-new-delete-ownership.md).

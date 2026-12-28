@@ -1,11 +1,15 @@
 # 3. Values and types: in depth
 
-[Back to the chapter](../03-values-and-types.md) | Reference material for advanced readers.
+[Back to the chapter](../03-values-and-types.md)
+
+Welcome! Numbers look simple until a score turns negative on one machine and not on another. Here you can see what the
+standard promises, what our compilers actually do, and how to stay on safe ground.
 
 ## Sizes are a property of the compiler
 
 The standard fixes only minimum ranges: `char` at least 8 bits, `short` and `int` at least 16, `long` at least 32.
-Measured with the compilers used in this project (sizes in bytes):
+Why measure? Because this is the only way to know what your compiler really does. These are the sizes we measured with
+the compilers used in this project, in bytes:
 
 | | cc65, 6502 | Watcom, 16-bit | Watcom, 32-bit | 68000 GCC | MinGW, x64 |
 |---|---|---|---|---|---|
@@ -47,7 +51,7 @@ one (68000). It matters only when bytes are examined one at a time: files, netwo
 
 ## Fractions without a coprocessor
 
-The early PC needs an 8087 or 80387 for hardware floating point; without one, the library emulates it in software at a
+The early PC needs a maths coprocessor (8087, 80287 or 80387) or a 486DX for hardware floating point; without one, the library emulates it in software at a
 large cost. Games therefore use **fixed point**: an integer that counts fractions. In the common "8.8" format a value
 of 1.5 is stored as 384 (1.5 x 256). Addition is ordinary integer addition; multiplication needs a wider intermediate
 and a shift:
@@ -59,5 +63,10 @@ int result = (int)(product >> 8);
 
 (Right shifting a negative number is implementation-defined, so check your compiler.) Money is counted in whole pence or
 cents for a related reason: binary fractions cannot represent 0.10 exactly, as IEEE 754 floating point shows.
+
+## Your next step
+
+Write a tiny program that prints `sizeof(int)` and the value of a `char` set to 200, and build it with two compilers.
+When the answers differ, you will know why.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

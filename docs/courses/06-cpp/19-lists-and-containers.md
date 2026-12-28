@@ -12,8 +12,10 @@ At the end you can keep many things without asking for memory while the program 
 ## A list with a fixed size
 
 `pp::List<T, Capacity>` and `pp::Text<N>` are templates (chapter 12). The number in the angle brackets is their size,
-and it never changes. `add` returns `false` when the list is full. `at` is safe for every index: for a wrong one it
-gives an empty item.
+and it never changes. For a list, `add` returns `false` when the list is full, and `at` is safe for every index: for a
+wrong one it gives an empty item. A text simply cuts off what does not fit.
+
+The task list of the examples keeps the same promise in its own way: it holds an array of four tasks and a count.
 
 ```mermaid
 classDiagram
@@ -25,9 +27,11 @@ classDiagram
         +at(index)
     }
     class TaskList {
-        +add(title) bool
+        -Task items_
+        -int size_
+        +add(name) bool
     }
-    TaskList *-- List : owns
+    TaskList *-- Task : owns up to 4
 ```
 
 ## Why a fixed size?

@@ -1,11 +1,15 @@
 # 7. Structures and enumerations: in depth
 
-[Back to the chapter](../07-structures-and-enumerations.md) | Reference material for advanced readers.
+[Back to the chapter](../07-structures-and-enumerations.md)
+
+Welcome! A structure is more than a list of its members: the compiler also decides where each one goes. That matters as
+soon as you save data or share it between machines, so here you can see how it works.
 
 ## Padding and alignment
 
 A processor often reads a value fastest, or only, when its address is a multiple of its size. Compilers therefore insert
-unused **padding** bytes between members and at the end. Measured with the compilers of this project (bytes):
+unused **padding** bytes between members and at the end. You can see the effect in these sizes, measured with the compilers of this project, in bytes. Notice that only the order
+of the members differs:
 
 | Declaration | cc65 | Watcom 16 | Watcom 32 | 68000 | x64 |
 |---|---|---|---|---|---|
@@ -65,5 +69,10 @@ accept only values in order.
 An *array of structures* keeps each object's fields together. A *structure of arrays* keeps one array for each field. On
 the 6502, indexing an array of bytes is very cheap (an index register), while computing the address of the n-th structure
 needs a multiplication; structure-of-arrays code is therefore often markedly faster with cc65.
+
+## Your next step
+
+Take one structure from your own game, reorder its members from large to small and print `sizeof` before and after. It
+is a pleasant way to get memory for free.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

@@ -1,6 +1,9 @@
 # 30. System tests in an emulator: in depth
 
-[Back to the chapter](../30-system-tests-in-an-emulator.md) | Reference material for advanced readers.
+[Back to the chapter](../30-system-tests-in-an-emulator.md)
+
+Welcome! Testing in an emulator lets a script see your program as a user does. Here you can read how to judge the
+result and how to keep such tests dependable.
 
 ## Oracles
 
@@ -14,7 +17,7 @@ A test needs a way to know the right answer, its **oracle**. For an emulated pro
 | comparison with a reference implementation | finds subtle differences | needs the reference |
 
 The repository uses several: `platforms/cpp/build.py` runs programs in DOSBox-X and checks a marker file, and compares the
-C++ editions of the spreadsheet and word processor with the C ones on the same input.
+C++ games and programs with the C ones on the same input.
 
 ## Running without a window
 
@@ -30,5 +33,10 @@ file) to waiting a fixed time, fix the random seed and the clock, and always set
 
 An emulator is a model of a machine. It may forgive what real hardware does not, such as fast access to video memory, so a
 final check on real hardware, or on a cycle-accurate emulator, still has value.
+
+## Your next step
+
+Choose one oracle from the table for your own program and write the smallest script that uses it. One dependable system
+test is a fine thing to have.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

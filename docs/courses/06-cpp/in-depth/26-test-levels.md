@@ -1,6 +1,9 @@
 # 26. Test levels and regression: in depth
 
-[Back to the chapter](../26-test-levels.md) | Reference material for advanced readers.
+[Back to the chapter](../26-test-levels.md)
+
+Welcome! Testing has its own language, and knowing it helps you plan and talk about your work. Here are the main words
+and the reasons behind them.
 
 ## Vocabulary
 
@@ -29,5 +32,10 @@ Timing, random numbers, the clock and shared files are the usual causes.
 
 When the whole suite is too slow for each change, run the fast tests on every change and the slow ones before merging or
 at night, as long as someone looks at the nightly result.
+
+## Your next step
+
+Time your test run and note which tests are slowest. If you can make one of them a unit test, you will run it far more
+happily.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

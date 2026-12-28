@@ -1,8 +1,13 @@
 # 28. Static testing: in depth
 
-[Back to the chapter](../28-static-testing.md) | Reference material for advanced readers.
+[Back to the chapter](../28-static-testing.md)
+
+Welcome! Reading code carefully is one of the cheapest ways to find faults. This page shows you the kinds of review, the
+compiler options that help and what tools can and cannot do.
 
 ## Kinds of review
+
+You can choose how formal to be. A small change needs little; a risky one deserves more.
 
 | Kind | Character |
 |---|---|
@@ -12,6 +17,8 @@
 | inspection | defined roles, entry and exit criteria, metrics (Fagan, IBM, 1976) |
 
 ## Compiler options
+
+Why turn these on? Each one lets the compiler read your code for you, for free, at every build.
 
 | Option | Effect |
 |---|---|
@@ -35,5 +42,10 @@ tool approximates. Deal with each report, and suppress only with a written reaso
 
 Reviews of a few hundred lines at most, read at a moderate pace, find far more per line than long sessions. Exact figures
 quoted in the literature come from particular studies; treat them as indications.
+
+## Your next step
+
+Add one more warning option to your build and tidy up what it reports. Do it on a small project first, where it is
+almost fun.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

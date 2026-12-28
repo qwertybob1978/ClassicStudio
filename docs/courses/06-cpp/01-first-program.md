@@ -88,7 +88,8 @@ g++ -std=c++98 -Wall -Wextra -Werror -pedantic ch01.cpp -o ch01
 - `-std=c++98`: use the C++ of 1998.
 - `-Wall -Wextra`: show many warnings.
 - `-Werror`: stop at a warning, so you cannot ignore it.
-- `-pedantic`: do not accept the compiler's own extras. Your code then also works with other compilers.
+- `-pedantic`: do not accept the compiler's own extras. Your code is then much more likely to work with other
+  compilers.
 - `-o ch01`: give the program the name `ch01`.
 
 ## Why design, and why one style?

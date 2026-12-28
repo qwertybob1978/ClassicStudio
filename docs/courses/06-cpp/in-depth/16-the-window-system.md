@@ -1,6 +1,9 @@
 # 16. The window system: in depth
 
-[Back to the chapter](../16-the-window-system.md) | Reference material for advanced readers.
+[Back to the chapter](../16-the-window-system.md)
+
+Welcome! You have opened your own windows. Now you can look behind them: where windows came from, what a window system
+does for you and how PanelsPP's loop works.
 
 ## Where windows came from
 
@@ -8,6 +11,8 @@ Overlapping windows, menus and pointing were developed at Xerox PARC in the 1970
 Macintosh in 1984; Digital Research's GEM (1985) and Microsoft Windows followed.
 
 ## What a window system does
+
+Why list the jobs? Because without a window system you would have to do every one of them yourself.
 
 | Job | Meaning |
 |---|---|
@@ -29,6 +34,8 @@ flowchart TD
     B -->|command| C[activate the widget]
     B -->|key| D[key_pressed]
     B -->|close| E[closing signal]
+    B -->|click or resize| G[mouse_pressed or resized]
+    G --> F
     C --> F[emit a due tick]
     D --> F
     E --> F
@@ -45,5 +52,10 @@ desktop's `dwm.h` and LVGL on DOS, or to plain memory in tests.
 Constructors cannot report failure without exceptions, so creating the window and its controls is done in `start()`,
 which returns `bool`. The drawback is a moment in which the object exists but is not ready; keep that moment short and
 unreachable by others.
+
+## Your next step
+
+Open `platforms/panelspp/src/window.cpp` and follow one click from `step()` to your slot. You will find it pleasantly
+short.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

@@ -1,8 +1,14 @@
 # 27. Test design and coverage: in depth
 
-[Back to the chapter](../27-test-design.md) | Reference material for advanced readers.
+[Back to the chapter](../27-test-design.md)
+
+Welcome! You can already choose good test cases. Here you find more techniques, finer measures of coverage and a
+sensible warning about what they mean.
 
 ## Black-box techniques
+
+Each technique is a way to find cases you would otherwise miss, so keep the list at hand when you feel you have tested
+enough.
 
 | Technique | Idea |
 |---|---|
@@ -13,6 +19,8 @@
 | pairwise | every pair of parameter values, not every combination |
 
 ## Coverage measures
+
+Why are there several? Each one asks a stricter question than the one before:
 
 | Measure | Asks |
 |---|---|
@@ -33,5 +41,9 @@ testing can show the presence of faults but never their absence.
 
 Compile and link with `--coverage`; running the program writes counts, and `gcov` turns them into an annotated listing.
 The names of the data files depend on the compiler version. Optimization can move or remove lines, so measure with `-O0`.
+
+## Your next step
+
+Pick one technique you have not used and apply it to one function. Very often it finds a case you had not thought of.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

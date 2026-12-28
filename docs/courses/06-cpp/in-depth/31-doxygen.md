@@ -1,6 +1,9 @@
 # 31. Doxygen: in depth
 
-[Back to the chapter](../31-doxygen.md) | Reference material for advanced readers.
+[Back to the chapter](../31-doxygen.md)
+
+Welcome! Doxygen turns the comments you already write into pages that others can read. Here are the commands and
+settings you are most likely to need.
 
 ## The tool
 
@@ -8,6 +11,8 @@ Doxygen, by Dimitri van Heesch, first appeared in 1997. It reads C, C++ and seve
 and XML among others. Diagrams of classes and calls need Graphviz.
 
 ## Common commands
+
+You need only a few of these to get far, so start with `\brief`, `\param` and `\return`.
 
 | Command | Use |
 |---|---|
@@ -21,6 +26,8 @@ and XML among others. Diagrams of classes and calls need Graphviz.
 `@` may be used instead of `\`.
 
 ## Settings that matter
+
+Why look at these? The default file is very long, and these are the lines that change what you get.
 
 | Setting | Effect |
 |---|---|
@@ -37,5 +44,10 @@ off to enforce documentation.
 
 It describes interfaces one by one. The reasons for the design, how the parts work together and how to begin need prose
 written by a person.
+
+## Your next step
+
+Document one header, run Doxygen and read the page as a newcomer would. Whatever you still wanted to know is your next
+comment.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

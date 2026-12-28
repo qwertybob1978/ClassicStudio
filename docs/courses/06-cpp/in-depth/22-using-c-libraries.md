@@ -1,6 +1,9 @@
 # 22. Using a C library from C++: in depth
 
-[Back to the chapter](../22-using-c-libraries.md) | Reference material for advanced readers.
+[Back to the chapter](../22-using-c-libraries.md)
+
+Welcome! A great deal of good code is written in C, and you can use all of it. This page shows you the small details
+that make the meeting of the two languages go smoothly.
 
 ## Headers for both languages
 
@@ -23,6 +26,8 @@ void stack_c_free(struct stack_c *s);
 still apply when the header is compiled as C++.
 
 ## Differences that bite
+
+These are the ones you are most likely to meet when a C header or C code goes through a C++ compiler.
 
 | Matter | Consequence |
 |---|---|
@@ -54,5 +59,10 @@ handle must be passed on, and document which functions of the library keep the p
 
 Under DOS compilers, libraries may be built with register or stack conventions; a mismatch shows as wild parameter values.
 Check the header's pragmas and the compiler switches the library was built with.
+
+## Your next step
+
+Take a small C module of your own, add the `__cplusplus` lines to its header and use it from C++. It is a satisfying
+ten minutes.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

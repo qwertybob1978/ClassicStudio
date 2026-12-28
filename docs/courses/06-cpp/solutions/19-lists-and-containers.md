@@ -6,7 +6,8 @@ The tests are in [`ch19.cpp`](ch19.cpp).
 
 ## 1. Remove
 
-Call `remove_at(index)` of the list inside and return what it returns.
+Return `false` when `index` is below 0 or not below `size_`. Otherwise move every later task one place down, take one
+from `size_` and return `true`.
 
 ## 2. Cut off
 

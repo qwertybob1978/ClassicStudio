@@ -1,6 +1,9 @@
 # 32. UML with Mermaid: in depth
 
-[Back to the chapter](../32-uml-with-mermaid.md) | Reference material for advanced readers.
+[Back to the chapter](../32-uml-with-mermaid.md)
+
+Welcome! A small, clear diagram can save a page of words. This page is your reference for the notation, with advice on
+keeping pictures that everybody can see.
 
 ## Origins
 
@@ -8,6 +11,8 @@ The Unified Modeling Language grew from the methods of Grady Booch, James Rumbau
 the Object Management Group in 1997. It defines many diagram types; a few carry most everyday use.
 
 ## Class diagram notation
+
+Keep this table beside you while you draw; each arrow tells your reader something different.
 
 | Mermaid | UML meaning |
 |---|---|
@@ -23,6 +28,8 @@ Visibility marks are `+` public, `-` private, `#` protected and `~` package (the
 differently in some versions).
 
 ## Sequence diagrams
+
+Use these when you want to show who calls whom, and in which order.
 
 | Mermaid | Meaning |
 |---|---|
@@ -45,5 +52,10 @@ and a test of the repository checks it.
 
 A sketch explains; a blueprint prescribes; a generated diagram documents. Decide which you are drawing. Only the first is
 cheap to keep, because it may be thrown away.
+
+## Your next step
+
+Draw the two or three classes you find hardest to explain. Show the picture to someone and listen to their first
+question.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

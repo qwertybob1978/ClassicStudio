@@ -58,8 +58,8 @@ The models are in `platforms/panelspp/examples`. A test uses values that you can
     CHECK_EQ(value.kelvin(), 373);
 ```
 
-100 degrees Celsius is 212.0 degrees Fahrenheit. The model stores **tenths**, so 2120. Why? The 8088 has no hardware
-for numbers with a decimal point, and doing it in software is slow and large. Whole numbers in a smaller unit are the
+100 degrees Celsius is 212.0 degrees Fahrenheit. The model stores **tenths**, so 2120. Why? A plain 8088 has no
+hardware for numbers with a decimal point, and doing it in software is slow and large. Whole numbers in a smaller unit are the
 usual way round.
 
 The next lines of the test set 500 and -500 and check that the model keeps the value inside its limits. A model that

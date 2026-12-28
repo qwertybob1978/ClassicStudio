@@ -1,8 +1,13 @@
 # 23. Portability: in depth
 
-[Back to the chapter](../23-portability.md) | Reference material for advanced readers.
+[Back to the chapter](../23-portability.md)
+
+Welcome! Your program now has a chance to run on more than one machine. Here you can see what may differ, with numbers
+from our own compilers, and how to stay prepared.
 
 ## What the standard leaves open
+
+Why learn these three words? Because they tell you how much you can rely on what you saw on your own machine.
 
 | Category | Meaning | Example |
 |---|---|---|
@@ -11,6 +16,8 @@
 | undefined | no requirement at all | signed overflow, reading past an array |
 
 ## Measured differences between our targets
+
+Each row is a way in which code that works on your PC can fail elsewhere. Sizes are in bytes.
 
 | | cc65 | Watcom 16 | Watcom 32 | 68000 GCC | x64 GCC |
 |---|---|---|---|---|---|
@@ -45,5 +52,10 @@ assertion, is the usual substitute:
 ```cpp
 typedef char check_long[sizeof(long) >= 4 ? 1 : -1];
 ```
+
+## Your next step
+
+Search your code for `int` and ask of each one: can it pass 32767? A short afternoon now saves a long hunt on the other
+machine.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

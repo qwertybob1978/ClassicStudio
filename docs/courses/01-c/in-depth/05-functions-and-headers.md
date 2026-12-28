@@ -1,6 +1,9 @@
 # 5. Functions and header files: in depth
 
-[Back to the chapter](../05-functions-and-headers.md) | Reference material for advanced readers.
+[Back to the chapter](../05-functions-and-headers.md)
+
+Welcome! A function call looks free in your source file, but on a small machine it uses stack, and the stack is small.
+Here you learn what a call costs, how headers came to look as they do, and when a macro bites.
 
 ## What a call costs
 
@@ -51,5 +54,10 @@ text. A `static` function has none of these hazards; `inline` (C99) asks the com
 
 Recursion is natural for trees and flood fills, and dangerous on a 64 KB stack segment. A flood fill over a large map is
 better written with an explicit array of cells still to visit, whose size you choose.
+
+## Your next step
+
+Ask your linker for a map file and find the size of your stack. Then estimate the deepest chain of calls in your game.
+If the two numbers are close, you have just saved yourself a very puzzling crash.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

@@ -1,6 +1,9 @@
 # 8. Inheritance: in depth
 
-[Back to the chapter](../08-inheritance.md) | Reference material for advanced readers.
+[Back to the chapter](../08-inheritance.md)
+
+Welcome! Inheritance is easy to write and harder to use well. This page shows you what it promises, how objects are laid
+out and why many programmers reach for a member first.
 
 ## Substitutability
 
@@ -10,6 +13,9 @@ no more** and **promise no less** than the function it replaces. The square-as-r
 width and height vary independently.
 
 ## Three kinds of inheritance
+
+You will nearly always write `public`. It still helps to know the other two, so that you recognise them in other
+people's code.
 
 | Form | Public members of the base become | Meaning |
 |---|---|---|
@@ -38,5 +44,10 @@ function of the same name, whatever their parameters; `using Base::name;` brings
 
 A change to a base class can silently alter the behaviour of derived classes that relied on which of its functions call
 which. It is a main argument for composition, and for keeping base classes small and documented.
+
+## Your next step
+
+Take one inheritance in your program and ask whether every promise of the base class still holds. If you are not sure,
+try it as a member and see which reads better.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

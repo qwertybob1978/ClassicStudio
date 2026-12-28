@@ -1,6 +1,9 @@
 # 9. Virtual functions: in depth
 
-[Back to the chapter](../09-virtual-functions.md) | Reference material for advanced readers.
+[Back to the chapter](../09-virtual-functions.md)
+
+Welcome! A virtual call feels like magic the first time. Here you can follow it right down to the processor's
+instructions, and judge for yourself when it is worth its price.
 
 ## The usual implementation
 
@@ -13,7 +16,8 @@ flowchart LR
     T --> F[area of that class]
 ```
 
-Measured sizes (bytes) for a class with a `char` and virtual functions:
+How much room does that pointer take? Compare the two rows: a second virtual function costs the object nothing. These are
+the sizes we measured, in bytes, for a class with a `char` and virtual functions:
 
 | | Watcom 16 small | Watcom 32 | 68000 GCC | x64 GCC |
 |---|---|---|---|---|
@@ -42,9 +46,16 @@ explicitly; a pure virtual destructor must have one.
 
 ## Related matters
 
+You may meet these words in other code and books, so here is what each one means for you.
+
 - A virtual destructor is needed only when deletion happens through the base.
 - `override` and `final` (C++11) let the compiler check intent.
 - `dynamic_cast` and `typeid` need run-time type information, which PanelsPP does without.
 - In C the same mechanism is a structure of function pointers, written and maintained by hand.
+
+## Your next step
+
+Disassemble one virtual call and one ordinary call with `wdis` or `objdump -d`. A few lines of assembly make the whole
+idea very concrete.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

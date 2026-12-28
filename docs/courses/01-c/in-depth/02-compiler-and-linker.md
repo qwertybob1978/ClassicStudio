@@ -1,6 +1,9 @@
 # 2. Source files, compiler and linker: in depth
 
-[Back to the chapter](../02-compiler-and-linker.md) | Reference material for advanced readers.
+[Back to the chapter](../02-compiler-and-linker.md)
+
+Welcome! When the linker complains, it helps a great deal to know what it is looking for. This page takes you a step
+further into declarations, object files and libraries, so that those messages start to make sense.
 
 ## Declarations, definitions and translation units
 
@@ -14,10 +17,12 @@ int score = 0;             /* definition: here it is */
 void greet(const char *);  /* declaration of a function */
 ```
 
-A file-scope `int score;` without `extern` or an initializer is a *tentative definition*. Some linkers merge several of
-them into one variable and others report a duplicate, so avoid them in headers.
+You may also meet a third form. A file-scope `int score;` without `extern` or an initializer is a *tentative definition*. Some linkers merge several of
+them into one variable and others report a duplicate, so keep them out of your headers.
 
 ## What an object file holds
+
+Why look inside? Because nearly every linker message is about one of these four things.
 
 An object file is not yet a program. It contains:
 
@@ -45,6 +50,9 @@ assembly language must follow whichever convention its callers use.
 
 ## Switches worth knowing (Open Watcom)
 
+You will meet these in the build scripts of this repository. Knowing them lets you read a command line instead of copying
+it and hoping.
+
 | Switch | Meaning |
 |---|---|
 | `-bt=dos` | the target system |
@@ -68,6 +76,11 @@ wdis greet.obj
 
 The linker can also write a **map file** (`-fm=name.map` with `wcl`) that lists every segment and symbol with its
 address and size, including the size of the stack.
+
+## Your next step
+
+Take any small program of yours, run `wdis` on its object file and find your function names in the listing. It is less
+frightening than it sounds, and you will learn a lot in ten minutes.
 
 ## Further reading
 

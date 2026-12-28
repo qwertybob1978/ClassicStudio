@@ -1,8 +1,13 @@
 # 12. Input, timing and the game loop: in depth
 
-[Back to the chapter](../12-game-loop.md) | Reference material for advanced readers.
+[Back to the chapter](../12-game-loop.md)
+
+Welcome! A game that runs at the right speed on every machine is a small piece of craftsmanship. This page shows you the
+clock of the PC, the screen retrace, the keyboard and the random numbers behind it.
 
 ## Three ways to pace a loop
+
+Why compare them? Because the first idea most of us try is the first row, and it breaks as soon as the machine changes.
 
 | Method | Behaviour | Drawback |
 |---|---|---|
@@ -26,7 +31,7 @@ flowchart TD
 
 The programmable interval timer is fed with about 1.193182 MHz. Its channel 0 divides this by 65,536 by default and
 raises interrupt 8 about **18.2 times a second**. The BIOS counts these ticks in a double word at `0040:006C`, which
-returns to zero at midnight. For finer timing a program reprogrammes the divisor and must pass every eighteenth-of-a-second
+returns to zero at midnight. For finer timing a program reprograms the divisor and must pass every eighteenth-of-a-second
 step on to the BIOS. Details are in [PC timer and input](../../../retro-reference/pc-timer-input.md).
 
 ## The retrace
@@ -49,5 +54,10 @@ machine is left without a keyboard.
 poor, and `rand() % n` is slightly biased unless `n` divides the range evenly (`RAND_MAX` was 32767 in our builds). Seed
 once, with `srand`, from something that varies, such as the time of the first key press; keep a fixed seed while testing
 so that a fault can be repeated.
+
+## Your next step
+
+Run your game in DOSBox with a low and a high `cycles` value. If it plays the same both times, your loop is in good
+shape.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

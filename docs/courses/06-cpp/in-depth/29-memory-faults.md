@@ -1,8 +1,13 @@
 # 29. Memory faults: in depth
 
-[Back to the chapter](../29-memory-faults.md) | Reference material for advanced readers.
+[Back to the chapter](../29-memory-faults.md)
+
+Welcome! Memory faults are the classic puzzles of C and C++. When you know their names and have a few tools, they become
+much less mysterious.
 
 ## A taxonomy
+
+Why name them? Because each kind has its own typical signs and its own best tool.
 
 | Fault | Description |
 |---|---|
@@ -39,5 +44,10 @@ with a pattern and later find the deepest byte that changed; FreeRTOS offers thi
 
 One owner per block; scoped objects rather than manual release; fixed capacities with checked indexes; and no pointer
 arithmetic where an index will do.
+
+## Your next step
+
+Plant one of these faults in a test program on purpose and run it under AddressSanitizer. Reading your first report on a
+known fault makes the next one easy.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

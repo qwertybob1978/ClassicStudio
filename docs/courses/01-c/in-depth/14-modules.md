@@ -1,6 +1,9 @@
 # 14. Modules: rules apart from drawing: in depth
 
-[Back to the chapter](../14-modules.md) | Reference material for advanced readers.
+[Back to the chapter](../14-modules.md)
+
+Welcome! You have split your program into modules. Here you can take the idea further: hiding data in C, keeping
+dependencies pointing the right way, and choosing where state should live.
 
 ## Opaque types: hiding in C
 
@@ -53,5 +56,10 @@ that must be rebuilt after a change.
 The games keep their state in `static` variables, which is simple and compact, and often produces tighter code on small
 processors because addresses are fixed. A structure passed by pointer allows several instances, such as two players or a
 saved copy for undo, and makes tests independent of one another. Neither is right for every program.
+
+## Your next step
+
+Include each of your headers first in its own source file and build. Any header that fails is missing something, and
+now you know which one.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

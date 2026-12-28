@@ -1,6 +1,9 @@
 # 11. Files: in depth
 
-[Back to the chapter](../11-files.md) | Reference material for advanced readers.
+[Back to the chapter](../11-files.md)
+
+Welcome! Saving a game sounds easy, and it is, until the disk is full or the file is damaged. Here you learn what
+happens underneath and how to design a file that survives.
 
 ## Buffering and failure
 
@@ -54,5 +57,10 @@ Write the new contents to a second file, close it and check the result, then rep
 removed or renamed first; keeping it as a backup until the rename succeeds is the cautious order.
 
 See also the repository's [file formats](../../../retro-reference/file-formats.md) notes.
+
+## Your next step
+
+Give your own save file a magic number and a version byte, then change one byte with a hex editor and check that your
+program refuses it politely.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

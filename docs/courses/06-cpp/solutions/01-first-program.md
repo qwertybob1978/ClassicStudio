@@ -20,7 +20,7 @@ forgot to do something with it.
 
 ## 3. The DOS compiler
 
-`-wx` shows all warnings, `-we` treats them as errors and `-zq` keeps the compiler quiet when all is well. If `wpp`
+`-wx` switches on the highest warning level, `-we` treats them as errors and `-zq` keeps the compiler quiet when all is well. If `wpp`
 is not found, run `owsetenv.bat` from your Watcom folder first.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

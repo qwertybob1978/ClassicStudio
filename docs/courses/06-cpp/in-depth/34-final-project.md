@@ -1,8 +1,13 @@
 # 34. Final project: in depth
 
-[Back to the chapter](../34-final-project.md) | Reference material for advanced readers.
+[Back to the chapter](../34-final-project.md)
+
+Welcome, and congratulations on reaching the last project! This page helps you review your own work and look after it
+once other people use it.
 
 ## A review checklist for C++
+
+Why a checklist? At the end of a project you are tired and too familiar with your code, and a list does not get tired.
 
 | Area | Ask |
 |---|---|
@@ -35,5 +40,9 @@ shortcuts, and repay those that you meet often.
 
 Record each reported fault with the version, the steps and what was expected. Write a failing test, repair, and release
 with a note of what changed. Archive the sources and tool versions of every release.
+
+## Your next step
+
+Go through the list once, fix what you find and then share your program. You have earned the moment.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

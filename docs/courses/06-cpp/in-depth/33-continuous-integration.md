@@ -1,6 +1,9 @@
 # 33. Continuous integration and release: in depth
 
-[Back to the chapter](../33-continuous-integration.md) | Reference material for advanced readers.
+[Back to the chapter](../33-continuous-integration.md)
+
+Welcome! Letting a computer build and test your work after every change is a great comfort. Here are the words, the
+habits behind a trustworthy release and the pipeline of this repository.
 
 ## The idea
 
@@ -8,6 +11,8 @@ The term was used by Grady Booch and was made an everyday practice by Extreme Pr
 line often, and verify each integration with an automated build and tests.
 
 ## Integration, delivery, deployment
+
+These three sound alike and are often mixed up. The difference is how far the machine goes on its own.
 
 | Term | Meaning |
 |---|---|
@@ -43,5 +48,9 @@ flowchart LR
     B --> C[installer]
     C --> D[report]
 ```
+
+## Your next step
+
+Make your one build command run from a fresh copy of your project. If it works there, you are ready for any pipeline.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

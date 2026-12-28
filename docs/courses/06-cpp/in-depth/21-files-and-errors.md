@@ -1,8 +1,13 @@
 # 21. Files and errors: in depth
 
-[Back to the chapter](../21-files-and-errors.md) | Reference material for advanced readers.
+[Back to the chapter](../21-files-and-errors.md)
+
+Welcome! Good error handling is what makes a program feel solid. Here you can compare the two great styles and read
+about the special habits of DOS.
 
 ## Return codes or exceptions
+
+Why does this course use return codes? Weigh the two for yourself:
 
 | | Return codes | Exceptions |
 |---|---|---|
@@ -44,5 +49,10 @@ No method is proof against every interruption on a FAT disk; keeping a backup co
 
 Check every count, length and index read from a file before use, and bound text with a width (`%79s`) or read lines with
 `fgets`.
+
+## Your next step
+
+Run your program with the save folder missing and with a damaged file. If both give a clear message, you have done your
+user a real service.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

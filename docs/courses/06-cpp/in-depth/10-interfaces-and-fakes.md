@@ -1,6 +1,9 @@
 # 10. Interfaces and fakes: in depth
 
-[Back to the chapter](../10-interfaces-and-fakes.md) | Reference material for advanced readers.
+[Back to the chapter](../10-interfaces-and-fakes.md)
+
+Welcome! With interfaces and fakes you can test things that seemed impossible to test. This page adds the names other
+programmers use, and some other ways to reach the same goal.
 
 ## Interfaces in C++
 
@@ -10,7 +13,8 @@ mistake cannot compile.
 
 ## Kinds of test double
 
-The terms are those popularized by Gerard Meszaros in *xUnit Test Patterns*:
+Why learn the names? So that you can say precisely what your test relies on. The terms are those popularized by Gerard
+Meszaros in *xUnit Test Patterns*:
 
 | Double | Purpose |
 |---|---|
@@ -46,5 +50,10 @@ file defines the same functions, as C programs do).
 With unsigned arithmetic `now - then` gives the elapsed time correctly even after the counter has wrapped, as long as the
 true interval is shorter than one full period. A 32-bit millisecond counter wraps after about 49.7 days. Compare
 *differences*, never absolute times.
+
+## Your next step
+
+Look at a fake you have written and decide which of the five it is. Then see whether its test checks what happened or
+which calls were made.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

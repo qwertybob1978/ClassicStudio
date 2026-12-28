@@ -1,8 +1,14 @@
 # 35. C++11 and later: in depth
 
-[Back to the chapter](../35-looking-ahead.md) | Reference material for advanced readers.
+[Back to the chapter](../35-looking-ahead.md)
+
+Welcome! C++ did not stop in 1998. Here you can see what came later, so that you feel at home when you meet modern code
+on your PC.
 
 ## The revisions
+
+You do not need to learn these now. The list simply helps you to see how old a piece of code, or a book, is likely to
+be.
 
 | Standard | Some additions |
 |---|---|
@@ -12,6 +18,8 @@
 | C++20 | concepts, ranges, coroutines, modules |
 
 ## Idioms of this course and their successors
+
+Everything you learnt has a newer form, and the idea behind it stays the same:
 
 | Here | Later |
 |---|---|
@@ -33,5 +41,10 @@ resources only through members that manage themselves, and declares none of the 
 Newer language features are often free at run time; newer **library** facilities are not necessarily free in size.
 `std::function` may allocate, and containers bring code. The compiler is the limit first: check what yours supports
 before planning around a feature.
+
+## Your next step
+
+Rewrite one small class of yours in C++11 and compare the two versions. You may be pleased by how much you already
+understand.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

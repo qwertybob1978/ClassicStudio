@@ -1,11 +1,15 @@
 # 3. Classes and objects: in depth
 
-[Back to the chapter](../03-classes-and-objects.md) | Reference material for advanced readers.
+[Back to the chapter](../03-classes-and-objects.md)
+
+Welcome! You can now write a class. This page lets you look under the bonnet: what an object costs, what `this` is and
+one famous trap. You will see that there is little magic in it.
 
 ## `class`, `struct` and layout
 
 The two keywords differ only in default access (and in default inheritance access). We compared a `struct` and a `class`
-with the same members and a non-virtual function: they had identical sizes with every compiler tried.
+with the same members and a non-virtual function: they had identical sizes with every compiler tried. So you never pay
+for writing `class`. The sizes, in bytes, show what you do pay for:
 
 | | Watcom 16 small | Watcom 32 | 68000 GCC | x64 GCC |
 |---|---|---|---|---|
@@ -43,5 +47,10 @@ Counter c();   // declares a function named c that returns a Counter
 ```
 
 Both compilers here warned about this line. Write `Counter c;`.
+
+## Your next step
+
+Print `sizeof` for one of your own classes, add a member function and print it again. Seeing that the number stays the
+same is very reassuring on a small machine.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

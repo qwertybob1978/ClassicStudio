@@ -1,6 +1,9 @@
 # 11. Composition: in depth
 
-[Back to the chapter](../11-composition.md) | Reference material for advanced readers.
+[Back to the chapter](../11-composition.md)
+
+Welcome! Building things from parts is at the heart of object-oriented design. Here you can read about the Composite
+pattern, the choices it asks you to make, and a practical limit of small machines.
 
 ## Composition and delegation
 
@@ -11,7 +14,7 @@ protected details. Its cost is forwarding functions.
 ## The Composite pattern
 
 One of the patterns in that book: **component** (the common interface), **leaf** (no children) and **composite** (holds
-components). Design choices recur:
+components). You will face the same choices each time you build such a tree, and it helps to make them on purpose:
 
 | Question | Options |
 |---|---|
@@ -35,5 +38,10 @@ who deletes.
 
 Recursive traversal uses one stack frame per level. With stacks of a few kilobytes, a deeply nested tree can overflow.
 Limit the depth, or keep an explicit stack of nodes to visit.
+
+## Your next step
+
+Sketch a tree from your own program, such as menus and menu entries, and answer the four questions for it before you
+write any code.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

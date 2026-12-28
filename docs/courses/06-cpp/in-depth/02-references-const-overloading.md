@@ -1,6 +1,9 @@
 # 2. References, const and overloading: in depth
 
-[Back to the chapter](../02-references-const-overloading.md) | Reference material for advanced readers.
+[Back to the chapter](../02-references-const-overloading.md)
+
+Welcome! References and overloading look small, yet the compiler follows careful rules to make them work. Here you can
+see those rules, so that a surprising call no longer surprises you.
 
 ## What a reference is
 
@@ -20,7 +23,8 @@ the qualifier; writing to an object that was *defined* `const` is undefined.
 
 ## Overload resolution
 
-The compiler ranks each argument conversion:
+Why should you care? When two functions could both take your value, these ranks decide which one runs. The compiler
+ranks each argument conversion:
 
 | Rank | Examples |
 |---|---|
@@ -43,5 +47,10 @@ base reference ran the derived function with the base's default value. Do not re
 
 Overloading requires the parameter types to become part of the symbol name. `extern "C"` turns this off for the functions
 it covers, which therefore cannot be overloaded.
+
+## Your next step
+
+Write two overloads, call them with a `char`, an `int` and a `long`, and predict each result before you run it. Any
+wrong guess is a lesson you will keep.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

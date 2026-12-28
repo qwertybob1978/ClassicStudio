@@ -1,6 +1,9 @@
 # 12. Templates: in depth
 
-[Back to the chapter](../12-templates.md) | Reference material for advanced readers.
+[Back to the chapter](../12-templates.md)
+
+Welcome! Templates let the compiler do your copying for you. On a small machine you will want to know what that costs,
+and this page shows you, together with a few tricks to keep it low.
 
 ## Instantiation
 
@@ -38,5 +41,10 @@ argument.
 
 The Standard Template Library, largely the work of Alexander Stepanov and colleagues, was adopted into C++98. It showed
 that generic algorithms could be as fast as hand-written ones.
+
+## Your next step
+
+Build your ring buffer with one type, then with two, and compare the program sizes in the map file. Now you have your
+own numbers to decide with.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*
