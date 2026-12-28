@@ -24,10 +24,6 @@ to a directory to save clean screenshots after verified VICE starts.
 
 ## PAL C64 audit on 28 December 2026
 
-The three games that exceeded the boundary (Cellar Chase, Ember Ledges and Torchlight Crypt) have since been fixed.
-`C64GameMemoryTests` now checks the boundary for every C64 game on the shared graphics layer. The table records the
-audit as it ran, before those fixes.
-
 Built with cc65 and sampled in VICE 3.10. A verified start reached the first linked frame submission within
 12 million emulated cycles. Some games wait for input at the title or draw only after a turn, so frame submissions
 during an idle startup sample do not determine their gameplay limits. Baseline gameplay timing, art, sound and

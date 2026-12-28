@@ -218,3 +218,11 @@ First person shooter in a bump-mapped landscape. MS-DOS VGA (386 or better) only
 Turn-based artillery with a changing landscape. The PAL C64 reference includes local and computer crews.
 
 <img src="images/overview/crater-duel-c64.png" width="320" alt="Crater Duel on PAL C64">
+
+## [Ford and Ridge](games/types/strategy/tactics/ford-and-ridge.md)
+
+Three river crossings for a pair of hex tactics companies.
+
+| PAL C64 graphics | PAL C64 text |
+|---|---|
+| <img src="images/overview/ford-and-ridge-c64.png" width="300" alt="Willow Ford in graphics"> | <img src="images/overview/ford-and-ridge-c64-text.png" width="300" alt="Willow Ford in text"> |

@@ -8,6 +8,28 @@ public sealed class EditorLayoutTests
 {
     private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "msx"];
 
+    [Theory]
+    [InlineData("ford-and-ridge")]
+    [InlineData("ford-and-ridge+gfx")]
+    public void FordAndRidgeUsesTheMapAndDataEditors(string template)
+    {
+        var folder = Directory.CreateTempSubdirectory("cms-ford-layout-");
+        try
+        {
+            ExampleGames.Create("c64", template, folder.FullName, "c64-pal");
+            var profile = GameProfile.Detect(folder.FullName, "src");
+            Assert.Equal(GameProfile.HexWargame.Id, profile?.Id);
+            var layout = EditorLayouts.Defaults("c64", ProjectKind.Game, profile, "c64-pal");
+            Assert.True(layout.Has(EditorIds.Hex) && layout.Has(EditorIds.Data) && layout.Has(EditorIds.Tests));
+            Assert.Equal(template.EndsWith("+gfx", StringComparison.Ordinal), layout.Has(EditorIds.Sprites));
+            Assert.False(layout.Has(EditorIds.Level) || layout.Has(EditorIds.Scene));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     [Fact]
     public void CraterDuelShowsTheEditorsForItsAssets()
     {
@@ -637,6 +659,7 @@ public sealed class EditorLayoutTests
                         "bellroot-caravan" => GameProfile.PartyRpg,
                         "floodplain-signals" => GameProfile.GridTactics,
                         "crater-duel" => GameProfile.Artillery,
+                        "ford-and-ridge" => GameProfile.HexWargame,
                         "mars-conquest" => GameProfile.Rts,
                         "kiln-circuit" => GameProfile.Fighting,
                         "glass-archive" => GameProfile.Stealth,

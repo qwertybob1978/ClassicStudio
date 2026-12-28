@@ -93,6 +93,7 @@ public sealed class LinkEmulatorTests(ITestOutputHelper log)
     [InlineData("pong-duel+gfx")]
     [InlineData("flip-fields+gfx")]
     [InlineData("kiln-circuit+gfx")]
+    [InlineData("ford-and-ridge")]
     public async Task TwoCommodore64sPlayTheSameMatch(string game)
     {
         if (Basic.BasicTestTools.Cc65 is null || LinkTestTools.Vice() is not { } vice) return;
@@ -112,6 +113,8 @@ public sealed class LinkEmulatorTests(ITestOutputHelper log)
         log.WriteLine($"{game}: host '{results[0]}', guest '{results[1]}', {relay.Bytes[0]}+{relay.Bytes[1]} bytes");
         Assert.All(results, Assert.NotNull);
         Assert.Equal(StripErrors(results[0]!), StripErrors(results[1]!));
+        if (game == "ford-and-ridge")
+            Assert.Contains("ford winner=0", results[0]!, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>A PC and a Commodore 64 play each other: the protocol and the game rules do not depend on the machine.</summary>

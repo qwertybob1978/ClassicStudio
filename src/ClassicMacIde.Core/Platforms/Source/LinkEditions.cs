@@ -22,6 +22,7 @@ public static class LinkEditions
         [PortableGameTemplate.KilnId] = "kiln_link.c",
         [PortableGameTemplate.FlipId] = "flip_link.c",
         [PortableGameTemplate.MarsId] = "mars_link.c",
+        [FordProjectAssets.Id] = "ford_link.c",
     };
 
     /// <summary>The base ids of the games with a two-machine edition.</summary>
@@ -60,6 +61,7 @@ public static class LinkEditions
     {
         var game = PortableGameTemplate.BaseId(templateId);
         var graphics = PortableGameTemplate.IsGraphics(templateId);
+        if (game == FordProjectAssets.Id) return platformId == "c64" && !graphics;
         if (game == PortableGameTemplate.KilnId && !graphics) return false;
         if (platformId == "apple2" && graphics) return false;
         return game != PortableGameTemplate.MarsId || platformId is "dos-x86" or "amiga" or "atari-st" or "mac";

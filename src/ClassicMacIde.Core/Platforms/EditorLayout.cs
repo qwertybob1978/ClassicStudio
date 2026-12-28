@@ -176,6 +176,8 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
         [EditorIds.Level, EditorIds.Tiles, EditorIds.Sprites, EditorIds.Palette, EditorIds.Data, EditorIds.Sound, EditorIds.Config]);
     public static GameProfile Artillery { get; } = new("artillery", "Turn-based artillery",
         [EditorIds.Level, EditorIds.Sprites, EditorIds.Data]);
+    public static GameProfile HexWargame { get; } = new("hex-wargame", "Hex wargame",
+        [EditorIds.Hex, EditorIds.Data]);
     public static GameProfile Fighting { get; } = new("FIGHTING", "Fighting",
         [EditorIds.Sprites, EditorIds.Palette, EditorIds.Data, EditorIds.Animation, EditorIds.Sound, EditorIds.Config]);
     public static GameProfile Stealth { get; } = new("STEALTH", "Stealth",
@@ -189,7 +191,7 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
     public static GameProfile Terrain3D { get; } = new("terrain-3d", "First person landscape",
         [EditorIds.Terrain, EditorIds.Sprites, EditorIds.Palette, EditorIds.Data, EditorIds.Charset]);
 
-    public static IReadOnlyList<GameProfile> All { get; } = [Terrain3D, Puzzle, Sports, Management, Strategy, RealTime, Arcade, Platform, Scroller, TopDown, Pinball, Board, Adventure, MuseumMystery, Racing, TextGame, Vector, Roguelike, PartyRpg, GridTactics, Artillery, Fighting, Stealth, Rts, SpaceTrader, Bomber];
+    public static IReadOnlyList<GameProfile> All { get; } = [Terrain3D, Puzzle, Sports, Management, Strategy, RealTime, Arcade, Platform, Scroller, TopDown, Pinball, Board, Adventure, MuseumMystery, Racing, TextGame, Vector, Roguelike, PartyRpg, GridTactics, Artillery, HexWargame, Fighting, Stealth, Rts, SpaceTrader, Bomber];
 
     /// <summary>Recognises the game from the workspace files; a plain portable game is a grid puzzle.</summary>
     public static GameProfile? Detect(string projectDirectory, string sourceFolder)
@@ -225,6 +227,8 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
         if (generator) extra.Add(EditorIds.Generator);
         if (config) extra.Add(EditorIds.Config);
         if (HasAsset(projectDirectory, sourceFolder, LevelDocument.FileExtension)) extra.Add(EditorIds.Level);
+        if (profile == HexWargame && HasAsset(projectDirectory, sourceFolder, SpriteDataset.FileExtension))
+            extra.Add(EditorIds.Sprites);
         return extra.All(profile.Editors.Contains) ? profile : profile with { Editors = profile.Editors.Concat(extra).Distinct().ToArray() };
     }
 
@@ -242,6 +246,7 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
         if (Engine("bellroot_engine.h")) return PartyRpg;
         if (Engine("floodplain_engine.h")) return GridTactics;
         if (Engine(Source.CraterProjectAssets.EngineFile)) return Artillery;
+        if (Engine(Source.FordProjectAssets.EngineFile)) return HexWargame;
         if (Engine("kiln_circuit_engine.h")) return Fighting;
         if (Engine("glass_archive_engine.h")) return Stealth;
         if (Engine("hcm_engine.h")) return MuseumMystery;

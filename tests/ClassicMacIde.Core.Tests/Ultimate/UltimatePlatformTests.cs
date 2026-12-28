@@ -104,7 +104,7 @@ public sealed class UltimatePlatformTests : IDisposable
     public void EveryGameOfferedOnTheC64IsOfferedOnTheUltimateProfiles()
     {
         // Crater Duel is offered only where it has been checked, which is the PAL C64 so far.
-        var c64 = ExampleGames.For("c64", "c64-pal").Select(example => example.TemplateId).Where(id => id != "crater-duel+gfx").ToArray();
+        var c64 = ExampleGames.For("c64", "c64-pal").Select(example => example.TemplateId).Where(id => id is not ("crater-duel+gfx" or "ford-and-ridge+gfx" or "ford-and-ridge" or "link-ford-and-ridge")).ToArray();
         Assert.NotEmpty(c64);
         foreach (var hardware in new[] { "c64u-u64", "c64u-elite2", "c64u-stock" })
         {
@@ -114,7 +114,7 @@ public sealed class UltimatePlatformTests : IDisposable
         var wizard = RetroPlatformCatalog.CreateDefault();
         var c64Platform = wizard.Get("c64");
         var ultimate = wizard.Get("c64u");
-        var c64Games = c64Platform.GetTemplates(c64Platform.Versions[0], c64Platform.Versions[0].Hardware[0], RetroSoftwareType.Game).Select(t => t.Id).Where(id => id != "crater-duel+gfx").OrderBy(id => id);
+        var c64Games = c64Platform.GetTemplates(c64Platform.Versions[0], c64Platform.Versions[0].Hardware[0], RetroSoftwareType.Game).Select(t => t.Id).Where(id => id is not ("crater-duel+gfx" or "ford-and-ridge+gfx" or "ford-and-ridge" or "link-ford-and-ridge")).OrderBy(id => id);
         var u64 = ultimate.Versions[0].Hardware[0];
         // The large tile Mars Conquest is the Ultimate's own edition.
         Assert.Equal(c64Games, ultimate.GetTemplates(ultimate.Versions[0], u64, RetroSoftwareType.Game).Select(t => t.Id)
@@ -143,7 +143,7 @@ public sealed class UltimatePlatformTests : IDisposable
 
         Assert.Equal(
             // Crater Duel is offered only where it has been checked, which is the PAL C64 so far.
-            PortableGameTemplate.GraphicsTemplatesFor("c64", "c64-pal").Select(t => t.Id).Where(id => id != "crater-duel+gfx"),
+            PortableGameTemplate.GraphicsTemplatesFor("c64", "c64-pal").Select(t => t.Id).Where(id => id is not ("crater-duel+gfx" or "ford-and-ridge+gfx" or "ford-and-ridge" or "link-ford-and-ridge")),
             PortableGameTemplate.GraphicsTemplatesFor("c64u", "c64u-u64").Select(t => t.Id));
     }
 

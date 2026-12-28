@@ -17,7 +17,7 @@ public static class HexMapExporters
     /// table, per-scenario unit placement and objective tables, province adjacency (compressed rows), rule flags, and for
     /// cpm-z80 a text glyph map.
     /// </summary>
-    public static string ToC(HexMap map, string platformId)
+    public static string ToC(HexMap map, string platformId, bool includeAnnotations = true)
     {
         ArgumentNullException.ThrowIfNull(map);
         if (!Supports(platformId))
@@ -64,7 +64,8 @@ public static class HexMapExporters
         text.AppendLine($"/* {name}_flags: bits 0-2 overlay, bits 3-7 owning side + 1 (0 = nobody) */");
 
         text.Append(Array(name + "_terrain", map.Cells, map.Columns));
-        text.Append(Array(name + "_flags", map.Overlay.Select((flags, index) => (byte)((flags & 7) | (map.Owner[index] << 3))).ToArray(), map.Columns));
+        if (includeAnnotations)
+            text.Append(Array(name + "_flags", map.Overlay.Select((flags, index) => (byte)((flags & 7) | (map.Owner[index] << 3))).ToArray(), map.Columns));
 
         var cost = new List<byte>();
         for (var unitClass = 0; unitClass < map.UnitClasses.Count; unitClass++)
@@ -95,13 +96,16 @@ public static class HexMapExporters
             {
                 (byte)unit.Type, (byte)unit.Side, (byte)unit.Strength, (byte)unit.Col, (byte)unit.Row, (byte)unit.ArrivalTurn, (byte)(unit.Hidden ? 1 : 0),
             }).ToArray(), 7));
-            text.AppendLine($"/* {tag}_objectives: side, col, row, points */");
-            text.Append(Array(tag + "_objectives", scenario.Objectives.SelectMany(o => new[] { (byte)o.Side, (byte)o.Col, (byte)o.Row, (byte)o.Points }).ToArray(), 4));
-            text.AppendLine($"/* {tag}_victory: kind (0 hold objectives, 1 destroy enemy, 2 survive turns), side, value */");
-            text.Append(Array(tag + "_victory", scenario.Victory.SelectMany(v => new[] { (byte)(int)v.Kind, (byte)v.Side, (byte)v.Value }).ToArray(), 3));
+            if (includeAnnotations)
+            {
+                text.AppendLine($"/* {tag}_objectives: side, col, row, points */");
+                text.Append(Array(tag + "_objectives", scenario.Objectives.SelectMany(o => new[] { (byte)o.Side, (byte)o.Col, (byte)o.Row, (byte)o.Points }).ToArray(), 4));
+                text.AppendLine($"/* {tag}_victory: kind (0 hold objectives, 1 destroy enemy, 2 survive turns), side, value */");
+                text.Append(Array(tag + "_victory", scenario.Victory.SelectMany(v => new[] { (byte)(int)v.Kind, (byte)v.Side, (byte)v.Value }).ToArray(), 3));
+            }
         }
 
-        if (map.Provinces.Count > 0)
+        if (includeAnnotations && map.Provinces.Count > 0)
         {
             AppendProvinces(text, map, name);
         }

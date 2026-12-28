@@ -1,0 +1,263 @@
+{
+  "Format": "cmdata",
+  "Version": 1,
+  "Enums": [],
+  "Tables": [
+    {
+      "Name": "ford_terrain_rules",
+      "Columns": [
+        {
+          "Name": "block",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 1
+        },
+        {
+          "Name": "colour",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 15
+        }
+      ],
+      "Rows": [
+        [
+          "0",
+          "13"
+        ],
+        [
+          "1",
+          "5"
+        ],
+        [
+          "1",
+          "10"
+        ],
+        [
+          "0",
+          "14"
+        ],
+        [
+          "0",
+          "7"
+        ]
+      ]
+    },
+    {
+      "Name": "ford_unit_rules",
+      "Columns": [
+        {
+          "Name": "range",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 5
+        }
+      ],
+      "Rows": [
+        [
+          "1"
+        ],
+        [
+          "2"
+        ],
+        [
+          "2"
+        ]
+      ]
+    },
+    {
+      "Name": "ford_ui",
+      "Columns": [
+        {
+          "Name": "id",
+          "Type": "String"
+        },
+        {
+          "Name": "line",
+          "Type": "String"
+        }
+      ],
+      "Rows": [
+        [
+          "title",
+          "FORD AND RIDGE"
+        ],
+        [
+          "choose",
+          "1-3 SCENARIO / M MODE"
+        ],
+        [
+          "start",
+          "SPACE START / Q QUIT"
+        ],
+        [
+          "soloGuard",
+          "SOLO / CROSSING GUARD"
+        ],
+        [
+          "soloCompany",
+          "SOLO / VALE COMPANY"
+        ],
+        [
+          "hotseat",
+          "TWO CREWS / LOCAL"
+        ],
+        [
+          "company",
+          "VALE COMPANY"
+        ],
+        [
+          "guard",
+          "CROSSING GUARD"
+        ],
+        [
+          "turn",
+          "ROUND"
+        ],
+        [
+          "hp",
+          "HP"
+        ],
+        [
+          "hold",
+          "HOLD THE MARKED CROSSING"
+        ],
+        [
+          "orders",
+          "SPACE ORDER / N END / Q QUIT"
+        ],
+        [
+          "computer",
+          "COMPUTER TURN"
+        ],
+        [
+          "select",
+          "UNIT SELECTED"
+        ],
+        [
+          "illegal",
+          "ORDER UNAVAILABLE"
+        ],
+        [
+          "companyWin",
+          "VALE COMPANY WINS"
+        ],
+        [
+          "guardWin",
+          "CROSSING GUARD WINS"
+        ],
+        [
+          "again",
+          "SPACE SCENARIOS / Q QUIT"
+        ],
+        [
+          "controls",
+          "A D / W E / Z C CURSOR"
+        ]
+      ],
+      "KeyColumn": "id"
+    },
+    {
+      "Name": "ford_keys",
+      "Columns": [
+        {
+          "Name": "west",
+          "Type": "String"
+        },
+        {
+          "Name": "east",
+          "Type": "String"
+        },
+        {
+          "Name": "nw",
+          "Type": "String"
+        },
+        {
+          "Name": "ne",
+          "Type": "String"
+        },
+        {
+          "Name": "sw",
+          "Type": "String"
+        },
+        {
+          "Name": "se",
+          "Type": "String"
+        },
+        {
+          "Name": "order",
+          "Type": "String"
+        },
+        {
+          "Name": "end",
+          "Type": "String"
+        },
+        {
+          "Name": "mode",
+          "Type": "String"
+        },
+        {
+          "Name": "quit",
+          "Type": "String"
+        }
+      ],
+      "Rows": [
+        [
+          "A",
+          "D",
+          "W",
+          "E",
+          "Z",
+          "C",
+          " ",
+          "N",
+          "M",
+          "Q"
+        ]
+      ]
+    },
+    {
+      "Name": "ford_colours",
+      "Columns": [
+        {
+          "Name": "background",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 15
+        },
+        {
+          "Name": "text",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 15
+        },
+        {
+          "Name": "highlight",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 15
+        },
+        {
+          "Name": "company",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 15
+        },
+        {
+          "Name": "guard",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 15
+        }
+      ],
+      "Rows": [
+        [
+          "0",
+          "15",
+          "7",
+          "3",
+          "10"
+        ]
+      ]
+    }
+  ]
+}

@@ -1674,6 +1674,18 @@ The text variants of a game are tested through the graphical build of the same e
 
 The example projects of the New Project wizard, one by one.
 
+### Ford and Ridge
+
+1. Choose **Commodore 64 > C64 PAL > Game > Ford and Ridge** in New Project. Select the text or graphics edition
+   and choose **Build & Run**.
+2. Pick a scenario with **1–3**, pick solo or local two-player play with **M**, and press **Space** to start.
+3. Move the cursor with **A/D**, **W/E** and **Z/C**. Press **Space** first on your counter, then on its destination
+   or target. Press **N** to end your turn.
+4. Use **Map** to edit terrain, starting positions and stats, or **Data** to change sight blockers and attack range.
+   Save and rebuild to play your edits. Use **Tests > Run all** to replay the shipped endings.
+
+[Ford and Ridge manual](games/types/strategy/tactics/ford-and-ridge.md)
+
 ### Crater Duel
 
 1. Choose **File > New Project > Commodore 64 > C64 PAL > Game > Crater Duel (graphics)**. Create a project and use

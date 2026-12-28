@@ -96,6 +96,9 @@ public static class TemplatePreviews
         }
 
         var slug = templateId.EndsWith("+gfx", StringComparison.Ordinal) ? templateId[..^4] : templateId;
+        if (platformId == "c64" && Source.LinkEditions.BaseTemplate(slug) == Source.FordProjectAssets.Id)
+            return Source.PortableGameTemplate.IsGraphics(templateId)
+                ? "overview/ford-and-ridge-c64.png" : "overview/ford-and-ridge-c64-text.png";
         if (platformId == "gameboy")
         {
             // Game Boy captures are the handheld's own screens in docs/images/platforms.

@@ -11,7 +11,7 @@ with the credits you earn for damaging rivals. The default match has three round
 2. Choose **2**, **3** or **4** crews. Press **X** to select a crew and **C** to toggle computer control. **G**
    switches between Surveyed Ridge and Seeded Hills. Start with **Space**.
 3. Aim left or right with **A/D** or the horizontal cursor keys. Raise or lower the barrel with **W/S** or
-   the vertical cursor keys. Use **+** and **−** to change power. The top of the screen shows wind and armour.
+   the vertical cursor keys. Use **+** and **âˆ’** to change power. The top of the screen shows wind and armour.
 4. Switch between your free and purchased shell with **X**, then fire with **Space**. You can also use the joystick
    for aim and fire. **M** mutes effects. **Q** leaves the game.
 5. Between rounds, browse the shop with **X**, buy with **Space**, or pass with **P**. You can carry one purchased

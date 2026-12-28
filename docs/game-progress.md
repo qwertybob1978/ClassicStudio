@@ -35,6 +35,7 @@ more types are data packs still to add), **Open** (nothing yet), **Blocked** (ne
 | Text adventure | Partly | Text adventure sample | tutorials |
 | Party RPG (`RPG_PARTY`) | Done | Bellroot Caravan | [Bellroot Caravan](games/types/role-playing/party/bellroot-caravan.md) |
 | Grid tactics (`TACTICS_GRID`) | Done | Floodplain Signals | [Floodplain Signals](games/types/strategy/tactics/floodplain-signals.md) |
+| Hex wargames | Partly | Ford and Ridge (PAL C64 text, graphics and serial text) | [Ford and Ridge](games/types/strategy/tactics/ford-and-ridge.md) |
 | Turn-based artillery (`TACTICS_GRID` flavour) | Partly | Crater Duel (PAL C64 reference) | [Crater Duel](games/types/strategy/tactics/crater-duel.md) |
 | Fighting (`FIGHTING`) | Done | Kiln Circuit | [Kiln Circuit](games/types/action/fighting/kiln-circuit.md) |
 | Stealth (`STEALTH`) | Done | Glass Archive | [Glass Archive](games/types/action/stealth/glass-archive.md) |
@@ -53,7 +54,6 @@ Music designer scores, gameplay cues and ending jingles. The Apple II graphical 
 | Networked and online | 13 | serial/modem transport plus a base archetype |
 | Life and artificial-life simulation | 11 | Open: Generator supplies cellular rules. Needs a simulation game. |
 | Sandbox and open world | 11 | Open: Generator supplies terrain. Needs streaming and chunk persistence. |
-| Hex wargames | 11 | hex-map editor with units and scenarios |
 | Real-time strategy | 10 | [Mars Conquest](games/types/strategy/rts/mars-conquest.md) includes six missions, target-specific maps and displays, and Level, Tech tree and Units editors. |
 | Survival and horror | 10 | resources and hazards on tile maps |
 | Board games | 10 | rules editor with level packs and AI |

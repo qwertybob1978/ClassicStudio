@@ -129,6 +129,9 @@ internal static class PortableGameTemplate
     internal static RetroProjectTemplate Thistle { get; } = new(
         ThistleId + GraphicsSuffix, "Thistle Raid (graphics)", "Take off from a grass strip and bomb and strafe your way up two diagonally scrolling valleys, then land again.", RetroSoftwareType.Game);
 
+    internal static RetroProjectTemplate Ford { get; } = new(
+        FordProjectAssets.Id, "Ford and Ridge (text)", "Hold or capture a river crossing in three hex tactics scenarios.", RetroSoftwareType.Game);
+
     internal static RetroProjectTemplate HarborGraphics { get; } = ToGraphics(Harbor);
 
     internal static RetroProjectTemplate WatershedGraphics { get; } = ToGraphics(Watershed);
@@ -144,7 +147,8 @@ internal static class PortableGameTemplate
          new(MarsId + GraphicsSuffix, "Mars Conquest (graphics)", "Prospect the Red Plain, build a legion, and face the Ceres Syndicate in two real-time campaigns.", RetroSoftwareType.Game),
          Lantern, Thistle,
          new(CraterProjectAssets.Id + GraphicsSuffix, "Crater Duel (graphics)",
-             "Aim across a changing ridge and compete for the Copper Cup with two to four local crews.", RetroSoftwareType.Game)];
+             "Aim across a changing ridge and compete for the Copper Cup with two to four local crews.", RetroSoftwareType.Game),
+         Ford with { Id = FordProjectAssets.Id + GraphicsSuffix, DisplayName = "Ford and Ridge (graphics)" }];
 
     private static RetroProjectTemplate ToGraphics(RetroProjectTemplate text) => new(
         text.Id + GraphicsSuffix, text.DisplayName + " (graphics)",
@@ -158,8 +162,8 @@ internal static class PortableGameTemplate
     internal static bool IsGame(string templateId) => CppEditions.Handles(templateId) ? IsGame(CppEditions.BaseTemplate(templateId))
         : LinkEditions.Handles(templateId) ? IsGame(LinkEditions.BaseTemplate(templateId)) : IsGraphics(templateId)
         ? BaseId(templateId) is HarborId or WatershedId or TouchlineId or DepotId or "cellar-chase" or ArcadeBaseId or LedgeBaseId or CanyonBaseId or CryptBaseId or CometBaseId or RaceBaseId or PinballBaseId or HcmId or FlipId or TwentyOneId or ReelsId
-            or VectorArenaId or CryptDelveId or PongDuelId or MetroId or BellrootId or FloodplainId or KilnId or GlassId or MarsId or LanternId or ThistleId or CraterProjectAssets.Id
-        : templateId is PuzzleId or HarborId or WatershedId or TouchlineId or DepotId or HcmId or CryptDelveId or PongDuelId or BellrootId or FloodplainId or FlipId or TwentyOneId or ReelsId;
+            or VectorArenaId or CryptDelveId or PongDuelId or MetroId or BellrootId or FloodplainId or KilnId or GlassId or MarsId or LanternId or ThistleId or CraterProjectAssets.Id or FordProjectAssets.Id
+        : templateId is PuzzleId or HarborId or WatershedId or TouchlineId or DepotId or HcmId or CryptDelveId or PongDuelId or BellrootId or FloodplainId or FlipId or TwentyOneId or ReelsId or FordProjectAssets.Id;
 
     /// <summary>
     /// The graphics backend source of a platform, or null when the platform is text only. DOS picks it from the
@@ -215,6 +219,8 @@ internal static class PortableGameTemplate
     {
         if (BaseId(templateId) == CraterProjectAssets.Id)
             return platformId == "c64" && hardwareId == "c64-pal";
+        if (BaseId(templateId) == FordProjectAssets.Id)
+            return FordProjectAssets.Offers(platformId, hardwareId);
 
         // The ST's monochrome monitor gets no dithered copies of the colour art: only the games with native 1-bit art
         // (and those drawn with lines and text) and Mars Conquest run full screen there.
@@ -322,6 +328,8 @@ internal static class PortableGameTemplate
             MarsId => ["mars_main.c", "mars_engine.h", "mars_ai.h", "mars_flow.h", "mars_view.h", "mars_save.h", "retro_input.h", "retro_input.c"],
             CraterProjectAssets.Id => ["crater_main.c", "crater_engine.c", CraterProjectAssets.EngineFile,
                 CraterProjectAssets.LevelFile, CraterProjectAssets.DataFile, CraterProjectAssets.ArtFile],
+            FordProjectAssets.Id => ["ford_main.c", "ford_engine.c", FordProjectAssets.EngineFile,
+                FordProjectAssets.DataFile, .. FordProjectAssets.Maps],
             MetroId => ["metro_main.c", "metro_engine.h", "metro_gfx.h"],
             PinballBaseId => ["pinball_main.c", "pinball_engine.h", "pinball.cmdata"],
             HcmId => ["hcm_main.c", "hcm_engine.h", "hcm.cmdata", "hcm_rooms.cmscene",
@@ -375,6 +383,14 @@ internal static class PortableGameTemplate
                 sources[script.Name + GameTestScript.FileExtension] = script.ToJson();
             if (backend == "retro_gfx_c64.c")
                 sources[backend] = "#define RETRO_C64_MAX_TILES 8\n#define RETRO_C64_HIRES 1\n" + sources[backend];
+        }
+        if (baseId == FordProjectAssets.Id)
+        {
+            FordProjectAssets.AddHeaders(sources, "c64");
+            foreach (var script in GameTestGenerator.ForGame(GameTestGames.Find(baseId)!, sources))
+                sources[script.Name + GameTestScript.FileExtension] = script.ToJson();
+            if (backend == "retro_gfx_c64.c")
+                sources[backend] = "#define RETRO_C64_MAX_TILES 48\n#define SAVE_POOL 4\n#define RETRO_C64_HIRES 1\n" + sources[backend];
         }
         if (baseId == "cellar-chase")
         {
@@ -587,6 +603,7 @@ internal static class PortableGameTemplate
         CryptBaseId => ["crypt_gfx.h", "crypt.cmsprites"],
         CometBaseId => ["comet_gfx.h", "comet.cmsprites"],
         RaceBaseId => ["race_gfx.h", "race.cmsprites"],
+        FordProjectAssets.Id => [FordProjectAssets.ArtFile],
         VectorArenaId or CryptDelveId or PongDuelId or MetroId or BellrootId or FloodplainId or KilnId or GlassId or MarsId or LanternId or ThistleId or CraterProjectAssets.Id => [],
         PinballBaseId => ["pinball_gfx.h", "pinball.cmsprites"],
         HcmId => ["hcm_gfx.h", "hcm_font.h", "hcm_art.cmsprites"],

@@ -211,9 +211,10 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         if (runner is null || executable is null) return "built; not started: no emulator";
         var command = runner.CreateLaunch(executable, new EmulatorRunRequest(directory, plan.EmulatorPath, profile,
             plan.SystemDiskPath, CartridgePath: plan.CartridgePath));
+        var textFord = LinkEditions.BaseTemplate(template) == FordProjectAssets.Id;
         if (runner is ViceRunner && profile.PlatformId is ("c64" or "c64u") &&
             command.Arguments.Contains("-autostart") && plan.EmulatorPath.EndsWith(".prg", StringComparison.OrdinalIgnoreCase) &&
-            linker?.Label("_retro_gfx_present") is { } frame)
+            linker?.Label(textFord ? "_retro_text" : "_retro_gfx_present") is { } frame)
         {
             evidence.Start = "no";
             var cyclesPerSecond = C64Graphics.VicModelForProfile(profile.Id) switch
@@ -224,8 +225,10 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
             };
             var captures = Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_CAPTURES");
             var image = string.IsNullOrWhiteSpace(captures) ? null : Path.Combine(captures, $"{profile.Id}-{template}.png");
-            evidence.StartupFramesPerSecond = Math.Round(ViceGameStart.Run(command, directory, frame, cyclesPerSecond, image), 2);
+            var rate = ViceGameStart.Run(command, directory, frame, cyclesPerSecond, image);
             evidence.Start = $"yes, {runner.DisplayName}, {DateTime.UtcNow:yyyy-MM-dd}";
+            if (textFord) return $"built; first text screen in {runner.DisplayName}";
+            evidence.StartupFramesPerSecond = Math.Round(rate, 2);
             return $"built; first frame in {runner.DisplayName}, {evidence.StartupFramesPerSecond} frames/s during startup sample";
         }
 

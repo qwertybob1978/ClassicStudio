@@ -891,6 +891,19 @@ The Tests pane plays `.cmtest` scripts through ordinary input and checks engine 
 
 ### Game test scripts and the Tests pane
 
+Ford and Ridge uses `ford_engine.c` for movement, combat and turn rules. The two C64 presentations share
+`ford_main.c` and differ at the drawing and keyboard interfaces. The snapshot scripts exercise the Company
+victory, Guard victory and quit states. [Game specification](game-specs/ford-and-ridge.md)
+
+`FordProjectAssets` exports three pointy-top odd-row `.cmhex` boards through `HexMapExporters`. It validates
+the deployment and uses the existing pathfinder to export a terrain-only route cost to each crossing. The C engine
+combines that cost with cover when it chooses a destination and computes reachable hexes with the current counters
+and zones of control. The Data file adds range, line-of-sight blockers, palette indices and input bindings. The
+`hex-wargame` editor profile exposes Map, Data and Tests. The graphics workspace also exposes Sprites for the
+24 × 16 outline. The exporter splits it into six VIC-II tiles and the C64 precomputes each terrain colour when
+the game opens. The text serial edition uses CSLink to send active-side commands by index and verify the scenario
+data and match state on both machines.
+
 The Windows CI projects stage records builds and starts separately. For games built with cc65 it requests a verbose
 linker map and checks the VIC-II bitmap backend's BSS boundary. For eligible PAL, NTSC and PAL-N Commodore program
 files it asks VICE to trace the linked address of `retro_gfx_present`. A trace hit confirms entry to frame submission.

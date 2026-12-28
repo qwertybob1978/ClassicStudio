@@ -80,6 +80,8 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
             .Where(template => !AmigaWorkbench.IsWorkbench(hardware.Id) || AmigaWorkbench.Offers(template.Id))
             .Where(template => !AmigaWorkbench.IsHires(hardware.Id) || AmigaWorkbench.OffersHires(template.Id))
             .Where(template => template.Id != SplitScreenProject.TemplateId || SplitScreenProject.Offers(hardware.Id)).ToArray();
+        if (softwareType == RetroSoftwareType.Game && FordProjectAssets.Offers(Id, hardware.Id))
+            templates = [.. templates, PortableGameTemplate.Ford];
         if (softwareType == RetroSoftwareType.Desktop && ((Apps.SpreadsheetApp.AppliesTo(Id) && (Id != Msx.Id || Msx.IsDisk(hardware.Id))) || RetroMachines.Spreadsheet(Id, hardware.Id)))
         {
             templates = [.. templates, Apps.SpreadsheetApp.Template(Id)];
@@ -473,6 +475,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
 
         written.AddRange(MarsProjectAssets.Refresh(projectDirectory, SourceFolderName));
         written.AddRange(CraterProjectAssets.Refresh(projectDirectory, SourceFolderName));
+        written.AddRange(FordProjectAssets.Refresh(projectDirectory, SourceFolderName, Id));
         written.AddRange(SplitScreenProject.Refresh(projectDirectory, SourceFolderName));
         if (RetroMachines.Find(Id) is { } machine)
         {

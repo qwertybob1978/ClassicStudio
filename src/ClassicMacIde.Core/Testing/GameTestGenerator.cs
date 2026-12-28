@@ -130,6 +130,17 @@ public static class GameTestGenerator
                 return (steps, "both crews aim off the board");
             }
         }
+        if (game.Id == FordProjectAssets.Id)
+        {
+            return ending.Id switch
+            {
+                "company" => ([GameTestStep.Press("mm  ddd nnq")], "take Willow Ford in a local match"),
+                "guard" => ([GameTestStep.Press("mm "), GameTestStep.Loop(8, GameTestStep.Press("nn")),
+                    GameTestStep.Press("q")], "run out the clock in a local match"),
+                "quit" => ([GameTestStep.Press("q")], "quit from the menu"),
+                _ => (null, string.Empty),
+            };
+        }
         if (EditorGameScripts.Keys(game.Id, ending.Id, sources) is { } editorKeys)
             return (GameTestStep.FromKeyScript(editorKeys), "engine play-through");
 
@@ -141,6 +152,10 @@ public static class GameTestGenerator
         var win = ending.Kind == EndingKind.Win;
         switch (game)
         {
+            case FordProjectAssets.Id:
+                if (ending.Id == "company") yield return GameTestAssertion.State("winner", "==", "0");
+                if (ending.Id == "guard") yield return GameTestAssertion.State("winner", "==", "1");
+                break;
             case CraterProjectAssets.Id:
                 if (win) yield return GameTestAssertion.State("winner", "<", "4");
                 if (ending.Kind == EndingKind.Draw) yield return GameTestAssertion.State("winner", "==", "255");

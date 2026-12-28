@@ -88,6 +88,8 @@ public static class GameTestGames
             [Win("win", "Both valleys cleared and landed"), Lose("lose", "All three aircraft lost"), Quit()]),
         new(CraterProjectAssets.Id, "Crater Duel", CraterProjectAssets.EngineFile,
             [Win("win", "A crew wins the Copper Cup"), new GameEnding { Id = "draw", Name = "Copper Cup drawn", Kind = EndingKind.Draw }, Quit()]),
+        new(FordProjectAssets.Id, "Ford and Ridge", FordProjectAssets.EngineFile,
+            [Win("company", "Vale Company takes the crossing"), Win("guard", "Crossing Guard holds"), Quit()]),
         new("hcm", "HCM", "hcm_engine.h",
         [
             Win("win", "Wallet recovered"),
@@ -133,8 +135,8 @@ public static class GameTestGames
             return TemplateSources(game.Id);
         }
 
-        if ((graphical || workshop || game.Id is PortableGameTemplate.HcmId or PortableGameTemplate.CryptDelveId or PortableGameTemplate.PongDuelId) &&
-            File.Exists(engine) && File.ReadAllText(game.Id == CraterProjectAssets.Id ? Path.Combine(folder, "main.c") : engine)
+        if ((graphical || workshop || game.Id is PortableGameTemplate.HcmId or PortableGameTemplate.CryptDelveId or PortableGameTemplate.PongDuelId or FordProjectAssets.Id) &&
+            File.Exists(engine) && File.ReadAllText(game.Id is CraterProjectAssets.Id or FordProjectAssets.Id ? Path.Combine(folder, "main.c") : engine)
                 .Contains("RETRO_TEST_HOOKS", StringComparison.Ordinal))
         {
             var files = new Dictionary<string, string>();
@@ -158,6 +160,13 @@ public static class GameTestGames
             if (game.Id == CraterProjectAssets.Id)
                 foreach (var (name, code) in CraterProjectAssets.Headers(projectDirectory, Path.GetFileName(folder)))
                     files[name] = code;
+            if (game.Id == FordProjectAssets.Id)
+            {
+                foreach (var (name, code) in FordProjectAssets.Headers(projectDirectory, Path.GetFileName(folder), "c64"))
+                    files[name] = code;
+                if (!files.ContainsKey("ford_art.h"))
+                    files["ford_art.h"] = TemplateSources(game.Id)["ford_art.h"];
+            }
             if (workshop)
             {
                 var backend = files.Keys.FirstOrDefault(name => name.EndsWith(".c", StringComparison.Ordinal) &&

@@ -1,0 +1,175 @@
+{
+  "Version": 1,
+  "Name": "ford_lantern",
+  "Grid": 0,
+  "Columns": 9,
+  "Rows": 7,
+  "Rules": {
+    "ZonesOfControl": true,
+    "StackingLimits": true,
+    "TerrainPerClass": true
+  },
+  "Sides": [
+    "Vale Company",
+    "Crossing Guard"
+  ],
+  "UnitClasses": [
+    "Foot",
+    "Light"
+  ],
+  "Terrain": [
+    {
+      "Name": "Meadow",
+      "Glyph": ".",
+      "Defence": 0,
+      "MoveCosts": [
+        1,
+        1
+      ]
+    },
+    {
+      "Name": "Wood",
+      "Glyph": "W",
+      "Defence": 50,
+      "MoveCosts": [
+        2,
+        3
+      ]
+    },
+    {
+      "Name": "Ridge",
+      "Glyph": "R",
+      "Defence": 75,
+      "MoveCosts": [
+        3,
+        3
+      ]
+    },
+    {
+      "Name": "River",
+      "Glyph": "~",
+      "Defence": 0,
+      "MoveCosts": [
+        255,
+        255
+      ]
+    },
+    {
+      "Name": "Crossing",
+      "Glyph": "=",
+      "Defence": 0,
+      "MoveCosts": [
+        2,
+        2
+      ]
+    }
+  ],
+  "UnitTypes": [
+    {
+      "Name": "Scouts",
+      "Glyph": "S",
+      "UnitClass": 1,
+      "Move": 5,
+      "Attack": 4,
+      "Defence": 2
+    },
+    {
+      "Name": "Rifles",
+      "Glyph": "I",
+      "UnitClass": 0,
+      "Move": 4,
+      "Attack": 5,
+      "Defence": 4
+    },
+    {
+      "Name": "Sappers",
+      "Glyph": "E",
+      "UnitClass": 0,
+      "Move": 3,
+      "Attack": 7,
+      "Defence": 3
+    }
+  ],
+  "Cells": "AAABAAMAAgIAAAABAAMAAAAAAAAAAAMAAQAAAAIBAAMAAQAAAAEBAAMAAgAAAAAAAAQAAAAAAAABAAMAAAEA",
+  "Overlay": "AAAAAAIAAAAAAAAAAAIAAAAAAAAAAAIAAAAAAAAAAAIAAAAAAAAAAAIAAAAAAAAAAAEAAAAAAAAAAAIAAAAA",
+  "Owner": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "Scenarios": [
+    {
+      "Name": "Lantern Bridge",
+      "TurnLimit": 8,
+      "MaxStack": 1,
+      "FogOfWar": false,
+      "Units": [
+        {
+          "Type": 0,
+          "Side": 0,
+          "Strength": 9,
+          "Col": 1,
+          "Row": 5
+        },
+        {
+          "Type": 1,
+          "Side": 0,
+          "Strength": 10,
+          "Col": 1,
+          "Row": 4
+        },
+        {
+          "Type": 2,
+          "Side": 0,
+          "Strength": 9,
+          "Col": 2,
+          "Row": 6
+        },
+        {
+          "Type": 1,
+          "Side": 1,
+          "Strength": 10,
+          "Col": 5,
+          "Row": 5
+        },
+        {
+          "Type": 2,
+          "Side": 1,
+          "Strength": 9,
+          "Col": 7,
+          "Row": 6
+        },
+        {
+          "Type": 0,
+          "Side": 1,
+          "Strength": 9,
+          "Col": 6,
+          "Row": 4
+        }
+      ],
+      "Objectives": [
+        {
+          "Side": 0,
+          "Col": 4,
+          "Row": 5,
+          "Points": 1
+        },
+        {
+          "Side": 1,
+          "Col": 4,
+          "Row": 5,
+          "Points": 1
+        }
+      ],
+      "Victory": [
+        {
+          "Kind": 0,
+          "Side": 0,
+          "Value": 1
+        },
+        {
+          "Kind": 2,
+          "Side": 1,
+          "Value": 8
+        }
+      ]
+    }
+  ],
+  "Provinces": []
+}

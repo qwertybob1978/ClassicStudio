@@ -35,6 +35,11 @@ landscape and spend credits on shells between rounds. Edit the ridge in Level, t
 
 <img src="docs/images/overview/crater-duel-c64.png" width="300" alt="Crater Duel surveyed ridge on a PAL Commodore 64">
 
+**Ford and Ridge** is a PAL Commodore 64 hex wargame in text and graphics. Defend or capture a crossing in
+three editable scenarios, against a computer opponent or another person. [Ford and Ridge manual](docs/games/types/strategy/tactics/ford-and-ridge.md)
+
+<img src="docs/images/overview/ford-and-ridge-c64.png" width="300" alt="Ford and Ridge hex tactics board on PAL Commodore 64">
+
 The example games are small, editable projects: levels, sprites, tiles, rules and texts are asset files with their own
 editors. One game is built for many machines, with art drawn for each screen.
 
