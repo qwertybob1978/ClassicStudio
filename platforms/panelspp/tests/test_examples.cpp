@@ -6,6 +6,7 @@
 #include "deck_window.hpp"
 #include "fake_backend.hpp"
 #include "files_window.hpp"
+#include "link_window.hpp"
 #include "mixer_window.hpp"
 #include "sheet_window.hpp"
 #include "stopwatch_window.hpp"
@@ -974,8 +975,115 @@ static void test_tracker_window()
 
 } // namespace
 
+namespace
+{
+
+class FakeLink : public link::LinkSystem
+{
+  public:
+    FakeLink() : opened(0), closed(0), baud(0), have_port(true), discarded(0), kept(0)
+    {
+    }
+    virtual bool open_port(int, unsigned long speed)
+    {
+        baud = speed;
+        if (have_port) {
+            ++opened;
+        }
+        return have_port;
+    }
+    virtual void close_port()
+    {
+        ++closed;
+    }
+    virtual bool receive(unsigned char &)
+    {
+        return false;
+    }
+    virtual void send(const unsigned char *, unsigned int)
+    {
+    }
+    virtual bool file_create()
+    {
+        return true;
+    }
+    virtual bool file_write(const unsigned char *, unsigned int)
+    {
+        return true;
+    }
+    virtual bool file_keep(const char *)
+    {
+        ++kept;
+        return true;
+    }
+    virtual void file_discard()
+    {
+        ++discarded;
+    }
+    virtual bool memory_read(unsigned long, unsigned char *, unsigned int)
+    {
+        return false;
+    }
+    virtual bool memory_write(unsigned long, const unsigned char *, unsigned int)
+    {
+        return false;
+    }
+
+    int opened, closed;
+    unsigned long baud;
+    bool have_port;
+    int discarded, kept;
+};
+
+static void test_link_session()
+{
+    FakeLink system;
+    link::LinkSession session(system);
+    const int last = link::LinkSession::LOG_LINES - 1;
+    static const unsigned char data[4] = {1, 2, 3, 4};
+
+    CHECK(session.next_speed() && session.speed() == 19200ul);
+    CHECK(session.next_port() && session.port() == 2);
+    session.toggle();
+    CHECK(session.running() && system.opened == 1 && system.baud == 19200ul);
+    CHECK_TEXT(session.line(last).c_str(), "COM2 at 19200, 8N1");
+    CHECK_TEXT(session.status(), "Listening: connect from the IDE");
+    CHECK(!session.next_port() && session.port() == 2);
+    session.serve();
+    CHECK(session.file_begin("TOOLONGNAME.EXE", 4) == RL_INVALID);
+    CHECK(session.file_begin("..\\A.EXE", 4) == RL_INVALID);
+    CHECK(session.file_begin("GAME.EXE", 4) == RL_OK);
+    CHECK(session.file_write(data, 4) == RL_OK);
+    CHECK(session.file_commit() == RL_OK && system.kept == 1);
+    CHECK_TEXT(session.line(last).c_str(), "Saved GAME.EXE (4 bytes)");
+    CHECK(session.file_begin("B.DAT", 9) == RL_OK);
+    session.toggle(); /* stopping throws the half file away */
+    CHECK(!session.running() && system.closed == 1 && system.discarded == 1);
+    system.have_port = false;
+    session.toggle();
+    CHECK(!session.running());
+    CHECK_TEXT(session.line(last).c_str(), "This computer has no COM2");
+}
+
+static void test_link_window()
+{
+    pp::FakeBackend backend;
+    FakeLink system;
+    link::LinkWindow window(backend, system);
+
+    CHECK(window.start());
+    CHECK(backend.find("COM1") != 0 && backend.find("9600") != 0);
+    backend.click("COM1");
+    window.step();
+    CHECK(backend.find("COM2") != 0);
+}
+
+} // namespace
+
 int main()
 {
+    test_link_session();
+    test_link_window();
     test_tracker_model();
     test_tracker_window();
     test_control_model();

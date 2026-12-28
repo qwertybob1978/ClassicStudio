@@ -294,16 +294,21 @@ foreach ($line in Get-Content -LiteralPath $appsFile) {
             if (-not (Test-Path -LiteralPath (Join-Path $players 'dosplayer.c'))) { $players = Join-Path $repository 'src\ClassicMacIde.Core\Sound\Players' }
             $music = @('-dRETRO_DWM=1', "-i=$(Join-Path $desktop 'music')", "-i=$players")
         }
+        # One that speaks RetroLink gets the agent core's header; its C sources compile the core.
+        $agent = @()
+        if (Select-String -Path (Join-Path $directory '*.*pp') -Pattern 'retrolink.h' -SimpleMatch -Quiet) {
+            $agent = @("-i=$(Join-Path $repository 'platforms\retrolink\include')")
+        }
         $i = 0
         foreach ($source in Get-ChildItem -LiteralPath $directory -Filter *.cpp) {
             $object = Join-Path $objects "${id}_$($source.BaseName).obj"
-            Invoke-CppCompiler $source.FullName $object ((Get-CppArguments $directory) + $music + @("-dPP_ENTRY=app_${id}_main", "-nt=${id}${i}_TEXT")) $stamp
+            Invoke-CppCompiler $source.FullName $object ((Get-CppArguments $directory) + $music + $agent + @("-dPP_ENTRY=app_${id}_main", "-nt=${id}${i}_TEXT")) $stamp
             $link.Add($object)
             $i++
         }
         # C sources beside the C++ ones: a library the program is built on.
         foreach ($source in Get-ChildItem -LiteralPath $directory -Filter *.c) {
-            $link.Add((Get-Object $source.FullName "${id}_c_$($source.BaseName)" @("-i=$directory", "-nt=${id}${i}_TEXT") $stamp))
+            $link.Add((Get-Object $source.FullName "${id}_c_$($source.BaseName)" (@("-i=$directory", "-nt=${id}${i}_TEXT") + $agent) $stamp))
             $i++
         }
         $prototypes.Add("extern int app_${id}_main(void);")

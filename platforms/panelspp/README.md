@@ -10,7 +10,7 @@ A C++98 window library, the C++ counterpart of the Panels desktop. The plan is i
 | `include/pp`, `src` | The classes: windows, labels, buttons, tool buttons, check boxes, sliders, progress bars, canvases, signals, fixed lists and text |
 | `dos` | The backend for the desktop (DOS and Amiga), over `dwm.h` and LVGL, and `new`/`delete` on its heap |
 | `shell` | The desktop shell itself as C++ classes, in place of the C shell `dwm_shell.c` |
-| `examples` | Twelve programs, listed below |
+| `examples` | Thirteen programs, listed below |
 | `tests` | PC tests of the classes and examples, on a fake backend and fake systems |
 
 The code uses no exceptions, no run-time type information and no standard library. `new` returns null when memory is
@@ -31,6 +31,7 @@ that the tests replace.
 | `spreadsheet` | Spreadsheet, on the portable C engine `sheet.c` | `grid_sheet.c` |
 | `control` | Control Panel (DOS) | `app_control.c` |
 | `tracker` | Tracker, on the desktop's music engine (DOS) | `app_tracker.c` |
+| `retrolink` | RetroLink, on the agent core of `platforms/retrolink` (DOS) | `app_retrolink.c` |
 
 ## Building for DOS
 
@@ -74,7 +75,8 @@ Amiga Panels, beside the C programs.
 - The C++ shell was compared with the C shell under DOSBox-X on a Hercules card: dragging, sizing, the Start menu, the
   Control Panel and closing gave the same pictures. On the Amiga it was built and started with two programs.
 - The Control Panel example was run on Hercules (its first two settings changed there); the others were not tried.
-  The Tracker played a song there, listed the songs, loaded another and scrolled its channels.
+  The Tracker played a song there, listed the songs, loaded another and scrolled its channels. RetroLink was started and stopped on DOSBox-X's emulated port; no
+  host was connected to it.
 - The IDE has no command for PanelsPP programs or for the C++ shell.
 
 ## PC tests
@@ -86,5 +88,6 @@ F="-std=c++98 -Wall -Wextra -Werror -pedantic -Iinclude -Itests"
 g++ $F tests/test_core.cpp src/*.cpp -o core && ./core
 g++ $F tests/test_shell.cpp -o shell && ./shell
 gcc -std=c99 -c examples/spreadsheet/engine.c -o engine.o
-g++ $F $(for d in examples/*/; do printf -- "-I$d "; done) tests/test_examples.cpp src/*.cpp engine.o -o examples && ./examples
+gcc -std=c99 -I../retrolink/include -c examples/retrolink/core.c -o core.o
+g++ $F -I../retrolink/include $(for d in examples/*/; do printf -- "-I$d "; done) tests/test_examples.cpp src/*.cpp engine.o core.o -o examples && ./examples
 ```

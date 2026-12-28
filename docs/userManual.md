@@ -746,7 +746,7 @@ themselves cannot run in a window; see [design and limits](dos-multitasking.md).
 
 **C++ programs.** A program of the desktop can be written in C++ on [PanelsPP](../platforms/panelspp/README.md): put
 `main.cpp`, which names your window class in `PP_PROGRAM`, and its headers in a folder, and list it as
-`id|Title|cpp|folder`. The twelve examples of PanelsPP (calculator, clock, task manager, file manager, tune deck,
+`id|Title|cpp|folder`. The thirteen examples of PanelsPP (calculator, clock, task manager, file manager, tune deck,
 spreadsheet and others) are built from the command line with `platforms/panelspp/build-dos.ps1`; there is no New
 Project template for them yet. The desktop shell also exists as C++ classes: `build-desktop.ps1 -CppShell`, and for
 Amiga Panels `CPPSHELL=1 PANELSPP=1 bash build.sh <output-folder>`, from the command line.

@@ -100,7 +100,7 @@ The two-machine editions were run only on DOS; on the Amiga, Atari ST and Macint
 ### Apps and desktop programs
 
 The DOS desktop programs have their C++ copies in `platforms/panelspp/examples`, on PanelsPP (see its README). There
-the models have PC tests, and all ten build with Open Watcom and ran under DOSBox-X.
+the models have PC tests; they build with Open Watcom and ran under DOSBox-X.
 
 | Program | C sources | Platforms with a C++ compiler | C++ copy |
 |---|---|---|---|
@@ -109,7 +109,7 @@ the models have PC tests, and all ten build with Open Watcom and ran under DOSBo
 | Mixer | `lvgl/examples/mixer.c` | same | done for DOS only; on the desktop, not as an LVGL form |
 | Clock, Task Manager, File Manager, Tune Deck | `desktop/apps/app_*.c` | DOS | done |
 | Spreadsheet window | `desktop/apps/grid_sheet.c` | DOS | done: the window in C++, on the C engine `sheet.c` |
-| Control panel, Tracker, RetroLink | `desktop/apps/app_*.c` | DOS (Amiga Panels has a Tracker) | not started |
+| Control panel, Tracker, RetroLink | `desktop/apps/app_*.c` | DOS (Amiga Panels has a Tracker) | done for DOS; RetroLink was not connected to a host |
 | Spreadsheet engine and screen program | `Apps/sheet.c`, `ss_*.c` | DOS, Amiga, Macintosh, Atari ST, Acorn | not started |
 | Word processor | `Apps/wp_*.c` | same | not started |
 | Macintosh and RISC OS desktop apps (Tune Deck, RetroLink, Wimp programs) | `platforms/mac/apps/`, `RiscOs/Wimp/` | Macintosh, Acorn | not started |
@@ -124,7 +124,7 @@ and Run of `.cpp` files on the six platforms. A new game also needs an entry in 
 
 ## Next
 
-1. PanelsPP: an Amiga backend and the shell (desktop, window manager, menu) as C++ classes.
+1. PanelsPP on Amiga Panels has nine of the programs (`PANELSPP=1`); the shell exists in C++ (`CPPSHELL=1`).
 2. The apps marked "not started" above.
 3. New Project templates for the apps, the C++ course.
 

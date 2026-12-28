@@ -19,7 +19,7 @@ New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 $basics = @(
     'stopwatch|Stopwatch|stopwatch|clock', 'temperature|Temperature|temperature|app', 'calculator|Calculator|calculator|calc',
     'clock|Clock|clock|clock', 'tasks|Task list|tasks|app', 'mixer|Colour mixer|mixer|app', 'taskman|Task Manager|taskman|taskman')
-$tools = @('files|File Manager|files|files', 'control|Control Panel|control|control')
+$tools = @('files|File Manager|files|files', 'control|Control Panel|control|control', 'link|RetroLink|retrolink|retrolink')
 $music = @('deck|Tune Deck|deck|deck', 'tracker|Tracker|tracker|tracker')
 $sheet = @('sheet|Spreadsheet|spreadsheet|app')
 $sets = if ($Cpu -eq '386') { @{ all = $basics + $tools + $music + $sheet } } else { [ordered]@{ basics = $basics; tools = $tools; music = $music; sheet = $sheet } }
