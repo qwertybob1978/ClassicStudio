@@ -32,6 +32,8 @@ Make the plan and risk table for `MEDIAN`. Note the start time of each step.
 
 - Giving one number and treating it as a promise.
 
+**In depth:** [background and reference for this chapter](in-depth/12-estimating-risk.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 12](solutions/12-estimating-risk.md).

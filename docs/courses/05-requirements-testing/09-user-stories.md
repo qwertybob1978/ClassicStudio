@@ -38,6 +38,8 @@ Write a story and three criteria for "the Depot Shift editor warns about a level
 
 Mike Cohn, *User Stories Applied*. Check that you have a current edition.
 
+**In depth:** [background and reference for this chapter](in-depth/09-user-stories.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 9](solutions/09-user-stories.md).

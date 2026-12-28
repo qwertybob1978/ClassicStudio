@@ -47,6 +47,8 @@ Write requirements for the level editor of Depot Shift: what it must accept, ref
 
 Karl Wiegers and Joy Beatty, *Software Requirements*. Check that you have a current edition.
 
+**In depth:** [background and reference for this chapter](in-depth/08-writing-requirements.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 8](solutions/08-writing-requirements.md).

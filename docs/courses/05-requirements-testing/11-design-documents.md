@@ -32,6 +32,8 @@ work. Write a design note for `MEDIAN`.
 
 - A design note that repeats the code.
 
+**In depth:** [background and reference for this chapter](in-depth/11-design-documents.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 11](solutions/11-design-documents.md).

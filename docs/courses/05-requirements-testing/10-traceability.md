@@ -38,6 +38,8 @@ Make the same table for your requirements of chapter 8.
 
 - A table that is written once and never updated.
 
+**In depth:** [background and reference for this chapter](in-depth/10-traceability.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 10](solutions/10-traceability.md).

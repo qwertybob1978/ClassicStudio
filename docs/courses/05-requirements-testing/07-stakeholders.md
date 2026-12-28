@@ -38,6 +38,8 @@ Interview a friend who plays the role of the teacher. Write their words first, t
 
 Karl Wiegers and Joy Beatty, *Software Requirements*. Check that you have a current edition.
 
+**In depth:** [background and reference for this chapter](in-depth/07-stakeholders.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 7](solutions/07-stakeholders.md).
