@@ -83,6 +83,8 @@ Run the game. Change the seed in `RANDOMIZE 3` to `TIMER`.
 
 [Solutions for chapter 4](solutions/04-subroutines-and-functions.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/04-subroutines-and-functions.md).
+
 [Previous chapter](03-decisions-and-loops.md) | [Course index](README.md) | [Next chapter](05-arrays-and-strings.md)
 
 ---

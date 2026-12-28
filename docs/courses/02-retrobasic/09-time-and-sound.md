@@ -61,6 +61,8 @@ Run it with 5. Press a key while it counts: the wait of that second ends early.
 
 [Solutions for chapter 9](solutions/09-time-and-sound.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/09-time-and-sound.md).
+
 [Previous chapter](08-keyboard.md) | [Course index](README.md) | [Next chapter](10-windows.md)
 
 ---

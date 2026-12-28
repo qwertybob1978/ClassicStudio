@@ -78,6 +78,8 @@ You can also check and build from a command prompt: `cms-test basic check MyProg
 
 [Solutions for chapter 1](solutions/01-first-program.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/01-first-program.md).
+
 [Course index](README.md) | [Next chapter](02-variables.md)
 
 ---

@@ -90,6 +90,8 @@ Run the game. Then change `Highest` to 1000. Notice that you only change one lin
 
 [Solutions for chapter 2](solutions/02-variables.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/02-variables.md).
+
 [Previous chapter](01-first-program.md) | [Course index](README.md) | [Next chapter](03-decisions-and-loops.md)
 
 ---

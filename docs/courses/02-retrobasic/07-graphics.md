@@ -100,6 +100,8 @@ VICE emulator. On DOS the same program says that there is none:
 
 [Solutions for chapter 7](solutions/07-graphics.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/07-graphics.md).
+
 [Previous chapter](06-data-and-files.md) | [Course index](README.md) | [Next chapter](08-keyboard.md)
 
 ---

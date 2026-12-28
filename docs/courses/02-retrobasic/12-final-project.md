@@ -136,6 +136,8 @@ state is shared by all subroutines.
 
 [Solutions for chapter 12](solutions/12-final-project.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/12-final-project.md).
+
 [Previous chapter](11-generated-c.md) | [Course index](README.md)
 
 ---

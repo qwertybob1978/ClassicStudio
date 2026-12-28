@@ -60,6 +60,8 @@ the C, start [course 1](../01-c/README.md).
 
 [Solutions for chapter 11](solutions/11-generated-c.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/11-generated-c.md).
+
 [Previous chapter](10-windows.md) | [Course index](README.md) | [Next chapter](12-final-project.md)
 
 ---

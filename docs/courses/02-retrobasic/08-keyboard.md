@@ -78,6 +78,8 @@ Run it in the IDE. Change the delay `3000` until the speed feels right. Then add
 
 [Solutions for chapter 8](solutions/08-keyboard.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/08-keyboard.md).
+
 [Previous chapter](07-graphics.md) | [Course index](README.md) | [Next chapter](09-time-and-sound.md)
 
 ---

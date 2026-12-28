@@ -6,6 +6,9 @@ the target is an MS-DOS PC in DOSBox.
 
 You need no earlier programming experience. This course is separate from the C course; you can take either one first.
 
+**Read this too:** [AI and programming: why you still learn it yourself](../ai-and-programming.md)
+([in depth](../ai-and-programming-in-depth.md)).
+
 ## What you need
 
 - ClassicStudio, with **Open Watcom** and **DOSBox-X** (*Help > Install tools* can install them). The IDE starts the
@@ -33,6 +36,26 @@ and bitmap graphics exist only for the Commodore 64 and 128. The reference lists
 | 10 | [Windows and forms](10-windows.md) | [solutions](solutions/10-windows.md) |
 | 11 | [What happens to BASIC: the generated C](11-generated-c.md) | [solutions](solutions/11-generated-c.md) |
 | 12 | [Final project](12-final-project.md) | [solutions](solutions/12-final-project.md) |
+
+## In depth
+
+For advanced readers there is a page of background and reference material for each chapter. It goes far beyond what
+the course needs, and you can skip it.
+
+| Page |
+|---|
+| [1. Installing and your first program](in-depth/01-first-program.md) |
+| [2. Variables, expressions, input and output](in-depth/02-variables.md) |
+| [3. Decisions and loops](in-depth/03-decisions-and-loops.md) |
+| [4. Subroutines and functions](in-depth/04-subroutines-and-functions.md) |
+| [5. Arrays and strings](in-depth/05-arrays-and-strings.md) |
+| [6. Data and files](in-depth/06-data-and-files.md) |
+| [7. Drawing and moving shapes](in-depth/07-graphics.md) |
+| [8. The keyboard: a paddle game](in-depth/08-keyboard.md) |
+| [9. Time and sound](in-depth/09-time-and-sound.md) |
+| [10. Windows and forms](in-depth/10-windows.md) |
+| [11. What happens to BASIC: the generated C](in-depth/11-generated-c.md) |
+| [12. Final project](in-depth/12-final-project.md) |
 
 In some chapters the text shows what a program prints and what you type. These runs were checked automatically with the
 same input. Numbers from `RND` are the same on every machine for the same seed.

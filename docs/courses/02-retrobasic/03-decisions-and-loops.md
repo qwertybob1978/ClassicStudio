@@ -93,6 +93,8 @@ Add your own question: one `DATA` line, and change `3` in two places. Exercise 1
 
 [Solutions for chapter 3](solutions/03-decisions-and-loops.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/03-decisions-and-loops.md).
+
 [Previous chapter](02-variables.md) | [Course index](README.md) | [Next chapter](04-subroutines-and-functions.md)
 
 ---

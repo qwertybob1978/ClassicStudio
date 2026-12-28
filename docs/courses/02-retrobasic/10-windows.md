@@ -85,6 +85,8 @@ Build and run. Type an item, press Tab to reach **Add**, press Enter. Then press
 
 [Solutions for chapter 10](solutions/10-windows.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/10-windows.md).
+
 [Previous chapter](09-time-and-sound.md) | [Course index](README.md) | [Next chapter](11-generated-c.md)
 
 ---

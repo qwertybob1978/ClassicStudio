@@ -126,6 +126,8 @@ order. Delete the file to start again.
 
 [Solutions for chapter 6](solutions/06-data-and-files.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/06-data-and-files.md).
+
 [Previous chapter](05-arrays-and-strings.md) | [Course index](README.md) | [Next chapter](07-graphics.md)
 
 ---

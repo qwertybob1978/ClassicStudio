@@ -95,6 +95,8 @@ The shuffle swaps each place with a random place at or before it. This gives eve
 
 [Solutions for chapter 5](solutions/05-arrays-and-strings.md).
 
+**In depth:** [background and reference for advanced readers](in-depth/05-arrays-and-strings.md).
+
 [Previous chapter](04-subroutines-and-functions.md) | [Course index](README.md) | [Next chapter](06-data-and-files.md)
 
 ---
