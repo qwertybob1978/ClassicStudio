@@ -474,6 +474,12 @@ internal static class PortableGameTemplate
             // program, its BSS and the tile tables must all end below the VIC data at $8800.
             sources[backend] = "#define RETRO_C64_MAX_TILES 40\n" + sources[backend];
         }
+        if (templateId == MazeId && backend == "retro_gfx_c64.c")
+        {
+            // Cellar Chase uses 12 tiles. With the default of 128 its three levels and their buffers reach past $8800, and
+            // retro_gfx_open then refuses to start the game.
+            sources[backend] = "#define RETRO_C64_MAX_TILES 16\n" + sources[backend];
+        }
         if (baseId == HcmId)
         {
             HcmTemplateAssets.Add(sources, backend, graphics, hardwareId);
