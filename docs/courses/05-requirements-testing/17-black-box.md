@@ -91,6 +91,8 @@ Make a **Twenty-One Table** (text) project. Save the file as `tests/test_cards.c
 
 Myers, Sandler and Badgett, *The Art of Software Testing*. Check that you have a current edition.
 
+**In depth:** [background and reference for this chapter](in-depth/17-black-box.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 17](solutions/17-black-box.md).

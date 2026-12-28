@@ -30,6 +30,8 @@ Read your own change with `git diff` before each commit.
 
 - One large commit "various changes".
 
+**In depth:** [background and reference for this chapter](in-depth/13-version-control.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 13](solutions/13-version-control.md).

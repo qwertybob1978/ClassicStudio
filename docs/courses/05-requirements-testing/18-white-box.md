@@ -65,6 +65,8 @@ test file.
 
 - Aiming for a percentage instead of for faults.
 
+**In depth:** [background and reference for this chapter](in-depth/18-white-box.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 18](solutions/18-white-box.md).

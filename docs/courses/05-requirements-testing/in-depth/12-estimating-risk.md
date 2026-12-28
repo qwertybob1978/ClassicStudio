@@ -40,10 +40,10 @@ The formulas from the PERT technique of the late 1950s, with `a` optimistic, `m`
 | code | 1 | 2 | 6 | 2.5 | 0.83 |
 | tests | 1 | 2 | 4 | 2.17 | 0.50 |
 | manual and release | 0.5 | 1 | 2 | 1.08 | 0.25 |
-| total | | | | 7.0 | 1.07 |
+| total | | | | 7.0 | 1.09 |
 
-Standard deviations do not add; their squares do (0.17 + 0.69 + 0.25 + 0.06 = 1.17, whose root is about 1.08; the small
-difference from 1.07 is rounding). This assumes the tasks vary **independently**, which they often do not: a
+Standard deviations do not add; their squares do (0.17 + 0.69 + 0.25 + 0.06 gives about 1.18, whose root is about
+1.09). This assumes the tasks vary **independently**, which they often do not: a
 misunderstood requirement makes them all late together. Treat the range as optimistic. Note also that the sum of the
 likely values (6 hours) is below the expected total (7 hours), because delays are larger than gains.
 

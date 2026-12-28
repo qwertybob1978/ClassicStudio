@@ -35,6 +35,8 @@ give each a level and a type. Some are hard to sort: say why.
 
 - Only testing at one level.
 
+**In depth:** [background and reference for this chapter](in-depth/16-levels-types.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 16](solutions/16-levels-types.md).

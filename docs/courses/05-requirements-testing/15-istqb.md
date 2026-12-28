@@ -38,6 +38,8 @@ Download the syllabus and the glossary. Look up "test case", "test condition" an
 
 - Learning words by heart without using them on a real program.
 
+**In depth:** [background and reference for this chapter](in-depth/15-istqb.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 15](solutions/15-istqb.md).

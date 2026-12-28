@@ -34,6 +34,8 @@ For each principle write one example from the spreadsheet or a game.
 
 *ISTQB Certified Tester Foundation Level syllabus* ([istqb.org](https://www.istqb.org)). Check that you have a current edition.
 
+**In depth:** [background and reference for this chapter](in-depth/14-testing-principles.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 14](solutions/14-testing-principles.md).
