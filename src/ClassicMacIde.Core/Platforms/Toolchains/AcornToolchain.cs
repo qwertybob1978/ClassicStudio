@@ -145,5 +145,5 @@ public sealed class AcornToolchain
 
     private static string Wsl(string windowsPath) => "\"$(wslpath -a " + Quote(windowsPath.Replace('\\', '/')) + ")\"";
 
-    private static string Quote(string text) => "'" + text.Replace("'", "'\\''", StringComparison.Ordinal) + "'";
+    private static string Quote(string text) => WslShell.Quote(text);
 }

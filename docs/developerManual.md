@@ -1036,6 +1036,12 @@ compare seven generator recipes at 100 seeds each using FNV-1a fixtures, and tes
 The Config test covers input masks and options-file corruption. `--smoke-test` opens all three shipped assets, and
 `CLASSICSTUDIO_SMOKE_ASSET_SHOTS` saves their IDE screenshots to the chosen folder.
 
+## Command lines run in WSL
+
+Project file and folder names can come from other people. Every path in a bash command line goes through `WslShell`
+(`Platforms/Toolchains/WslShell.cs`), which quotes it as one word; never write `'{path}'` into a script by hand.
+`WslQuotingTests` runs the Amiga builds with hostile names.
+
 ## DOS FreeRTOS tick rate
 
 The DOS port loads `1193180 / configTICK_RATE_HZ` into the 16-bit divisor of the PC timer and does not check it, so

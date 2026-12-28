@@ -156,11 +156,11 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
         ArgumentNullException.ThrowIfNull(compiler);
         var script = Path.Combine(repositoryRoot, "platforms", "amiga", "panels", "build.sh");
         var players = projectDirectory is null ? null : Path.Combine(projectDirectory, "src", Sound.DosPanelsMusic.SourceSubfolder);
-        var environment = players is not null && Directory.Exists(players) ? $"export PLAYERS=\"$(wslpath '{players}')\" && " : "";
+        var environment = players is not null && Directory.Exists(players) ? $"export PLAYERS={WslShell.Path(players)} && " : "";
         return new ToolCommand("wsl.exe",
             ["-e", "bash", "-lc",
-                $"{environment}export AMIGA_GCC_PREFIX={compiler.WslPrefix} && mkdir -p \"$(wslpath '{outputDirectory}')\" && " +
-                $"bash \"$(wslpath '{script}')\" \"$(wslpath '{outputDirectory}')\""],
+                $"{environment}export AMIGA_GCC_PREFIX={compiler.WslPrefix} && mkdir -p {WslShell.Path(outputDirectory)} && " +
+                $"bash {WslShell.Path(script)} {WslShell.Path(outputDirectory)}"],
             repositoryRoot);
     }
 }

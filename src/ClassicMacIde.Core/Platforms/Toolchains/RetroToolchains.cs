@@ -261,27 +261,26 @@ public sealed record AmigaGccToolchain(string WslPrefix)
               (fps ? "-DRETRO_FPS=1 " : "") + (blitterTiles ? "-DRETRO_ASM_AMIGA_BLIT=1 " : "")
             : "";
         var flags = $"-O2 {(kickstart13 ? "-mcrt=nix13" : "-noixemul")} {(fixedPoint ? "-DSS_FIXED=1 " : "")}{graphicsFlags}";
-        string Wsl(string path) => $"\"$(wslpath '{path}')\"";
-        var script = $"export PATH={WslPrefix}/bin:$PATH && cd {Wsl(workingDirectory)} && ";
+        var script = $"export PATH={WslPrefix}/bin:$PATH && cd {WslShell.Path(workingDirectory)} && ";
         if (!sources.Any(CppSource.Is))
         {
-            script += $"m68k-amigaos-gcc {flags}-o {Wsl(outputPath)} " + string.Join(' ', sources.Select(Wsl)) + math;
+            script += $"m68k-amigaos-gcc {flags}-o {WslShell.Path(outputPath)} " + string.Join(' ', sources.Select(WslShell.Path)) + math;
         }
         else
         {
             // Each file goes to its own compiler; g++ links.
             var objects = Path.Combine(Path.GetDirectoryName(outputPath)!, "obj");
-            script += $"mkdir -p {Wsl(objects)} && ";
+            script += $"mkdir -p {WslShell.Path(objects)} && ";
             var names = new List<string>();
             foreach (var source in sources)
             {
-                var name = Wsl(Path.Combine(objects, Path.GetFileNameWithoutExtension(source) + ".o"));
+                var name = WslShell.Path(Path.Combine(objects, Path.GetFileNameWithoutExtension(source) + ".o"));
                 names.Add(name);
                 var compiler = CppSource.Is(source) ? $"m68k-amigaos-g++ {CppSource.Flags} " : "m68k-amigaos-gcc ";
-                script += $"{compiler}{flags}-c {Wsl(source)} -o {name} && ";
+                script += $"{compiler}{flags}-c {WslShell.Path(source)} -o {name} && ";
             }
 
-            script += $"m68k-amigaos-g++ {flags}{CppSource.Flags} -o {Wsl(outputPath)} " + string.Join(' ', names) + math;
+            script += $"m68k-amigaos-g++ {flags}{CppSource.Flags} -o {WslShell.Path(outputPath)} " + string.Join(' ', names) + math;
         }
 
         return new ToolCommand("wsl.exe", ["-e", "bash", "-lc", script], workingDirectory);
@@ -301,8 +300,8 @@ public sealed record AmigaGccToolchain(string WslPrefix)
     public ToolCommand CreateLvglBuild(string runtimeDirectory, string projectDirectory, string outputPath, string cpu = "68000", bool kickstart13 = false)
     {
         var script = $"export PATH={WslPrefix}/bin:$PATH && export AMIGA_GCC_PREFIX={WslPrefix} && export CPU={cpu} && " + (kickstart13 ? "export KICK13=1 && " : "") +
-                     $"bash \"$(wslpath '{runtimeDirectory}/build.sh')\" \"$(wslpath '{runtimeDirectory}')\" " +
-                     $"\"$(wslpath '{projectDirectory}')\" \"$(wslpath '{outputPath}')\"";
+                     $"bash {WslShell.Path(runtimeDirectory + "/build.sh")} {WslShell.Path(runtimeDirectory)} " +
+                     $"{WslShell.Path(projectDirectory)} {WslShell.Path(outputPath)}";
         return new ToolCommand("wsl.exe", ["-e", "bash", "-lc", script], projectDirectory);
     }
 }
