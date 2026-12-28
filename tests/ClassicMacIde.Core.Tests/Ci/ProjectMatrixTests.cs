@@ -23,6 +23,8 @@ namespace ClassicMacIde.Core.Tests;
 /// <item><c>CMS_PROJECT_MATRIX_ONLY</c>: comma-separated platform ids or <c>platform/profile</c> pairs.</item>
 /// <item><c>CMS_PROJECT_MATRIX_RUN=1</c>: try to verify a first frame on supported emulators.</item>
 /// <item><c>CMS_PROJECT_MATRIX_ONE_PROFILE=1</c>: the reduced run, one machine profile per platform.</item>
+/// <item><c>CMS_PROJECT_MATRIX_SKIP_PASSED</c>: <c>projects.json</c> files of earlier runs, separated by semicolons;
+/// what passed there is not run again. Use it to resume an interrupted run.</item>
 /// <item><c>CMS_PROJECT_MATRIX_GAMES=1</c>: include only the wizard's game templates.</item>
 /// <item><c>CMS_PROJECT_MATRIX_TEMPLATES</c>: comma-separated template ids.</item>
 /// <item><c>CMS_PROJECT_MATRIX_INVENTORY=1</c>: list combinations without building them.</item>
@@ -65,6 +67,15 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
             .Where(item => templates is null || templates.Contains(item.Template))
             .ToList();
         if (Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_ONE_PROFILE") == "1") items = OneProfilePerPlatform(items);
+        if (Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_SKIP_PASSED") is { Length: > 0 } earlier)
+        {
+            var passed = PassedIn(earlier.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(File.ReadAllText));
+            var before = items.Count;
+            items = items.Where(item => !passed.Contains((item.Platform.Id, item.Profile, item.Template))).ToList();
+            console.WriteLine($"{before - items.Count} of {before} combinations passed in an earlier run and are left out.");
+            if (items.Count == 0) return;
+        }
+
         Assert.NotEmpty(items);
         var results = new List<Result>();
         if (inventory)
@@ -116,6 +127,24 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         var chosen = items.GroupBy(item => item.Platform.Id)
             .ToDictionary(group => group.Key, group => group.GroupBy(item => item.Profile).MaxBy(profile => profile.Count())!.Key);
         return [.. items.Where(item => chosen[item.Platform.Id] == item.Profile)];
+    }
+
+    private static HashSet<(string Platform, string Profile, string Template)> PassedIn(IEnumerable<string> reports) =>
+        [.. reports.SelectMany(report => JsonDocument.Parse(report).RootElement.EnumerateArray())
+            .Where(result => result.GetProperty("Status").GetString() == "passed")
+            .Select(result => (result.GetProperty("Platform").GetString()!, result.GetProperty("Profile").GetString()!,
+                result.GetProperty("Template").GetString()!))];
+
+    [Fact]
+    public void OnlyWhatPassedEarlierIsLeftOut()
+    {
+        var passed = PassedIn([
+            """
+            [{"Platform":"c64","Profile":"c64-pal","Template":"hello","Status":"passed"},
+             {"Platform":"c64","Profile":"c64-pal","Template":"blank","Status":"skipped"}]
+            """]);
+
+        Assert.Equal([("c64", "c64-pal", "hello")], passed);
     }
 
     [Fact]

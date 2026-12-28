@@ -61,6 +61,10 @@ New pipeline** (or a scheduled one) and start the `projects-full` jobs you want.
 add the variable `CMS_FULL_MATRIX` with the value `1`. The runner does one job at a time, so other pipelines wait while
 the full run is busy.
 
+To resume an interrupted run, set `CMS_PROJECT_MATRIX_SKIP_PASSED` to the `projects.json` of the earlier run (several
+files are separated by semicolons). What passed there is left out. Use it only when the code of those platforms has not
+changed since.
+
 A failure never stops the run. **Skipped means not covered, not passed**; the report lists each with its reason.
 
 What the run does not prove: a template counts as started when its emulator is still running after eight seconds;
