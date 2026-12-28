@@ -4,6 +4,8 @@
 
 At the end you can design screens that show what the player needs, in one colour and in many.
 
+**In depth:** [background and reference for advanced readers](in-depth/18-interface.md).
+
 ## Words you need
 
 - **Interface**: everything the player sees and uses to understand and control the game.

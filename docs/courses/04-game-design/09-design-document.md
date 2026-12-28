@@ -4,6 +4,8 @@
 
 At the end you have a short document that another person could build your game from.
 
+**In depth:** [background and reference for advanced readers](in-depth/09-design-document.md).
+
 ## Words you need
 
 - **Design document** (specification): a written description of what the game is and how it behaves.

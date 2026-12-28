@@ -4,6 +4,8 @@
 
 At the end you can put the numbers of a game in a table and find a broken one.
 
+**In depth:** [background and reference for advanced readers](in-depth/15-economy.md).
+
 ## Words you need
 
 - **Economy**: the things that flow in a game: money, time, health, material, and how they change.

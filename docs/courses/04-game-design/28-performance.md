@@ -4,6 +4,8 @@
 
 At the end you know where the time goes and what a designer can do about it.
 
+**In depth:** [background and reference for advanced readers](in-depth/28-performance.md).
+
 ## Explanation
 
 Small machines draw slowly. Programs here often redraw only what changed (Starfall Guard redraws invader tiles only where

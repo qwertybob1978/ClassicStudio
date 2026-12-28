@@ -4,6 +4,8 @@
 
 At the end the numbers and texts of your game are in editable tables.
 
+**In depth:** [background and reference for advanced readers](in-depth/23-data-rules.md).
+
 ## Explanation
 
 [Lucky Reels](../../games/types/casino/slot-machine/lucky-reels.md) keeps symbols, reel strips, pay table and tuning in `reels.cmdata`. Card games use a

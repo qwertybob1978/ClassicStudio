@@ -4,6 +4,8 @@
 
 At the end you can sort games by what the player mostly does, and use that to find examples for your own idea.
 
+**In depth:** [background and reference for advanced readers](in-depth/02-genres.md).
+
 ## Words you need
 
 - **Genre**: a family of games with a similar feel, such as puzzle or shooter.

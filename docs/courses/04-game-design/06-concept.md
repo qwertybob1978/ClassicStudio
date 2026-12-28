@@ -4,6 +4,8 @@
 
 At the end you have chosen one idea and can say it in one sentence.
 
+**In depth:** [background and reference for advanced readers](in-depth/06-concept.md).
+
 ## Words you need
 
 - **Concept**: the short description of what the game is.

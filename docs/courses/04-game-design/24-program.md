@@ -4,6 +4,8 @@
 
 At the end you can find the main parts of a game program and change one.
 
+**In depth:** [background and reference for advanced readers](in-depth/24-program.md).
+
 ## Words you need
 
 - **Game state**: which part of the game is running: title, play, win, loss.

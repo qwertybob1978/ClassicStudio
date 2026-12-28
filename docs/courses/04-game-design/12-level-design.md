@@ -4,6 +4,8 @@
 
 At the end you have made three levels in an order that teaches.
 
+**In depth:** [background and reference for advanced readers](in-depth/12-level-design.md).
+
 ## Words you need
 
 - **Level**: one stage of a game with its own layout.

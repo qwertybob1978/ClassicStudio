@@ -4,6 +4,8 @@
 
 At the end you can list the feedback of a game and add what is missing.
 
+**In depth:** [background and reference for advanced readers](in-depth/05-feedback.md).
+
 ## Words you need
 
 - **Feedback**: what the game shows or plays to tell the player what happened.

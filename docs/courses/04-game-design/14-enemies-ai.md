@@ -4,6 +4,8 @@
 
 At the end you can describe an enemy behaviour as rules and predict it.
 
+**In depth:** [background and reference for advanced readers](in-depth/14-enemies-ai.md).
+
 ## Words you need
 
 - **AI** (artificial intelligence): in games, the rules that decide what a computer-controlled thing does.

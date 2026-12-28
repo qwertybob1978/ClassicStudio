@@ -2,6 +2,9 @@
 
 This course is about making a game that is worth playing. Parts A to C need **no programming**.
 
+**Read this too:** [AI and programming: why you still learn it yourself](../ai-and-programming.md)
+([in depth](../ai-and-programming-in-depth.md)).
+
 ## Why this comes before Unity or Unreal Engine
 
 A large game engine gives you drawing, physics, sound and tools. It does not tell you what your game should be. Goals,
@@ -18,60 +21,63 @@ it is not part of the repository.
 For parts A to C you need ClassicStudio to play the example games. For part D you need the IDE, and Open Watcom and
 DOSBox-X for MS-DOS builds (*Help > Install tools*).
 
+Every chapter has an **in-depth** page with background, history, reference tables and further reading. These pages
+are for advanced readers, are written in a more formal style, and are not needed to follow the course.
+
 ### Part A. What a game is
 
-| No. | Chapter | Worked example |
-|---|---|---|
-| 1 | [Play, goals, rules and challenge](01-play-goals-rules.md) | [example](solutions/01-play-goals-rules.md) |
-| 2 | [Genres and archetypes](02-genres.md) | [example](solutions/02-genres.md) |
-| 3 | [The core loop](03-core-loop.md) | [example](solutions/03-core-loop.md) |
-| 4 | [Meaningful choices, risk and reward](04-choices.md) | [example](solutions/04-choices.md) |
-| 5 | [Feedback](05-feedback.md) | [example](solutions/05-feedback.md) |
+| No. | Chapter | Worked example | In depth |
+|---|---|---|---|
+| 1 | [Play, goals, rules and challenge](01-play-goals-rules.md) | [example](solutions/01-play-goals-rules.md) | [in depth](in-depth/01-play-goals-rules.md) |
+| 2 | [Genres and archetypes](02-genres.md) | [example](solutions/02-genres.md) | [in depth](in-depth/02-genres.md) |
+| 3 | [The core loop](03-core-loop.md) | [example](solutions/03-core-loop.md) | [in depth](in-depth/03-core-loop.md) |
+| 4 | [Meaningful choices, risk and reward](04-choices.md) | [example](solutions/04-choices.md) | [in depth](in-depth/04-choices.md) |
+| 5 | [Feedback](05-feedback.md) | [example](solutions/05-feedback.md) | [in depth](in-depth/05-feedback.md) |
 
 ### Part B. From idea to concept
 
-| No. | Chapter | Worked example |
-|---|---|---|
-| 6 | [The concept: one sentence, fantasy, audience, platform](06-concept.md) | [example](solutions/06-concept.md) |
-| 7 | [Constraints as a design tool](07-constraints.md) | [example](solutions/07-constraints.md) |
-| 8 | [Scope: the smallest complete game](08-scope.md) | [example](solutions/08-scope.md) |
-| 9 | [The design document](09-design-document.md) | [example](solutions/09-design-document.md) |
-| 10 | [Paper prototypes and first playtests](10-paper-prototype.md) | [example](solutions/10-paper-prototype.md) |
+| No. | Chapter | Worked example | In depth |
+|---|---|---|---|
+| 6 | [The concept: one sentence, fantasy, audience, platform](06-concept.md) | [example](solutions/06-concept.md) | [in depth](in-depth/06-concept.md) |
+| 7 | [Constraints as a design tool](07-constraints.md) | [example](solutions/07-constraints.md) | [in depth](in-depth/07-constraints.md) |
+| 8 | [Scope: the smallest complete game](08-scope.md) | [example](solutions/08-scope.md) | [in depth](in-depth/08-scope.md) |
+| 9 | [The design document](09-design-document.md) | [example](solutions/09-design-document.md) | [in depth](in-depth/09-design-document.md) |
+| 10 | [Paper prototypes and first playtests](10-paper-prototype.md) | [example](solutions/10-paper-prototype.md) | [in depth](in-depth/10-paper-prototype.md) |
 
 ### Part C. Game design
 
-| No. | Chapter | Worked example |
-|---|---|---|
-| 11 | [Controls and feel](11-controls.md) | [example](solutions/11-controls.md) |
-| 12 | [Level design: teach, test, surprise](12-level-design.md) | [example](solutions/12-level-design.md) |
-| 13 | [Difficulty and progression](13-difficulty.md) | [example](solutions/13-difficulty.md) |
-| 14 | [Enemies and simple artificial intelligence](14-enemies-ai.md) | [example](solutions/14-enemies-ai.md) |
-| 15 | [Economies, numbers and balance](15-economy.md) | [example](solutions/15-economy.md) |
-| 16 | [Strategy and turns: maps, fog and victory](16-strategy.md) | [example](solutions/16-strategy.md) |
-| 17 | [Story, dialogue and investigation](17-story.md) | [example](solutions/17-story.md) |
-| 18 | [Screens and interface](18-interface.md) | [example](solutions/18-interface.md) |
+| No. | Chapter | Worked example | In depth |
+|---|---|---|---|
+| 11 | [Controls and feel](11-controls.md) | [example](solutions/11-controls.md) | [in depth](in-depth/11-controls.md) |
+| 12 | [Level design: teach, test, surprise](12-level-design.md) | [example](solutions/12-level-design.md) | [in depth](in-depth/12-level-design.md) |
+| 13 | [Difficulty and progression](13-difficulty.md) | [example](solutions/13-difficulty.md) | [in depth](in-depth/13-difficulty.md) |
+| 14 | [Enemies and simple artificial intelligence](14-enemies-ai.md) | [example](solutions/14-enemies-ai.md) | [in depth](in-depth/14-enemies-ai.md) |
+| 15 | [Economies, numbers and balance](15-economy.md) | [example](solutions/15-economy.md) | [in depth](in-depth/15-economy.md) |
+| 16 | [Strategy and turns: maps, fog and victory](16-strategy.md) | [example](solutions/16-strategy.md) | [in depth](in-depth/16-strategy.md) |
+| 17 | [Story, dialogue and investigation](17-story.md) | [example](solutions/17-story.md) | [in depth](in-depth/17-story.md) |
+| 18 | [Screens and interface](18-interface.md) | [example](solutions/18-interface.md) | [in depth](in-depth/18-interface.md) |
 
 ### Part D. Making the game
 
-| No. | Chapter | Worked example |
-|---|---|---|
-| 19 | [Project layout: assets apart from code](19-project-layout.md) | [example](solutions/19-project-layout.md) |
-| 20 | [Pictures: sprites, tiles and palette](20-pictures.md) | [example](solutions/20-pictures.md) |
-| 21 | [Levels and maps](21-levels-maps.md) | [example](solutions/21-levels-maps.md) |
-| 22 | [Sound and music](22-sound.md) | [example](solutions/22-sound.md) |
-| 23 | [Tables, text and rules as data](23-data-rules.md) | [example](solutions/23-data-rules.md) |
-| 24 | [The program: states, loop, input and collision](24-program.md) | [example](solutions/24-program.md) |
-| 25 | [Vectors and depth: flight and 3D games](25-vectors-depth.md) | [example](solutions/25-vectors-depth.md) |
+| No. | Chapter | Worked example | In depth |
+|---|---|---|---|
+| 19 | [Project layout: assets apart from code](19-project-layout.md) | [example](solutions/19-project-layout.md) | [in depth](in-depth/19-project-layout.md) |
+| 20 | [Pictures: sprites, tiles and palette](20-pictures.md) | [example](solutions/20-pictures.md) | [in depth](in-depth/20-pictures.md) |
+| 21 | [Levels and maps](21-levels-maps.md) | [example](solutions/21-levels-maps.md) | [in depth](in-depth/21-levels-maps.md) |
+| 22 | [Sound and music](22-sound.md) | [example](solutions/22-sound.md) | [in depth](in-depth/22-sound.md) |
+| 23 | [Tables, text and rules as data](23-data-rules.md) | [example](solutions/23-data-rules.md) | [in depth](in-depth/23-data-rules.md) |
+| 24 | [The program: states, loop, input and collision](24-program.md) | [example](solutions/24-program.md) | [in depth](in-depth/24-program.md) |
+| 25 | [Vectors and depth: flight and 3D games](25-vectors-depth.md) | [example](solutions/25-vectors-depth.md) | [in depth](in-depth/25-vectors-depth.md) |
 
 ### Part E. Finishing
 
-| No. | Chapter | Worked example |
-|---|---|---|
-| 26 | [Playtesting with other people](26-playtesting.md) | [example](solutions/26-playtesting.md) |
-| 27 | [Testing and debugging on the target](27-testing-debugging.md) | [example](solutions/27-testing-debugging.md) |
-| 28 | [Performance on small machines](28-performance.md) | [example](solutions/28-performance.md) |
-| 29 | [Release: manual, title screen, disk image and licences](29-release.md) | [example](solutions/29-release.md) |
-| 30 | [From here to Unity and Unreal](30-unity-unreal.md) | [example](solutions/30-unity-unreal.md) |
+| No. | Chapter | Worked example | In depth |
+|---|---|---|---|
+| 26 | [Playtesting with other people](26-playtesting.md) | [example](solutions/26-playtesting.md) | [in depth](in-depth/26-playtesting.md) |
+| 27 | [Testing and debugging on the target](27-testing-debugging.md) | [example](solutions/27-testing-debugging.md) | [in depth](in-depth/27-testing-debugging.md) |
+| 28 | [Performance on small machines](28-performance.md) | [example](solutions/28-performance.md) | [in depth](in-depth/28-performance.md) |
+| 29 | [Release: manual, title screen, disk image and licences](29-release.md) | [example](solutions/29-release.md) | [in depth](in-depth/29-release.md) |
+| 30 | [From here to Unity and Unreal](30-unity-unreal.md) | [example](solutions/30-unity-unreal.md) | [in depth](in-depth/30-unity-unreal.md) |
 
 ## Reading for the whole course
 

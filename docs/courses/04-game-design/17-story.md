@@ -4,6 +4,8 @@
 
 At the end you can design a small mystery in which clues lead to one answer.
 
+**In depth:** [background and reference for advanced readers](in-depth/17-story.md).
+
 ## Words you need
 
 - **Clue**: a piece of information that helps to reach the answer.

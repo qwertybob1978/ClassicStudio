@@ -4,6 +4,8 @@
 
 At the end you have a list of what is in, what is later and what is out.
 
+**In depth:** [background and reference for advanced readers](in-depth/08-scope.md).
+
 ## Words you need
 
 - **Scope**: everything the project must deliver.

@@ -4,6 +4,8 @@
 
 At the end you can tune a jump and explain what changed.
 
+**In depth:** [background and reference for advanced readers](in-depth/11-controls.md).
+
 ## Words you need
 
 - **Feel**: how the game responds to the hands of the player.

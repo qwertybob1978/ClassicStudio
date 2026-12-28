@@ -4,6 +4,8 @@
 
 At the end you can describe any game by its goal, its rules and its challenge, and tell a game from a toy.
 
+**In depth:** [background and reference for advanced readers](in-depth/01-play-goals-rules.md).
+
 ## Words you need
 
 - **Goal**: what the player tries to reach.

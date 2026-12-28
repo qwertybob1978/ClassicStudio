@@ -4,6 +4,8 @@
 
 At the end you have drawn your own tiles and sprites, also in one colour.
 
+**In depth:** [background and reference for advanced readers](in-depth/20-pictures.md).
+
 ## Words you need
 
 - **Sprite**: a small picture that moves over the background.

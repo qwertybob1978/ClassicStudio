@@ -4,6 +4,8 @@
 
 At the end your game has effects for its main events and, if you wish, a tune.
 
+**In depth:** [background and reference for advanced readers](in-depth/22-sound.md).
+
 ## Words you need
 
 - **Effect**: a short sound for one event.

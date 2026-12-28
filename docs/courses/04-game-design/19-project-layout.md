@@ -4,6 +4,8 @@
 
 At the end you can follow one asset from the editor into the built game.
 
+**In depth:** [background and reference for advanced readers](in-depth/19-project-layout.md).
+
 ## Words you need
 
 - **Asset**: a piece of content: picture, level, sound, table.

@@ -4,6 +4,8 @@
 
 At the end you have built your levels in an editor and checked them.
 
+**In depth:** [background and reference for advanced readers](in-depth/21-levels-maps.md).
+
 ## Explanation
 
 Different games use different editors: the **Data** editor for tables of rows (Depot Shift), the **Level** editor for

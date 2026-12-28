@@ -4,6 +4,8 @@
 
 At the end you can plan how your game gets harder.
 
+**In depth:** [background and reference for advanced readers](in-depth/13-difficulty.md).
+
 ## Words you need
 
 - **Difficulty**: how much skill or thought the game asks.

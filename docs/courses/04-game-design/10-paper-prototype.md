@@ -4,6 +4,8 @@
 
 At the end you have played your game on paper with another person and changed it.
 
+**In depth:** [background and reference for advanced readers](in-depth/10-paper-prototype.md).
+
 ## Words you need
 
 - **Prototype**: a quick, rough version made to answer a question.

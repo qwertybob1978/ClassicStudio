@@ -4,6 +4,8 @@
 
 At the end you can use the limits of a machine to make better decisions.
 
+**In depth:** [background and reference for advanced readers](in-depth/07-constraints.md).
+
 ## Words you need
 
 - **Constraint**: a limit you must work within: memory, screen, colours, keys, time.

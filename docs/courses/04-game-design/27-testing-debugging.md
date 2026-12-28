@@ -4,6 +4,8 @@
 
 At the end you can reproduce a fault, find it and keep it from coming back.
 
+**In depth:** [background and reference for advanced readers](in-depth/27-testing-debugging.md).
+
 ## Words you need
 
 - **Fault** (bug): behaviour that differs from what was intended.

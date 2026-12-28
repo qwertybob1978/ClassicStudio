@@ -4,6 +4,8 @@
 
 At the end you can judge whether a choice in a game is a real one.
 
+**In depth:** [background and reference for advanced readers](in-depth/04-choices.md).
+
 ## Words you need
 
 - **Meaningful choice**: the player can tell the options apart, the result differs, and no option is always best.

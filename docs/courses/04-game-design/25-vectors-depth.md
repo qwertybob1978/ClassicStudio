@@ -4,6 +4,8 @@
 
 At the end you know how the repository makes depth, and what it costs a designer.
 
+**In depth:** [background and reference for advanced readers](in-depth/25-vectors-depth.md).
+
 ## Words you need
 
 - **Wireframe**: a shape drawn with its edges only.

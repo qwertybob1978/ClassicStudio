@@ -4,6 +4,8 @@
 
 At the end you can explain how a map, hidden information and victory conditions shape strategy.
 
+**In depth:** [background and reference for advanced readers](in-depth/16-strategy.md).
+
 ## Words you need
 
 - **Fog of war**: parts of the map that the player cannot see.

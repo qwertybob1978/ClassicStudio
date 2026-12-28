@@ -4,6 +4,8 @@
 
 At the end you can draw the loop a player repeats, at the level of seconds and of minutes.
 
+**In depth:** [background and reference for advanced readers](in-depth/03-core-loop.md).
+
 ## Words you need
 
 - **Core loop**: the short cycle of actions that the player repeats: see, decide, act, get a result.

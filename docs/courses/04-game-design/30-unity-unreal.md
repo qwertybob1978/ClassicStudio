@@ -4,6 +4,8 @@
 
 At the end you can map what you learnt to a large game engine.
 
+**In depth:** [background and reference for advanced readers](in-depth/30-unity-unreal.md).
+
 ## Words you need
 
 - **Engine**: ready-made software for drawing, sound, physics and tools.

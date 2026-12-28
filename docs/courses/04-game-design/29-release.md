@@ -4,6 +4,8 @@
 
 At the end your game can be given to another person.
 
+**In depth:** [background and reference for advanced readers](in-depth/29-release.md).
+
 ## Words you need
 
 - **Release**: a version that you give to others.

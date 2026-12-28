@@ -4,6 +4,8 @@
 
 At the end you have run a structured playtest and decided what to change.
 
+**In depth:** [background and reference for advanced readers](in-depth/26-playtesting.md).
+
 ## Explanation
 
 Choose a few people who have not seen the game. Give them only what a real player gets. Watch, do not help. Write down
