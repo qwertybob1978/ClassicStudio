@@ -54,12 +54,12 @@ Without the word `virtual`, the type of the **pointer** decides which function r
 ```mermaid
 sequenceDiagram
     participant total_area
-    participant box as Box
-    participant triangle as Triangle
-    total_area->>box: area()
-    box-->>total_area: 60000
-    total_area->>triangle: area()
-    triangle-->>total_area: 25
+    participant b as Box
+    participant t as Triangle
+    total_area->>b: area()
+    b-->>total_area: 60000
+    total_area->>t: area()
+    t-->>total_area: 25
 ```
 
 ## What it costs
