@@ -151,24 +151,6 @@ editors that fit the project's platform and kind, and targets without a form des
 - **Ship**: disk, cartridge and tape images, real floppies through Greaseweazle and OpenCBM
   ([floppy hardware](docs/floppy-hardware.md)), and [video recording](docs/userManual.md#record-a-video-dos) of a program.
 
-## C++
-
-Programs can be written in C++98 on MS-DOS, Amiga, Atari ST, Macintosh and Acorn: no exceptions, run time type
-information or standard library.
-
-- **Games:** every portable game has a C++ edition as classes, offered by New Project as "..., C++", with the same
-  assets and editors as the C game.
-- **Applications:** the spreadsheet (Atari ST, Archimedes) and word processor (Atari ST) character-cell programs, the
-  MS-DOS Panels template "Multitasking desktop with C++ applications" (on [PanelsPP](platforms/panelspp/README.md), our
-  C++ window library) and copies of the Macintosh tutorial samples.
-- **IDE:** C++ colours, code completion, signature help, Build and Run.
-- **Course:** [C++ and object-oriented design](docs/courses/06-cpp/README.md), 35 chapters with tested solutions.
-
-Not yet in C++: the graphical spreadsheet and word processor (DOS, Amiga, Macintosh), the other word processor
-screens, the Macintosh and RISC OS desktop programs and the Amiga MOD tracker. Most C++ programs have been built, and
-tested on the PC or under DOSBox, but not run on the other machines. The full list is in the
-[C++ README](platforms/cpp/README.md). The C programs are unchanged.
-
 ## Supported platforms
 
 Each guide lists the templates, compiler, emulator, media and how far the platform is tested.
