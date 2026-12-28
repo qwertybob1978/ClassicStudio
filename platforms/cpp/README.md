@@ -114,7 +114,8 @@ the models have PC tests; they build with Open Watcom and ran under DOSBox-X.
 | Control panel, Tracker, RetroLink | `desktop/apps/app_*.c` | DOS (Amiga Panels has a Tracker) | done for DOS; RetroLink was not connected to a host |
 | Spreadsheet, character-cell program | `Apps/ss_text.c` | Atari ST, Archimedes | done (`apps/spreadsheet`): 24 runs of 20000 random keys give the same screens as the C program on a screen in memory; builds as the IDE does on both; not run on an emulator. The engine `sheet.c` and the terminal stay C |
 | Spreadsheet, graphical programs | `Apps/ss_dos.c`, `ss_amiga.c`, `ss_mac.c` | DOS, Amiga, Macintosh | not started |
-| Word processor | `Apps/wp_*.c` | same | not started |
+| Word processor, character-cell program | `Apps/wp_cpm_main.c` | Atari ST | done (`apps/wordprocessor`): 40 random key scripts give byte for byte the output of the C program; builds as the IDE does; not run on an emulator. `wp_core.c` stays C |
+| Word processor, other platforms | `Apps/wp_amiga.c`, `wp_dos_*.c`, `wp_mac.c` | DOS, Amiga, Macintosh | not started |
 | Macintosh and RISC OS desktop apps (Tune Deck, RetroLink, Wimp programs) | `platforms/mac/apps/`, `RiscOs/Wimp/` | Macintosh, Acorn | not started |
 | Tutorial samples | `tutorial/samples/` | Macintosh, Amiga | `samples/`: hello-mac, notepad, text-adventure, serial-terminal (classes with PC tests in `tests/test_samples.cpp`; Retro68 builds; not run). `designer_form.*` there is what the form designer writes for the C project. Amiga MOD tracker: not started |
 

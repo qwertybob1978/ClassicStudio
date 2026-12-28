@@ -1869,8 +1869,8 @@ MS-DOS, Amiga, Macintosh, Atari ST, Archimedes and Risc PC.
 4. Press **Build and Run**, as for any project. The platform's C++ compiler comes with the same toolchain as its C
    compiler (Open Watcom `wpp`, `m68k-amigaos-g++`, the Retro68 and Atari ST `g++`, the RISC OS `g++`).
 
-The **Spreadsheet** of Atari ST and Archimedes (desktop application) has a C++ template too, **Spreadsheet, C++**: the
-same screens and keys, with the formula engine `sheet.c` shared with the C program.
+The **Spreadsheet** of Atari ST and Archimedes and the **Word processor** of Atari ST (desktop applications) have C++
+templates too: the same screens and keys, with the engines `sheet.c` and `wp_core.c` shared with the C programs.
 
 Where the C game has a windowed (GEM, Wimp or Workbench), 640-wide or two-machine edition, the C++ template has it too:
 for example *Flip Fields, C++, two machines (graphics)*, which plays over a null-modem cable as described in

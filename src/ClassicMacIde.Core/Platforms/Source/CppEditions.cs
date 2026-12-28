@@ -14,11 +14,19 @@ public static class CppEditions
 
     private const string ResourcePrefix = "CppGames/";
 
-    /// <summary>The folder of platforms/cpp/apps/spreadsheet: the text-mode spreadsheet's screen as a class.</summary>
-    private const string SheetResourcePrefix = "CppApps/spreadsheet/";
+    /// <summary>
+    /// An application with a C++ edition: its folder in platforms/cpp/apps, the C sources that folder replaces (the
+    /// engine and the terminal stay C) and the platforms whose C program is the character-cell one that was copied.
+    /// </summary>
+    private sealed record App(string Folder, string[] Replaced, string[] Platforms);
 
-    /// <summary>The platforms whose C spreadsheet is the character-cell one (ss_text.c), which has the C++ edition.</summary>
-    private static bool HasSheet(string platformId) => platformId is "atari-st" or AcornComputers.ArchimedesId;
+    private static readonly Dictionary<string, App> AppEditions = new(StringComparer.Ordinal)
+    {
+        [Apps.SpreadsheetApp.TemplateId] = new("spreadsheet", ["main.c", "ss_text.c"], ["atari-st", AcornComputers.ArchimedesId]),
+        [Apps.WordProcessorTemplate.TemplateId] = new("wordprocessor", ["main.c"], ["atari-st"]),
+    };
+
+    private const string AppResourcePrefix = "CppApps/";
 
     /// <summary>The folders of platforms/cpp/link: the main.cpp of each two-machine edition.</summary>
     private const string LinkResourcePrefix = "CppLink/";
@@ -77,7 +85,7 @@ public static class CppEditions
         PortableGameTemplate.BaseId(DesktopEditions.BaseTemplate(LinkEditions.BaseTemplate(templateId)));
 
     private static bool Exists(string templateId) =>
-        templateId == Apps.SpreadsheetApp.TemplateId ||
+        AppEditions.ContainsKey(templateId) ||
         Games.ContainsKey(GameId(templateId)) && (!LinkEditions.Handles(templateId) || Linked.Contains(GameId(templateId)));
 
     public static bool Handles(string templateId) =>
@@ -87,16 +95,16 @@ public static class CppEditions
     /// <summary>The template an edition is made from; any other template id is returned as it is.</summary>
     public static string BaseTemplate(string templateId) => Handles(templateId) ? templateId[Prefix.Length..] : templateId;
 
-    /// <summary>The C++ editions of the games (and the text spreadsheet) in <paramref name="offered"/>, for a platform and hardware profile.</summary>
+    /// <summary>The C++ editions of the games (and the character-cell applications) in <paramref name="offered"/>, for a platform and hardware profile.</summary>
     public static IEnumerable<RetroProjectTemplate> Variants(string platformId, string hardwareId, IEnumerable<RetroProjectTemplate> offered) =>
         !Supports(platformId)
             ? []
             : offered.Where(template => Exists(template.Id) &&
-                    (template.Id != Apps.SpreadsheetApp.TemplateId || HasSheet(platformId)))
+                    (!AppEditions.TryGetValue(template.Id, out var app) || app.Platforms.Contains(platformId)))
                 .Select(template => new RetroProjectTemplate(
                     Prefix + template.Id,
                     Name(template.DisplayName),
-                    (template.Id == Apps.SpreadsheetApp.TemplateId ? "The same program" : "The same game") +
+                    (AppEditions.ContainsKey(template.Id) ? "The same program" : "The same game") +
                     " written in C++98 with classes (no exceptions, RTTI or standard library). " + template.Description,
                     template.SoftwareType));
 
@@ -116,9 +124,9 @@ public static class CppEditions
             throw new InvalidOperationException($"'{templateId}' has no main.c to replace with C++ sources.");
         }
 
-        if (BaseTemplate(templateId) == Apps.SpreadsheetApp.TemplateId)
+        if (AppEditions.TryGetValue(BaseTemplate(templateId), out var app))
         {
-            return ApplySheet(files, platformId);
+            return ApplyApp(files, app, platformId);
         }
 
         files.Remove(RidgefallProject.EngineFile); // Ridgefall's rules are a header of their own
@@ -164,19 +172,23 @@ public static class CppEditions
         return files;
     }
 
-    /// <summary>The engine (sheet.c) and the terminal of the machine stay C; ss_text.c is replaced by the C++ screen.</summary>
-    private static Dictionary<string, string> ApplySheet(Dictionary<string, string> files, string platformId)
+    private static Dictionary<string, string> ApplyApp(Dictionary<string, string> files, App app, string platformId)
     {
-        files.Remove("ss_text.c");
+        foreach (var replaced in app.Replaced)
+        {
+            files.Remove(replaced);
+        }
+
         var acorn = AcornComputers.Includes(platformId);
+        var prefix = AppResourcePrefix + app.Folder + "/";
         var assembly = typeof(CppEditions).Assembly;
         foreach (var resource in assembly.GetManifestResourceNames())
         {
             // The names keep the folder separator of the machine that built the assembly.
             var path = resource.Replace('\\', '/');
-            if (path.StartsWith(SheetResourcePrefix, StringComparison.Ordinal))
+            if (path.StartsWith(prefix, StringComparison.Ordinal))
             {
-                files[path[SheetResourcePrefix.Length..]] = Read(assembly, resource);
+                files[path[prefix.Length..]] = Read(assembly, resource);
             }
             else if (acorn && resource.StartsWith(ResourcePrefix + "common/", StringComparison.Ordinal) && !resource.EndsWith(".hpp", StringComparison.Ordinal))
             {

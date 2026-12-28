@@ -98,6 +98,17 @@ public sealed class CppEditionTests
     }
 
     [Fact]
+    public void TheAtariStWordProcessorHasACppEdition()
+    {
+        var platform = DesignerPlatforms.For("atari-st");
+        var files = platform.CreateProject("cpp-word-processor", "Words", platform.TargetProfiles.Single(p => p.Id == "atari-st-color")).SourceFiles;
+        Assert.Contains("main.cpp", files.Keys);
+        Assert.Contains("editor.cpp", files.Keys);
+        Assert.Contains("wp_core.c", files.Keys);
+        Assert.DoesNotContain("main.c", files.Keys);
+    }
+
+    [Fact]
     public void RidgefallIsOfferedInBothLanguagesOnThe386VgaProfile()
     {
         var platform = DesignerPlatforms.For("dos-x86");

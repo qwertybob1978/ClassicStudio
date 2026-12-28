@@ -1204,10 +1204,10 @@ Mars Conquest is the largest: C++ constant tables are duplicated in each file th
 includes `mars_maps.h`, and the DOS build adds `-zt=256` to move data out of the 64K default data segment (`build.bat`
 does so when `mars_engine.h` is present). Its save file is the same as the C game's.
 
-The character-cell spreadsheet is the one application with an edition (`cpp-spreadsheet`, Atari ST and Archimedes):
-`CppEditions.ApplySheet` replaces `ss_text.c` with the classes of `platforms/cpp/apps/spreadsheet`; `sheet.c` and
-`ss_term_*.c` stay. `build.py apps ide` compares it with the C program on the screen of
-`platforms/cpp/tests/sheet_golden_term.c` and builds it for both machines.
+The character-cell applications have editions too (`cpp-spreadsheet` on Atari ST and Archimedes, `cpp-word-processor`
+on Atari ST): `CppEditions.ApplyApp` replaces the C screen program with the classes of `platforms/cpp/apps/<name>`;
+the engines and terminals stay C. `build.py apps ide` compares each with its C program (same screens or the same
+terminal output for random keys) and builds it.
 
 ## Table games (board, cards, casino)
 

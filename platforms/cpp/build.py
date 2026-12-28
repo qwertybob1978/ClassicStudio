@@ -740,6 +740,41 @@ def samples(work):
         print(f"  mac: {name}.dsk {(build / (name + '.dsk')).stat().st_size} bytes")
 
 
+def word_golden(work):
+    """The C and the C++ word processor on stdin and stdout (WP_HOST): random keys, the same output."""
+    source = REPO / "src/ClassicMacIde.Core/Platforms/Source/Apps"
+    out = work / "apps" / "word-golden"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "wp_config.h").write_text("#define WP_CAPACITY 2000\n")
+    flags = ["-O1", "-DWP_HOST", "-I", out, "-I", source]
+    run(["gcc", "-std=gnu99", *flags, "-c", source / "wp_core.c", "-o", out / "core.o"], quiet=True)
+    run(["gcc", "-std=gnu99", *flags, source / "wp_cpm_main.c", out / "core.o", "-o", out / "c.exe"], quiet=True)
+    run(["g++", "-std=c++98", "-Wall", "-Wextra", "-Werror", "-pedantic", *flags,
+         *sorted((CPP / "apps" / "wordprocessor").glob("*.cpp")), out / "core.o", "-o", out / "cpp.exe"], quiet=True)
+    # Control keys of the commands, second letters, Enter, Esc, Backspace, text.
+    keys = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 24, 25, 27, 127]
+    letters = "abcdefg hijk lmnop qrstuvy BSDKRCFAVL.,"
+    total = 0
+    for seed in range(1, 41):
+        generator = random.Random(seed)
+        script = bytearray()
+        for _ in range(1500):
+            key = generator.choice(keys) if generator.random() < 0.35 else ord(generator.choice(letters))
+            script.append(key)
+            if key == 11 and generator.random() < 0.9:  # mostly not the commands that leave
+                script.append(ord(generator.choice("SRBKCYV")))
+        results = []
+        for program in ["c", "cpp"]:
+            folder = Path(tempfile.mkdtemp(prefix=program + "-", dir=out))
+            done = subprocess.run([str(out / (program + ".exe"))], cwd=folder, input=bytes(script),
+                                  capture_output=True, timeout=60)
+            results.append((done.returncode, done.stdout))
+        if results[0] != results[1] or results[0][0] != 0:
+            raise RuntimeError(f"word golden: seed {seed} differs")
+        total += len(results[0][1])
+    print(f"  golden: word processor, 40 key scripts, the same {total} bytes of terminal output")
+
+
 def apps(work):
     """The C++ applications template of MS-DOS Panels, made and built as the IDE does, in real and protected mode."""
     builder = Builder(work)
@@ -756,9 +791,11 @@ def apps(work):
     builder.generator_env = {
         "ATARI_GCC_HOME": os.environ.get("ATARI_GCC_HOME", r"G:\EMULATOR\atari-st\toolchain\mingw64"),
         "RISCOS_GCC": os.environ.get("RISCOS_GCC", "/mnt/g/EMULATOR/archimedes/toolchain/apcs26")}
-    for platform, profile in [("atari-st", "atari-st-color"), ("archimedes", "arc-a3000")]:
-        out = work / "apps" / ("sheet-" + platform)
-        builder.generate("project", platform, profile, "cpp-spreadsheet", "OUT", out=out)
+    for template, platform, profile in [("cpp-spreadsheet", "atari-st", "atari-st-color"),
+                                        ("cpp-spreadsheet", "archimedes", "arc-a3000"),
+                                        ("cpp-word-processor", "atari-st", "atari-st-color")]:
+        out = work / "apps" / (template + "-" + platform)
+        builder.generate("project", platform, profile, template, "OUT", out=out)
         plan = json.loads((out / "plan.json").read_text())
         if plan["Missing"]:
             raise RuntimeError(f"apps: missing {plan['Missing']}")
@@ -768,7 +805,7 @@ def apps(work):
             run([step["FileName"], *step["Arguments"]], cwd=step["WorkingDirectory"], env=step["Environment"],
                 quiet=True)
         program = out / "build" / "RunImage" if platform == "archimedes" else Path(plan["ProgramPath"])
-        print(f"  ide {platform}: spreadsheet {program.stat().st_size} bytes")
+        print(f"  ide {platform}: {template} {program.stat().st_size} bytes")
 
 
 def main():
@@ -786,6 +823,7 @@ def main():
         print("applications")
         try:
             sheet_golden(work)
+            word_golden(work)
             samples(work)
             apps(work)
         except (RuntimeError, subprocess.TimeoutExpired, StopIteration, OSError) as error:
