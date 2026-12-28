@@ -34,8 +34,8 @@ Read `platforms/panelspp/examples/stopwatch/`: `stopwatch.hpp` is the model, `st
 1. Run `python build.py 16`.
 2. Make a folder with a `main.cpp` holding `#include "dwm_backend.hpp"`, your window header and
    `PP_PROGRAM(TallyWindow)`.
-3. In a desktop project add the line `tally|Tally|cpp|tally` to `src/apps.cfg`, put the folder under `src/apps/`, and
-   press Build & Run. (Template **Multitasking desktop with C++ applications** shows the layout.)
+3. Make a project with the template **Multitasking desktop with C++ applications**. Put your folder at
+   `src/apps/tally`, add the line `tally|Tally|cpp|apps/tally` to `src/apps.cfg`, and press Build & Run.
 
 ## Exercises
 
