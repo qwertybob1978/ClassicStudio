@@ -93,6 +93,8 @@
 - [Development and validation](development.md) describes the host build and test commands and target evidence.
 - [Toolchains and emulators](toolchain-and-emulators.md) maps build and run workflows to target guides.
 - [ROMs and media](roms-and-media.md) identifies separately supplied system software and emulator media.
+- [The machines](machines.md): history, variations and special features of every machine, with a timeline and links to
+  the HomeComputerMuseum.
 - [Compatibility matrix](compatibility-matrix.md) summarizes recorded evidence and unverified profiles.
 - [Documentation review](documentation-review.md) records unresolved verification gaps.
 - [Open work](open-work.md) lists what is still to do, with progress.

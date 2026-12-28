@@ -254,6 +254,7 @@ source, see the [developer manual](docs/developerManual.md#build-the-windows-ins
 | Using the IDE | [Getting started](docs/getting-started.md), [user manual](docs/userManual.md), [tutorials](tutorial/README.md) |
 | Learning to program | [Six courses](docs/courses/README.md), by Maarten Roest; reuse with credit ([licence](docs/courses/LICENSE.md)) |
 | How it works | [Developer manual](docs/developerManual.md), [development and validation](docs/development.md) |
+| About the old machines | [The machines](docs/machines.md), with a timeline |
 | Everything else | The [documentation index](docs/README.md) |
 
 ## CICD Setup
