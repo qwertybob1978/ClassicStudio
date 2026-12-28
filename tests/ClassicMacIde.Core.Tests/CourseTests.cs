@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Basic;
 using ClassicMacIde.Core.Platforms;
@@ -15,7 +16,8 @@ namespace ClassicMacIde.Core.Tests;
 /// <list type="bullet">
 /// <item><c>&lt;!-- quote: path --&gt;</c>: an excerpt that must appear unchanged in that file of the repository.</item>
 /// <item><c>&lt;!-- program: group/file.c [dos] [ml] --&gt;</c>: a source file of a complete program. All files of a group are
-/// compiled together with gcc (unless <c>dos</c>) and Open Watcom, warnings are errors. With <c>rtos</c> the single file is a
+/// compiled together with gcc (unless <c>dos</c>) and Open Watcom, warnings are errors. A group of <c>.cpp</c> files is C++98 and
+/// built with g++ and Watcom's C++ compiler. With <c>rtos</c> the single file is a
 /// FreeRTOS program, built with the build file of course 3; this needs Open Watcom and the FreeRTOS kernel.</item>
 /// <item><c>&lt;!-- input: group --&gt;</c> and <c>&lt;!-- output: group --&gt;</c>: keyboard input and the exact output of that program.</item>
 /// <item><c>&lt;!-- project: name templateId profileId --&gt;</c>: a fresh DOS project of the IDE, followed by any number of
@@ -24,6 +26,8 @@ namespace ClassicMacIde.Core.Tests;
 /// translated to C and compiled with gcc; with an <c>output</c> block it is also run (the <c>input</c> block is what is typed),
 /// and Open Watcom builds it for MS-DOS. With <c>c64</c> it is only checked and translated for the Commodore 64.</item>
 /// </list>
+/// The programs in <c>06-cpp/solutions</c> are built and run too, and every <c>mermaid</c> block must be a simple diagram that
+/// older renderers can draw.
 /// The compilers are optional on a machine: without them the text checks still run.
 /// </summary>
 public sealed class CourseTests
@@ -365,10 +369,15 @@ public sealed class CourseTests
                 return;
             }
 
-            var sources = program.Files.Select(file => file.Name).Where(name => name.EndsWith(".c", StringComparison.Ordinal)).ToArray();
-            if (!program.DosOnly && GameHost.Gcc is { } gcc)
+            var cpp = program.Files.Any(file => file.Name.EndsWith(".cpp", StringComparison.Ordinal));
+            var extension = cpp ? ".cpp" : ".c";
+            var sources = program.Files.Select(file => file.Name).Where(name => name.EndsWith(extension, StringComparison.Ordinal))
+                .ToArray();
+            var host = cpp ? Gxx : GameHost.Gcc;
+            if (!program.DosOnly && host is { } compiler)
             {
-                var compile = Run(gcc, directory, ["-std=c99", "-Wall", "-Wextra", "-Werror", "-o", "host.exe", .. sources]);
+                string[] flags = cpp ? ["-std=c++98", "-Wall", "-Wextra", "-Werror", "-pedantic"] : ["-std=c99", "-Wall", "-Wextra", "-Werror"];
+                var compile = Run(compiler, directory, [.. flags, "-o", "host.exe", .. sources]);
                 Assert.True(compile.ExitCode == 0, compile.Output);
                 if (program.Output is not null)
                 {
@@ -379,8 +388,10 @@ public sealed class CourseTests
 
             if (Watcom is { } watcom)
             {
+                string[] language = cpp ? [] : ["-za99"];
                 var compile = Run(Path.Combine(watcom, "binnt64", "wcl.exe"), directory,
-                    ["-q", "-bt=dos", "-za99", "-wx", "-we", "-m" + program.Model[1], "-fe=dos.exe", .. sources], environment: WatcomEnvironment(watcom));
+                    ["-q", "-bt=dos", .. language, "-wx", "-we", "-m" + program.Model[1], "-fe=dos.exe", .. sources],
+                    environment: WatcomEnvironment(watcom));
                 Assert.True(compile.ExitCode == 0, compile.Output);
             }
         }
@@ -388,6 +399,103 @@ public sealed class CourseTests
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    private static string? Gxx =>
+        GameHost.Gcc is { } gcc && Path.GetDirectoryName(gcc) is { } bin && File.Exists(Path.Combine(bin, "g++.exe"))
+            ? Path.Combine(bin, "g++.exe")
+            : null;
+
+    public static TheoryData<string> CppSolutionNames()
+    {
+        var data = new TheoryData<string>();
+        var folder = Root is null ? null : Path.Combine(Root, "docs", "courses", "06-cpp", "solutions");
+        if (folder is null || !Directory.Exists(folder))
+        {
+            return data;
+        }
+
+        foreach (var path in Directory.GetFiles(folder, "ch*.cpp").Order(StringComparer.Ordinal))
+        {
+            data.Add(Path.GetFileName(path));
+        }
+
+        return data;
+    }
+
+    /// <summary>The same build as <c>solutions/build.py</c>: chapters 16 to 23 also compile PanelsPP with its fake backend.</summary>
+    [Theory]
+    [MemberData(nameof(CppSolutionNames))]
+    public void CppCourseSolutionBuildsAndPasses(string name)
+    {
+        if (Gxx is not { } compiler)
+        {
+            return;
+        }
+
+        var solutions = Path.Combine(Root!, "docs", "courses", "06-cpp", "solutions");
+        var panels = Path.Combine(Root!, "platforms", "panelspp");
+        var chapter = int.Parse(name.AsSpan(2, 2), CultureInfo.InvariantCulture);
+        var standard = name.EndsWith("_cpp11.cpp", StringComparison.Ordinal) ? "-std=c++11" : "-std=c++98";
+        var arguments = new List<string>
+        {
+            standard, "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", solutions, Path.Combine(solutions, name),
+        };
+        if (chapter is >= 16 and <= 23)
+        {
+            arguments.AddRange(["-I", Path.Combine(panels, "include"), "-I", Path.Combine(panels, "tests")]);
+            arguments.AddRange(Directory.GetDirectories(Path.Combine(panels, "examples")).Select(folder => "-I" + folder));
+            arguments.AddRange(Directory.GetFiles(Path.Combine(panels, "src"), "*.cpp"));
+        }
+
+        var directory = Directory.CreateTempSubdirectory("cms-course-").FullName;
+        try
+        {
+            var program = Path.Combine(directory, "solution.exe");
+            var compile = Run(compiler, directory, [.. arguments, "-o", program]);
+            Assert.True(compile.ExitCode == 0, compile.Output);
+            var run = Run(program, directory, []);
+            Assert.True(run.ExitCode == 0, run.Output);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>Only the diagram types and syntax that old Mermaid renderers draw.</summary>
+    [Fact]
+    public void MermaidDiagramsUseSimpleSyntax()
+    {
+        string[] types = ["flowchart", "graph", "classDiagram", "sequenceDiagram", "stateDiagram-v2"];
+        string[] banned = ["%%{", "classDef", "linkStyle", "style ", "namespace ", "note for", "click ", "~", "<br"];
+        var problems = new List<string>();
+        foreach (var page in Content.Value.Pages)
+        {
+            var lines = Normalise(File.ReadAllText(Path.Combine(Root!, "docs", "courses", page))).Split('\n');
+            for (var index = 0; index < lines.Length; index++)
+            {
+                if (lines[index].Trim() != "```mermaid")
+                {
+                    continue;
+                }
+
+                var block = lines.Skip(index + 1).TakeWhile(line => line.Trim() != "```").ToList();
+                index += block.Count + 1;
+                var first = block.Count > 0 ? block[0].Split(' ')[0] : "";
+                if (index >= lines.Length || !types.Contains(first))
+                {
+                    problems.Add($"{page}: a mermaid block is not closed or has the type '{first}'");
+                }
+
+                problems.AddRange(block
+                    .Where(line => banned.Any(word => line.TrimStart().StartsWith(word, StringComparison.Ordinal))
+                        || line.Contains('~') || line.Contains("<br", StringComparison.Ordinal) || line.Any(char.IsSurrogate))
+                    .Select(line => $"{page}: not simple enough: {line.Trim()}"));
+            }
+        }
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
     private static void BuildRtosProgram(string source, string directory)
