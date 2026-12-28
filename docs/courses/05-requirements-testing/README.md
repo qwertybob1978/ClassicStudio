@@ -5,6 +5,9 @@ accepted release. The course uses ClassicStudio, its games and its spreadsheet.
 
 One example runs through the course: a teacher asks for a `MEDIAN` function in the spreadsheet.
 
+**Read this too:** [AI and programming: why you still learn it yourself](../ai-and-programming.md)
+([in depth](../ai-and-programming-in-depth.md)).
+
 ## Before you start
 
 - You can read C. [Course 1](../01-c/README.md) is enough.

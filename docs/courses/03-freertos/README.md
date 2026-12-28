@@ -5,6 +5,9 @@ activities of one program "at the same time" and decides which one runs next. Th
 MS-DOS PC in DOSBox. The large example is **MS-DOS Panels**, the window system of this repository, where every program
 is one FreeRTOS task.
 
+**Read this too:** [AI and programming: why you still learn it yourself](../ai-and-programming.md)
+([in depth](../ai-and-programming-in-depth.md)).
+
 ## Before you start
 
 - You know C: functions, pointers, structures. [Course 1](../01-c/README.md) gives this.

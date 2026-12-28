@@ -14,6 +14,9 @@ DOSBox is free and needs no system disk, so everyone can install it.
 | [5. From requirements to testing](05-requirements-testing/README.md) | people who plan and deliver software | course 1 or equal knowledge of C |
 | [6. C++ and object-oriented design](06-cpp/README.md) | readers who know C | course 1 or equal knowledge |
 
+Every course shares one more chapter: [AI and programming: why you still learn it yourself](ai-and-programming.md), with an
+[advanced version](ai-and-programming-in-depth.md).
+
 ## Where to start
 
 - You have never written a program: start with [course 1](01-c/README.md), or with [course 2](02-retrobasic/README.md)

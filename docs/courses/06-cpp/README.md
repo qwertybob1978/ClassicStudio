@@ -8,6 +8,9 @@ The language is **C++98**, the older version of C++ that our compilers for old m
 use [PanelsPP](../../../platforms/panelspp/README.md), our own library for windows. A **compiler** is a program that
 turns the text you write into a program that a computer can run.
 
+**Read this too:** [AI and programming: why you still learn it yourself](../ai-and-programming.md)
+([in depth](../ai-and-programming-in-depth.md)).
+
 ## How a chapter works
 
 Each chapter starts with a **goal**. Then comes the explanation, with code from this repository, and pictures where they

@@ -6,6 +6,9 @@ experience in programming. You need a Windows computer and some patience with yo
 The programs run under MS-DOS in **DOSBox**. The compiler is **Open Watcom**. A **compiler** is a program that turns
 the text you write into a program that a computer can run.
 
+**Read this too:** [AI and programming: why you still learn it yourself](../ai-and-programming.md)
+([in depth](../ai-and-programming-in-depth.md)).
+
 ## Chapters
 
 | # | Chapter | Exercise ground |
