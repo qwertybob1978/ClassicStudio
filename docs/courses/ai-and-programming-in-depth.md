@@ -130,8 +130,8 @@ A practical agreement for yourself or a class:
 
 ## A note on how this page was made
 
-It was drafted with an AI assistant and is meant to be checked and owned by a person, which is the practice it
-recommends. The quotations were taken from the pages listed below; follow the links before repeating them.
+I was drafted with an AI assistant, and because we practice what we preached redacted by hand.
+The materials used to create this were documents gathered in a personal repository but made fit for this purpose.
 
 ## References
 
