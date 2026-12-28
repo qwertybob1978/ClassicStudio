@@ -31,7 +31,8 @@ against their C programs, the samples' classes and Retro68 builds, the desktop t
 
 ## Build and test
 
-ClassicStudio must have been built once (the exporter references `src/ClassicMacIde.Cli/bin/Debug`).
+ClassicStudio must have been built (the exporter references `src/ClassicMacIde.Cli/bin/Debug`). Build it again after a
+change to the C game sources: an old build gives `golden` the old C code, and it then reports differences that are not there.
 
 ```
 python platforms/cpp/build.py <program|all> <step...> --work <folder outside the repository>
