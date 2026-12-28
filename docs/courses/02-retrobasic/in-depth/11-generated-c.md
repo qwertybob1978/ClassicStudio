@@ -62,8 +62,7 @@ rb_done1: ;
 
 Loop variables of the main program are `static`: they have fixed addresses, which is what a 6502 handles best.
 
-The overflow guard described in the chapter is absent here: the emitter knows that the limit 10 is far from 32767 and
-leaves the test out. With a variable limit you will find an extra `if (... > 32766) goto ...`.
+No overflow check appears here: the emitter knows that the limit 10 is far from 32767 and leaves the test out. With a variable limit you will find an extra `if (... > 32766) goto ...`.
 
 ## The runtime
 

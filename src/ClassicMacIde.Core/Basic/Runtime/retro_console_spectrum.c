@@ -119,6 +119,8 @@ int rcon_hw_key(void)
     return key >= 32 && key < 127 ? key : 0;
 }
 
+const unsigned char rcon_hw_clock = 1;
+
 unsigned int rcon_hw_seconds(void)
 {
     return (unsigned int)(FRAMES - started) / 50u;

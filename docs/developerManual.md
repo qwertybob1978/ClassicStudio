@@ -1413,7 +1413,7 @@ What BASIC needs from the machine is a C library that any C program can use. The
 | Text console | `retro_console.h` | open and close, text output, cursor, colours, keys, line input, seconds, sleep, entropy, beep |
 | Random numbers | `retro_random.h` | `rrnd_seed`, `rrnd_next`, `rrnd_below`: the same sequence on every compiler |
 | Integer mathematics | `retro_math.h` | `retro_isqrt` |
-| Text files | `retro_file.h` | up to four numbered files: open, write, read a line or a comma separated item, end of file, remove |
+| Text files | `retro_file.h` | up to four numbered files: open, write (also a quoted value, quotes doubled), read a line or a comma separated item (`RFILE_E_LENGTH` when it does not fit, never a silent cut), end of file, remove |
 | Windows | `retro_window.h` | windows, menus, controls, properties, events, a timer, message, question and input boxes |
 
 A C program that uses the windows:
@@ -1459,7 +1459,8 @@ BASIC console yet; the MS-DOS LVGL forms need the FreeRTOS build and are not off
 The console has one core (`retro_console.c`, `retro_console_input.c`, `retro_console_time.c`) and one backend per
 machine family: `retro_console_{dos,amiga,cbm,apple,atari,atmos,bbc,cpc,cpm,msx,spectrum,desk,stdio}.c` (`desk`: a
 window on GEM and the Wimp). `stdio` is for the
-host tests. `rb_*` files are the BASIC-only part (strings, `PRINT` formatting, `INPUT`, `DATA`); they never touch
+host tests. Each backend says in `rcon_hw_clock` whether its machine has a clock; without one `rcon_sleep()` returns at
+once, with one it waits, also in the first second. `rb_*` files are the BASIC-only part (strings, `PRINT` formatting, `INPUT`, `DATA`); they never touch
 hardware themselves (a test checks this). All runtime files carry the GPLv3 header with a runtime linking exception,
 whose wording awaits legal advice.
 
@@ -1492,6 +1493,7 @@ A new platform needs a `retro_console_<name>.c` backend and a line in `BasicTarg
 - `tests/ClassicMacIde.Core.Tests/Basic/Conformance/*.bas` with `.out` (and optional `.in` key script): each program
   runs on the host with gcc, in `sim65` (cc65) and in `z88dk-ticks` (Z88DK) and must print the same text.
   `CMS_UPDATE_BASIC_EXPECTED=1` rewrites the `.out` files from the gcc run.
+- `RuntimeLibraryTests` calls the C libraries from C with the host compiler (the console with a fake backend).
 - `TargetBuildTests` compiles a program using every statement, and the adventure template, with every distinct
   compiler command of the hardware profiles (profiles that differ only in graphics card or screen mode share one). The
   disk and system image steps are not run. The window application template and the file program are compiled once per

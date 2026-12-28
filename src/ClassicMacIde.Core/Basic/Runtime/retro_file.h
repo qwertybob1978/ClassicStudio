@@ -17,6 +17,8 @@
 #define RFILE_APPEND 2
 
 /* Results: 0, or one of these (GW-BASIC's error numbers). */
+#define RFILE_E_DATA    13   /* text after the closing quote of a quoted value */
+#define RFILE_E_LENGTH  15   /* a line or value does not fit the buffer */
 #define RFILE_E_NUMBER  52   /* a file number out of range or not open */
 #define RFILE_E_MISSING 53
 #define RFILE_E_MODE    54   /* reading a file opened for writing, or the reverse */
@@ -28,11 +30,16 @@ int rfile_open(int number, const char *name, int mode);
 void rfile_close(int number);
 void rfile_close_all(void);
 int rfile_write(int number, const char *text);
+/* Writes a value in quotes, with every quote inside it doubled, so that rfile_read_item() reads it back. */
+int rfile_write_quoted(int number, const char *text);
 /* The text written on the current line so far (for column alignment). */
 int rfile_column(int number);
-/* Reads the rest of a line without its end; at most size - 1 characters are kept. */
+/* Reads the rest of a line without its end. A line longer than size - 1 characters is read to its end, the buffer
+ * holds its start and the result is RFILE_E_LENGTH: nothing is cut silently. */
 int rfile_read_line(int number, char *buffer, int size);
-/* Reads a value: up to a comma or the line end; quotes around it are removed. */
+/* Reads a value: up to a comma or the line end, without leading spaces. Quotes around it are removed and "" inside
+ * them is one quote. A value longer than size - 1 characters gives RFILE_E_LENGTH (the buffer holds its start), and
+ * anything but spaces between the closing quote and the separator RFILE_E_DATA; the whole value is still consumed. */
 int rfile_read_item(int number, char *buffer, int size);
 /* 1 when nothing is left to read. */
 int rfile_eof(int number);

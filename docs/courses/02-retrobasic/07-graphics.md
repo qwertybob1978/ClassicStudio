@@ -93,7 +93,8 @@ VICE emulator. On DOS the same program says that there is none:
 
 ## Common mistakes
 
-- Printing in the last column of the last row can scroll the screen.
+- Printing after the last column of the last row. The screen does not scroll at once, but the next thing that you print
+  starts a new line, and then everything moves up. So end that `PRINT` with `;` and use `LOCATE` before you print again.
 - Forgetting to erase the old position: the shape leaves a trail.
 
 ## Solutions

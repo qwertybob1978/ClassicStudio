@@ -16,10 +16,10 @@ void rcon_sleep(unsigned int seconds)
     unsigned int start = rcon_hw_seconds();
     unsigned int now = start;
     if (rcon_key()) return;
+    if (!rcon_hw_clock) return;
     while (seconds && now - start < seconds) {
         if (rcon_key()) return;
         now = rcon_hw_seconds();
-        if (now == 0 && start == 0 && rcon_polls > 60000u) return; /* no clock */
     }
 }
 

@@ -17,6 +17,12 @@ At the end you have made a RetroBASIC project, run it in DOSBox and changed it.
 2. Choose the platform *MS-DOS (FreeRTOS + LVGL)*, the version *MS-DOS 8088 (640 KB, 16-bit)* with Hercules, the software type **Desktop application**, and
    the template **RetroBASIC program**.
 3. Give a name and a folder, then create it.
+4. Choose **Run > Processor (compile for) > Intel 8088 / 8086**. Then choose
+   **Run > Math coprocessor > Automatic**.
+
+Why step 4? The Hercules version normally makes programs for a newer processor, the NEC V20, with a math chip (the
+8087). Such a program does not run on a real PC or XT with an 8088. With these two choices your program runs on every
+PC.
 
 Your program is in `src/main.bas`. Open it in the **Code** editor.
 

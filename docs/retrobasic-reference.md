@@ -132,12 +132,15 @@ STATIC name [AS type] [, ...]
 
 **Machines:** All.
 
-**Notes:** Other local variables start empty on every call.
+**Notes:** Other local variables start empty on every call. Write one call on a line: in `Count : Count` the first `Count:` is
+a label (see GOTO).
 
 **Example**
 
 ```basic
-Count : Count : Count
+Count
+Count
+Count
 SUB Count
   STATIC n
   n = n + 1
@@ -627,7 +630,8 @@ GOTO label
 
 **Machines:** All.
 
-**Notes:** A jump may leave blocks but not enter one. Lines run in the order written; line numbers do not sort them.
+**Notes:** A jump may leave blocks but not enter one. Lines run in the order written; line numbers do not sort them. A name
+with a colon behind it at the start of a line is always a label, also when a SUB has that name.
 
 **Example**
 
@@ -2487,7 +2491,8 @@ WRITE #n, [item [, item]...]
 
 **Machines:** MS-DOS, Amiga, Commodore 64/128/PET/VIC-20/Plus/4, Apple II, CP/M, Osborne 1, Atari 8-bit, Atari ST.
 
-**Notes:** PRINT # writes as PRINT shows on the screen. WRITE # separates items with commas and quotes strings, so INPUT # reads them back exactly.
+**Notes:** PRINT # writes text as PRINT does, but a number without the spaces around it, so put a `" "` between numbers. WRITE # separates items with commas, quotes strings and doubles a quote
+inside a string, so INPUT # reads them back exactly. A string that holds a line break cannot be read back.
 
 **Example**
 
@@ -2516,7 +2521,10 @@ LINE INPUT #n, string
 
 **Machines:** MS-DOS, Amiga, Commodore 64/128/PET/VIC-20/Plus/4, Apple II, CP/M, Osborne 1, Atari 8-bit, Atari ST.
 
-**Notes:** INPUT # reads items separated by commas or line ends; a quoted item may hold commas. Reading past the end is error 62.
+**Notes:** INPUT # reads items separated by commas or line ends; a quoted item may hold commas, and `""` inside it is one quote.
+Nothing is cut or changed silently: a value longer than the string is error 15 (also for LINE INPUT #); text that is not a
+whole number from -32768 to 32767, or text after a closing quote, is error 13; a number outside 0 to 255 for a BYTE is error 6.
+An empty item reads as 0. Reading past the end is error 62.
 
 **Example**
 

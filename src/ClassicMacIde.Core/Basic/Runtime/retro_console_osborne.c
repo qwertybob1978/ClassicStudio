@@ -107,6 +107,8 @@ int rcon_hw_key(void)
     return c >= 32 && c < 127 ? c : 0;
 }
 
+const unsigned char rcon_hw_clock = 0;
+
 unsigned int rcon_hw_seconds(void)
 {
     return 0;

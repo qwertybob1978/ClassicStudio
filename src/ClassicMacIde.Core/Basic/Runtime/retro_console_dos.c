@@ -123,6 +123,8 @@ int rcon_hw_key(void)
     return key;
 }
 
+const unsigned char rcon_hw_clock = 1;
+
 unsigned int rcon_hw_seconds(void)
 {
     return (unsigned int)(time(NULL) - started);

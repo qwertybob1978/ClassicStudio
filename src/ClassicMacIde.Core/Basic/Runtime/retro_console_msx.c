@@ -97,6 +97,8 @@ int rcon_hw_key(void)
     return key >= 32 && key < 127 ? (int)key : 0;
 }
 
+const unsigned char rcon_hw_clock = 1;
+
 unsigned int rcon_hw_seconds(void)
 {
     return (unsigned int)(MSX_JIFFY - started) / 50u;

@@ -117,8 +117,8 @@ When a command fails, say why: "You see no lamp here" teaches the player more th
 
 Save the state and nothing else: the room, the places of the things, the flags. Write them with `WRITE #` in a fixed
 order, preceded by a version number, so that a later version of your game can recognize an old file. Check what you read
-back (is the room between 1 and `Rooms`?), since a file read is lenient, as
-[chapter 6](06-data-and-files.md) shows.
+back (is the room between 1 and `Rooms`?): `INPUT #` rejects what is not a number (see
+[chapter 6](06-data-and-files.md)), but it cannot know which numbers make sense in your game.
 
 ## Testing
 

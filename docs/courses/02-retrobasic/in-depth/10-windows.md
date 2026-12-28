@@ -118,7 +118,7 @@ The program never shows its window: properties work before `SHOW`.
 
 ## The cost
 
-A window library is real code. Built for DOS with the switches of chapter 1, the shopping list is 31,714 bytes against
+A window library is real code. Built for DOS with the switches given on the page for chapter 1, the shopping list is 31,714 bytes against
 14,328 for the small loop of chapter 11. On the VIC-20 and the BBC Micro it does not fit at all.
 
 ## Design advice

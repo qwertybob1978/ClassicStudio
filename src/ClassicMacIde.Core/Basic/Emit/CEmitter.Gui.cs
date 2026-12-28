@@ -297,7 +297,7 @@ public sealed partial class CEmitter
             var reference = Reference(target);
             if (input.WholeLine) Line($"rb_file_line({channel}, {reference}, {Capacity(target.Variable!)}, {Here});");
             else if (target.Type.IsString) Line($"rb_file_item({channel}, {reference}, {Capacity(target.Variable!)}, {Here});");
-            else if (target.Type.Kind == BasicTypeKind.Byte) Line($"{reference} = (rb_u8)rb_file_read_number({channel}, {Here});");
+            else if (target.Type.Kind == BasicTypeKind.Byte) Line($"{reference} = rb_file_read_byte({channel}, {Here});");
             else Line($"{reference} = rb_file_read_number({channel}, {Here});");
         }
     }

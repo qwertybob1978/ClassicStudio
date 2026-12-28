@@ -4,6 +4,7 @@
  * RetroBASIC runtime linking exception: you may link this file with your program and distribute the result under
  * terms of your choice. (The wording of the exception awaits legal advice.)
  */
+#include <string.h>
 #include "rb_file.h"
 
 static void check(int result, int line, unsigned char file)
@@ -28,9 +29,7 @@ void rb_file_text(rb_i16 number, const char *text, int line, unsigned char file)
 
 void rb_file_quoted(rb_i16 number, const char *text, int line, unsigned char file)
 {
-    check(rfile_write(number, "\""), line, file);
-    check(rfile_write(number, text), line, file);
-    check(rfile_write(number, "\""), line, file);
+    check(rfile_write_quoted(number, text), line, file);
 }
 
 void rb_file_number(rb_i16 number, rb_i16 value, int line, unsigned char file)
@@ -71,15 +70,40 @@ void rb_file_item(rb_i16 number, char *buffer, unsigned char capacity, int line,
 
 rb_i16 rb_file_read_number(rb_i16 number, int line, unsigned char file)
 {
-    static char text[16];
+    static char text[32];
     const char *at = text;
-    unsigned int value = 0;
-    unsigned char negative;
-    check(rfile_read_item(number, text, (int)sizeof text), line, file);
-    negative = (unsigned char)(*at == '-');
-    if (*at == '-' || *at == '+') ++at;
-    while (*at >= '0' && *at <= '9') value = value * 10u + (unsigned int)(*at++ - '0');
+    unsigned int value = 0, base = 10, digit, limit;
+    unsigned char negative = 0;
+    int result = rfile_read_item(number, text, (int)sizeof text);
+    check(result == RFILE_E_LENGTH ? RB_E_TYPE : result, line, file);
+    /* As for INPUT, spaces behind a number do not count. */
+    limit = strlen(text);
+    while (limit && (text[limit - 1] == ' ' || text[limit - 1] == '\t')) text[--limit] = 0;
+    if (!limit) return 0;
+    /* What rb_parse() accepts; its own file would bring the whole string library to a small machine. */
+    if (*at == '-' || *at == '+') negative = (unsigned char)(*at++ == '-');
+    if (at[0] == '&' && (at[1] == 'H' || at[1] == 'h')) {
+        base = 16;
+        at += 2;
+    }
+    limit = base == 16 ? 0xFFFFu : negative ? 32768u : 32767u;
+    if (!*at) rb_error(RB_E_TYPE, line, file);
+    for (; *at; ++at) {
+        digit = 16;
+        if (*at >= '0' && *at <= '9') digit = (unsigned int)(*at - '0');
+        else if (*at >= 'A' && *at <= 'F') digit = (unsigned int)(*at - 'A' + 10);
+        else if (*at >= 'a' && *at <= 'f') digit = (unsigned int)(*at - 'a' + 10);
+        if (digit >= base || value > (limit - digit) / base) rb_error(RB_E_TYPE, line, file);
+        value = value * base + digit;
+    }
     return (rb_i16)(negative ? 0u - value : value);
+}
+
+rb_u8 rb_file_read_byte(rb_i16 number, int line, unsigned char file)
+{
+    rb_i16 value = rb_file_read_number(number, line, file);
+    if (value < 0 || value > 255) rb_error(RB_E_OVERFLOW, line, file);
+    return (rb_u8)value;
 }
 
 rb_i16 rb_file_eof(rb_i16 number, int line, unsigned char file)

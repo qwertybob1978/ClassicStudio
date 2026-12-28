@@ -142,6 +142,12 @@ int rcon_hw_key(void)
 #endif
 }
 
+#ifdef RCON_SCRIPT
+const unsigned char rcon_hw_clock = 0;
+#else
+const unsigned char rcon_hw_clock = 1;
+#endif
+
 unsigned int rcon_hw_seconds(void)
 {
 #ifdef RCON_SCRIPT

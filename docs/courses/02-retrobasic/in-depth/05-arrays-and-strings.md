@@ -41,8 +41,7 @@ for pauses of this kind. RetroBASIC instead reserves a fixed buffer for each str
 in C. There is no pool, no pause and no fragmentation, and memory use is known in advance. The price is that unused room
 is wasted and that a value longer than the capacity is an error (15), not a silent cut.
 
-One exception is worth knowing: reading from a *file* into a string that is too short does cut the value, without a
-message (see [chapter 6](06-data-and-files.md)).
+The same holds when a string is read from a file (see [chapter 6](06-data-and-files.md)).
 
 Some consequences of the representation:
 

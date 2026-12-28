@@ -77,9 +77,10 @@ prints `Hi` is 14,294 bytes, and the greeting program of this chapter is 17,438 
 code that reads a line from the keyboard. Only the parts that your program uses are copied into the build, so a program
 pays for windows or files only if it has them.
 
-Note the `-1` switch: a project for the Hercules profile is compiled for the NEC V20 with an 8087 unless you choose
-otherwise in the Run menu. The V20 also runs the 80186 instructions that a plain 8088 lacks. For a real XT with an 8088,
-set the processor to 8086.
+Note the `-1` and `-fpi87` switches: they are the defaults of the Hercules profile, which targets a NEC V20 with an 8087.
+The V20 runs the 80186 instructions that a plain 8088 lacks. That is why the chapter has you choose 8088 / 8086 and an
+automatic coprocessor in the Run menu; the choice is kept in `dos-compiler.cfg` in the project folder. The sizes on this
+and later pages were measured with the Hercules defaults and differ a little with other settings.
 
 ## Pitfalls of text
 

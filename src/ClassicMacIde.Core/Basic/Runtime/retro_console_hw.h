@@ -26,6 +26,8 @@ void rcon_hw_clear(void);
 void rcon_hw_color(unsigned char foreground, unsigned char background);
 int rcon_hw_key(void);
 unsigned int rcon_hw_seconds(void);
+/* 1 when rcon_hw_seconds() counts; 0 on a machine without a clock, where it always returns 0. */
+extern const unsigned char rcon_hw_clock;
 unsigned int rcon_hw_entropy(void);
 void rcon_hw_beep(void);
 

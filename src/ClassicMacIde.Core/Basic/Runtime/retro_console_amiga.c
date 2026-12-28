@@ -136,6 +136,8 @@ int rcon_hw_key(void)
     return c == 8 || c == 27 || (c >= 32 && c < 127) ? c : 0;
 }
 
+const unsigned char rcon_hw_clock = 1;
+
 unsigned int rcon_hw_seconds(void)
 {
     struct DateStamp now;

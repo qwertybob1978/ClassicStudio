@@ -21,7 +21,10 @@ void rb_file_zone(rb_i16 number, int line, unsigned char file);
 void rb_file_newline(rb_i16 number, int line, unsigned char file);
 void rb_file_line(rb_i16 number, char *buffer, unsigned char capacity, int line, unsigned char file);
 void rb_file_item(rb_i16 number, char *buffer, unsigned char capacity, int line, unsigned char file);
+/* A number from the next value, read as READ and INPUT read one: empty is 0, anything else that is not a whole
+ * number of the type's range stops the program (13; 6 for a number that is too large for a BYTE). */
 rb_i16 rb_file_read_number(rb_i16 number, int line, unsigned char file);
+rb_u8 rb_file_read_byte(rb_i16 number, int line, unsigned char file);
 rb_i16 rb_file_eof(rb_i16 number, int line, unsigned char file);
 
 #endif

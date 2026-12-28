@@ -58,6 +58,20 @@ int rfile_write(int number, const char *text)
     return 0;
 }
 
+int rfile_write_quoted(int number, const char *text)
+{
+    char one[2];
+    int error = rfile_write(number, "\"");
+    one[1] = 0;
+    for (; *text && !error; ++text) {
+        one[0] = *text;
+        if (*text == '"') error = rfile_write(number, one);
+        if (!error) error = rfile_write(number, one);
+    }
+    if (!error) error = rfile_write(number, "\"");
+    return error;
+}
+
 int rfile_column(int number)
 {
     return number >= 1 && number <= RFILE_MAX ? files[number - 1].column : 0;
@@ -94,15 +108,17 @@ int rfile_read_line(int number, char *buffer, int size)
     buffer[0] = 0;
     if (error) return error;
     if (peek(number) == EOF) return RFILE_E_PAST;
-    while ((c = next(number)) != EOF && c != '\n')
+    while ((c = next(number)) != EOF && c != '\n') {
         if (length < size - 1) buffer[length++] = (char)c;
+        else error = RFILE_E_LENGTH;
+    }
     buffer[length] = 0;
-    return 0;
+    return error;
 }
 
 int rfile_read_item(int number, char *buffer, int size)
 {
-    int c, length = 0, quoted = 0, error = usable(number, 0);
+    int c, length = 0, quoted = 0, closed = 0, error = usable(number, 0);
     buffer[0] = 0;
     if (error) return error;
     while (peek(number) == ' ' || peek(number) == '\t') next(number);
@@ -114,18 +130,24 @@ int rfile_read_item(int number, char *buffer, int size)
     while ((c = next(number)) != EOF && c != '\n') {
         if (quoted) {
             if (c == '"') {
-                quoted = 0;
-                /* The rest up to the separator is dropped. */
-                while ((c = next(number)) != EOF && c != ',' && c != '\n') {}
-                break;
+                if (peek(number) != '"') {
+                    quoted = 0;
+                    closed = 1;
+                    continue;
+                }
+                next(number); /* "" is one quote */
             }
         } else if (c == ',') {
             break;
+        } else if (closed) {
+            if (c != ' ' && c != '\t' && !error) error = RFILE_E_DATA;
+            continue;
         }
         if (length < size - 1) buffer[length++] = (char)c;
+        else if (!error) error = RFILE_E_LENGTH;
     }
     buffer[length] = 0;
-    return 0;
+    return error;
 }
 
 int rfile_exists(const char *name)

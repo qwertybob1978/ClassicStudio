@@ -38,52 +38,56 @@ runtime writes DOS line ends and ignores carriage returns when reading.
 
 | Statement | Writes or reads | Use it for |
 |---|---|---|
-| `PRINT #` | what `PRINT` would show, with its spaces | reports for people |
+| `PRINT #` | text; numbers without the spaces that `PRINT` puts around them | reports for people |
 | `WRITE #` | items separated by commas, strings in quotes | data for `INPUT #` |
 | `INPUT #` | one item, up to a comma or a line end | reading what `WRITE #` wrote |
 | `LINE INPUT #` | a whole line | free text |
 
 Four files may be open, numbered 1 to 4.
 
-## Where reading is lenient
+## What reading checks
 
-The keyboard version of `INPUT` asks again after a mistake. A file cannot be asked again, and RetroBASIC does not
-check much. Observed with the build used for this page:
+The keyboard version of `INPUT` asks again after a mistake. A file cannot be asked again, so a value that does not fit
+stops the program. Nothing is cut or changed silently:
+
+| Found in the file | Result |
+|---|---|
+| a string longer than the variable (`INPUT #` or `LINE INPUT #`) | error 15 |
+| text, or a number outside -32768 to 32767, where a number is needed | error 13 |
+| text after the closing quote of a quoted item | error 13 |
+| a number outside 0 to 255 for a `BYTE` | error 6 |
+| an empty item where a number is needed | 0 |
+
+These are the rules of `READ`. `WRITE #` doubles a quotation mark inside a string, the convention that comma separated
+files commonly use, and `INPUT #` turns the pair back into one:
 
 <!-- basic: d06b -->
 ```basic
 q$ = CHR$(34)
 OPEN "q.txt" FOR OUTPUT AS #1
 WRITE #1, "a " + q$ + "big" + q$ + " dog", 5
-PRINT #1, "abc,40000"
-PRINT #1, "a much longer line than ten characters"
 CLOSE
 OPEN "q.txt" FOR INPUT AS #1
-DIM s$ AS STRING * 10
+LINE INPUT #1, raw$
+PRINT raw$
+CLOSE
+OPEN "q.txt" FOR INPUT AS #1
 INPUT #1, s$, n
-PRINT "["; s$; "]"; n
-INPUT #1, n, m
-PRINT n; m
-LINE INPUT #1, s$
-PRINT "["; s$; "]"
+PRINT s$; n
 CLOSE
 ```
 
 <!-- output: d06b -->
 ```text
-[a ] 5
- 0 -25536
-[a much lon]
+"a ""big"" dog",5
+a "big" dog 5
 ```
 
-Three lessons follow:
+`LINE INPUT #` shows the line as it is stored, and `INPUT #` what was written. One thing cannot make the round trip: a
+string that holds a line break, because the item ends there.
 
-1. `WRITE #` does not escape a quotation mark inside a string, so the value does not survive the round trip. Remove or
-   replace quotes before writing.
-2. Text where a number is expected reads as 0, and a number that is too large wraps.
-3. A value longer than the string variable is cut short without a message.
-
-A file may have been edited by hand, so check the values after reading them.
+Checking the types is not checking the sense. A file may have been edited by hand, so test that the values are possible
+ones after reading them.
 
 ## Errors and safety
 
