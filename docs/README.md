@@ -96,6 +96,7 @@
 - [ROMs and media](roms-and-media.md) identifies separately supplied system software and emulator media.
 - [The machines](machines.md): history, variations and special features of every machine, with a timeline and links to
   the HomeComputerMuseum.
+- [New machines for old friends](retro-remakes.md): modern remakes and new hardware for retro computers, with links.
 - [Compatibility matrix](compatibility-matrix.md) summarizes recorded evidence and unverified profiles.
 - [Documentation review](documentation-review.md) records unresolved verification gaps.
 - [Open work](open-work.md) lists what is still to do, with progress.

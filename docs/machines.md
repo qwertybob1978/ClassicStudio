@@ -12,6 +12,9 @@ keyboard. A visit is warmly recommended. The address is Noord Koninginnewal 28, 
 The museum links below go to the museum's English pages. Where we found no page for the exact model, the link goes to a
 close relative or to the maker, and the text says so. This document is not published by the museum.
 
+**Today.** [New machines for old friends](retro-remakes.md) lists modern remakes, recreations and new hardware, with links
+to their makers.
+
 ## Timeline
 
 ![Timeline of the machines from 1977 to 1998, one row for each maker family](images/machines-timeline.svg)

@@ -50,6 +50,7 @@
     <EmbeddedResource Include="..\..\docs\ci.md" LogicalName="Help/docs/ci.md" />
     <EmbeddedResource Include="..\..\docs\game-definition-of-done.md" LogicalName="Help/docs/game-definition-of-done.md" />
     <EmbeddedResource Include="..\..\docs\machines.md" LogicalName="Help/docs/machines.md" />
+    <EmbeddedResource Include="..\..\docs\retro-remakes.md" LogicalName="Help/docs/retro-remakes.md" />
     <EmbeddedResource Include="..\..\docs\spreadsheet-formulas.md" LogicalName="Help/docs/spreadsheet-formulas.md" />
     <EmbeddedResource Include="..\..\docs\dos-multitasking.md" LogicalName="Help/docs/dos-multitasking.md" />
     <EmbeddedResource Include="..\..\docs\amiga-panels.md" LogicalName="Help/docs/amiga-panels.md" />

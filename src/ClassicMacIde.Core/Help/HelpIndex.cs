@@ -412,6 +412,7 @@ public static class HelpLibrary
         ("docs/ci.md", "ci", "Continuous integration", "Manuals"),
         ("docs/game-definition-of-done.md", "game-definition-of-done", "Definition of done for a full game", "Manuals"),
         ("docs/machines.md", "machines", "The machines", "Manuals"),
+        ("docs/retro-remakes.md", "retro-remakes", "New machines for old friends", "Manuals"),
         ("docs/spreadsheet-formulas.md", "spreadsheet-formulas", "Spreadsheet formula language", "Manuals"),
         ("docs/dos-multitasking.md", "dos-multitasking", "MS-DOS Panels design and limits", "Manuals"),
         ("docs/amiga-panels.md", "amiga-panels", "Panels on the Amiga (design)", "Manuals"),
