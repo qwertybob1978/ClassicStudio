@@ -2,6 +2,7 @@
 #include "calculator_window.hpp"
 #include "check.hpp"
 #include "clock_window.hpp"
+#include "deck_window.hpp"
 #include "fake_backend.hpp"
 #include "files_window.hpp"
 #include "mixer_window.hpp"
@@ -452,8 +453,149 @@ static void test_file_manager()
     CHECK_TEXT(window.model().row_text(0).c_str(), "Drive C:");
 }
 
+/** An engine with three songs that only remembers what it was told. */
+class FakeMusic : public deck::MusicEngine
+{
+  public:
+    FakeMusic()
+        : attached(false), song(-1), playing(deck::STOPPED), loud(40), again(false), place(0),
+          time(0)
+    {
+    }
+
+    virtual void attach()
+    {
+        attached = true;
+    }
+    virtual int count()
+    {
+        return 3;
+    }
+    virtual const char *title(int index)
+    {
+        static const char *const names[] = { "Intro", "March", "Coda" };
+
+        return names[index];
+    }
+    virtual int current()
+    {
+        return song;
+    }
+    virtual bool load(int index)
+    {
+        song = index;
+        return true;
+    }
+    virtual void play()
+    {
+        playing = deck::PLAYING;
+    }
+    virtual void pause()
+    {
+        playing = playing == deck::PAUSED ? deck::PLAYING : deck::PAUSED;
+    }
+    virtual void stop()
+    {
+        playing = deck::STOPPED;
+    }
+    virtual deck::State state()
+    {
+        return playing;
+    }
+    virtual void step(int delta)
+    {
+        song = (song + delta + 3) % 3;
+    }
+    virtual void seek(int order)
+    {
+        place = order;
+    }
+    virtual int orders()
+    {
+        return 8;
+    }
+    virtual int volume()
+    {
+        return loud;
+    }
+    virtual void set_volume(int volume)
+    {
+        loud = volume < 0 ? 0 : volume > 64 ? 64 : volume;
+    }
+    virtual bool repeat()
+    {
+        return again;
+    }
+    virtual void set_repeat(bool repeat)
+    {
+        again = repeat;
+    }
+    virtual void listen(deck::Sound &sound)
+    {
+        sound.order = place;
+        sound.level[0] = 40;
+        sound.pitch[0] = 50 * 16;
+    }
+    virtual unsigned long seconds()
+    {
+        return time;
+    }
+    virtual const char *message()
+    {
+        return "";
+    }
+
+    bool attached;
+    int song;
+    deck::State playing;
+    int loud;
+    bool again;
+    int place;
+    unsigned long time;
+};
+
+static void test_tune_deck()
+{
+    FakeMusic music;
+    pp::FakeBackend backend;
+    deck::DeckWindow window(backend, music);
+
+    CHECK(window.start());
+    CHECK(music.attached);
+    backend.post(pp::Event::KEY, deck::DeckWindow::KEY_DOWN);
+    backend.post(pp::Event::KEY, deck::DeckWindow::KEY_ENTER);
+    window.step();
+    window.step();
+    CHECK(music.song == 1 && music.playing == deck::PLAYING);
+    music.time = 75;
+    window.step();
+    CHECK(window.model().seconds() == 75);
+    CHECK(window.model().bar(5) == 40 && window.model().bar(4) == 20 && window.model().bar(9) == 0);
+    CHECK_TEXT(deck::Display::tape_label(music).c_str(), "2. March");
+    backend.click_icon(pp::ICON_PAUSE);
+    window.step();
+    CHECK(music.playing == deck::PAUSED);
+    backend.click_icon(pp::ICON_PLAY);
+    window.step();
+    CHECK(music.playing == deck::PLAYING);
+    backend.post_at(pp::Event::CLICK, deck::VOLUME_X + 18 + 63, deck::BUTTON_Y + 5);
+    window.step();
+    CHECK(music.loud == 64);
+    /* A click on another song selects it, a second one plays it. */
+    backend.post_at(pp::Event::CLICK, 20, deck::LIST_Y + 1 + 2 * deck::ITEM_H);
+    window.step();
+    CHECK(window.model().chosen() == 2 && music.song == 1);
+    backend.post_at(pp::Event::CLICK, 20, deck::LIST_Y + 1 + 2 * deck::ITEM_H);
+    window.step();
+    CHECK(music.song == 2);
+    backend.post(pp::Event::KEY, 'r');
+    window.step();
+    CHECK(music.again);
+}
+
 int main()
 {
+    test_tune_deck();
     test_file_manager();
     test_clock();
     test_mixer();

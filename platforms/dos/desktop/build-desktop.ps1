@@ -270,10 +270,18 @@ foreach ($line in Get-Content -LiteralPath $appsFile) {
         $stamp = (Get-ChildItem -LiteralPath $directory -File | Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum
         $panelsStamp = Get-PanelsStamp
         if ($panelsStamp -gt $stamp) { $stamp = $panelsStamp }
+        # A program that uses the music engine gets it, as the Tracker and Tune Deck do.
+        $music = @()
+        if (Select-String -Path (Join-Path $directory '*.*pp') -Pattern 'dwm_music.h' -SimpleMatch -Quiet) {
+            if (-not $musicLinked) { Add-MusicEngine; $musicLinked = $true }
+            $players = Join-Path $appsRoot 'music'
+            if (-not (Test-Path -LiteralPath (Join-Path $players 'dosplayer.c'))) { $players = Join-Path $repository 'src\ClassicMacIde.Core\Sound\Players' }
+            $music = @('-dRETRO_DWM=1', "-i=$(Join-Path $desktop 'music')", "-i=$players")
+        }
         $i = 0
         foreach ($source in Get-ChildItem -LiteralPath $directory -Filter *.cpp) {
             $object = Join-Path $objects "${id}_$($source.BaseName).obj"
-            Invoke-CppCompiler $source.FullName $object ((Get-CppArguments $directory) + @("-dPP_ENTRY=app_${id}_main", "-nt=${id}${i}_TEXT")) $stamp
+            Invoke-CppCompiler $source.FullName $object ((Get-CppArguments $directory) + $music + @("-dPP_ENTRY=app_${id}_main", "-nt=${id}${i}_TEXT")) $stamp
             $link.Add($object)
             $i++
         }
