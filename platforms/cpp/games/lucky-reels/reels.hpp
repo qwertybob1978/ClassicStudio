@@ -3,8 +3,9 @@
 
 /* Lucky Reels, the rules: a three-reel slot machine with one pay line. The symbols, the stops of
  * each reel, the pay table and the stakes come from reels.cmdata (reels_data.h); a seed always
- * gives the same spins. Hold reels for the next spin (not twice in a row). Reach the target to win,
- * run out of credits to lose. No constructor: call new_session() first. */
+ * gives the same spins. Hold one reel for the next spin, only after a
+ * spin that paid nothing, never twice in a row, at the stake of the spin before. Reach the target to
+ * win, run out of credits to lose. No constructor: call new_session() first. */
 
 #include "table_rng.hpp"
 
@@ -37,8 +38,9 @@ class Machine
 {
   public:
     void new_session(unsigned long seed);
-    void change_bet(int delta);
-    /** Holds or frees a reel. False when holding is not allowed now. */
+    /** False when a reel is held: the bet is fixed then. */
+    bool change_bet(int delta);
+    /** Holds or frees a reel (one at most: another one moves the hold). False when not allowed now. */
     bool toggle_hold(int reel);
     /** Pays the bet, turns the reels that are not held and pays the line. False when it cannot. */
     bool spin();
@@ -92,6 +94,7 @@ class Machine
     table::Rng rng_;
     long credits_;
     long bet_;
+    long last_stake_;
     long last_win_;
     unsigned spins_;
     unsigned char stop_[REELS]; /* the stop on the pay line of every reel */

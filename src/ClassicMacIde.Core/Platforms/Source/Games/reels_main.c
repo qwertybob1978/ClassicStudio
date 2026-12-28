@@ -104,7 +104,7 @@ static void draw(const char *message, const unsigned char *spin_phase)
     draw_reels(spin_phase);
     ui_line(0, MSG_ROW, UI_YELLOW, message);
     sprintf(text, "HOLD %c %c %c", held[0] ? '1' : '-', held[1] ? '2' : '-', held[2] ? '3' : '-');
-    ui_line(0, (unsigned char)(MSG_ROW + 1), UI_CYAN, spins == 0 || hold_spent || !tuning[0].hold_enabled ? "" : text);
+    ui_line(0, (unsigned char)(MSG_ROW + 1), UI_CYAN, spins == 0 || last_win > 0 || hold_spent || !tuning[0].hold_enabled ? "" : text);
     ui_line(0, HELP_ROW, UI_GREY, "W/S BET  SPACE SPIN");
     ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "1 2 3 HOLD  P PAYS  Q QUIT");
     if (phase == REELS_OVER) ui_line(0, (unsigned char)(HELP_ROW + 2), UI_GREEN, session_end == REELS_END_WIN ? "JACKPOT TARGET! R NEW GAME" : "OUT OF CREDITS. R NEW GAME");
@@ -198,8 +198,8 @@ int main(void)
             continue;
         }
         switch (key) {
-        case 'w': case 'W': reels_change_bet(1); retro_sfx(SFX_CLICK); break;
-        case 's': case 'S': reels_change_bet(-1); retro_sfx(SFX_CLICK); break;
+        case 'w': case 'W': if (reels_change_bet(1)) retro_sfx(SFX_CLICK); break;
+        case 's': case 'S': if (reels_change_bet(-1)) retro_sfx(SFX_CLICK); break;
         case '1': case '2': case '3': if (reels_toggle_hold((unsigned char)(key - '1'))) retro_sfx(SFX_HOLD); break;
         case 'r': case 'R':
             if (phase == REELS_OVER) { reels_new_session(idle_frames + spins + 1); ui_clear(); }

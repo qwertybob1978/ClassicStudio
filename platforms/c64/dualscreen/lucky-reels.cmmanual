@@ -10,19 +10,21 @@ Choose a bet, spin, and win when the symbols on the payline match. Reach the tar
 Controls
   W  S     raise or lower the bet
   SPACE    spin
-  1 2 3    hold a reel for the next spin
+  1 2 3    hold one reel for the next spin
   P        pay table
   M        sound on or off
   R        play again after the game is over
   Q        quit
 ---
 Pay table (three of a kind, times the bet)
-  cherry 6    lemon 8     grape 10    bell 20
+  cherry 7    lemon 8     grape 10    bell 15
   bar 30      star 60     seven 150
 
-Two cherries on the left pay 4, one pays 2.
+Two cherries on the left pay 3, one pays 2.
 ---
 Advice
-A reel cannot be held twice in a row, nor before the first spin.
+You may hold one reel, after a spin that paid nothing, at the
+same bet. Not twice in a row, nor before the first spin.
 
-Over a long run the machine returns about 92 percent of what you bet: quit while you are ahead.
+Over a long run the machine returns at most about 92 percent of what
+you bet, even with the best holding: quit while you are ahead.

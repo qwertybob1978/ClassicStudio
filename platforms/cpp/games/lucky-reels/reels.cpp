@@ -107,6 +107,7 @@ void Machine::new_session(unsigned long seed)
     bet_ = ::tuning[0].bet_min;
     ending_ = RUNNING;
     spins_ = 0;
+    last_stake_ = 0;
     last_win_ = 0;
     win_kind_ = 0;
     win_symbol_ = 255;
@@ -117,19 +118,31 @@ void Machine::new_session(unsigned long seed)
     }
 }
 
-void Machine::change_bet(int delta)
+bool Machine::change_bet(int delta)
 {
+    if (held_[0] || held_[1] || held_[2]) {
+        return false;
+    }
     bet_ += delta;
     clamp_bet();
+    return true;
 }
 
 bool Machine::toggle_hold(int reel)
 {
     if (ending_ != RUNNING || reel < 0 || reel >= REELS || hold_spent_ ||
-        !::tuning[0].hold_enabled || spins_ == 0) {
+        !::tuning[0].hold_enabled || spins_ == 0 || last_win_ > 0) {
         return false;
     }
-    held_[reel] = (unsigned char)!held_[reel];
+    unsigned char on = (unsigned char)!held_[reel];
+    for (int i = 0; i < REELS; ++i) {
+        held_[i] = 0;
+    }
+    held_[reel] = on;
+    if (on) {
+        bet_ = last_stake_;
+        clamp_bet();
+    }
     return true;
 }
 
@@ -141,6 +154,7 @@ bool Machine::spin()
     if (ending_ != RUNNING || credits_ < bet_ || bet_ < ::tuning[0].bet_min) {
         return false;
     }
+    last_stake_ = bet_;
     credits_ -= bet_;
     for (i = 0; i < REELS; ++i) {
         if (held_[i] && !hold_spent_) {

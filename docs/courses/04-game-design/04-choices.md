@@ -16,9 +16,10 @@ At the end you can judge whether a choice in a game is a real one.
 In [Twenty-One Table](../../games/types/cards/blackjack/twentyone-table.md), "hit or stand" is a good choice. You see your total and one card of the dealer.
 Another card can help or can end your hand. The dealer follows a fixed rule (draws to 17), so you can learn the odds.
 
-In [Lucky Reels](../../games/types/casino/slot-machine/lucky-reels.md), you may hold reels for the next spin, but not twice in a row. The limit stops one
-obvious habit from being the answer every time. The game returns about 92 percent of the money bet over a very long
-time, so no choice makes you a winner in the long run; choices change the shape of the ride.
+In [Lucky Reels](../../games/types/casino/slot-machine/lucky-reels.md), you may hold one reel after a spin that paid nothing. The held spin costs the same
+bet as the spin before, and you cannot hold twice in a row. These limits stop one obvious habit from being the answer
+every time. Over a very long time the game returns about 92 percent of the money bet if you hold as well as possible,
+and about 88 percent if you never hold. So good choices help you, but they do not make you a winner in the long run.
 
 ## Follow along
 

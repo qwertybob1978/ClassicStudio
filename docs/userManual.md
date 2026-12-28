@@ -1823,7 +1823,8 @@ graphics variant), then **Build and Run**.
 2. **Twenty-One Table** (cards). Set the bet with A and D, deal with space, then H (hit), S (stand) or D (double down). Reach the
    goal bankroll to win, run out of chips to lose. Change chips, bets, the natural payout and the dealer rule in the **Rules**
    tab (`twentyone.cmrules`).
-3. **Lucky Reels** (casino). W and S set the bet, space spins, 1 2 3 hold a reel, P shows the pay table. Edit the reel strips,
+3. **Lucky Reels** (casino). W and S set the bet, space spins, 1 2 3 hold one reel (after a
+   spin that paid nothing, at the same bet, not twice in a row), P shows the pay table. Edit the reel strips,
    pay table and tuning in the **Data** tab (`reels.cmdata`), then **Export C** and rebuild.
 
 Each has a Tests pane entry with a script per ending (win, lose, quit; draw for Flip Fields). Manuals:

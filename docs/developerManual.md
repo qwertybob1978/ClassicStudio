@@ -1234,7 +1234,9 @@ frames on the title screen plus the rules `seed`; tests fix it by sending a scri
   `__CC65__`, `__Z80`, `__SDCC` or `__Z88DK` is defined. Easy is a greedy flip count.
 - Twenty-One Table reads `twentyone.cmrules` (`RulesKind.Cards`, 52-card deck) via `twentyone_rules.h`.
 - Lucky Reels reads `reels.cmdata` via `DataTableExporters.ToC` into `reels_data.h` (tables `symbols`, `strips`, `pays`,
-  `tuning`); `TableGamesTests` checks the return to player stays within 85 to 98 percent. It uses the Management editor
+  `tuning`); `TableGamesTests` computes the return to player with the best holding (about 92 percent, required 90 to
+  95) and without holding (at least 85). The hold rules (one reel, only after a losing spin, at the previous stake, not
+  twice in a row) are in `reels_engine.h` and in the C++ copy `platforms/cpp/games/lucky-reels`. It uses the Management editor
   profile (no Rules tab); Flip Fields and Twenty-One use the `board-cards` profile.
 - Test hooks (`RETRO_TEST_HOOKS`): each engine defines `test_endings[]`, `test_ending()` and `test_dump()`; the catalog entries in
   `GameTestGames` and the recorded scripts in `GameScriptCatalog` must match them (`TheEndingTableOfEveryEngineMatchesTheCatalog`).

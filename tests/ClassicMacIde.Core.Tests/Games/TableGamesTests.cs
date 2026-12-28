@@ -79,20 +79,29 @@ public sealed class TableGamesTests
         long Pay(string symbol, string column) => long.Parse(pays.Rows.Single(row => row[0] == symbol)[pays.ColumnIndex(column)]);
 
         // The return to the player over every combination of the three reels (one pay line, bet of one).
-        long total = 0;
-        foreach (var a in strips.Rows.Select(row => row[0]))
+        var reels = Enumerable.Range(0, 3).Select(reel => strips.Rows.Select(row => row[reel]).ToArray()).ToArray();
+        long Win(string a, string b, string c) => a == b && b == c ? Pay(a, "three") : a == b && Pay(a, "two") > 0 ? Pay(a, "two") : Pay(a, "one");
+        var lines = (from a in reels[0] from b in reels[1] from c in reels[2] select (Line: new[] { a, b, c }, Win: Win(a, b, c))).ToList();
+        var withoutHolds = lines.Average(line => (double)line.Win);
+
+        // With the best holding. A hold is offered after a spin that paid nothing, keeps one reel and is played at the
+        // stake of the spin before, so a free spin and the held spin after it share one bet: changing the bet between
+        // such pairs cannot change the return. The best return r is the rate at which holding exactly when the expected
+        // win of the best reel to keep exceeds r gives r again (the engine tests below check those rules).
+        var bestHold = lines.Where(line => line.Win == 0).Select(line => Enumerable.Range(0, 3).Max(keep =>
+            (from a in keep == 0 ? [line.Line[0]] : reels[0]
+             from b in keep == 1 ? [line.Line[1]] : reels[1]
+             from c in keep == 2 ? [line.Line[2]] : reels[2]
+             select (double)Win(a, b, c)).Average())).ToList();
+        var optimal = withoutHolds;
+        for (var round = 0; round < 50; round++)
         {
-            foreach (var b in strips.Rows.Select(row => row[1]))
-            {
-                foreach (var c in strips.Rows.Select(row => row[2]))
-                {
-                    total += a == b && b == c ? Pay(a, "three") : a == b && Pay(a, "two") > 0 ? Pay(a, "two") : Pay(a, "one");
-                }
-            }
+            var worthIt = bestHold.Where(expected => expected > optimal).ToList();
+            optimal = (lines.Sum(line => (double)line.Win) + worthIt.Sum()) / (lines.Count + worthIt.Count);
         }
 
-        var returnRate = total / (double)(16 * 16 * 16);
-        Assert.InRange(returnRate, 0.85, 0.98);
+        Assert.InRange(withoutHolds, 0.85, optimal);
+        Assert.InRange(optimal, 0.90, 0.95);   // "about 92 percent" in the manual, even for the best player
         Assert.Contains("#define STRIPS_COUNT 16", DataTableExporters.ToC(set));
     }
 
@@ -168,17 +177,27 @@ public sealed class TableGamesTests
     }
 
     [GameHostFact]
-    public void LuckyReelsHoldKeepsAReelForOneSpinOnly()
+    public void LuckyReelsHoldKeepsOneReelAfterALosingSpinAtTheSameStake()
     {
         var driver = Driver("lucky-reels", "reels-hold");
         GameTestSnapshot Run(string keys) => driver.Play(new GameTestScript { Name = "hold", Game = "lucky-reels", Steps = GameTestStep.FromKeyScript(GameKeyScript.Decode(keys)) }, int.MaxValue);
-        var spun = Run(".~3~  ");
-        var held = Run(".~3~  1 ");
+        // With this seed the first spin pays nothing.
+        var spun = Run(".~2~  ");
+        Assert.Equal("0", spun.State["last_win"]);
+        var held = Run(".~2~  1 ");
         Assert.Equal("2", held.State["spins"]);
         Assert.Equal(spun.State["line"][0], held.State["line"][0]);   // the held first reel shows the same symbol
-        // Holding twice in a row is refused: the third spin draws every reel again.
-        var third = Run(".~3~  1 1 ");
-        Assert.Equal("3", third.State["spins"]);
+        // Only one reel is held: the second choice moves the hold.
+        Assert.Equal(spun.State["line"][1], Run(".~2~  12 ").State["line"][1]);
+        // The stake is that of the spin before: a raised bet goes back, and it cannot be raised while holding.
+        Assert.Equal("1", Run(".~2~  wwww1 ").State["bet"]);
+        Assert.Equal("1", Run(".~2~  1wwww ").State["bet"]);
+        // Holding twice in a row is refused, so the third spin's bet is free again.
+        Assert.Equal("3", Run(".~2~  1 1ww ").State["bet"]);
+        // After a spin that paid, nothing can be held: the bet stays free.
+        var won = Run(".~3~  ");
+        Assert.NotEqual("0", won.State["last_win"]);
+        Assert.Equal("3", Run(".~3~  1ww ").State["bet"]);
         // A bet above the credits or the maximum is clamped.
         Assert.Equal("5", Run(" wwwwwwwww").State["bet"]);
     }

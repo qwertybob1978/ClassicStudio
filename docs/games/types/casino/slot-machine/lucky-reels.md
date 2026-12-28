@@ -7,23 +7,31 @@ smallest bet.
 Choose **Game > Lucky Reels** (or **Lucky Reels (graphics)**) in New Project, then **Build & Run**.
 
 - **W / S** raise or lower the bet (`bet_min` to `bet_max`), **space** spins, **P** shows the pay table.
-- **1 / 2 / 3** hold a reel for the next spin (not twice in a row, not before the first spin; `hold_enabled` turns it off).
+- **1 / 2 / 3** hold a reel for the next spin. The rules of the hold:
+  - only after a spin that paid nothing (not before the first spin, and not after a win);
+  - one reel only: pressing another number moves the hold, pressing the same number lets go;
+  - never twice in a row;
+  - the held spin is played at the bet of the spin before, and **W / S** do nothing while a reel is held.
+
+  `hold_enabled` in the tuning table turns holding off.
 - **R** restarts after the game is over, **Q** quits.
 
 ## Pay table and odds
 
 The symbols are cherry, lemon, grape, bell, bar, seven and star. Each reel is a 16-stop strip. Three of a kind pays the
 symbol's `three` multiplier times the bet; for the cherry (and any symbol with values set) `two` and `one` pay when two or
-one reel on the left show it. The default table (three of a kind): cherry 6, lemon 8, grape 10, bell 20, bar 30, star 60,
-seven 150, with cherry also paying 4 for two and 2 for one. The return to player is about 92 percent and a test
-keeps it between 85 and 98 percent. Reels are driven by the same seeded generator as the card game (seed = idle frames on the
-title screen plus `seed`).
+one reel on the left show it. The default table (three of a kind): cherry 7, lemon 8, grape 10, bell 15, bar 30, star 60,
+seven 150, with cherry also paying 3 for two and 2 for one. The return to player is about 92 percent with the best
+possible holding, and about 88 percent if you never hold, so no way of playing wins in the long run. A test computes
+both figures from the tables, holds included. Reels are driven by the same seeded generator as the card game
+(seed = idle frames on the title screen plus `seed`).
 
 ## Edit the tables
 
 `reels.cmdata` is open in the **Data** tab. `symbols` names the symbols and their letters, `strips` lists the 16 stops of
 each reel (references to `symbols`), `pays` is the pay table and `tuning` holds `start_credits`, `bet_min`, `bet_max`,
-`target`, `seed`, `hold_enabled` and `spin_frames` (the length of the spin animation). Validate, save and **Export C** to
+`target`, `seed`, `hold_enabled` and `spin_frames` (the length of the spin animation). If you change the pays or the
+strips, check the return again: holding can turn a fair table into one that the player always beats. Validate, save and **Export C** to
 refresh `reels_data.h`. Art is `reels.cmsprites` in the **Sprites** tab.
 
 ## Sound

@@ -72,8 +72,8 @@ them.
 
 A circle of conversions that returns more than it takes is a money machine. The harbour manual's editor rule (no local
 selling price above the purchase price) closes the shortest circle. Longer circles are meant to exist, since they are the
-game, but must be limited by time: here, the deadline. The hold button of Lucky Reels, analysed on the
-[chapter 4 page](04-choices.md), is an exploit that no single number reveals.
+game, but must be limited by time: here, the deadline. The first hold button of Lucky Reels, analysed on
+the [chapter 4 page](04-choices.md), was an exploit that no single number revealed.
 
 ## Chance, money and ethics
 

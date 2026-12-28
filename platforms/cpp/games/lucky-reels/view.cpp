@@ -166,7 +166,7 @@ void View::machine(const Machine &model, const char *message, const unsigned cha
     screen_.line(0, MESSAGE_ROW, table::YELLOW, message);
     sprintf(text, "HOLD %c %c %c", held[0] ? '1' : '-', held[1] ? '2' : '-', held[2] ? '3' : '-');
     screen_.line(0, MESSAGE_ROW + 1, table::CYAN,
-                 model.spins() == 0 || model.hold_spent() || !tuning().hold_enabled ? "" : text);
+                 model.spins() == 0 || model.last_win() > 0 || model.hold_spent() || !tuning().hold_enabled ? "" : text);
     screen_.line(0, HELP_ROW, table::GREY, "W/S BET  SPACE SPIN");
     screen_.line(0, HELP_ROW + 1, table::GREY, "1 2 3 HOLD  P PAYS  Q QUIT");
     if (model.ending() != RUNNING) {

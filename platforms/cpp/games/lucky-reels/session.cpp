@@ -31,12 +31,10 @@ Action Session::key(int key)
     switch (key) {
         case 'w':
         case 'W':
-            machine_.change_bet(1);
-            return BET;
+            return machine_.change_bet(1) ? BET : DRAW;
         case 's':
         case 'S':
-            machine_.change_bet(-1);
-            return BET;
+            return machine_.change_bet(-1) ? BET : DRAW;
         case '1':
         case '2':
         case '3':

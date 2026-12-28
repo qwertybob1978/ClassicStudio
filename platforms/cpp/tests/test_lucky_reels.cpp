@@ -44,17 +44,27 @@ static void test_the_seed_gives_the_spins()
     }
 }
 
-static void test_no_hold_twice_in_a_row()
+static void test_one_reel_after_a_losing_spin()
 {
     Machine machine = Machine();
-    machine.new_session(1);
-    machine.spin();
+    machine.new_session(2); /* the first spin pays nothing */
+    CHECK(machine.spin());
+    CHECK(machine.last_win() == 0);
     int symbol = machine.shown(1, 0);
-    CHECK(machine.toggle_hold(1));
+    CHECK(machine.change_bet(4));
+    CHECK(machine.toggle_hold(0));
+    CHECK(machine.toggle_hold(1)); /* moves the hold */
+    CHECK(!machine.held(0) && machine.held(1));
+    CHECK(machine.bet() == 1); /* the stake of the spin before */
+    CHECK(!machine.change_bet(1));
     machine.spin();
     CHECK(machine.shown(1, 0) == symbol);
     CHECK(machine.hold_spent());
     CHECK(!machine.toggle_hold(1));
+    machine.new_session(3); /* the first spin pays */
+    CHECK(machine.spin());
+    CHECK(machine.last_win() > 0);
+    CHECK(!machine.toggle_hold(0));
 }
 
 static void test_keys()
@@ -75,7 +85,7 @@ int main()
     test_pay_line();
     test_a_spin_costs_the_bet();
     test_the_seed_gives_the_spins();
-    test_no_hold_twice_in_a_row();
+    test_one_reel_after_a_losing_spin();
     test_keys();
     return check_report();
 }

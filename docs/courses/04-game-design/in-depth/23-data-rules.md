@@ -51,7 +51,8 @@ Checks come in three layers: **type and range** (the schema), **consistency** (e
 number of rows), and **playability** (a level can be solved; return to player within bounds). The first is free, the second
 is a few lines, and the third is where the faults are. The reels engine stops the build with `#error` when the tables do
 not have the expected shape, a cheap and effective second layer. The third layer has a lesson of its own on the
-[chapter 4 page](04-choices.md): the automatic check computed the return without the hold buttons.
+[chapter 4 page](04-choices.md): an early automatic check computed the return without the
+hold buttons, and so passed a game that the player could always beat.
 
 ## Numbers that should not be editable
 

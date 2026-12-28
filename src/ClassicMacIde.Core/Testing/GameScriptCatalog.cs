@@ -47,7 +47,7 @@ internal static class GameScriptCatalog
         ["twentyone-table/lose"] = " d~9~ hh  hh",
         ["twentyone-table/quit"] = " ddd q",
         ["lucky-reels/win"] = ".~11~ w~4~ ~17~",
-        ["lucky-reels/lose"] = " w~4~ ~24~",
+        ["lucky-reels/lose"] = " w~4~ ~25~",
         ["lucky-reels/quit"] = " w q",
         ["harbor-management/win"] = "b~12~vl~8~",
         ["harbor-management/deadline"] = "2fvfvfvfvfvfvfvfvfv",

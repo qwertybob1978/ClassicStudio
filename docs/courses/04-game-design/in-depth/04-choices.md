@@ -55,35 +55,37 @@ the 1950s by Roger Baldwin and colleagues, and popularized with card counting in
 
 ## Worked example: the hold button of Lucky Reels
 
-This example is a warning. The reels in [reels.cmdata](../../../../src/ClassicMacIde.Core/Platforms/Source/Games/reels.cmdata)
-have 16 stops each, so there are 4096 equally likely lines. Adding up the pay table over all of them gives a return of
-92.4 % without holding, which agrees with the manual and with the test that keeps it between 85 and 98 %.
+This example is a warning, taken from the history of this game. The reels in
+[reels.cmdata](../../../../src/ClassicMacIde.Core/Platforms/Source/Games/reels.cmdata) have 16 stops each, so there are
+4096 equally likely lines. An early version added up the pay table over all of them, found a return of 92.4 %, and had
+an automatic test to keep the figure between 85 and 98 %.
 
-The test does not include the **hold** buttons. A cherry on the left reel pays 2 by itself. If it is showing and you
-hold that reel, the next spin cannot lose:
+The test did not include the **hold** buttons. In that version any reels could be held after any spin (though not twice
+in a row), and the bet could be changed before the held spin. A cherry on the left reel paid 2 by itself, so holding it
+gave a spin that could not lose, with an expected pay of 2.625 per credit. A player who bet 1 on free spins and the
+maximum on good holds received about 2.2 times the money staked, and reached the target in 972 of 1000 simulated
+sessions. The statement that no choice made the player a winner was simply false.
 
-| Result of a held left cherry | Probability | Pays per credit |
-|---|---|---|
-| cherry only | 12 of 16 | 2 |
-| two cherries | 3 of 16 | 4 |
-| three cherries | 1 of 16 | 6 |
-| expected | | **2.625** |
+The repair changed both the rules and the pays:
 
-The bet may also be changed between spins. So the player bets 1 on free spins and the maximum when a good hold is
-available. A simulation that compiled the real engine and played this way (choosing the best hold each time) returned
-about 2.2 times the money staked over 200,000 spins, and reached the target in 972 of 1000 sessions. The limit "not
-twice in a row" slows the method down but does not stop it.
+| Rule now | What it prevents |
+|---|---|
+| hold only after a spin that paid nothing | collecting a winning line a second time |
+| one reel only | keeping a good pair while the third reel turns |
+| the held spin costs the bet of the spin before | raising the stake only when the odds are good |
+| never twice in a row (as before) | keeping one symbol for ever |
 
-So, in the game as it stands, the choice to hold is strongly **dominant**, and the statement that no choice makes you a
-winner in the long run holds only for a player who never holds. The lessons are general:
+With the present table the return is 88.3 % for a player who never holds and 92.4 % with the best possible holding. The
+second figure is computed, not sampled: a free spin and the held spin that may follow share one bet, so the best return
+*r* is found by holding exactly when the expected pay of the best reel exceeds *r*, and repeating the calculation until
+*r* no longer changes. The test now does this.
+
+The general lessons are these:
 
 1. Test the game **with** all its decisions, not only its random part.
-2. A choice that is made after seeing the result, followed by a free choice of stake, is very powerful. Real gambling
-   machines with holds are designed around this, typically by offering the hold only at random.
-3. Possible repairs: offer the hold only now and then; fix the bet at its old value on a held spin; do not let a held
-   symbol pay alone; or lower the pays until the best strategy returns less than 100 %.
-
-Try repairing it in the Data editor and the engine as an exercise, and compute the new return.
+2. A choice made after seeing a result, followed by a free choice of stake, is very powerful.
+3. There are other repairs, such as offering the hold only now and then, which real gambling machines often do. Try one
+   in the Data editor and the engine as an exercise, and compute the new return.
 
 ## Risk curves
 

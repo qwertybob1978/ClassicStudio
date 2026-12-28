@@ -4,7 +4,8 @@
 /* Lucky Reels: an original three-reel slot machine with one pay line. The symbols, the sixteen stops of each reel,
  * the pay table and the stakes come from the Data editor (reels.cmdata); every spin draws three stops from a seeded
  * linear congruential generator (table_rng.h), so a seed always gives the same spins. You can hold reels for the next
- * spin (not twice in a row). Reach the jackpot target to win, run out of credits to lose. */
+ * spin: one reel, only after a spin that paid nothing, never twice in a row, and at the
+ * stake of the spin before (so the bet cannot be raised on a good holding). Reach the jackpot target to win, run out of credits to lose. */
 #include <string.h>
 #include "table_rng.h"
 #include "reels_data.h"
@@ -21,6 +22,7 @@ enum { REELS_END_NONE, REELS_END_WIN, REELS_END_LOSE };
 
 static long credits;
 static long bet;
+static long last_stake;                       /* the bet of the spin before: a held spin is played at it */
 static unsigned char stop_at[REELS_REELS];   /* the stop on the pay line of every reel */
 static unsigned char held[REELS_REELS], hold_spent, hold_used;
 static unsigned char phase = REELS_PLAY, session_end, quit_flag;
@@ -77,20 +79,32 @@ static void reels_new_session(unsigned long seed)
     spins = wins_count = 0;
     last_win = 0;
     win_kind = 0;
+    last_stake = 0;
     hold_spent = hold_used = 0;
     for (i = 0; i < REELS_REELS; ++i) { held[i] = 0; stop_at[i] = (unsigned char)(i * 3); }
 }
 
-static void reels_change_bet(int delta)
+/* The bet is fixed while a reel is held. Returns 0 when it cannot change. */
+static unsigned char reels_change_bet(int delta)
 {
+    if (held[0] || held[1] || held[2]) return 0;
     bet += delta;
     reels_clamp_bet();
+    return 1;
 }
 
+/* Holds or frees a reel. One reel at most: holding another one moves the hold. */
 static unsigned char reels_toggle_hold(unsigned char reel)
 {
-    if (phase != REELS_PLAY || reel >= REELS_REELS || hold_spent || !tuning[0].hold_enabled || spins == 0) return 0;
-    held[reel] = (unsigned char)!held[reel];
+    unsigned char i, on;
+    if (phase != REELS_PLAY || reel >= REELS_REELS || hold_spent || !tuning[0].hold_enabled || spins == 0 || last_win > 0) return 0;
+    on = (unsigned char)!held[reel];
+    for (i = 0; i < REELS_REELS; ++i) held[i] = 0;
+    held[reel] = on;
+    if (on) {
+        bet = last_stake;
+        reels_clamp_bet();
+    }
     return 1;
 }
 
@@ -100,6 +114,7 @@ static unsigned char reels_spin(void)
     unsigned char i, line[REELS_REELS], any_held = 0;
     unsigned multiplier;
     if (phase != REELS_PLAY || credits < bet || bet < tuning[0].bet_min) return 0;
+    last_stake = bet;
     credits -= bet;
     for (i = 0; i < REELS_REELS; ++i) {
         if (held[i] && !hold_spent) any_held = 1;
