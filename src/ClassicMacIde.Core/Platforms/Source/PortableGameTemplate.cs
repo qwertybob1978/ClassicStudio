@@ -449,6 +449,11 @@ internal static class PortableGameTemplate
                 sources[stem + "_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources[stem + ".cmdata"]));
             }
         }
+        if (baseId == ReelsId && backend == "retro_gfx_c64.c")
+        {
+            // Lucky Reels draws no sprites: without the save buffer for them the dual screen edition keeps its C stack.
+            sources[backend] = "#define SAVE_POOL 4\n" + sources[backend];
+        }
         if (baseId == RaceBaseId)
         {
             // The racing engine reads its tuning from race.cmdata and the road from the Track editor's race.cmtrack.

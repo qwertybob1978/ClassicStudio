@@ -41,6 +41,31 @@ public static class UltimateRuntime
     }
 
     /// <summary>
+    /// The text without its <c>#ifdef DUAL_SCREEN</c> parts. An Ultimate build never defines that symbol, and the graphics
+    /// layer includes the REU header only there: counting it would link a kilobyte of unused code into every game.
+    /// </summary>
+    private static string WithoutDualScreenParts(string text)
+    {
+        var kept = new System.Text.StringBuilder(text.Length);
+        var depth = 0; // above zero inside a dual screen part, counting the conditionals nested in it
+        foreach (var line in text.Split('\n'))
+        {
+            var directive = line.TrimStart();
+            if (depth == 0)
+            {
+                if (directive.TrimEnd() == "#ifdef DUAL_SCREEN") depth = 1;
+                else kept.Append(line).Append('\n');
+            }
+            else if (directive.StartsWith("#if", StringComparison.Ordinal)) depth++;
+            else if (directive.StartsWith("#endif", StringComparison.Ordinal)) depth--;
+            else if (depth == 1 && (directive.StartsWith("#else", StringComparison.Ordinal) ||
+                                    directive.StartsWith("#elif", StringComparison.Ordinal))) depth = 0;
+        }
+
+        return kept.ToString();
+    }
+
+    /// <summary>
     /// The sources to compile: every non-runtime source, plus the runtime modules whose header a compiled source includes
     /// (directly or through another module). A runtime source nobody includes is left out of the link.
     /// </summary>
@@ -52,7 +77,7 @@ public static class UltimateRuntime
         var queue = new Queue<string>();
         foreach (var source in sources.Where(path => !IsRuntime(path)))
         {
-            Enqueue(readText(source));
+            Enqueue(WithoutDualScreenParts(readText(source)));
         }
 
         while (queue.Count > 0)

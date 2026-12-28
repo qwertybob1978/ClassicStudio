@@ -287,17 +287,15 @@ public sealed record SourceBuildPlan(
                     var startup = Path.Combine(buildDirectory, "startup.bas");
                     copies.Add(new BuildCopy(template, program));
                     files.Add(new BuildFile(startup, $"10 PRINT CHR$(4);\"-{diskName}\"\n"));
-                    if (graphics || enhanced || sources.Any(source => Path.GetFileName(source) == "ss_term_cc65.c" || File.ReadAllText(source).Contains("hcm_engine.h", StringComparison.Ordinal)))
+                    // The template disk only has room for a small program (13 KB) until its utilities are removed; a disk that
+                    // starts one program has no use for them.
+                    foreach (var utility in new[]
+                             {
+                                 "COPYIIPLUS.8.4", "CAT.DOCTOR", "UNSHRINK", "BLOCKWARDEN", "MR.FIXIT.Y2K",
+                                 "FASTDSK", "FASTDSK.CONF", "FASTDSK.SYSTEM", "MINIBAS",
+                             })
                     {
-                        // A graphics program (or the 30 KB HCM text edition) is large; the stock template disk only has room once its utilities are removed.
-                        foreach (var utility in new[]
-                                 {
-                                     "COPYIIPLUS.8.4", "CAT.DOCTOR", "UNSHRINK", "BLOCKWARDEN", "MR.FIXIT.Y2K",
-                                     "FASTDSK", "FASTDSK.CONF", "FASTDSK.SYSTEM", "MINIBAS",
-                                 })
-                        {
-                            steps.Add(new ToolCommand(commander.Executable, ["-d", program, utility], projectDirectory));
-                        }
+                        steps.Add(new ToolCommand(commander.Executable, ["-d", program, utility], projectDirectory));
                     }
 
                     if (mars)

@@ -14,7 +14,7 @@ Ready-to-run disk, cartridge and tape images of the examples that come with Clas
 | [Atari ST / STE](atari-st/README.md) | 90 |
 | [BBC Micro and Master 128](bbc/README.md) | 16 |
 | [Classic Macintosh](mac/README.md) | 45 |
-| [Commodore 64](c64/README.md) | 40 |
+| [Commodore 64](c64/README.md) | 42 |
 | [Commodore 64 Ultimate](c64u/README.md) | 41 |
 | [Commodore Amiga](amiga/README.md) | 47 |
 | [Commodore PET](pet/README.md) | 18 |

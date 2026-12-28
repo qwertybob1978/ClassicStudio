@@ -14,23 +14,25 @@ public class C64GameMemoryTests
 {
     private const int ScreenStart = 0x8800;
 
-    [Fact]
-    public void EveryC64ExampleEndsBelowTheScreen()
+    [Theory]
+    [InlineData("c64")]
+    [InlineData("c64u")]
+    public void EveryC64ExampleEndsBelowTheScreen(string platformId)
     {
         var repository = FindRepository();
         Assert.NotNull(repository);
-        var platform = DesignerPlatforms.For("c64");
-        var profile = platform.TargetProfiles.First(candidate => PortableGameTemplate.GraphicsAvailable("c64", candidate.Id));
+        var platform = DesignerPlatforms.For(platformId);
+        var profile = platform.TargetProfiles.First(candidate => PortableGameTemplate.GraphicsAvailable(platformId, candidate.Id));
         var root = Directory.CreateTempSubdirectory("c64memory");
         try
         {
             var failures = new List<string>();
             var measured = 0;
-            foreach (var template in PortableGameTemplate.GraphicsTemplatesFor("c64", profile.Id))
+            foreach (var template in PortableGameTemplate.GraphicsTemplatesFor(platformId, profile.Id))
             {
                 var directory = Path.Combine(root.FullName, template.Id.Replace("+gfx", ""));
-                var project = ExampleGames.Create("c64", template.Id, directory, profile.Id);
-                var plan = SourceBuildPlan.Create("c64", profile.Id, Path.GetFileNameWithoutExtension(project), directory, repository!);
+                var project = ExampleGames.Create(platformId, template.Id, directory, profile.Id);
+                var plan = SourceBuildPlan.Create(platformId, profile.Id, Path.GetFileNameWithoutExtension(project), directory, repository!);
                 if (!plan.CanBuild) return; // cc65 is a local, git-ignored tool.
 
                 // Mars Conquest brings its own graphics file with another memory layout; the limit is the shared layer's.
@@ -62,6 +64,7 @@ public class C64GameMemoryTests
                 var bss = Regex.Match(File.ReadAllText(map), @"^BSS\s+[0-9A-F]+\s+([0-9A-F]+)", RegexOptions.Multiline);
                 Assert.True(bss.Success, $"{template.Id}: no BSS segment in the map");
                 var end = Convert.ToInt32(bss.Groups[1].Value, 16); // the last byte used
+                if (Environment.GetEnvironmentVariable("CMS_MAPS") is { } maps) File.Copy(map, Path.Combine(maps, platformId + "-" + template.Id + ".map"), true);
                 if (end >= ScreenStart) failures.Add($"{template.Id} ends at ${end:X4}");
             }
 
