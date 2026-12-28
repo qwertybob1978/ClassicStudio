@@ -410,6 +410,7 @@ public static class HelpLibrary
         ("docs/serial-link.md", "serial-link", "Two-machine games over a null-modem cable", "Manuals"),
         ("docs/development.md", "development", "Development and validation", "Manuals"),
         ("docs/ci.md", "ci", "Continuous integration", "Manuals"),
+        ("docs/game-definition-of-done.md", "game-definition-of-done", "Definition of done for a full game", "Manuals"),
         ("docs/machines.md", "machines", "The machines", "Manuals"),
         ("docs/spreadsheet-formulas.md", "spreadsheet-formulas", "Spreadsheet formula language", "Manuals"),
         ("docs/dos-multitasking.md", "dos-multitasking", "MS-DOS Panels design and limits", "Manuals"),
