@@ -1,6 +1,6 @@
 # Programming courses
 
-Five courses that use ClassicStudio as the workbench and its games and programs as the material.
+Six courses that use ClassicStudio as the workbench and its games and programs as the material.
 
 The courses use MS-DOS in an emulator called DOSBox. An **emulator** is a program that behaves like another computer.
 DOSBox is free and needs no system disk, so everyone can install it.
@@ -12,12 +12,13 @@ DOSBox is free and needs no system disk, so everyone can install it.
 | [3. FreeRTOS in depth](03-freertos/README.md) (advanced) | readers who know C | course 1 or equal knowledge |
 | [4. Game design and development](04-game-design/README.md) | anyone who wants to make games | nothing for the design parts |
 | [5. From requirements to testing](05-requirements-testing/README.md) | people who plan and deliver software | course 1 or equal knowledge of C |
+| [6. C++ and object-oriented design](06-cpp/README.md) | readers who know C | course 1 or equal knowledge |
 
 ## Where to start
 
 - You have never written a program: start with [course 1](01-c/README.md), or with [course 2](02-retrobasic/README.md)
   if you want something on the screen very quickly.
-- You know C: go to [course 3](03-freertos/README.md) or course 5.
+- You know C: go to [course 3](03-freertos/README.md), course 5 or [course 6](06-cpp/README.md).
 - You want to design games: start with [course 4](04-game-design/README.md). Parts A to C need no programming.
 
 ## How the chapters work

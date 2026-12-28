@@ -1,0 +1,10 @@
+# DWM test script for chapter 30: open the desktop, press keys, keep the screen.
+wait 40
+settle 8
+dump START.PBM
+key f10
+settle 8
+dump MENU.PBM
+key esc
+settle 8
+quit
