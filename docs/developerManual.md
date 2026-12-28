@@ -2391,6 +2391,10 @@ An `edit:` marker is followed directly by two blocks, the text to find (exactly 
 under `tests/` is compiled with gcc and run, and compiled with Open Watcom. DOS builds are skipped when the tools are
 missing. Every course page names the author; see `docs/courses/LICENSE.md`.
 
+A `program` group of `.cpp` files is built as C++98 with g++ and Open Watcom. The test programs in
+`docs/courses/06-cpp/solutions` are built and run as `build.py` does. `mermaid` blocks may only be `flowchart`, `graph`,
+`classDiagram`, `sequenceDiagram` or `stateDiagram-v2` without styling, so that older renderers draw them.
+
 ## Continuous integration
 
 The GitLab pipeline, the one-time setup of its Windows runner and the preflight check are described in
