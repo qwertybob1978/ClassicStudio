@@ -63,7 +63,7 @@ These are not remakes of one machine. They are new designs that feel like it.
 | Product | Website |
 |---|---|
 | Foenix 65816 and 32-bit computers. The original Foenix shop closed in 2026; its notice says where the line continues | [c256foenix.com](https://c256foenix.com/) |
-| Commander X16 (not checked: the site refused automated access) | [commanderx16.com](https://www.commanderx16.com/) |
+| Commander X16 | [commanderx16.com](https://www.commanderx16.com/) |
 
 ## Consoles and handhelds
 
@@ -73,6 +73,72 @@ These are not remakes of one machine. They are new designs that feel like it.
 | Chromatic (Game Boy and Game Boy Color) and M64 | FPGA recreation | [modretro.com](https://modretro.com/) |
 | Evercade consoles and Super Pocket handhelds with licensed game cartridges | Emulation console | [evercade.co.uk](https://www.evercade.co.uk/) |
 | MiSTer, a community FPGA project that recreates many computers and consoles (not checked: the site refused automated access) | FPGA recreation | [misterfpga.org](https://misterfpga.org/) |
+
+# Old machine revival: add-ons for original hardware
+
+The first part of this page is about new machines. This part is about **keeping an original one alive**. Disk drives
+wear out, floppy disks fade and new screens no longer accept old video signals. A small board, often built around a
+Raspberry Pi Pico or an FPGA, can give an old computer storage on an SD card, a picture on a modern monitor, more
+memory or a new sound card, and you can usually take it out again and leave the machine as it was.
+
+## Safety first
+
+> **Do not switch on, and do not open, a very old machine before you know it is safe.**
+>
+> - **Screens with a picture tube** (monitors, televisions and all-in-one computers such as the compact Macintosh or
+>   the PET) can hold a **dangerous, possibly lethal, high voltage** long after they are unplugged.
+> - **Power supplies** carry mains voltage. Old capacitors dry out, leak or burst. A faulty supply can give you a
+>   shock, start a fire or destroy the computer it feeds.
+> - **Batteries** on old boards can leak and eat the copper tracks.
+>
+> Most old power supplies need **preventive maintenance or repair (a "recap", new capacitors) before use**. Have this
+> done by a trained technician or by the [HomeComputerMuseum](https://www.homecomputermuseum.nl/en/).
+
+## Before you plug in an add-on
+
+Check that it fits your exact model and board revision, fit it with the power off, and follow the maker's
+instructions. A wrong or wrongly fitted board can damage a machine that cannot be replaced.
+
+"Pico" below means that the board uses a Raspberry Pi Pico or its chips (RP2040, RP2350).
+
+## Picture on a modern screen
+
+| Add-on | For | Output and technique | Website |
+|---|---|---|---|
+| VIC-II Kawari, replaces the video chip | Commodore 64 | DVI/HDMI, RGB or the original signals; FPGA | [vicii-kawari](https://github.com/randyrossi/vicii-kawari) |
+| C64 Video Enhancement | Commodore 64 | Component (YPbPr) or RGB, not HDMI; FPGA | [C64-Video-Enhancement](https://github.com/c0pperdragon/C64-Video-Enhancement) |
+| A2DVI video card | Apple II, IIe | DVI/HDMI; Pico | [A2DVI](https://github.com/ThorstenBr/A2DVI-Firmware) |
+| RGBtoHDMI | BBC Micro, Electron | HDMI; Raspberry Pi Zero | [RGBtoHDMI](https://github.com/hoglet67/RGBtoHDMI) |
+| RGB2HDMI boards as sold in a shop | Amiga 500, 500+, 600 | HDMI | [amigastore.eu](https://amigastore.eu/) |
+| ST2VGA adapters | Atari ST family | VGA | [sidecartridge.com](https://sidecartridge.com/) |
+| Scalers: RetroTINK, OSSC | Consoles and computers with analogue video | HDMI from the machine's own signal; nothing to fit inside | [retrotink.com](https://www.retrotink.com/), [videogameperfection.com](https://videogameperfection.com/) |
+
+## Storage
+
+| Add-on | For | What it does | Website |
+|---|---|---|---|
+| BlueSCSI (Pico chips) | Macintosh, Amiga, Atari and other SCSI machines | SD card in place of SCSI drives | [bluescsi.com](https://bluescsi.com/) |
+| ZuluSCSI | SCSI machines | SD card in place of SCSI drives; some models use Pico chips | [zuluscsi.com](https://zuluscsi.com/) |
+| PicoIDE (Pico) | PCs with IDE | Emulates CD-ROM and hard disks; pre-order when checked | [picoide.com](https://picoide.com/) |
+| Gotek with FlashFloppy | Many machines with floppy drives | Disk images on a USB stick in place of a floppy drive | [flashfloppy](https://github.com/keirf/flashfloppy) |
+| Greaseweazle | Any computer's floppy disks, read on a modern PC | Saves and writes old floppy disks | [greaseweazle](https://github.com/keirf/greaseweazle) |
+| HxC, SIO2SD, UltraSatan, DivMMC and more, sold by Lotharek | Atari, Amiga, Commodore, Spectrum, Amstrad, PC | Storage add-ons | [lotharek.pl](https://www.lotharek.pl/) |
+
+## Memory, sound, network and multi-function boards
+
+| Add-on | For | What it does | Website |
+|---|---|---|---|
+| PicoMEM (Pico) | IBM PC and compatibles with ISA slots | EMS and other memory, disk access from SD or USB, sound. ClassicStudio can use it, see the [MS-DOS page](platforms/dos-pc.md) | [ISA-PicoMEM](https://github.com/FreddyVRetro/ISA-PicoMEM) |
+| PicoGUS (Pico) | DOS PCs with ISA slots | Gravis Ultrasound, Sound Blaster and other sound cards, CD-ROM | [picogus](https://github.com/polpo/picogus) |
+| SIDKick pico (Pico) | Commodore 64 and 128 | Replaces the SID sound chip | [SIDKick-pico](https://github.com/frntc/SIDKick-pico) |
+| Sidekick64 (Raspberry Pi) | C64, C128, C16, Plus/4, VIC-20 | Cartridge with memory expansion, SIDs, MIDI and more | [Sidekick64](https://github.com/frntc/Sidekick64) |
+| A2Pico (Pico) | Apple II slots | Open platform for slot cards: serial, mouse, sound | [a2pico](https://github.com/oliverschmidt/a2pico) |
+| SidecarTridge (Pico chips) | Atari ST family, some Amigas | Multi-device cartridge, ROMs, hard disk | [sidecartridge.com](https://sidecartridge.com/) |
+| FujiNet | Atari 8-bit, Apple II, Commodore, Spectrum, CoCo and others | Disk emulation and Wi-Fi network | [fujinet.online](https://fujinet.online/) |
+| TRS-80 and Sorcerer hardware projects by RetroStack | TRS-80, Exidy Sorcerer | Replacement parts and boards | [RetroStack](https://github.com/RetroStack) |
+
+Not yet on the list because no maker's page has been checked: modern video output for the VIC-20 and for the 80-column
+screen of the Commodore 128, and add-ons for MSX and Amstrad CPC.
 
 ## What is missing
 
