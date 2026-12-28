@@ -1,12 +1,18 @@
 /* The Backend of PanelsPP over the DOS desktop. */
 #include "dwm_backend.hpp"
 
+#include <bios.h>
 #include <string.h>
 
+/* LVGL's inline functions narrow numbers, which -we would stop at: quiet for its headers only. */
+#pragma disable_message(389, 716)
 extern "C" {
 #include "lvgl.h"
 #include "dwm_internal.h"
+#include "dwm_icon.h"
+#include "dwm_video.h"
 }
+#pragma enable_message(389, 716)
 
 namespace pp
 {
@@ -29,7 +35,171 @@ void on_slider(lv_event_t *event)
     dwm_post(window, DWM_EV_COMMAND, static_cast<int>(command), 0, 0);
 }
 
+const unsigned char icons[] = { DWM_ICON_UP,        DWM_ICON_DRIVE,     DWM_ICON_COPY,
+                                DWM_ICON_PASTE,     DWM_ICON_DELETE,    DWM_ICON_PAGE_UP,
+                                DWM_ICON_PAGE_DOWN, DWM_ICON_FILE,      DWM_ICON_FOLDER,
+                                DWM_ICON_PREV,      DWM_ICON_PLAY,      DWM_ICON_PAUSE,
+                                DWM_ICON_STOP,      DWM_ICON_NEXT,      DWM_ICON_REPEAT,
+                                DWM_ICON_VOLUME };
+
+/* The painter of one draw event: LVGL's drawing, in the canvas's coordinates. */
+class LvPainter : public Painter
+{
+  public:
+    LvPainter(lv_event_t *event) : ctx_(lv_event_get_draw_ctx(event))
+    {
+        lv_obj_get_coords(lv_event_get_target(event), &area_);
+    }
+
+    virtual int width() const
+    {
+        return lv_area_get_width(&area_);
+    }
+    virtual int height() const
+    {
+        return lv_area_get_height(&area_);
+    }
+    virtual bool mono() const
+    {
+        return dwm_video_depth() == 1;
+    }
+    virtual void fill(const Rect &area, int ink)
+    {
+        lv_draw_rect_dsc_t box;
+        lv_area_t place;
+
+        if (area.width <= 0 || area.height <= 0) {
+            return;
+        }
+        place_of(area.x, area.y, area.width, area.height, place);
+        lv_draw_rect_dsc_init(&box);
+        box.bg_color = colour(ink);
+        lv_draw_rect(ctx_, &box, &place);
+    }
+    virtual void text(int x, int y, const char *text, int ink)
+    {
+        lv_draw_label_dsc_t label;
+        lv_area_t place;
+
+        if (x >= width() || y >= height()) {
+            return;
+        }
+        place_of(x, y, width() - x + 400, 9, place); /* wide: never wrapped; the parent clips */
+        lv_draw_label_dsc_init(&label);
+        label.font = LV_FONT_DEFAULT;
+        label.color = colour(ink);
+        lv_draw_label(ctx_, &label, &place, text, NULL);
+    }
+    virtual void line(int x1, int y1, int x2, int y2, int ink)
+    {
+        lv_draw_line_dsc_t pen;
+        lv_point_t from;
+        lv_point_t to;
+
+        from.x = static_cast<lv_coord_t>(area_.x1 + x1);
+        from.y = static_cast<lv_coord_t>(area_.y1 + y1);
+        to.x = static_cast<lv_coord_t>(area_.x1 + x2);
+        to.y = static_cast<lv_coord_t>(area_.y1 + y2);
+        lv_draw_line_dsc_init(&pen);
+        pen.color = colour(ink);
+        pen.width = 1;
+        lv_draw_line(ctx_, &pen, &from, &to);
+    }
+    virtual void circle(int x, int y, int radius, int ink)
+    {
+        lv_draw_rect_dsc_t ring;
+        lv_area_t place;
+
+        place_of(x - radius, y - radius, radius * 2 + 1, radius * 2 + 1, place);
+        lv_draw_rect_dsc_init(&ring);
+        ring.bg_opa = LV_OPA_TRANSP;
+        ring.radius = LV_RADIUS_CIRCLE;
+        ring.border_width = 1;
+        ring.border_color = colour(ink);
+        lv_draw_rect(ctx_, &ring, &place);
+    }
+    virtual void icon(int x, int y, Icon icon, int size, int ink)
+    {
+        const unsigned char *const *set = size > 12 ? dwm_icons_16 : dwm_icons_12;
+
+        dwm_icon_draw(ctx_, static_cast<lv_coord_t>(area_.x1 + x),
+                      static_cast<lv_coord_t>(area_.y1 + y), set[icons[icon]], size > 12 ? 16 : 12,
+                      colour(ink));
+    }
+
+  private:
+    static lv_color_t colour(int ink)
+    {
+        lv_color_t result;
+
+        result.full = static_cast<unsigned char>(
+            ink >= 0                 ? ink
+            : ink == INK_FACE        ? dwm_theme[DWM_C_FACE]
+            : ink == INK_TEXT        ? dwm_theme[DWM_C_TEXT]
+            : ink == INK_SELECT      ? dwm_theme[DWM_C_SELECT]
+                                     : dwm_theme[DWM_C_SELECTTEXT]);
+        return result;
+    }
+    void place_of(int x, int y, int w, int h, lv_area_t &place) const
+    {
+        place.x1 = static_cast<lv_coord_t>(area_.x1 + x);
+        place.y1 = static_cast<lv_coord_t>(area_.y1 + y);
+        place.x2 = static_cast<lv_coord_t>(place.x1 + w - 1);
+        place.y2 = static_cast<lv_coord_t>(place.y1 + h - 1);
+    }
+
+    lv_draw_ctx_t *ctx_;
+    lv_area_t area_;
+};
+
+void on_paint(lv_event_t *event)
+{
+    PaintSource *source = static_cast<PaintSource *>(lv_event_get_user_data(event));
+    LvPainter painter(event);
+
+    source->paint(painter);
+}
+
 } // namespace
+
+Backend::Handle DwmBackend::create_canvas(const Rect &bounds, PaintSource &source)
+{
+    lv_obj_t *canvas = lv_obj_create(object(dwm_client(window_)));
+
+    if (canvas != 0) {
+        lv_obj_remove_style_all(canvas);
+        lv_obj_clear_flag(canvas, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_clear_flag(canvas, LV_OBJ_FLAG_SCROLLABLE);
+        set_bounds(canvas, bounds);
+        lv_obj_add_event_cb(canvas, on_paint, LV_EVENT_DRAW_MAIN, &source);
+    }
+    return canvas;
+}
+
+void DwmBackend::redraw(Handle canvas)
+{
+    lv_obj_invalidate(object(canvas));
+}
+
+Backend::Handle DwmBackend::create_icon_button(const Rect &bounds, Icon icon, int command)
+{
+    return dwm_icon_button(window_, bounds.x, bounds.y, bounds.width, bounds.height, icons[icon],
+                           command);
+}
+
+void DwmBackend::set_icon(Handle button, Icon icon)
+{
+    /* The picture is the button's last child. */
+    dwm_icon_change(lv_obj_get_child(object(button), -1), icons[icon]);
+}
+
+unsigned long DwmBackend::time_of_day()
+{
+    long ticks = 0;
+
+    _bios_timeofday(_TIME_GETCLOCK, &ticks);
+    return static_cast<unsigned long>(ticks) * 10ul / 182ul; /* 18.2 ticks a second */
+}
 
 bool DwmBackend::open(const char *title, int width, int height)
 {

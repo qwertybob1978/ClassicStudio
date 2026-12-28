@@ -212,6 +212,47 @@ class Slider : public RangeWidget
     virtual void value_was_set();
 };
 
+/**
+ * An area the program draws itself: derive and give it paint(). Call invalidate() when what it shows
+ * has changed. paint() runs when the system draws, so it only reads and draws.
+ */
+class Canvas : public Widget, public PaintSource
+{
+  public:
+    explicit Canvas(const Rect &bounds) : Widget(bounds)
+    {
+    }
+
+    void invalidate();
+
+  protected:
+    virtual Backend::Handle create(Backend &backend, int command);
+};
+
+/** A tool button with a picture. Connect to clicked. */
+class IconButton : public Widget
+{
+  public:
+    IconButton(const Rect &bounds, Icon icon) : Widget(bounds), icon_(icon)
+    {
+    }
+
+    Icon icon() const
+    {
+        return icon_;
+    }
+    void set_icon(Icon icon);
+
+    Signal clicked;
+
+  protected:
+    virtual Backend::Handle create(Backend &backend, int command);
+    virtual void activate();
+
+  private:
+    Icon icon_;
+};
+
 } // namespace pp
 
 #endif

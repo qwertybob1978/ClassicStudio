@@ -247,4 +247,42 @@ void Slider::value_was_set()
     changed.emit();
 }
 
+void Canvas::invalidate()
+{
+    if (backend() != 0) {
+        UiLock lock(*backend());
+
+        backend()->redraw(handle());
+    }
+}
+
+Backend::Handle Canvas::create(Backend &backend, int command)
+{
+    (void)command;
+    return backend.create_canvas(bounds(), *this);
+}
+
+void IconButton::set_icon(Icon icon)
+{
+    if (icon == icon_) {
+        return;
+    }
+    icon_ = icon;
+    if (backend() != 0) {
+        UiLock lock(*backend());
+
+        backend()->set_icon(handle(), icon_);
+    }
+}
+
+Backend::Handle IconButton::create(Backend &backend, int command)
+{
+    return backend.create_icon_button(bounds(), icon_, command);
+}
+
+void IconButton::activate()
+{
+    clicked.emit();
+}
+
 } // namespace pp

@@ -94,6 +94,12 @@ bool Window::step()
         case Event::KEY:
             key_pressed(event.code);
             break;
+        case Event::CLICK:
+            mouse_pressed(event.x, event.y);
+            break;
+        case Event::RESIZE:
+            resized(event.x, event.y);
+            break;
         case Event::CLOSE:
             refused_ = false;
             closing.emit();

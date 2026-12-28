@@ -12,6 +12,7 @@
         gfx      a graphics game (main.c with retro_gfx_dos.c) in <folder>
         lvgl     an LVGL form (gui_task.c, user_events.c) in <folder>: the src of a DOS LVGL form project
         text     a character game (main.c with retro_game.h) in <folder>
+        cpp      a C++ program on PanelsPP (platforms\panelspp): main.cpp, with PP_PROGRAM, and its headers in <folder>
   grid     the graphical spreadsheet on the engine (sheet.c, sheet.h) in <folder>
   flags 1: started with the desktop.
 
@@ -211,6 +212,40 @@ function Add-MusicEngine {
         $link.Add((Get-Object $source $name $arguments $stamp))
     }
 }
+# PanelsPP, linked once for the C++ programs: the classes, the desktop backend and new and delete.
+$panelsPP = Join-Path $repository 'platforms\panelspp'
+$panelsBuilt = $false
+function Get-CppArguments([string] $directory) {
+    # wpp has no -za99, takes one -fi only (config.hpp brings the kernel's configuration in) and stops at any warning.
+    $shared = @($common | Where-Object { $_ -ne '-za99' -and $_ -notlike '-wcd=*' }) + @($kernelArgs | Select-Object -Skip 1)
+    $shared + @('-wx', '-we', "-fi=$panelsPP\dos\config.hpp", "-i=$panelsPP\include", "-i=$panelsPP\dos", "-i=$directory")
+}
+function Invoke-CppCompiler([string] $source, [string] $object, [string[]] $arguments, [datetime] $stamp) {
+    $item = Get-Item -LiteralPath $object -ErrorAction SilentlyContinue
+    if ($item -and $item.LastWriteTimeUtc -ge (Get-Item -LiteralPath $source).LastWriteTimeUtc -and $item.LastWriteTimeUtc -ge $stamp) { return }
+    $ErrorActionPreference = 'Continue'
+    $env:CMS_WCC = ConvertTo-WatcomLine ($arguments + @("-fo=$object", $source))
+    $log = & $(if ($flat) { 'wpp386.exe' } else { 'wpp.exe' }) '@CMS_WCC' 2>&1
+    $ErrorActionPreference = 'Stop'
+    if ($LASTEXITCODE -ne 0) {
+        $log | Out-String | Write-Host
+        throw "Compilation of '$source' failed."
+    }
+}
+function Get-PanelsStamp {
+    $newest = (Get-ChildItem -LiteralPath (Join-Path $panelsPP 'include\pp'), (Join-Path $panelsPP 'dos') -File |
+        Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum
+    if ($headerStamp -gt $newest) { $headerStamp } else { $newest }
+}
+function Add-PanelsPP {
+    $stamp = Get-PanelsStamp
+    foreach ($source in @(Get-ChildItem -LiteralPath (Join-Path $panelsPP 'src'), (Join-Path $panelsPP 'dos') -Filter *.cpp)) {
+        $object = Join-Path $objects "pp_$($source.BaseName).obj"
+        Invoke-CppCompiler $source.FullName $object ((Get-CppArguments (Join-Path $panelsPP 'dos')) + "-nt=pp_$($source.BaseName)_TEXT") $stamp
+        $link.Add($object)
+    }
+}
+
 foreach ($line in Get-Content -LiteralPath $appsFile) {
     if (-not $line.Trim() -or $line.TrimStart().StartsWith('#')) { continue }
     $fields = $line.Split('|')
@@ -228,7 +263,24 @@ foreach ($line in Get-Content -LiteralPath $appsFile) {
             else { 'app' }
     if ($icons -notcontains $icon) { throw "apps.cfg: there is no icon '$icon' (see icons\icons.txt)." }
 
-    if ($kind -eq 'builtin') {
+    if ($kind -eq 'cpp') {
+        $directory = if ([IO.Path]::IsPathRooted($folder)) { $folder } else { Join-Path $appsRoot $folder }
+        if (-not (Test-Path -LiteralPath (Join-Path $directory 'main.cpp'))) { throw "apps.cfg: '$directory' has no main.cpp." }
+        if (-not $panelsBuilt) { Add-PanelsPP; $panelsBuilt = $true }
+        $stamp = (Get-ChildItem -LiteralPath $directory -File | Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum
+        $panelsStamp = Get-PanelsStamp
+        if ($panelsStamp -gt $stamp) { $stamp = $panelsStamp }
+        $i = 0
+        foreach ($source in Get-ChildItem -LiteralPath $directory -Filter *.cpp) {
+            $object = Join-Path $objects "${id}_$($source.BaseName).obj"
+            Invoke-CppCompiler $source.FullName $object ((Get-CppArguments $directory) + @("-dPP_ENTRY=app_${id}_main", "-nt=${id}${i}_TEXT")) $stamp
+            $link.Add($object)
+            $i++
+        }
+        $prototypes.Add("extern int app_${id}_main(void);")
+        $prototypes.Add("static void entry_$id(void) { (void)app_${id}_main(); }")
+        $entry = "entry_$id"
+    } elseif ($kind -eq 'builtin') {
         $own = $kernelArgs
         if ($id -eq 'retrolink') {
             # The RetroLink window is the desktop's face of the agent core in platforms\retrolink.

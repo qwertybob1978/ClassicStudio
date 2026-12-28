@@ -65,6 +65,27 @@ template <int Capacity> class Text
             data_[length_] = '\0';
         }
     }
+    /** Appends text filled with spaces on the right to at least width characters. */
+    void append_left(const char *text, int width)
+    {
+        int start = length_;
+
+        append(text);
+        while (length_ - start < width && length_ < Capacity) {
+            append(' ');
+        }
+    }
+    /** Appends a number filled with spaces on the left to at least width characters. */
+    void append_right(long value, int width)
+    {
+        Text<12> digits;
+
+        digits.append_number(value);
+        for (int i = digits.length(); i < width; ++i) {
+            append(' ');
+        }
+        append(digits.c_str());
+    }
     /** Appends a whole number, padded with zeros to at least min_digits digits. */
     void append_number(long value, int min_digits = 1)
     {

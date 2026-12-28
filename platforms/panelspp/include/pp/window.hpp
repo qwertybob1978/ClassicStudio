@@ -65,6 +65,18 @@ class Window : private NonCopyable
     {
         (void)code;
     }
+    /** The mouse was pressed at this place of the client area (not on a button). */
+    virtual void mouse_pressed(int x, int y)
+    {
+        (void)x;
+        (void)y;
+    }
+    /** The user gave the client area a new size. */
+    virtual void resized(int width, int height)
+    {
+        (void)width;
+        (void)height;
+    }
 
   private:
     bool adopt(Widget *widget);

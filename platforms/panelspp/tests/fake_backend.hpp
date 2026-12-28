@@ -12,10 +12,11 @@ namespace pp
 {
 
 struct FakeWidget {
-    FakeWidget() : command(0), value(0), visible(true), enabled(true), changes(0)
+    FakeWidget() : source(0), command(0), value(0), visible(true), enabled(true), changes(0)
     {
     }
 
+    PaintSource *source;
     Text<79> text;
     Rect bounds;
     int command;
@@ -28,9 +29,11 @@ struct FakeWidget {
 class FakeBackend : public Backend
 {
   public:
-    enum { WIDGETS = 40, EVENTS = 16 };
+    enum { WIDGETS = 90, EVENTS = 16 };
 
-    FakeBackend() : widgets(0), locks(0), unbalanced(false), refused(0), time(0), fail_create(false)
+    FakeBackend()
+        : widgets(0), locks(0), unbalanced(false), refused(0), time(0), seconds_of_day(0),
+          fail_create(false)
     {
     }
 
@@ -64,6 +67,37 @@ class FakeBackend : public Backend
         (void)low;
         (void)high;
         return create(bounds, "<bar>", 0);
+    }
+    virtual Handle create_canvas(const Rect &bounds, PaintSource &source)
+    {
+        Handle made = create(bounds, "<canvas>", 0);
+
+        if (made != 0) {
+            of(made).source = &source;
+        }
+        return made;
+    }
+    virtual void redraw(Handle canvas)
+    {
+        ++of(canvas).changes;
+    }
+    virtual Handle create_icon_button(const Rect &bounds, Icon icon, int command)
+    {
+        Handle made = create(bounds, "<icon>", command);
+
+        if (made != 0) {
+            of(made).value = icon;
+        }
+        return made;
+    }
+    virtual void set_icon(Handle button, Icon icon)
+    {
+        of(button).value = icon;
+        ++of(button).changes;
+    }
+    virtual unsigned long time_of_day()
+    {
+        return seconds_of_day;
     }
     virtual int value(Handle widget)
     {
@@ -130,6 +164,26 @@ class FakeBackend : public Backend
     }
 
     /* What the tests do. */
+    void post_at(Event::Type type, int x, int y)
+    {
+        Event event;
+
+        event.type = type;
+        event.x = x;
+        event.y = y;
+        events.add(event);
+    }
+    /** Presses the tool button with this picture. */
+    bool click_icon(Icon icon)
+    {
+        for (int i = 0; i < widgets; ++i) {
+            if (all[i].text.equals("<icon>") && all[i].value == icon) {
+                post(Event::COMMAND, all[i].command);
+                return true;
+            }
+        }
+        return false;
+    }
     void post(Event::Type type, int code = 0)
     {
         Event event;
@@ -180,6 +234,7 @@ class FakeBackend : public Backend
     bool unbalanced;
     int refused;
     unsigned long time;
+    unsigned long seconds_of_day;
     bool fail_create;
 
   private:

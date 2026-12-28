@@ -25,6 +25,10 @@ class DwmBackend : public Backend
     virtual Handle create_button(const Rect &bounds, const char *text, int command);
     virtual Handle create_slider(const Rect &bounds, int low, int high, int command);
     virtual Handle create_bar(const Rect &bounds, int low, int high);
+    virtual Handle create_canvas(const Rect &bounds, PaintSource &source);
+    virtual void redraw(Handle canvas);
+    virtual Handle create_icon_button(const Rect &bounds, Icon icon, int command);
+    virtual void set_icon(Handle button, Icon icon);
     virtual int value(Handle widget);
     virtual void set_value(Handle widget, int value);
     virtual void set_label_text(Handle label, const char *text);
@@ -35,6 +39,7 @@ class DwmBackend : public Backend
     virtual Event::Type wait(Event &event, long milliseconds);
     virtual void refuse_close();
     virtual unsigned long now();
+    virtual unsigned long time_of_day();
     virtual void lock();
     virtual void unlock();
 
@@ -53,13 +58,16 @@ class DwmBackend : public Backend
     extern "C" int PP_ENTRY(void)                                                                  \
     {                                                                                              \
         pp::DwmBackend backend;                                                                    \
-        WindowClass window(backend);                                                               \
+        /* On the heap: a program's stack is small, and a window can hold much. */                 \
+        WindowClass *window = new WindowClass(backend);                                            \
+        int result = 1;                                                                            \
                                                                                                    \
-        if (!window.start()) {                                                                     \
-            return 1;                                                                              \
+        if (window != 0 && window->start()) {                                                      \
+            window->run();                                                                         \
+            result = 0;                                                                            \
         }                                                                                          \
-        window.run();                                                                              \
-        return 0;                                                                                  \
+        delete window;                                                                             \
+        return result;                                                                             \
     }
 
 #endif
