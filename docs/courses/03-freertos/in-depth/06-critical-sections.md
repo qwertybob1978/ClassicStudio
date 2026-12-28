@@ -1,0 +1,129 @@
+# 6. Critical sections and interrupts: in depth
+
+[Back to chapter 6](../06-critical-sections.md) | [Course index](../README.md)
+
+This page is background and reference for advanced readers. You do not need it for the course.
+
+The port's definitions and the kernel's behaviour were read from FreeRTOS V11.3.1. A dagger (†) marks general knowledge
+of the hardware that was not checked here.
+
+## How this port implements a critical section
+
+```c
+#pragma aux portLOCAL_ENTER_CRITICAL =  "pushf" "cli";
+#pragma aux portEXIT_CRITICAL        =  "popf";
+```
+
+(Shortened from `portmacro.h`.) Entering saves the flags on the stack and clears the interrupt flag. Leaving restores
+the flags. Two consequences:
+
+- **Nesting works** without a counter. The inner exit restores "interrupts off", the outer one restores the original
+  state. It is also safe inside an interrupt handler.
+- **Enter and exit must pair in the same function**, on every path. The saved flags lie on the stack; a `return` between
+  the two leaves them there, and the function then returns to a wrong address.
+
+`taskDISABLE_INTERRUPTS` and `taskENABLE_INTERRUPTS` are plain `cli` and `sti`. They do not nest.
+
+## What switching interrupts off does, and does not do
+
+`cli` holds off the maskable interrupts: timer, keyboard, serial ports, disk. It does not stop the non-maskable
+interrupt or direct memory access†. Because the task switch is driven by interrupts, no other task can run either,
+unless you call a function that yields: the software interrupt `int 80h` is not affected by the flag. That is why you
+must not call a blocking function inside the section.
+
+While interrupts are off:
+
+- at most one request per line is remembered by the interrupt controller†; a second timer tick is lost;
+- a serial chip without a buffer, such as the 8250†, loses a byte if the next one arrives before the first is read. At
+  9600 bits per second with one start and one stop bit, bytes arrive about every millisecond;
+- the latency of every interrupt grows by the length of the longest section in the whole program, the kernel's
+  included.
+
+## Three levels of protection
+
+| Tool | Stops tasks | Stops interrupts | May block inside | Cost |
+|---|---|---|---|---|
+| Critical section | yes | yes | no | very low, hurts latency |
+| `vTaskSuspendAll` | yes | no | no | low, delays all tasks |
+| Mutex | only the tasks that want it | no | yes | higher, but selective |
+
+Choose the narrowest one that works. A counter shared with an interrupt handler needs the first. A linked list shared
+by two tasks can use the second. A file shared by three tasks wants the third.
+
+While the scheduler is suspended, ticks are not counted directly but *pended*, and `xTaskResumeAll` replays them one
+by one. `xTaskGetTickCount` therefore stands still during the suspension: a loop that waits for it to change never
+ends.
+
+## Atomicity on the 8086
+
+An interrupt is taken between instructions†. So a single instruction that reads or writes an aligned or unaligned word
+cannot be torn apart by another task on a single processor. What the C compiler produces is the real question:
+
+| C statement | Typical code | Safe without a lock? |
+|---|---|---|
+| `x = 1;` with 16-bit `x` | one move | yes |
+| `y = x;` | load, store | yes, the value is consistent but may be old |
+| `++x;` | `inc word ptr`, or load, add, store | only if it is the single instruction |
+| `long_var = 1L;` | two moves | **no** |
+| reading a far pointer | `les` or `lds`, or two moves | only if it is the single instruction |
+
+Do not rely on the third or the last row: a change of compiler or switches changes the answer. Note also that the
+8088 has an 8-bit bus and moves a word in two bus cycles†; this does not matter for interrupts, which wait for the end
+of the instruction, but it does matter for hardware that reads memory directly.
+
+`long` is the classic trap here. A 32-bit counter read while its halves are being updated can be wrong by 65536. Read
+it inside a critical section, or read the high half, the low half and the high half again, and repeat if they differ.
+
+## What `volatile` promises
+
+`volatile` makes the compiler perform every read and write that the source contains, in order with respect to other
+volatile accesses†. You need it for a variable that an interrupt handler changes, or a loop may keep using a copy in a
+register. It does not make an update atomic, and it orders nothing around it that is not volatile.
+
+## The ring buffer, examined
+
+The serial handler in RetroLink writes `ring_head`; the task writes `ring_tail`. This is safe without a lock because:
+
+1. each index has exactly one writer;
+2. each index is 16 bits and is written by one instruction;
+3. the handler stores the byte **before** it publishes the new head, and both the array and the indexes are `volatile`;
+4. the task reads the byte **before** it advances the tail.
+
+One slot of the 2048 stays empty, so that "full" and "empty" can be told apart. The argument depends on a single
+processor. On a multi-core machine it would also need memory barriers†.
+
+## Rules for interrupt handlers
+
+- Do little. Move the data, note the event, acknowledge the controller (`outp(0x20, 0x20)`; with a second controller,
+  for lines 8 to 15, that one too†).
+- Call no DOS function, and nothing that may allocate or print (chapter 9).
+- Remember whose stack you are on: a handler runs on the stack of whichever task it interrupted. Every task stack must
+  have room for the deepest handler.
+- Among kernel functions, use only the `FromISR` forms. In this port the interrupt mask macros behind them are empty,
+  because a handler already runs with interrupts off unless it executes `sti`.
+
+A `FromISR` function cannot block and cannot switch by itself. It tells the caller that a switch is wanted, and the
+port must supply the means to perform it. This DOS port supplies no macro for that.
+
+## Race conditions that are not about `++`
+
+- **Check then act:** `if (queue_has_room) send` — the room may be gone.
+- **Read several related values:** hour, minute, second read one by one across a change.
+- **Publish before initialize:** storing a pointer where another task finds it, then filling the object.
+
+Testing rarely finds these. Review finds them: list every datum that two contexts touch, and write beside each one what
+protects it.
+
+## Further reading
+
+- `portable/oWatcom/16BitDOS/PC/portmacro.h` of the kernel.
+- The data sheets of the 8259A interrupt controller and the 8250 or 16550 serial chips.†
+- In this repository: [serial-cables.md](../../../retro-reference/serial-cables.md) and
+  [dos-hardware-notes.md](../../../dos-hardware-notes.md).
+
+[Previous in depth](05-mutexes.md) | [Back to chapter 6](../06-critical-sections.md) |
+[Next in depth](07-notifications-and-timers.md)
+
+---
+
+*You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*
