@@ -474,6 +474,12 @@ internal static class PortableGameTemplate
             // program, its BSS and the tile tables must all end below the VIC data at $8800.
             sources[backend] = "#define RETRO_C64_MAX_TILES 40\n" + sources[backend];
         }
+        if (baseId is LedgeBaseId or CryptBaseId && backend == "retro_gfx_c64.c")
+        {
+            // Ember Ledges uses 15 tiles and Torchlight Crypt 23. With room for 128 both programs end above $8800,
+            // where the screen starts, and retro_gfx_open then refuses to start the game.
+            sources[backend] = $"#define RETRO_C64_MAX_TILES {(baseId == LedgeBaseId ? 20 : 28)}\n" + sources[backend];
+        }
         if (templateId == MazeId && backend == "retro_gfx_c64.c")
         {
             // Cellar Chase uses 12 tiles. With the default of 128 its three levels and their buffers reach past $8800, and
