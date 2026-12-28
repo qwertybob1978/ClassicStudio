@@ -45,6 +45,10 @@ class Match
     {
         return ball_y_;
     }
+    int horizontal_speed() const
+    {
+        return vx_;
+    }
     int vertical_speed() const
     {
         return vy_;
@@ -56,6 +60,10 @@ class Match
     unsigned points(int player) const
     {
         return points_[player];
+    }
+    unsigned ticks() const
+    {
+        return tick_;
     }
     unsigned volleys() const
     {

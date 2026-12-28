@@ -124,7 +124,8 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
                 : DesktopEditions.IsWindowed(template.Id)).ToArray();
         }
 
-        templates = [.. templates, .. CppEditions.Variants(Id, hardware.Id, templates), .. LinkEditions.Variants(Id, hardware.Id, templates)];
+        var links = LinkEditions.Variants(Id, hardware.Id, templates).ToArray();
+        templates = [.. templates, .. CppEditions.Variants(Id, hardware.Id, [.. templates, .. links]), .. links];
 
         return _lvgl && softwareType == RetroSoftwareType.Desktop && !AmigaWorkbench.IsHires(hardware.Id)
             ? [.. templates, new RetroProjectTemplate(

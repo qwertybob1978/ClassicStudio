@@ -77,7 +77,7 @@ public sealed class CppEditionTests
         var assembly = typeof(CppEditions).Assembly;
         var used = Offered("dos-x86").Select(item => item.Template.Id).Distinct().ToArray();
         Assert.Equal(folders.Length - 3 /* the shared folders: expedition, expedition-grid, flight */, CppEditions.GameIds.Count);
-        Assert.Equal(CppEditions.GameIds.Count, used.Select(id => CppEditions.BaseTemplate(id).Replace("+gfx", "")).Distinct().Count());
+        Assert.Equal(CppEditions.GameIds.Count, used.Select(id => LinkEditions.BaseTemplate(CppEditions.BaseTemplate(id)).Replace("+gfx", "")).Distinct().Count());
     }
 
     [Fact]

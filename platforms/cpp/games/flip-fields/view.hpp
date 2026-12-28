@@ -20,6 +20,10 @@ class View
     }
     void menu(const Session &session);
     void game(const Session &session);
+    void note(const char *text)
+    {
+        screen_.line(20, 0, table::CYAN, text);
+    }
 
   private:
     void board(const Session &session);

@@ -56,6 +56,15 @@ class Session
     {
         return hints_ != 0;
     }
+    /** The two-machine edition takes the host's setting. */
+    void set_hints(bool on)
+    {
+        hints_ = (unsigned char)on;
+    }
+    bool menu_open() const
+    {
+        return menu_open_ != 0;
+    }
     int start_position() const
     {
         return start_;

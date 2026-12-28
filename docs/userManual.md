@@ -1858,8 +1858,10 @@ MS-DOS, Amiga, Macintosh, Atari ST, Archimedes and Risc PC.
 4. Press **Build and Run**, as for any project. The platform's C++ compiler comes with the same toolchain as its C
    compiler (Open Watcom `wpp`, `m68k-amigaos-g++`, the Retro68 and Atari ST `g++`, the RISC OS `g++`).
 
-Not offered: Workbench, 640-wide and windowed editions, two-machine (serial link) editions, and platforms without a C++
-compiler. Some C headers of the C game may remain in `src/`; the C++ program does not include them.
+Where the C game has a windowed (GEM, Wimp or Workbench), 640-wide or two-machine edition, the C++ template has it too:
+for example *Flip Fields, C++, two machines (graphics)*, which plays over a null-modem cable as described in
+[serial link](serial-link.md), also against the C edition. Not offered: platforms without a C++ compiler. Some C headers
+of the C game may remain in `src/`; the C++ program does not include them.
 
 To test and build all of them from a terminal instead, run `python platforms/cpp/build.py <game> <step> --work <folder>`
 (see the C++ README).

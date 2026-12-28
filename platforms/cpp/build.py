@@ -95,7 +95,7 @@ PROGRAMS = {
     # Ridgefall is not one of the portable games: a DOS VGA program with a renderer in C and maps in
     # files, so it has test, golden and build steps of its own (Builder.ridge_*).
     "ridgefall": {"template": "ridgefall", "ridge": True, "videos": ["vga"],
-                  "skip": ["amiga", "atarist", "arch", "riscpc", "mac"]},
+                  "skip": ["amiga", "atarist", "arch", "riscpc", "mac", "editions"]},
     # Mars Conquest has a colour screen with a side panel of its own per machine, and native 1-bit
     # screens ("exports": the sources of other hardware; "panels": another machine's colour panel).
     "mars-conquest": {"template": "mars-conquest+gfx", "model": ["world.cpp", "paths.cpp", "ai.cpp", "save.cpp"],
@@ -156,13 +156,16 @@ class Builder:
     def generate(self, *arguments, out):
         if out.exists():
             shutil.rmtree(out)
+        self.build_generator()
+        run([self.generator, REPO] + [a if a != "OUT" else out for a in arguments],
+            env=self.generator_env, quiet=True)
+
+    def build_generator(self):
         if self.generator is None:
             artifacts = self.work / "generator"
             run(["dotnet", "build", CPP / "tools" / "generate" / "Generate.csproj",
                  "--artifacts-path", artifacts, "-v", "q"], quiet=True)
             self.generator = next(artifacts.rglob("Generate.exe"))
-        run([self.generator, REPO] + [a if a != "OUT" else out for a in arguments],
-            env=self.generator_env, quiet=True)
 
     def template(self, name):
         return PROGRAMS[name]["text" if self.text else "template"]
@@ -602,6 +605,44 @@ class Builder:
     IDE_TARGETS = [("amiga", "amiga-500"), ("atari-st", "atari-st-color"), ("archimedes", "arc-a3000"),
                    ("riscpc", "riscpc-610")]
 
+    def editions(self, name):
+        """Builds the windowed, Workbench, high-resolution and two-machine editions of the C++ template."""
+        self.generator_env = {
+            "ATARI_GCC_HOME": os.environ.get("ATARI_GCC_HOME", r"G:\EMULATOR\atari-st\toolchain\mingw64"),
+            "RISCOS_GCC": os.environ.get("RISCOS_GCC", "/mnt/g/EMULATOR/archimedes/toolchain/apcs26")}
+        self.build_generator()
+        lines = run([self.generator, REPO, "editions", self.template(name)], quiet=True).splitlines()
+        failed = []
+        for platform, profile, template, display in (line.split() for line in lines if line.count(" ") == 3):
+            out = self.work / name / ("edition-" + profile + ("-win" if template.endswith("+win") else ""))
+            if template.startswith("cpp-link-"):
+                out = out.with_name(out.name + "-link")
+            label = f"{platform} {profile} {template}"
+            try:
+                self.generate("project", platform, profile, template, "OUT", out=out)
+                if platform == "dos-x86":
+                    run(["cmd.exe", "/d", "/c", REPO / "platforms/dos/runtime/build.bat", out], quiet=True,
+                        env={"WATCOM": WATCOM, "FREERTOSX86_DISPLAY": display})
+                elif platform == "mac":
+                    build = Path(str(out) + "-build")
+                    if build.exists():
+                        shutil.rmtree(build)
+                    run(["wsl.exe", "-e", "bash", self.wsl_path(REPO / "scripts/wsl/build-hello-mac.sh"),
+                         self.wsl_path(out / "src"), self.wsl_path(build), "DesignerForm"], quiet=True)
+                else:
+                    plan = json.loads((out / "plan.json").read_text())
+                    if plan["Missing"]:
+                        raise RuntimeError(f"missing {plan['Missing']}")
+                    for step in plan["Steps"]:
+                        run([step["FileName"], *step["Arguments"]], cwd=step["WorkingDirectory"],
+                            env=step["Environment"], quiet=True)
+                print(f"  built {label}")
+            except (RuntimeError, subprocess.TimeoutExpired, OSError) as error:
+                print(f"  FAILED {label}: {error}")
+                failed.append(label)
+        if failed:
+            raise RuntimeError(f"{len(failed)} editions failed")
+
     def ide(self, name):
         """Makes the project New Project makes for the C++ template and builds it the way the IDE does."""
         self.generator_env = {
@@ -649,7 +690,7 @@ class Builder:
         print(f"  ide mac: DesignerForm.dsk {(build / 'DesignerForm.dsk').stat().st_size} bytes")
 
 
-STEPS = ["test", "golden", "dos", "dosrun", "amiga", "atarist", "arch", "riscpc", "mac", "ide"]
+STEPS = ["test", "golden", "dos", "dosrun", "amiga", "atarist", "arch", "riscpc", "mac", "ide", "editions"]
 
 
 def main():

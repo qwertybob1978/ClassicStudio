@@ -138,8 +138,8 @@ unsigned char World::spawn(unsigned char type, unsigned char side, unsigned char
     a.hp = st.hp;
     a.target = NONE;
     a.dest = a.goal = static_cast<unsigned short>(NO_CELL);
-    a.order = static_cast<unsigned char>(type == MARS_FOSSOR || type == MARS_DRILL_RIG ? WORK
-                                                                                      : IDLE);
+    a.order =
+        static_cast<unsigned char>(type == MARS_FOSSOR || type == MARS_DRILL_RIG ? WORK : IDLE);
     ++sides_[side].owned[type];
     sides_[side].power = static_cast<short>(sides_[side].power + st.power);
     if (type == MARS_CASTRUM) {
@@ -475,11 +475,13 @@ void World::decide(unsigned char i)
         /* A player's order on a particular enemy follows it; otherwise chase what comes into
          * sight. */
         if (a.target != NONE && actors_[a.target].hp && actors_[a.target].team != a.team &&
-            !a.team && distance(a.goal, cell(actors_[a.target].x, actors_[a.target].y)) <= 8) {
+            (!a.team || versus_) &&
+            distance(a.goal, cell(actors_[a.target].x, actors_[a.target].y)) <= 8) {
             a.goal = static_cast<unsigned short>(cell(actors_[a.target].x, actors_[a.target].y));
             go(a, a.goal);
         } else if (range_gap <= st.range + 3 &&
-                   (a.team || bit(fog_[a.team], cell(actors_[target].x, actors_[target].y)))) {
+                   ((a.team && !versus_) ||
+                    bit(fog_[a.team], cell(actors_[target].x, actors_[target].y)))) {
             a.target = target;
             go(a, cell(actors_[target].x, actors_[target].y));
         } else {
@@ -522,18 +524,18 @@ bool World::on_beacon() const
 bool World::won() const
 {
     switch (objective_) {
-    case MARS_GOAL_OUTPOST:
-        return sides_[0].mined >= goal_value_ && !sides_[1].owned[MARS_CASTRUM];
-    case MARS_GOAL_SURVIVE:
-        return ticks_ >= goal_value_ * 10U;
-    case MARS_GOAL_HARVEST:
-        return sides_[0].mined >= goal_value_;
-    case MARS_GOAL_REACH:
-        return on_beacon();
-    case MARS_GOAL_HEADQUARTERS:
-        return !sides_[1].owned[MARS_CASTRUM];
-    default:
-        return !enemy_buildings();
+        case MARS_GOAL_OUTPOST:
+            return sides_[0].mined >= goal_value_ && !sides_[1].owned[MARS_CASTRUM];
+        case MARS_GOAL_SURVIVE:
+            return ticks_ >= goal_value_ * 10U;
+        case MARS_GOAL_HARVEST:
+            return sides_[0].mined >= goal_value_;
+        case MARS_GOAL_REACH:
+            return on_beacon();
+        case MARS_GOAL_HEADQUARTERS:
+            return !sides_[1].owned[MARS_CASTRUM];
+        default:
+            return !enemy_buildings();
     }
 }
 
@@ -546,7 +548,9 @@ void World::tick()
     search_tick();
     build_tick(0);
     build_tick(1);
-    ai_tick();
+    if (!versus_) {
+        ai_tick();
+    }
 
     for (n = 0; n < MARS_SLICE; ++n) {
         if (decision_ >= MARS_CAP) {
@@ -585,10 +589,43 @@ void World::tick()
             }
         }
     }
-    if (!actors_[heads_[0]].hp) {
+    if (versus_) {
+        /* One headquarters against the other; each machine tells it from its own side. */
+        if (!actors_[heads_[me_]].hp) {
+            end_ = static_cast<signed char>(1 + 2 * mission_);
+        } else if (!actors_[heads_[1 - me_]].hp) {
+            end_ = static_cast<signed char>(2 * mission_);
+        }
+    } else if (!actors_[heads_[0]].hp) {
         end_ = static_cast<signed char>(1 + 2 * mission_);
     } else if (won()) {
         end_ = static_cast<signed char>(2 * mission_);
+    }
+}
+
+void World::save_selection(unsigned char *selection, unsigned char (*groups)[GROUP_BYTES]) const
+{
+    memcpy(selection, selection_, sizeof(selection_));
+    memcpy(groups, groups_, sizeof(groups_));
+}
+
+void World::load_selection(const unsigned char *selection,
+                           const unsigned char (*groups)[GROUP_BYTES])
+{
+    memcpy(selection_, selection, sizeof(selection_));
+    memcpy(groups_, groups, sizeof(groups_));
+}
+
+void World::prune_selection(unsigned char side)
+{
+    unsigned char i, g;
+    for (i = 0; i < MARS_CAP; ++i) {
+        if (!actors_[i].hp || actors_[i].team != side) {
+            selection_[i >> 3] &= static_cast<unsigned char>(~(1U << (i & 7)));
+            for (g = 0; g < 4; ++g) {
+                groups_[g][i >> 3] &= static_cast<unsigned char>(~(1U << (i & 7)));
+            }
+        }
     }
 }
 
@@ -617,10 +654,7 @@ void World::reset(unsigned char mission)
     objective_ = econ_->objective;
     goal_value_ = econ_->goal;
     size_ = map_->size;
-    shift_ = static_cast<unsigned char>(size_ == 16   ? 4
-                                        : size_ == 32 ? 5
-                                        : size_ == 64 ? 6
-                                                      : 0);
+    shift_ = static_cast<unsigned char>(size_ == 16 ? 4 : size_ == 32 ? 5 : size_ == 64 ? 6 : 0);
     load_terrain(map_->terrain);
     memset(actors_, 0, sizeof(actors_));
     memset(sides_, 0, sizeof(sides_));

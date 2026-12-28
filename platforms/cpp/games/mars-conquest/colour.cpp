@@ -191,8 +191,7 @@ void Console::map_view()
     }
     if (cx >= view_x_ && cy >= view_y_ && cx < view_x_ + columns_ && cy < view_y_ + rows_) {
         retro_gfx_sprite(0, static_cast<short>((cx - view_x_) * 8 + map_left_ * 8),
-                         static_cast<short>((cy - view_y_) * 8 + map_top_ * 8),
-                         MARS_ART_SELECTION);
+                         static_cast<short>((cy - view_y_) * 8 + map_top_ * 8), MARS_ART_SELECTION);
     } else {
         hide_cursor();
     }
@@ -225,8 +224,8 @@ void Console::radar(short x, short y, unsigned char span)
                 shade = 1;
             }
             if (w.occupant(cell)) {
-                shade = static_cast<unsigned char>(
-                    w.actor((w.occupant(cell) & 127) - 1).team ? 3 : 7);
+                shade =
+                    static_cast<unsigned char>(w.actor((w.occupant(cell) & 127) - 1).team ? 3 : 7);
             }
         }
         if (w.distance(cell, w.cell(cursor_x_, cursor_y_)) < 2) {
@@ -275,7 +274,7 @@ void Console::menu_draw(unsigned char col, unsigned char row, unsigned char numb
             line[k + 1] = name[k];
         }
         retro_gfx_text(col, static_cast<unsigned char>(row + count),
-                       static_cast<unsigned char>(i == choice_               ? 7
+                       static_cast<unsigned char>(i == choice_             ? 7
                                                   : w.available(w.me(), i) ? 1
                                                                            : 12),
                        line);
@@ -371,11 +370,11 @@ void Console::panel(bool update)
             }
         }
         retro_gfx_frame(196, 163, 56, 5, 12);
-        progress = side.queue.type == NONE
-                       ? static_cast<short>(0)
-                       : static_cast<short>(54UL *
-                                            (mars_stats[side.queue.type].time - side.queue.left) /
-                                            mars_stats[side.queue.type].time);
+        progress =
+            side.queue.type == NONE
+                ? static_cast<short>(0)
+                : static_cast<short>(54UL * (mars_stats[side.queue.type].time - side.queue.left) /
+                                     mars_stats[side.queue.type].time);
         retro_gfx_fill(197, 164, 54, 3, 0);
         if (progress) {
             retro_gfx_fill(197, 164, progress, 3, 3);
@@ -485,8 +484,8 @@ void Console::overview_draw()
                            color);
         }
     }
-    retro_gfx_frame(static_cast<short>(64 + cursor_x_ * 2),
-                    static_cast<short>(26 + cursor_y_ * 2), 4, 4, 1);
+    retro_gfx_frame(static_cast<short>(64 + cursor_x_ * 2), static_cast<short>(26 + cursor_y_ * 2),
+                    4, 4, 1);
     retro_gfx_text(0, 0, 7, "SURVEY MAP    V TO RETURN");
 }
 
@@ -503,6 +502,16 @@ void Console::briefing(const char *const *lines)
     }
     retro_gfx_text(1, 22, 7, "ENTER CONTINUE     Q QUIT");
     retro_gfx_present();
+}
+
+void Console::plain_text(int column, int row, const char *text)
+{
+    retro_gfx_text(static_cast<unsigned char>(column), static_cast<unsigned char>(row), 1, text);
+}
+
+void Console::plain_clear()
+{
+    retro_gfx_clear(0);
 }
 
 } // namespace mars

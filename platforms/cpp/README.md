@@ -19,7 +19,8 @@ This page is the inventory: what exists, where it runs and how far its C++ copy 
 | `games/<name>/` | the C++ program |
 | `games/expedition/`, `games/expedition-grid/` | the screen, main loop and maps that the four expedition games share |
 | `games/flight/` | the screen helpers that Lantern Reach and Thistle Raid share |
-| `common/` | what the copies share |
+| `link/<name>/` | the `main.cpp` of each two-machine edition (serial null-modem cable) |
+| `common/` | what the copies share; `cms_link.hpp` is the C++ counterpart of `cslink_game.h` |
 | `tests/` | unit tests of the rules and keys |
 | `tools/` | the source exporter and the trace layers of the golden runs |
 
@@ -39,6 +40,7 @@ python platforms/cpp/build.py <program|all> <step...> --work <folder outside the
 | `dos` | Open Watcom, 16-bit, `-wx -we` for the C++ files (W014 unused and, in the views, W716 are off: they come from the shared C headers) |
 | `dosrun` | starts the DOS program in DOSBox-X (VGA and Hercules), types Q, checks that it ends |
 | `amiga`, `atarist`, `arch`, `riscpc`, `mac` | cross builds with the flags of the IDE's own build plan |
+| `editions` | makes and builds the windowed (GEM, Wimp), Amiga Workbench, 640-wide and two-machine editions of the C++ template |
 
 ## State
 
@@ -84,9 +86,16 @@ offers only some games; those builds are not covered yet, for any program.
 | Thistle Raid | `thistle_*`, `flight_*` | as Lantern Reach | graphics | done |
 | Ridgefall | `ridge_*`, `retro_terrain.*` | DOS VGA (386) | graphics | done |
 
-Windowed editions of these games (Amiga Workbench, DOS Panels, Atari GEM, RISC OS Wimp) reuse the game code with another
-backend (`retro_gfx_amigawb.c`, `retro_game_dwm.c`, `retro_game_desk.c`); `build.py` does not build those yet. Link play
-editions (`platforms/link/games/`) are not started either.
+### Other editions
+
+| Edition | C++ copy |
+|---|---|
+| Atari GEM and RISC OS Wimp windows, Amiga Workbench windows | done: the same program with the window backend; built by the `editions` step |
+| 640-wide (DOS VGA 640 x 480, Compaq plasma, Acorn mode 28) | done, as above |
+| Two machines: Pong Duel, Flip Fields, Kiln Circuit, Mars Conquest | done (`link/`). On two DOSBox-X machines a C and a C++ edition play each other and report the same game |
+| DOS Panels windows (`retro_game_dwm.c`) | not started: the desktop's own programs are C |
+
+The two-machine editions were run only on DOS; on the Amiga, Atari ST and Macintosh they are built, not run.
 
 ### Apps and desktop programs
 
@@ -115,8 +124,7 @@ and Run of `.cpp` files on the six platforms. A new game also needs an entry in 
 
 ## Next
 
-1. The windowed, 640-wide and link play editions.
-2. The apps: a PanelsPP backend for each window system comes first.
+1. The apps: a PanelsPP backend for each window system comes first.
 
 To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to
 `PROGRAMS` in `build.py` and `tests/test_<name>.cpp`, then run all steps.

@@ -176,7 +176,8 @@ internal static class LinkTestTools
     /// <summary>Turns a project into the test program of one side (1 host, 2 join) that needs no key presses.</summary>
     public static void MakeTestSide(string projectDirectory, int role)
     {
-        var main = Path.Combine(projectDirectory, "src", "main.c");
+        var main = Path.Combine(projectDirectory, "src", "main.cpp");
+        if (!File.Exists(main)) main = Path.Combine(projectDirectory, "src", "main.c");
         File.WriteAllText(main, $"#define CSLINK_TEST_ROLE {role}\n" + File.ReadAllText(main));
     }
 

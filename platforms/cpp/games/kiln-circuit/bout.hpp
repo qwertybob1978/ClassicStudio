@@ -1,7 +1,8 @@
 #ifndef CMS_CPP_KILN_CIRCUIT_BOUT_HPP
 #define CMS_CPP_KILN_CIRCUIT_BOUT_HPP
 
-/* The rules of Kiln Circuit: two fighters, their poses, boxes and blows, rounds and the computer. */
+/* The rules of Kiln Circuit: two fighters, their poses, boxes and blows, rounds and the computer.
+ */
 
 #include "expedition.hpp"
 
@@ -35,6 +36,15 @@ class Bout : public expedition::Outcome
     bool started() const
     {
         return started_;
+    }
+    /** A linked match is always for two. */
+    void set_two_players()
+    {
+        versus_ = true;
+    }
+    unsigned ticks() const
+    {
+        return tick_;
     }
     bool two_players() const
     {

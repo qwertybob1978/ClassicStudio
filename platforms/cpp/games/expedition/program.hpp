@@ -53,8 +53,35 @@ template <class Game> void sound(const Game &game)
     }
 }
 
+/** Where the loop's input comes from: this machine's keys and joysticks. A two-machine edition
+ * passes its own, with the same members, to run(). */
+class LocalPads
+{
+  public:
+    void init()
+    {
+        retro_input_init(&cfg_controls);
+    }
+    void poll()
+    {
+        retro_input_poll();
+    }
+    unsigned actions(unsigned char player)
+    {
+        return retro_input_actions(player);
+    }
+    int key()
+    {
+        return retro_input_key();
+    }
+    bool quit()
+    {
+        return retro_input_quit() != 0;
+    }
+};
+
 /* The closing jingle plays out; then a key leaves. */
-template <class Game> void farewell(const Game &game)
+template <class Game, class Pads> void farewell(const Game &game, Pads &pads)
 {
     int hold = 0;
     int key;
@@ -67,9 +94,9 @@ template <class Game> void farewell(const Game &game)
         retro_sfx(SFX_JINGLE_QUIT);
     }
     for (;;) {
-        retro_input_poll();
-        key = retro_sound_key(retro_input_key());
-        if (retro_input_quit() ||
+        pads.poll();
+        key = retro_sound_key(pads.key());
+        if (pads.quit() ||
             (hold == 105 && (game.ending() == QUIT || (key && key != RETRO_REDRAW)))) {
             break;
         }
@@ -80,7 +107,8 @@ template <class Game> void farewell(const Game &game)
     }
 }
 
-template <class Game> int run(Game &game, const char *title, void (*draw)(const Game &))
+template <class Game, class Pads>
+int run(Game &game, const char *title, void (*draw)(const Game &), Pads &pads)
 {
     int key;
     bool redraw;
@@ -89,7 +117,7 @@ template <class Game> int run(Game &game, const char *title, void (*draw)(const 
         return 1;
     }
     screen::define_art();
-    retro_input_init(&cfg_controls);
+    pads.init();
     game.start();
     retro_music(1);
 #ifdef RETRO_SOUND
@@ -100,37 +128,43 @@ template <class Game> int run(Game &game, const char *title, void (*draw)(const 
     draw(game);
     next_frame();
     while (game.ending() == PLAYING) {
-        retro_input_poll();
+        pads.poll();
 #ifdef RETRO_TEST_HOOKS
-        if (retro_input_key() == RETRO_QUIT) {
+        if (pads.key() == RETRO_QUIT) {
             break;
         }
 #endif
-        key = retro_input_key();
-        input = retro_input_actions(1);
+        key = pads.key();
+        input = pads.actions(1);
         if (key && !retro_sound_key(key)) {
             input = 0;
         }
         game.forget_cues();
-        if (retro_input_quit() || CMS_HAS(input, quit)) {
+        if (pads.quit() || CMS_HAS(input, quit)) {
             game.quit();
             redraw = true;
         } else {
-            redraw = game.step(input, retro_input_actions(2));
+            redraw = game.step(input, pads.actions(2));
             sound(game);
         }
-        if (redraw || retro_input_key() == RETRO_REDRAW) {
+        if (redraw || pads.key() == RETRO_REDRAW) {
             draw(game);
         }
         next_frame();
     }
 #ifndef RETRO_TEST_HOOKS
-    if (retro_input_key() != RETRO_QUIT) {
-        farewell(game);
+    if (pads.key() != RETRO_QUIT) {
+        farewell(game, pads);
     }
 #endif
     screen::close();
     return 0;
+}
+
+template <class Game> int run(Game &game, const char *title, void (*draw)(const Game &))
+{
+    LocalPads pads;
+    return run(game, title, draw, pads);
 }
 
 } // namespace expedition

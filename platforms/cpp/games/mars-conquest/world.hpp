@@ -20,8 +20,9 @@ enum {
     STEP = 80,
     PATH_BYTES = 12,
     PATH_STEPS = PATH_BYTES * 4,
-    ROUTE = 1, /* a straight line was blocked: follow searched routes until the destination changes */
-    SEEK = 2,  /* waiting for the path search */
+    ROUTE =
+        1, /* a straight line was blocked: follow searched routes until the destination changes */
+    SEEK = 2, /* waiting for the path search */
     CELLS = MARS_SIZE * MARS_SIZE,
     FLOW_QUEUE = 256,
     FLOW_BUDGET = 160,
@@ -45,12 +46,12 @@ enum Event {
 };
 
 /* A unit stands on exactly one cell and hops to the next when its movement phase is full, so two
- * units can never be caught half way into each other's cells. dest is where it walks now, goal where
- * its attack order leads. The layout is that of the saved game. */
+ * units can never be caught half way into each other's cells. dest is where it walks now, goal
+ * where its attack order leads. The layout is that of the saved game. */
 struct Actor {
     unsigned short hp, dest, goal;
-    unsigned char x, y, type, team, order, target, phase, reload, load, wait, blocked, flags, length,
-        at;
+    unsigned char x, y, type, team, order, target, phase, reload, load, wait, blocked, flags,
+        length, at;
 };
 
 struct Production {
@@ -66,12 +67,16 @@ struct Side {
     Production queue;
 };
 
-/** One mission in progress. It has no constructor, so it can live in static storage: reset() first. */
+/** One mission in progress. It has no constructor, so it can live in static storage: reset() first.
+ */
 class World
 {
-public:
+  public:
     /** Before the first mission: nothing is decided yet. */
-    void clear_ending() { end_ = -1; }
+    void clear_ending()
+    {
+        end_ = -1;
+    }
     void reset(unsigned char mission);
     /** One step of the simulation. */
     void tick();
@@ -81,13 +86,19 @@ public:
     /** Gives an order to the selected units, aimed at a cell. */
     void order(unsigned char action, unsigned int cell);
     bool produce(unsigned char team, unsigned char type, unsigned char x, unsigned char y);
-    void leave() { end_ = QUIT; }
+    void leave()
+    {
+        end_ = QUIT;
+    }
     void research(unsigned char team);
     /** Keeps (store) or recalls a group of units. */
     void group(unsigned char number, bool store);
 
     /* The map. */
-    unsigned char size() const { return size_; }
+    unsigned char size() const
+    {
+        return size_;
+    }
     unsigned int cell(unsigned char x, unsigned char y) const;
     unsigned char cell_x(unsigned int id) const;
     unsigned char cell_y(unsigned int id) const;
@@ -96,28 +107,88 @@ public:
     bool explored(unsigned int id) const;
     bool beacon_at(unsigned int id) const;
     /** What stands on a cell: 0, or 1 + the actor, with 128 added for a building. */
-    unsigned char occupant(unsigned int id) const { return occ_[id]; }
+    unsigned char occupant(unsigned int id) const
+    {
+        return occ_[id];
+    }
     unsigned char distance(unsigned int a, unsigned int b) const;
 
     /* The armies. */
-    const Actor &actor(int i) const { return actors_[i]; }
-    const Side &side(int team) const { return sides_[team]; }
+    const Actor &actor(int i) const
+    {
+        return actors_[i];
+    }
+    const Side &side(int team) const
+    {
+        return sides_[team];
+    }
     bool selected(int i) const;
     bool available(unsigned char team, unsigned char type) const;
-    unsigned char headquarters(int team) const { return heads_[team]; }
+    unsigned char headquarters(int team) const
+    {
+        return heads_[team];
+    }
     /** The side this machine plays. */
-    unsigned char me() const { return 0; }
+    unsigned char me() const
+    {
+        return me_;
+    }
+    /** Two players on two machines: no computer opponent. Call before reset(). */
+    void set_players(bool versus, unsigned char me)
+    {
+        versus_ = versus;
+        me_ = me;
+    }
+    bool versus() const
+    {
+        return versus_;
+    }
+    /** The random number that moves with every step, for comparing two machines. */
+    unsigned short random_state() const
+    {
+        return rng_;
+    }
 
-    unsigned char mission() const { return mission_; }
-    unsigned char objective() const { return objective_; }
-    unsigned short goal() const { return goal_value_; }
-    unsigned short ticks() const { return ticks_; }
-    Event event() const { return static_cast<Event>(event_); }
-    int ending() const { return end_; }
-    const MarsMap &map() const { return *map_; }
-    const MarsEconomy &economy() const { return *econ_; }
+    /** What one player has selected and keeps in groups; the two-machine edition swaps them. */
+    void save_selection(unsigned char *selection, unsigned char (*groups)[GROUP_BYTES]) const;
+    void load_selection(const unsigned char *selection, const unsigned char (*groups)[GROUP_BYTES]);
+    /** The fallen and the other side leave the selection and the groups. */
+    void prune_selection(unsigned char side);
 
-private:
+    unsigned char mission() const
+    {
+        return mission_;
+    }
+    unsigned char objective() const
+    {
+        return objective_;
+    }
+    unsigned short goal() const
+    {
+        return goal_value_;
+    }
+    unsigned short ticks() const
+    {
+        return ticks_;
+    }
+    Event event() const
+    {
+        return static_cast<Event>(event_);
+    }
+    int ending() const
+    {
+        return end_;
+    }
+    const MarsMap &map() const
+    {
+        return *map_;
+    }
+    const MarsEconomy &economy() const
+    {
+        return *econ_;
+    }
+
+  private:
     friend class SaveFile;
 
     /* world.cpp */
@@ -188,6 +259,8 @@ private:
     unsigned char mission_, objective_, decision_, wave_, call_, heads_[2], event_, seeker_,
         searching_, overflow_, changed_, size_, shift_;
     signed char end_;
+    bool versus_;
+    unsigned char me_;
 };
 
 /* A bit of a bit set. */

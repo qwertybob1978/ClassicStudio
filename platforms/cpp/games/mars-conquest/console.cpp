@@ -25,6 +25,82 @@ void Console::open(World &world)
     layout_ = screen_layout(map_left_, map_top_);
 }
 
+void Console::toggle_mute()
+{
+    mute_ = static_cast<unsigned char>(!mute_);
+    if (mute_) {
+        retro_gfx_tone(0, 0, 0);
+        song_wait_ = 0;
+    }
+}
+
+void Console::clear_screen()
+{
+    hide_cursor();
+    wipe();
+    clear_view();
+}
+
+void Console::show_overview(bool on)
+{
+    overview_ = static_cast<unsigned char>(on);
+    if (on) {
+        wipe();
+        overview_draw();
+    }
+}
+
+void Console::save(Seat &seat) const
+{
+    seat.cursor_x = cursor_x_;
+    seat.cursor_y = cursor_y_;
+    seat.view_x = view_x_;
+    seat.view_y = view_y_;
+    seat.menu = menu_;
+    seat.choice = choice_;
+    seat.placing = placing_;
+    seat.store = store_;
+    seat.ctx = ctx_;
+    seat.armed = armed_;
+    seat.alert = alert_;
+    seat.note_left = note_left_;
+    world_->save_selection(seat.selection, seat.groups);
+}
+
+void Console::sit(const Seat &seat, unsigned char side)
+{
+    world_->set_players(true, side);
+    cursor_x_ = seat.cursor_x;
+    cursor_y_ = seat.cursor_y;
+    view_x_ = seat.view_x;
+    view_y_ = seat.view_y;
+    menu_ = seat.menu;
+    choice_ = seat.choice;
+    placing_ = seat.placing;
+    store_ = seat.store;
+    ctx_ = seat.ctx;
+    armed_ = seat.armed;
+    alert_ = seat.alert;
+    note_left_ = seat.note_left;
+    world_->load_selection(seat.selection, seat.groups);
+    world_->prune_selection(side);
+}
+
+void Console::first_seat(Seat &seat, unsigned char side)
+{
+    const Actor &head = world_->actor(world_->headquarters(side));
+    cursor_x_ = head.x;
+    cursor_y_ = head.y;
+    view_x_ = view_y_ = 0;
+    center(cursor_x_, cursor_y_);
+    menu_ = store_ = ctx_ = armed_ = alert_ = note_left_ = 0;
+    placing_ = NONE;
+    choice_ = 1;
+    save(seat);
+    memset(seat.selection, 0, sizeof(seat.selection));
+    memset(seat.groups, 0, sizeof(seat.groups));
+}
+
 void Console::start_mission(unsigned char mission)
 {
     const World &w = *world_;
@@ -286,9 +362,8 @@ void Console::cursor_move(int dx, int dy)
 void Console::file_keys(int key)
 {
     if (key == 80) {
-        note_ = SaveFile::save(*world_, cursor_x_, cursor_y_)
-                    ? "GAME SAVED                     "
-                    : "SAVE FAILED - CHECK THE DISK  ";
+        note_ = SaveFile::save(*world_, cursor_x_, cursor_y_) ? "GAME SAVED                     "
+                                                              : "SAVE FAILED - CHECK THE DISK  ";
     } else if (SaveFile::load(*world_, cursor_x_, cursor_y_)) {
         placing_ = NONE;
         armed_ = 0;
@@ -360,7 +435,7 @@ void Console::input(unsigned int actions, int key)
 {
     World &w = *world_;
     int dx, dy;
-    bool pointer = pointer_event();
+    bool pointer = !w.versus() && pointer_event();
     unsigned int cell = w.cell(cursor_x_, cursor_y_);
     if (key == 81 || key == 27) {
         w.leave();
@@ -371,11 +446,7 @@ void Console::input(unsigned int actions, int key)
         return;
     }
     if (key == 77) {
-        mute_ = static_cast<unsigned char>(!mute_);
-        if (mute_) {
-            retro_gfx_tone(0, 0, 0);
-            song_wait_ = 0;
-        }
+        toggle_mute();
     }
     if (KEY(overview)) {
         overview_ = static_cast<unsigned char>(!overview_);

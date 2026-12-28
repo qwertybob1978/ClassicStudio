@@ -25,7 +25,36 @@ enum { ORDER_ROWS = 4 };
 /** It has no constructor, so it can live in static storage: open() first. */
 class Console
 {
-public:
+  public:
+    /** What a player sees and has in hand, for the two-machine edition. */
+    struct Seat {
+        unsigned char cursor_x, cursor_y, view_x, view_y;
+        unsigned char menu, choice, placing, store, ctx, armed, alert, note_left;
+        unsigned char selection[GROUP_BYTES], groups[4][GROUP_BYTES];
+    };
+
+    /** A player's start: the cursor on the side's headquarters, nothing selected. */
+    void first_seat(Seat &seat, unsigned char side);
+    void save(Seat &seat) const;
+    /** The player takes over the desk: world.me() becomes the side. */
+    void sit(const Seat &seat, unsigned char side);
+    bool overview() const
+    {
+        return overview_ != 0;
+    }
+    void set_overview(bool on)
+    {
+        overview_ = static_cast<unsigned char>(on);
+    }
+    /** Sets the survey map and draws it when it is on. */
+    void show_overview(bool on);
+    void clear_screen();
+    void toggle_mute();
+
+    /** A line of text on a blank screen (8 x 8 cells), for the connect screen of the link. */
+    static void plain_text(int column, int row, const char *text);
+    static void plain_clear();
+
     /** Opens the screen's own parts, after retro_gfx_open(). */
     void open(World &world);
     /** A new mission: cursor on the headquarters, menus closed, music from the start. */
@@ -41,9 +70,12 @@ public:
     void victory_or_defeat(bool defeat);
     void sound_frame();
     void hide_cursor();
-    unsigned char frame_divisor() const { return layout_.frame_divisor; }
+    unsigned char frame_divisor() const
+    {
+        return layout_.frame_divisor;
+    }
 
-private:
+  private:
     /* console.cpp */
     unsigned char context();
     bool listed(unsigned char type) const;

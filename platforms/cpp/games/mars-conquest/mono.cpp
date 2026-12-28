@@ -213,32 +213,32 @@ void kind_draw(int x, int y, unsigned char kind, int scale)
     int i;
     rect(x, y, scale, scale, CLEAR);
     switch (kind) {
-    case 0:
-        break;
-    case 1:
-        rect(x + scale / 2, y + scale / 2, 1, 1, SET);
-        break;
-    case 2:
-        rect(x, y, scale, scale, SET);
-        rect(x + scale / 2, y + scale / 2, 1, 1, CLEAR);
-        break;
-    case 3:
-        for (i = 0; i < scale; ++i) {
-            rect(x + i, y + i, 1, 1, SET);
-        }
-        for (i = 0; i < scale; ++i) {
-            rect(x + scale - 1 - i, y + i, 1, 1, SET);
-        }
-        break;
-    case 4:
-        rect(x, y, scale, scale, SET);
-        break;
-    default:
-        box(x, y, scale, scale, SET);
-        if (scale > 2) {
-            rect(x + 1, y + 1, scale - 2, scale - 2, CLEAR);
-        }
-        break;
+        case 0:
+            break;
+        case 1:
+            rect(x + scale / 2, y + scale / 2, 1, 1, SET);
+            break;
+        case 2:
+            rect(x, y, scale, scale, SET);
+            rect(x + scale / 2, y + scale / 2, 1, 1, CLEAR);
+            break;
+        case 3:
+            for (i = 0; i < scale; ++i) {
+                rect(x + i, y + i, 1, 1, SET);
+            }
+            for (i = 0; i < scale; ++i) {
+                rect(x + scale - 1 - i, y + i, 1, 1, SET);
+            }
+            break;
+        case 4:
+            rect(x, y, scale, scale, SET);
+            break;
+        default:
+            box(x, y, scale, scale, SET);
+            if (scale > 2) {
+                rect(x + 1, y + 1, scale - 2, scale - 2, CLEAR);
+            }
+            break;
     }
 }
 
@@ -536,10 +536,10 @@ void Console::panel(bool update)
         if (menu_ || ctx_) {
             menu_draw(x, MENU_Y, LIST_ROWS);
         } else {
-            static const char *const orders[] = {
-                "ORDERS",     "B  Build menu",  "F  All units", "A  Attack",
-                "S  Stop",    "H  Harvest",     "V  Survey map", "G  Store group",
-                "1-3 Groups", "R  Upgrade",     "M  Sound",      "Q  Quit"};
+            static const char *const orders[] = {"ORDERS",        "B  Build menu",  "F  All units",
+                                                 "A  Attack",     "S  Stop",        "H  Harvest",
+                                                 "V  Survey map", "G  Store group", "1-3 Groups",
+                                                 "R  Upgrade",    "M  Sound",       "Q  Quit"};
             for (row = 0; row < LIST_ROWS; ++row) {
                 write(x, MENU_Y + row * MENU_ROW_H, row < 12 ? orders[row] : "", LIST_WIDTH,
                       row == 0);
@@ -563,8 +563,7 @@ void Console::overview_draw()
     int left = (MONO_W - MARS_SIZE * SURVEY_SCALE) / 2, top = 20;
     for (y = 0; y < w.size(); ++y) {
         for (x = 0; x < w.size(); ++x) {
-            kind_draw(left + x * SURVEY_SCALE, top + y * SURVEY_SCALE, kind_at(x, y),
-                      SURVEY_SCALE);
+            kind_draw(left + x * SURVEY_SCALE, top + y * SURVEY_SCALE, kind_at(x, y), SURVEY_SCALE);
         }
     }
     box(left + cursor_x_ * SURVEY_SCALE - 1, top + cursor_y_ * SURVEY_SCALE - 1, SURVEY_SCALE + 2,
@@ -591,6 +590,17 @@ void Console::briefing(const char *const *lines)
     }
     write(32, MONO_H - 20, "ENTER continue     Q quit", 0, true);
     retro_gfx_present();
+}
+
+void Console::plain_text(int column, int row, const char *text)
+{
+    write(column * 8, row * 8, text, 0, false);
+}
+
+void Console::plain_clear()
+{
+    memset(mars_mono_screen(), 0, static_cast<unsigned>(STRIDE) * MONO_H);
+    mars_mono_dirty(0, MONO_H - 1);
 }
 
 } // namespace mars

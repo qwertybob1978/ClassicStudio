@@ -237,7 +237,7 @@ C library in `platforms/link`:
 | `cslink.h`, `cslink.c` | protocol: C89, no heap, 16 bit arithmetic, no hardware access |
 | `cslink_port.h`, `cslink_port.c` | serial drivers: MS-DOS 8250, cc65 serial drivers, Amiga Paula, Atari ST TOS, Macintosh Serial Manager |
 | `cslink_game.h` | the connect screen and the blocking lockstep step the games use |
-| `games/*_link.c` | one wrapper per game; the game's own `main.c` is compiled unchanged as `link_game.h` (Mars has hooks under `MARS_LINK`) |
+| `games/*_link.c` | one wrapper per game (the C++ ones are in `platforms/cpp/link/`); the game's own `main.c` is compiled unchanged as `link_game.h` (Mars has hooks under `MARS_LINK`) |
 | `test/cslink_test.c` | host test: lossy and corrupting line, negotiation, desync, version mismatch, cable pull |
 
 A frame is `A5, type, sequence, length, payload, CRC-16/CCITT (low byte first)`. Types: hello `H`, step `S`, repeated

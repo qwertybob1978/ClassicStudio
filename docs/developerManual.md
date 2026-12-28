@@ -1186,6 +1186,11 @@ model on the PC, compares the C and C++ programs call by call on the host backen
 In the IDE, `CppEditions` offers the template `cpp-<base template>` next to the C one and makes it from the C project:
 `main.c` is removed and the sources of `platforms/cpp` (embedded in Core as `CppGames/...`) are put in `src/`, all in one
 folder. A new game needs an entry in `CppEditions.Games`; `CppEditionTests` checks the folders and the includes.
+Windowed, Workbench and 640-wide editions differ only in backend and art, so they use the same C++ program. A two-machine
+edition takes its `main.cpp` from `platforms/cpp/link/<game>/` (and needs an entry in `CppEditions.Linked`): it wraps the
+game's input, with `common/cms_link.hpp` doing what `cslink_game.h` does in C, over the same `cslink.c`. The protocol and
+the state hashes match, and `LinkEmulatorTests.ACAndACppEditionPlayTheSameMatch` plays C against C++ on two DOSBox
+machines.
 A project with `.cpp` files is built by `SourceBuildPlan` (Amiga: `gcc` for C, `g++` for C++ and linking; Atari ST:
 `CreateCppBuild`, one step per file, linked by the C compiler; Acorn: `g++` per C++ file, `cms_main.h` for `main()`), by
 `MacProjectSourceWriter` (CMake with `CXX`, linked by C) and by the `:BuildCpp` part of `platforms/dos/runtime/build.bat`

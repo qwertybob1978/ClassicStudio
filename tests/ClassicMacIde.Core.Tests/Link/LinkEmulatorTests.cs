@@ -49,6 +49,46 @@ public sealed class LinkEmulatorTests(ITestOutputHelper log)
         Assert.Contains("link=", results[0]);
     }
 
+    /// <summary>
+    /// A C edition and a C++ edition play each other: every step compares a hash of the game, so the two agree on the
+    /// rules as well as on the protocol.
+    /// </summary>
+    [Theory]
+    [InlineData("pong-duel")]
+    [InlineData("flip-fields")]
+    [InlineData("pong-duel+gfx")]
+    [InlineData("flip-fields+gfx")]
+    [InlineData("kiln-circuit+gfx")]
+    [InlineData("mars-conquest+gfx")]
+    public async Task ACAndACppEditionPlayTheSameMatch(string game)
+    {
+        if (LinkTestTools.DosBox is null || !File.Exists(Path.Combine(LinkTestTools.Watcom, "binnt64", "wcl.exe"))) return;
+        using var relay = new NullModemRelay();
+        var sides = new[] { 1, 2 }.Select(role =>
+        {
+            var template = (role == 1 ? "" : CppEditions.Prefix) + LinkEditions.Prefix + game;
+            var folder = LinkTestTools.CreateProject("dos-x86", template, "dos-8088-hercules");
+            LinkTestTools.MakeTestSide(folder, role);
+            return LinkTestTools.BuildDos(folder, "dos-8088-hercules");
+        }).ToArray();
+
+        var emulators = sides.Select((program, index) => LinkTestTools.StartDosBox(program, relay.Port(index))).ToArray();
+        try
+        {
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(300));
+            foreach (var emulator in emulators) await emulator.WaitForExitAsync(limit.Token);
+        }
+        finally
+        {
+            foreach (var emulator in emulators) LinkTestTools.Stop(emulator);
+        }
+
+        var results = sides.Select(program => File.ReadAllText(Path.Combine(Path.GetDirectoryName(program)!, "LINK.LOG")).Trim()).ToArray();
+        log.WriteLine($"{game}: C '{results[0]}', C++ '{results[1]}', {relay.Bytes[0]}+{relay.Bytes[1]} bytes");
+        Assert.Equal(StripErrors(results[0]), StripErrors(results[1]));
+        Assert.Contains("link=", results[0]);
+    }
+
     [Theory]
     [InlineData("pong-duel+gfx")]
     [InlineData("flip-fields+gfx")]

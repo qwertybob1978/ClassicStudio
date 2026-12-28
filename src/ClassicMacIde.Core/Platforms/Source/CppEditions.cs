@@ -14,6 +14,11 @@ public static class CppEditions
 
     private const string ResourcePrefix = "CppGames/";
 
+    /// <summary>The folders of platforms/cpp/link: the main.cpp of each two-machine edition.</summary>
+    private const string LinkResourcePrefix = "CppLink/";
+
+    private static readonly string[] Linked = [PortableGameTemplate.PongDuelId, PortableGameTemplate.KilnId, PortableGameTemplate.FlipId, PortableGameTemplate.MarsId];
+
     private static readonly string[] Grid = ["expedition", "expedition-grid"];
 
     /// <summary>Base template id to the folders of platforms/cpp/games that hold its C++ sources.</summary>
@@ -57,29 +62,41 @@ public static class CppEditions
     public static bool Supports(string platformId) =>
         platformId is "dos-x86" or "amiga" or "atari-st" or "mac" or AcornComputers.ArchimedesId or AcornComputers.RiscPcId;
 
-    /// <summary>The Workbench and 640-wide editions have their own C sources; there is no C++ copy of those.</summary>
-    private static bool Fits(string hardwareId) =>
-        !AmigaWorkbench.IsWorkbench(hardwareId) && !HiResEditions.IsHiRes(hardwareId) &&
-        !HiResEditions.IsHiResRiscOs(hardwareId) && hardwareId != HiResEditions.DosCompaq;
+    /// <summary>
+    /// The game behind a template id: without the graphics suffix and the one of a windowed (GEM or Wimp) edition. The
+    /// windowed, Workbench and high-resolution editions differ from the plain one in their backend and art only, so the
+    /// same C++ program serves them.
+    /// </summary>
+    private static string GameId(string templateId) =>
+        PortableGameTemplate.BaseId(DesktopEditions.BaseTemplate(LinkEditions.BaseTemplate(templateId)));
+
+    private static bool Exists(string templateId) =>
+        Games.ContainsKey(GameId(templateId)) && (!LinkEditions.Handles(templateId) || Linked.Contains(GameId(templateId)));
 
     public static bool Handles(string templateId) =>
         templateId.StartsWith(Prefix, StringComparison.Ordinal) &&
-        Games.ContainsKey(PortableGameTemplate.BaseId(templateId[Prefix.Length..]));
+        Exists(templateId[Prefix.Length..]);
 
     /// <summary>The template an edition is made from; any other template id is returned as it is.</summary>
     public static string BaseTemplate(string templateId) => Handles(templateId) ? templateId[Prefix.Length..] : templateId;
 
     /// <summary>The C++ editions of the games in <paramref name="offered"/>, for a platform and hardware profile.</summary>
     public static IEnumerable<RetroProjectTemplate> Variants(string platformId, string hardwareId, IEnumerable<RetroProjectTemplate> offered) =>
-        !Supports(platformId) || !Fits(hardwareId)
+        !Supports(platformId)
             ? []
-            : offered.Where(template => Games.ContainsKey(PortableGameTemplate.BaseId(template.Id)))
+            : offered.Where(template => Exists(template.Id))
                 .Select(template => new RetroProjectTemplate(
                     Prefix + template.Id,
-                    template.DisplayName.Replace(" (graphics)", "", StringComparison.Ordinal) + ", C++" +
-                    (PortableGameTemplate.IsGraphics(template.Id) ? " (graphics)" : ""),
+                    Name(template.DisplayName),
                     "The same game written in C++98 with classes (no exceptions, RTTI or standard library). " + template.Description,
                     template.SoftwareType));
+
+    /// <summary>The C template's name with the language in front of what it says in brackets.</summary>
+    private static string Name(string cName)
+    {
+        var at = cName.IndexOf(" (", StringComparison.Ordinal);
+        return at < 0 ? cName + ", C++" : cName[..at] + ", C++" + cName[at..];
+    }
 
     /// <summary>Turns the files of the C game into the files of its C++ edition.</summary>
     public static Dictionary<string, string> Apply(IReadOnlyDictionary<string, string> gameFiles, string templateId, string platformId)
@@ -91,8 +108,12 @@ public static class CppEditions
         }
 
         files.Remove(RidgefallProject.EngineFile); // Ridgefall's rules are a header of their own
+        // A two-machine edition keeps the C link library; its wrapper and the C game it wraps go.
+        var linked = LinkEditions.Handles(BaseTemplate(templateId));
+        files.Remove(LinkEditions.GameFile);
+        files.Remove("mars_link.h");
         var acorn = AcornComputers.Includes(platformId);
-        var folders = Games[PortableGameTemplate.BaseId(BaseTemplate(templateId))];
+        var folders = Games[GameId(BaseTemplate(templateId))];
         var assembly = typeof(CppEditions).Assembly;
         foreach (var resource in assembly.GetManifestResourceNames())
         {
@@ -102,6 +123,12 @@ public static class CppEditions
             // The start-up glue and the pure virtual handler are for the RISC OS compiler only.
             if (folders.Contains(folder)) files[name] = Read(assembly, resource);
             else if (folder == "common" && acorn && !name.EndsWith(".hpp", StringComparison.Ordinal)) files[name] = Read(assembly, resource);
+        }
+
+        if (linked)
+        {
+            files["main.cpp"] = Read(assembly, assembly.GetManifestResourceNames().Single(resource =>
+                resource.StartsWith(LinkResourcePrefix + GameId(BaseTemplate(templateId)), StringComparison.Ordinal)));
         }
 
         // Of the shared headers only those the game includes: cms_mesh.hpp, say, needs a library most games lack.
