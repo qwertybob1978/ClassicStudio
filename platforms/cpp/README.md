@@ -45,9 +45,9 @@ python platforms/cpp/build.py <program|all> <step...> --work <folder outside the
 ## State
 
 "Done" means: unit tests pass, the golden runs are identical to the C program, and it builds on every platform below.
-The DOS editions were also started and quit in DOSBox-X. **None has been run on an emulator of the other platforms, and
-nobody has looked at or played the C++ programs on screen.** Random key scripts do not reach every part of a game (later
-levels in particular).
+The DOS editions were also started and quit in DOSBox-X, and the first screen of every game was looked at there (VGA,
+Hercules and text; CGA for five of them). **None has been run on an emulator of the other platforms, and nobody has
+played them.** Random key scripts do not reach every part of a game (later levels in particular).
 
 ### Games on the portable layer
 
