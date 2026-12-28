@@ -24,7 +24,7 @@ is one FreeRTOS task.
 | [`code/FreeRTOSConfig.h`](code/FreeRTOSConfig.h) | the settings of the kernel for this course |
 | [`code/hooks.c`](code/hooks.c) | what happens when memory runs out or a stack overflows |
 
-The course uses 18 ticks per second. Panels uses 72. Chapter 3 explains what a tick is.
+The course uses 36 ticks per second. Panels uses 72. Chapter 3 explains what a tick is.
 
 The outputs shown in this course come from DOSBox 0.74 with its normal speed setting. Tick numbers can differ by one on
 another setting.

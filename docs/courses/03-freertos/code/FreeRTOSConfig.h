@@ -8,7 +8,9 @@
 #include <i86.h>
 
 #define configCPU_CLOCK_HZ ((unsigned long)4772727UL)
-#define configTICK_RATE_HZ 18U
+/* The DOS port loads 1193180 / rate into the 16-bit divisor of the PC timer, so a rate below 19 does not fit:
+ * 18 gives a tick of about 1589 Hz. 36 is twice the rate of the DOS clock. */
+#define configTICK_RATE_HZ 36U
 #define configUSE_PREEMPTION 1
 #define configUSE_TIME_SLICING 1
 #define configMAX_PRIORITIES 5U

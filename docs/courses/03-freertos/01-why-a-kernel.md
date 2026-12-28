@@ -78,7 +78,7 @@ Read it from `main`. `xTaskCreate` makes a task. Its arguments are: the function
 (a word is 2 bytes here), a value for the function, the **priority** and a place for the task **handle** (a reference to
 the task). `vTaskStartScheduler` starts the kernel. It returns only after some task calls `vTaskEndScheduler`.
 
-`vTaskDelay(9)` means "wake me after 9 ticks, about half a second". While `ping` sleeps, `pong` can run. A task function
+`vTaskDelay(9)` means "wake me after 9 ticks, a quarter of a second". While `ping` sleeps, `pong` can run. A task function
 must never simply return: it deletes itself with `vTaskDelete(NULL)`.
 
 ![MS-DOS Panels: several programs on screen at once, each one a FreeRTOS task.](../../images/dos-desktop-taskman.png)

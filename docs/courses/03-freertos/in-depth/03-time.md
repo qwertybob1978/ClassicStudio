@@ -18,19 +18,19 @@ interrupt 81h and calls it on every *n*th tick, so that the DOS clock and the fl
 
 | `configTICK_RATE_HZ` | divisor wanted | divisor written | real rate | DOS tick called every |
 |---|---|---|---|---|
-| 18 (course) | 66287 | 751 | 1589 Hz | 1 tick |
+| 18 | 66287 | 751 | 1589 Hz | 1 tick |
 | 19 | 62798 | 62798 | 19.0 Hz | 1 tick |
+| 36 (course) | 33143 | 33143 | 36.0 Hz | 2 ticks |
 | 72 (Panels) | 16571 | 16571 | 72.0 Hz | 4 ticks |
 | 1000 | 1193 | 1193 | 1000 Hz | 55 ticks |
 
 The first row is a real trap. The divisor does not fit in 16 bits, and the port writes only the two low bytes. With
-the unmodified port, a delay of 18000 ticks in the course's build took about twelve seconds in DOSBox 0.74. The page
-for [chapter 1](01-why-a-kernel.md) gives the details. Read the statement "at 18 Hz one tick is about 55 milliseconds"
-as the intention of the configuration, and measure before you rely on it.
+the unmodified port, a delay of 18000 ticks in a build configured for 18 Hz took about twelve seconds in DOSBox 0.74.
+The course used that setting at first. The page for [chapter 1](01-why-a-kernel.md) gives the details.
 
-The third row has a smaller error. 72 / 4 is 18 calls per second to the DOS handler, a little under 18.2065, so the
-DOS clock loses about 1.1 per cent while the program runs: roughly a quarter of an hour a day (arithmetic, not
-measured).
+The rows for 36 and 72 Hz have a smaller error. Both give 18 calls per second to the DOS handler, a little under
+18.2065, so the DOS clock loses about 1.1 per cent while the program runs: roughly a quarter of an hour a day
+(arithmetic, not measured).
 
 ## What one tick does
 

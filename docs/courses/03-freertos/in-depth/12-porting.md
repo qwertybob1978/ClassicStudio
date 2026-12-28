@@ -105,8 +105,8 @@ portOUTPUT_BYTE( usPIT0, ( uint16_t ) ( ulOutput & ( uint32_t ) 0xff ) );
 
 Nothing checks that the quotient is below 65536. At 18 Hz it is 66287, and the timer receives 751. The second half of
 the job, chaining to DOS, uses `portTICKS_PER_DOS_TICK`, the tick rate divided by 18.20648 and rounded: 1 for 18 Hz,
-so the DOS handler runs on every tick, and the DOS clock races with the kernel's. A port should reject an impossible
-rate at compile time:
+so the DOS handler then runs on every tick, and the DOS clock races with the kernel's. This course asks for 36 Hz. A port
+should reject an impossible rate at compile time:
 
 ```c
 #if configTICK_RATE_HZ < 19

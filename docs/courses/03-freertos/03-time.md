@@ -13,8 +13,8 @@ At the end you can do work at a fixed rate and explain the difference between `v
 
 ## The tick
 
-The kernel measures time in ticks. `configTICK_RATE_HZ` sets how many there are per second: 18 in this course, 72 in
-Panels. A delay can only be a whole number of ticks. At 18 Hz one tick is about 55 milliseconds.
+The kernel measures time in ticks. `configTICK_RATE_HZ` sets how many there are per second: 36 in this course, 72 in
+Panels. A delay can only be a whole number of ticks. At 36 Hz one tick is about 28 milliseconds.
 
 The type of the tick count is 16 bits wide here, so it goes back to 0 after 65535. Compare times by subtracting them,
 `(TickType_t)(now - start) >= period`, and the result stays correct across that point.

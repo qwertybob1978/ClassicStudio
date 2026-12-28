@@ -1036,6 +1036,12 @@ compare seven generator recipes at 100 seeds each using FNV-1a fixtures, and tes
 The Config test covers input masks and options-file corruption. `--smoke-test` opens all three shipped assets, and
 `CLASSICSTUDIO_SMOKE_ASSET_SHOTS` saves their IDE screenshots to the chosen folder.
 
+## DOS FreeRTOS tick rate
+
+The DOS port loads `1193180 / configTICK_RATE_HZ` into the 16-bit divisor of the PC timer and does not check it, so
+the rate must be 19 Hz or more (18 gives about 1589 Hz and a DOS clock that runs 87 times too fast). The DOS runtime
+and course 3 use 36 Hz; `gui.c` turns ticks into LVGL milliseconds from `configTICK_RATE_HZ`.
+
 ## DOS extended PC package (PicoMEM and EMS)
 
 `platforms/dos/runtime/extended/` is an optional C library for DOS projects, original code under GPLv3. `xpc.h` is the

@@ -403,7 +403,12 @@ unsigned short gui_hgc_pages_match(void)
 
 void gui_process(void)
 {
-    lv_tick_inc((uint32_t)(1000U / 18U));
+    /* Called once per tick. The remainder is carried, so that LVGL's milliseconds keep step with the ticks. */
+    static unsigned int remainder = 0U;
+
+    remainder += 1000U;
+    lv_tick_inc((uint32_t)(remainder / configTICK_RATE_HZ));
+    remainder %= configTICK_RATE_HZ;
     lv_timer_handler();
 }
 

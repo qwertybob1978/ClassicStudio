@@ -87,10 +87,9 @@ memory†. Orders of execution and tick counts usually match real hardware; dura
 version and its settings with every figure, and repeat important measurements on the target machine or a cycle-exact
 emulator†.
 
-Check the ruler too. The course configures a tick of 18 Hz, but the unmodified port then runs the timer at about
-1589 Hz (see the page for [chapter 1](01-why-a-kernel.md)). A latency of "6 ticks" from the course's build is
-therefore about 4 milliseconds, not a third of a second. Comparing the tick with a wall clock takes a minute and
-catches such faults.
+Check the ruler too. A build of this course once asked for 18 Hz and really ran at about 1589 Hz (see the page for
+[chapter 1](01-why-a-kernel.md)), so a latency of "6 ticks" was about 4 milliseconds, not a third of a second.
+Comparing the tick with a wall clock takes a minute and catches such faults.
 
 ## A measuring plan
 

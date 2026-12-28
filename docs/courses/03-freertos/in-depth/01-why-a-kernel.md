@@ -93,7 +93,7 @@ to miss:
 
 ## A measured warning about the tick rate
 
-The course configures 18 ticks per second. The unmodified DOS port computes the timer divisor as
+The course configures 36 ticks per second. It once asked for 18, and that did not work. The unmodified DOS port computes the timer divisor as
 `1193180 / configTICK_RATE_HZ` and writes it as two bytes. For 18 Hz the quotient is 66287, which does not fit in 16
 bits. The hardware receives 66287 - 65536 = 751, so the timer runs at about 1589 Hz.
 
@@ -101,16 +101,16 @@ This was measured on 28 December 2026 with the course's own `build.bat` in DOSBo
 roughly twelve seconds, not the thousand seconds that 18 Hz would give. The PC's clock count advanced by 18000 in the
 same interval, so the DOS time of day runs far too fast while such a program runs.
 
-The consequences:
+What this shows:
 
-- Everything the course states *in ticks* stays correct: orders of execution, tick differences, the outputs.
-- Statements that convert ticks to seconds ("9 ticks, about half a second") do not hold for such a build.
-- Any rate of 19 Hz or more gives a divisor that fits. With 19 Hz a delay of 190 ticks took the expected order of ten
-  seconds.
+- Everything stated *in ticks* stays correct at any rate: orders of execution, tick differences, the outputs.
+- Statements that convert ticks to seconds need a rate that the hardware can really produce.
+- Any rate of 19 Hz or more gives a divisor that fits. The course and the DOS runtime of the IDE now use 36 Hz. The
+  port then calls the DOS clock handler on every second tick, 18 times a second, so the DOS clock loses about
+  1.1 per cent while a program runs (arithmetic, not measured).
 
-If the course settings or the port have been changed since that date, check the arithmetic again. The lesson is
-general: a tick rate is a hardware setting, and a setting that was never measured is a guess. Chapter 12's page shows
-the code.
+The lesson is general: a tick rate is a hardware setting, and a setting that was never measured is a guess. Chapter 12's
+page shows the code.
 
 ## Pitfalls
 
