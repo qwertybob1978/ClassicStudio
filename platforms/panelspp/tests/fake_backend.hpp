@@ -149,6 +149,16 @@ class FakeBackend : public Backend
         }
         return event.type;
     }
+    virtual int pointer(int &x, int &y)
+    {
+        x = 0;
+        y = 0;
+        return -1;
+    }
+    virtual void sleep(unsigned milliseconds)
+    {
+        time += milliseconds;
+    }
     virtual void refuse_close()
     {
         ++refused;

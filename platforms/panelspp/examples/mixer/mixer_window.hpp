@@ -40,7 +40,7 @@ class MixerWindow : public pp::Window
 
     bool start()
     {
-        static const char *const names[] = { "Red", "Green", "Blue" };
+        static const char *const names[] = {"Red", "Green", "Blue"};
 
         if (!open("Colour mixer", 232, 104)) {
             return false;

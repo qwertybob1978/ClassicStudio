@@ -55,11 +55,10 @@ class Display : public pp::Canvas
             int height = model_.bar(i) / 2; /* 0..64 -> 0..32 */
 
             for (int k = 0; k < height; k += 3) {
-                painter.fill(pp::Rect(spectrum + i * 6, 34 - k, 5, 2),
-                             mono    ? ink
-                             : k > 24 ? pp::RED
-                             : k > 17 ? pp::YELLOW
-                                      : pp::LIME);
+                painter.fill(pp::Rect(spectrum + i * 6, 34 - k, 5, 2), mono     ? ink
+                                                                       : k > 24 ? pp::RED
+                                                                       : k > 17 ? pp::YELLOW
+                                                                                : pp::LIME);
             }
             painter.fill(pp::Rect(spectrum + i * 6, 37, 5, 1), soft);
         }
@@ -87,8 +86,8 @@ class Display : public pp::Canvas
      * left, upper left, middle. */
     static void digit(pp::Painter &painter, int x, int y, int value, int ink)
     {
-        static const unsigned char segments[10] = { 0x3F, 0x06, 0x5B, 0x4F, 0x66,
-                                                    0x6D, 0x7D, 0x07, 0x7F, 0x6F };
+        static const unsigned char segments[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66,
+                                                   0x6D, 0x7D, 0x07, 0x7F, 0x6F};
         unsigned char lit = segments[value % 10];
 
         if ((lit & 0x01) != 0) {
@@ -117,8 +116,8 @@ class Display : public pp::Canvas
     static void reel(pp::Painter &painter, int x, int y, int step, int ink)
     {
         /* Three spokes, twelve positions of a turn. */
-        static const signed char dx[DeckModel::TURNS] = { 0,  6,   10,  12,  10,  6,
-                                                          0,  -6,  -10, -12, -10, -6 };
+        static const signed char dx[DeckModel::TURNS] = {0, 6,  10,  12,  10,  6,
+                                                         0, -6, -10, -12, -10, -6};
 
         painter.circle(x, y, 14, ink);
         painter.circle(x, y, 4, ink);

@@ -2,9 +2,9 @@
 #define CMS_PP_EX_FILES_WINDOW_HPP
 
 /*
- * The window of the File Manager. Mouse: a click selects, a second click opens a folder; the buttons
- * do the rest. Keys: Up, Down, PgUp, PgDn, Home, End select; Enter opens; Backspace goes up; Ctrl+C
- * copies, Ctrl+V pastes, Del deletes, F5 reads again; Esc stops a copy that is running.
+ * The window of the File Manager. Mouse: a click selects, a second click opens a folder; the
+ * buttons do the rest. Keys: Up, Down, PgUp, PgDn, Home, End select; Enter opens; Backspace goes
+ * up; Ctrl+C copies, Ctrl+V pastes, Del deletes, F5 reads again; Esc stops a copy that is running.
  */
 
 #include "file_manager.hpp"
@@ -35,7 +35,7 @@ class FileList : public pp::Canvas
             int y = row * ROW_HEIGHT;
             bool chosen = index == model_.selected();
             int ink = chosen ? pp::INK_SELECT_TEXT : pp::INK_TEXT;
-            pp::Icon icon = model_.showing_drives()                        ? pp::ICON_DRIVE
+            pp::Icon icon = model_.showing_drives()                            ? pp::ICON_DRIVE
                             : (model_.entry(index).attribute & DIRECTORY) != 0 ? pp::ICON_FOLDER
                                                                                : pp::ICON_FILE;
 
@@ -80,14 +80,13 @@ class FilesWindow : public pp::Window, public CopyProgress
 
     bool start()
     {
-        static const pp::Icon tools[] = { pp::ICON_UP,      pp::ICON_DRIVE,    pp::ICON_COPY,
-                                          pp::ICON_PASTE,   pp::ICON_DELETE,   pp::ICON_PAGE_UP,
-                                          pp::ICON_PAGE_DOWN };
+        static const pp::Icon tools[] = {pp::ICON_UP,       pp::ICON_DRIVE,  pp::ICON_COPY,
+                                         pp::ICON_PASTE,    pp::ICON_DELETE, pp::ICON_PAGE_UP,
+                                         pp::ICON_PAGE_DOWN};
         static void (FilesWindow::*const actions[])() = {
-            &FilesWindow::on_up,     &FilesWindow::on_drives, &FilesWindow::on_copy,
-            &FilesWindow::on_paste,  &FilesWindow::on_delete, &FilesWindow::on_page_up,
-            &FilesWindow::on_page_down
-        };
+            &FilesWindow::on_up,       &FilesWindow::on_drives, &FilesWindow::on_copy,
+            &FilesWindow::on_paste,    &FilesWindow::on_delete, &FilesWindow::on_page_up,
+            &FilesWindow::on_page_down};
         int screen_width = 0;
         int screen_height = 0;
 

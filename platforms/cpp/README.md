@@ -36,7 +36,7 @@ python platforms/cpp/build.py <program|all> <step...> --work <folder outside the
 |---|---|
 | `test` | unit tests with MinGW `g++ -std=c++98 -Wall -Wextra -Werror -pedantic` |
 | `golden` | runs the C program and the C++ program on a PC backend with the same random key scripts and compares every frame and tone (graphics, built three ways: colour, Macintosh and Hercules art) or every screen call (text). The frame compared is the 256 x 192 logical screen: the native 1-bit pixels are not compared |
-| `ide` | makes each program's C++ template as New Project does and builds it as Build and Run does, on every platform (for CI; needs all the toolchains) |
+| `ide` | makes each program's C++ template as New Project does and builds it as Build and Run does, on every platform, then runs `editions` (for CI; needs all the toolchains) |
 | `dos` | Open Watcom, 16-bit, `-wx -we` for the C++ files (W014 unused and, in the views, W716 are off: they come from the shared C headers) |
 | `dosrun` | starts the DOS program in DOSBox-X (VGA and Hercules), types Q, checks that it ends |
 | `amiga`, `atarist`, `arch`, `riscpc`, `mac` | cross builds with the flags of the IDE's own build plan |
@@ -99,21 +99,21 @@ The two-machine editions were run only on DOS; on the Amiga, Atari ST and Macint
 
 ### Apps and desktop programs
 
+The DOS desktop programs have their C++ copies in `platforms/panelspp/examples`, on PanelsPP (see its README). There
+the models have PC tests, and all ten build with Open Watcom and ran under DOSBox-X.
+
 | Program | C sources | Platforms with a C++ compiler | C++ copy |
 |---|---|---|---|
-| Stopwatch | `platforms/lvgl/examples/stopwatch.c` | DOS, Amiga, Atari ST, Acorn | `platforms/panelspp/examples/stopwatch`: PC tests pass; DOS backend only |
-| Calculator | `platforms/lvgl/examples/calculator.c`, `desktop/apps/app_calc.c` | same | `panelspp/examples/calculator`: as above |
-| Temperature converter | `platforms/lvgl/examples/temperature.c` | same | `panelspp/examples/temperature`: as above |
-| Task list | `platforms/lvgl/examples/tasks.c` | same | `panelspp/examples/tasks`: as above |
-| Mixer | `platforms/lvgl/examples/mixer.c` | same | not started |
-| Clock, Task Manager, File Manager, Control panel, Tune Deck, Tracker, RetroLink, Spreadsheet window | `platforms/dos/desktop/apps/` | DOS (Amiga Panels has Tracker and Tune Deck) | not started |
-| Spreadsheet | `Apps/sheet.c`, `ss_*.c` | DOS, Amiga, Macintosh, Atari ST, Acorn | not started |
-| Word processor | `Apps/wp_*.c` | DOS, Amiga, Macintosh, Atari ST, Acorn | not started |
-| Macintosh Tune Deck and RetroLink | `platforms/mac/apps/` | Macintosh | not started |
-| RISC OS Wimp programs | `RiscOs/Wimp/` | Archimedes, Risc PC | not started |
-| Tutorial samples | `tutorial/samples/` (those for DOS, Amiga or Macintosh) | per sample | not started |
-
-The four PanelsPP examples were not built with Open Watcom or run in this round.
+| Stopwatch, converter, task list | `platforms/lvgl/examples` | DOS, Amiga, Atari ST, Acorn | done for DOS only (`panelspp/examples`) |
+| Calculator | `lvgl/examples/calculator.c`, `desktop/apps/app_calc.c` | same | done for DOS only; it follows the LVGL example, not the desktop's button layout |
+| Mixer | `lvgl/examples/mixer.c` | same | done for DOS only; on the desktop, not as an LVGL form |
+| Clock, Task Manager, File Manager, Tune Deck | `desktop/apps/app_*.c` | DOS | done |
+| Spreadsheet window | `desktop/apps/grid_sheet.c` | DOS | done: the window in C++, on the C engine `sheet.c` |
+| Control panel, Tracker, RetroLink | `desktop/apps/app_*.c` | DOS (Amiga Panels has a Tracker) | not started |
+| Spreadsheet engine and screen program | `Apps/sheet.c`, `ss_*.c` | DOS, Amiga, Macintosh, Atari ST, Acorn | not started |
+| Word processor | `Apps/wp_*.c` | same | not started |
+| Macintosh and RISC OS desktop apps (Tune Deck, RetroLink, Wimp programs) | `platforms/mac/apps/`, `RiscOs/Wimp/` | Macintosh, Acorn | not started |
+| Tutorial samples | `tutorial/samples/` | those for DOS, Amiga or Macintosh | not started |
 
 ## IDE support
 
@@ -124,7 +124,9 @@ and Run of `.cpp` files on the six platforms. A new game also needs an entry in 
 
 ## Next
 
-1. The apps: a PanelsPP backend for each window system comes first.
+1. PanelsPP: an Amiga backend and the shell (desktop, window manager, menu) as C++ classes.
+2. The apps marked "not started" above.
+3. New Project templates for the apps, the C++ course.
 
 To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to
 `PROGRAMS` in `build.py` and `tests/test_<name>.cpp`, then run all steps.

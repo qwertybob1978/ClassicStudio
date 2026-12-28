@@ -213,8 +213,8 @@ class Slider : public RangeWidget
 };
 
 /**
- * An area the program draws itself: derive and give it paint(). Call invalidate() when what it shows
- * has changed. paint() runs when the system draws, so it only reads and draws.
+ * An area the program draws itself: derive and give it paint(). Call invalidate() when what it
+ * shows has changed. paint() runs when the system draws, so it only reads and draws.
  */
 class Canvas : public Widget, public PaintSource
 {

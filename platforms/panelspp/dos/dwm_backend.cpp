@@ -35,12 +35,11 @@ void on_slider(lv_event_t *event)
     dwm_post(window, DWM_EV_COMMAND, static_cast<int>(command), 0, 0);
 }
 
-const unsigned char icons[] = { DWM_ICON_UP,        DWM_ICON_DRIVE,     DWM_ICON_COPY,
-                                DWM_ICON_PASTE,     DWM_ICON_DELETE,    DWM_ICON_PAGE_UP,
-                                DWM_ICON_PAGE_DOWN, DWM_ICON_FILE,      DWM_ICON_FOLDER,
-                                DWM_ICON_PREV,      DWM_ICON_PLAY,      DWM_ICON_PAUSE,
-                                DWM_ICON_STOP,      DWM_ICON_NEXT,      DWM_ICON_REPEAT,
-                                DWM_ICON_VOLUME };
+const unsigned char icons[] = {
+    DWM_ICON_UP,      DWM_ICON_DRIVE,     DWM_ICON_COPY,        DWM_ICON_PASTE,  DWM_ICON_DELETE,
+    DWM_ICON_PAGE_UP, DWM_ICON_PAGE_DOWN, DWM_ICON_FILE,        DWM_ICON_FOLDER, DWM_ICON_PREV,
+    DWM_ICON_PLAY,    DWM_ICON_PAUSE,     DWM_ICON_STOP,        DWM_ICON_NEXT,   DWM_ICON_REPEAT,
+    DWM_ICON_VOLUME,  DWM_ICON_NEW,       DWM_ICON_FOLDER_OPEN, DWM_ICON_SAVE,   DWM_ICON_SUM};
 
 /* The painter of one draw event: LVGL's drawing, in the canvas's coordinates. */
 class LvPainter : public Painter
@@ -90,6 +89,28 @@ class LvPainter : public Painter
         label.color = colour(ink);
         lv_draw_label(ctx_, &label, &place, text, NULL);
     }
+    virtual void boxed_text(const Rect &area, const char *text, int ink)
+    {
+        lv_draw_label_dsc_t label;
+        lv_area_t place;
+        lv_area_t clip;
+        const lv_area_t *outer = ctx_->clip_area;
+
+        if (area.width <= 0 || area.height <= 0) {
+            return;
+        }
+        place_of(area.x, area.y, area.width, area.height, place);
+        if (!_lv_area_intersect(&clip, outer, &place)) {
+            return;
+        }
+        lv_draw_label_dsc_init(&label);
+        label.font = LV_FONT_DEFAULT;
+        label.color = colour(ink);
+        label.flag = LV_TEXT_FLAG_EXPAND; /* one line, however narrow the box */
+        ctx_->clip_area = &clip;
+        lv_draw_label(ctx_, &label, &place, text, NULL);
+        ctx_->clip_area = outer;
+    }
     virtual void line(int x1, int y1, int x2, int y2, int ink)
     {
         lv_draw_line_dsc_t pen;
@@ -132,12 +153,14 @@ class LvPainter : public Painter
     {
         lv_color_t result;
 
-        result.full = static_cast<unsigned char>(
-            ink >= 0                 ? ink
-            : ink == INK_FACE        ? dwm_theme[DWM_C_FACE]
-            : ink == INK_TEXT        ? dwm_theme[DWM_C_TEXT]
-            : ink == INK_SELECT      ? dwm_theme[DWM_C_SELECT]
-                                     : dwm_theme[DWM_C_SELECTTEXT]);
+        result.full =
+            static_cast<unsigned char>(ink >= 0                 ? ink
+                                       : ink == INK_FACE        ? dwm_theme[DWM_C_FACE]
+                                       : ink == INK_TEXT        ? dwm_theme[DWM_C_TEXT]
+                                       : ink == INK_SELECT      ? dwm_theme[DWM_C_SELECT]
+                                       : ink == INK_SELECT_TEXT ? dwm_theme[DWM_C_SELECTTEXT]
+                                       : ink == INK_LIGHT       ? dwm_theme[DWM_C_LIGHT]
+                                                                : dwm_theme[DWM_C_SHADOW]);
         return result;
     }
     void place_of(int x, int y, int w, int h, lv_area_t &place) const
@@ -336,6 +359,16 @@ Event::Type DwmBackend::wait(Event &event, long milliseconds)
     event.x = received.x;
     event.y = received.y;
     return event.type;
+}
+
+int DwmBackend::pointer(int &x, int &y)
+{
+    return dwm_pointer(window_, &x, &y);
+}
+
+void DwmBackend::sleep(unsigned milliseconds)
+{
+    dwm_sleep(milliseconds);
 }
 
 void DwmBackend::refuse_close()

@@ -711,7 +711,11 @@ def main():
             edition = name + (" (text)" if text else "")
             builder = Builder(work / "text" if text else work, text)
             print(edition)
-            for step in STEPS if "all" in args.steps else args.steps:
+            steps = STEPS if "all" in args.steps else list(args.steps)
+            # The template's other editions are part of checking what the IDE offers.
+            if "ide" in steps and "editions" not in steps:
+                steps = steps + ["editions"]
+            for step in steps:
                 if text and step == "test" and False in editions:
                     continue
                 if step in PROGRAMS[name].get("skip", []):

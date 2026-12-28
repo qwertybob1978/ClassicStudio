@@ -13,7 +13,7 @@ namespace taskman
 
 /** What the system tells about one task. */
 struct TaskInfo {
-    const void *id; /* the system's handle: the same for the life of the task */
+    const void *id;       /* the system's handle: the same for the life of the task */
     unsigned long number; /* order of creation */
     pp::Text<11> name;
     int state; /* 0 running, 1 ready, 2 blocked, 3 stopped, 4 ended */
@@ -150,8 +150,8 @@ class TaskMonitor
     /** The text of a row, empty past the last task. */
     Line row_text(int row) const
     {
-        static const char *const states[] = { "running", "ready", "blocked",
-                                              "stopped", "ended", "?" };
+        static const char *const states[] = {"running", "ready", "blocked",
+                                             "stopped", "ended", "?"};
         Line line;
 
         if (row < 0 || row >= count_) {

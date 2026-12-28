@@ -6,6 +6,7 @@
 #include "fake_backend.hpp"
 #include "files_window.hpp"
 #include "mixer_window.hpp"
+#include "sheet_window.hpp"
 #include "stopwatch_window.hpp"
 #include "taskman_window.hpp"
 #include "tasks_window.hpp"
@@ -179,8 +180,8 @@ class FakeTasks : public taskman::TaskSystem
 
     virtual int read(taskman::TaskInfo *rows, int capacity, unsigned long &sum)
     {
-        static const char *const names[] = { "clock", "Shell", "IDLE" };
-        static const unsigned long numbers[] = { 3, 1, 2 };
+        static const char *const names[] = {"clock", "Shell", "IDLE"};
+        static const unsigned long numbers[] = {3, 1, 2};
 
         CHECK(capacity >= 3);
         for (int i = 0; i < 3; ++i) {
@@ -473,7 +474,7 @@ class FakeMusic : public deck::MusicEngine
     }
     virtual const char *title(int index)
     {
-        static const char *const names[] = { "Intro", "March", "Coda" };
+        static const char *const names[] = {"Intro", "March", "Coda"};
 
         return names[index];
     }
@@ -593,8 +594,103 @@ static void test_tune_deck()
     CHECK(music.again);
 }
 
+class FakeSheetHost : public spreadsheet::SheetHost
+{
+  public:
+    FakeSheetHost() : messages(0), open_files(0)
+    {
+    }
+    virtual void message(const char *text)
+    {
+        (void)text;
+        ++messages;
+    }
+    virtual void begin_file()
+    {
+        ++open_files;
+    }
+    virtual void end_file()
+    {
+        --open_files;
+    }
+
+    int messages;
+    int open_files;
+};
+
+static void keys(pp::FakeBackend &backend, spreadsheet::SheetWindow &window, const char *text)
+{
+    while (*text != '\0') {
+        backend.post(pp::Event::KEY, *text++);
+        window.step();
+    }
+}
+
+static void key(pp::FakeBackend &backend, spreadsheet::SheetWindow &window, int code)
+{
+    backend.post(pp::Event::KEY, code);
+    window.step();
+}
+
+static void test_spreadsheet()
+{
+    typedef spreadsheet::SheetWindow Sheet;
+    FakeSheetHost host;
+    pp::FakeBackend backend;
+    Sheet window(backend, host);
+
+    CHECK(window.start());
+    CHECK(backend.find("A1") != 0 && backend.find("Item") != 0);
+    /* D6 is the sum of the three lines. */
+    key(backend, window, Sheet::KEY_RIGHT);
+    key(backend, window, Sheet::KEY_RIGHT);
+    key(backend, window, Sheet::KEY_RIGHT);
+    for (int i = 0; i < 5; ++i) {
+        key(backend, window, Sheet::KEY_DOWN);
+    }
+    CHECK(backend.find("D6") != 0 && backend.find("=SUM(D2:D4)") != 0);
+    CHECK(ss_to_int(ss_value(3, 5)) == 33);
+    /* Type a number over B2 and see the total follow. */
+    key(backend, window, Sheet::KEY_HOME);
+    key(backend, window, Sheet::KEY_DOWN);
+    key(backend, window, Sheet::KEY_RIGHT);
+    keys(backend, window, "12x");
+    key(backend, window, Sheet::KEY_BACKSPACE);
+    CHECK(backend.find("12_") != 0);
+    key(backend, window, Sheet::KEY_ENTER);
+    CHECK(ss_to_int(ss_value(1, 1)) == 12 && ss_to_int(ss_value(3, 5)) == 34);
+    CHECK(window.editor().row() == 2);
+    /* Copy the count and paste it lower. */
+    key(backend, window, Sheet::KEY_CTRL_C);
+    key(backend, window, Sheet::KEY_DOWN);
+    key(backend, window, Sheet::KEY_CTRL_V);
+    CHECK(ss_to_int(ss_value(1, 3)) == 3);
+    /* The sum of the numbers above an empty cell. */
+    key(backend, window, Sheet::KEY_DOWN);
+    CHECK(backend.click_icon(pp::ICON_SUM));
+    window.step();
+    CHECK(ss_to_int(ss_value(1, 4)) == 18);
+    /* Save, clear, open. */
+    key(backend, window, Sheet::KEY_CTRL_S);
+    CHECK(backend.find("Save") != 0 && backend.find("SHEET.SHT_") != 0);
+    for (int i = 0; i < 9; ++i) {
+        key(backend, window, Sheet::KEY_BACKSPACE);
+    }
+    keys(backend, window, "pp_test.sht");
+    key(backend, window, Sheet::KEY_ENTER);
+    CHECK(backend.click_icon(pp::ICON_NEW));
+    window.step();
+    CHECK(ss_kind(0, 0) == SS_EMPTY);
+    key(backend, window, Sheet::KEY_CTRL_O);
+    key(backend, window, Sheet::KEY_ENTER);
+    CHECK(ss_to_int(ss_value(1, 4)) == 18);
+    CHECK(host.messages == 0 && host.open_files == 0);
+    remove("pp_test.sht");
+}
+
 int main()
 {
+    test_spreadsheet();
     test_tune_deck();
     test_file_manager();
     test_clock();

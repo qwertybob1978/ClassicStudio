@@ -22,10 +22,10 @@ struct Sound {
         }
     }
 
-    int order;           /* the place in the song's order list */
-    int level[TRACKS];   /* 0 to 64 */
-    int pitch[TRACKS];   /* 16 steps a semitone */
-    bool noise[TRACKS];  /* the track plays noise */
+    int order;          /* the place in the song's order list */
+    int level[TRACKS];  /* 0 to 64 */
+    int pitch[TRACKS];  /* 16 steps a semitone */
+    bool noise[TRACKS]; /* the track plays noise */
 };
 
 class MusicEngine

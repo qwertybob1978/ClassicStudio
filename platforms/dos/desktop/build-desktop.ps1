@@ -12,7 +12,8 @@
         gfx      a graphics game (main.c with retro_gfx_dos.c) in <folder>
         lvgl     an LVGL form (gui_task.c, user_events.c) in <folder>: the src of a DOS LVGL form project
         text     a character game (main.c with retro_game.h) in <folder>
-        cpp      a C++ program on PanelsPP (platforms\panelspp): main.cpp, with PP_PROGRAM, and its headers in <folder>
+        cpp      a C++ program on PanelsPP (platforms\panelspp): main.cpp, with PP_PROGRAM, and its headers in <folder> (C sources there are
+                 linked with it)
   grid     the graphical spreadsheet on the engine (sheet.c, sheet.h) in <folder>
   flags 1: started with the desktop.
 
@@ -283,6 +284,11 @@ foreach ($line in Get-Content -LiteralPath $appsFile) {
             $object = Join-Path $objects "${id}_$($source.BaseName).obj"
             Invoke-CppCompiler $source.FullName $object ((Get-CppArguments $directory) + $music + @("-dPP_ENTRY=app_${id}_main", "-nt=${id}${i}_TEXT")) $stamp
             $link.Add($object)
+            $i++
+        }
+        # C sources beside the C++ ones: a library the program is built on.
+        foreach ($source in Get-ChildItem -LiteralPath $directory -Filter *.c) {
+            $link.Add((Get-Object $source.FullName "${id}_c_$($source.BaseName)" @("-i=$directory", "-nt=${id}${i}_TEXT") $stamp))
             $i++
         }
         $prototypes.Add("extern int app_${id}_main(void);")

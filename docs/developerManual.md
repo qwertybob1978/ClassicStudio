@@ -1551,6 +1551,13 @@ test scripts (`DWM.EXE /s FILE`) are described in [dos-multitasking.md](dos-mult
 shown for such a project (`EditorLayoutTests`), and the Sound editor when it has music (`EditorLayouts.ProjectEditors`
 looks for `src/music/dosplayer.c`).
 
+**C++ programs** (`apps.cfg` kind `cpp`): `build-desktop.ps1` compiles the folder's `*.cpp` with `wpp -wx -we` and
+`dos/config.hpp` in front, links PanelsPP (`platforms/panelspp/src` and `dos`) once, compiles C sources of the folder
+with the desktop's C options, and adds the music engine when a source includes `dwm_music.h`. `PP_ENTRY` names the
+program's entry point, so no symbols are renamed: keep each program's classes in a namespace of its own. The default
+stack is 4096 words. In real mode all ten examples do not fit in memory in one desktop, so `panelspp/build-dos.ps1`
+makes three.
+
 **Music** (`platforms/dos/desktop/music`, `apps/app_tracker.c`, `apps/app_deck.c`): see
 [Music in dos-multitasking.md](dos-multitasking.md#music-tracker-and-tune-deck). `Sound/DosPanelsMusic.cs` provides the
 template's player sources, the song assets and their export to `build/*.CTS` (`WriteGeneratedSources`), and the songs of

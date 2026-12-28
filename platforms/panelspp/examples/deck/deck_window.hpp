@@ -2,9 +2,9 @@
 #define CMS_PP_EX_DECK_WINDOW_HPP
 
 /*
- * The window of Tune Deck. Keys: Enter or Space play the chosen song, P pause, S stop, N / B next or
- * previous, R repeat one, + / - volume, Left / Right order, Up / Down choose a song. Mouse: the bars
- * set position and volume; a click selects a song, a second click plays it.
+ * The window of Tune Deck. Keys: Enter or Space play the chosen song, P pause, S stop, N / B next
+ * or previous, R repeat one, + / - volume, Left / Right order, Up / Down choose a song. Mouse: the
+ * bars set position and volume; a click selects a song, a second click plays it.
  */
 
 #include "deck_views.hpp"
@@ -27,12 +27,11 @@ class DeckWindow : public pp::Window
 
     bool start()
     {
-        static const pp::Icon icons[] = { pp::ICON_PREVIOUS, pp::ICON_PLAY, pp::ICON_PAUSE,
-                                          pp::ICON_STOP,     pp::ICON_NEXT, pp::ICON_REPEAT };
+        static const pp::Icon icons[] = {pp::ICON_PREVIOUS, pp::ICON_PLAY, pp::ICON_PAUSE,
+                                         pp::ICON_STOP,     pp::ICON_NEXT, pp::ICON_REPEAT};
         static void (DeckWindow::*const actions[])() = {
             &DeckWindow::on_previous, &DeckWindow::on_play, &DeckWindow::on_pause,
-            &DeckWindow::on_stop,     &DeckWindow::on_next, &DeckWindow::on_repeat
-        };
+            &DeckWindow::on_stop,     &DeckWindow::on_next, &DeckWindow::on_repeat};
         int screen_width = 0;
         int screen_height = 0;
 
@@ -128,7 +127,8 @@ class DeckWindow : public pp::Window
 
         if (y >= SEEK_Y && y < SEEK_Y + SEEK_H + 1 && engine.current() >= 0) {
             if (x < width_ - 54) {
-                engine.seek(static_cast<int>(static_cast<long>(x) * engine.orders() / (width_ - 54)));
+                engine.seek(
+                    static_cast<int>(static_cast<long>(x) * engine.orders() / (width_ - 54)));
             }
         } else if (y >= BUTTON_Y && y < BUTTON_Y + 20 && x >= VOLUME_X + VolumeBar::STEPS_X &&
                    x < VOLUME_X + VolumeBar::STEPS_X + 64) {
@@ -145,8 +145,7 @@ class DeckWindow : public pp::Window
         height_ = height;
         display_->set_bounds(pp::Rect(0, 0, width, DISPLAY_H));
         seek_->set_bounds(pp::Rect(0, SEEK_Y, width, SEEK_H));
-        list_->set_bounds(
-            pp::Rect(0, LIST_Y, width, height > LIST_Y + 12 ? height - LIST_Y : 12));
+        list_->set_bounds(pp::Rect(0, LIST_Y, width, height > LIST_Y + 12 ? height - LIST_Y : 12));
         show_all();
     }
 

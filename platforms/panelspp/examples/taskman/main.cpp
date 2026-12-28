@@ -21,7 +21,8 @@ class DesktopTasks : public taskman::TaskSystem
     virtual int read(taskman::TaskInfo *rows, int capacity, unsigned long &total)
     {
         static TaskStatus_t status[taskman::TaskMonitor::ROWS];
-        int count = static_cast<int>(uxTaskGetSystemState(status, taskman::TaskMonitor::ROWS, &total));
+        int count =
+            static_cast<int>(uxTaskGetSystemState(status, taskman::TaskMonitor::ROWS, &total));
 
         if (count > capacity) {
             count = capacity;

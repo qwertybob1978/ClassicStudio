@@ -85,8 +85,8 @@ class DosFileSystem : public FileSystem
 
         {
             DosCall call;
-            error = _dos_findfirst(pattern, _A_NORMAL | _A_RDONLY | _A_HIDDEN | _A_SYSTEM | _A_SUBDIR,
-                                   &data);
+            error = _dos_findfirst(
+                pattern, _A_NORMAL | _A_RDONLY | _A_HIDDEN | _A_SYSTEM | _A_SUBDIR, &data);
         }
         return take(error, data, found);
     }

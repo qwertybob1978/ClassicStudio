@@ -3,8 +3,8 @@
 
 /*
  * The model of the File Manager: the list of drives or of a folder, the selection, and copy, paste
- * and delete of files and whole folders. A step that must be confirmed leaves a question; the answer
- * comes back with answer().
+ * and delete of files and whole folders. A step that must be confirmed leaves a question; the
+ * answer comes back with answer().
  */
 
 #include <ctype.h>

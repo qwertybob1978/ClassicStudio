@@ -49,7 +49,9 @@ enum Ink {
     INK_FACE = -1,
     INK_TEXT = -2,
     INK_SELECT = -3,
-    INK_SELECT_TEXT = -4
+    INK_SELECT_TEXT = -4,
+    INK_LIGHT = -5,
+    INK_SHADOW = -6
 };
 
 /** The pictures of tool buttons and lists. */
@@ -69,7 +71,11 @@ enum Icon {
     ICON_STOP,
     ICON_NEXT,
     ICON_REPEAT,
-    ICON_VOLUME
+    ICON_VOLUME,
+    ICON_NEW,
+    ICON_OPEN,
+    ICON_SAVE,
+    ICON_SUM
 };
 
 /** What a canvas draws on. Coordinates are those of the canvas. */
@@ -87,6 +93,8 @@ class Painter
     virtual void fill(const Rect &area, int ink) = 0;
     /** One line of text; the characters are 8 pixels wide. */
     virtual void text(int x, int y, const char *text, int ink) = 0;
+    /** Text cut off at the edges of an area. */
+    virtual void boxed_text(const Rect &area, const char *text, int ink) = 0;
     virtual void line(int x1, int y1, int x2, int y2, int ink) = 0;
     virtual void circle(int x, int y, int radius, int ink) = 0;
     /** A picture of 12 or 16 pixels square. */
@@ -137,6 +145,11 @@ class Backend
 
     /** Waits for the next event: milliseconds < 0 waits for ever. */
     virtual Event::Type wait(Event &event, long milliseconds) = 0;
+    /** The held mouse buttons (1 left, 2 right) and the place in the client area; -1: not over it.
+     */
+    virtual int pointer(int &x, int &y) = 0;
+    /** Lets the other programs run for a while. */
+    virtual void sleep(unsigned milliseconds) = 0;
     /** The window is not closing yet, although it was asked to. */
     virtual void refuse_close() = 0;
     /** Milliseconds since an arbitrary start. */

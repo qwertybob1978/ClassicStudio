@@ -38,6 +38,8 @@ class DwmBackend : public Backend
     virtual void set_visible(Handle widget, bool visible);
     virtual void set_enabled(Handle widget, bool enabled);
     virtual Event::Type wait(Event &event, long milliseconds);
+    virtual int pointer(int &x, int &y);
+    virtual void sleep(unsigned milliseconds);
     virtual void refuse_close();
     virtual unsigned long now();
     virtual unsigned long time_of_day();
