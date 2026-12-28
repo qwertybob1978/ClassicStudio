@@ -106,7 +106,7 @@ public sealed class AmigaWorkbenchTests
             var files = Create(AmigaWorkbench.A1200Hires, id).SourceFiles;
             Assert.Contains("#define RWB_HIRES_SCREEN 1", files["retro_wb.c"]);
             Assert.Contains("#define RETRO_HIRES 1", files["retro_gfx.h"]);
-            var baseId = id[..^4];
+            var baseId = Core.Platforms.Source.CppEditions.BaseTemplate(id)[..^4]; // a C++ edition has its game's art
             if (baseId is "vector-arena" or "crypt-delve" or "pong-duel") continue;   // lines and text only
             var art = files.Single(file => file.Key.EndsWith("_hires.cmsprites", StringComparison.Ordinal)).Value;
             var set = Core.Assets.SpriteDataset.FromJson(art);
