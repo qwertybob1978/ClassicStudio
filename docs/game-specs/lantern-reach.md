@@ -5,7 +5,7 @@ that Vector Arena uses. Player manual: [Lantern Reach](../games/types/simulation
 
 ## Premise and loop
 
-The player owes a debt and owns a small skiff. Six ports of the reach each hang a great lantern that ships steer by.
+The player owes a debt and owns a small skiff. Eight ports of the reach each hang a great lantern that ships steer by.
 Buy goods where they are cheap, choose a destination on the chart, fly there, deal with raiders on the way, sell.
 The game is won by holding 1600 credits while docked, lost when the hull reaches 0.
 
@@ -32,7 +32,7 @@ of ore. Two rocks lie near each course. There is no inertia: speed is 1 to 8 ste
 | File | Editor | Holds |
 |---|---|---|
 | `lantern.cmdata` | Data | rules, goods, ports with their prices and danger, raiders, every message |
-| `chart.cmlevel` | Level | where the ports lie (digits 1 to 6) |
+| `chart.cmlevel` | Level | where the ports lie (digits 1 to 8) |
 | `raider`, `lancer`, `lamp`, `pod`, `rock`, `skiff` `.cmmesh` | Mesh | the wireframes; `skiff` also holds the camera |
 | `controls.cmcfg` | Config | keys |
 | `lantern.cmsound` | Music designer | tune, effects, jingles |

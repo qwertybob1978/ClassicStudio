@@ -35,7 +35,7 @@ run in its emulator. The bugs found are fixed. What could not be checked here:
 - [ ] 386 build: the digital sound card drivers (Sound Blaster mixing, UltraSound) are not ported to protected mode.
 - [ ] Amiga Panels: no games, File Manager or hardware settings editor (Tracker and Tune Deck are built).
 - [x] [High-resolution matrix](high-resolution-matrix.md): DOS Panels, Amiga Panels and the PCem cards are in it.
-- [x] [Example list](todo-examples.md) and `output/` rebuilt with the NES, Sega and Lynx games.
+- [x] Example list (the local file `todo-examples.md`) and `output/` rebuilt with the NES, Sega and Lynx games.
 - [ ] Ember Ledges has five of its six levels on the Apple II; rebuild the Acorn images once the RISC OS compiler is
   installed again.
 

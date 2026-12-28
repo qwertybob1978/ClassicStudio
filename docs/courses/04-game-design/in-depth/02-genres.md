@@ -79,7 +79,7 @@ who will enjoy a game, and it is what separates two games that share a verb.
 
 ## Archetypes as starting points
 
-The repository's [game type coverage](../../../game-type-coverage.md) document maps game types to archetypes such as
+The project's local planning note on game type coverage (it is not published with the repository) maps game types to archetypes such as
 `FIXED_ARCADE`, `PLATFORM`, `RACING_P3D` and `PINBALL`. An archetype here is an engineering thing as much as a design
 thing: a loop, a way of moving, a data layout and editors that fit. This is why the engine headers say which archetype
 they are.

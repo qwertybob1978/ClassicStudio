@@ -13,9 +13,10 @@ At the end you can describe an enemy behaviour as rules and predict it.
 
 ## Explanation
 
-A good enemy is understandable and not perfect. In [Cellar Chase](../../games/types/maze/maze/maze-chase.md) the pink ghost heads for you and
-the cyan ghost for a point four squares ahead of you. Together they often trap you from two sides. Both are slower than
-you and never turn back except in a dead end, so you can plan.
+A good enemy is understandable and not perfect. In [Cellar Chase](../../games/types/maze/maze/maze-chase.md) the pink ghost always takes the shortest way to you.
+The cyan ghost mostly does the same, but at one crossing in four it chooses a way by chance. So the two often come from
+different sides. Both are slower than you. A ghost does turn back when that is the shortest way to you. When you eat a
+power lantern, both ghosts move by chance and even more slowly. These rules are simple, so you can learn them and plan.
 
 The computer player of [Flip Fields](../../games/types/board/reversi/flip-fields.md) shows another kind. On easy it takes the move that flips the most
 discs. On medium and hard it looks several moves ahead and values corners highly. The easy rule is simple and plays
@@ -34,7 +35,7 @@ Play Flip Fields on easy and on hard. In Cellar Chase, stand still in one place 
 There is no single right answer. Write your answer and your reason.
 
 1. Why is "take the most discs now" a weak strategy?
-2. What would happen if the ghosts could turn back at any time?
+2. The pink ghost may turn back when that is the shortest way. What would change if it could never turn back?
 3. Design an enemy with two rules that looks cleverer than it is.
 
 ## Your game

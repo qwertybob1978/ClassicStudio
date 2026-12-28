@@ -31,10 +31,10 @@ The engine takes a different and simpler route, and it is worth reading
 - The first ghost does only that. The second takes a random open way (not back) at about one junction in four.
 - Frightened ghosts choose at random and move at half speed.
 
-Note two differences from descriptions you may meet. There is no "four tiles ahead" rule in this engine, and the first
-ghost, as written, may turn back if the shortest way lies behind it: the neighbour behind is considered for the best
-distance. The manual (and the chapter) describe the behaviour a little differently; when a description and an engine
-disagree, the engine is what the player meets. Predicting an enemy starts with reading its code.
+Two details differ from what a player of *Pac-Man* may expect. There is no "four tiles ahead" rule in this engine, and
+a ghost may turn back if the shortest way lies behind it: the neighbour behind is considered for the best distance.
+Only the random choice leaves out the way back. When a description of an enemy and its engine disagree, the engine is
+what the player meets, so predicting an enemy starts with reading its code.
 
 ```mermaid
 flowchart TD

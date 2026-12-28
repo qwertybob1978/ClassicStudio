@@ -4,7 +4,8 @@ These are examples with reasoning, not an answer key.
 
 **Question 1.** Discs can be flipped back. Position matters more, especially corners, which can never be flipped.
 
-**Question 2.** They could move back and forth unpredictably, and planning would be harder and less satisfying.
+**Question 2.** It would have to go on to the next crossing before it could come back. You could slip behind it and gain
+time, so escaping would be easier.
 
 **Question 3.** For example: "move towards the player; if the player looks at you, stop".
 

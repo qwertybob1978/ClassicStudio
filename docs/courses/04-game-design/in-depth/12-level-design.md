@@ -51,8 +51,8 @@ Read the table as a designer:
 - **Length is not difficulty.** A long walk can be easy, and a nine-move puzzle can be devious if the obvious move ruins
   it. Better indicators are the number of positions from which the level can no longer be solved, and how early a wrong
   move can be made. Only watching players settles it.
-- The manual describes Back Office as the first level with three crates further on; in the data used here it has two, and
-  Cross Docks is the first after Fork Lift with three. Check such statements against the data.
+- The number of crates does not grow steadily: Fork Lift has three, the next three levels have two, and three become the
+  rule from Cross Docks. Check such statements against the data.
 
 ## Sokoban as a problem
 

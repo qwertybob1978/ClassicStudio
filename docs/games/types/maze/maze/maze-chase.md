@@ -4,7 +4,7 @@
 needs the graphics layer: there is no text version. Steer the lantern keeper
 through three 27×17 cellars in turn, eat every dot, and avoid two ghosts. On the second and third cellar the
 ghosts leave home sooner and a power lantern frightens them for a shorter time. The two power
-lanterns in the bottom corners make the ghosts flee for five seconds, and a
+lanterns in the bottom corners frighten the ghosts for five seconds (they move by chance, at half speed), and a
 caught ghost returns to its start.
 
 Choose **Game → Cellar Chase (graphics)** in New Project (it appears on a
@@ -14,7 +14,7 @@ then **Build & Run**.
 - **WASD** or the cursor keys steer. The keeper keeps going until a wall
   stops it and takes the next turn you asked for as soon as it is open.
 - **P** pauses, **R** starts again, **Q** quits. A dot scores 10, a power
-  lantern 50 and a fleeing ghost 200. You have three lives.
+  lantern 50 and a frightened ghost 200. You have three lives.
 - The pink ghost always takes the shortest way to you. The cyan one mostly
   does too, but wanders at one crossing in four, so the two come from different
   sides. Both are slower than you. The cellars have no dead ends.
