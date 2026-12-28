@@ -176,6 +176,12 @@
                           Header="Check C_ode"
                           ToolTip="Look for common classic Mac mistakes in your C files."
                           Click="AdviseCode_Click" />
+                <MenuItem Header="Analy_ze Code (Cppcheck)"
+                          ToolTip="Follow the paths through your C and C++ files and report faults."
+                          Click="AnalyzeCode_Click" />
+                <MenuItem Header="_Lint Code (clang-tidy)"
+                          ToolTip="Report constructs in your C and C++ files that are legal but likely wrong."
+                          Click="LintCode_Click" />
                 <MenuItem x:Name="DeployImageMenuItem"
                           Header="_Deploy to Disk Image..."
                           ToolTip="Copy the last build into an HFS disk image (for BlueSCSI, SCSI2SD or an emulator)."

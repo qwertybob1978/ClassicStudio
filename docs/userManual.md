@@ -428,7 +428,7 @@ The code editor and the four tool panes of the docking workspace:
 ### Code editor
 
 The **Code** document edits the source file you opened from the Project pane, with C or C++ syntax colours, completion and
-error markers on targets with **Run > Check Code**. **File > Save File** writes it. [Code assistance](#code-assistance)
+error markers on targets with **Run > Check Code**. [Analysis and lint](#check-your-code-analysis-and-lint) work on every target. **File > Save File** writes it. [Code assistance](#code-assistance)
 below lists the completion, parameter help and AI helpers of this editor.
 
 ### Project pane
@@ -1037,6 +1037,32 @@ The agent was started in RPCEmu, where it set up the serial port; **no data has 
 emulator or on real hardware. Read the warning about levels and wiring in the [RetroLink plan](retrolink-plan.md) first.
 
 ![The RetroLink agent on RISC OS](images/apps/riscos-retrolink.png)
+
+### Check your code: analysis and lint
+
+Two checkers read your C and C++ files without running them. Both are free, separate programs.
+
+| Menu | Tool | Good at |
+|---|---|---|
+| **Run > Analyze Code (Cppcheck)** | [Cppcheck](https://cppcheck.sourceforge.io/) | values along the paths: an index past the end, a null pointer, an overflow |
+| **Run > Lint Code (clang-tidy)** | [clang-tidy](https://clang.llvm.org/extra/clang-tidy/) | constructs that are legal but likely wrong, such as `if (x = 3)` |
+
+1. Install them once: **Help > Install tools** with the components `cppcheck` and `clang-tidy`, or run
+   `scripts\windows\install-tools.ps1 -Components cppcheck,clang-tidy`. An existing installation also works: set its
+   folder under **Tools > Options > Cppcheck** and **clang-tidy (lint)**.
+2. Open a project and choose one of the two menu items. An unsaved code file is saved first.
+3. The findings appear in **Problems**. Double-click one to go to the line.
+
+The checkers look at your own files only. The `retro_` and `cslink` libraries and the generated form files are left
+out. For an 8-bit or 16-bit machine Cppcheck uses a 16-bit `int`, so it can report an overflow that a build on your PC
+would not show.
+
+A finding is advice. Read it, and then repair the code or explain why it is right. To silence one Cppcheck finding,
+write `// cppcheck-suppress` and the name in square brackets on the line above it. To choose your own lint checks, put
+a `.clang-tidy` file in the project folder. clang-tidy does not know the headers of the old machines, so in a file that
+includes one (such as `c64.h`) it reports the missing header and checks less.
+
+**Run > Check Code** is a different, built-in check for classic Macintosh mistakes.
 
 ## 5. Editing assets
 

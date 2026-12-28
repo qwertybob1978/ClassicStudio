@@ -236,6 +236,9 @@ says what has been run where, and [open work](docs/open-work.md) lists what has 
    emulator releases include machine ROMs ([ROMs and licensed media](docs/roms-and-media.md)).
 3. **File > New**, pick a machine and a template, and press **Build & Run**.
 
+To check your C and C++ for faults, use **Run > Analyze Code** (Cppcheck) and **Run > Lint Code** (clang-tidy)
+([how](docs/userManual.md#check-your-code-analysis-and-lint)).
+
 To try an example without building it, take a ready image from [output/](output/README.md). To build the IDE from
 source, see the [developer manual](docs/developerManual.md#build-the-windows-installer).
 

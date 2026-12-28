@@ -13,7 +13,7 @@ no environment variables are needed. Restart ClassicStudio afterwards. In the ID
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1            # the plain downloads
 powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1 -List      # what is installed
-powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1 -All       # also MinGW, Doxygen (winget) and the WSL toolchains
+powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1 -All       # also MinGW, Cppcheck, clang-tidy, Doxygen and the WSL toolchains
 powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1 -Components cc65,vice -DryRun
 ```
 
@@ -52,6 +52,20 @@ To install just the Macintosh emulator and floppy tools, run the following in Po
 
 The installer records the resulting folders. Review them under **Tools > Options > Tool directories** for Basilisk II
 and on the two hardware tabs for floppy writers. [Floppy hardware guide](floppy-hardware.md)
+
+## Code analysis and lint
+
+`cppcheck` (Run > Analyze Code) and `clang-tidy` (Run > Lint Code) are optional. The script installs both through MSYS2,
+and installs MSYS2 first through winget if it is missing. Cppcheck takes about 20 MB; clang-tidy brings Clang with it,
+about 750 MB.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1 -Components cppcheck,clang-tidy
+```
+
+You can also use the Windows installers from [Cppcheck](https://cppcheck.sourceforge.io/) and
+[LLVM](https://github.com/llvm/llvm-project/releases), and then check the folders under **Tools > Options**. The
+environment variables `CPPCHECK` and `CLANG_TIDY` name the executables. [How to use them](userManual.md#check-your-code-analysis-and-lint)
 
 ## Windows and tool directories
 

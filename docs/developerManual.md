@@ -2272,6 +2272,16 @@ state, so one process records one video. Neither opens a window or plays sound, 
 project's machine, and `RecordVideoWindow` takes it as a `MachineRecording`. Other C64, C128 and Amiga programs are not
 offered: the VICE recorder follows the tracker's player interrupt, and both videos start at the first sound.
 
+## Code analysis and lint
+
+`CodeAnalysis` (Core) runs the two external checkers. `SourceFiles` takes the project's `.c`, `.cpp` and `.cc` files
+and leaves out the runtime libraries and generated files. `Plan` builds the command lines: Cppcheck gets a template in
+the compiler format and, for platforms with a 16-bit `int`, its `avr8` platform description; clang-tidy runs once per
+language with `DefaultLintChecks`, unless the project has a `.clang-tidy` file. `Normalise` turns Cppcheck's `style`,
+`performance` and `portability` into warnings, so `BuildDiagnosticParser` lists everything in Problems. The tools are
+found through `ToolDirectoryCatalog` (`cppcheck`, `clang-tidy`). The menu handlers are in `MainWindow.Analysis.cs`.
+`CodeAnalysisTests` covers the command lines and runs the real tools when they are installed.
+
 ## Tool installer script
 
 `scripts/windows/install-tools.ps1` is a Windows PowerShell 5.1 script. It shows a disclaimer and exits unless the user types `I AGREE`; there is no bypass switch. Each component is an entry in the `$core` (plain download) or `$optional` (winget, WSL) table with a `Setting` (the id of a `ToolDirectoryCatalog` entry), a `Check` that finds the installed folder, and an `Install` block. After installing it merges `ToolPaths` in `settings.json` (honouring `CLASSICSTUDIO_DATA_DIR`, with a timestamped backup). A new tool therefore needs a catalogue entry in `ToolDirectories.cs`, a component entry, setup instructions in the [platform guide](installing-tools.md#platforms), and, when it needs licensed media, a paragraph in [roms-and-media.md](../docs/roms-and-media.md). `InstallToolsScriptTests` checks that every `Setting` id exists in the catalogue. The installer never downloads ROMs or system disks.

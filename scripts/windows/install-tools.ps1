@@ -21,6 +21,8 @@
     amiga-gcc  Amiga 68k cross compiler, built inside WSL (about an hour)
     riscos-gcc GCCSDK APCS-26 compiler for the Acorn platforms, built inside WSL
     doxygen    Doxygen through winget, to make reference pages from your comments
+    cppcheck   Cppcheck through MSYS2, for Run > Analyze Code
+    clang-tidy clang-tidy (lint) through MSYS2, for Run > Lint Code
     xum1541    OpenCBM, its XUM1541 plugin and the USB setup utility
     b-em       BBC Micro emulator; its release carries the Acorn ROMs
     trs80gp    TRS-80 emulator; the program carries TRS-80 ROMs and DOS disks
@@ -798,6 +800,26 @@ $optional['mingw'] = @{
         if (-not (Test-Path $bash)) { throw 'MSYS2 did not install to C:\msys64; install the MinGW gcc package by hand.' }
         & $bash -lc 'pacman -Sy --noconfirm mingw-w64-x86_64-gcc'
     }
+}
+# Code analysis: Run > Analyze Code and Run > Lint Code. Both are MSYS2 packages.
+function Install-MsysPackage([string]$package) {
+    $bash = 'C:\msys64\usr\bin\bash.exe'
+    if (-not (Test-Path $bash)) {
+        if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw "winget is not available; install MSYS2 from https://www.msys2.org/ and run: pacman -S $package" }
+        winget install --id MSYS2.MSYS2 -e --accept-package-agreements --accept-source-agreements
+        if (-not (Test-Path $bash)) { throw "MSYS2 did not install to C:\msys64; install $package by hand." }
+    }
+    & $bash -lc "pacman -Sy --noconfirm --needed $package"
+}
+$optional['cppcheck'] = @{
+    Setting = 'cppcheck'; Label = 'Cppcheck (Run > Analyze Code), through MSYS2'
+    Check   = { Find-Folder 'C:\msys64\mingw64\bin' { param($d) Has-File $d @('cppcheck.exe') } 0 }
+    Install = { Install-MsysPackage 'mingw-w64-x86_64-cppcheck' }
+}
+$optional['clang-tidy'] = @{
+    Setting = 'clang-tidy'; Label = 'clang-tidy, the lint tool (Run > Lint Code), through MSYS2; about 1 GB installed with Clang'
+    Check   = { Find-Folder 'C:\msys64\mingw64\bin' { param($d) Has-File $d @('clang-tidy.exe') } 0 }
+    Install = { Install-MsysPackage 'mingw-w64-x86_64-clang-tools-extra' }
 }
 $optional['retro68'] = @{
     Setting = 'retro68'; Label = 'Retro68 (Macintosh cross compiler, built inside WSL)'; Wsl = $true
