@@ -45,7 +45,8 @@ A desktop project can have C++ programs too: a line `id|Title|cpp|folder` in `ap
 ## State
 
 - The PC tests pass (MinGW `g++ -std=c++98 -Wall -Wextra -Werror -pedantic`).
-- All ten build with Open Watcom (`-wx -we`) and ran under DOSBox-X in Hercules mode.
+- All ten build with Open Watcom (`-wx -we`) and ran under DOSBox-X in real mode on a Hercules card. The protected mode
+  build (`-Cpu 386`) was run on VGA with the spreadsheet, Tune Deck and File Manager. CGA builds were not run.
 - There is one backend, for DOS. Not done: an Amiga backend and a redesigned shell in C++ (the examples run in the C
   shell of Panels). The IDE has no command for PanelsPP programs.
 

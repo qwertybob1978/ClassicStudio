@@ -217,8 +217,9 @@ function Add-MusicEngine {
 $panelsPP = Join-Path $repository 'platforms\panelspp'
 $panelsBuilt = $false
 function Get-CppArguments([string] $directory) {
+    # The flat build's renaming of the far memory functions would clash with what C++'s <string.h> declares.
     # wpp has no -za99, takes one -fi only (config.hpp brings the kernel's configuration in) and stops at any warning.
-    $shared = @($common | Where-Object { $_ -ne '-za99' -and $_ -notlike '-wcd=*' }) + @($kernelArgs | Select-Object -Skip 1)
+    $shared = @($common | Where-Object { $_ -ne '-za99' -and $_ -notlike '-wcd=*' -and $_ -notlike '-d_f*' }) + @($kernelArgs | Select-Object -Skip 1)
     $shared + @('-wx', '-we', "-fi=$panelsPP\dos\config.hpp", "-i=$panelsPP\include", "-i=$panelsPP\dos", "-i=$directory")
 }
 function Invoke-CppCompiler([string] $source, [string] $object, [string[]] $arguments, [datetime] $stamp) {
