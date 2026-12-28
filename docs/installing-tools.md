@@ -13,7 +13,7 @@ no environment variables are needed. Restart ClassicStudio afterwards. In the ID
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1            # the plain downloads
 powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1 -List      # what is installed
-powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1 -All       # also MinGW (winget) and the WSL toolchains
+powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1 -All       # also MinGW, Doxygen (winget) and the WSL toolchains
 powershell -ExecutionPolicy Bypass -File scripts\windows\install-tools.ps1 -Components cc65,vice -DryRun
 ```
 

@@ -126,6 +126,8 @@ public static class ToolDirectoryCatalog
             root => NonEmpty(Local(root, "puae"), Local(root, "retroarch", "cores"))),
         Exe("ffmpeg", "FFmpeg", "Video recording", "Folder with ffmpeg.exe, or the FFmpeg folder that has bin\\ffmpeg.exe; turns recordings into MP4.", "FFMPEG", ["ffmpeg.exe", @"bin\ffmpeg.exe"],
             root => NonEmpty(Local(root, "ffmpeg"), Local(root, "ffmpeg", "bin"), FindOnPath("ffmpeg.exe") ?? "")),
+        Exe("doxygen", "Doxygen", "Documentation", "Folder with doxygen.exe, which makes reference pages from the comments in your sources.", "DOXYGEN_PATH", ["doxygen.exe"],
+            root => NonEmpty(Local(root, "doxygen"), @"C:\Program Files\doxygen\bin")),
         Exe("dosbox-x", "DOSBox-X", "DOS","Folder with dosbox-x.exe.", "DOSBOX_X", ["dosbox-x.exe"],
             root => NonEmpty(Local(root, "dosbox-x"), @"C:\Program Files\DOSBox-X")),
         Exe("pcem", "PCem", "DOS", "Folder with PCem.exe.", "PCEM", ["PCem.exe"],

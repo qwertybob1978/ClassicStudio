@@ -8,7 +8,7 @@ The example games illustrate game archetypes with small, editable projects that 
 start a new game. Contributions and forks are welcome. [Support the project](https://www.paypal.com/donate/?hosted_button_id=JGSPTGV6QTP8W)
 Note: scroll all the way down to see part of my collection 😉
 
-**[Take the courses](docs/courses/README.md)**: five free courses built on ClassicStudio: C, RetroBASIC, FreeRTOS, game design, requirements and testing.
+**[Take the courses](docs/courses/README.md)**: six free courses built on ClassicStudio: C, RetroBASIC, FreeRTOS, game design, requirements and testing, and C++ with object-oriented design.
 
 **[Watch the videos](https://www.youtube.com/@qwertybob1978)**: ClassicStudio on YouTube.
 
@@ -151,16 +151,23 @@ editors that fit the project's platform and kind, and targets without a form des
 - **Ship**: disk, cartridge and tape images, real floppies through Greaseweazle and OpenCBM
   ([floppy hardware](docs/floppy-hardware.md)), and [video recording](docs/userManual.md#record-a-video-dos) of a program.
 
-## C++ editions (in progress)
+## C++
 
-[`platforms/cpp`](platforms/cpp/README.md) holds C++98 copies of the portable games, written as classes with the rules
-apart from the drawing and the keys. The C sources are unchanged. So far: Cellar Chase, Depot Shift, Flip Fields,
-Twenty-One Table, Lucky Reels, the Switchboard puzzle, Breakwater Ledger, Watershed Councils, Touchline Cup, Ember Ledges, Starfall Guard, Canyon Strike, Torchlight Crypt, Comet Courier, Orbit Pinball, Sunset Circuit, Vector Arena, Pong Duel, Crypt Delve, Bellroot Caravan, Floodplain Signals, Glass Archive, Kiln Circuit, HCM, Metro Planner, Mars Conquest, Lantern Reach, Thistle Raid and Ridgefall, for
-MS-DOS, Amiga, Macintosh, Atari ST (colour), Archimedes and Risc PC. They are built and compared with the C programs by
-`platforms/cpp/build.py`; in the IDE, New Project offers each of them as a C++ template, edits it with code completion and builds it,
-and
-[`platforms/panelspp`](platforms/panelspp/README.md) is an early C++ window library for DOS. The list of what is done
-and what is not is in the [C++ README](platforms/cpp/README.md).
+Programs can be written in C++98 on MS-DOS, Amiga, Atari ST, Macintosh and Acorn: no exceptions, run time type
+information or standard library.
+
+- **Games:** every portable game has a C++ edition as classes, offered by New Project as "..., C++", with the same
+  assets and editors as the C game.
+- **Applications:** the spreadsheet (Atari ST, Archimedes) and word processor (Atari ST) character-cell programs, the
+  MS-DOS Panels template "Multitasking desktop with C++ applications" (on [PanelsPP](platforms/panelspp/README.md), our
+  C++ window library) and copies of the Macintosh tutorial samples.
+- **IDE:** C++ colours, code completion, signature help, Build and Run.
+- **Course:** [C++ and object-oriented design](docs/courses/06-cpp/README.md), 35 chapters with tested solutions.
+
+Not yet in C++: the graphical spreadsheet and word processor (DOS, Amiga, Macintosh), the other word processor
+screens, the Macintosh and RISC OS desktop programs and the Amiga MOD tracker. Most C++ programs have been built, and
+tested on the PC or under DOSBox, but not run on the other machines. The full list is in the
+[C++ README](platforms/cpp/README.md). The C programs are unchanged.
 
 ## Supported platforms
 
@@ -245,7 +252,7 @@ source, see the [developer manual](docs/developerManual.md#build-the-windows-ins
 | For | Read |
 |---|---|
 | Using the IDE | [Getting started](docs/getting-started.md), [user manual](docs/userManual.md), [tutorials](tutorial/README.md) |
-| Learning to program | [Five courses](docs/courses/README.md), by Maarten Roest; reuse with credit ([licence](docs/courses/LICENSE.md)) |
+| Learning to program | [Six courses](docs/courses/README.md), by Maarten Roest; reuse with credit ([licence](docs/courses/LICENSE.md)) |
 | How it works | [Developer manual](docs/developerManual.md), [development and validation](docs/development.md) |
 | Everything else | The [documentation index](docs/README.md) |
 

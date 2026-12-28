@@ -20,12 +20,13 @@
     retro68    Macintosh 68k/PPC cross compiler, built inside WSL (about an hour)
     amiga-gcc  Amiga 68k cross compiler, built inside WSL (about an hour)
     riscos-gcc GCCSDK APCS-26 compiler for the Acorn platforms, built inside WSL
+    doxygen    Doxygen through winget, to make reference pages from your comments
     xum1541    OpenCBM, its XUM1541 plugin and the USB setup utility
     b-em       BBC Micro emulator; its release carries the Acorn ROMs
     trs80gp    TRS-80 emulator; the program carries TRS-80 ROMs and DOS disks
 
 .PARAMETER Components   Names to install; default is the plain-download set.
-.PARAMETER All          Also install the optional components (mingw, retro68, amiga-gcc, riscos-gcc, xum1541, b-em, trs80gp, puae).
+.PARAMETER All          Also install the optional components (mingw, doxygen, retro68, amiga-gcc, riscos-gcc, xum1541, b-em, trs80gp, puae).
 .PARAMETER ToolsRoot    Install folder; default <checkout>\.local-tools.
 .PARAMETER Force        Download and install again even when the tool is already present.
 .PARAMETER List         Show the components and their state, change nothing.
@@ -688,6 +689,14 @@ $optional['dosbox'] = @{
     Install = {
         if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'winget is not available; install DOSBox 0.74-3 from https://www.dosbox.com/' }
         winget install --id DOSBox.DOSBox -e --accept-package-agreements --accept-source-agreements
+    }
+}
+$optional['doxygen'] = @{
+    Setting = 'doxygen'; Label = 'Doxygen (reference pages from C and C++ comments, course 6), through winget'
+    Check   = { Find-Folder "$env:ProgramFiles\doxygen\bin" { param($d) Has-File $d @('doxygen.exe') } 0 }
+    Install = {
+        if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'winget is not available; install Doxygen from https://www.doxygen.nl/' }
+        winget install --id DimitriVanHeesch.Doxygen -e --accept-package-agreements --accept-source-agreements
     }
 }
 # Optional: the B-em release carries the Acorn ROMs, so it is installed only when named or with -All.

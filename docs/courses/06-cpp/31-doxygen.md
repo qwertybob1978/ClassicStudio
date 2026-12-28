@@ -20,7 +20,8 @@ class Stopwatch
 };
 ```
 
-Install Doxygen from doxygen.nl or `winget install DimitriVanHeesch.Doxygen`. In your project folder:
+Install Doxygen with `scripts\windows\install-tools.ps1 -Components doxygen` (or from doxygen.nl). The folder is shown
+under Tools > Options > Tool directories. In your project folder:
 
 ```
 doxygen -g                 writes Doxyfile; set INPUT = src and EXTRACT_ALL = YES

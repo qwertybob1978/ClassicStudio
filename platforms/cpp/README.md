@@ -26,6 +26,9 @@ This page is the inventory: what exists, where it runs and how far its C++ copy 
 | `apps/<name>/` | the C++ program of an application template |
 | `samples/` | copies of tutorial samples |
 
+`python build.py apps ide --work <folder>` checks the applications and samples: the spreadsheet and word processor
+against their C programs, the samples' classes and Retro68 builds, the desktop template and the edition templates.
+
 ## Build and test
 
 ClassicStudio must have been built once (the exporter references `src/ClassicMacIde.Cli/bin/Debug`).
@@ -106,9 +109,9 @@ the models have PC tests; they build with Open Watcom and ran under DOSBox-X.
 
 | Program | C sources | Platforms with a C++ compiler | C++ copy |
 |---|---|---|---|
-| Stopwatch, converter, task list | `platforms/lvgl/examples` | DOS, Amiga, Atari ST, Acorn | done for DOS only (`panelspp/examples`) |
-| Calculator | `lvgl/examples/calculator.c`, `desktop/apps/app_calc.c` | same | done for DOS only; it follows the LVGL example, not the desktop's button layout |
-| Mixer | `lvgl/examples/mixer.c` | same | done for DOS only; on the desktop, not as an LVGL form |
+| Stopwatch, converter, task list | `platforms/lvgl/examples` | DOS, Amiga, Atari ST, Acorn | done for DOS and Amiga Panels (`panelspp/examples`); not Atari ST or Acorn |
+| Calculator | `lvgl/examples/calculator.c`, `desktop/apps/app_calc.c` | same | done for DOS and Amiga Panels; it follows the LVGL example, not the desktop's button layout |
+| Mixer | `lvgl/examples/mixer.c` | same | done for DOS and Amiga Panels; a desktop window, not an LVGL form |
 | Clock, Task Manager, File Manager, Tune Deck | `desktop/apps/app_*.c` | DOS | done |
 | Spreadsheet window | `desktop/apps/grid_sheet.c` | DOS | done: the window in C++, on the C engine `sheet.c` |
 | Control panel, Tracker, RetroLink | `desktop/apps/app_*.c` | DOS (Amiga Panels has a Tracker) | done for DOS; RetroLink was not connected to a host |
@@ -128,9 +131,10 @@ and Run of `.cpp` files on the six platforms. A new game also needs an entry in 
 
 ## Next
 
-1. PanelsPP on Amiga Panels has nine of the programs (`PANELSPP=1`); the shell exists in C++ (`CPPSHELL=1`).
-2. The apps marked "not started" above.
-3. New Project templates for the apps, the C++ course.
+1. The apps marked "not started" above.
+2. Running the C++ builds on the Amiga, Atari ST, Macintosh and Acorn emulators, and playing the games.
+
+The course that teaches C++ on this code is in [docs/courses/06-cpp](../../docs/courses/06-cpp/README.md).
 
 To add a game: export its sources (`tools/generate`), write the classes under `games/<name>/`, add an entry to
 `PROGRAMS` in `build.py` and `tests/test_<name>.cpp`, then run all steps.
