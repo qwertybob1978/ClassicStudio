@@ -31,6 +31,8 @@ example the automatic test that fails when a link in the documentation is broken
 
 - Using the word Agile for "no rules".
 
+**In depth:** [background and reference for this chapter](in-depth/04-agile.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 4](solutions/04-agile.md).

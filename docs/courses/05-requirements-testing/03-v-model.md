@@ -39,6 +39,8 @@ Draw the V for the running example of this course: a teacher asks for a `MEDIAN`
 
 - Drawing the V and writing the tests only at the end.
 
+**In depth:** [background and reference for this chapter](in-depth/03-v-model.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 3](solutions/03-v-model.md).

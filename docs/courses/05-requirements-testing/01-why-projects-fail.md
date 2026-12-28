@@ -45,6 +45,8 @@ it with `git show <id>`.
 
 - Blaming a person. Ask how the process let the fault through.
 
+**In depth:** [background and reference for this chapter](in-depth/01-why-projects-fail.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 1](solutions/01-why-projects-fail.md).

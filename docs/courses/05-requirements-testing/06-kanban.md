@@ -31,6 +31,8 @@ Make a board on paper for the open points of `docs/open-work.md`. Choose five. S
 
 - A board without limits is only a list.
 
+**In depth:** [background and reference for this chapter](in-depth/06-kanban.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 6](solutions/06-kanban.md).

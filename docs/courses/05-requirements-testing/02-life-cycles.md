@@ -36,6 +36,8 @@ in each of the four models.
 
 - Thinking that Agile means no planning, or that the V-Model means no iteration.
 
+**In depth:** [background and reference for this chapter](in-depth/02-life-cycles.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 2](solutions/02-life-cycles.md).

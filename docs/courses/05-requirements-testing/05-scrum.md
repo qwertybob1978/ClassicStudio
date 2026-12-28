@@ -43,6 +43,8 @@ goal, the items and your definition of done. Do it, then hold your own review an
 
 *The Scrum Guide*; Mike Cohn, *User Stories Applied*. Check that you have a current edition.
 
+**In depth:** [background and reference for this chapter](in-depth/05-scrum.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 5](solutions/05-scrum.md).
