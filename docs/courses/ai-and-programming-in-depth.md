@@ -130,8 +130,8 @@ A practical agreement for yourself or a class:
 
 ## A note on how this page was made
 
-It was drafted with an AI assistant, and because we practice what we preached redacted manually.
-The materials used to create this were documents gathered in a personal repository but made fit for this purpose.
+It was drafted with an AI assistant, and because we practice what we preach redacted manually.
+The materials used to create this were documents gathered in a personal knowledgebase crafted by hand, but summarized for the purpose of this course.
 
 ## References
 
