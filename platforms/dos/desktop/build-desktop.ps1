@@ -252,7 +252,7 @@ foreach ($line in Get-Content -LiteralPath $appsFile) {
     if ($fields.Count -lt 3) { throw "apps.cfg: bad line '$line'." }
     $id = $fields[0].Trim(); $title = $fields[1].Trim(); $kind = $fields[2].Trim()
     $folder = if ($fields.Count -gt 3) { $fields[3].Trim() } else { '' }
-    $stack = if ($fields.Count -gt 4 -and $fields[4].Trim()) { [int]$fields[4] } else { 1536 }
+    $stack = if ($fields.Count -gt 4 -and $fields[4].Trim()) { [int]$fields[4] } elseif ($kind -eq 'cpp') { 4096 } else { 1536 }
     $flags = if ($fields.Count -gt 5 -and $fields[5].Trim()) { [int]$fields[5] } else { 0 }
     if ($id -notmatch '^[a-z][a-z0-9_]{0,10}$') { throw "apps.cfg: '$id' is not a program id (a-z, 0-9, up to 11 characters)." }
     $count++

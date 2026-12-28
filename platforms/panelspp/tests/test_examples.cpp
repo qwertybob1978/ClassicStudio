@@ -3,6 +3,7 @@
 #include "check.hpp"
 #include "clock_window.hpp"
 #include "fake_backend.hpp"
+#include "files_window.hpp"
 #include "mixer_window.hpp"
 #include "stopwatch_window.hpp"
 #include "taskman_window.hpp"
@@ -259,8 +260,201 @@ static void test_task_manager()
     CHECK(system.ended == 1);
 }
 
+/** A file system of a few entries in memory. */
+class FakeFiles : public files::FileSystem
+{
+  public:
+    enum { NODES = 16 };
+
+    FakeFiles() : count(0)
+    {
+        add("C:\\WORK", files::DIRECTORY);
+        add("C:\\WORK\\B.TXT", 0);
+        add("C:\\WORK\\SUB", files::DIRECTORY);
+        add("C:\\WORK\\SUB\\A.TXT", 0);
+        add("C:\\DEST", files::DIRECTORY);
+    }
+
+    void add(const char *path, unsigned attribute)
+    {
+        CHECK(count < NODES);
+        paths[count].assign(path);
+        bits[count] = attribute;
+        ++count;
+    }
+    int find(const char *path) const
+    {
+        for (int i = 0; i < count; ++i) {
+            if (paths[i].equals(path)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    bool has(const char *path) const
+    {
+        return find(path) >= 0;
+    }
+
+    virtual bool drive_exists(int drive)
+    {
+        return drive == 3;
+    }
+    virtual void current_directory(files::Path &directory)
+    {
+        directory.assign("C:\\");
+    }
+    virtual bool find_first(const char *pattern, files::Found &found)
+    {
+        files::Path folder;
+
+        for (const char *p = pattern; p < pattern + strlen(pattern) - 3; ++p) {
+            folder.append(*p);
+        }
+        memcpy(found.state, folder.c_str(), 60);
+        found.state[63] = 0;
+        return search(0, found);
+    }
+    virtual bool find_next(files::Found &found)
+    {
+        return search(found.state[63] + 1, found);
+    }
+    virtual bool attributes(const char *path, unsigned &attribute)
+    {
+        int at = find(path);
+
+        if (at < 0) {
+            return false;
+        }
+        attribute = bits[at];
+        return true;
+    }
+    virtual void canonical(const char *path, files::Path &result)
+    {
+        result.assign(path);
+    }
+    virtual bool remove_file(const char *path)
+    {
+        return erase(path);
+    }
+    virtual bool remove_directory(const char *path)
+    {
+        return erase(path);
+    }
+    virtual bool make_directory(const char *path)
+    {
+        add(path, files::DIRECTORY);
+        return true;
+    }
+    virtual bool copy_file(const char *source, const char *target, files::CopyProgress &progress)
+    {
+        if (!has(source) || !progress.keep_going()) {
+            return false;
+        }
+        if (!has(target)) {
+            add(target, 0);
+        }
+        return true;
+    }
+
+    files::Path paths[NODES];
+    unsigned bits[NODES];
+    int count;
+
+  private:
+    /* The entry at or after index "from" that lies directly in the folder of the search. */
+    bool search(int from, files::Found &found)
+    {
+        size_t length = strlen(found.state);
+
+        for (int i = from; i < count; ++i) {
+            const char *path = paths[i].c_str();
+            size_t skip = found.state[length - 1] == '\\' ? length : length + 1;
+
+            if (strncmp(path, found.state, length) == 0 && strlen(path) > skip &&
+                strchr(path + skip, '\\') == 0) {
+                found.name.assign(path + skip);
+                found.attribute = bits[i];
+                found.size = 12;
+                found.date = (46u << 9) | (7u << 5) | 9u;
+                found.state[63] = static_cast<char>(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool erase(const char *path)
+    {
+        int at = find(path);
+
+        if (at < 0) {
+            return false;
+        }
+        for (--count; at < count; ++at) {
+            paths[at] = paths[at + 1];
+            bits[at] = bits[at + 1];
+        }
+        return true;
+    }
+};
+
+static void test_file_manager()
+{
+    static FakeFiles disk;
+    static pp::FakeBackend backend;
+    static files::FilesWindow window(backend, disk);
+
+    CHECK(window.start());
+    CHECK(window.model().count() == 2);
+    CHECK_TEXT(window.model().row_text(0).c_str(), "DEST              <folder>");
+    CHECK_TEXT(window.model().status(), "2 items");
+    /* Into WORK: folders come first. */
+    backend.post(pp::Event::KEY, files::FilesWindow::KEY_DOWN);
+    backend.post(pp::Event::KEY, files::FilesWindow::KEY_ENTER);
+    window.step();
+    window.step();
+    CHECK_TEXT(window.model().directory(), "C:\\WORK");
+    CHECK_TEXT(window.model().row_text(1).c_str(), "B.TXT                12  09-07-26");
+    /* Copy SUB, paste it into DEST. */
+    backend.click_icon(pp::ICON_COPY);
+    window.step();
+    CHECK_TEXT(window.model().status(), "Copied SUB: open a folder and Paste");
+    backend.click_icon(pp::ICON_PASTE);
+    window.step();
+    CHECK_TEXT(window.model().status(), "It is in this folder already");
+    backend.click_icon(pp::ICON_UP);
+    backend.post(pp::Event::KEY, files::FilesWindow::KEY_HOME);
+    backend.post(pp::Event::KEY, files::FilesWindow::KEY_ENTER);
+    backend.click_icon(pp::ICON_PASTE);
+    for (int i = 0; i < 4; ++i) {
+        window.step();
+    }
+    CHECK_TEXT(window.model().status(), "Pasted");
+    CHECK(disk.has("C:\\DEST\\SUB\\A.TXT"));
+    /* Pasting again asks first. */
+    backend.click_icon(pp::ICON_PASTE);
+    window.step();
+    CHECK_TEXT(window.model().status(), "Replace files in SUB?");
+    backend.click("No");
+    window.step();
+    CHECK_TEXT(window.model().status(), "Nothing pasted");
+    /* Delete the copy, with all in it. */
+    backend.click_icon(pp::ICON_DELETE);
+    window.step();
+    CHECK_TEXT(window.model().status(), "Delete SUB and all in it?");
+    backend.post(pp::Event::KEY, 'y');
+    window.step();
+    CHECK_TEXT(window.model().status(), "Deleted");
+    CHECK(!disk.has("C:\\DEST\\SUB") && !disk.has("C:\\DEST\\SUB\\A.TXT"));
+    backend.click_icon(pp::ICON_DRIVE);
+    window.step();
+    CHECK_TEXT(window.model().row_text(0).c_str(), "Drive C:");
+}
+
 int main()
 {
+    test_file_manager();
     test_clock();
     test_mixer();
     test_task_manager();

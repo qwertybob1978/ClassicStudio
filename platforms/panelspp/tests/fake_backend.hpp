@@ -44,6 +44,11 @@ class FakeBackend : public Backend
         caption.assign(title);
         return true;
     }
+    virtual void screen_size(int &width, int &height)
+    {
+        width = 720;
+        height = 348;
+    }
     virtual void set_title(const char *title)
     {
         caption.assign(title);

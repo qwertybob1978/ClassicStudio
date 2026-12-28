@@ -207,6 +207,12 @@ bool DwmBackend::open(const char *title, int width, int height)
     return window_ != 0;
 }
 
+void DwmBackend::screen_size(int &width, int &height)
+{
+    width = dwm_screen()->width;
+    height = dwm_screen()->height;
+}
+
 void DwmBackend::set_title(const char *title)
 {
     dwm_title(window_, title);

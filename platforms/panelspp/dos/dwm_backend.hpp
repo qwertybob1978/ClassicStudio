@@ -20,6 +20,7 @@ class DwmBackend : public Backend
     }
 
     virtual bool open(const char *title, int width, int height);
+    virtual void screen_size(int &width, int &height);
     virtual void set_title(const char *title);
     virtual Handle create_label(int x, int y, const char *text);
     virtual Handle create_button(const Rect &bounds, const char *text, int command);

@@ -113,6 +113,8 @@ class Backend
     }
 
     virtual bool open(const char *title, int width, int height) = 0;
+    /** The size of the screen in pixels. */
+    virtual void screen_size(int &width, int &height) = 0;
     virtual void set_title(const char *title) = 0;
     virtual Handle create_label(int x, int y, const char *text) = 0;
     virtual Handle create_button(const Rect &bounds, const char *text, int command) = 0;

@@ -43,6 +43,14 @@ template <int Capacity> class Text
         length_ = 0;
         data_[0] = '\0';
     }
+    /** Keeps the first length characters. */
+    void truncate(int length)
+    {
+        if (length >= 0 && length < length_) {
+            length_ = length;
+            data_[length_] = '\0';
+        }
+    }
     void assign(const char *text)
     {
         clear();
