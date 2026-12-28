@@ -80,6 +80,8 @@ Compile and run the program. Change the limit and predict the output.
 
 - Testing the double instead of the code.
 
+**In depth:** [background and reference for this chapter](in-depth/22-test-doubles.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 22](solutions/22-test-doubles.md).

@@ -32,6 +32,8 @@ one script.
 
 - Fragile scripts that break on every harmless change.
 
+**In depth:** [background and reference for this chapter](in-depth/24-system-testing.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 24](solutions/24-system-testing.md).

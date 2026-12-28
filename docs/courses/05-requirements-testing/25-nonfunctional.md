@@ -27,6 +27,8 @@ Build one game for two DOS displays and write the matrix with your results.
 
 - Writing "works on all machines" after testing one emulator.
 
+**In depth:** [background and reference for this chapter](in-depth/25-nonfunctional.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 25](solutions/25-nonfunctional.md).

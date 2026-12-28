@@ -28,6 +28,8 @@ Hold a review of R1 to R8 with another person. Give each of them ten minutes to 
 
 - Reviewing the person instead of the text.
 
+**In depth:** [background and reference for this chapter](in-depth/19-static-testing.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 19](solutions/19-static-testing.md).

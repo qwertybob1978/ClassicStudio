@@ -200,6 +200,8 @@ and run `check.exe` in DOSBox.
 
 Kent Beck, *Test-Driven Development: By Example*. Check that you have a current edition.
 
+**In depth:** [background and reference for this chapter](in-depth/21-tdd.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 21](solutions/21-tdd.md).

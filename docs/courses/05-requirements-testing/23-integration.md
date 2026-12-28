@@ -90,6 +90,8 @@ Run the level test in a **Depot Shift** project. Then remove a goal from a level
 
 - Testing both sides only with their own assumptions.
 
+**In depth:** [background and reference for this chapter](in-depth/23-integration.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 23](solutions/23-integration.md).

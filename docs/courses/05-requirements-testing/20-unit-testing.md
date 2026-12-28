@@ -47,6 +47,8 @@ A test that never failed is not yet trusted.
 
 James Grenning, *Test-Driven Development for Embedded C*. Check that you have a current edition.
 
+**In depth:** [background and reference for this chapter](in-depth/20-unit-testing.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 20](solutions/20-unit-testing.md).
