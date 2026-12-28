@@ -2,10 +2,12 @@
 
 [Back to the chapter](../17-black-box.md) | [Course index](../README.md)
 
-Specification-based techniques turn "what should happen" into a small set of cases with a reason for each. This page
-adds rigour to the four of the chapter and introduces combinatorial testing.
+Welcome. You cannot try every input, so you need good reasons for the ones you do try. These techniques give you those
+reasons. Try each on something small and you will soon reach for them without thinking.
 
 ## Equivalence partitioning
+
+Why does this work? If the program treats two values the same way, the second one rarely teaches you anything new.
 
 Divide each input domain into classes that the specification treats alike; take at least one value from each. Include
 **invalid** classes, and test one invalid class at a time, so that one rejection does not hide another. Classes exist
@@ -15,6 +17,8 @@ The assumption "one value stands for all" is a hypothesis about the program. In 
 `card % BJ_RANKS`, so the suit is a second dimension: the chapter's test of card 13 samples it.
 
 ## Boundary value analysis
+
+Edges are where `<` and `<=` are confused and where numbers no longer fit, so spend your tests there.
 
 For an ordered class `1 to 64`:
 
@@ -91,6 +95,11 @@ combinations. **Use case testing** follows a main scenario and each extension.
 - Lee Copeland, *A Practitioner's Guide to Software Test Design*.
 - D. Richard Kuhn, Raghu Kacker and Yu Lei, *Introduction to Combinatorial Testing*.
 - ISO/IEC/IEEE 29119-4 (test techniques).
+
+## Your next step
+
+Choose one input of your program and write down its classes and boundaries before you test. Count how many of those
+values you had already tried. Even experienced testers find surprises this way.
 
 [Previous in depth](16-levels-types.md) | [Back to the chapter](../17-black-box.md) | [Course index](../README.md) | [Next in depth](18-white-box.md)
 

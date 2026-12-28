@@ -2,10 +2,12 @@
 
 [Back to the chapter](../25-nonfunctional.md) | [Course index](../README.md)
 
-Quality characteristics need numbers, conditions and a method of measurement. This page covers performance, usability,
-compatibility and security testing.
+Welcome. "It should be fast" is a wish; you can turn it into something you can measure. This page shows you how for
+speed, ease of use, many machines and safety against bad input.
 
 ## A checklist of qualities
+
+A list helps because the quality you never thought about is the one nobody tested.
 
 ISO/IEC 25010:2023 lists nine product quality characteristics: functional suitability, performance efficiency,
 compatibility, interaction capability, reliability, security, maintainability, flexibility and safety. Pick those that
@@ -66,6 +68,8 @@ buffers.
 
 ## Reliability
 
+Some faults only show after hours of use or at the worst moment, so you have to create those moments yourself.
+
 Run long sessions; repeat open and close many times to expose leaks and fragmentation; pull the plug in the middle of a
 save and see what remains. A safe save writes a new file, then renames it.
 
@@ -75,6 +79,11 @@ save and see what remains. A safe save writes a new file, then renames it.
 - Jakob Nielsen, *Usability Engineering*.
 - Steve Krug, *Rocket Surgery Made Easy*.
 - Michael Howard and David LeBlanc, *Writing Secure Code*.
+
+## Your next step
+
+Time one action in your program on your smallest target and write down the number with the machine. From now on you can
+say whether a change made it better or worse.
 
 [Previous in depth](24-system-testing.md) | [Back to the chapter](../25-nonfunctional.md) | [Course index](../README.md) | [Next in depth](26-acceptance.md)
 

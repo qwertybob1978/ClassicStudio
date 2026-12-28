@@ -2,10 +2,12 @@
 
 [Back to the chapter](../02-life-cycles.md) | [Course index](../README.md)
 
-A life-cycle model is an answer to one question: in what order, and in what size of pieces, do we turn uncertainty into
-a working product? This page traces where the models came from and how to choose between them.
+Welcome. This page shows you where the life-cycle models came from and, more usefully, why each one orders the work as
+it does. Once you see the reason behind a model, you can choose and mix them with confidence.
 
 ## A short history
+
+The history is worth knowing because several famous "rules" turn out to be misreadings.
 
 - **1956.** Herbert Benington described a phased approach to building the large programs of the SAGE air-defence
   system (republished in 1983). Phases, with documents between them, are older than the word "waterfall".
@@ -30,8 +32,8 @@ Mercury.
 - **Incremental**: build the product in slices; each slice adds something (first the grid, then formulas, then saving).
 - **Iterative**: build a version and improve it (first a crude formula reader, then a better one).
 
-Good projects do both. Alistair Cockburn's picture is a helpful contrast: incremental work is painting a picture one
-finished corner after another; iterative work is sketching the whole and then refining it.
+Good projects do both. Jeff Patton's picture of the Mona Lisa is a helpful contrast: incremental work paints the
+picture one finished corner after another; iterative work sketches the whole and then refines it.
 
 ```mermaid
 flowchart TB
@@ -77,6 +79,8 @@ with the amount of work built on it (chapter 1).
 
 ## Related names you will meet
 
+You will hear these words at work, so here is what people usually mean by them.
+
 - **Big-bang** development: no visible model; code until it seems right. Acceptable for an experiment you will discard.
 - **Prototyping**: a throw-away prototype answers a question; an *evolutionary* prototype grows into the product. Decide
   which you are building before you start, or the throw-away one will be shipped.
@@ -86,6 +90,8 @@ with the amount of work built on it (chapter 1).
   more) without prescribing their order. It is a checklist of what must happen, not a model.
 
 ## Pitfalls
+
+Watch for these, in your own projects too. Each one keeps the name of a model and loses its point.
 
 - Calling a sequential project "Agile" because it has stand-up meetings.
 - Iterating without a way to learn: if nobody looks at the result of an iteration, it was only a slice of a waterfall.
@@ -98,6 +104,11 @@ with the amount of work built on it (chapter 1).
 - Barry Boehm, "A Spiral Model of Software Development and Enhancement".
 - Craig Larman, *Agile and Iterative Development*.
 - Steve McConnell, *Rapid Development*.
+
+## Your next step
+
+Think of your last small project. Which question in the table would you have answered "yes" to, and did your way of
+working match it? If not, change just one thing next time.
 
 [Previous in depth](01-why-projects-fail.md) | [Back to the chapter](../02-life-cycles.md) | [Course index](../README.md) | [Next in depth](03-v-model.md)
 

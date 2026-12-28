@@ -2,10 +2,12 @@
 
 [Back to the chapter](../12-estimating-risk.md) | [Course index](../README.md)
 
-An estimate is a statement about uncertainty. This page gives methods, the known biases, and a more careful treatment of
-risk.
+Welcome. Nobody knows the future, and you are not expected to. A good estimate says honestly how unsure you are. Here
+you will learn why we tend to guess too low, and what helps.
 
 ## Why estimates go wrong
+
+These are habits of the human mind, not personal failings. Knowing them lets you correct for them.
 
 - **Planning fallacy** (Daniel Kahneman and Amos Tversky): we imagine the smooth path, although our own past shows
   otherwise. The remedy is the *outside view*: how long did similar things actually take?
@@ -17,6 +19,8 @@ The **cone of uncertainty**, popularised by Steve McConnell from earlier work of
 narrowing as the project learns. It does not narrow by itself; only decisions and working software narrow it.
 
 ## Methods
+
+Why so many methods? Each protects you against a different mistake, so pick the one that fits yours.
 
 | Method | How | Note |
 |---|---|---|
@@ -88,6 +92,11 @@ totals; I will know on Tuesday" is more useful than "three days".
 - Steve McConnell, *Software Estimation: Demystifying the Black Art*.
 - Mike Cohn, *Agile Estimating and Planning*.
 - Tom DeMarco and Timothy Lister, *Waltzing with Bears*.
+
+## Your next step
+
+Write down your estimate before your next task and the real time after it. Do that five times. You will then know
+something about your own work that no book can tell you.
 
 [Previous in depth](11-design-documents.md) | [Back to the chapter](../12-estimating-risk.md) | [Course index](../README.md) | [Next in depth](13-version-control.md)
 

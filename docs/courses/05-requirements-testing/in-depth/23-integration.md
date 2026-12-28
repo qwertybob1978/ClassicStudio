@@ -2,10 +2,12 @@
 
 [Back to the chapter](../23-integration.md) | [Course index](../README.md)
 
-Faults between parts come from two sides that each look right. This page covers integration strategies, contract tests,
-file formats and protocols.
+Welcome. "It worked on my side" is how many integration faults begin. This page shows you where two good parts can
+still disagree, and how to make that disagreement visible early.
 
 ## Strategies
+
+The order of joining decides how easy a failure is to find, so it is worth choosing on purpose.
 
 | Strategy | How | Trade-off |
 |---|---|---|
@@ -19,6 +21,8 @@ A **driver** calls the part under test; a **stub** is called by it. "Walking ske
 Continuous integration makes the big bang unnecessary: integrate small changes often.
 
 ## Kinds of interface fault
+
+Use this as a checklist when two parts meet. Each item is an assumption that one side holds silently.
 
 Wrong units (Mars Climate Orbiter), wrong order of calls, different assumptions about who frees memory, different
 structure layouts, byte order, character sets and line endings, limits known to one side only, and error codes ignored.
@@ -75,6 +79,11 @@ deliberate change.
 - Alistair Cockburn, *Crystal Clear*, on the walking skeleton.
 - Gregor Hohpe and Bobby Woolf, *Enterprise Integration Patterns*.
 - The repository's `docs/serial-agent-protocol.md` as an example of a written protocol.
+
+## Your next step
+
+Pick one file that your program saves, keep a copy, and load that old copy after your next change. You have made your
+first compatibility test.
 
 [Previous in depth](22-test-doubles.md) | [Back to the chapter](../23-integration.md) | [Course index](../README.md) | [Next in depth](24-system-testing.md)
 

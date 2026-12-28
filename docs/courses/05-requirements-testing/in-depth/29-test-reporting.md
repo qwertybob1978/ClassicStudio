@@ -2,8 +2,8 @@
 
 [Back to the chapter](../29-test-reporting.md) | [Course index](../README.md)
 
-Plans and reports are how testing informs decisions. This page covers their content, the measures and their traps, and the
-question of when to stop.
+Welcome. People do not want to read every test result; they want help to decide. Here you will learn what to put in a
+plan and a report, which numbers can mislead, and how to know when to stop.
 
 ## Test strategy, plan, report
 
@@ -26,11 +26,15 @@ State the **residual risk** after testing: that is what the decision maker accep
 
 ## Entry, exit and suspension
 
+Why decide this in advance? Under pressure it is very tempting to move the finishing line.
+
 Entry criteria: build installs, smoke test passes. **Suspension** criteria: stop and return the build when testing it
 further is waste. Exit criteria combine coverage (requirements, risks), results (no open faults above a level) and
 judgement. "All planned tests run" says nothing if the plan was weak.
 
 ## Measures and what they hide
+
+A number feels solid. Before you quote one, ask what it leaves out.
 
 | Measure | Hides |
 |---|---|
@@ -81,6 +85,11 @@ time runs out first, report it as exactly that.
 - Rex Black, *Managing the Testing Process*.
 - Michael Lyu (editor), *Handbook of Software Reliability Engineering*.
 - ISO/IEC/IEEE 29119-3.
+
+## Your next step
+
+Write a five-line report for your last change, with one line for what you did not test. Honest reports are how people
+come to trust you.
 
 [Previous in depth](28-ci.md) | [Back to the chapter](../29-test-reporting.md) | [Course index](../README.md) | [Next in depth](30-release.md)
 

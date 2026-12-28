@@ -2,8 +2,8 @@
 
 [Back to the chapter](../06-kanban.md) | [Course index](../README.md)
 
-Kanban rests on a small piece of queueing mathematics and a modest rule of change: start from what you do now. This page
-covers both.
+Welcome. Kanban looks like a board with cards, but the clever part is the limit. Here you will see why starting less
+helps you finish sooner, with a little arithmetic that you can check yourself.
 
 ## Origins
 
@@ -54,6 +54,8 @@ check.
 
 ## Measuring flow
 
+You measure flow so that you can answer the question people really ask: when will it be ready?
+
 | Measure | Meaning |
 |---|---|
 | Lead time | from request to delivery |
@@ -76,6 +78,8 @@ limits nothing.
 
 ## Kanban and Scrum
 
+You do not have to take sides. Comparing them shows which problem each one solves.
+
 | | Scrum | Kanban |
 |---|---|---|
 | Rhythm | Sprints of fixed length | continuous flow, cadences chosen by the team |
@@ -89,13 +93,19 @@ Teams often combine them, and the combination is sometimes called *Scrumban* (a 
 
 Mary and Tom Poppendieck (*Lean Software Development*, 2003) translated lean manufacturing ideas to software. Among the
 forms of waste they list are partially done work, extra features, relearning, handoffs, task switching, delays and
-defects. Removing waste is not the same as removing slack: a system without spare capacity cannot absorb variation.
+defects (the list differs a little between their books). Removing waste is not the same as removing slack: a system
+without spare capacity cannot absorb variation.
 
 ## Further reading
 
 - David J. Anderson, *Kanban*.
 - Donald Reinertsen, *The Principles of Product Development Flow*.
 - Mary and Tom Poppendieck, *Lean Software Development*.
+
+## Your next step
+
+Count how many things you have started and not finished. Then finish one before you start another. You will feel the
+difference quickly.
 
 [Previous in depth](05-scrum.md) | [Back to the chapter](../06-kanban.md) | [Course index](../README.md) | [Next in depth](07-stakeholders.md)
 

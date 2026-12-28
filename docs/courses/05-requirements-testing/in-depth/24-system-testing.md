@@ -2,10 +2,12 @@
 
 [Back to the chapter](../24-system-testing.md) | [Course index](../README.md)
 
-System tests run the whole product. This page deals with what emulators can stand in for, how to drive programs
-automatically, and how to keep such tests stable.
+Welcome. A whole program in an emulator can be tested by a script, which saves you much repeated typing. It also has
+limits that you should know, so that a green result does not promise more than it can.
 
 ## Levels of fidelity
+
+Why does this matter? Each stand-in can only find faults in the things it imitates faithfully.
 
 | Stand-in | Faithful in | Not faithful in |
 |---|---|---|
@@ -20,6 +22,8 @@ real 8088. Machine emulators need ROM images, which are subject to copyright: su
 repository.
 
 ## Driving a program
+
+To automate a program you need a way in and a way out. Here are the usual ones.
 
 | Channel in | Channel out |
 |---|---|
@@ -76,6 +80,11 @@ Bach's session-based test management.
 - The documentation of your emulator, especially its debugger.
 - Elisabeth Hendrickson, *Explore It!*
 - Mark Fewster and Dorothy Graham, *Software Test Automation*.
+
+## Your next step
+
+Automate the one check you repeat most often by hand. Keep it short, and give it a time limit. Then enjoy not doing it
+yourself any more.
 
 [Previous in depth](23-integration.md) | [Back to the chapter](../24-system-testing.md) | [Course index](../README.md) | [Next in depth](25-nonfunctional.md)
 

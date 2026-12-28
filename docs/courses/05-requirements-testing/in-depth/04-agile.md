@@ -2,8 +2,8 @@
 
 [Back to the chapter](../04-agile.md) | [Course index](../README.md)
 
-The Manifesto is short, which is why it has been stretched to fit almost anything. This page gives its context, the
-practices that grew around it, and the honest limits of the approach.
+Welcome. The Manifesto takes a minute to read and much longer to practise. This page tells you where it came from,
+which engineering habits make it work, and where it becomes difficult, so that you can judge for yourself.
 
 ## How it came about
 
@@ -17,6 +17,8 @@ Each preference is a comparison, "this over that", not a rejection. The text say
 value. A team that drops documentation entirely has changed the sentence.
 
 ## The principles grouped
+
+Twelve principles are hard to remember one by one. Grouping them shows you what they are trying to protect.
 
 The twelve principles can be read as four concerns:
 
@@ -54,6 +56,8 @@ practices are loops of different lengths: seconds (a unit test), minutes (integr
 
 ## Where it is harder
 
+No way of working fits everywhere. Knowing where the friction comes helps you plan for it instead of blaming the team.
+
 - **Fixed price and fixed scope** contracts reward arguing about the contract. Alternatives fix time and budget and let
   scope vary.
 - **Hardware and physical products** cannot be rebuilt every fortnight. Simulators and emulators shorten the loop (as in
@@ -72,6 +76,8 @@ eyes: replace it with review by a friend, static analysis and, at least, a night
 
 ## Common distortions
 
+You may meet these under the name of Agile. Now you can recognise them and explain why they hurt.
+
 - Velocity used to compare teams or people. It is a planning aid for one team.
 - "No documentation" and "no design".
 - Iterations that end with untested work "to be stabilised later".
@@ -83,6 +89,11 @@ eyes: replace it with review by a friend, static analysis and, at least, a night
 - Kent Beck, *Extreme Programming Explained*.
 - Alistair Cockburn, *Agile Software Development*.
 - Lisa Crispin and Janet Gregory, *Agile Testing*.
+
+## Your next step
+
+Choose one feedback loop in your work and make it shorter this week, for example by showing unfinished work to a
+friend. Notice what you learn that you would otherwise have learned late.
 
 [Previous in depth](03-v-model.md) | [Back to the chapter](../04-agile.md) | [Course index](../README.md) | [Next in depth](05-scrum.md)
 

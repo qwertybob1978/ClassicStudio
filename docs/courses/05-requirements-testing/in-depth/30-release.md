@@ -2,8 +2,8 @@
 
 [Back to the chapter](../30-release.md) | [Course index](../README.md)
 
-A release is a promise that a particular set of bytes does a particular thing, and that someone will answer for it. This
-page covers versioning, release content, distribution, maintenance and end of life.
+Welcome. A release is the moment your work reaches someone else. This page helps you number it, pack it, test it and
+look after it, so that you can publish with a calm mind.
 
 ## Semantic versioning
 
@@ -18,6 +18,8 @@ saves sheets with `MEDIAN` that 1.0 cannot evaluate, say so in the change list: 
 Other schemes use dates (*calendar versioning*).
 
 ## What goes in a release
+
+Imagine that you are the user who receives it, with no way to ask you a question. What would you need?
 
 Built files; checksums; version visible inside the program; change list written for users (added, changed, fixed,
 removed, known faults, as in the *Keep a Changelog* convention); manual of the same version; licence and the notices of
@@ -47,10 +49,11 @@ have no right to distribute.
 
 ## Maintenance
 
-E. Burton Swanson (1976) distinguished kinds of maintenance; today's usual four, as in ISO/IEC/IEEE 14764, are
-**corrective**, **adaptive** (new environments), **perfective** (improvements) and **preventive**. Meir Lehman's **laws
-of software evolution** observe that a system in real use must keep changing to stay useful, and grows more complex
-unless effort is spent against it.
+E. Burton Swanson (1976) distinguished **corrective**, **adaptive** (new environments) and **perfective**
+(improvements) maintenance. **Preventive** maintenance is usually added as a fourth. ISO/IEC/IEEE 14764 covers
+maintenance; check its current edition for the exact grouping and names. Meir Lehman's **laws of software evolution**
+observe that a system in real use must keep changing to stay useful, and grows more complex unless effort is spent
+against it.
 
 Plan **branches** for support: a fix for version 1 may need to be applied to the main line too. Each extra supported
 version multiplies testing.
@@ -67,6 +70,8 @@ software developed outside commercial activity. This is a pointer, not legal adv
 
 ## End of life
 
+All software ends one day. Saying how and when is a matter of respect for the people who rely on it.
+
 Say in advance how long a version is supported. When support ends, state the last version, keep it available if you can,
 and document file formats so that users can take their data elsewhere. A rollback path (the previous release, and files
 it can still read) is worth testing before it is needed.
@@ -76,6 +81,11 @@ it can still read) is worth testing before it is needed.
 - [semver.org](https://semver.org) and [keepachangelog.com](https://keepachangelog.com).
 - Michael Nygard, *Release It!*
 - Meir Lehman's papers on software evolution.
+
+## Your next step
+
+Make a release of something small: tag it, build it from the tag, and install it on a clean machine or in a sandbox.
+The first time shows what you had forgotten, which is exactly what it is for.
 
 [Previous in depth](29-test-reporting.md) | [Back to the chapter](../30-release.md) | [Course index](../README.md) | [Next in depth](31-final.md)
 

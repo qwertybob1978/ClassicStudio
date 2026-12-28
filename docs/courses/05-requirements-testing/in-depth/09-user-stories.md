@@ -2,8 +2,8 @@
 
 [Back to the chapter](../09-user-stories.md) | [Course index](../README.md)
 
-Stories came from Extreme Programming as a way to postpone detail without forgetting it. This page covers their forms,
-splitting techniques, behaviour-driven examples and the alternatives.
+Welcome. A story is deliberately short, so the skill lies in the talk and the examples around it. This page helps you
+split big wishes, write examples that decide, and know when a story is the wrong tool.
 
 ## Origins and forms
 
@@ -14,6 +14,8 @@ credited to the company Connextra around the start of the 2000s. It is a prompt,
 that matters, because it allows a better solution.
 
 ## INVEST
+
+These six questions help you find out, before you start, why a story might get stuck.
 
 Bill Wake proposed a mnemonic (2003) for a good story:
 
@@ -27,6 +29,8 @@ Bill Wake proposed a mnemonic (2003) for a good story:
 | Testable | pass or fail can be decided | "nicer menus" |
 
 ## Splitting large stories
+
+Splitting is often the hardest part at first. The point is that every piece gives you something real to learn from.
 
 Split so that every piece still gives some value: a **vertical** slice through screen, logic and storage, not a layer.
 
@@ -100,6 +104,11 @@ against the rest, which is the important part.
 - Mike Cohn, *User Stories Applied*.
 - Gojko Adzic, *Specification by Example*.
 - Jeff Patton, *User Story Mapping*.
+
+## Your next step
+
+Take a wish that feels too big and split it once, so that the first piece could be shown to somebody this week. You
+will be surprised how often that is possible.
 
 [Previous in depth](08-writing-requirements.md) | [Back to the chapter](../09-user-stories.md) | [Course index](../README.md) | [Next in depth](10-traceability.md)
 

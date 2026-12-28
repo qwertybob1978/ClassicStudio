@@ -2,8 +2,8 @@
 
 [Back to the chapter](../11-design-documents.md) | [Course index](../README.md)
 
-Design documents exist to make decisions discussable before they are expensive, and understandable after their authors
-have left. This page covers principles, lightweight notations and decision records, and works through the `MEDIAN` design.
+Welcome. A design note is a way of thinking before it is a document. This page gives you a few lasting principles and
+light notations, and shows you how to weigh alternatives for `MEDIAN`.
 
 ## Principles worth knowing
 
@@ -15,6 +15,8 @@ Two related measures: **cohesion** (do the things inside a module belong togethe
 modules know about each other?). Aim for high cohesion and low coupling.
 
 ## Views instead of one picture
+
+One drawing that shows everything usually explains nothing. Choose a view for the reader and the question.
 
 No single diagram shows a system. Philippe Kruchten's "4+1" views (1995) separate logical structure, processes,
 development organisation and physical deployment, tied together by scenarios. Simon Brown's **C4 model** zooms through
@@ -84,6 +86,8 @@ The second point is a test to write; the first is something to check in the comp
 
 ## What belongs in a design note
 
+Keep it short enough to be read. These are the parts that help a reviewer to disagree with you usefully.
+
 Problem and goals; **non-goals**; the approach; alternatives and why not; effects on interfaces, data formats, memory and
 the manual; risks and how you will find out; open questions. Leave out what the code already says.
 
@@ -101,6 +105,11 @@ reviewed line by line; renderers differ, so keep the syntax plain.
 - John Ousterhout, *A Philosophy of Software Design*.
 - Paul Clements and others, *Documenting Software Architectures: Views and Beyond*.
 - Michael Nygard, "Documenting Architecture Decisions".
+
+## Your next step
+
+Before your next change, write five lines: the problem, your choice, one alternative, why not, and one risk. Show them
+to someone. It gets easier every time.
 
 [Previous in depth](10-traceability.md) | [Back to the chapter](../11-design-documents.md) | [Course index](../README.md) | [Next in depth](12-estimating-risk.md)
 

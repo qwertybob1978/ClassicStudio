@@ -2,8 +2,8 @@
 
 [Back to the chapter](../14-testing-principles.md) | [Course index](../README.md)
 
-This page examines why testing cannot prove correctness, what it can give instead, and the reasoning behind the seven
-principles.
+Welcome. It can be discouraging to learn that testing never proves a program right. Do not let it be: once you accept
+the limit, you can choose your tests with much more purpose. Here is how.
 
 ## The limit, in numbers
 
@@ -47,6 +47,8 @@ coverage (AFL, libFuzzer); it is very effective on readers of file formats such 
 
 ## The principles, examined
 
+Principles are useful when you know why they hold and where they can lead you astray, so both are given.
+
 | Principle | The reasoning | Where it can mislead |
 |---|---|---|
 | Presence, not absence | a passing test covers one case | it does not mean testing gives no confidence |
@@ -75,6 +77,11 @@ swapped without changing the result. Such an **equivalent mutant** shows why mut
 - Glenford Myers, Corey Sandler and Tom Badgett, *The Art of Software Testing*.
 - Cem Kaner, James Bach and Bret Pettichord, *Lessons Learned in Software Testing*.
 - Boris Beizer, *Software Testing Techniques*.
+
+## Your next step
+
+Take one test of yours and ask: which mistake would make it fail? If you cannot think of one, improve the test. That
+question will serve you for a whole career.
 
 [Previous in depth](13-version-control.md) | [Back to the chapter](../14-testing-principles.md) | [Course index](../README.md) | [Next in depth](15-istqb.md)
 

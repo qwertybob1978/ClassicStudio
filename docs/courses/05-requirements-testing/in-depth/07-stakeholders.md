@@ -2,8 +2,8 @@
 
 [Back to the chapter](../07-stakeholders.md) | [Course index](../README.md)
 
-Elicitation is the part of requirements work that no tool can do for you. This page collects techniques, ways of sorting
-stakeholders, and the traps of asking people what they want.
+Welcome. Asking people what they need sounds easy, and then the first interview surprises you. This page gives you more
+ways to listen, and explains why each one catches something that the others miss.
 
 ## Who counts as a stakeholder
 
@@ -18,6 +18,9 @@ output? Who is harmed if it is wrong? Who can stop the project?
 
 ## Sorting by power and interest
 
+You cannot give everyone the same attention. This grid helps you spend your time where it matters, without forgetting
+the others.
+
 A common grid, derived from the work of Aubrey Mendelow, places each stakeholder by power over the project and interest
 in it:
 
@@ -31,6 +34,8 @@ little interest) must be kept satisfied; pupils (interest, little power) are inf
 is a snapshot: people move when the project touches them.
 
 ## Elicitation techniques
+
+Why more than one technique? People forget, simplify and guess, and each technique fails in its own way.
 
 | Technique | Good for | Weakness |
 |---|---|---|
@@ -100,6 +105,11 @@ team's assumptions.
 - Donald Gause and Gerald Weinberg, *Exploring Requirements*.
 - Suzanne and James Robertson, *Mastering the Requirements Process*.
 - Hugh Beyer and Karen Holtzblatt, *Contextual Design*.
+
+## Your next step
+
+Ask one person to show you how they do a task today. Say little and watch. Write down one thing you did not expect:
+that is very often your most valuable requirement.
 
 [Previous in depth](06-kanban.md) | [Back to the chapter](../07-stakeholders.md) | [Course index](../README.md) | [Next in depth](08-writing-requirements.md)
 

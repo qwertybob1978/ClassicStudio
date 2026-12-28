@@ -2,10 +2,14 @@
 
 [Back to the chapter](../01-why-projects-fail.md) | [Course index](../README.md)
 
-This page gives the background to the claim that faults found late cost more, the history of some well-documented
-failures, and ways of analysing a fault so that the lesson outlives the repair.
+Welcome. In the chapter you learned that a late fault costs more. Here you will see why that is so, how much of the
+popular story you can trust, and what you can learn from failures that others have described carefully. Take what you
+need; nothing here is required for the exercises.
 
 ## Error, fault, failure: the vocabulary and why it matters
+
+Why fuss about three words? Because each one asks you for a different action, and a team that mixes them up often
+repairs the symptom and keeps the cause.
 
 The chapter's three words form a causal chain. A person makes an **error** (a mistaken idea or action); the error leaves
 a **fault** (also called a defect or bug) in a document, a design, code, data or a manual; when the faulty part is used
@@ -62,6 +66,9 @@ never agreed. Asking the teacher takes 0.1 hours. Changing it after release take
 
 ## Cases with a documented record
 
+Stories stick better than rules. These three are well documented, so you can read the sources yourself and see how
+several small weaknesses lined up.
+
 **Ariane 5, flight 501 (4 June 1996).** The launcher broke up less than a minute after lift-off. The inquiry board,
 chaired by J.-L. Lions, traced the failure to the inertial reference software: a conversion of a 64-bit floating-point
 value to a 16-bit signed integer overflowed, because Ariane 5 had a different trajectory from Ariane 4, whose code was
@@ -110,6 +117,8 @@ easy. A review that looks for a culprit teaches everyone to hide information.
 
 ## Pitfalls and trade-offs
 
+Before you use any of this to persuade somebody, check yourself against these traps.
+
 - **Survey figures about "failed projects"** (the best known come from the Standish Group's CHAOS reports) depend on the
   definition of failure and have been criticised, for instance by Eveleens and Verhoef in *IEEE Software* (2010). Do not
   quote a percentage without reading how it was measured.
@@ -124,6 +133,11 @@ easy. A review that looks for a culprit teaches everyone to hide information.
 - Nancy Leveson, *Engineering a Safer World*.
 - Laurent Bossavit, *The Leprechauns of Software Engineering*.
 - James Reason, *Human Error*.
+
+## Your next step
+
+Pick one fault that you made recently, however small, and walk it through the five whys. Stop when you reach a habit
+that you can change this week. That one change is worth more than any chart.
 
 [Back to the chapter](../01-why-projects-fail.md) | [Course index](../README.md) | [Next in depth](02-life-cycles.md)
 

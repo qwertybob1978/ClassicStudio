@@ -2,10 +2,12 @@
 
 [Back to the chapter](../03-v-model.md) | [Course index](../README.md)
 
-The V is a picture of a simple idea: every statement of intent should have a planned way of checking it. This page
-covers its origins, the published process models behind the name, and how to use it without turning it into a waterfall.
+Welcome. The V looks like a simple drawing, and it is. Its value lies in the question it makes you ask at every level:
+how will I know that this is right? Here you can follow that question further.
 
 ## Origins and variants
+
+It helps to know that "V-model" means more than one thing, or you may talk past a colleague.
 
 V-shaped diagrams appeared independently in several places. Boehm used a V-shaped picture of verification and validation
 around 1979; Paul Rook published one in the 1980s; in systems engineering, Kevin Forsberg and Harold Mooz presented the
@@ -65,11 +67,13 @@ user, a sketch of design, tests and code, then the tests from the bottom up. Wha
 need to run the higher levels again and again (regression), which makes automation important.
 
 In regulated fields the V is often the frame for evidence. **IEC 62304** (medical device software), **ISO 26262** (road
-vehicles) and **EN 50128** (railway software) ask, each in its own terms, for requirements, design and verification
-activities with traceability between them, scaled by the severity of possible harm. They do not require you to work in
-one large sequential pass.
+vehicles) and **EN 50716** (railway software; it replaced EN 50128 in 2023) ask, each in its own terms, for
+requirements, design and verification activities with traceability between them, scaled by the severity of possible
+harm. They do not require you to work in one large sequential pass.
 
 ## Costs, pitfalls, trade-offs
+
+The V is not free. These are the places where it most often goes wrong, with what you can do.
 
 - **Cost**: maintaining four levels of specification is real work. For a small program, one page of requirements and a
   design note may stand for the top three levels. Merge levels that would only repeat each other.
@@ -90,6 +94,11 @@ present? What would you do to move as many checks as possible below that level?
 - The V-Modell XT documentation published by the German federal government.
 - Andreas Spillner and Tilo Linz, *Software Testing Foundations*.
 - INCOSE, *Systems Engineering Handbook*.
+
+## Your next step
+
+Take one requirement from your own work and write its test on the same day. If you cannot, you have just found a gap
+before it cost you anything. Well done.
 
 [Previous in depth](02-life-cycles.md) | [Back to the chapter](../03-v-model.md) | [Course index](../README.md) | [Next in depth](04-agile.md)
 

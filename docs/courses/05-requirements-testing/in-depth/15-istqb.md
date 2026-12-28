@@ -2,8 +2,8 @@
 
 [Back to the chapter](../15-istqb.md) | [Course index](../README.md)
 
-This page describes the certification scheme and its relation to international standards, so that you can judge what a
-certificate does and does not say. It is not preparation material, and the official documents take precedence.
+Welcome. You may wonder what a testing certificate is and whether you want one. This page gives you the background to
+decide. It is not an exam course, so when you prepare for an exam, let the official syllabus guide you.
 
 ## The organisation and the scheme
 
@@ -23,6 +23,8 @@ cycle; static testing; test analysis and design; managing the test activities; t
 **cognitive levels**, from K1 (remember) through K2 (understand) to K3 (apply), and higher levels in advanced modules.
 
 ## The test process
+
+Why name the activities? So that none is skipped by accident, especially the ones before and after running tests.
 
 ```mermaid
 flowchart LR
@@ -51,6 +53,8 @@ others. In practice they overlap and repeat.
 
 ## Words worth getting right
 
+Shared words save arguments. You do not need to learn them by heart; use them and they will stay.
+
 | Term | Meaning, in short |
 |---|---|
 | test basis | what the tests are derived from |
@@ -68,7 +72,8 @@ The ISTQB glossary, available on line, gives the official wording.
 The 29119 family covers general concepts (part 1), test processes (part 2), test documentation (part 3), test
 techniques (part 4) and keyword-driven testing (part 5). The older documentation standard IEEE 829 was superseded by
 part 3. The series drew open criticism, notably from the context-driven testing community, which in 2014 petitioned
-against it as too document-centred. It is useful as a catalogue; tailor it.
+against it, arguing that there was no real consensus behind it and that it favoured documents over thinking. It is
+useful as a catalogue; tailor it.
 
 ## Other schools of thought
 
@@ -83,6 +88,11 @@ which comes from practice with real products.
 - The current CTFL syllabus and glossary at [istqb.org](https://www.istqb.org).
 - Dorothy Graham, Rex Black and Erik van Veenendaal, *Foundations of Software Testing*.
 - Cem Kaner and others, *Lessons Learned in Software Testing*.
+
+## Your next step
+
+Follow one requirement of your own through the six activities, as the table does for R5. A few lines for each is
+enough, and you will have used the process for real.
 
 [Previous in depth](14-testing-principles.md) | [Back to the chapter](../15-istqb.md) | [Course index](../README.md) | [Next in depth](16-levels-types.md)
 

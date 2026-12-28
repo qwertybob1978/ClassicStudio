@@ -2,10 +2,12 @@
 
 [Back to the chapter](../22-test-doubles.md) | [Course index](../README.md)
 
-This page sorts out the names of stand-ins, shows the techniques available in C, and discusses when a double harms more
-than it helps.
+Welcome. When a clock, a keyboard or a disc gets in the way of a test, you can stand something simpler in its place.
+The names confuse many people at first, so we begin there.
 
 ## The five kinds
+
+You need the names mainly to say what a double is for. In daily work a stub and a fake already take you a long way.
 
 Gerard Meszaros coined **test double** (after the stunt double) as the general word:
 
@@ -22,6 +24,8 @@ result) against **behaviour verification** (look at the calls). The mock idea wa
 Craig in "Endo-Testing" (2000).
 
 ## Techniques in C
+
+C has no interfaces built in, so here are the ways to make room for a double, and what each one costs.
 
 **Function pointers**, as in the chapter, chosen at run time. **Link substitution**: the production file `clock.c` and a
 test file `clock_fake.c` implement the same header; the test build links the second. No cost in the product.
@@ -91,6 +95,11 @@ machine; in this repository the engines that draw nothing are what allow host te
 - Gerard Meszaros, *xUnit Test Patterns*.
 - Martin Fowler, "Mocks Aren't Stubs" and "TestDouble" at martinfowler.com.
 - James Grenning, *Test-Driven Development for Embedded C*.
+
+## Your next step
+
+Find one place where your code reads the time or a key directly, and pass it in instead. Then write the test that was
+impossible before. It is a very satisfying moment.
 
 [Previous in depth](21-tdd.md) | [Back to the chapter](../22-test-doubles.md) | [Course index](../README.md) | [Next in depth](23-integration.md)
 

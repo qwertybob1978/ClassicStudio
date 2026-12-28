@@ -2,8 +2,8 @@
 
 [Back to the chapter](../31-final.md) | [Course index](../README.md)
 
-The final project joins the whole course. This page offers ways to run the retrospective, to judge your own result and to
-keep learning.
+Welcome, and congratulations on reaching the last chapter. This page helps you look back on your project in a way that
+is honest and kind, and suggests where to go next.
 
 ## The whole path once more
 
@@ -38,6 +38,8 @@ afterwards.
 
 ## Judging your project
 
+A table like this shows what "better" looks like. Nobody scores strong on every row the first time.
+
 | Question | Weak | Strong |
 |---|---|---|
 | Requirements | wishes | testable, with examples and limits |
@@ -51,6 +53,8 @@ afterwards.
 Use it on yourself, then ask someone else to use it on your work.
 
 ## Numbers worth collecting
+
+Why collect anything? So that your next plan rests on what happened and not on hope.
 
 Estimate and actual per step; faults by the activity that introduced and found them (chapter 1); time to run the tests.
 Three projects give you a base rate for the next estimate (chapter 12). They are for your own learning, not a score.
@@ -77,6 +81,11 @@ help and which would only cost. Skill grows from doing the loop many times.
 - Norman Kerth, *Project Retrospectives*.
 - Gerald Weinberg, *Quality Software Management*.
 - Andrew Hunt and David Thomas, *The Pragmatic Programmer*.
+
+## Your next step
+
+Choose one thing from your retrospective and try it on your next change, however small. You have gone round the whole
+path once; the second time will already feel more like your own way of working.
 
 [Previous in depth](30-release.md) | [Back to the chapter](../31-final.md) | [Course index](../README.md)
 

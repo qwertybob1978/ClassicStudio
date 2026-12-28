@@ -2,10 +2,12 @@
 
 [Back to the chapter](../13-version-control.md) | [Course index](../README.md)
 
-Git is easiest once its data model is clear. This page covers the history of version control, how Git stores work,
-merging, review practice and coding standards.
+Welcome. Git can feel like a box of magic words. Once you see what it stores, most commands start to make sense. This
+page takes you from there to merging, review and coding standards.
 
 ## A short history
+
+Each system solved a pain of the one before, which explains many habits you still meet.
 
 | Around | System | Idea |
 |---|---|---|
@@ -91,6 +93,8 @@ on security. Adopt a standard with tool support, or it will not be followed.
 
 ## Pitfalls
 
+Most people meet at least one of these once. Now you can avoid them.
+
 - Secrets committed once stay in history; change the secret, do not only delete the file.
 - Large binary files make every clone heavy.
 - Generated files in version control cause conflicts.
@@ -100,6 +104,11 @@ on security. Adopt a standard with tool support, or it will not be followed.
 
 - Scott Chacon and Ben Straub, *Pro Git* (free at git-scm.com).
 - Titus Winters, Tom Manshreck and Hyrum Wright, *Software Engineering at Google*, on review and trunk development.
+
+## Your next step
+
+Run `git log --oneline` on a project of your own and read your last five messages as a stranger would. Make the next
+one say why. Your future self will thank you.
 
 [Previous in depth](12-estimating-risk.md) | [Back to the chapter](../13-version-control.md) | [Course index](../README.md) | [Next in depth](14-testing-principles.md)
 

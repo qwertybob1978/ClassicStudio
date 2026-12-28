@@ -2,8 +2,8 @@
 
 [Back to the chapter](../05-scrum.md) | [Course index](../README.md)
 
-Scrum is deliberately incomplete: it states a small set of rules and leaves the engineering to the team. This page covers
-its history, the logic behind each element, and common ways of getting it wrong.
+Welcome. Scrum has few rules, and each has a reason. When you know the reason, you can keep the rule in spirit and see
+quickly when a team is only going through the motions.
 
 ## History and editions
 
@@ -40,6 +40,8 @@ planning.
 
 ## Events and their time limits
 
+Why limit the time at all? A limit protects the working days and forces the meeting to have a purpose.
+
 The Guide limits the events; for a one-month Sprint the maxima are about: Sprint Planning 8 hours, Sprint Review 4 hours,
 Retrospective 3 hours, Daily Scrum 15 minutes. Shorter Sprints use shorter events. A time limit is a ceiling, not a
 target.
@@ -67,6 +69,8 @@ that stops conversations.
 
 ## Planning with data
 
+Numbers can help you plan, as long as you remember what they can and cannot tell you.
+
 Many teams estimate in **story points**, a relative measure, and track **velocity**, points finished per Sprint. Neither
 is in the Scrum Guide. Velocity of 18, 22 and 17 suggests planning about 17 to 22, not 25. Two warnings: points are not
 hours, and a velocity used as a target will rise by inflation rather than by speed (an instance of what is often called
@@ -76,6 +80,8 @@ A **burndown chart** plots remaining work against time; a **burnup chart** plots
 scope is visible. Prefer the burnup when scope moves.
 
 ## Pitfalls
+
+If your Sprints feel like hard work for little result, look here first.
 
 - The Scrum Master as secretary or as manager.
 - A Product Owner who is a committee: order is then decided by whoever shouts.
@@ -93,6 +99,11 @@ habits still help: an ordered list, a goal for a week, a written definition of d
 - Ken Schwaber and Jeff Sutherland, *The Scrum Guide*.
 - Mike Cohn, *Agile Estimating and Planning*.
 - Kenneth Rubin, *Essential Scrum*.
+
+## Your next step
+
+Write a definition of done with three lines that you can really keep. Use it on your next change, and only then add a
+fourth. A small promise that is kept builds trust, also in yourself.
 
 [Previous in depth](04-agile.md) | [Back to the chapter](../05-scrum.md) | [Course index](../README.md) | [Next in depth](06-kanban.md)
 

@@ -2,10 +2,12 @@
 
 [Back to the chapter](../10-traceability.md) | [Course index](../README.md)
 
-Traceability is a set of links. This page covers the kinds of link, what regulated work asks for, how to keep the links
-alive cheaply, and when they are not worth it.
+Welcome. Traceability can sound like paperwork. It becomes interesting on the day something changes and you need to
+know what else to touch. Here you will see how to get that answer cheaply.
 
 ## Directions and kinds
+
+Each direction answers a different question, so it pays to know which question you are asking.
 
 Gotel and Finkelstein's 1994 analysis of the traceability problem separated **pre-requirements** traceability (from a
 requirement back to its sources: people, documents, decisions) from **post-requirements** traceability (forward to
@@ -60,6 +62,9 @@ Give identifiers a project prefix (`MED-R5`) when there is more than one set, so
 
 ## Regulated work
 
+Why is it so strict here? Because people's safety depends on showing, and not only saying, that each need was built and
+checked.
+
 Safety standards typically demand **bidirectional** traceability and evidence that it was checked. In avionics, DO-178C
 asks for trace data linking system requirements, high-level requirements, low-level requirements, source code and tests;
 tools used to produce or check such evidence may themselves need qualification. Similar demands appear in medical
@@ -89,6 +94,11 @@ names. For a certified device: tool support and review of the links.
 - Orlena Gotel and Anthony Finkelstein, "An Analysis of the Requirements Traceability Problem" (1994).
 - Karl Wiegers and Joy Beatty, *Software Requirements*, on traceability and change control.
 - Jane Cleland-Huang and others (editors), *Software and Systems Traceability*.
+
+## Your next step
+
+Put one requirement identifier in one test name today, then search for it. You have just built your first trace, and it
+will not drift away from the code.
 
 [Previous in depth](09-user-stories.md) | [Back to the chapter](../10-traceability.md) | [Course index](../README.md) | [Next in depth](11-design-documents.md)
 

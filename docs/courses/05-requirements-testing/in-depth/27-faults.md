@@ -2,8 +2,8 @@
 
 [Back to the chapter](../27-faults.md) | [Course index](../README.md)
 
-A fault report is a technical document with a reader who was not there. This page covers its content, the life of a
-report, classification schemes, debugging methods and the story of the word *bug*.
+Welcome. A good fault report is a kindness to the person who has to repair the fault, often you. This page shows you
+how to write one, how to follow it through and how to debug calmly.
 
 ## The word
 
@@ -41,6 +41,8 @@ The diagram shows usual states; trackers differ. Every move out of the normal pa
 
 ## Severity and priority
 
+Why two words? How bad something is and how soon you must act are different questions.
+
 | | High priority | Low priority |
 |---|---|---|
 | **High severity** | crash on saving for all users | crash on a machine almost nobody has |
@@ -52,6 +54,8 @@ trigger, so that patterns across many faults show where the process leaks.
 
 ## Debugging methodically
 
+When you are stuck, a fixed order of steps stops you from changing things at random.
+
 1. **Reproduce** it; if you cannot, collect more facts.
 2. **Simplify** the input.
 3. **Hypothesise**, predict, and test the prediction.
@@ -59,8 +63,9 @@ trigger, so that patterns across many faults show where the process leaks.
 5. **Fix the cause**, not the symptom; look for the same error elsewhere.
 6. **Add the regression test** and see it fail without the fix.
 
-Some failures change when observed. Jim Gray (1985) called faults that vanish on retry *Heisenbugs*: timing,
-uninitialised memory, order of tasks. Record everything about the run, since another may not come.
+Some failures change when observed. A 1985 report by Jim Gray made the name *Heisenbugs* well known for faults that
+vanish on retry: timing, uninitialised memory, order of tasks. Record everything about the run, since another may not
+come.
 
 ## Triage
 
@@ -78,6 +83,11 @@ versions. Public numbering uses **CVE** identifiers; severity is often scored wi
 - Andreas Zeller, *Why Programs Fail*.
 - David Agans, *Debugging: The 9 Indispensable Rules*.
 - Cem Kaner's writing on bug advocacy.
+
+## Your next step
+
+Write your next fault note as if a stranger had to reproduce it. If you find the cause while writing, that is not
+wasted time: it happens very often.
 
 [Previous in depth](26-acceptance.md) | [Back to the chapter](../27-faults.md) | [Course index](../README.md) | [Next in depth](28-ci.md)
 

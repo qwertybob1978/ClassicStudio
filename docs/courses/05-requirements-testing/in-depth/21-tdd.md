@@ -2,10 +2,12 @@
 
 [Back to the chapter](../21-tdd.md) | [Course index](../README.md)
 
-Test-driven development is a design technique that leaves tests behind. This page covers its history, the finer points of
-the cycle, the schools of practice, the evidence, and a second look at the `MEDIAN` code.
+Welcome. Test-first work can feel backwards on the first day. Stay with it for a little while: the small steps are
+there to keep you from being lost. This page shows the finer points and also the limits.
 
 ## Origins
+
+Knowing that the idea is old and practical may help you treat it as a tool rather than a belief.
 
 Test-first programming is old: early space projects prepared expected results before runs. Kent Beck made it a named
 discipline within Extreme Programming and set it out in *Test-Driven Development: By Example* (2002); he has described
@@ -60,10 +62,11 @@ overflow before the division: a test to add on the smallest target.
 
 ## Evidence
 
-Studies are mixed. Nagappan and colleagues (2008) reported that four industrial teams at Microsoft and IBM using TDD had
-pre-release defect densities 40 to 90 per cent lower than comparable teams, at the cost of roughly 15 to 35 per cent more
-initial development time. These were case studies, not controlled experiments. Fucci and colleagues (2017) concluded
-that the benefit seems to come from small, steady steps more than from writing the test first.
+Studies are mixed. Nagappan and colleagues (2008) reported that four industrial teams at Microsoft and IBM using TDD
+had pre-release defect densities 40 to 90 per cent lower than comparable teams, while the teams judged that initial
+development took roughly 15 to 35 per cent longer. These were case studies, not controlled experiments. Fucci and
+colleagues (2017) concluded that the benefit seems to come from small, steady steps more than from writing the test
+first.
 
 ## Limits
 
@@ -80,6 +83,11 @@ an oracle, are independent checks.
 - Kent Beck, *Test-Driven Development: By Example*.
 - Steve Freeman and Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*.
 - Martin Fowler, *Refactoring*.
+
+## Your next step
+
+Choose a tiny behaviour, write the test, watch it fail, make it pass, tidy up. Go round three times before you judge
+the method. Small steps are not a sign of being slow.
 
 [Previous in depth](20-unit-testing.md) | [Back to the chapter](../21-tdd.md) | [Course index](../README.md) | [Next in depth](22-test-doubles.md)
 

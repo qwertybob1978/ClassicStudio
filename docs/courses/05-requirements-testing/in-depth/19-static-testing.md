@@ -2,10 +2,12 @@
 
 [Back to the chapter](../19-static-testing.md) | [Course index](../README.md)
 
-Static testing examines work products without running them. This page covers the review types, the inspection method
-and its evidence, and what automated analysis can and cannot do.
+Welcome. Reading carefully is one of the cheapest ways to find faults, and it works before any program exists. This
+page shows you how to read with a purpose, and how to let tools do the dull part.
 
 ## Review types
+
+Not every document needs a formal meeting. Match the effort to the risk.
 
 | Type | Led by | Purpose | Formality |
 |---|---|---|---|
@@ -18,6 +20,8 @@ and its evidence, and what automated analysis can and cannot do.
 communication and analysis of findings, fixing and reporting.
 
 ## Fagan inspection
+
+Why so formal? The roles and the preparation stop a meeting from becoming a chat about style.
 
 Michael Fagan described formal inspections at IBM in "Design and Code Inspections to Reduce Errors in Program
 Development" (*IBM Systems Journal*, 1976). The essential elements: entry criteria, defined roles (moderator, author,
@@ -35,9 +39,10 @@ flowchart LR
 
 The diagram shows the six steps of the inspection in order.
 
-Fagan reported substantial gains in quality and productivity. Later studies, notably by Porter, Votta and colleagues in
-the 1990s, suggested that much of the finding happens in individual preparation and that the meeting adds less than
-assumed, which supports today's asynchronous reviews.
+Fagan reported substantial gains in quality and productivity. Later studies, for instance Lawrence Votta's "Does every
+inspection need a meeting?" (1993) and experiments by Porter, Votta and colleagues, suggested that much of the finding
+happens in individual preparation and that the meeting adds less than assumed, which supports today's asynchronous
+reviews.
 
 ## Reading techniques
 
@@ -51,12 +56,10 @@ For R1 to R8 the tester's lens is strong: write one test per requirement; where 
 
 ## Static analysis
 
-| Tool level | Finds, for example |
-|---|---|
-| Compiler warnings | unused variable, assignment in a condition, sign mismatch |
-| Analyser (`gcc -fanalyzer`, Clang static analyser, Cppcheck) | some null dereferences, leaks, double frees along paths |
-| Rule checkers (MISRA C, CERT) | forbidden constructs |
-| Sound analysers and proof tools (Frama-C, Astree) | prove absence of certain run-time errors, at a price in effort |
+| Tool level | Finds, for example | |---|---| | Compiler warnings | unused variable, assignment in a condition, sign
+mismatch | | Analyser (`gcc -fanalyzer`, Clang static analyser, Cppcheck) | some null dereferences, leaks, double frees
+along paths | | Rule checkers (MISRA C, CERT) | forbidden constructs | | Sound analysers and proof tools (Frama-C,
+Astrée) | prove absence of certain run-time errors, at a price in effort |
 
 `gcc -fanalyzer` appeared in GCC 10 and is aimed at C. **Dynamic** tools such as AddressSanitizer and Valgrind are not
 static testing: they need the program to run.
@@ -80,6 +83,11 @@ few hundred lines) and sessions of about an hour. Counting findings per reviewer
 - Karl Wiegers, *Peer Reviews in Software*.
 - Tom Gilb and Dorothy Graham, *Software Inspection*.
 - The GCC manual on warning options and static analysis.
+
+## Your next step
+
+Ask someone to read one page of yours for ten minutes with one question in mind. Thank them for every finding: that is
+how people keep helping you.
 
 [Previous in depth](18-white-box.md) | [Back to the chapter](../19-static-testing.md) | [Course index](../README.md) | [Next in depth](20-unit-testing.md)
 

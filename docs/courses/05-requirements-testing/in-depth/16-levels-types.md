@@ -2,10 +2,12 @@
 
 [Back to the chapter](../16-levels-types.md) | [Course index](../README.md)
 
-Levels say how much of the system is under test; types say what is being asked about it. This page looks at the
-boundaries between them, the shapes of test portfolios and the handling of regression.
+Welcome. "Unit test" and "integration test" sound precise until two people use them differently. This page helps you
+see what really matters: how big the thing under test is, what you ask about it, and how fast you get an answer.
 
 ## Levels in more detail
+
+Why separate levels? Each one finds a different kind of mistake, and finds it at a different price.
 
 | Level | Object | Test basis | Typical finder |
 |---|---|---|---|
@@ -32,6 +34,8 @@ For an emulator-based product the argument for the pyramid is strong: a host tes
 emulated PC takes many seconds.
 
 ## Types
+
+A type is simply the question you are asking, so you can ask it of something small or large.
 
 - **Functional**: what it does.
 - **Non-functional**: how well (chapter 25).
@@ -77,7 +81,12 @@ where are we blind?
 
 - Mike Cohn, *Succeeding with Agile*.
 - Titus Winters and others, *Software Engineering at Google*, the chapters on testing.
-- John Micco's and Google Testing Blog articles on flaky tests.
+- John Micco, "Flaky Tests at Google and How We Mitigate Them", Google Testing Blog (2016).
+
+## Your next step
+
+List the tests of one project by level and type. Look for the empty corner: that is where your next test will teach you
+the most.
 
 [Previous in depth](15-istqb.md) | [Back to the chapter](../16-levels-types.md) | [Course index](../README.md) | [Next in depth](17-black-box.md)
 

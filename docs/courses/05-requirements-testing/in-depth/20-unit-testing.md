@@ -2,8 +2,8 @@
 
 [Back to the chapter](../20-unit-testing.md) | [Course index](../README.md)
 
-Unit testing in C needs very little: a way to check, to count and to report. This page covers the frameworks, the
-structure of good tests, and the particular difficulties of testing C for small targets on a PC.
+Welcome. You do not need a large framework to start: a check, a counter and a result code will do. Here you will learn
+what makes such tests pleasant to keep, and what to watch for when the target is a small machine.
 
 ## The xUnit family
 
@@ -26,6 +26,9 @@ failure and is not removed by `NDEBUG`.
 
 ## The shape of a test
 
+Why the same shape every time? Because you will read a failing test long after you wrote it, and a familiar shape is
+quick to understand.
+
 **Arrange, act, assert** (or given, when, then). One behaviour per test, named for the behaviour, not for the function.
 Gerard Meszaros calls the steps the *four-phase test*, adding teardown. A useful set of properties is remembered as
 **FIRST**: fast, isolated, repeatable, self-validating and timely.
@@ -45,6 +48,8 @@ static const struct { const char *formula; double expected; } cases[] = {
 A loop runs the rows; adding a case is one line. Watch the diagnosis: print the row that failed.
 
 ## Testing C that was not built for it
+
+Older C code was often not written with tests in mind. You can still test it, and these are the usual obstacles.
 
 - **`static` functions** have internal linkage. The chapter 21 test includes `sheet.c` itself to reach them and the
   internal state. This is effective and couples the test to internals; prefer the public interface when it suffices.
@@ -84,6 +89,11 @@ wrong variable; a `main` that returns 0 regardless.
 - James Grenning, *Test-Driven Development for Embedded C*.
 - Gerard Meszaros, *xUnit Test Patterns*.
 - Michael Feathers, *Working Effectively with Legacy Code*.
+
+## Your next step
+
+Write one test for one function today and make it fail on purpose. Then make it pass. You now have a test that you can
+trust, and the next one is much easier.
 
 [Previous in depth](19-static-testing.md) | [Back to the chapter](../20-unit-testing.md) | [Course index](../README.md) | [Next in depth](21-tdd.md)
 

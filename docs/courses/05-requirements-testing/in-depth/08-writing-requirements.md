@@ -2,8 +2,8 @@
 
 [Back to the chapter](../08-writing-requirements.md) | [Course index](../README.md)
 
-A requirement is read by people who were not in the room. This page gives patterns, checklists and models that reduce
-the room for misreading, and shows how to hunt for gaps.
+Welcome. You write a requirement once and others read it many times, often when you are not there to explain. Here you
+will find patterns and questions that make your meaning hard to miss.
 
 ## Standards and vocabularies
 
@@ -17,6 +17,8 @@ RFC 8174 (the meanings apply only when the words are in capitals). Specification
 the binding form. Pick one convention and state it at the top of the document.
 
 ## Sentence patterns: EARS
+
+Why use a pattern? It makes you name the trigger and the response, which are the parts people most often leave out.
 
 The *Easy Approach to Requirements Syntax*, presented in 2009 by Alistair Mavin and colleagues at Rolls-Royce, gives a
 few shapes:
@@ -51,6 +53,8 @@ conditions. A scenario names a stimulus, the environment, and the measured respo
 The figure of 3 seconds is an example; a real one comes from users and from measurement.
 
 ## Ambiguity hunting
+
+Use this table as a second reader. Each smell comes with the question that clears it up.
 
 | Smell | Example | Question |
 |---|---|---|
@@ -103,6 +107,11 @@ reading would be expensive.
 - Tom Gilb, *Competitive Engineering*.
 - Alistair Cockburn, *Writing Effective Use Cases*.
 - RFC 2119 and RFC 8174.
+
+## Your next step
+
+Take one of your own requirements and hunt for a single vague word. Replace it with a number or an example. It is a
+small step, and it is exactly what good requirements work feels like.
 
 [Previous in depth](07-stakeholders.md) | [Back to the chapter](../08-writing-requirements.md) | [Course index](../README.md) | [Next in depth](09-user-stories.md)
 

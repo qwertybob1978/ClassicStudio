@@ -2,10 +2,12 @@
 
 [Back to the chapter](../26-acceptance.md) | [Course index](../README.md)
 
-Acceptance is a decision, made by someone with the authority to make it, on evidence. This page covers the forms it takes
-and how to prepare it so that the answer means something.
+Welcome. Acceptance is the moment when somebody else decides. That can make you nervous, and good preparation helps
+everyone to stay calm and fair. Here is how to prepare.
 
 ## Forms of acceptance testing
+
+Different people care about different things, so ask early who has to say yes.
 
 | Form | Who | Question |
 |---|---|---|
@@ -77,6 +79,8 @@ automatically where possible, and only with consent. A silent beta tester is not
 
 ## Pitfalls
 
+Each of these makes a "yes" worth less than it looks.
+
 - The developer demonstrating instead of the user testing.
 - Sample data supplied by the developer: real data has the odd cases.
 - Pressure to sign: "accepted" with an unwritten list of remarks becomes a dispute.
@@ -87,6 +91,11 @@ automatically where possible, and only with consent. A silent beta tester is not
 - Gojko Adzic, *Bridging the Communication Gap*.
 - Rex Black, *Managing the Testing Process*.
 - ISO/IEC/IEEE 29119-1, on test levels and terminology.
+
+## Your next step
+
+Ask a friend to do one task with your program and their own data while you only watch. It is hard to stay silent, and
+you will learn a great deal.
 
 [Previous in depth](25-nonfunctional.md) | [Back to the chapter](../26-acceptance.md) | [Course index](../README.md) | [Next in depth](27-faults.md)
 

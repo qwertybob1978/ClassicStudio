@@ -2,10 +2,12 @@
 
 [Back to the chapter](../18-white-box.md) | [Course index](../README.md)
 
-Structural techniques measure which parts of the code a test set reached. This page defines the stronger criteria and
-works one of them out completely on the function of the chapter.
+Welcome. Here you look inside the code and ask what your tests have never reached. We go step by step, including a
+criterion that sounds frightening and turns out to be quite friendly on a real function.
 
 ## A ladder of criteria
+
+Each step up asks more of your tests and costs more. The ladder helps you choose how high the risk makes you climb.
 
 | Criterion | Requires |
 |---|---|
@@ -62,13 +64,15 @@ Hayhurst and colleagues (2001).
 ```text
 gcc --coverage -std=gnu99 -I src -o test.exe tests/test_flip.c
 test.exe
-gcov -b test.exe-test_flip.gcno
+gcov -b test-test_flip.gcda
 ```
 
-The name of the `.gcno` file differs between gcc versions; look in the folder. Because the tested code is in a header,
-`gcov` reports it for the header file. `-b` adds branch counts, which refer to branches in the generated code and can
-look surprising. Compile without optimisation, or lines may be merged. Coverage is measured on the host; a DOS build with
-another compiler may take different paths where integer widths differ.
+The names of the data files differ between gcc versions. A recent gcc (tried with 16.2) names them after the program
+and the source file, here `test-test_flip.gcda` and `.gcno`; older ones use `test_flip`. If `gcov` cannot open the
+file, look in the folder for the `.gcda` file. Because the tested code is in a header, `gcov` reports it for the header
+file too. `-b` adds branch counts, which refer to branches in the generated code and can look surprising. Compile
+without optimisation, or lines may be merged. Coverage is measured on the host; a DOS build with another compiler may
+take different paths where integer widths differ.
 
 ## Reading the numbers
 
@@ -89,6 +93,11 @@ tests that branch coverage misses. Mutation testing (chapter 14) judges the chec
 - Boris Beizer, *Software Testing Techniques*.
 - Kelly Hayhurst and others, *A Practical Tutorial on Modified Condition/Decision Coverage* (NASA, 2001).
 - The GCC manual on `gcov`.
+
+## Your next step
+
+Measure the coverage of one test of yours and look at a single line that never ran. Ask why. The answer is more useful
+than the percentage.
 
 [Previous in depth](17-black-box.md) | [Back to the chapter](../18-white-box.md) | [Course index](../README.md) | [Next in depth](19-static-testing.md)
 
