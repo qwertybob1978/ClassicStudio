@@ -75,7 +75,7 @@ working in **small releases**. Interfaces help: you can show a window while the 
 
 ## Follow along
 
-1. Run `python build.py 10`. You see `6 checks, 0 failed`.
+1. Run `python build.py 10`. You see `7 checks, 0 failed`.
 2. Change `now - last_ < wait_` into `now < last_ + wait_` and run again. Read what fails. Put it back.
 
 ## Exercises

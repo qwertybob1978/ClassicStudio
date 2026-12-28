@@ -65,6 +65,8 @@ void the_clock_may_wrap_around()
     Cooldown gun(clock, 500);
     clock.time = static_cast<unsigned long>(-100);
     CHECK(gun.try_fire());
+    clock.time = static_cast<unsigned long>(-50); // 50 ms later, not yet wrapped
+    CHECK(!gun.try_fire());
     clock.time = 399; // 499 ms later, past the wrap
     CHECK(!gun.try_fire());
     clock.time = 400;

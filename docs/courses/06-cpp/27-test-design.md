@@ -44,7 +44,7 @@ Why use both? The white box cannot find a rule that was **forgotten**: there is 
 ```
 g++ -std=c++98 --coverage ch27.cpp -o ch27
 ./ch27
-gcov ch27-ch27.gcno    (or gcov ch27.cpp, depending on your g++)
+gcov ch27.cpp
 ```
 
 Open `ch27.cpp.gcov`. A line marked `#####` never ran. Read the number with care: it says what **ran**, not that the

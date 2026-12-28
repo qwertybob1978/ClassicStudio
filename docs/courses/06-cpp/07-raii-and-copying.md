@@ -81,7 +81,8 @@ protect every part, so that a change that breaks something is noticed at once.
 ## Follow along
 
 1. Run `python build.py 7`. You see `5 checks, 0 failed`.
-2. Remove the copy constructor of `Buffer` and run again. Read what fails, and explain why the program may even crash.
+2. Remove the copy constructor of `Buffer` and run again. On our PC the program then stopped without any message.
+   Explain why. (Two objects share one block, and both delete it.) Put the constructor back.
 
 ## Exercises
 
