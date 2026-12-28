@@ -51,6 +51,17 @@ Why is it built like this?
 - Results are kept as **artifacts**, files you can open afterwards.
 - A skipped test is reported as skipped. **Skipped means not covered, not passed.**
 
+## Checkers in the script
+
+Run the quick checks before the long ones. Both tools can end with a failure code:
+
+```bat
+cppcheck --enable=warning --error-exitcode=1 src
+clang-tidy src/main.cpp "--warnings-as-errors=*" "--checks=-*,bugprone-*" -- -Isrc -std=c++98
+```
+
+See [chapter 28](28-static-testing.md). Start with a few checks that your code passes, and add more later.
+
 ## A release
 
 A **release** is a build that you keep, with a number, a list of what changed, the files, and how to run them

@@ -17,6 +17,11 @@ Write the exact steps. Test where the game will run: an emulator is a good start
 script that once showed the fault shows if it returns. [Course 5](../05-requirements-testing/README.md) goes deeper into
 testing.
 
+Two more helpers cost little. **Run > Analyze Code** and **Run > Lint Code**
+([user manual](../../userManual.md#check-your-code-analysis-and-lint)) read your rules without playing them, and find
+faults such as an index past the edge of the board. They cannot tell you that a rule is unfair or a level dull: only
+playing tells you that. [Course 1, chapter 15](../01-c/15-testing-and-debugging.md) shows the tools at work.
+
 ## Follow along
 
 Generate the test scripts of a game, then make a level impossible or a tuning value extreme on purpose. Run the tests

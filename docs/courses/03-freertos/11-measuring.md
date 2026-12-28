@@ -137,6 +137,14 @@ task IDLE        state=ready priority=0 run_time=69321 stack_free=336
 
 Your numbers will differ. Here the shell used most of the processor: drawing is expensive on this machine.
 
+## Checking tasks without running them
+
+Some faults of a kernel program show only once in a thousand runs. Read the code with tools as well:
+**Run > Analyze Code** and **Run > Lint Code** ([user manual](../../userManual.md#check-your-code-analysis-and-lint))
+find such things as an index past the end of a buffer. They do not understand tasks: a missing mutex or a wrong priority
+is still yours to find, by review and by measuring. To test the logic itself, keep it in plain functions without kernel
+calls, and test those on your PC.
+
 ## Follow along
 
 Save the program as `c11.c` in an empty folder of your own. Open a Windows command prompt in that folder and run the

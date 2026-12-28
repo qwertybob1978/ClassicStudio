@@ -38,6 +38,19 @@ An analyser explores paths through the code without running it, and can find nul
 uninitialized values. It reports false alarms and misses real faults; the problem is undecidable in general, so every
 tool approximates. Deal with each report, and suppress only with a written reason.
 
+## Choosing lint checks
+
+clang-tidy has hundreds of checks in groups. Start with `bugprone-*` and `clang-analyzer-*`. Be careful with
+`modernize-*`: it proposes newer language features, which a C++98 compiler for an old machine does not accept. Put your
+choice in a `.clang-tidy` file:
+
+```yaml
+Checks: '-*,clang-analyzer-*,bugprone-*,-bugprone-easily-swappable-parameters'
+```
+
+A lint tool can be wrong. It may report a division by zero although the divisor is `2 * n + 1`. Read each finding, and
+if you decide that it is false, say why in a comment next to the suppression.
+
 ## Sizes of review
 
 Reviews of a few hundred lines at most, read at a moderate pace, find far more per line than long sessions. Exact figures

@@ -41,6 +41,45 @@ You already have most of these. It is worth knowing what each one is good at bef
 
 On the PC, building the same rules with a modern compiler gives access to sanitizers in environments that provide them.
 
+## Lint, then and now
+
+Stephen C. Johnson wrote **lint** at Bell Labs in the late 1970s. The early C compiler checked little, so that it could
+stay small and fast, and lint did the careful reading separately. The name is now used for any such tool. Today the
+compiler does much of the first lint's work, and newer tools go further.
+
+| Tool | Method | Good at | Watch out for |
+|---|---|---|---|
+| compiler warnings | looks at each construct | cheap, at every build | little follows values between functions |
+| Cppcheck | follows values along paths | bounds, null pointers, overflow | aims for few false alarms, so it misses faults |
+| clang-tidy | pattern checks and the Clang static analyser | suspicious constructs, many checks | noisy until you choose the checks |
+| `gcc -fanalyzer` | follows paths, for C | leaks, double free, use after free | slower; C++ support is limited |
+
+## Tell the checker about the target
+
+`int` has 16 bits on the Commodore 64 and in 16-bit DOS, and 32 bits on your PC. `1000 * 60` is fine on the PC and
+overflows on the old machine. Cppcheck reports it only when you give it a 16-bit description:
+
+```bat
+cppcheck --enable=warning --platform=avr8 ticks.c
+```
+
+Depending on the installation you may have to give the path of `avr8.xml`. The IDE passes it for 8-bit and 16-bit
+machines.
+
+## Living with findings
+
+- Silence one finding with a comment that says why: `// cppcheck-suppress knownConditionTrueFalse`, or
+  `// NOLINT(bugprone-branch-clone)` for clang-tidy.
+- Keep the chosen checks in a `.clang-tidy` file, so that everybody gets the same answer.
+- In a build script use `cppcheck --error-exitcode=1`. Without it Cppcheck ends with 0 even when it found faults.
+- On old code, save today's findings as a baseline and refuse new ones. Then reduce the baseline.
+
+## Coverage and sanitizers
+
+`gcov -b` also counts **branches**: both directions of each decision. **Sanitizers**, such as AddressSanitizer and
+UndefinedBehaviorSanitizer (`-fsanitize=address,undefined`), watch the program while it runs and stop at the first
+bad access. They are available with GCC and Clang on Linux, but not with the MinGW GCC that ClassicStudio uses.
+
 ## A method for debugging
 
 Why follow a method? Because guessing feels fast and seldom is. These four steps keep you moving forward.

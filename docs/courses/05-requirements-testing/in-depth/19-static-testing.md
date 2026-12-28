@@ -68,6 +68,16 @@ In general no analyser can be both complete and exact for interesting properties
 tools report **false positives** (warnings that are not faults) or miss faults, or both. A thousand ignored warnings
 hide the important one: start clean, treat new warnings as errors, and justify each suppression in a comment.
 
+## Making tools part of the work
+
+- **Choose** the checks as a team and keep them in the repository.
+- **Start with a baseline** on existing code: record the findings of today and fail only on new ones.
+- **Triage** each finding: fault (repair), false positive (suppress with a reason) or not worth it (change the choice of
+  checks).
+- **Automate** it, and make the script fail: `cppcheck --error-exitcode=1` returns 1 when it reports something; without the
+  option it returns 0.
+- **Measure** with care: the number of findings shows where to look, not how good a programmer is.
+
 ## The compiler on old targets
 
 Different compilers see different things. Building the same C with gcc, Open Watcom and cc65 is a free second opinion on

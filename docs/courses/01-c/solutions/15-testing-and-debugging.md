@@ -58,4 +58,14 @@ you can copy the check into a small function and test that. The game then shows 
 When `n` is 0 the function divides by zero. Return early: `if (n <= 0) return 0;` and say in a comment that the average
 of an empty list is 0.
 
+## 4. Ask the checkers
+
+Write `if (lives == 0)`. Cppcheck then knows that the condition is false here and may still say so, because `lives` is
+always 3: that is right, and in a real game the value would change. The test for the other fault is one line:
+`check(average(scores, 4) == 25, "average of four");`. The repair is `i < n`.
+
+## 5. Coverage
+
+Three calls are enough: a value below the range, one inside it and one above it.
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*
