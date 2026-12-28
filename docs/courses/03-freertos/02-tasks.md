@@ -145,6 +145,8 @@ Open the Task Manager with F10 (the Start menu) and find the states.
 - Giving every task a high priority "to be safe". Then priorities mean nothing.
 - Thinking that a higher priority makes a task faster. It only decides who runs first.
 
+**In depth:** [background and reference for chapter 2](in-depth/02-tasks.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 2](solutions/02-tasks.md).

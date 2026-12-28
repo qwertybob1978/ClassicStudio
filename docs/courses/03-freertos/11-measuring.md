@@ -166,6 +166,8 @@ Then run the Panels script above.
 - Measuring only the average. The worst case is what a real-time system must meet.
 - Printing inside the measured part. It changes the result.
 
+**In depth:** [background and reference for chapter 11](in-depth/11-measuring.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 11](solutions/11-measuring.md).

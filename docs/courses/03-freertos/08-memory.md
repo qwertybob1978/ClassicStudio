@@ -144,6 +144,8 @@ Look at `platforms/dos/desktop/apps/app_taskman.c`: the column "Stack" is the hi
 - Large local arrays. Make them `static`, take them from the heap, or give a larger stack.
 - Reading the high water mark right after the start, before the task did its deepest work.
 
+**In depth:** [background and reference for chapter 8](in-depth/08-memory.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 8](solutions/08-memory.md).

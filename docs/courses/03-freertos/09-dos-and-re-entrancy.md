@@ -151,6 +151,8 @@ After the program ends, type `type log.txt` in DOSBox. Look at the order of the 
 - Protecting the writing but not the opening and closing.
 - Calling `vTaskDelay` while the scheduler is suspended.
 
+**In depth:** [background and reference for chapter 9](in-depth/09-dos-and-re-entrancy.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 9](solutions/09-dos-and-re-entrancy.md).

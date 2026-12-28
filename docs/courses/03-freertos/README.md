@@ -28,21 +28,24 @@ another setting.
 
 ## Chapters
 
-| No. | Chapter | Solutions |
-|---|---|---|
-| 1 | [Why a real-time kernel](01-why-a-kernel.md) | [solutions](solutions/01-why-a-kernel.md) |
-| 2 | [Tasks, states and priorities](02-tasks.md) | [solutions](solutions/02-tasks.md) |
-| 3 | [The tick, delays and periodic work](03-time.md) | [solutions](solutions/03-time.md) |
-| 4 | [Queues](04-queues.md) | [solutions](solutions/04-queues.md) |
-| 5 | [Semaphores, mutexes and priority inversion](05-mutexes.md) | [solutions](solutions/05-mutexes.md) |
-| 6 | [Critical sections and interrupts](06-critical-sections.md) | [solutions](solutions/06-critical-sections.md) |
-| 7 | [Task notifications and software timers](07-notifications-and-timers.md) | [solutions](solutions/07-notifications-and-timers.md) |
-| 8 | [Memory: stacks, heaps and overflow](08-memory.md) | [solutions](solutions/08-memory.md) |
-| 9 | [Code that is not re-entrant, DOS included](09-dos-and-re-entrancy.md) | [solutions](solutions/09-dos-and-re-entrancy.md) |
-| 10 | [Designing a multitasking program](10-design.md) | [solutions](solutions/10-design.md) |
-| 11 | [Measuring](11-measuring.md) | [solutions](solutions/11-measuring.md) |
-| 12 | [Porting: what a kernel port does](12-porting.md) | [solutions](solutions/12-porting.md) |
-| 13 | [Final project: a new Panels program](13-final-project.md) | [solutions](solutions/13-final-project.md) |
+Each chapter has an "In depth" page: background and reference material for advanced readers. The course does not
+need it.
+
+| No. | Chapter | Solutions | In depth |
+|---|---|---|---|
+| 1 | [Why a real-time kernel](01-why-a-kernel.md) | [solutions](solutions/01-why-a-kernel.md) | [in depth](in-depth/01-why-a-kernel.md) |
+| 2 | [Tasks, states and priorities](02-tasks.md) | [solutions](solutions/02-tasks.md) | [in depth](in-depth/02-tasks.md) |
+| 3 | [The tick, delays and periodic work](03-time.md) | [solutions](solutions/03-time.md) | [in depth](in-depth/03-time.md) |
+| 4 | [Queues](04-queues.md) | [solutions](solutions/04-queues.md) | [in depth](in-depth/04-queues.md) |
+| 5 | [Semaphores, mutexes and priority inversion](05-mutexes.md) | [solutions](solutions/05-mutexes.md) | [in depth](in-depth/05-mutexes.md) |
+| 6 | [Critical sections and interrupts](06-critical-sections.md) | [solutions](solutions/06-critical-sections.md) | [in depth](in-depth/06-critical-sections.md) |
+| 7 | [Task notifications and software timers](07-notifications-and-timers.md) | [solutions](solutions/07-notifications-and-timers.md) | [in depth](in-depth/07-notifications-and-timers.md) |
+| 8 | [Memory: stacks, heaps and overflow](08-memory.md) | [solutions](solutions/08-memory.md) | [in depth](in-depth/08-memory.md) |
+| 9 | [Code that is not re-entrant, DOS included](09-dos-and-re-entrancy.md) | [solutions](solutions/09-dos-and-re-entrancy.md) | [in depth](in-depth/09-dos-and-re-entrancy.md) |
+| 10 | [Designing a multitasking program](10-design.md) | [solutions](solutions/10-design.md) | [in depth](in-depth/10-design.md) |
+| 11 | [Measuring](11-measuring.md) | [solutions](solutions/11-measuring.md) | [in depth](in-depth/11-measuring.md) |
+| 12 | [Porting: what a kernel port does](12-porting.md) | [solutions](solutions/12-porting.md) | [in depth](in-depth/12-porting.md) |
+| 13 | [Final project: a new Panels program](13-final-project.md) | [solutions](solutions/13-final-project.md) | [in depth](in-depth/13-final-project.md) |
 
 ---
 

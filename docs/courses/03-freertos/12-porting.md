@@ -133,6 +133,8 @@ Build this one without the kernel: `wcl -za99 -bt=dos c12.c`, or with any C comp
 - Changing port code without a test program that switches tasks many times.
 - Expecting code that worked cooperatively to be safe with preemption.
 
+**In depth:** [background and reference for chapter 12](in-depth/12-porting.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 12](solutions/12-porting.md).

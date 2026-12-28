@@ -109,6 +109,8 @@ The picture was taken in DOSBox 0.74 with the Hercules setting. The desktop is s
 - Forgetting the line in `apps.cfg`: the program is then not built.
 - An id with capital letters or more than 11 characters: the build refuses it.
 
+**In depth:** [background and reference for chapter 13](in-depth/13-final-project.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 13](solutions/13-final-project.md).

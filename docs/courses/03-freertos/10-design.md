@@ -155,6 +155,8 @@ Then draw the tasks and queues of Panels on paper: boxes for tasks, arrows for m
 - One task for every small thing.
 - Two owners of one device, "only for a moment".
 
+**In depth:** [background and reference for chapter 10](in-depth/10-design.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 10](solutions/10-design.md).

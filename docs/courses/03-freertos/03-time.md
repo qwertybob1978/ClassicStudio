@@ -144,6 +144,8 @@ Change `busy(3)` to `busy(10)` and run again. Look at the second list: the work 
 - Using a busy loop to wait. It keeps the processor from lower priority tasks.
 - Expecting `vTaskDelay(1)` to wait one full tick. It waits until the next tick, which may be very soon.
 
+**In depth:** [background and reference for chapter 3](in-depth/03-time.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 3](solutions/03-time.md).

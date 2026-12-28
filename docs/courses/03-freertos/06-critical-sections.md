@@ -154,6 +154,8 @@ Then open `platforms/dos/desktop/apps/app_retrolink.c` and find where the task e
 - Thinking that `volatile` makes an update safe. It only forces the compiler to read and write memory.
 - Long critical sections. The tick is lost or late, and serial bytes are dropped.
 
+**In depth:** [background and reference for chapter 6](in-depth/06-critical-sections.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 6](solutions/06-critical-sections.md).

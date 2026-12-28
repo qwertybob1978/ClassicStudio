@@ -158,6 +158,8 @@ Change the queue length from 3 to 8. Predict the output first.
   variable may be gone. Send the data itself, or use memory that stays.
 - Ignoring the result of `xQueueSend`. A lost message is then silent.
 
+**In depth:** [background and reference for chapter 4](in-depth/04-queues.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 4](solutions/04-queues.md).

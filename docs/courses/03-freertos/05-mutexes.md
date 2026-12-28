@@ -169,6 +169,8 @@ Change `busy(12)` of the medium task to `busy(30)`. Predict which of the two par
 - Keeping a lock while the task waits for a key or a long delay.
 - Using a binary semaphore as a lock. Use a mutex; keep semaphores for signals.
 
+**In depth:** [background and reference for chapter 5](in-depth/05-mutexes.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 5](solutions/05-mutexes.md).

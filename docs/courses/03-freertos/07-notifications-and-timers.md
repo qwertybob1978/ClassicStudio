@@ -120,6 +120,8 @@ limit to `ulTaskNotifyTake` and print a message when nothing arrives.
 - Calling `vTaskDelay` in a timer callback.
 - Forgetting that the timer task has a priority too (`configTIMER_TASK_PRIORITY`). A lower one delays all timers.
 
+**In depth:** [background and reference for chapter 7](in-depth/07-notifications-and-timers.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 7](solutions/07-notifications-and-timers.md).

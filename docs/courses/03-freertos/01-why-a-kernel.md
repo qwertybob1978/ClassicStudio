@@ -136,6 +136,8 @@ now wake on the same tick, and their lines can mix on the screen. Chapter 9 expl
 - Richard Barry, *Mastering the FreeRTOS Real Time Kernel*, and the FreeRTOS reference manual, both at
   [freertos.org](https://www.freertos.org). They describe the current kernel; check the version you use.
 
+**In depth:** [background and reference for chapter 1](in-depth/01-why-a-kernel.md), for advanced readers.
+
 ## Solutions
 
 [Solutions for chapter 1](solutions/01-why-a-kernel.md).
