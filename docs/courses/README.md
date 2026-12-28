@@ -32,6 +32,9 @@ Each chapter has:
 5. **common mistakes**;
 6. a link to the **solutions**, which are in a separate folder.
 
+Many chapters also end with a link **In depth**: a page of background and reference for advanced readers. You do not
+need it to follow the course.
+
 Try each exercise before you read its solution. It is normal to be stuck for a while. That is when you learn.
 
 Use a **copy** of an example project for the exercises. The IDE creates a new copy each time you make a project.
