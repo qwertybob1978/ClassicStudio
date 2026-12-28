@@ -83,4 +83,6 @@ coming.
 - Following the rules so strictly that a simple program becomes hard to read.
 - Reviewing only the style. The formatter does that; review the ideas.
 
+**In depth:** [background and reference for advanced readers](in-depth/15-solid.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

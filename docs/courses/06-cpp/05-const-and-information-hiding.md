@@ -82,4 +82,6 @@ from 0 to 100, test **-1, 0, 100 and 101**. For rounding, test on both sides of 
 - A getter that returns a pointer to a member. The caller can then change it. Return a `const` pointer or a copy.
 - A setter that accepts anything. Then the class cannot keep its invariant (chapter 4).
 
+**In depth:** [background and reference for advanced readers](in-depth/05-const-and-information-hiding.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

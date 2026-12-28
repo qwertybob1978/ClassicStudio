@@ -75,4 +75,6 @@ Change one solution so that a check fails. Run `python build.py`, read the last 
 - A script that says "success" although a step failed. Check every exit code.
 - A build that only works in the folder where it was written.
 
+**In depth:** [background and reference for advanced readers](in-depth/33-continuous-integration.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

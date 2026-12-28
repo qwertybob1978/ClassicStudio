@@ -66,4 +66,6 @@ A test can be a template too. `check_ring<T>` runs the same checks for `int`, `c
 - `clamp_to(1, 0L, 10)` does not compile: `T` cannot be `int` and `long` at once.
 - Putting a template's functions in a `.cpp` file. Then the linker cannot find them.
 
+**In depth:** [background and reference for advanced readers](in-depth/12-templates.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

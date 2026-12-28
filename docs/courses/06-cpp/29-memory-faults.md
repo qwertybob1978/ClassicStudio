@@ -61,4 +61,6 @@ add the test.
 
 - "It did not crash, so it is right." A wrong write often does no harm the first time.
 
+**In depth:** [background and reference for advanced readers](in-depth/29-memory-faults.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

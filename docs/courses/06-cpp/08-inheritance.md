@@ -98,4 +98,6 @@ one from each class. For `points()` there are two: a scared ghost and one that i
 - A function in the derived class with the same name hides **all** functions of that name in the base class.
 - Deep trees of classes. Two levels are usually enough.
 
+**In depth:** [background and reference for advanced readers](in-depth/08-inheritance.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

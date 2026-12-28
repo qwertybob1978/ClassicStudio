@@ -67,4 +67,6 @@ Run Doxygen on `platforms/panelspp/include` and open the page of `pp::Window`.
 
 - Comments that no longer match the code. They are worse than no comments: review them together.
 
+**In depth:** [background and reference for advanced readers](in-depth/31-doxygen.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

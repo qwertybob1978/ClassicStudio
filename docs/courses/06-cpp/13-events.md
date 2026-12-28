@@ -85,4 +85,6 @@ text, so it checks who was called **and in which order**.
 - Two objects that react to each other for ever. Tell others only about real changes, as `add(0)` shows.
 - Forgetting to disconnect a listener that ends early.
 
+**In depth:** [background and reference for advanced readers](in-depth/13-events.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

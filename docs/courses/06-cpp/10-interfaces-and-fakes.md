@@ -90,4 +90,6 @@ working in **small releases**. Interfaces help: you can show a window while the 
 - An interface for everything. Add one where a test or a second version needs it.
 - Forgetting the virtual destructor of an interface.
 
+**In depth:** [background and reference for advanced readers](in-depth/10-interfaces-and-fakes.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

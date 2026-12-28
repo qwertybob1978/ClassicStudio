@@ -70,4 +70,6 @@ above do they leave to the team to choose?
 - Doing the practices without the feedback: a build that nobody looks at helps nobody.
 - Calling long hours "extreme". The name has nothing to do with that.
 
+**In depth:** [background and reference for advanced readers](in-depth/24-extreme-programming.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

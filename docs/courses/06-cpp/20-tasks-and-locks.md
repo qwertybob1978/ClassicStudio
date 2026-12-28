@@ -82,4 +82,6 @@ Run `python build.py 20`. You see `5 checks, 0 failed`.
 - Waiting or sleeping while you hold the lock: every window freezes.
 - A lock as two separate calls. One early `return` and it stays locked.
 
+**In depth:** [background and reference for advanced readers](in-depth/20-tasks-and-locks.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

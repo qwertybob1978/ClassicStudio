@@ -105,4 +105,6 @@ two people like this is called **pair review**. If they cannot find the line, yo
 - `delete` for memory that `new[]` made. Only the first destructor runs, and the program may crash.
 - Returning early from a function and forgetting the `delete` below. Chapter 7 solves this.
 
+**In depth:** [background and reference for advanced readers](in-depth/06-new-delete-ownership.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

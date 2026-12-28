@@ -145,4 +145,6 @@ fail, so you know that it can fail.
 - Forgetting a member in the initialiser list. It then holds rubbish until you give it a value.
 - Using `int` for a sum that can pass 32767.
 
+**In depth:** [background and reference for advanced readers](in-depth/04-constructors-and-destructors.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

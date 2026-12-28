@@ -88,4 +88,6 @@ in the model as you can.
 - A model that returns text made ready for the screen. How it looks is the view's job.
 - A window that keeps its own copy of a value "to be quick". The two will differ one day.
 
+**In depth:** [background and reference for advanced readers](in-depth/17-model-and-view.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

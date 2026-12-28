@@ -94,4 +94,6 @@ levels.
 - Adding one object to two folders: it is deleted twice. An owned thing has one owner.
 - A very deep tree needs a deep stack, and DOS stacks are small.
 
+**In depth:** [background and reference for advanced readers](in-depth/11-composition.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

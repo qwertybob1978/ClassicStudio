@@ -71,4 +71,6 @@ Run `python build.py 21`. You see `7 checks, 0 failed`.
 - Not looking at what `fclose` returns after writing.
 - Long file names. DOS allows 8 characters, a dot and 3 more.
 
+**In depth:** [background and reference for advanced readers](in-depth/21-files-and-errors.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

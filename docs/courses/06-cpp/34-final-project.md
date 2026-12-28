@@ -56,4 +56,6 @@ at the work, and not only at this program.
 - Leaving the tests and the manual to the last day.
 - Adding one more feature when the old ones are not finished.
 
+**In depth:** [background and reference for advanced readers](in-depth/34-final-project.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

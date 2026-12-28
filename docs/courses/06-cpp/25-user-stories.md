@@ -60,4 +60,6 @@ Take the stopwatch. Write three stories that it satisfies, and one that it does 
 - Stories that are really jobs: "make the class" is not something a user sees.
 - An example without numbers, such as "shows the right average". Which average?
 
+**In depth:** [background and reference for advanced readers](in-depth/25-user-stories.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

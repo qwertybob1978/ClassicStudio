@@ -112,4 +112,6 @@ Paste the second class diagram into a Markdown preview, and add `Button` as a ki
 - One diagram with everything in it: nobody reads it.
 - Using a diamond where a plain arrow is meant. The diamond says something about who deletes.
 
+**In depth:** [background and reference for advanced readers](in-depth/32-uml-with-mermaid.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

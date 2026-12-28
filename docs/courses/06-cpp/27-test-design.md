@@ -68,4 +68,6 @@ much.
 
 - Chasing 100 % with tests that check nothing.
 
+**In depth:** [background and reference for advanced readers](in-depth/27-test-design.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

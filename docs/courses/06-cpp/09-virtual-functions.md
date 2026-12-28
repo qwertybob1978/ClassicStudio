@@ -101,4 +101,6 @@ What is true of a `Shape` must be true of every shape. So run the same checks on
 - Calling a virtual function from a constructor. The base class's version runs, because the derived part does not exist
   yet.
 
+**In depth:** [background and reference for advanced readers](in-depth/09-virtual-functions.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

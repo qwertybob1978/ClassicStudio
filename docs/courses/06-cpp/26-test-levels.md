@@ -56,4 +56,6 @@ Run `python build.py`. Every solution of this course is checked again. That is a
 - Testing only by hand. The second time you skip half of it.
 - Carrying on while a test fails.
 
+**In depth:** [background and reference for advanced readers](in-depth/26-test-levels.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

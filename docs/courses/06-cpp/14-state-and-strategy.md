@@ -85,4 +85,6 @@ Run `python build.py 14`. You see `7 checks, 0 failed`. Match each check in the 
 - The state spread over several variables.
 - A missing transition: nobody thought about what a coin does when the gate is open.
 
+**In depth:** [background and reference for advanced readers](in-depth/14-state-and-strategy.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

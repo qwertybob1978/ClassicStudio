@@ -76,4 +76,6 @@ answers the user's question; it is also the easiest to test.
 - Changing data inside `paint`.
 - Forgetting `invalidate()`: the old picture stays until something covers the window.
 
+**In depth:** [background and reference for advanced readers](in-depth/18-painting-and-timers.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

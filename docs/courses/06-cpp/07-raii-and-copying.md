@@ -103,4 +103,6 @@ address list, a small spreadsheet or a music box. Write five sentences about wha
 - Writing a destructor that deletes, and nothing else. Then copies delete the same block twice.
 - Closing or deleting by hand what an object already looks after.
 
+**In depth:** [background and reference for advanced readers](in-depth/07-raii-and-copying.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

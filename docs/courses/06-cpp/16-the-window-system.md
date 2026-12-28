@@ -108,4 +108,6 @@ much cheaper to act on than later.
 - A slot of an object that ends before the window: the window then calls into nothing.
 - Forgetting that `step()` handles **one** event. Call it once for each click you post.
 
+**In depth:** [background and reference for advanced readers](in-depth/16-the-window-system.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

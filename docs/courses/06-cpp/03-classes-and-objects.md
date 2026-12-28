@@ -134,4 +134,6 @@ says what is broken.
 - A function that only reads but is not marked `const`. You cannot call it through a `const` reference.
 - Making everything `public`. Then the class protects nothing.
 
+**In depth:** [background and reference for advanced readers](in-depth/03-classes-and-objects.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

@@ -74,4 +74,6 @@ do not change. That is what makes it safe.
 
 - Using a newer feature "just once" in a program that must also build for DOS.
 
+**In depth:** [background and reference for advanced readers](in-depth/35-looking-ahead.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

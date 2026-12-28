@@ -75,4 +75,6 @@ behind that changes the next run.
 
 - Too short a `wait`: the picture shows a screen that was not ready. Use `settle`.
 
+**In depth:** [background and reference for advanced readers](in-depth/30-system-tests-in-an-emulator.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

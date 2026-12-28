@@ -128,4 +128,6 @@ better than printing the number and looking at it, because it stays in the progr
 - "call of overloaded function is ambiguous": two functions fit equally well. Give them different names.
 - Forgetting `const` on a parameter, and then you cannot pass a constant object to the function.
 
+**In depth:** [background and reference for advanced readers](in-depth/02-references-const-overloading.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

@@ -78,4 +78,6 @@ the parts you did not write. Write your tests against the wrapper: they say what
 - Forgetting `extern "C"`.
 - Giving a C library the address of a C++ member function. C can only call ordinary functions.
 
+**In depth:** [background and reference for advanced readers](in-depth/22-using-c-libraries.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

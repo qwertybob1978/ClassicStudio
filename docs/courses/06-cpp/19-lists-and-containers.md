@@ -69,4 +69,6 @@ It also helps to write the limit in the user's story: "the list holds 4 tasks" i
 - A large `List` as a local variable fills the small stack of a DOS program. Make it a member.
 - Not looking at what `add` returns.
 
+**In depth:** [background and reference for advanced readers](in-depth/19-lists-and-containers.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

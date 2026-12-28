@@ -75,4 +75,6 @@ Do not wait until the end to try the other machine. Build for all of them often:
 
 - "It works on my PC": `int` is 4 bytes there. Build for DOS early, with `wpp -wx -we`.
 
+**In depth:** [background and reference for advanced readers](in-depth/23-portability.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

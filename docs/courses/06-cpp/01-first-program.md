@@ -135,4 +135,6 @@ The script `python build.py 1` does the same build for you.
 - Silencing a warning without reading it. Read it first; it is usually right.
 - Forgetting `-std=c++98`, and then using something that does not exist on MS-DOS.
 
+**In depth:** [background and reference for advanced readers](in-depth/01-first-program.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

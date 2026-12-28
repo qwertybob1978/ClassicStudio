@@ -61,4 +61,6 @@ Read `platforms/panelspp/examples/tasks/task_list.hpp` with the list beside you.
 
 - Reviewing only the layout. A formatter does that for you; review the ideas.
 
+**In depth:** [background and reference for advanced readers](in-depth/28-static-testing.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*
