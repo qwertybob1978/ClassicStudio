@@ -191,6 +191,7 @@ $prototypes = New-Object System.Collections.Generic.List[string]
 $count = 0
 # The music engine, linked once for the windows that use it.
 $musicLinked = $false
+$cppGames = 0
 function Add-MusicEngine {
     $players = Join-Path $appsRoot 'music'
     if (-not (Test-Path -LiteralPath (Join-Path $players 'dosplayer.c'))) { $players = Join-Path $repository 'src\ClassicMacIde.Core\Sound\Players' }
@@ -331,6 +332,43 @@ foreach ($line in Get-Content -LiteralPath $appsFile) {
         $link.Add((Get-Object "$desktop\apps\app_$id.c" "app_$id" $own $headerStamp))
         $prototypes.Add("extern void app_$id(void);")
         $entry = "app_$id"
+    } elseif ($kind -in 'text', 'gfx' -and (Test-Path -LiteralPath (Join-Path $(if ([IO.Path]::IsPathRooted($folder)) { $folder } else { Join-Path $appsRoot $folder }) 'main.cpp'))) {
+        # The C++ edition of a game: main() becomes app_<id>_main with C linkage, the screen is the same C layer as
+        # the C edition's. Its classes are not renamed, so one C++ game fits in a desktop.
+        if ($cppGames++) { throw "apps.cfg: '$id' is a second C++ game; their class names would collide." }
+        $directory = if ([IO.Path]::IsPathRooted($folder)) { $folder } else { Join-Path $appsRoot $folder }
+        $header = Join-Path $objects "${id}_entry.h"
+        Set-Content -LiteralPath $header -Value "#ifdef __cplusplus`r`nextern `"C`" int app_${id}_main(void);`r`n#endif" -Encoding ASCII
+        $extra = @("-dmain=app_${id}_main", '-dRETRO_DWM=1', "-i=$desktop", "-i=$runtime", "-i=$directory")
+        if ($kind -eq 'gfx') {
+            $gfx = if ($Display -eq 'cga640') { '-dGFX_CGA2' } else { '-dGFX_HERC' }
+            $extra += @($gfx, '-dRETRO_GRAPHICS=1', '-dRETRO_GFX_CELL_DIFF=1', '-dRETRO_DOS_PACKED=1')
+            $screen = Join-Path $directory 'retro_gfx_dos.c'
+        } else {
+            $screen = Join-Path $desktop 'retro_game_dwm.c'
+        }
+        $sources = @($screen) + @(Get-ChildItem -LiteralPath $directory -Filter *.c |
+            Where-Object { $_.Name -match '^(retro_mesh|retro_mesh_tables|retro_gen|retro_input|retro_options|flight_mono|mesh_.*|gen_.*|cfg_.*)\.c$' } |
+            ForEach-Object FullName)
+        $stamp = (@(Get-ChildItem -LiteralPath $directory -File) + @(Get-Item -LiteralPath $screen) |
+            Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum
+        if ($headerStamp -gt $stamp) { $stamp = $headerStamp }
+        $i = 0
+        foreach ($source in $sources) {
+            $link.Add((Get-Object $source "${id}_c_$([IO.Path]::GetFileNameWithoutExtension($source))" ($extra + "-nt=${id}${i}_TEXT") $stamp))
+            $i++
+        }
+        $cppArguments = @($common | Where-Object { $_ -ne '-za99' -and $_ -notlike '-wcd=*' -and $_ -notlike '-d_f*' }) +
+            @($kernelArgs | Select-Object -Skip 1) + $extra + "-fi=$header"
+        foreach ($source in Get-ChildItem -LiteralPath $directory -Filter *.cpp) {
+            $object = Join-Path $objects "${id}_$($source.BaseName).obj"
+            Invoke-CppCompiler $source.FullName $object ($cppArguments + "-nt=${id}${i}_TEXT") $stamp
+            $link.Add($object)
+            $i++
+        }
+        $prototypes.Add("extern int app_${id}_main(void);")
+        $prototypes.Add("static void entry_$id(void) { (void)app_${id}_main(); }")
+        $entry = "entry_$id"
     } else {
         $directory = if ([IO.Path]::IsPathRooted($folder)) { $folder } else { Join-Path $appsRoot $folder }
         if ($flat) {

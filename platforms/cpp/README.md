@@ -23,6 +23,7 @@ This page is the inventory: what exists, where it runs and how far its C++ copy 
 | `common/` | what the copies share; `cms_link.hpp` is the C++ counterpart of `cslink_game.h` |
 | `tests/` | unit tests of the rules and keys |
 | `tools/` | the source exporter and the trace layers of the golden runs |
+| `samples/` | copies of tutorial samples |
 
 ## Build and test
 
@@ -93,7 +94,7 @@ offers only some games; those builds are not covered yet, for any program.
 | Atari GEM and RISC OS Wimp windows, Amiga Workbench windows | done: the same program with the window backend; built by the `editions` step |
 | 640-wide (DOS VGA 640 x 480, Compaq plasma, Acorn mode 28) | done, as above |
 | Two machines: Pong Duel, Flip Fields, Kiln Circuit, Mars Conquest | done (`link/`). On two DOSBox-X machines a C and a C++ edition play each other and report the same game |
-| DOS Panels windows (`retro_game_dwm.c`) | not started: the desktop's own programs are C |
+| DOS Panels windows (`retro_game_dwm.c`, `retro_gfx_dos.c`) | the desktop build takes a C++ game project's `src/` as a `text` or `gfx` entry, one C++ game in a desktop. Flip Fields (text) and Cellar Chase (graphics) were started on Hercules; no key was pressed |
 
 The two-machine editions were run only on DOS; on the Amiga, Atari ST and Macintosh they are built, not run.
 
@@ -113,7 +114,7 @@ the models have PC tests; they build with Open Watcom and ran under DOSBox-X.
 | Spreadsheet engine and screen program | `Apps/sheet.c`, `ss_*.c` | DOS, Amiga, Macintosh, Atari ST, Acorn | not started |
 | Word processor | `Apps/wp_*.c` | same | not started |
 | Macintosh and RISC OS desktop apps (Tune Deck, RetroLink, Wimp programs) | `platforms/mac/apps/`, `RiscOs/Wimp/` | Macintosh, Acorn | not started |
-| Tutorial samples | `tutorial/samples/` | those for DOS, Amiga or Macintosh | not started |
+| Tutorial samples | `tutorial/samples/` | Macintosh, Amiga | `samples/hello-mac` done (builds; not run). Notepad, text adventure, serial terminal (designer forms) and the Amiga MOD tracker: not started |
 
 ## IDE support
 
