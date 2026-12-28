@@ -2,13 +2,16 @@
 
 [Back to chapter 12](../12-level-design.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. A level is a conversation with your player: you show something, they try it, and you build on it. This page
+offers a plan for that conversation and some real measurements from a level pack. It is extra reading, so wander through
+it as you like.
 
 ## Teach, test, twist
 
-Koichi Hayashida of Nintendo described (in a 2012 interview, among other places) a four-part plan used in the *Super
-Mario* games, borrowed from the East Asian narrative form **kishotenketsu**: introduce an idea, develop it, give it a
-twist, conclude. The course's teach, test, surprise is a close relative.
+Why follow a plan? It stops you from asking the player for something that you never showed them. Koichi Hayashida of
+Nintendo described (in a 2012 interview, among other places) a four-part plan used in the *Super Mario* games, borrowed
+from the East Asian narrative form **kishotenketsu**: introduce an idea, develop it, give it a twist, conclude. The
+course's teach, test, surprise is a close relative.
 
 ```mermaid
 flowchart LR
@@ -19,7 +22,7 @@ flowchart LR
     R --> I
 ```
 
-The diagram shows the life of one idea in four steps and a rest before the next one.
+Give each new idea this whole journey, and let your player rest before the next one begins.
 
 The first level of *Super Mario Bros.* is often analysed as teaching without text: the first enemy and the first blocks
 are placed so that the natural first actions reveal the rules.
@@ -44,7 +47,7 @@ moves that solve each level, and the pushes in that solution.
 | 11 | Cold Store | 3 | 64 | 21 |
 | 12 | Final Audit | 4 | 58 | 20 |
 
-Read the table as a designer:
+Now read the table as a designer would:
 
 - The curve rises, but not steadily: level 3 is shorter than level 2 although it has one more crate. A dip after a hard
   level is a rest.
@@ -70,14 +73,15 @@ quick in practice.
 | Cellar Chase | every dot and lantern can be reached | whether the ghosts make it impossible or trivial |
 | Ember Ledges | a test walks the hero to every gem and the door | whether the jumps feel fair |
 
-Solvers are tools for the designer too. After an edit, compare the new shortest solution with what you intended: if it
-is much shorter, the level has a back door.
+A solver is your friend here. After an edit, compare the new shortest solution with what you intended: if it is much
+shorter, the level has a back door.
 
 ## Space and movement
 
-Level geometry is measured in the player's abilities. In Ember Ledges the jump reaches about 27 pixels, ledges are three
-cells (24 pixels) apart and gaps at most two cells. Build such a **metrics sheet** before building levels: jump height
-and length, safe fall, width of a corridor, sight distance. Then a change of `gravity` tells you which levels to recheck.
+Measure your level geometry in your player's abilities, or you will build jumps that nobody can make. In Ember Ledges
+the jump reaches about 27 pixels, ledges are three cells (24 pixels) apart and gaps at most two cells. Build such a
+**metrics sheet** before building levels: jump height and length, safe fall, width of a corridor, sight distance. Then a
+change of `gravity` tells you which levels to recheck.
 
 ## Readability and flow of the eye
 
@@ -86,6 +90,11 @@ and length, safe fall, width of a corridor, sight distance. Then a change of `gr
 - Guide with light, contrast and collectables; a row of dots is an arrow.
 - In mazes, loops give escape routes. Cellar Chase's cellars have no dead ends, which the manual notes as important for
   play: a dead end with a chaser behind you offers no decision.
+
+## Your next step
+
+Design one tiny level that introduces a single idea, then ask someone to play it without any explanation. Watch, smile
+and take notes. That is level design, and you are doing it. Chapter 13 shows how to order such levels into a curve.
 
 ## Further reading
 

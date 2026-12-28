@@ -2,11 +2,13 @@
 
 [Back to chapter 30](../30-unity-unreal.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course. Large engines change
-with every version: names and behaviour here are general, and prices and licence terms are left out on purpose. Check the
-vendor's current documents.*
+Welcome. You have learnt to build a game from small, visible parts, and that knowledge travels well. This page shows
+where the same ideas appear in large engines. Those engines change with every version, so names and behaviour here are
+general and prices and licence terms are left out on purpose; check the vendor's current documents. It is all optional.
 
 ## Three ways to build an object
+
+You will meet these words in every large engine, and you already know the first way well.
 
 | Approach | An enemy is | Strength | Weakness |
 |---|---|---|---|
@@ -37,9 +39,11 @@ classDiagram
     Component <|-- Patrol
 ```
 
-The diagram shows composition: an object is a container, and what it can do comes from the components it holds.
+With composition an object is like a container: what it can do comes from the components that you put into it.
 
 ## The same ideas under other names
+
+Use this as a small dictionary when you read an engine's manual.
 
 | This course | Unity | Unreal |
 |---|---|---|
@@ -55,6 +59,8 @@ A **scene graph** places children relative to parents: move the ship and its gun
 you add the offsets yourself, which is why you understand what the engine does for you.
 
 ## What changes
+
+Some habits need to change, and it is kinder to know this before you start.
 
 - **Time:** engines usually give a variable frame time for drawing and a fixed step for physics. Multiply movement by the
   elapsed time in the former. Exact replay, easy in a small integer engine, becomes hard with floating point physics.
@@ -73,6 +79,8 @@ rebuilt elsewhere.
 
 ## When to write your own
 
+There is no wrong wish here; be honest about what you want to get out of it.
+
 | Reason | Verdict |
 |---|---|
 | the target is a 1980s machine | yes: the large engines do not reach it |
@@ -82,6 +90,11 @@ rebuilt elsewhere.
 
 A middle road is a framework or a small engine such as Godot, MonoGame or SDL-based code, each with a different balance of
 help and freedom.
+
+## Your next step
+
+Take one small thing from your own game and describe how you would build it with components. Then keep making games,
+large or small. You have come a long way through this course, and your next project can start today.
 
 ## Further reading
 

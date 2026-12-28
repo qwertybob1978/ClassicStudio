@@ -2,12 +2,14 @@
 
 [Back to chapter 7](../07-constraints.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. Limits can feel like the enemy, yet they make many decisions for you and often lead to the cleverest ideas.
+This page is part reference table and part encouragement. You do not need it to finish the course.
 
 ## Reference: what the common machines offer
 
-Nominal figures for the usual modes. Video standards, models and tricks change them; check the hardware manual before
-relying on one.
+Keep this table at hand when you choose a machine: it tells you quickly what will be easy and what will need thought.
+The figures are nominal ones for the usual modes. Video standards, models and tricks change them; check the hardware
+manual before relying on one.
 
 | Machine and mode | Resolution | Colours | Moving objects | Sound |
 |---|---|---|---|---|
@@ -28,7 +30,8 @@ repository's Commodore 64 builds must keep program and tables below address `$88
 single number is why some games are absent there, and why sound was dropped from others: the racing manual counts about
 1.2 KB for the sound code with about 1.1 KB left.
 
-A **budget** written at the start prevents late surprises:
+A **budget** written at the start protects you from late surprises, such as finding out in the last week that the third
+level does not fit:
 
 | Item | Bytes per unit | Units | Total |
 |---|---|---|---|
@@ -40,9 +43,9 @@ The first line is Cellar Chase's real map size; the others are illustrations.
 
 ## Time is a constraint too
 
-A 1 MHz 6502 at 50 pictures a second has roughly 20,000 cycles for one frame, minus what the video chip steals. A
-4.77 MHz 8088 has about 95,000 clock cycles per frame at 50 Hz, but each instruction costs many of them. The consequences
-for design:
+A 1 MHz 6502 at 50 pictures a second has roughly 20,000 cycles for one frame, minus what the video chip steals. A 4.77
+MHz 8088 has about 95,000 clock cycles per frame at 50 Hz, but each instruction costs many of them. These numbers matter
+to you because they decide what your design can ask of the machine:
 
 - the number of moving things is a design decision;
 - turn-based games are nearly unaffected;
@@ -52,6 +55,8 @@ Cellar Chase spreads one search for the ghosts over several frames (24 cells a f
 designer can ask for the same: an enemy that thinks every few frames looks no less clever.
 
 ## Constraints and famous solutions
+
+You are in good company. Some well-loved tricks were born because there was no room to do things the plain way.
 
 - On the NES and elsewhere, sprites shared between bushes and clouds, or mirrored halves, saved scarce tile memory.
 - *Pitfall!* (1982) on the Atari 2600 is reported to generate its 255 screens from a small counter-like routine rather
@@ -65,8 +70,8 @@ reachability tests are the modern form of that check.
 ## One-colour screens as a design problem
 
 The repository's rule is that Hercules and black-and-white Macintosh editions get art drawn for their resolution, not
-converted colour art. The reason is that colour carries information which conversion destroys: two colours of equal
-brightness become the same grey, and a dithered sprite dissolves into a dithered floor.
+converted colour art. Why? Colour carries information which conversion destroys: two colours of equal brightness become
+the same grey, and a dithered sprite dissolves into a dithered floor.
 
 | Colour did this | One-colour replacement |
 |---|---|
@@ -80,9 +85,14 @@ The larger screens also give room: Cellar Chase uses 22 x 14 pixel cells on Herc
 ## Self-imposed constraints
 
 Game jams fix a theme and a deadline. Writers use forms; designers can too: one button; one screen; no text; five
-colours. A good constraint is **measurable** (you can tell whether you broke it) and **removes a kind of decision** that
-was costing you time. A poor one only makes work, such as a memory limit on a machine that has no such limit and no
-player who cares.
+colours. Try one on your next small project. A good constraint is **measurable** (you can tell whether you broke it) and
+**removes a kind of decision** that was costing you time. A poor one only makes work, such as a memory limit on a
+machine that has no such limit and no player who cares.
+
+## Your next step
+
+Write a budget of five lines for your own game: memory, picture size, moving things, sound and your own hours. Rough
+numbers are fine. You will thank yourself later, and chapter 8 builds directly on it when you decide what to leave out.
 
 ## Further reading
 

@@ -2,12 +2,14 @@
 
 [Back to chapter 9](../09-design-document.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. A design document is simply a way of remembering what you decided and why, and of letting others help you. This
+page shows lighter and heavier forms, so that you can pick one that you will really keep up to date. Read it at your
+leisure.
 
 ## Forms of design documentation
 
-The industry once favoured very large "design bibles". They were hard to keep true and were seldom read in full. Lighter
-forms are now common:
+The industry once favoured very large "design bibles". They were hard to keep true and were seldom read in full, so you
+need not write one. Lighter forms are now common:
 
 | Form | Idea | Suits |
 |---|---|---|
@@ -23,11 +25,12 @@ values does not.
 
 ## Writing rules that can be tested
 
-A requirement is testable when two people would agree whether it was met.
+A requirement is testable when two people would agree whether it was met. This matters because you can only finish what
+you can check.
 
 | Vague | Testable |
 |---|---|
-| Enemies are smart | The pink ghost takes the shortest route to the keeper at every junction, without reversing |
+| Enemies are smart | Unless frightened, the pink ghost steps to the neighbouring cell nearest the keeper, even if that means turning back |
 | Trading is balanced | No port sells a cargo for more than it charges for it |
 | The game is not too long | A complete investigation takes about 15 minutes of play |
 
@@ -36,7 +39,7 @@ person.
 
 ## Diagrams that earn their place
 
-A state diagram of the screens finds missing exits faster than prose.
+Draw your screens as a state diagram and you will find missing exits faster than by writing sentences.
 
 ```mermaid
 stateDiagram-v2
@@ -51,9 +54,12 @@ stateDiagram-v2
     Ending --> [*]
 ```
 
-The diagram follows the Lantern Reach manual: dock, chart and flight, with the game lost in flight and won while docked.
+This one follows the Lantern Reach manual: you move between dock, chart and flight, you can lose in flight and you win
+while docked.
 
 ## A skeleton you can copy
+
+Please do copy it. An empty heading is a helpful question that you have not answered yet.
 
 1. Premise in three sentences.
 2. The loop, at moment and session scale.
@@ -71,15 +77,14 @@ of the repository asks for a specification before any large game.
 
 ## Recording decisions
 
-A short **decision record** prevents arguments from being fought twice: the question, the options, what was chosen, why,
-and what would make you reconsider. The idea is well known in software as the *architecture decision record*, described
-by Michael Nygard in 2011.
+A short **decision record** saves you from fighting the same argument twice: the question, the options, what was chosen,
+why, and what would make you reconsider. The idea is well known in software as the *architecture decision record*,
+described by Michael Nygard in 2011.
 
 ## When documents and games disagree
 
-One of them is wrong, and it must be decided which. While preparing these pages, small disagreements between manuals,
-specifications and data came to light (for example, documents giving different numbers of ports). This is normal. Cheap
-habits that limit it:
+One of them is wrong, and somebody must decide which. This happens in every project: in this repository a specification
+once still gave an old number of ports after the data had grown. These cheap habits limit it:
 
 - keep numbers in one place;
 - change document and code in the same commit (rule 1 of this repository);
@@ -96,6 +101,11 @@ habits that limit it:
 | you in six months | the reasons |
 
 Put the reasons next to the rules. A number without a reason is either never changed or changed carelessly.
+
+## Your next step
+
+Fill in just items 1, 2 and 8 of the skeleton for your game. Half a page is a good start, and you can grow it as you
+learn. Chapter 10 then shows you how to try the ideas before you build them.
 
 ## Further reading
 

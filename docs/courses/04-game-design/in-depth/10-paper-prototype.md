@@ -2,12 +2,14 @@
 
 [Back to chapter 10](../10-paper-prototype.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. Paper, dice and coins can answer questions in an afternoon that code would take weeks to answer. This page
+shows how to do it honestly, with a real combat rule to practise on. It is optional, and quite good fun.
 
 ## A prototype is a question
 
-Stephanie Houde and Charles Hill, in "What do Prototypes Prototype?" (1997), separate prototypes that explore the **role**
-of a thing, its **look and feel**, and its **implementation**. Each needs different material.
+Stephanie Houde and Charles Hill, in "What do Prototypes Prototype?" (1997), separate prototypes that explore the
+**role** of a thing, its **look and feel**, and its **implementation**. Why does that matter to you? Each needs
+different material, so first decide what you want to find out.
 
 | Question | Cheapest prototype |
 |---|---|
@@ -22,7 +24,7 @@ a person "plays the computer" and swaps drawn screens.
 
 ## Playing the computer honestly
 
-The method fails when the operator helps. Rules of conduct:
+The method fails when you help the player, which is very tempting. Keep to these rules of conduct:
 
 - follow the written rules exactly; if they are silent, note it, decide, and keep the decision;
 - do not explain unless the real game would;
@@ -31,7 +33,7 @@ The method fails when the operator helps. Rules of conduct:
 
 ## Example: Watershed's combat on paper
 
-The engine's combat has no dice, which makes it easy to run by hand and worth studying. The figures come from
+The engine's combat has no dice, so you can run it by hand. Get a few coins and try it. The figures come from
 [strategy_engine.h](../../../../src/ClassicMacIde.Core/Platforms/Source/Games/strategy_engine.h) and the map data.
 
 - Attack = the unit type's attack (guard 5, scout 1) + strength / 3, rounded down, + 2 with metalworking.
@@ -74,14 +76,20 @@ flowchart TD
     N -->|no| C["Build the game"]
 ```
 
-The diagram shows prototyping as a loop over doubts. The output of a prototype is a written answer, not the prototype,
-which should be thrown away. A prototype kept as the foundation of the product carries its shortcuts with it.
+Each time round the loop you remove one doubt. What you keep is the written answer; throw the prototype itself away,
+because a prototype that becomes the foundation of your game brings all its shortcuts with it.
 
 ## What paper cannot tell you
 
 Timing, reflex, sound, the readability of small pixels, and the tedium (or lack of it) that a computer removes by doing
-the bookkeeping. Conversely, paper hides one vice of programs: rules that the player cannot see. When the program does the
-arithmetic, check that the screen shows why something happened.
+the bookkeeping. Paper also hides one vice of programs: rules that the player cannot see. So when your program does the
+sums, check that the screen shows why something happened.
+
+## Your next step
+
+Choose the one question about your game that worries you most and build the cheapest thing that can answer it. Give
+yourself an hour. Whatever the answer is, you have moved forward, and chapter 11 moves on to how your game feels in the
+hands.
 
 ## Further reading
 

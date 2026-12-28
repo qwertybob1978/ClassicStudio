@@ -2,13 +2,15 @@
 
 [Back to chapter 13](../13-difficulty.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. Finding the right difficulty is hard for every designer, partly because you become the best player of your own
+game. This page gives you ideas and real wave data to think with. You can skip it and still finish the course.
 
 ## Flow
 
-Mihaly Csikszentmihalyi's *Flow* (1990) describes a state of absorbed attention that tends to arise when a task has clear
-goals, immediate feedback, and a challenge matched to the person's skill. Too hard brings anxiety; too easy, boredom.
-Jenova Chen's thesis "Flow in Games" (2006) applied the model to game design.
+Mihaly Csikszentmihalyi's *Flow* (1990) describes a state of absorbed attention that tends to arise when a task has
+clear goals, immediate feedback, and a challenge matched to the person's skill. Too hard brings anxiety; too easy,
+boredom. Jenova Chen's thesis "Flow in Games" (2006) applied the model to game design. It is useful to you because it
+explains why one level can bore one person and defeat another.
 
 ```mermaid
 flowchart TD
@@ -19,9 +21,9 @@ flowchart TD
     G --> N["So the challenge must grow too"]
 ```
 
-The diagram shows the three cases and why progression is necessary: play raises skill, which turns yesterday's match into
-boredom. Flow is a helpful picture, not a measuring instrument; people also enjoy frustration that pays off and easy play
-that relaxes.
+Look at the bottom of the chart to see why your game must progress: play raises skill, so yesterday's good match becomes
+today's boredom. Flow is a helpful picture, not a measuring instrument; people also enjoy frustration that pays off and
+easy play that relaxes.
 
 A good curve is usually a **saw tooth**: a rise, a release, a rise from a slightly higher floor.
 
@@ -45,9 +47,9 @@ formula `3 + alive / 2 - haste` (at least 2). "Pace" is the shortest wait betwee
 | 9 | 32 | 48 | 3 | 15 | 12 |
 | 10 | 32 | 52 | 4 | 14 | 10 |
 
-No single column rises steadily, and that is instructive. Wave 2 is fast and low but has half the targets. Wave 7 eases
-the number of hits before the final three. Bomb pace tightens almost without pause. Difficulty is a **combination**, and
-a designer who turns every knob at once cannot tell which one hurt.
+No single column rises steadily, and you can learn from that. Wave 2 is fast and low but has half the targets. Wave 7
+eases the number of hits before the final three. Bomb pace tightens almost without pause. Difficulty is a
+**combination**, and a designer who turns every knob at once cannot tell which one hurt.
 
 ## Ways to make things harder
 
@@ -60,7 +62,7 @@ a designer who turns every knob at once cannot tell which one hurt.
 | better opponent | fair if it follows the same rules |
 | hidden information, unannounced attacks | often felt as unfair |
 
-A failure feels fair when the player can say afterwards what they could have done.
+Here is a test worth remembering: a failure feels fair when your player can say afterwards what they could have done.
 
 ## Difficulty options and adaptation
 
@@ -81,10 +83,15 @@ balancing loop against the strengthening player.
 
 ## Measuring difficulty
 
-With testers, record per level: attempts before success, where lives are lost, where people stop. With a program, a
-scripted player or bot can show that a level is possible (the pinball tests use a flipper bot), but not that people find
-it pleasant. Plot attempts against level; a spike is a level to look at, and often the cause is a lesson that was never
-taught.
+You do not need special tools. With testers, record per level: attempts before success, where lives are lost, where
+people stop. With a program, a scripted player or bot can show that a level is possible (the pinball tests use a flipper
+bot), but not that people find it pleasant. Plot attempts against level; a spike is a level to look at, and often the
+cause is a lesson that was never taught.
+
+## Your next step
+
+Play your hardest level with your weaker hand, or ask someone new to try it, and note where they stop. Change one number
+only, then try again. Small careful steps work best. Chapter 14 adds opponents to the picture.
 
 ## Further reading
 

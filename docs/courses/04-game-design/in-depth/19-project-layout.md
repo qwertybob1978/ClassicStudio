@@ -2,13 +2,16 @@
 
 [Back to chapter 19](../19-project-layout.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. A tidy project is a gift to your future self. This page explains why the content of a game is kept apart from
+its code, and what happens on the way from an editor to a program. It is extra, and worth reading when your project
+starts to grow.
 
 ## The idea: one source of truth
 
 A game project mixes two kinds of work with different rhythms. Code changes by editing text; content (pictures, maps,
-numbers, words) changes by looking at it. Keeping them apart gives each the right tool and lets a change of content skip
-the programmer. The price is a **pipeline**: a step that turns content into something the program can use.
+numbers, words) changes by looking at it. Why keep them apart? Each then gets the right tool, and you can change a level
+without touching the program's code. The price is a **pipeline**: a step that turns content into something the program
+can use.
 
 ```mermaid
 flowchart LR
@@ -20,7 +23,8 @@ flowchart LR
     C --> P["Program in build"]
 ```
 
-The diagram shows the two inputs of a build: hand-written code and content that is converted into headers first.
+Two streams meet in your compiler: the code that you write by hand, and your content, which is first turned into
+headers.
 
 ## Folders
 
@@ -31,9 +35,9 @@ The diagram shows the two inputs of a build: hand-written code and content that 
 | `docs/` | design and manual | people | yes |
 | `build/` | objects, programs, disk images | the build | no |
 
-Whether generated files belong in version control is a real trade-off. Committing them lets someone build without the
-exporters and shows content changes in a diff; it also allows the two to disagree. Whichever you choose, never edit a
-generated file, and let a test regenerate and compare.
+You may wonder whether generated files belong in version control. It is a real trade-off. Committing them lets someone
+build without the exporters and shows content changes in a diff; it also allows the two to disagree. Whichever you
+choose, never edit a generated file, and let a test regenerate and compare.
 
 ## Formats in the repository
 
@@ -49,10 +53,12 @@ generated file, and let a test regenerate and compare.
 | `.cmtrack`, `.cmmesh` | race tracks, 3D models | `race.cmtrack` |
 | `.cmtest` | scripted play with assertions | `assets/tests` |
 
-They are JSON text. That is a deliberate choice: a text format can be compared and merged, inspected with any editor, and
-given a version number so that a newer file is reported as such rather than misread.
+They are JSON text. Why? It is a deliberate choice: a text format can be compared and merged, inspected with any editor,
+and given a version number so that a newer file is reported as such rather than misread.
 
 ## Why export to C instead of loading files
+
+Both ways work. The table helps you choose for your machine.
 
 | Compile the content in | Load it at run time |
 |---|---|
@@ -69,14 +75,20 @@ it stores its terrain run-length encoded and unpacks it per mission.
 
 ## Determinism
 
-The editor contract asks that the same document produce byte-identical output on every machine. This makes builds
-reproducible, keeps version history quiet and allows golden-text tests of exporters. It excludes time stamps, random
-order of dictionary entries and floating point rounding in exporters.
+The editor contract asks that the same document produce byte-identical output on every machine. This matters to you
+because it makes builds reproducible, keeps version history quiet and allows golden-text tests of exporters. It excludes
+time stamps, random order of dictionary entries and floating point rounding in exporters.
 
 ## Licence headers
 
 Generated C files get the project's licence header again after each regeneration; data files have none and are covered by
 `LICENSE-NOTICE.md`. See [the user manual](../../../userManual.md#licence-header-and-notice).
+
+## Your next step
+
+Open one asset file in a text editor, change one number, export and build. Then check what changed in the generated
+header. Once you have followed the path yourself, it is no longer mysterious. Chapter 20 turns to the pictures that
+travel along it.
 
 ## Further reading
 

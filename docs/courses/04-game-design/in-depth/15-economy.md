@@ -2,13 +2,15 @@
 
 [Back to chapter 15](../15-economy.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course. It works out an
-answer to a follow-along exercise of the chapter, so do that first.*
+Welcome. An economy is anything your player gathers and spends, and getting its numbers right is very satisfying. This
+page works through one trading game with real figures. It also answers a follow-along exercise of the chapter, so try
+that first.
 
 ## Sources, sinks, converters
 
 Ernest Adams and Joris Dormans, in *Game Mechanics: Advanced Game Design* (2012), describe economies as flows of
-resources through a few kinds of node, and provide a notation and tool called *Machinations*.
+resources through a few kinds of node, and provide a notation and tool called *Machinations*. Why draw flows? A picture
+shows you where something can pile up or run dry.
 
 ```mermaid
 flowchart LR
@@ -19,8 +21,8 @@ flowchart LR
     M --> S
 ```
 
-The diagram shows the flow of Breakwater Ledger: cash buys cargo, cargo becomes more cash elsewhere, and travel drains
-cash. If the drains are too small the money grows without limit (**inflation**); if too large the player cannot recover.
+In Breakwater Ledger your cash buys cargo, the cargo becomes more cash elsewhere, and travel drains it again. If the
+drains are too small, money grows without limit (**inflation**); if they are too large, your player cannot recover.
 
 ## The routes of Breakwater Ledger
 
@@ -45,7 +47,8 @@ Findings:
 - The hold upgrade costs 180 and adds 8 lots. On Cinder to Alderbay that is 272 more a trip, so it repays on the first
   one. A sink that pays back at once is not much of a decision; a price of several hundred would be.
 
-Compare profit **per day** when time is the limit, and profit **per credit invested** when cash is.
+So which sum should you do? Compare profit **per day** when time is the limit, and profit **per credit invested** when
+cash is.
 
 ## Growth curves
 
@@ -55,13 +58,16 @@ Compare profit **per day** when time is the limit, and profit **per credit inves
 | Quadratic | a + bn squared | gently steeper | |
 | Exponential | a times r to the power n | each step is a goal | numbers explode; 1.15 to the power 50 is over 1000 |
 
-Balance is the **ratio** of income to cost over time, not either number alone. Plot "minutes until the next purchase".
+Balance is the **ratio** of income to cost over time, not either number alone, so change one and look at both. Plot
+"minutes until the next purchase".
 
 In Metro Planner a power plant costs 1500 against 10 for a road, and needs 30 a month of upkeep. Such a large step is a
 milestone that the player saves for, and a trap for the careless: the test script that reaches bankruptcy builds 13 of
 them.
 
 ## Balance methods
+
+Use more than one of these, because each catches mistakes that the others miss.
 
 1. A spreadsheet of every unit, with cost and strength, and a column of strength per cost.
 2. **Intransitive** relations (chapter 16) so that no unit is best.
@@ -77,6 +83,8 @@ the [chapter 4 page](04-choices.md), was an exploit that no single number reveal
 
 ## Chance, money and ethics
 
+This section matters even if your game uses no real money: you should know which designs can hurt people.
+
 A gambling machine's **return to player** is the long-run share of stakes paid back. Its variance says how wild the ride
 is: two machines with the same return can feel entirely different. Frequent tiny wins, "near misses" and losses dressed
 up with winning sounds can make losing feel like success; research on gambling harm has examined all three.
@@ -84,6 +92,11 @@ up with winning sounds can make losing feel like success; research on gambling h
 **Loot boxes**, random rewards bought with money, have drawn regulation: Belgium's gaming commission concluded in 2018
 that certain paid loot boxes were illegal gambling. Laws differ and change. A sound rule for a designer: publish the
 odds, never aim at children, and never sell what the game has made artificially unpleasant to earn.
+
+## Your next step
+
+Put your own prices and earnings in a small table and ask how many minutes a player waits for the next purchase. Adjust
+until the wait feels right to you, then let someone else judge. Chapter 16 takes these ideas onto a map.
 
 ## Further reading
 

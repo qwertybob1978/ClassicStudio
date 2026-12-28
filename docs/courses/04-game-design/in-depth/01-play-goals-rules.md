@@ -2,12 +2,15 @@
 
 [Back to chapter 1](../01-play-goals-rules.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. In the chapter you met goals, rules and challenge in everyday words. Here you can take your time and look
+underneath them. It is worth it, because a good question about your own game is often one that somebody has already
+asked well. All of this is optional: read what catches your interest and come back for the rest.
 
 ## Four older answers to "what is a game?"
 
-No definition of *game* has won general acceptance. The ones below are still worth knowing, because each draws the eye
-to something that the others pass over. Treat them as lenses rather than as laws.
+No definition of *game* has won general acceptance. You do not need to pick a winner. The ones below are worth knowing
+because each draws your eye to something that the others pass over. Treat them as lenses rather than as laws: try each
+on your own idea and keep what helps you.
 
 | Author and work | What the account stresses | What it helps a designer to ask |
 |---|---|---|
@@ -34,8 +37,8 @@ elaborate rules.
 | [HCM](../../../games/types/adventure/investigation/hcm.md) | mimicry: you are the investigator | agon against the clock |
 | [Sunset Circuit](../../../games/types/racing/pseudo-3d/pseudo-3d-racing.md) | agon | a weak form of ilinx: speed |
 
-The table is a judgement, not a measurement. Its value lies in the empty cells: if your idea offers only one kind of
-pleasure, you know what would change its character.
+The table is a judgement, not a measurement, and you may well disagree with a row. Look at the empty cells: if your idea
+offers only one kind of pleasure, you know what you could add to change its character.
 
 ## Suits and the "unnecessary obstacle"
 
@@ -47,8 +50,9 @@ the game itself; as a design tool it survives those disputes well.
 
 ## Rules at three depths
 
-It is useful to distinguish (following, loosely, Salen and Zimmerman, who speak of operational, constitutive and implicit
-rules) between:
+Why bother splitting "the rules"? Because a problem in your game usually sits in one layer, and you repair each layer
+differently. It helps to distinguish (following, loosely, Salen and Zimmerman, who speak of operational, constitutive
+and implicit rules) between:
 
 1. **Written rules**: what the manual tells the player. "A crate can be pushed but not pulled."
 2. **The underlying system**: the formal structure, free of theme. Depot Shift is a search through positions on a small
@@ -61,7 +65,8 @@ players, and also why it cannot bend when bending would be kind.
 
 ## Where challenge comes from
 
-The same goal can be hard for quite different reasons. Naming the reason tells you which number to change.
+The same goal can be hard for quite different reasons. It pays to name the reason before you "make it harder", because
+the name tells you which number to change.
 
 | Source of difficulty | Example here | What tunes it |
 |---|---|---|
@@ -89,8 +94,8 @@ flowchart TD
     D -->|yes| G["Game in the narrow sense"]
 ```
 
-The diagram sorts play objects by three questions: a goal, a reacting opponent, and whether the players may interfere
-with each other. By this narrow reading Depot Shift is a puzzle. This course uses *game* in the wide, everyday sense,
+Follow it from the top and you answer three questions: is there a goal, does something react to you, and may you get in
+each other's way? By this narrow reading Depot Shift is a puzzle. This course uses *game* in the wide, everyday sense,
 and so should you; the narrow sense is only a reminder that an opponent brings design problems of its own.
 
 A toy can carry many games. The city in [Metro Planner](../../../games/types/simulation/city-builder/metro-planner.md)
@@ -100,8 +105,9 @@ same distinction seen from a maker's side.
 
 ## Winning, losing and the shape of an ending
 
-The engines of this repository must report every ending to the [Tests pane](../../../userManual.md#7-game-tests-tests-pane),
-which forces an honest list. It is a good exercise to write such a list for any game.
+The engines of this repository must report every ending to the [Tests
+pane](../../../userManual.md#7-game-tests-tests-pane), which forces an honest list. Do try writing such a list for your
+own game: an ending that you cannot name is usually one that you have not designed yet.
 
 | Game | Endings in the engine |
 |---|---|
@@ -115,6 +121,12 @@ Depot Shift is instructive. A crate in a corner makes the level unwinnable, yet 
 notice and use undo or reset. Declaring such positions is possible for the simple cases (a crate in a corner that is not
 a mark) but not cheap in general. Whether silence is good design is a fair argument: it keeps the discovery with the
 player, at the price of wasted moves.
+
+## Your next step
+
+Take your own idea and give it three lines: its main kind of play, its most important unnecessary obstacle, and every
+way it can end. If one line is hard to write, you have found something good to think about. Then carry on to chapter 2
+with that note beside you.
 
 ## Further reading
 

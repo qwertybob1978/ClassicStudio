@@ -2,10 +2,13 @@
 
 [Back to chapter 24](../24-program.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course; it assumes some
-programming.*
+Welcome. Now we look inside the program: the loop, the states, the input and the collisions. It assumes a little
+programming, and it is fine to read it slowly or to come back after the C course. Nothing later depends on it.
 
 ## Kinds of game loop
+
+The loop decides whether your game runs at the same speed everywhere and whether a test can replay it, so it is worth
+choosing with care.
 
 | Loop | How time advances | Good | Bad |
 |---|---|---|---|
@@ -46,18 +49,18 @@ classDiagram
     View --> Backend : draws through
 ```
 
-The diagram shows the split used by the graphical games: the engine knows nothing of screens, the view only reads it, and
-a backend per machine does the drawing.
+The graphical games split the work like this: the engine knows nothing of screens, the view only reads the engine, and
+one backend per machine does the drawing.
 
-The split pays three times: ports need only a backend; tests can run the engine on a PC without a screen; and recorded
-input replays exactly. In the maze game, `maze_main.c` even works out which sound to play by comparing values before and
-after the tick, so the engine needs no knowledge of sound.
+Why go to this trouble? The split pays you back three times: ports need only a backend; tests can run the engine on a PC
+without a screen; and recorded input replays exactly. In the maze game, `maze_main.c` even works out which sound to play
+by comparing values before and after the tick, so the engine needs no knowledge of sound.
 
 ## States
 
-Title, play, pause, win and loss are states. A variable and a `switch` are enough for a small game. When each state grows
-its own input and drawing, give each a set of functions (a table of pointers in C). A **state stack** suits pause menus:
-push the pause, pop back to play.
+Title, play, pause, win and loss are states. A variable and a `switch` are enough for your first small game, so start
+there. When each state grows its own input and drawing, give each a set of functions (a table of pointers in C). A
+**state stack** suits pause menus: push the pause, pop back to play.
 
 ## Input
 
@@ -65,6 +68,8 @@ Poll once per step, translate keys into **intentions** ("want to go left") and l
 intentions make controls forgiving and make scripted tests possible: a script supplies the same intentions.
 
 ## Collision
+
+Use the cheapest test that gives a believable result.
 
 | Method | Test | Use |
 |---|---|---|
@@ -76,9 +81,9 @@ intentions make controls forgiving and make scripted tests possible: a script su
 
 Two faults are classic. **Tunnelling:** an object faster than a wall is thick jumps over it. The ledge engine moves one
 pixel at a time, and pinball cuts each frame into four substeps so that a step is never longer than the ball's radius.
-**Order:** when two things happen in one step, the code's order decides. In `maze_tick` the keeper moves and eats before the
-collision test, so a lantern taken in the same step as a meeting saves you. Such orders are rules of the game; decide them
-on purpose and test them.
+**Order:** when two things happen in one step, the code's order decides. In `maze_tick` the keeper moves and eats before
+the collision test, so a lantern taken in the same step as a meeting saves you. Such orders are rules of your game, so
+decide them on purpose and test them.
 
 ## Fixed point
 
@@ -88,8 +93,15 @@ wider result, then shift right by 8.
 
 ## Entities
 
+You do not need clever containers to begin with.
+
 Small games use arrays of fixed size: three ghosts, three bombs. It costs no allocation, cannot fragment memory and has a
 known worst case, which is why it suits 64 KB machines.
+
+## Your next step
+
+Find the loop in one of the repository's games, or in your own program, and write its steps in order as a numbered list.
+Knowing that order will help you explain many strange faults. Chapter 25 adds the illusion of depth.
 
 ## Further reading
 

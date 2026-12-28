@@ -2,15 +2,17 @@
 
 [Back to chapter 4](../04-choices.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course. It contains
-answers to some of the design questions of the chapter, so try those first.*
+Welcome. Choices are where your player stops watching and starts playing, so they reward a closer look. You will see
+some real sums, including one mistake that this repository made and repaired. One friendly warning: this page answers
+some of the chapter's design questions, so have a go at those first.
 
 ## Interesting decisions
 
 The designer Sid Meier is widely credited with the saying that a game is a series of interesting decisions; he referred
 back to it in a lecture of that title at the Game Developers Conference in 2012. The wording varies between sources. The
-idea is usually unpacked as follows: a decision is interesting when no option is obviously right, the player can reason
-about it, the consequences are felt, and different sensible players may choose differently.
+idea is usually unpacked as follows: a decision is interesting when no option is obviously right, you can reason about
+it, you feel the consequences, and different sensible players may choose differently. You can use the table below to
+test each choice in your game.
 
 | Kind of choice | Test | Failure |
 |---|---|---|
@@ -23,7 +25,8 @@ about it, the consequences are felt, and different sensible players may choose d
 
 ## Dominant strategies and expected value
 
-In game theory a strategy **dominates** another when it is at least as good in every situation and better in some. A
+Why learn these two terms? They let you find a broken choice with pencil and paper, before a player finds it for you. In
+game theory a strategy **dominates** another when it is at least as good in every situation and better in some. A
 dominated option is dead weight: experienced players never pick it. When chance is involved, the usual yardstick is the
 **expected value**, the average result over many repetitions: the sum of each result times its probability.
 
@@ -33,9 +36,10 @@ the safer option even if its average is lower.
 
 ## Worked example: standing on 12
 
-Twenty-One Table follows the usual rules of Twenty-One: the dealer draws to 17 and stands. The figures below were
-computed for this page with a short program that assumes an endless deck (so no card counting), and knows that the
-dealer does not hold a natural, because in this game a natural ends the hand at once. Results are per unit staked.
+Let us check one close decision properly. Twenty-One Table follows the usual rules of Twenty-One: the dealer draws to 17
+and stands. The figures below were computed for this page with a short program that assumes an endless deck (so no card
+counting), and knows that the dealer does not hold a natural, because in this game a natural ends the hand at once.
+Results are per unit staked.
 
 | Dealer shows | Dealer goes bust | Stand on 12 | Hit on 12 |
 |---|---|---|---|
@@ -55,7 +59,8 @@ the 1950s by Roger Baldwin and colleagues, and popularized with card counting in
 
 ## Worked example: the hold button of Lucky Reels
 
-This example is a warning, taken from the history of this game. The reels in
+This example is a warning, taken from the history of this game. Mistakes like it are normal, and you learn a lot by
+seeing how one was found. The reels in
 [reels.cmdata](../../../../src/ClassicMacIde.Core/Platforms/Source/Games/reels.cmdata) have 16 stops each, so there are
 4096 equally likely lines. An early version added up the pay table over all of them, found a return of 92.4 %, and had
 an automatic test to keep the figure between 85 and 98 %.
@@ -97,10 +102,16 @@ flowchart TD
     B -->|failure| D["Loss"]
 ```
 
-The diagram shows the usual fork. Three numbers decide whether it is a real one: the chance of success, the size of the
-gain and the size of the loss. Set them so that the averages are close, and let the player's situation (lives left,
-distance to the goal) decide which is wise. In Orbit Pinball, nudging is such a fork: it can save the ball, and four
-nudges in a row tilt the table.
+This fork appears in game after game. Three numbers decide whether yours is a real one: the chance of success, the size
+of the gain and the size of the loss. Set them so that the averages are close, and let the player's situation (lives
+left, distance to the goal) decide which is wise. In Orbit Pinball, nudging is such a fork: it can save the ball, and
+four nudges in a row tilt the table.
+
+## Your next step
+
+Pick one choice in your game and write down what each option gains, what it can lose and how likely each is. If one
+option always wins the sum, change a number and try again. It is satisfying work, and chapter 5 shows you how to make
+the result visible.
 
 ## Further reading
 

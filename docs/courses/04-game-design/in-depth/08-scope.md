@@ -2,9 +2,14 @@
 
 [Back to chapter 8](../08-scope.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. Nearly every game project grows bigger than planned, so if yours does, you are not doing anything unusual. This
+page gives you words, simple sums and a cut list to stay in charge of it. It is all extra, and well worth a look before
+your first big plan.
 
 ## Words the industry uses
+
+You will meet these words in articles and job adverts. The last column is there so that you can use them without being
+misled by them.
 
 | Term | Meaning | Risk in using it |
 |---|---|---|
@@ -17,12 +22,13 @@
 ## The triangle
 
 Scope, time and resources constrain each other, and quality suffers when all three are fixed and unrealistic. A hobby
-project has a nearly fixed resource (your evenings) and a soft date, so **scope** is the only honest control.
+project has a nearly fixed resource (your evenings) and a soft date, so **scope** is the only control that you can
+honestly turn.
 
 ## Estimating
 
-People underestimate the time their own tasks take, even when they know that similar tasks overran; Kahneman and Tversky
-called this the **planning fallacy**. Two defences:
+Do not feel bad if your estimates run short. People underestimate the time their own tasks take, even when they know
+that similar tasks overran; Kahneman and Tversky called this the **planning fallacy**. Two defences:
 
 - **Outside view**: how long did the last comparable thing take? Not: how long should this take?
 - **Three points**: note an optimistic (a), likely (m) and pessimistic (b) figure. The common PERT rule of thumb for a
@@ -30,8 +36,8 @@ called this the **planning fallacy**. Two defences:
 
 ## Content multiplies
 
-Features are often cheaper than content. A system is written once; each level, enemy or line of text must be made,
-tested and maintained.
+Features are often cheaper than content, and this surprises many people. You write a system once, but you must make,
+test and look after each level, enemy and line of text.
 
 ```mermaid
 flowchart LR
@@ -43,14 +49,16 @@ flowchart LR
     A --> P["one-colour and other editions"]
 ```
 
-The diagram shows that a single new enemy creates work in five places, and the art again for each kind of screen.
+Follow each arrow before you say yes to "just one more enemy": it brings work in five places, and new art for each kind
+of screen.
 
 The repository's scale gives a sense of it: Depot Shift has 12 levels, Starfall Guard 10 waves, Ember Ledges 6 screens,
 Cellar Chase 3 cellars, HCM 5 cases with 16 case-specific clues each. None is large, and each is a complete game.
 
 ## A cut list that works
 
-Write the cuts **before** they are needed, in the order in which you will make them, and say what each saves.
+Write your cuts **before** you need them, in the order in which you will make them, and say what each saves. Why so
+early? Because it is much easier to decide calmly than in the last week.
 
 | Order | Cut | What still works |
 |---|---|---|
@@ -85,6 +93,11 @@ has three uses: it stops the same discussion from recurring, it tells testers wh
 
 Signs that the smallest complete version exists: a stranger can start, understand, finish or fail, and start again
 without help from you. Everything after that is improvement, and can be released in steps.
+
+## Your next step
+
+Make your own cut list with three entries. Then circle the smallest version that a stranger could start, finish and
+enjoy. That circle is your first goal, and reaching it is a fine thing. In chapter 9 you will write it down.
 
 ## Further reading
 

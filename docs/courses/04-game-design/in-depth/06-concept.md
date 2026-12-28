@@ -2,11 +2,14 @@
 
 [Back to chapter 6](../06-concept.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. A clear concept saves you from building the wrong thing, which is the most expensive mistake a designer can
+make. Here you will find more ways to describe your idea, think about who it is for and test it cheaply. Use whatever
+helps and skip the rest.
 
 ## Several forms of a pitch
 
-The sentence *You are ..., and you ..., but ...* is one of many forms. Each answers a different listener.
+The sentence *You are ..., and you ..., but ...* is one of many forms. Each answers a different listener, so choose the
+one that fits the person in front of you, even when that person is yourself.
 
 | Form | Shape | Good for | Weakness |
 |---|---|---|---|
@@ -18,9 +21,9 @@ The sentence *You are ..., and you ..., but ...* is one of many forms. Each answ
 
 ## Design pillars
 
-Many studios write a few **pillars**: short statements that every feature must serve. A pillar is useful only if it can
-reject something. "Fun" rejects nothing. For Lantern Reach one might propose, as an illustration (these are not taken
-from its specification):
+Many studios write a few **pillars**: short statements that every feature must serve. A pillar helps you only if it can
+reject something; "fun" rejects nothing, so it never settles an argument. For Lantern Reach one might propose, as an
+illustration (these are not taken from its specification):
 
 1. every trip is a bet: profit against danger;
 2. readable with lines only, on a one-colour screen;
@@ -30,8 +33,8 @@ Pillar 2 rejects filled, shaded ships; pillar 3 rejects a galaxy of a hundred po
 
 ## Fantasy and the rules that carry it
 
-The **player fantasy** is kept or broken by rules, not by the introduction text. A check is to list what the fantasy
-implies and find the rule for each.
+The **player fantasy** is kept or broken by rules, not by the introduction text. Try this check: list what your fantasy
+promises and find the rule that keeps each promise.
 
 | HCM: "I am investigating in a computer museum" | Rule that carries it |
 |---|---|
@@ -45,7 +48,8 @@ Where a fantasy has no rule, players notice the gap: a "trader" who never has to
 
 ## Audiences
 
-"Who is it for?" has more useful answers than age and sex. Two well-known models:
+"Who is it for?" matters because it settles many small decisions for you, and it has more useful answers than age and
+sex. Two well-known models:
 
 - **Bartle's player types** (1996), from players of multi-user dungeons: achievers, explorers, socializers and killers,
   placed on two axes (acting or interacting; with players or with the world). Richard Bartle described a particular kind
@@ -59,7 +63,8 @@ controls, the length of a level and the need for on-screen help.
 
 ## Platform is part of the concept
 
-The machine decides what the concept can promise. The repository records where ideas met limits:
+The machine decides what your concept can promise, so it is kinder to yourself to check early. The repository records
+where its ideas met limits:
 
 | Game | Consequence |
 |---|---|
@@ -85,12 +90,17 @@ flowchart TD
     R -->|yes| D["Design document"]
 ```
 
-The diagram shows two cheap gates before any code: the sentence must convey the activity, and the main choice must
-survive a paper test. Ideas that fail cost an hour rather than a month.
+Your idea has to pass two cheap gates before any code: a listener can tell what you would do in it, and the main choice
+survives a paper test. An idea that fails here costs you an hour rather than a month.
 
 A simple comparison table for several ideas scores each, say from 1 to 5, on: how well you understand the core loop,
 whether you want to play it, how much content it needs, how risky the hardest technical part is. Do not add the scores
 mechanically; use them to see which doubt each idea carries.
+
+## Your next step
+
+Say your one sentence aloud to somebody today and ask what they think they would be doing. Listen without correcting
+them. Whatever they say, you will know more than before, and chapter 7 will help you fit the idea to a real machine.
 
 ## Further reading
 

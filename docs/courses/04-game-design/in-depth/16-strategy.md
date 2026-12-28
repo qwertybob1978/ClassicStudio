@@ -2,7 +2,8 @@
 
 [Back to chapter 16](../16-strategy.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. Strategy games ask your player to plan, so you need to give them something worth planning about. This page
+looks at circles of strength, maps, hidden information and endings. It is background only; browse it as you please.
 
 ## Lineage
 
@@ -13,8 +14,8 @@ strategy took shape with *Dune II* (1992).
 
 ## Intransitive relations
 
-A relation is **transitive** if "A beats B, B beats C" means "A beats C". Strategy games avoid a single best unit with
-**intransitive** circles, as in rock, paper, scissors.
+A relation is **transitive** if "A beats B, B beats C" means "A beats C". Why does this matter? If one unit is best,
+your player builds nothing else. Strategy games avoid that with **intransitive** circles, as in rock, paper, scissors.
 
 ```mermaid
 flowchart LR
@@ -23,7 +24,7 @@ flowchart LR
     P -->|beats| R
 ```
 
-The diagram shows a circle in which every choice beats one and loses to one.
+Every choice here beats one other and loses to one, so none is safe to pick without thinking.
 
 In **game theory**, the best play in such a game is to mix: with equal stakes, each option one time in three, at random.
 This is a **Nash equilibrium** (John Nash, about 1950): a set of strategies from which no player gains by changing alone.
@@ -34,6 +35,8 @@ intuition fails.
 Depth comes when the circle is uneven and information partial: scouting tells you what the other has built.
 
 ## The map is a rule book
+
+You can change how a game plays without touching a single rule, simply by changing the map.
 
 | Feature | Strategic effect |
 |---|---|
@@ -57,7 +60,8 @@ From the [engine](../../../../src/ClassicMacIde.Core/Platforms/Source/Games/stra
 - Reaching the turn limit of 30 without a win counts as a loss.
 
 The last two give the game its shape: an attack that comes on a schedule, and a deadline that forbids waiting it out. A
-predictable opponent is a puzzle; players learn its timing. To make it a contest, vary the timing or let it react.
+predictable opponent is a puzzle, because your players learn its timing. To make it a contest, vary the timing or let
+the opponent react.
 
 ## Fog of war
 
@@ -73,6 +77,8 @@ squares is easier to write and feels unfair when noticed.
 
 ## Victory conditions
 
+Choose your ending early: it quietly tells the player how to play.
+
 | Type | Effect on play |
 |---|---|
 | elimination | long mopping-up endings |
@@ -85,6 +91,11 @@ Several conditions give choices, and each needs a way for the opponent to see it
 mission (harvest, annihilate, survive, reach, headquarters), so the same units are used differently. Snowballing, where
 the leader becomes unstoppable long before the formal end, is the common disease; cure it with upkeep, distance costs, or
 a victory condition that ends the game once the result is clear.
+
+## Your next step
+
+Sketch a small map with one chokepoint and one exposed resource, and play both sides with coins. Notice which side you
+prefer and why. That reason is your next design note. Chapter 17 turns from battles to stories.
 
 ## Further reading
 

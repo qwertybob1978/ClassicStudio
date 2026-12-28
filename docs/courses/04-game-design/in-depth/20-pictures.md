@@ -2,9 +2,13 @@
 
 [Back to chapter 20](../20-pictures.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. You do not need to be an artist to make clear and pleasing pictures; you need a few habits. This page explains
+how old machines store pixels and why that shapes what you draw. Read it for curiosity or when a picture will not
+behave.
 
 ## How pixels are stored
+
+The way a machine stores a picture decides what you can draw easily, so it helps to know yours.
 
 | Scheme | Idea | Machines | Effect on art |
 |---|---|---|---|
@@ -22,11 +26,14 @@ problem by halving horizontal resolution.
 
 ### Palettes
 
-The same "colour number 4" looks different on each machine, and some machines' palettes are fixed. Work with **roles**
-(floor, wall, hero, danger) rather than hues, and assign real colours per platform. PC CGA's graphics mode offers a
-background and three fixed companions from one of a few sets, which is why many CGA games are cyan and magenta.
+The same "colour number 4" looks different on each machine, and some machines' palettes are fixed. So work with
+**roles** (floor, wall, hero, danger) rather than hues, and give each platform real colours afterwards; then a port does
+not break your design. PC CGA's graphics mode offers a background and three fixed companions from one of a few sets,
+which is why many CGA games are cyan and magenta.
 
 ## Readability techniques
+
+Your player must see at once what is what, even while busy. These habits help.
 
 | Technique | Why it works |
 |---|---|
@@ -36,7 +43,7 @@ background and three fixed companions from one of a few sets, which is why many 
 | quiet floor, busy figures | attention goes where the action is |
 | one light direction | tiles look consistent |
 
-**Test:** fill your sprite with one colour. If it is still recognizable, the silhouette carries it.
+**Try this:** fill your sprite with one colour. If it is still recognizable, the silhouette carries it.
 
 ## Dithering
 
@@ -49,6 +56,8 @@ get native art.
 
 ## Animation
 
+You need far fewer frames than you might fear.
+
 | Frames | Use |
 |---|---|
 | 1 | things that only move |
@@ -60,6 +69,8 @@ Twelve principles of animation from Disney (Ollie Johnston and Frank Thomas, *Th
 hop. Frame time matters as much as frame count: the ledge engine switches the walk frame every fourth game frame.
 
 ## Sprite budgets and tricks
+
+Old machines draw only a few moving objects well. These tricks from the repository show how to stay within that.
 
 - Cellar Chase draws the map once with tiles and patches one cell when a dot is eaten; only three sprites move.
 - Starfall Guard draws invaders as background tiles, so the formation costs no sprite slots. Only six sprite slots are
@@ -78,8 +89,15 @@ The odd shapes come from fitting a fixed playfield into a particular screen and 
 
 ## Legal note
 
+A short but important note before you borrow anything.
+
 Art is protected by copyright even when the rules of a game are not. Tracing another game's sprite and recolouring it is
 copying. Draw your own, or use work whose licence you have read.
+
+## Your next step
+
+Draw one character at 16 x 16 pixels on squared paper, first as a plain silhouette. Show it to someone and ask what it
+is. If they know, you are well on your way. Chapter 21 puts your figures into a world.
 
 ## Further reading
 

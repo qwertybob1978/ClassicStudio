@@ -2,13 +2,13 @@
 
 [Back to chapter 17](../17-story.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course. It does not give
-away the answers of HCM.*
+Welcome. Stories in games are partly told and partly discovered, and your player does some of the telling. This page
+covers clue design, time and small screens. Do not worry about spoilers: it gives away none of the answers of HCM.
 
 ## Kinds of narrative in games
 
-Henry Jenkins, in "Game Design as Narrative Architecture" (2004), looks at games as designed spaces and names four ways in
-which they carry stories:
+Henry Jenkins, in "Game Design as Narrative Architecture" (2004), looks at games as designed spaces and names four ways
+in which they carry stories. You can mix them, and knowing the names helps you choose on purpose:
 
 | Kind | Meaning | Here |
 |---|---|---|
@@ -19,7 +19,8 @@ which they carry stories:
 
 ## Gates and graphs
 
-An adventure is a graph of things that unlock other things. Draw it; the drawing shows bottlenecks and dead ends.
+An adventure is a graph of things that unlock other things. Draw yours: the drawing shows you bottlenecks and dead ends
+before a player meets them.
 
 ```mermaid
 flowchart TD
@@ -32,7 +33,8 @@ flowchart TD
     E --> F
 ```
 
-The diagram is a simplified plan in the manner of HCM: two independent lines of inquiry meet at the single final act.
+This simplified plan, in the manner of HCM, has two separate lines of inquiry that meet at one final act, so a player
+who is stuck on one can work on the other.
 
 | Shape | Feel | Risk |
 |---|---|---|
@@ -52,7 +54,7 @@ want the players to reach, give at least three clues. HCM's manual applies the s
 least three independent clues for the medium and three for the computer, with 16 case-specific clues and nine neutral
 ones per case.
 
-Good clue sets:
+Three routes mean that one missed detail does not end the game. Good clue sets:
 
 - point to the answer together, not each alone;
 - include **elimination** (what it cannot be), as the computers on show do;
@@ -67,6 +69,8 @@ turns reading into deduction. The single attempt at the end then asks for confid
 strategy would be to read everything, and the game would be a search for text.
 
 ## Guessing
+
+Some players will guess, and it is better to plan for it than to be surprised.
 
 The case lists five media-and-computer pairs. With a free choice among several media and several computers, a pure guess
 rarely succeeds, but a player who knows one half can guess the other with far better odds, and can simply try again from
@@ -85,6 +89,11 @@ satisfaction, and players know it.
 Give people a voice with one habit each, and keep exhibits factual. HCM keeps its exhibit notes short and independently
 worded and credits its source, a matter of rights as well as style (see the
 [source note](../../../games/types/adventure/investigation/SOURCES.md)).
+
+## Your next step
+
+Choose one conclusion in your story and write three clues for it, each of a different kind. Give them to a friend one at
+a time and see when they understand. It is a lovely moment. Chapter 18 helps you show all this on the screen.
 
 ## Further reading
 

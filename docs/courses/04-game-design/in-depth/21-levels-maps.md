@@ -2,9 +2,12 @@
 
 [Back to chapter 21](../21-levels-maps.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. A map is where your rules come to life, and how you store it decides what is easy to change. This page compares
+ways of describing a world and shows how a program can check your levels for you. It is all extra reading.
 
 ## Ways to describe a world
+
+Choose by what your game needs to ask often, such as "what is here?" or "where can I go?".
 
 | Representation | Stores | Strength | Weakness |
 |---|---|---|---|
@@ -14,9 +17,9 @@
 | Line segments | edges | slopes and angles | collision mathematics |
 | Graph | places and links | adventures, routes | no geometry |
 
-Games mix them. Orbit Pinball keeps a tile map for what is **drawn** and a list of segments for what the ball **bounces
-off**, which gives smooth walls but means that moving a wall needs two edits. Every duplicated fact needs a check that the
-copies agree.
+You are free to mix them, and many games do. Orbit Pinball keeps a tile map for what is **drawn** and a list of segments
+for what the ball **bounces off**, which gives smooth walls but means that moving a wall needs two edits. Every
+duplicated fact needs a check that the copies agree.
 
 ## Sizes
 
@@ -32,6 +35,8 @@ If only four kinds of tile exist, two bits a cell suffice, at the cost of shifti
 
 ## Scrolling
 
+Scrolling looks simple and can be costly, so think about it before your levels grow.
+
 A screen larger than the view costs time to move. Old machines offer help of different kinds: hardware fine scrolling on
 the C64 and Amiga, a display start address on the PC, little on others. A software answer is to move the view in **whole
 cells**, as Orbit Pinball does, and to redraw only cells that changed by keeping a **shadow** copy of what is on screen.
@@ -39,7 +44,8 @@ Design follows: a camera that moves in steps must be predictable, and a fast bal
 
 ## Validation
 
-A check worth having answers "can this level be completed?" and tells the designer **where** it fails.
+A check worth having answers "can this level be completed?" and tells you **where** it fails, which saves you from
+playing every level after every edit.
 
 ```mermaid
 flowchart TD
@@ -51,7 +57,7 @@ flowchart TD
     U -->|yes| S["Save and export"]
 ```
 
-The diagram shows two stages of checking: first the form of the data, then whether every target can be reached.
+Your level is checked in two stages: first whether the data makes sense, then whether the player can reach every target.
 
 A **flood fill** visits the start, then every free neighbour of each visited cell, until nothing new appears. It takes
 time proportional to the number of cells. It proves connection, not playability: it ignores enemies, jump height and
@@ -71,6 +77,11 @@ for chase games, which need loops.
 Give levels names, as Depot Shift and the harbour charters do: names help testers report faults. Keep the order in the
 data, so that reordering is an edit, not a change of code. Save and replay a solution per level when you can; after an
 engine change you will know which levels broke.
+
+## Your next step
+
+Break one of your levels on purpose, for example by walling off a target, and see whether your check notices. If it does
+not, you have found your next small task. Chapter 22 adds sound to the world.
 
 ## Further reading
 

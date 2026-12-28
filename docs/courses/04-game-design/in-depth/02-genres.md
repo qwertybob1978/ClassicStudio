@@ -2,7 +2,9 @@
 
 [Back to chapter 2](../02-genres.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. Genre words seem obvious until you try to use them to make a decision. This page shows where they come from and
+what hides behind them, so that you can borrow what helps your game and leave the rest. It is all extra: the course
+works fine without it.
 
 ## What a genre label is for
 
@@ -18,10 +20,14 @@ questions at once:
 | sports, racing | the subject |
 | roguelike, "4X" | descent from particular ancestors |
 
-Since the questions are independent, games combine them freely, and arguments about which box a game belongs in are
-seldom worth having. The designer's question is narrower: *which expectations will my player bring?*
+Because the questions are independent, games combine them freely, so you can save your energy: arguments about which box
+a game belongs in are seldom worth having. Your question as a designer is narrower and far more useful: *which
+expectations will my player bring?*
 
 ## A short history of the main families
+
+You do not need to learn these dates. They are here so that you can look up where a kind of game came from and play an
+early example, which often shows the bare idea more clearly than a modern one.
 
 Dates are of first publication or release, and the list is selective.
 
@@ -43,6 +49,8 @@ show the same pattern, the second giving way to *first-person shooter*.
 
 ## Mechanics, dynamics, aesthetics
 
+Why learn three long words? Because they separate what you can change directly from what you only hope will happen.
+
 Robin Hunicke, Marc LeBlanc and Robert Zubek proposed the **MDA** model in a 2004 paper. It separates:
 
 - **Mechanics**: the rules and data.
@@ -55,8 +63,8 @@ flowchart LR
     M["Mechanics"] --> D["Dynamics"] --> A["Aesthetics"]
 ```
 
-The arrow shows the direction in which a designer builds: rules give rise to behaviour, which gives rise to experience.
-The player meets them in the opposite order, feeling first and understanding the rules last.
+Read the arrows as your direction of work: you write rules, they give rise to behaviour, and that gives rise to
+experience. Your player meets the three in the opposite order, feeling first and understanding the rules last.
 
 MDA explains why two games of one genre differ so much. Sunset Circuit and a racing simulator share a genre, but one aims
 at sensation and light challenge and the other at mastery of a model. It also explains why copying the mechanics of a
@@ -64,7 +72,8 @@ successful game often fails to copy its appeal: the dynamics depend on numbers a
 
 ## Verbs, and what hides behind them
 
-The core verb is a good first handle, but it is worth asking what the verb is *applied to*, and at what rate.
+The core verb is a good first handle. Go one step further and ask what your verb is *applied to*, and how often, because
+two games with the same verb can feel nothing alike.
 
 | Game | Verb | Object | Decisions per minute, roughly |
 |---|---|---|---|
@@ -79,10 +88,10 @@ who will enjoy a game, and it is what separates two games that share a verb.
 
 ## Archetypes as starting points
 
-The project's local planning note on game type coverage (it is not published with the repository) maps game types to archetypes such as
-`FIXED_ARCADE`, `PLATFORM`, `RACING_P3D` and `PINBALL`. An archetype here is an engineering thing as much as a design
-thing: a loop, a way of moving, a data layout and editors that fit. This is why the engine headers say which archetype
-they are.
+This repository sorts its games into archetypes such as `FIXED_ARCADE`, `PLATFORM`, `RACING_P3D` and `PINBALL`. An
+archetype here is an engineering thing as much as a design thing: a loop, a way of moving, a data layout and editors
+that fit. That is why the engine headers say which archetype they are, and why you can find a starting point by reading
+them.
 
 Choosing an archetype close to your idea buys you a tested skeleton. The price is that its assumptions come along.
 The maze engine moves actors at fixed pixel speeds and turns them only at cell centres; a game about slippery ice or
@@ -90,7 +99,8 @@ free movement would fight it at every step. Read the engine before you commit to
 
 ## Hybrids
 
-Mixing genres works when the two loops feed each other, and fails when they merely take turns. A useful test:
+Mixing genres works when the two loops feed each other, and fails when they merely take turns: the player then feels
+made to sit through one to reach the other. Test your mix like this:
 
 1. Does the result of loop A change the choices in loop B?
 2. Does the player ever wish to stay in A for the sake of B?
@@ -100,6 +110,12 @@ Mixing genres works when the two loops feed each other, and fails when they mere
 what a fight can cost you, and the danger of a destination decides whether its price is worth the trip. The design has
 a long ancestry in space trading games, of which *Elite* (1984, David Braben and Ian Bell) is the best known. Lantern
 Reach is an original game with its own content.
+
+## Your next step
+
+Write down the genre words a friend would use for your idea, and next to each the expectation it brings. Cross out the
+expectations you do not mean to meet, or plan how you will tell the player early. In chapter 3 you will look at the loop
+that has to keep those promises.
 
 ## Further reading
 

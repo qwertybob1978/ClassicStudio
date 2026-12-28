@@ -2,7 +2,9 @@
 
 [Back to chapter 11](../11-controls.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. Good controls are hardly noticed, and that is the compliment you are working towards. Here you can see the
+arithmetic behind a jump, some kind tricks that platform games use, and the odd habits of keyboards. Take what you need;
+none of it is required.
 
 ## The arithmetic of a jump
 
@@ -10,9 +12,10 @@
 of a pixel per frame. Each frame it adds `gravity` to the speed (with a largest falling speed of 40, that is 5 pixels a
 frame) and moves the hero that far, carrying the remainder to the next frame. Jumping sets the speed to `-jump_speed`.
 
-In continuous terms the height of a jump with launch speed v and gravity g is about v squared divided by 2g, and the time
-to the top about v divided by g. The engine works in whole steps, so the real figures differ a little. The table was
-computed by repeating the engine's arithmetic for a jump in open air, back to the starting height.
+You do not have to enjoy formulas to use this; the table after it is what counts. In continuous terms the height of a
+jump with launch speed v and gravity g is about v squared divided by 2g, and the time to the top about v divided by g.
+The engine works in whole steps, so the real figures differ a little. The table was computed by repeating the engine's
+arithmetic for a jump in open air, back to the starting height.
 
 | `jump_speed` | `gravity` | Height, pixels | Time in the air, frames |
 |---|---|---|---|
@@ -23,7 +26,7 @@ computed by repeating the engine's arithmetic for a jump in open air, back to th
 | 46 | 3 | 41 | 30 |
 | 32 | 2 | 30 | 31 |
 
-Three things follow.
+Three things follow, and they will help you tune your own jump.
 
 - Height grows with the **square** of the launch speed: a small change does a lot.
 - Gravity changes height **and** duration together. To change one and keep the other, change both numbers.
@@ -38,7 +41,8 @@ and the time to the top, and **calculate** speed and gravity from them: g = 2h /
 
 ## Forgiveness that players do not notice
 
-Widely used techniques in platform games, none of which this engine has at present:
+Players rarely jump at exactly the right moment, and these widely used tricks forgive them. This engine has none of them
+at present:
 
 | Name | What it does | Cost |
 |---|---|---|
@@ -48,10 +52,12 @@ Widely used techniques in platform games, none of which this engine has at prese
 | Fall faster | gravity is larger on the way down | one comparison |
 | Corner nudge | a head that clips a corner is moved past it | a few tests |
 
-The first two are about ten lines of C and make an excellent experiment. The engine's hit boxes already forgive: the hero
-is tested against walls at points one and six pixels into an eight-pixel cell.
+Do try one of the first two: each is about ten lines of C, and you will feel the difference at once. The engine's hit
+boxes already forgive: the hero is tested against walls at points one and six pixels into an eight-pixel cell.
 
 ## The keyboard is not a joystick
+
+This matters because a control that works in your head may not work on a real keyboard.
 
 Many of the repository's engines receive characters rather than "key is down" states. Hence rules such as "the cannon
 keeps moving until you press **S**" and "the keeper keeps going until a wall stops it". Pinball keeps a flipper up for a
@@ -76,8 +82,8 @@ stateDiagram-v2
     Falling --> Ground: feet meet solid
 ```
 
-The diagram shows the three states of the hero's vertical movement. A jump is accepted only in the state Ground. Coyote
-time would accept it for a few frames in Falling after an edge.
+Your hero is always in one of these three states, and a jump is accepted only in Ground. Coyote time would also accept
+it for a few frames in Falling, just after an edge.
 
 ## Fitts and Hick, briefly
 
@@ -91,6 +97,11 @@ like Metro Planner, where the mouse and the number keys reach the same ten tools
 The [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com) list among the basics: allow controls to be
 remapped, avoid requiring several keys at once or rapid repeated presses, and let the player adjust the speed where the
 game permits. A turn-based mode is the strongest form of the last.
+
+## Your next step
+
+Change `jump_speed` or `gravity`, play for two minutes and write down how it felt before you look at the numbers again.
+Trust your hands. Chapter 12 then builds levels around what your hero can do.
 
 ## Further reading
 

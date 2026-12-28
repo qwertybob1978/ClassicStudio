@@ -2,9 +2,12 @@
 
 [Back to chapter 22](../22-sound.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. Sound can tell your player things that the screen cannot, and even one voice can do a lot. This page covers the
+chips, the shape of a note, pitch, timing and rights. Listen along with the examples if you can; none of it is required.
 
 ## Sound hardware
+
+Look up your machine here before you compose, so that you do not write three parts for a single voice.
 
 | Device | How it makes sound | Voices |
 |---|---|---|
@@ -20,7 +23,8 @@ divided by the wanted frequency. Details are in the [PC sound reference](../../.
 
 ## Envelopes
 
-A note's loudness over time is its **envelope**, often described as attack, decay, sustain, release.
+A note's loudness over time is its **envelope**, often described as attack, decay, sustain, release. It is worth playing
+with, because it changes a sound's character more than you might expect.
 
 ```mermaid
 stateDiagram-v2
@@ -31,8 +35,8 @@ stateDiagram-v2
     Release --> [*]: silent
 ```
 
-The diagram shows the four stages of a note. A click or explosion has a sharp attack and no sustain; an organ has a long
-sustain.
+Every note passes through these four stages. A click or explosion has a sharp attack and no sustain, while an organ
+holds its sustain for a long time.
 
 ## Pitch
 
@@ -47,6 +51,8 @@ The repository's tunes count tempo in screen frames, written for 50 Hz, so a 60 
 avoids it, where the machine has one to spare.
 
 ## Sharing voices
+
+With few voices you have to choose what matters most at each moment.
 
 | Policy | Result |
 |---|---|
@@ -79,8 +85,14 @@ sources of its public-domain pieces; do the same.
 
 ## Listen, do not assume
 
-A sound document that passes its tests can still be wrong to the ear. Several manuals here say openly that their audio was
-checked by rendering tests and compiling, not by listening. Listen on the target before release.
+Please trust your ears over your tests here: a sound document that passes its tests can still be wrong to the ear.
+Several manuals here say openly that their audio was checked by rendering tests and compiling, not by listening. Listen
+on the target before release.
+
+## Your next step
+
+Make one effect in three versions by changing only its envelope, and ask a friend which one means "well done". You may
+be surprised by the answer. Chapter 23 returns to numbers and tables.
 
 ## Further reading
 

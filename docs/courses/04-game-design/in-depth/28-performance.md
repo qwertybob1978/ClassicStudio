@@ -2,7 +2,8 @@
 
 [Back to chapter 28](../28-performance.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. Making an old machine keep up is a puzzle, and many people find it one of the most enjoyable parts. This page
+shows how to set a budget, measure and only then improve. It is optional.
 
 ## Budgets first
 
@@ -12,15 +13,16 @@
 | 30 per second | 33 ms |
 | 10 per second | 100 ms |
 
-Divide the time among input, rules, drawing and sound, and measure which part overruns. A rate that stays at 25 feels
-better than one that swings between 15 and 60.
+Why start with a budget? It tells you when you may stop optimizing. Divide the time among input, rules, drawing and
+sound, and measure which part overruns. A rate that stays at 25 feels better than one that swings between 15 and 60.
 
 ## Measure
 
-Guesses about slow code are often wrong. The graphics backends can be built with `RETRO_FPS` to show a frame counter.
-Other simple tools: change the border colour at the start and end of a part, so that the band's height shows its cost
-(machines with a border register), or count timer ticks around it. Measure on the target, or on an emulator set to the
-real speed; a modern PC hides every problem.
+Please measure before you change anything, because guesses about slow code are often wrong, even for experienced
+programmers. The graphics backends can be built with `RETRO_FPS` to show a frame counter. Other simple tools: change the
+border colour at the start and end of a part, so that the band's height shows its cost (machines with a border
+register), or count timer ticks around it. Measure on the target, or on an emulator set to the real speed; a modern PC
+hides every problem.
 
 ## Moving fewer bytes
 
@@ -46,7 +48,7 @@ flowchart TD
     J --> C["Copy only those areas"]
 ```
 
-The diagram shows dirty-rectangle drawing: change, mark, merge, copy.
+With dirty rectangles you change the game, mark what moved, merge neighbouring cells and copy only those areas.
 
 ## Spreading work
 
@@ -55,6 +57,8 @@ budget of cells per call. Keep the last finished answer in use while building th
 looks like a reaction time.
 
 ## Cheaper arithmetic
+
+Try these only where your measurements point.
 
 - Look up sines, reciprocals and screen row addresses in tables.
 - Multiply by constants with shifts and adds where the compiler does not.
@@ -72,6 +76,8 @@ reduces this to near neighbours. For three ghosts, the simple loop is the right 
 
 ## The designer's levers
 
+Sometimes the best cure is a design change rather than cleverer code.
+
 | Lever | Saves |
 |---|---|
 | fewer moving things | drawing and logic |
@@ -84,6 +90,11 @@ reduces this to near neighbours. For three ghosts, the simple loop is the right 
 
 Donald Knuth's remark that premature optimization is the root of all evil comes with a second half that is often left out:
 the small critical part should not be passed up. Find it by measuring.
+
+## Your next step
+
+Time one part of your program, such as the drawing, and write the figure down. After one change, time it again. Seeing a
+number improve is a small reward worth having. Chapter 29 is about sharing what you made.
 
 ## Further reading
 

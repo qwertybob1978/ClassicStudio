@@ -2,12 +2,14 @@
 
 [Back to chapter 3](../03-core-loop.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. The core loop is the part of your game that your player will repeat more than anything else, so a little extra
+care here pays back many times. This page takes one real loop apart, down to the pixels. Read as much as you like;
+nothing later depends on it.
 
 ## Loops within loops
 
-*Core loop* is trade vocabulary rather than a theory with one author. It is most useful when drawn at several time
-scales, because a game can be excellent at one and empty at another.
+*Core loop* is trade vocabulary rather than a theory with one author. Draw yours at several time scales, because a game
+can be excellent at one and empty at another, and you will not notice if you only look at one.
 
 | Scale | Typical length | Cellar Chase | Metro Planner |
 |---|---|---|---|
@@ -17,8 +19,8 @@ scales, because a game can be excellent at one and empty at another.
 | Long term | days | a better score | the harder cities |
 
 A player forgives a weak long-term loop far more readily than a weak moment loop, since the moment loop is what they are
-doing nearly all the time. That ordering suggests an order of work: make ten seconds of play right before writing a
-second level.
+doing nearly all the time. So here is an order of work that will save you effort: make ten seconds of play right before
+you write a second level.
 
 ## The loop as a learning machine
 
@@ -36,8 +38,8 @@ flowchart LR
     E --> A
 ```
 
-The diagram shows a cycle: the player guesses, acts, sees the answer of the rules and corrects the guess. A loop stops
-being interesting when the last arrow carries nothing new. The cures follow from the diagram: change the situation (new
+Go round the circle once: your player guesses, acts, sees how the rules answer and corrects the guess. A loop stops
+being interesting when that last arrow carries nothing new. The cures follow from the circle: change the situation (new
 level), change the rules (new element) or raise the precision asked (more speed, less margin).
 
 ## Reading a real loop: the frame of Cellar Chase
@@ -67,17 +69,18 @@ sequenceDiagram
     V->>P: picture and sound
 ```
 
-The diagram shows one frame: the key only records a wish, the engine advances the world, and the view reads the result.
-The stored wish matters for the player's loop. A turn asked for slightly early is taken at the next opening, so the
-decision can be made before the keeper arrives. Without it, the player would have to hit a window of one frame, and the
-loop would be about reflexes instead of routes.
+Notice that the key press only records a wish; the engine then advances the world and the view reads the result. That
+stored wish matters for your player. A turn asked for slightly early is taken at the next opening, so the decision can
+be made before the keeper arrives. Without it, the player would have to hit a window of one frame, and the loop would be
+about reflexes instead of routes.
 
 ## Speed ratios are design
 
 The keeper moves two pixels a frame and a ghost one. A frightened ghost moves only every second frame. Fright lasts 300
 frames in the first cellar, 210 in the second and 120 in the third. With 8-pixel cells, the keeper can therefore cover
-about 75 cells during the first cellar's fright and about 30 during the third's, while the ghost flees at a quarter of
-the keeper's speed. These four numbers set the rhythm of the middle loop: when to take a lantern and how far to chase.
+about 75 cells during the first cellar's fright and about 30 during the third's, while a frightened ghost wanders at a
+quarter of the keeper's speed. These four numbers set the rhythm of the middle loop, and you can change the feel of the
+game by changing any of them: when to take a lantern and how far to chase.
 
 ## Turn-based and real-time loops
 
@@ -94,10 +97,13 @@ when the simulation is a single function called once a month, as here (`tick_mon
 
 ## Compulsion is not the same as interest
 
-Loops can be built to hold people by schedules of reward rather than by anything learnt. Psychologists following
-B. F. Skinner found that rewards given after an unpredictable number of responses produce especially persistent
-behaviour. Slot machines work in this way, and some games borrow it. A designer can ask a plain question of each loop:
-*would the player, knowing exactly how this works, still want it?* Chapter 15 returns to the subject.
+This part matters because you will have the power to keep people playing, and not every way of doing it is one you would
+be proud of.
+
+Loops can be built to hold people by schedules of reward rather than by anything learnt. Psychologists following B. F.
+Skinner found that rewards given after an unpredictable number of responses produce especially persistent behaviour.
+Slot machines work in this way, and some games borrow it. A designer can ask a plain question of each loop: *would your
+player, knowing exactly how this works, still want it?* Chapter 15 returns to the subject.
 
 ## A review checklist
 
@@ -106,6 +112,11 @@ behaviour. Slot machines work in this way, and some games borrow it. A designer 
 - How long is one turn of each loop? Time it; do not estimate.
 - What carries over from one turn to the next (position, resources, knowledge)?
 - What breaks the loop: a pause, an ending, a natural place to stop?
+
+## Your next step
+
+Time one turn of each of your loops with a watch, on paper if you have no program yet. Then answer the checklist above
+for the shortest loop only. Getting that one right is real progress, and chapter 4 will help you fill it with choices.
 
 ## Further reading
 

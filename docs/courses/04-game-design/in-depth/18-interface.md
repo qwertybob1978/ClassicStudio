@@ -2,12 +2,15 @@
 
 [Back to chapter 18](../18-interface.md) | [Course index](../README.md)
 
-*Background and reference for advanced readers. Nothing on this page is needed to finish the course.*
+Welcome. A clear screen lets your player think about the game instead of the display. Here you will find names for the
+parts of an interface, contrast figures and a short review list. Nothing here is required, but your players will feel it
+if you use some.
 
 ## Where interface information can live
 
 Erik Fagerholt and Magnus Lorentzon (in a 2009 thesis at Chalmers, *Beyond the HUD*) sort interface elements by two
-questions: is it part of the game's story world, and is it drawn in the game's space?
+questions, which you can ask of anything you put on screen: is it part of the game's story world, and is it drawn in the
+game's space?
 
 | | Drawn in the game space | Drawn flat on the screen |
 |---|---|---|
@@ -19,7 +22,8 @@ is plainly non-diegetic. Neither is better. Diegetic elements help the fantasy; 
 
 ## Visual hierarchy
 
-The eye goes first to what differs: in size, brightness, movement and isolation. Spend these in order of importance.
+The eye goes first to what differs in size, brightness, movement and isolation. You only have so much of each, so spend
+them in order of importance.
 
 | Priority | Examples | Treatment |
 |---|---|---|
@@ -36,9 +40,10 @@ The Web Content Accessibility Guidelines ask for a contrast ratio of at least **
 `(L1 + 0.05) / (L2 + 0.05)`, where L1 and L2 are the relative luminances of the lighter and darker colour. White on black
 is 21 to 1. Blue on black is very low, and blue text was a common mistake on home computers.
 
-Colour vision deficiency is common: about 8 in 100 men of Northern European descent, and far fewer women. The usual form
-confuses reds with greens. Test a screenshot in grey: if two things become the same, add shape, pattern or position. A
-1-bit edition is this test carried out for you.
+Please do check colour, because some of your players will not see it as you do. Colour vision deficiency is common:
+about 8 in 100 men of Northern European descent, and far fewer women. The usual form confuses reds with greens. Test a
+screenshot in grey: if two things become the same, add shape, pattern or position. A 1-bit edition is this test carried
+out for you.
 
 ## Text on old screens
 
@@ -64,8 +69,8 @@ stateDiagram-v2
     Result --> Title: menu
 ```
 
-The diagram shows a usual set of screens. Check that every screen has a way out, that "again" takes one key, and that no
-single accidental key throws a game away.
+Walk through your own version of this with a finger: every screen needs a way out, "again" should take one key, and no
+single accidental key should throw a game away.
 
 ## Heuristics for review
 
@@ -87,6 +92,12 @@ Orbit Pinball it is a flipper, so both mute with **X**. Show the key on screen w
 Choose line weights, fill patterns and a black rim around moving figures. Invert a region for selection. Keep the HUD in a
 fixed band separated by a line, so that the playfield behind it never fights the text. Use the whole native screen: more
 space, not larger pixels.
+
+## Your next step
+
+Take a screenshot of your game, turn it grey and ask someone what they would look at first. If the answer is not the
+most important thing, change one element and ask again. Chapter 19 looks behind the screen at how your files are
+arranged.
 
 ## Further reading
 
