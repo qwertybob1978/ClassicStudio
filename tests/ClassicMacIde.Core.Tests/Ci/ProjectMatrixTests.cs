@@ -8,6 +8,7 @@ using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Platforms.Source.Petwin;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Sound;
 using Xunit.Abstractions;
@@ -20,19 +21,31 @@ namespace ClassicMacIde.Core.Tests;
 /// folder. A failure never stops the run: every combination is reported as passed, failed or skipped.
 /// <list type="bullet">
 /// <item><c>CMS_PROJECT_MATRIX_ONLY</c>: comma-separated platform ids or <c>platform/profile</c> pairs.</item>
-/// <item><c>CMS_PROJECT_MATRIX_RUN=1</c>: also start each program; it passes if the emulator is still running
-/// after a few seconds. The screen is not inspected.</item>
+/// <item><c>CMS_PROJECT_MATRIX_RUN=1</c>: try to verify a first frame on supported emulators.</item>
+/// <item><c>CMS_PROJECT_MATRIX_GAMES=1</c>: include only the wizard's game templates.</item>
+/// <item><c>CMS_PROJECT_MATRIX_TEMPLATES</c>: comma-separated template ids.</item>
+/// <item><c>CMS_PROJECT_MATRIX_INVENTORY=1</c>: list combinations without building them.</item>
+/// <item><c>CMS_PROJECT_MATRIX_CAPTURES</c>: optional directory for verified VICE captures.</item>
 /// </list>
 /// </summary>
 public sealed class ProjectMatrixTests(ITestOutputHelper console)
 {
     private static readonly TimeSpan BuildLimit = TimeSpan.FromMinutes(15);
 
-    private sealed record Result(string Platform, string Profile, string Template, string Status, string Detail, double Seconds);
+    private sealed record Result(string Platform, string Profile, string Template, string Status, string Detail, double Seconds,
+        Evidence Evidence);
+
+    private sealed class Evidence
+    {
+        public string Build { get; set; } = "not tried";
+        public string Start { get; set; } = "not tried";
+        public string? Size { get; set; }
+        public double? StartupFramesPerSecond { get; set; }
+    }
 
     private sealed class Skip(string reason) : Exception(reason);
 
-    private sealed record Item(IRetroPlatform Platform, string Profile, string Template);
+    private sealed record Item(IRetroPlatform Platform, string Profile, string Template, RetroSoftwareType Type);
 
     [Fact]
     public void EveryWizardTemplateCreatesAndBuilds()
@@ -41,19 +54,33 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         Directory.CreateDirectory(report);
         var root = RetroCompileTests.RepoRoot();
         var only = Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_ONLY")?.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        var templates = Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_TEMPLATES")?.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        var games = Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_GAMES") == "1";
+        var inventory = Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_INVENTORY") == "1";
         var launch = Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_RUN") == "1";
         var items = Items()
             .Where(item => only is null || only.Contains(item.Platform.Id) || only.Contains($"{item.Platform.Id}/{item.Profile}"))
+            .Where(item => !games || item.Type == RetroSoftwareType.Game)
+            .Where(item => templates is null || templates.Contains(item.Template))
             .ToList();
+        Assert.NotEmpty(items);
         var results = new List<Result>();
+        if (inventory)
+        {
+            Write(report, items.Select(item => new Result(item.Platform.Id, item.Profile, item.Template, "skipped", "inventory", 0,
+                new Evidence())).ToArray());
+            return;
+        }
+
         foreach (var item in items)
         {
             var work = Directory.CreateTempSubdirectory("cms-matrix-");
+            var evidence = new Evidence();
             var clock = Stopwatch.StartNew();
             string status = "passed", detail = string.Empty;
             try
             {
-                detail = Check(item, work.FullName, root, launch);
+                detail = Check(item, work.FullName, root, launch, evidence);
             }
             catch (Skip skip)
             {
@@ -62,9 +89,10 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
             catch (Exception error)   // one broken template must not hide the others
             {
                 (status, detail) = ("failed", error.Message);
+                if (evidence.Build == "not tried") evidence.Build = "no";
             }
 
-            results.Add(new(item.Platform.Id, item.Profile, item.Template, status, detail, Math.Round(clock.Elapsed.TotalSeconds, 1)));
+            results.Add(new(item.Platform.Id, item.Profile, item.Template, status, detail, Math.Round(clock.Elapsed.TotalSeconds, 1), evidence));
             console.WriteLine($"{status,-7} {item.Platform.Id} {item.Profile} {item.Template} {detail}");
             Write(report, results);   // after every item, so a cancelled job still leaves a report
             try { work.Delete(recursive: true); }
@@ -87,12 +115,12 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         foreach (var template in platform.GetTemplates(version, hardware, type))
         {
             if (seen.Add($"{platform.Id}|{hardware.Id}|{template.Id}"))
-                yield return new(platform, hardware.Id, template.Id);
+                yield return new(platform, hardware.Id, template.Id, type);
         }
     }
 
     /// <summary>Creates and builds one combination; returns a note for the report.</summary>
-    private static string Check(Item item, string work, string root, bool launch)
+    private static string Check(Item item, string work, string root, bool launch, Evidence evidence)
     {
         if (item.Platform is not IDesignerPlatform platform) throw new Skip("the platform cannot create projects yet");
         var profile = platform.TargetProfiles.FirstOrDefault(p => p.Id == item.Profile) ?? TargetProfileCatalog.Find(item.Profile)
@@ -109,8 +137,12 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         var basic = language.Value.ValueKind == JsonValueKind.String &&
                     language.Value.GetString() == ClassicMacProject.BasicLanguage;
 
-        if (!basic && platform.Id == "mac") return BuildMac(directory, source, root);
-        if (!basic && platform.Id == "dos-x86") return BuildDos(directory, profile);
+        if (!basic && platform.Id is ("mac" or "dos-x86"))
+        {
+            var detail = platform.Id == "mac" ? BuildMac(directory, source, root) : BuildDos(directory, profile);
+            evidence.Build = "yes";
+            return detail;
+        }
 
         SourceBuildPlan plan;
         if (basic)
@@ -128,8 +160,11 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         Directory.CreateDirectory(Path.Combine(directory, "build"));
         foreach (var copy in plan.Copies) File.Copy(copy.Source, copy.Destination, overwrite: true);
         foreach (var content in plan.Files) File.WriteAllText(content.Path, content.Content);
-        foreach (var step in plan.Steps)
+        Cc65GameEvidence? linker = null;
+        var vicMemoryStart = VicMemoryStart(profile, source, item.Template);
+        foreach (var original in plan.Steps)
         {
+            var (step, map) = item.Type == RetroSoftwareType.Game ? Cc65GameEvidence.AddTo(original) : (original, null);
             var start = new ProcessStartInfo(step.FileName) { WorkingDirectory = step.WorkingDirectory };
             foreach (var argument in step.Arguments) start.ArgumentList.Add(argument);
             if (step.Environment is not null)
@@ -137,23 +172,66 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
                 foreach (var (key, value) in step.Environment) start.Environment[key] = value;
             }
 
-            Run(start);
+            Run(start, step.StdinFile);
+            if (map is not null)
+            {
+                evidence.Size = "no";
+                evidence.Size = map.CheckSize(vicMemoryStart);
+                linker = map;
+            }
         }
 
         foreach (var action in plan.PostSteps ?? []) action();
         if (!File.Exists(plan.ProgramPath)) throw new InvalidOperationException("no program was produced");
+        evidence.Build = "yes";
         if (!launch) return "built";
         if (plan.RunnerPlatformId is null) return "built (the IDE has no emulator for it)";
-        return Launch(plan, profile, directory, root);
+        return Launch(plan, profile, directory, root, item.Template, linker, evidence);
     }
 
-    private static string Launch(SourceBuildPlan plan, MacTargetProfile profile, string directory, string root)
+    private static int? VicMemoryStart(MacTargetProfile profile, string source, string template)
+    {
+        if (!File.Exists(Path.Combine(source, "retro_gfx_c64.c"))) return null;
+        if (template == MarsProjectAssets.LargeTemplateId) return 0xc800;
+        // The small Mars renderer has a different character/sprite layout and rejects the exact
+        // reservation address too, so count one fewer byte than its first reserved address.
+        if (File.Exists(Path.Combine(source, "mars_edition.h")))
+        {
+            if (profile.PlatformId == PlatformFamily.UltimateId) return 0xc33f;
+            return C128Native.IsNative(profile.Id) ? 0xaf7f : 0x9fff;
+        }
+        return 0x8800;
+    }
+
+    private static string Launch(SourceBuildPlan plan, MacTargetProfile profile, string directory, string root,
+        string template, Cc65GameEvidence? linker, Evidence evidence)
     {
         var runner = EmulatorRunners.All.FirstOrDefault(r => r.PlatformId == plan.RunnerPlatformId && r.Supports(profile));
         var executable = runner?.Locate(root);
         if (runner is null || executable is null) return "built; not started: no emulator";
         var command = runner.CreateLaunch(executable, new EmulatorRunRequest(directory, plan.EmulatorPath, profile,
             plan.SystemDiskPath, CartridgePath: plan.CartridgePath));
+        if (runner is ViceRunner && profile.PlatformId is ("c64" or "c64u") &&
+            command.Arguments.Contains("-autostart") && plan.EmulatorPath.EndsWith(".prg", StringComparison.OrdinalIgnoreCase) &&
+            linker?.Label("_retro_gfx_present") is { } frame)
+        {
+            evidence.Start = "no";
+            var cyclesPerSecond = C64Graphics.VicModelForProfile(profile.Id) switch
+            {
+                "6567" or "6567r56a" or "8562" => 1_022_727.0,
+                "6572" => 1_023_440.0,
+                _ => 985_248.0,
+            };
+            var captures = Environment.GetEnvironmentVariable("CMS_PROJECT_MATRIX_CAPTURES");
+            var image = string.IsNullOrWhiteSpace(captures) ? null : Path.Combine(captures, $"{profile.Id}-{template}.png");
+            evidence.StartupFramesPerSecond = Math.Round(ViceGameStart.Run(command, directory, frame, cyclesPerSecond, image), 2);
+            evidence.Start = $"yes, {runner.DisplayName}, {DateTime.UtcNow:yyyy-MM-dd}";
+            return $"built; first frame in {runner.DisplayName}, {evidence.StartupFramesPerSecond} frames/s during startup sample";
+        }
+
+        if (linker is not null)
+            return $"built; {runner.DisplayName} first-frame check unavailable for this edition";
+
         var start = new ProcessStartInfo(command.FileName) { WorkingDirectory = command.WorkingDirectory, UseShellExecute = false };
         foreach (var argument in command.Arguments) start.ArgumentList.Add(argument);
         using var process = Process.Start(start) ?? throw new InvalidOperationException("the emulator did not start");
@@ -161,7 +239,7 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         {
             if (process.WaitForExit(TimeSpan.FromSeconds(8)) && process.ExitCode != 0)
                 throw new InvalidOperationException($"{runner.DisplayName} exited with code {process.ExitCode}");
-            return $"built and started in {runner.DisplayName} (screen not checked)";
+            return $"built; {runner.DisplayName} process launched (first frame unverified)";
         }
         finally
         {
@@ -220,26 +298,39 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
     }
 
     /// <summary>Runs a build step; a non-zero exit or a hang fails with the lines that name an error.</summary>
-    private static void Run(ProcessStartInfo start)
+    private static void Run(ProcessStartInfo start, string? stdinFile = null)
     {
         start.UseShellExecute = false;
         start.CreateNoWindow = true;
         start.RedirectStandardOutput = true;
         start.RedirectStandardError = true;
+        start.RedirectStandardInput = stdinFile is not null;
         using var process = Process.Start(start) ?? throw new InvalidOperationException("could not start " + start.FileName);
         var output = process.StandardOutput.ReadToEndAsync();
         var errors = process.StandardError.ReadToEndAsync();
+        var input = stdinFile is null ? Task.CompletedTask : CopyInput(stdinFile, process);
         if (!process.WaitForExit(BuildLimit))
         {
             process.Kill(entireProcessTree: true);
             throw new TimeoutException($"{Path.GetFileName(start.FileName)} did not finish in {BuildLimit.TotalMinutes} minutes");
         }
 
-        if (process.ExitCode == 0) return;
+        if (process.ExitCode == 0)
+        {
+            input.GetAwaiter().GetResult();
+            return;
+        }
         var lines = (output.Result + "\n" + errors.Result).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         var telling = lines.Where(l => Regex.IsMatch(l, "error|overflow|not found|missing", RegexOptions.IgnoreCase)).Take(5).ToArray();
         throw new InvalidOperationException($"{Path.GetFileName(start.FileName)} exit {process.ExitCode}: " +
             string.Join(" | ", telling.Length > 0 ? telling : lines.TakeLast(5)));
+
+        static async Task CopyInput(string path, Process process)
+        {
+            await using var file = File.OpenRead(path);
+            await using var input = process.StandardInput.BaseStream;
+            await file.CopyToAsync(input);
+        }
     }
 
     private static void Write(string folder, IReadOnlyList<Result> results)
@@ -258,9 +349,10 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
                 r.Status == "failed" ? new XElement("failure", new XAttribute("message", Clean(r.Detail))) : null,
                 r.Status == "skipped" ? new XElement("skipped", new XAttribute("message", Clean(r.Detail))) : null)));
         new XDocument(new XElement("testsuites", suite)).Save(Path.Combine(folder, "projects.junit.xml"));
-        var text = new StringBuilder("# New Project templates\n\n| Platform | Profile | Template | Result | Detail |\n|---|---|---|---|---|\n");
+        var text = new StringBuilder("# New Project templates\n\n| Platform | Profile | Template | Result | Build | Start | Size | Startup frames/s | Detail |\n|---|---|---|---|---|---|---|---|---|\n");
         foreach (var r in results.OrderBy(r => r.Status == "failed" ? 0 : r.Status == "skipped" ? 1 : 2))
-            text.Append($"| {r.Platform} | {r.Profile} | {r.Template} | {r.Status} | {Clean(r.Detail).Replace("|", "/")} |\n");
+            text.Append(FormattableString.Invariant(
+                $"| {r.Platform} | {r.Profile} | {r.Template} | {r.Status} | {r.Evidence.Build} | {r.Evidence.Start} | {r.Evidence.Size ?? "not tried"} | {r.Evidence.StartupFramesPerSecond} | {Clean(r.Detail).Replace("|", "/")} |\n"));
         File.WriteAllText(Path.Combine(folder, "projects.md"), text.ToString());
 
         static string Clean(string value) =>

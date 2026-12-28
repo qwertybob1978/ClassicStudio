@@ -174,6 +174,8 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
         [EditorIds.Level, EditorIds.Tiles, EditorIds.Sprites, EditorIds.Palette, EditorIds.Data, EditorIds.Scene, EditorIds.Sound, EditorIds.Config]);
     public static GameProfile GridTactics { get; } = new("TACTICS_GRID", "Grid tactics",
         [EditorIds.Level, EditorIds.Tiles, EditorIds.Sprites, EditorIds.Palette, EditorIds.Data, EditorIds.Sound, EditorIds.Config]);
+    public static GameProfile Artillery { get; } = new("artillery", "Turn-based artillery",
+        [EditorIds.Level, EditorIds.Sprites, EditorIds.Data]);
     public static GameProfile Fighting { get; } = new("FIGHTING", "Fighting",
         [EditorIds.Sprites, EditorIds.Palette, EditorIds.Data, EditorIds.Animation, EditorIds.Sound, EditorIds.Config]);
     public static GameProfile Stealth { get; } = new("STEALTH", "Stealth",
@@ -187,7 +189,7 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
     public static GameProfile Terrain3D { get; } = new("terrain-3d", "First person landscape",
         [EditorIds.Terrain, EditorIds.Sprites, EditorIds.Palette, EditorIds.Data, EditorIds.Charset]);
 
-    public static IReadOnlyList<GameProfile> All { get; } = [Terrain3D, Puzzle, Sports, Management, Strategy, RealTime, Arcade, Platform, Scroller, TopDown, Pinball, Board, Adventure, MuseumMystery, Racing, TextGame, Vector, Roguelike, PartyRpg, GridTactics, Fighting, Stealth, Rts, SpaceTrader, Bomber];
+    public static IReadOnlyList<GameProfile> All { get; } = [Terrain3D, Puzzle, Sports, Management, Strategy, RealTime, Arcade, Platform, Scroller, TopDown, Pinball, Board, Adventure, MuseumMystery, Racing, TextGame, Vector, Roguelike, PartyRpg, GridTactics, Artillery, Fighting, Stealth, Rts, SpaceTrader, Bomber];
 
     /// <summary>Recognises the game from the workspace files; a plain portable game is a grid puzzle.</summary>
     public static GameProfile? Detect(string projectDirectory, string sourceFolder)
@@ -239,6 +241,7 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
         if (Engine("mars_engine.h") || HasAsset(projectDirectory, sourceFolder, TechDocument.FileExtension)) return Rts;
         if (Engine("bellroot_engine.h")) return PartyRpg;
         if (Engine("floodplain_engine.h")) return GridTactics;
+        if (Engine(Source.CraterProjectAssets.EngineFile)) return Artillery;
         if (Engine("kiln_circuit_engine.h")) return Fighting;
         if (Engine("glass_archive_engine.h")) return Stealth;
         if (Engine("hcm_engine.h")) return MuseumMystery;

@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "platformId": "generic",
+  "palette": [
+    "#000000",
+    "#FFFFFF",
+    "#813338",
+    "#75CEC8",
+    "#8E3C97",
+    "#56AC4D",
+    "#2E2C9B",
+    "#EDF171",
+    "#8E5029",
+    "#553800",
+    "#C46C71",
+    "#4A4A4A",
+    "#7B7B7B",
+    "#A9FF9F",
+    "#706DEB",
+    "#B2B2B2",
+    "#FF00FF"
+  ],
+  "sprites": [
+    {
+      "name": "tank_ochre",
+      "width": 8,
+      "height": 8,
+      "colorMode": "indexed-16+key",
+      "colorCount": 17,
+      "frames": [
+        "EBAQEBAQEBAQEBAICBAQEBAQEAgIEBAQEBAICAgIEBAQCAgICAgIEAgICAgICAgIDw8IDw8IDw8QDw8QEA8PEA=="
+      ],
+      "animations": []
+    },
+    {
+      "name": "tank_teal",
+      "width": 8,
+      "height": 8,
+      "colorMode": "indexed-16+key",
+      "colorCount": 17,
+      "frames": [
+        "EBAQEBAQEBAQEBADAxAQEBAQEAMDEBAQEBADAwMDEBAQAwMDAwMDEAMDAwMDAwMDDw8DDw8DDw8QDw8QEA8PEA=="
+      ],
+      "animations": []
+    },
+    {
+      "name": "tank_lilac",
+      "width": 8,
+      "height": 8,
+      "colorMode": "indexed-16+key",
+      "colorCount": 17,
+      "frames": [
+        "EBAQEBAQEBAQEBAEBBAQEBAQEAQEEBAQEBAEBAQEEBAQBAQEBAQEEAQEBAQEBAQEDw8EDw8EDw8QDw8QEA8PEA=="
+      ],
+      "animations": []
+    },
+    {
+      "name": "tank_cream",
+      "width": 8,
+      "height": 8,
+      "colorMode": "indexed-16+key",
+      "colorCount": 17,
+      "frames": [
+        "EBAQEBAQEBAQEBAHBxAQEBAQEAcHEBAQEBAHBwcHEBAQBwcHBwcHEAcHBwcHBwcHDw8HDw8HDw8QDw8QEA8PEA=="
+      ],
+      "animations": []
+    },
+    {
+      "name": "shell",
+      "width": 8,
+      "height": 8,
+      "colorMode": "indexed-16+key",
+      "colorCount": 17,
+      "frames": [
+        "EBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAQEQEBAQEBABARAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEA=="
+      ],
+      "animations": []
+    },
+    {
+      "name": "impact",
+      "width": 8,
+      "height": 8,
+      "colorMode": "indexed-16+key",
+      "colorCount": 17,
+      "frames": [
+        "EBAQCgoQEBAQChAQEBAKEBAQChAQChAQCgoQCgoQCgoKChAKChAKChAQChAQChAQEAoQEBAQChAQEBAKChAQEA=="
+      ],
+      "animations": []
+    },
+    {
+      "name": "sky",
+      "width": 8,
+      "height": 8,
+      "colorMode": "indexed-16+key",
+      "colorCount": 17,
+      "frames": [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      ],
+      "animations": []
+    },
+    {
+      "name": "soil",
+      "width": 8,
+      "height": 8,
+      "colorMode": "indexed-16+key",
+      "colorCount": 17,
+      "frames": [
+        "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQ=="
+      ],
+      "animations": []
+    }
+  ]
+}

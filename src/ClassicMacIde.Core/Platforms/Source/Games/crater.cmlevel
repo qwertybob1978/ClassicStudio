@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "crater",
+  "arrayName": "crater_level",
+  "width": 32,
+  "height": 16,
+  "tileWidth": 8,
+  "tileHeight": 8,
+  "tileSet": "crater.cmsprites",
+  "encoding": "Bytes",
+  "gridValidation": false,
+  "tiles": [
+    {
+      "name": "sky",
+      "value": 0,
+      "art": 6
+    },
+    {
+      "name": "soil",
+      "value": 1,
+      "art": 7,
+      "solid": true
+    }
+  ],
+  "cells": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAEBAQEBAQAAAAAAAAEBAQAAAAABAQEBAQEAAAAAAAABAQEBAQEBAQAAAAABAQEBAQABAQEBAQEBAQEBAAAAAQEBAQEBAQEBAQAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+  "objects": [
+    {
+      "kind": "crew",
+      "x": 4,
+      "y": 10,
+      "start": true
+    },
+    {
+      "kind": "crew",
+      "x": 11,
+      "y": 13,
+      "start": true
+    },
+    {
+      "kind": "crew",
+      "x": 21,
+      "y": 11,
+      "start": true
+    },
+    {
+      "kind": "crew",
+      "x": 28,
+      "y": 10,
+      "start": true
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 ﻿using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Data;
 using ClassicMacIde.Core.Sound;
+using ClassicMacIde.Core.Testing;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -141,7 +142,9 @@ internal static class PortableGameTemplate
         [HarborGraphics, WatershedGraphics, TouchlineGraphics, DepotGraphics, Maze, Arcade, Ledge, Canyon, Crypt, Comet, Race, Pinball, ToGraphics(Hcm),
          VectorArena, ToGraphics(CryptDelve), ToGraphics(PongDuel), Metro, ToGraphics(Bellroot), ToGraphics(Floodplain), ToGraphics(Kiln), ToGraphics(Glass), .. TableGames.Select(ToGraphics),
          new(MarsId + GraphicsSuffix, "Mars Conquest (graphics)", "Prospect the Red Plain, build a legion, and face the Ceres Syndicate in two real-time campaigns.", RetroSoftwareType.Game),
-         Lantern, Thistle];
+         Lantern, Thistle,
+         new(CraterProjectAssets.Id + GraphicsSuffix, "Crater Duel (graphics)",
+             "Aim across a changing ridge and compete for the Copper Cup with two to four local crews.", RetroSoftwareType.Game)];
 
     private static RetroProjectTemplate ToGraphics(RetroProjectTemplate text) => new(
         text.Id + GraphicsSuffix, text.DisplayName + " (graphics)",
@@ -155,7 +158,7 @@ internal static class PortableGameTemplate
     internal static bool IsGame(string templateId) => CppEditions.Handles(templateId) ? IsGame(CppEditions.BaseTemplate(templateId))
         : LinkEditions.Handles(templateId) ? IsGame(LinkEditions.BaseTemplate(templateId)) : IsGraphics(templateId)
         ? BaseId(templateId) is HarborId or WatershedId or TouchlineId or DepotId or "cellar-chase" or ArcadeBaseId or LedgeBaseId or CanyonBaseId or CryptBaseId or CometBaseId or RaceBaseId or PinballBaseId or HcmId or FlipId or TwentyOneId or ReelsId
-            or VectorArenaId or CryptDelveId or PongDuelId or MetroId or BellrootId or FloodplainId or KilnId or GlassId or MarsId or LanternId or ThistleId
+            or VectorArenaId or CryptDelveId or PongDuelId or MetroId or BellrootId or FloodplainId or KilnId or GlassId or MarsId or LanternId or ThistleId or CraterProjectAssets.Id
         : templateId is PuzzleId or HarborId or WatershedId or TouchlineId or DepotId or HcmId or CryptDelveId or PongDuelId or BellrootId or FloodplainId or FlipId or TwentyOneId or ReelsId;
 
     /// <summary>
@@ -210,6 +213,9 @@ internal static class PortableGameTemplate
     /// </summary>
     internal static bool Fits(string templateId, string platformId, string? hardwareId = null)
     {
+        if (BaseId(templateId) == CraterProjectAssets.Id)
+            return platformId == "c64" && hardwareId == "c64-pal";
+
         // The ST's monochrome monitor gets no dithered copies of the colour art: only the games with native 1-bit art
         // (and those drawn with lines and text) and Mars Conquest run full screen there.
         if (platformId == AtariSt.Id && AtariSt.IsMono(hardwareId) && IsGraphics(templateId) && BaseId(templateId) != MarsId &&
@@ -314,6 +320,8 @@ internal static class PortableGameTemplate
             CryptDelveId => ["crypt_delve_main.c", "crypt_delve_engine.h", "retro_gen.h", "retro_gen.c"],
             PongDuelId => ["pong_duel_main.c", "pong_duel_engine.h", "retro_input.h", "retro_input.c", "retro_options.c"],
             MarsId => ["mars_main.c", "mars_engine.h", "mars_ai.h", "mars_flow.h", "mars_view.h", "mars_save.h", "retro_input.h", "retro_input.c"],
+            CraterProjectAssets.Id => ["crater_main.c", "crater_engine.c", CraterProjectAssets.EngineFile,
+                CraterProjectAssets.LevelFile, CraterProjectAssets.DataFile, CraterProjectAssets.ArtFile],
             MetroId => ["metro_main.c", "metro_engine.h", "metro_gfx.h"],
             PinballBaseId => ["pinball_main.c", "pinball_engine.h", "pinball.cmdata"],
             HcmId => ["hcm_main.c", "hcm_engine.h", "hcm.cmdata", "hcm_rooms.cmscene",
@@ -359,6 +367,14 @@ internal static class PortableGameTemplate
                 ?? throw new InvalidOperationException($"Missing game template resource '{fileName}'.");
             using var reader = new StreamReader(stream);
             sources.Add(fileName.EndsWith("_main.c", StringComparison.Ordinal) ? "main.c" : fileName, reader.ReadToEnd());
+        }
+        if (baseId == CraterProjectAssets.Id)
+        {
+            CraterProjectAssets.AddHeaders(sources);
+            foreach (var script in GameTestGenerator.ForGame(GameTestGames.Find(baseId)!, sources))
+                sources[script.Name + GameTestScript.FileExtension] = script.ToJson();
+            if (backend == "retro_gfx_c64.c")
+                sources[backend] = "#define RETRO_C64_MAX_TILES 8\n#define RETRO_C64_HIRES 1\n" + sources[backend];
         }
         if (baseId == "cellar-chase")
         {
@@ -571,7 +587,7 @@ internal static class PortableGameTemplate
         CryptBaseId => ["crypt_gfx.h", "crypt.cmsprites"],
         CometBaseId => ["comet_gfx.h", "comet.cmsprites"],
         RaceBaseId => ["race_gfx.h", "race.cmsprites"],
-        VectorArenaId or CryptDelveId or PongDuelId or MetroId or BellrootId or FloodplainId or KilnId or GlassId or MarsId or LanternId or ThistleId => [],
+        VectorArenaId or CryptDelveId or PongDuelId or MetroId or BellrootId or FloodplainId or KilnId or GlassId or MarsId or LanternId or ThistleId or CraterProjectAssets.Id => [],
         PinballBaseId => ["pinball_gfx.h", "pinball.cmsprites"],
         HcmId => ["hcm_gfx.h", "hcm_font.h", "hcm_art.cmsprites"],
         FlipId => ["flip_gfx.h", "flip_art.h", "flip.cmsprites"],

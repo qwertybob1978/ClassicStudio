@@ -8,6 +8,26 @@ public sealed class EditorLayoutTests
 {
     private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "msx"];
 
+    [Fact]
+    public void CraterDuelShowsTheEditorsForItsAssets()
+    {
+        var folder = Directory.CreateTempSubdirectory("cms-crater-layout-");
+        try
+        {
+            ExampleGames.Create("c64", "crater-duel+gfx", folder.FullName, "c64-pal");
+            var profile = GameProfile.Detect(folder.FullName, "src");
+            Assert.Equal(GameProfile.Artillery, profile);
+            var layout = EditorLayouts.Defaults("c64", ProjectKind.Game, profile, "c64-pal");
+            Assert.True(layout.Has(EditorIds.Level) && layout.Has(EditorIds.Sprites) && layout.Has(EditorIds.Data));
+            Assert.True(layout.Has(EditorIds.Tests));
+            Assert.False(layout.Has(EditorIds.Tech) || layout.Has(EditorIds.Scene) || layout.Has(EditorIds.Rules));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData("c64", "c64-pal", true, true)]
     [InlineData("c64", "c128-native-40", true, true)]
@@ -320,7 +340,7 @@ public sealed class EditorLayoutTests
         GameProfile[] spatial = [GameProfile.Puzzle, GameProfile.Strategy, GameProfile.RealTime,
             GameProfile.Platform, GameProfile.Scroller, GameProfile.TopDown, GameProfile.Pinball,
             GameProfile.Roguelike, GameProfile.PartyRpg, GameProfile.GridTactics, GameProfile.Stealth, GameProfile.Rts,
-            GameProfile.SpaceTrader, GameProfile.Bomber];
+            GameProfile.SpaceTrader, GameProfile.Bomber, GameProfile.Artillery];
         foreach (var platform in Platforms)
         {
             Assert.True(EditorLayouts.Capabilities(platform).Level);
@@ -616,6 +636,7 @@ public sealed class EditorLayoutTests
                         "hcm" => GameProfile.MuseumMystery,
                         "bellroot-caravan" => GameProfile.PartyRpg,
                         "floodplain-signals" => GameProfile.GridTactics,
+                        "crater-duel" => GameProfile.Artillery,
                         "mars-conquest" => GameProfile.Rts,
                         "kiln-circuit" => GameProfile.Fighting,
                         "glass-archive" => GameProfile.Stealth,

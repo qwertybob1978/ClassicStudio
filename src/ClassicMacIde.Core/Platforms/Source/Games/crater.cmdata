@@ -1,0 +1,375 @@
+{
+  "Format": "cmdata",
+  "Version": 1,
+  "Enums": [],
+  "Tables": [
+    {
+      "Name": "duel_rules",
+      "Columns": [
+        {
+          "Name": "armour",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 255
+        },
+        {
+          "Name": "rounds",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 10
+        },
+        {
+          "Name": "turn_limit",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 255
+        },
+        {
+          "Name": "credits",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 255
+        },
+        {
+          "Name": "reward",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 255
+        },
+        {
+          "Name": "gravity",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 255
+        },
+        {
+          "Name": "wind",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 31
+        },
+        {
+          "Name": "base_height",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 63
+        },
+        {
+          "Name": "hill_height",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 63
+        },
+        {
+          "Name": "hill_spacing",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 127
+        },
+        {
+          "Name": "seed",
+          "Type": "UInt16",
+          "Min": 0,
+          "Max": 65535
+        }
+      ],
+      "Rows": [
+        [
+          "32",
+          "3",
+          "18",
+          "12",
+          "1",
+          "29",
+          "9",
+          "13",
+          "28",
+          "21",
+          "1409"
+        ]
+      ]
+    },
+    {
+      "Name": "duel_shells",
+      "Columns": [
+        {
+          "Name": "name",
+          "Type": "String"
+        },
+        {
+          "Name": "radius",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 64
+        },
+        {
+          "Name": "damage",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 255
+        },
+        {
+          "Name": "price",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 255
+        }
+      ],
+      "Rows": [
+        [
+          "Pebble",
+          "10",
+          "40",
+          "0"
+        ],
+        [
+          "Kiln",
+          "16",
+          "58",
+          "18"
+        ],
+        [
+          "Sinker",
+          "22",
+          "46",
+          "26"
+        ]
+      ]
+    },
+    {
+      "Name": "duel_crews",
+      "Columns": [
+        {
+          "Name": "name",
+          "Type": "String"
+        },
+        {
+          "Name": "colour",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 15
+        }
+      ],
+      "Rows": [
+        [
+          "Ochre",
+          "8"
+        ],
+        [
+          "Teal",
+          "3"
+        ],
+        [
+          "Lilac",
+          "4"
+        ],
+        [
+          "Cream",
+          "7"
+        ]
+      ]
+    },
+    {
+      "Name": "duel_keys",
+      "Columns": [
+        {
+          "Name": "left",
+          "Type": "String"
+        },
+        {
+          "Name": "right",
+          "Type": "String"
+        },
+        {
+          "Name": "rise",
+          "Type": "String"
+        },
+        {
+          "Name": "lower",
+          "Type": "String"
+        },
+        {
+          "Name": "less",
+          "Type": "String"
+        },
+        {
+          "Name": "more",
+          "Type": "String"
+        },
+        {
+          "Name": "select",
+          "Type": "String"
+        },
+        {
+          "Name": "mute",
+          "Type": "String"
+        },
+        {
+          "Name": "quit",
+          "Type": "String"
+        },
+        {
+          "Name": "random",
+          "Type": "String"
+        },
+        {
+          "Name": "restart",
+          "Type": "String"
+        },
+        {
+          "Name": "confirm",
+          "Type": "String"
+        },
+        {
+          "Name": "cpu",
+          "Type": "String"
+        },
+        {
+          "Name": "pass",
+          "Type": "String"
+        }
+      ],
+      "Rows": [
+        [
+          "A",
+          "D",
+          "W",
+          "S",
+          "-",
+          "+",
+          "X",
+          "M",
+          "Q",
+          "G",
+          "R",
+          " ",
+          "C",
+          "P"
+        ]
+      ]
+    },
+    {
+      "Name": "duel_text",
+      "Columns": [
+        {
+          "Name": "id",
+          "Type": "String"
+        },
+        {
+          "Name": "line",
+          "Type": "String"
+        }
+      ],
+      "Rows": [
+        [
+          "title",
+          "CRATER DUEL / COPPER CUP"
+        ],
+        [
+          "setup",
+          "SPACE: PLAY  2-4: CREWS"
+        ],
+        [
+          "survey",
+          "SURVEYED RIDGE"
+        ],
+        [
+          "generated",
+          "SEEDED HILLS"
+        ],
+        [
+          "shop",
+          "BETWEEN ROUNDS"
+        ],
+        [
+          "draw",
+          "CUP DRAWN"
+        ],
+        [
+          "win",
+          "CUP WINNER"
+        ],
+        [
+          "again",
+          "R: REMATCH  Q: EXIT"
+        ],
+        [
+          "invalid",
+          "CHECK MATCH DATA"
+        ],
+        [
+          "confirm",
+          "SPACE"
+        ]
+      ],
+      "KeyColumn": "id"
+    },
+    {
+      "Name": "duel_colours",
+      "Columns": [
+        {
+          "Name": "sky",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 15
+        },
+        {
+          "Name": "subsoil",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 15
+        },
+        {
+          "Name": "ridge",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 15
+        },
+        {
+          "Name": "hud",
+          "Type": "UInt8",
+          "Min": 0,
+          "Max": 15
+        }
+      ],
+      "Rows": [
+        [
+          "0",
+          "9",
+          "8",
+          "7"
+        ]
+      ]
+    },
+    {
+      "Name": "duel_effects",
+      "Columns": [
+        {
+          "Name": "fire",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 127
+        },
+        {
+          "Name": "impact",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 127
+        },
+        {
+          "Name": "frames",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 60
+        }
+      ],
+      "Rows": [
+        [
+          "59",
+          "36",
+          "4"
+        ]
+      ]
+    }
+  ]
+}

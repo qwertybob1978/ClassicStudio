@@ -19,56 +19,57 @@
 <td align="center"><a href="comet-courier/README.md"><img src="comet-courier/thumbnail.png" width="240" alt="Comet Courier (graphics)"><br>Comet Courier (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="crater-duel/README.md"><img src="crater-duel/thumbnail.png" width="240" alt="Crater Duel (graphics)"><br>Crater Duel (graphics)</a></td>
 <td align="center"><a href="crypt-delve/README.md"><img src="crypt-delve/thumbnail.png" width="240" alt="Crypt Delve (graphics)"><br>Crypt Delve (graphics)</a></td>
 <td align="center"><a href="depot-shift/README.md"><img src="depot-shift/thumbnail.png" width="240" alt="Depot Shift (graphics)"><br>Depot Shift (graphics)</a></td>
-<td align="center"><a href="ember-ledges/README.md"><img src="ember-ledges/thumbnail.png" width="240" alt="Ember Ledges (graphics)"><br>Ember Ledges (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="ember-ledges/README.md"><img src="ember-ledges/thumbnail.png" width="240" alt="Ember Ledges (graphics)"><br>Ember Ledges (graphics)</a></td>
 <td align="center"><a href="flip-fields/README.md"><img src="flip-fields/thumbnail.png" width="240" alt="Flip Fields (graphics)"><br>Flip Fields (graphics)</a></td>
 <td align="center"><a href="floodplain-signals/README.md"><img src="floodplain-signals/thumbnail.png" width="240" alt="Floodplain Signals (graphics)"><br>Floodplain Signals (graphics)</a></td>
-<td align="center"><a href="gfxwin-form/README.md"><img src="gfxwin-form/thumbnail.png" width="240" alt="Graphical form (gfxwin)"><br>Graphical form (gfxwin)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="gfxwin-form/README.md"><img src="gfxwin-form/thumbnail.png" width="240" alt="Graphical form (gfxwin)"><br>Graphical form (gfxwin)</a></td>
 <td align="center"><a href="glass-archive/README.md"><img src="glass-archive/thumbnail.png" width="240" alt="Glass Archive (graphics)"><br>Glass Archive (graphics)</a></td>
 <td align="center"><a href="harbor-management/README.md"><img src="harbor-management/thumbnail.png" width="240" alt="Breakwater Ledger (graphics)"><br>Breakwater Ledger (graphics)</a></td>
-<td align="center"><a href="hcm/README.md"><img src="hcm/thumbnail.png" width="240" alt="HCM (graphics)"><br>HCM (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="hcm/README.md"><img src="hcm/thumbnail.png" width="240" alt="HCM (graphics)"><br>HCM (graphics)</a></td>
 <td align="center"><a href="kiln-circuit/README.md"><img src="kiln-circuit/thumbnail.png" width="240" alt="Kiln Circuit (graphics)"><br>Kiln Circuit (graphics)</a></td>
 <td align="center"><a href="link-flip-fields/README.md"><img src="link-flip-fields/thumbnail.png" width="240" alt="Flip Fields, two machines (graphics)"><br>Flip Fields, two machines (graphics)</a></td>
-<td align="center"><a href="link-kiln-circuit/README.md"><img src="link-kiln-circuit/thumbnail.png" width="240" alt="Kiln Circuit, two machines (graphics)"><br>Kiln Circuit, two machines (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="link-kiln-circuit/README.md"><img src="link-kiln-circuit/thumbnail.png" width="240" alt="Kiln Circuit, two machines (graphics)"><br>Kiln Circuit, two machines (graphics)</a></td>
 <td align="center"><a href="link-pong-duel/README.md"><img src="link-pong-duel/thumbnail.png" width="240" alt="Pong Duel, two machines (graphics)"><br>Pong Duel, two machines (graphics)</a></td>
 <td align="center"><a href="lucky-reels/README.md"><img src="lucky-reels/thumbnail.png" width="240" alt="Lucky Reels (graphics)"><br>Lucky Reels (graphics)</a></td>
-<td align="center"><a href="mars-conquest/README.md"><img src="mars-conquest/thumbnail.png" width="240" alt="Mars Conquest (graphics)"><br>Mars Conquest (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="mars-conquest/README.md"><img src="mars-conquest/thumbnail.png" width="240" alt="Mars Conquest (graphics)"><br>Mars Conquest (graphics)</a></td>
 <td align="center"><a href="petwin-form/README.md"><img src="petwin-form/thumbnail.png" width="240" alt="Text-mode form (petwin)"><br>Text-mode form (petwin)</a></td>
 <td align="center"><a href="pong-duel/README.md"><img src="pong-duel/thumbnail.png" width="240" alt="Pong Duel (graphics)"><br>Pong Duel (graphics)</a></td>
-<td align="center"><a href="portable-puzzle/README.md"><img src="portable-puzzle/thumbnail.png" width="240" alt="Switchboard puzzle"><br>Switchboard puzzle</a></td>
 </tr>
 <tr>
+<td align="center"><a href="portable-puzzle/README.md"><img src="portable-puzzle/thumbnail.png" width="240" alt="Switchboard puzzle"><br>Switchboard puzzle</a></td>
 <td align="center"><a href="sound-tracker/README.md"><img src="sound-tracker/thumbnail.png" width="240" alt="Music tutorial: SID tracker (sound project)"><br>Music tutorial: SID tracker (sound project)</a></td>
 <td align="center"><a href="split-screen/README.md"><img src="split-screen/thumbnail.png" width="240" alt="Split screen (raster split)"><br>Split screen (raster split)</a></td>
-<td align="center"><a href="spreadsheet/README.md"><img src="spreadsheet/thumbnail.png" width="240" alt="Spreadsheet"><br>Spreadsheet</a></td>
 </tr>
 <tr>
+<td align="center"><a href="spreadsheet/README.md"><img src="spreadsheet/thumbnail.png" width="240" alt="Spreadsheet"><br>Spreadsheet</a></td>
 <td align="center"><a href="sprite-game/README.md"><img src="sprite-game/thumbnail.png" width="240" alt="Sprite game"><br>Sprite game</a></td>
 <td align="center"><a href="starfall-guard/README.md"><img src="starfall-guard/thumbnail.png" width="240" alt="Starfall Guard (graphics)"><br>Starfall Guard (graphics)</a></td>
-<td align="center"><a href="sunset-circuit/README.md"><img src="sunset-circuit/thumbnail.png" width="240" alt="Sunset Circuit (graphics)"><br>Sunset Circuit (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="sunset-circuit/README.md"><img src="sunset-circuit/thumbnail.png" width="240" alt="Sunset Circuit (graphics)"><br>Sunset Circuit (graphics)</a></td>
 <td align="center"><a href="text-screen/README.md"><img src="text-screen/thumbnail.png" width="240" alt="Text screen program"><br>Text screen program</a></td>
 <td align="center"><a href="torchlight-crypt/README.md"><img src="torchlight-crypt/thumbnail.png" width="240" alt="Torchlight Crypt (graphics)"><br>Torchlight Crypt (graphics)</a></td>
-<td align="center"><a href="touchline-football/README.md"><img src="touchline-football/thumbnail.png" width="240" alt="Touchline Cup (graphics)"><br>Touchline Cup (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="touchline-football/README.md"><img src="touchline-football/thumbnail.png" width="240" alt="Touchline Cup (graphics)"><br>Touchline Cup (graphics)</a></td>
 <td align="center"><a href="twentyone-table/README.md"><img src="twentyone-table/thumbnail.png" width="240" alt="Twenty-One Table (graphics)"><br>Twenty-One Table (graphics)</a></td>
 <td align="center"><a href="vector-arena/README.md"><img src="vector-arena/thumbnail.png" width="240" alt="Vector Arena (graphics)"><br>Vector Arena (graphics)</a></td>
-<td align="center"><a href="watershed-strategy/README.md"><img src="watershed-strategy/thumbnail.png" width="240" alt="Watershed Councils (graphics)"><br>Watershed Councils (graphics)</a></td>
 </tr>
 <tr>
+<td align="center"><a href="watershed-strategy/README.md"><img src="watershed-strategy/thumbnail.png" width="240" alt="Watershed Councils (graphics)"><br>Watershed Councils (graphics)</a></td>
 <td align="center"><a href="word-processor/README.md"><img src="word-processor/thumbnail.png" width="240" alt="Word processor"><br>Word processor</a></td>
 </tr>
 </table>

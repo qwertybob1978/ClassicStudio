@@ -35,6 +35,7 @@ more types are data packs still to add), **Open** (nothing yet), **Blocked** (ne
 | Text adventure | Partly | Text adventure sample | tutorials |
 | Party RPG (`RPG_PARTY`) | Done | Bellroot Caravan | [Bellroot Caravan](games/types/role-playing/party/bellroot-caravan.md) |
 | Grid tactics (`TACTICS_GRID`) | Done | Floodplain Signals | [Floodplain Signals](games/types/strategy/tactics/floodplain-signals.md) |
+| Turn-based artillery (`TACTICS_GRID` flavour) | Partly | Crater Duel (PAL C64 reference) | [Crater Duel](games/types/strategy/tactics/crater-duel.md) |
 | Fighting (`FIGHTING`) | Done | Kiln Circuit | [Kiln Circuit](games/types/action/fighting/kiln-circuit.md) |
 | Stealth (`STEALTH`) | Done | Glass Archive | [Glass Archive](games/types/action/stealth/glass-archive.md) |
 
@@ -96,3 +97,5 @@ MS-DOS PCs and the Mac reach full editions for most. The per-example result (whi
 Performance measurements for the current rendering pass are pending. The [improvement manual](improvement-manual.md#7-suggested-order-of-work)
 records the implemented paths and the first games to measure. Game availability and sound entries above still describe
 the current editions.
+
+The [game baseline](game-baseline.md) records the first automated PAL C64 build, start and startup sampling pass.

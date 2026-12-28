@@ -86,6 +86,8 @@ public static class GameTestGames
             [Win("win", "Debt paid at a port"), Lose("lose", "Hull gone"), Quit()]),
         new(PortableGameTemplate.ThistleId, "Thistle Raid", "thistle_engine.h",
             [Win("win", "Both valleys cleared and landed"), Lose("lose", "All three aircraft lost"), Quit()]),
+        new(CraterProjectAssets.Id, "Crater Duel", CraterProjectAssets.EngineFile,
+            [Win("win", "A crew wins the Copper Cup"), new GameEnding { Id = "draw", Name = "Copper Cup drawn", Kind = EndingKind.Draw }, Quit()]),
         new("hcm", "HCM", "hcm_engine.h",
         [
             Win("win", "Wallet recovered"),
@@ -132,7 +134,8 @@ public static class GameTestGames
         }
 
         if ((graphical || workshop || game.Id is PortableGameTemplate.HcmId or PortableGameTemplate.CryptDelveId or PortableGameTemplate.PongDuelId) &&
-            File.Exists(engine) && File.ReadAllText(engine).Contains("RETRO_TEST_HOOKS", StringComparison.Ordinal))
+            File.Exists(engine) && File.ReadAllText(game.Id == CraterProjectAssets.Id ? Path.Combine(folder, "main.c") : engine)
+                .Contains("RETRO_TEST_HOOKS", StringComparison.Ordinal))
         {
             var files = new Dictionary<string, string>();
             foreach (var path in Directory.GetFiles(folder).Where(path => Path.GetExtension(path) is ".c" or ".h"))
@@ -151,6 +154,9 @@ public static class GameTestGames
 
             if (game.Id == PortableGameTemplate.MarsId)
                 foreach (var (name, code) in MarsProjectAssets.ExportProject(projectDirectory, Path.GetFileName(folder)))
+                    files[name] = code;
+            if (game.Id == CraterProjectAssets.Id)
+                foreach (var (name, code) in CraterProjectAssets.Headers(projectDirectory, Path.GetFileName(folder)))
                     files[name] = code;
             if (workshop)
             {

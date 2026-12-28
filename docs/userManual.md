@@ -1648,6 +1648,22 @@ The text variants of a game are tested through the graphical build of the same e
 
 The example projects of the New Project wizard, one by one.
 
+### Crater Duel
+
+1. Choose **File > New Project > Commodore 64 > C64 PAL > Game > Crater Duel (graphics)**. Create a project and use
+   **Build & Run** to launch VICE.
+2. Set the number of crews with **2**, **3** or **4**. Use **X** to choose a crew and **C** to toggle computer
+   control. Use **G** to choose a surveyed ridge or seeded hills. Press **Space** to start.
+3. Use **A/D** or the cursor keys to aim left or right, **W/S** to change elevation, and **+/−** to change power.
+   Press **Space** to fire. After a round, press **X** to browse the shop, **Space** to buy, or **P** to pass.
+4. Open **Level** and raise a stretch of the ridge away from the crew starts. Save `crater.cmlevel`, then build and
+   run with **Surveyed Ridge** selected. You can also edit `crater.cmsprites` in **Sprites** or shell prices and keys
+   in `crater.cmdata` in **Data**.
+5. In **Tests**, choose **Generate all**, then **Run all** to replay the three endings on the host. The scripts use
+   the original keys and rule values.
+
+[Crater Duel manual](games/types/strategy/tactics/crater-duel.md)
+
 ### HCM museum mystery
 
 1. Choose **File → New Project**, select your platform and machine, then pick **Game** and **HCM**

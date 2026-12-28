@@ -212,3 +212,9 @@ First person shooter in a bump-mapped landscape. MS-DOS VGA (386 or better) only
 | MS-DOS VGA, Ridgeline | MS-DOS VGA, Summit |
 |---|---|
 | <img src="images/ridgefall-dos-vga.png" width="320" alt="Ridgefall second mission"> | <img src="images/ridgefall-dos-summit.png" width="320" alt="Ridgefall night mission"> |
+
+## [Crater Duel](games/types/strategy/tactics/crater-duel.md)
+
+Turn-based artillery with a changing landscape. The PAL C64 reference includes local and computer crews.
+
+<img src="images/overview/crater-duel-c64.png" width="320" alt="Crater Duel on PAL C64">

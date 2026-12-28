@@ -472,6 +472,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         }
 
         written.AddRange(MarsProjectAssets.Refresh(projectDirectory, SourceFolderName));
+        written.AddRange(CraterProjectAssets.Refresh(projectDirectory, SourceFolderName));
         written.AddRange(SplitScreenProject.Refresh(projectDirectory, SourceFolderName));
         if (RetroMachines.Find(Id) is { } machine)
         {

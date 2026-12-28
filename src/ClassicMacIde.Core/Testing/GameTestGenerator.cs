@@ -111,6 +111,25 @@ public static class GameTestGenerator
         {
             return HcmScripts.Keys(sources, variant, ending.Id) is { } hcm ? (GameTestStep.FromKeyScript(hcm), "case investigation") : (null, string.Empty);
         }
+        if (game.Id == CraterProjectAssets.Id)
+        {
+            if (ending.Id == "quit") return ([GameTestStep.Press(" q")], "leave the match");
+            if (ending.Id == "win") return ([GameTestStep.Press("c "), GameTestStep.Idle(7200)], "computer match");
+            if (ending.Id == "draw")
+            {
+                var steps = new List<GameTestStep> { GameTestStep.Press("xc ") };
+                var power = new string('+', 20);
+                var left = GameTestStep.Press("assss" + power + " ");
+                var right = GameTestStep.Press("dssss" + power + " ");
+                for (var round = 0; round < 3; round++)
+                {
+                    steps.Add(GameTestStep.Loop(9, round == 1 ? right : left, GameTestStep.Idle(45),
+                        round == 1 ? left : right, GameTestStep.Idle(45)));
+                    if (round < 2) steps.Add(GameTestStep.Press("pp", "Pass in the shop"));
+                }
+                return (steps, "both crews aim off the board");
+            }
+        }
         if (EditorGameScripts.Keys(game.Id, ending.Id, sources) is { } editorKeys)
             return (GameTestStep.FromKeyScript(editorKeys), "engine play-through");
 
@@ -122,6 +141,10 @@ public static class GameTestGenerator
         var win = ending.Kind == EndingKind.Win;
         switch (game)
         {
+            case CraterProjectAssets.Id:
+                if (win) yield return GameTestAssertion.State("winner", "<", "4");
+                if (ending.Kind == EndingKind.Draw) yield return GameTestAssertion.State("winner", "==", "255");
+                break;
             case PortableGameTemplate.MarsId:
                 if (ending.Id != "quit")
                 {

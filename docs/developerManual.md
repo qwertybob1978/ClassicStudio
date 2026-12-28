@@ -891,6 +891,28 @@ The Tests pane plays `.cmtest` scripts through ordinary input and checks engine 
 
 ### Game test scripts and the Tests pane
 
+The Windows CI projects stage records builds and starts separately. For games built with cc65 it requests a verbose
+linker map and checks the VIC-II bitmap backend's BSS boundary. For eligible PAL, NTSC and PAL-N Commodore program
+files it asks VICE to trace the linked address of `retro_gfx_present`. A trace hit confirms entry to frame submission.
+The report records startup frame submissions per emulated second. Gameplay speed and the other emulator and edition
+checks have their own evidence. See `docs/game-baseline.md`.
+
+Crater Duel keeps the match state in `crater_engine.c` and rendering and keyboard handling in `crater_main.c`.
+Projectile coordinates have eight fractional bits. Each tick sweeps the segment in increments of at most one
+landscape unit, then advances the signed velocity. An impact lowers nearby columns and settles tanks onto the resulting
+surface. Computer turns reuse the same collision function for a bounded set of trial shots.
+
+`CraterProjectAssets` exports `crater.cmlevel` into `crater_landscape.h`, reducing each block of solid cells to a
+height and checking for gaps and separated starts. It exports the indexed 8 × 8 art from `crater.cmsprites` and uses
+the Data exporter for `crater.cmdata`. Draw changes update the affected columns and place the tanks and shot as sprites.
+The `artillery` editor profile is detected by `crater_engine.h`. The workspace's Level, Sprites and Data files are
+re-exported during source generation. The host suite checks engine rules, asset validation, editor visibility and
+all endings. See `docs/game-specs/crater-duel.md`.
+
+To time a Crater Duel computer turn, build the PAL C64 program with cc65's `-Ln` option for the VICE label file.
+Trace `_crater_computer_aim` and `_crater_fire` in the monitor, start a match with both crews set to computer control,
+and divide the cycle difference between each pair by the PAL emulated clock rate.
+
 Namespace `ClassicMacIde.Core.Testing`; the UI is `GameTestPane` (a self-contained `UserControl` built in code) hosted by
 `MainWindow.GameTests.cs` (`InitializeGameTests`, `ApplyGameTests`, one hook each in `ApplyPlatformEditors` and the
 constructor). `EditorIds.Tests` / `EditorLayout.Tests` register the pane: every platform is capable, games show it by

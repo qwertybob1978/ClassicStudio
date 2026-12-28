@@ -29,6 +29,12 @@ Note: scroll all the way down to see part of my collection 😉
 
 ### Games
 
+**Crater Duel** is a PAL Commodore 64 artillery game for two to four local or computer crews. Aim across a changing
+landscape and spend credits on shells between rounds. Edit the ridge in Level, the tanks in Sprites and the rules in Data.
+[Crater Duel manual](docs/games/types/strategy/tactics/crater-duel.md)
+
+<img src="docs/images/overview/crater-duel-c64.png" width="300" alt="Crater Duel surveyed ridge on a PAL Commodore 64">
+
 The example games are small, editable projects: levels, sprites, tiles, rules and texts are asset files with their own
 editors. One game is built for many machines, with art drawn for each screen.
 
