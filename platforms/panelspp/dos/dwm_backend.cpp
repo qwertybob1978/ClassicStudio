@@ -42,7 +42,8 @@ const unsigned char icons[] = {
     DWM_ICON_UP,      DWM_ICON_DRIVE,     DWM_ICON_COPY,        DWM_ICON_PASTE,  DWM_ICON_DELETE,
     DWM_ICON_PAGE_UP, DWM_ICON_PAGE_DOWN, DWM_ICON_FILE,        DWM_ICON_FOLDER, DWM_ICON_PREV,
     DWM_ICON_PLAY,    DWM_ICON_PAUSE,     DWM_ICON_STOP,        DWM_ICON_NEXT,   DWM_ICON_REPEAT,
-    DWM_ICON_VOLUME,  DWM_ICON_NEW,       DWM_ICON_FOLDER_OPEN, DWM_ICON_SAVE,   DWM_ICON_SUM};
+    DWM_ICON_VOLUME,  DWM_ICON_NEW,       DWM_ICON_FOLDER_OPEN, DWM_ICON_SAVE,   DWM_ICON_SUM,
+    DWM_ICON_LEFT,    DWM_ICON_RIGHT,     DWM_ICON_DECK};
 
 /* The painter of one draw event: LVGL's drawing, in the canvas's coordinates. */
 class LvPainter : public Painter

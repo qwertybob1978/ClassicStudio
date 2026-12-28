@@ -12,6 +12,7 @@
 #include "taskman_window.hpp"
 #include "tasks_window.hpp"
 #include "temperature_window.hpp"
+#include "tracker_window.hpp"
 
 namespace
 {
@@ -804,8 +805,179 @@ static void test_control_window()
 
 } // namespace
 
+namespace
+{
+
+class FakeTracker : public tracker::TrackerEngine
+{
+  public:
+    FakeTracker() : song(-1), now(tracker::STOPPED), level_volume(64), sought(0), muted(-1)
+    {
+    }
+    virtual void attach()
+    {
+    }
+    virtual int count()
+    {
+        return 3;
+    }
+    virtual const char *title(int index)
+    {
+        return index == 0 ? "First" : index == 1 ? "Second" : "Third";
+    }
+    virtual int current()
+    {
+        return song;
+    }
+    virtual bool load(int index)
+    {
+        song = index;
+        return true;
+    }
+    virtual void play()
+    {
+        now = tracker::PLAYING;
+    }
+    virtual void pause()
+    {
+        now = now == tracker::PLAYING ? tracker::PAUSED : tracker::PLAYING;
+    }
+    virtual void stop()
+    {
+        now = tracker::STOPPED;
+    }
+    virtual tracker::State state()
+    {
+        return now;
+    }
+    virtual void step(int delta)
+    {
+        song = (song + delta + 3) % 3;
+    }
+    virtual void seek(int order)
+    {
+        sought = order;
+    }
+    virtual void toggle_mute(int track)
+    {
+        muted = track;
+    }
+    virtual int volume()
+    {
+        return level_volume;
+    }
+    virtual void set_volume(int volume)
+    {
+        level_volume = volume;
+    }
+    virtual unsigned long view(tracker::Position &position)
+    {
+        position.order = 2;
+        position.pattern = 1;
+        position.row = 5;
+        position.speed = 6;
+        position.level[0] = 64;
+        return 100;
+    }
+    virtual unsigned long seconds()
+    {
+        return 65;
+    }
+    virtual int tracks()
+    {
+        return 12;
+    }
+    virtual int orders()
+    {
+        return 16;
+    }
+    virtual const char *track_name(int)
+    {
+        return "Lead";
+    }
+    virtual int rows(int)
+    {
+        return 64;
+    }
+    virtual void cell(int, int, int, char *text)
+    {
+        strcpy(text, "C-4 01 ...");
+    }
+    virtual const char *device()
+    {
+        return "speaker";
+    }
+    virtual const char *message()
+    {
+        return "";
+    }
+
+    int song;
+    tracker::State now;
+    int level_volume, sought, muted;
+};
+
+static void test_tracker_model()
+{
+    FakeTracker engine;
+    tracker::TrackerModel model(engine);
+    typedef tracker::TrackerModel Model;
+
+    model.key(' '); /* stopped: play */
+    CHECK(engine.now == tracker::PLAYING);
+    model.key(' ');
+    CHECK(engine.now == tracker::PAUSED);
+    model.key('s');
+    CHECK(engine.now == tracker::STOPPED);
+    CHECK(model.listen());
+    CHECK(!model.listen());
+    model.key('+');
+    CHECK(engine.sought == 3);
+    model.key('<');
+    CHECK(engine.level_volume == 56);
+    model.key('3');
+    CHECK(engine.muted == 2);
+    model.key('0');
+    CHECK(engine.muted == 9);
+    engine.song = 0;
+    CHECK(model.channels_shown() == 6);
+    model.key(Model::KEY_RIGHT);
+    CHECK(model.first_channel() == 1);
+    model.click(tracker::NUMBER_W + tracker::CHANNEL_W + 1, tracker::HEAD_Y);
+    CHECK(engine.muted == 2);
+    engine.song = 0;
+    model.key('l');
+    CHECK(model.listing() && model.chosen() == 0);
+    model.key(Model::KEY_UP);
+    CHECK(model.chosen() == 2);
+    model.scroll_list(2);
+    CHECK(model.top() == 1);
+    model.key(Model::KEY_ENTER);
+    CHECK(!model.listing() && engine.song == 2 && engine.now == tracker::PLAYING);
+    model.act(tracker::LIST);
+    model.click(0, tracker::HEAD_Y + 2 + tracker::ROW_H);
+    CHECK(engine.song == 1);
+    model.set_width(100);
+    CHECK(model.channels_shown() == 1);
+}
+
+static void test_tracker_window()
+{
+    pp::FakeBackend backend;
+    FakeTracker engine;
+    tracker::TrackerWindow window(backend, engine);
+
+    CHECK(window.start());
+    CHECK(engine.song == 0);
+    CHECK(window.model().position().row == 5);
+}
+
+} // namespace
+
 int main()
 {
+    test_tracker_model();
+    test_tracker_window();
     test_control_model();
     test_control_window();
     test_spreadsheet();

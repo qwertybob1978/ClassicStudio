@@ -75,7 +75,10 @@ enum Icon {
     ICON_NEW,
     ICON_OPEN,
     ICON_SAVE,
-    ICON_SUM
+    ICON_SUM,
+    ICON_LEFT,
+    ICON_RIGHT,
+    ICON_DECK
 };
 
 /** What a canvas draws on. Coordinates are those of the canvas. */
