@@ -8,6 +8,8 @@ The example games illustrate game archetypes with small, editable projects that 
 start a new game. Contributions and forks are welcome. [Support the project](https://www.paypal.com/donate/?hosted_button_id=JGSPTGV6QTP8W)
 Note: scroll all the way down to see part of my collection 😉
 
+**[Meet the machines](docs/machines.md)**: the hardware behind every platform, its history and what makes it special, with a timeline.
+
 **[Take the courses](docs/courses/README.md)**: six free courses built on ClassicStudio: C, RetroBASIC, FreeRTOS, game design, requirements and testing, and C++ with object-oriented design.
 
 **[Watch the videos](https://www.youtube.com/@qwertybob1978)**: ClassicStudio on YouTube.
