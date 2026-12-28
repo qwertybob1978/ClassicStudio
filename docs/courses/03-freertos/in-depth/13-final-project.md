@@ -2,9 +2,11 @@
 
 [Back to chapter 13](../13-final-project.md) | [Course index](../README.md)
 
-This page is background and reference for advanced readers. You do not need it for the course.
+Welcome, and well done for getting this far. Here you can see what the desktop does around your program, what each event
+means, where time and memory can catch you out, and how to turn an exercise into something you would be glad to give to
+someone else.
 
-It was written from `dwm.h`, `dwm_shell.c` and the desktop's `FreeRTOSConfig.h` in `platforms/dos/desktop`.
+This page was written from `dwm.h`, `dwm_shell.c` and the desktop's `FreeRTOSConfig.h` in `platforms/dos/desktop`.
 
 ## The life of a program
 
@@ -31,6 +33,8 @@ delays the release of memory of programs that have ended.
 
 ## The events
 
+Your whole program is a reaction to these, so it is worth knowing each one:
+
 | Event | `code` | `x`, `y` |
 |---|---|---|
 | `DWM_EV_NONE` | | the wait expired |
@@ -42,7 +46,8 @@ delays the release of memory of programs that have ended.
 
 Each window has a queue of 12 events, and the shell never waits for room. A slow program loses keys and clicks. "Close"
 is safe: besides being sent to the front of the queue it sets a flag, and from then on `dwm_wait` answers "close" on
-every call, so that nested loops all come to an end.
+every call, so that nested loops all come to an end. (`dwm_close_refuse` clears the flag, for a program that must ask a
+question first.)
 
 If a program has not returned within three seconds, the shell deletes its task. Its window and program memory are
 released, but anything else it holds is not: an open file stays open, a sound keeps its settings. If you must ask
@@ -75,9 +80,12 @@ errors and resizing. The names of tasks are limited to 11 characters because `co
 
 `dwm_alloc` memory is released when the program ends. With expanded memory it is visible only while your task runs, so
 never give such a pointer to another task or an interrupt handler. Static variables live as long as the desktop: reset
-them at entry, as the chapter says, and remember that they are shared if two instances could ever run.
+them at entry, as the chapter says. The desktop runs one copy of each program: starting it again brings its window to
+the front.
 
 ## From exercise to product
+
+A program that works on your desk is a good start. These questions find what a new user will find:
 
 | Concern | Question |
 |---|---|
@@ -103,6 +111,8 @@ The diagram shows the split: only the window code knows both the desktop and the
 
 ## When it goes wrong
 
+It will, sometimes, and that is normal. Start your search here:
+
 | Symptom | First suspects |
 |---|---|
 | the desktop freezes | a lock not released, a busy loop, a wait with the scheduler suspended |
@@ -110,6 +120,12 @@ The diagram shows the split: only the window code knows both the desktop and the
 | the program does not start | not enough memory, or no free task or window slot |
 | garbage after a second start | static variables not reset |
 | the window stays after "close" | the loop does not test `DWM_EV_CLOSE` |
+
+## Your next step
+
+Add one feature of your own to the counter, write down its test before its code, and try it on two displays. You now
+have the tools to design, build and check a multitasking program. [Course 5](../../05-requirements-testing/README.md)
+is a good next step.
 
 ## Further reading
 

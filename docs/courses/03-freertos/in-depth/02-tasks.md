@@ -2,17 +2,20 @@
 
 [Back to chapter 2](../02-tasks.md) | [Course index](../README.md)
 
-This page is background and reference for advanced readers. You do not need it for the course.
+Welcome. You have seen the four states of a task and the rule "the highest ready priority runs". Here you can look
+behind that rule: what a task is made of, how the kernel finds the next one, and what really happens when you delete
+one. Knowing this makes many puzzling behaviours easy to predict.
 
-Kernel behaviour was read from the FreeRTOS source V11.3.1. Sizes were measured with the course's build. A dagger (†)
-marks general knowledge that was not checked here.
+The kernel behaviour was read from the FreeRTOS source V11.3.1, and the sizes were measured with the course's build.
+A dagger (†) marks what comes from general knowledge and was not checked against a source here.
 
 ## A task is two blocks of memory
 
 A task consists of a **stack** and a **task control block** (TCB). Nothing else. The function that you pass to
 `xTaskCreate` is ordinary code, and two tasks may run the same function, each with its own local variables.
 
-The fields of the TCB that matter in this course:
+The TCB is the kernel's notebook about your task. You never write in it yourself, but these entries explain what the
+kernel can and cannot do for you:
 
 | Field | Meaning |
 |---|---|
@@ -25,14 +28,15 @@ The fields of the TCB that matter in this course:
 | `pcTaskName` | the name, at most `configMAX_TASK_NAME_LEN` bytes including the end |
 | `ulNotifiedValue`, `ucNotifyState` | the notification (chapter 7) |
 
+Why count the bytes? Because on a PC with little memory, the number of tasks you can afford is a real design limit.
 With the course's settings the TCB is 68 bytes. A task with the minimal stack of 512 words therefore takes
-68 + 1024 bytes, plus a 6-byte header for each of the two allocations: 1104 bytes. The free heap in chapter 8's program
-drops by just that amount.
+68 + 1024 bytes, plus a 6-byte header for each of the two allocations: 1104 bytes. That is why chapter 8's program
+shows 22890 bytes free after creating one such task: 23994 usable bytes, less 1104.
 
 ## The state is the list you are in
 
 The kernel does not store a "state" variable. It keeps lists, and a task's state follows from which list holds its
-`xStateListItem`.
+`xStateListItem`. This saves a field and, more importantly, means that the two can never disagree.
 
 | List | State that `eTaskGetState` reports |
 |---|---|
@@ -66,7 +70,8 @@ suspended state; the diagram leaves those arrows out.
 
 ## How the next task is chosen
 
-The course sets `configUSE_PORT_OPTIMISED_TASK_SELECTION` to 0, so the generic method is used:
+You may wonder how much work it is to "find the highest ready priority". The course sets
+`configUSE_PORT_OPTIMISED_TASK_SELECTION` to 0, so the plain method is used, and you can follow it in your head:
 
 1. Start at `uxTopReadyPriority`, the highest priority that may have a ready task.
 2. Walk down until a ready list that is not empty is found. The idle task guarantees that priority 0 is never empty.
@@ -95,7 +100,8 @@ gets only the rest of that period. Time slicing shares the processor roughly, no
 port (chapter 12), and links the TCB into a ready list. If the scheduler runs and the new task is more important than
 the caller, it runs before `xTaskCreate` returns.
 
-`vTaskDelete` removes the task from its lists. What happens to the memory depends on who is deleted:
+`vTaskDelete` removes the task from its lists. What happens to the memory depends on who is deleted, for a simple
+reason: nobody can safely free the floor they are standing on.
 
 - **Another task:** the stack and TCB are freed at once.
 - **The running task:** it cannot free the stack it is standing on. It is put on `xTasksWaitingTermination`, and the
@@ -126,6 +132,8 @@ that runs at that moment.
 
 ## Pitfalls
 
+If a task behaves strangely, check these first:
+
 - Passing the address of a local variable of `main` as the task parameter. This port leaves `main`'s stack intact,
   but other ports reuse that memory†. Use a `static` object or a constant.
 - Letting a task function return. This port puts no safety net behind the function: the return takes two of the filler
@@ -134,6 +142,11 @@ that runs at that moment.
   and semaphores remember it.
 - Assuming that the order of creation decides the order among equal priorities. It does for the first round, but the
   program should not depend on it.
+
+## Your next step
+
+Change the priorities in chapter 2's program, write down what you expect before you run it, and compare. When your
+predictions come true, continue with [the tick, delays and periodic work](03-time.md).
 
 ## Further reading
 

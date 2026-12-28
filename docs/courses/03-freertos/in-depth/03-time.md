@@ -2,19 +2,22 @@
 
 [Back to chapter 3](../03-time.md) | [Course index](../README.md)
 
-This page is background and reference for advanced readers. You do not need it for the course.
+Welcome. Time is where many multitasking programs go subtly wrong, so you are wise to look more closely. Here you can
+see where the tick comes from, what the kernel does at each one, why a delay is never quite the length you asked for,
+and how to compare times safely.
 
-Kernel behaviour was read from the FreeRTOS source V11.3.1 and the DOS port; figures were measured or computed on
-28 December 2026. A dagger (†) marks general knowledge that was not checked here.
+The kernel and port behaviour was read from the FreeRTOS source V11.3.1; the figures were measured or computed for this
+course. A dagger (†) marks what comes from general knowledge and was not checked against a source here.
 
 ## The hardware behind the tick
 
 The PC's interval timer (an Intel 8253 or 8254, or a copy of it†) counts down from a 16-bit divisor at about
-1.193182 MHz†. Channel 0 is connected to interrupt 8. The BIOS programmes it with a divisor of 65536 (written as 0),
+1.193182 MHz†. Channel 0 is connected to interrupt 8. The BIOS programs it with a divisor of 65536 (written as 0),
 which gives about 18.2065 interrupts per second†.
 
-The DOS port reprogrammes channel 0 as `1193180 / configTICK_RATE_HZ`. It remembers the original handler on
-interrupt 81h and calls it on every *n*th tick, so that the DOS clock and the floppy motor time-out keep working.
+The DOS port reprograms channel 0 as `1193180 / configTICK_RATE_HZ`. It remembers the original handler on
+interrupt 81h and calls it on every *n*th tick, so that the DOS clock and the floppy motor time-out keep working†.
+The table shows why the choice of rate matters to the hardware, not only to your program:
 
 | `configTICK_RATE_HZ` | divisor wanted | divisor written | real rate | DOS tick called every |
 |---|---|---|---|---|
@@ -34,7 +37,8 @@ The rows for 36 and 72 Hz have a smaller error. Both give 18 calls per second to
 
 ## What one tick does
 
-`xTaskIncrementTick` is called from the timer interrupt. It:
+It is worth knowing what you pay for many times each second. `xTaskIncrementTick` is called from the timer interrupt.
+It:
 
 1. does nothing but count a *pended tick* if the scheduler is suspended;
 2. adds one to the tick count;
@@ -60,30 +64,33 @@ lists change places when the counter itself wraps.
 
 ## Delays are counted in tick boundaries
 
-A delay of *n* ticks ends at the *n*th tick interrupt from now. The first of those may be due in a microsecond. The
-real duration is therefore between *n* - 1 and *n* tick periods, plus the time until the task actually gets the
-processor. To wait **at least** a given time, add one tick.
+Why does a delay seem a little short now and then? Because a delay of *n* ticks ends at the *n*th tick interrupt from
+now, not *n* whole periods later. The first of those may be due in a microsecond. The real duration is therefore
+between *n* - 1 and *n* tick periods, plus the time until the task actually gets the processor. To wait **at least** a
+given time, add one tick.
 
 `vTaskDelay(0)` does not wait; it only offers the processor to another task of the same priority.
 
 ## Converting milliseconds
 
+Writing times in milliseconds keeps your code readable, but you should know what the conversion does.
 `pdMS_TO_TICKS(ms)` multiplies by the tick rate, divides by 1000 and **rounds down**. These values were printed by a
-program built with the course settings; they depend only on the configured 18, not on the hardware:
+program built with the course settings (36 ticks per second):
 
 | Milliseconds | Ticks |
 |---|---|
 | 1 | 0 |
-| 50 | 0 |
-| 55 | 0 |
-| 56 | 1 |
-| 100 | 1 |
-| 500 | 9 |
-| 1000 | 18 |
-| 5000 | 90 |
+| 20 | 0 |
+| 27 | 0 |
+| 28 | 1 |
+| 50 | 1 |
+| 100 | 3 |
+| 500 | 18 |
+| 1000 | 36 |
+| 5000 | 180 |
 
-A delay of 0 ticks is no delay. A loop with `vTaskDelay(pdMS_TO_TICKS(50))` runs without ever blocking and starves
-every lower priority. Panels rounds up instead: `(milliseconds * rate + 999) / 1000`.
+Watch the small values: a delay of 0 ticks is no delay at all. A loop with `vTaskDelay(pdMS_TO_TICKS(20))` never
+blocks, and so it starves every lower priority. Panels rounds up instead: `(milliseconds * rate + 999) / 1000`.
 
 The result is also cut to the width of `TickType_t`. With 16 bits, more than 65535 ticks wraps around: at 72 Hz that
 is any wait longer than about 910 seconds.
@@ -95,7 +102,7 @@ whether that moment is still in the future (allowing for the wrap), and sleeps o
 stored time by exactly one period and returns `pdFALSE` if it did not sleep.
 
 So after an overrun the task does **not** wait, and it keeps not waiting until the schedule has caught up. Three missed
-periods give three runs in quick succession. That is right for a counter and wrong for, say, an animation. Version
+periods give you three runs in quick succession. That is right for a counter and wrong for, say, an animation. Version
 11.3.1 also offers `xTaskPeriodicDelay`, which skips the missed periods, sleeps until the next one, and returns how
 many periods have passed.
 
@@ -109,11 +116,13 @@ long as the true elapsed time is less than 65536 ticks. `now >= start + period` 
 number.
 
 The cast matters. In C, operands narrower than `int` are promoted†. Here `int` is 16 bits and the problem does not
-show, but the same source on a 32-bit compiler with a 16-bit tick type would compute a negative `int`. Keep the cast.
+show, but the same source on a 32-bit compiler with a 16-bit tick type can give a negative `int`. Keep the cast: it
+costs nothing and your code stays correct when it moves.
 
 | Tick rate | A 16-bit counter wraps after |
 |---|---|
 | 19 Hz | about 57 minutes |
+| 36 Hz | about 30 minutes |
 | 72 Hz | about 15 minutes |
 | 1000 Hz | about 65 seconds |
 
@@ -138,9 +147,16 @@ asks the BIOS for its count instead. For real calendar time, ask the real-time c
 
 ## Pitfalls
 
+Each of these gives a program that works in a short test and drifts or stops later:
+
 - `vTaskDelayUntil` with a wake variable that was never set: initialize it with `xTaskGetTickCount()`.
 - Adding `vTaskDelay` calls after a `vTaskDelayUntil` in the same loop and still expecting a fixed period.
 - Timing anything while the scheduler is suspended: the tick count does not move then.
+
+## Your next step
+
+Run chapter 3's program with a longer `busy` call and predict both columns of times before you look. Then go on to
+[queues](04-queues.md), where the block time you have just studied becomes a design tool.
 
 ## Further reading
 

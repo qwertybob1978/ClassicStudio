@@ -2,22 +2,25 @@
 
 [Back to chapter 9](../09-dos-and-re-entrancy.md) | [Course index](../README.md)
 
-This page is background and reference for advanced readers. You do not need it for the course.
+Welcome. DOS was written long before anybody asked it to serve two tasks at once. Here you can learn why that goes
+wrong, how older resident programs coped, and how to choose a protection that fits your program.
 
-Statements about FreeRTOS and Panels were checked in the sources. The internals of DOS and the BIOS are from general
-knowledge and marked with a dagger (†).
+The statements about FreeRTOS and Panels were checked in the sources. What the page says about the insides of DOS and
+the BIOS is general knowledge, marked with a dagger (†).
 
 ## Three properties that are often confused
 
-| Property | Means | Example that has it | Without the next one |
-|---|---|---|---|
-| Re-entrant | may be entered again before it finished | a function that uses only its arguments and locals | |
-| Thread-safe | may be used by several tasks at once | a function that takes a mutex around static data | thread-safe, but not re-entrant for an interrupt handler |
-| Interrupt-safe | may be called from a handler | the kernel's `FromISR` functions | a mutex does not help here |
+These words sound alike, and mixing them up leads to the wrong fix:
+
+| Property | Means | Example |
+|---|---|---|
+| Re-entrant | may be entered again before it has finished | a function that uses only its arguments and locals |
+| Thread-safe | may be used by several tasks at once | a function that takes a mutex around static data |
+| Interrupt-safe | may be called from a handler | the kernel's `FromISR` functions |
 
 A function is re-entrant when it keeps no modifiable static data, returns no pointer to such data, and calls only
-re-entrant functions†. A mutex makes a function thread-safe, not re-entrant: a handler that interrupts the holder
-cannot wait for it.
+re-entrant functions†. A mutex makes a function thread-safe, but it does not make it re-entrant: a handler that
+interrupts the holder cannot wait for the mutex.
 
 ## Why DOS cannot be entered twice†
 
@@ -26,12 +29,13 @@ changes to one of a few internal stacks, and works with fixed buffers and tables
 pointer and reuses the same stack. The damage appears when the *first* caller resumes, so the symptom is far from the
 cause: a corrupted directory or a crash minutes later.
 
-Programs that stayed resident in memory (TSRs) met this long before multitasking kernels. Their tools:
+Programs that stayed resident in memory (TSRs) met this problem before you did, and their tools show how DOS can tell
+you that it is busy:
 
 | Mechanism† | Purpose |
 |---|---|
 | InDOS flag (address from function 34h of interrupt 21h) | non-zero while DOS is executing a call |
-| critical error flag, next to it | set while the critical error handler runs |
+| critical error flag, stored beside it | set while the critical error handler runs |
 | interrupt 28h | DOS calls it while waiting for the keyboard: "some functions are safe now" |
 | interrupts 8 and 9 | the hooks from which a TSR checked whether it could act |
 
@@ -48,6 +52,8 @@ FreeRTOS's own `heap_3` shows the minimum: it suspends the scheduler around `mal
 calls made *through* it. A task that calls `malloc` directly is not covered.
 
 ## The protections compared
+
+Every method costs something. Choose by asking which other work must go on while DOS is busy:
 
 | Method | Interrupts served | Other tasks run | Weakness |
 |---|---|---|---|
@@ -104,10 +110,17 @@ pictures as about safety.
 
 ## A checklist for a new library
 
+Before you let two tasks call code that you did not write, ask:
+
 1. Does its documentation say it is thread-safe? Silence means no.
 2. Does any function return a pointer to the same buffer each time?
 3. Is there an "initialize" or "select" call that changes global state for later calls?
 4. Does it install interrupt handlers or call DOS internally?
+
+## Your next step
+
+Search your program for every call that reaches DOS, `printf` included, and note which task makes it. If more than one
+name appears, pick a protection from the table above. Then go on to [design](10-design.md).
 
 ## Further reading
 

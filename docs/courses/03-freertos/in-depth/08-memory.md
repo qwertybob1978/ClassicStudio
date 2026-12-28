@@ -2,10 +2,13 @@
 
 [Back to chapter 8](../08-memory.md) | [Course index](../README.md)
 
-This page is background and reference for advanced readers. You do not need it for the course.
+Welcome. Memory faults on a PC without protection can be bewildering: the program fails somewhere far from the cause.
+Here you can see where everything lives, how the heaps work, how big a stack needs to be, and what the overflow checks
+can and cannot notice.
 
-Kernel behaviour was read from the FreeRTOS source V11.3.1; sizes were measured with the course's build (Open Watcom,
-16-bit, large model) in DOSBox 0.74. A dagger (†) marks general knowledge that was not checked here.
+The kernel behaviour was read from the FreeRTOS source V11.3.1, and the sizes were measured with the course's build
+(Open Watcom, 16-bit, large model) in DOSBox 0.74. A dagger (†) marks what comes from general knowledge and was not
+checked against a source here.
 
 ## The map of a course program
 
@@ -22,6 +25,8 @@ It also means that the 24000 bytes of heap, your static variables and the initia
 
 ## Object sizes
 
+These figures let you estimate your program's needs before you write it:
+
 | Object | Bytes from the heap |
 |---|---|
 | task with 512 words of stack | 1104 (68 TCB + 1024 stack + two headers) |
@@ -31,6 +36,8 @@ It also means that the 24000 bytes of heap, your static variables and the initia
 | notification | 0 |
 
 ## The five heaps
+
+FreeRTOS offers five allocators because projects differ: some never free anything, others create and delete all day.
 
 | File | Allocate | Free | Notes |
 |---|---|---|---|
@@ -42,8 +49,9 @@ It also means that the 24000 bytes of heap, your static variables and the initia
 
 ## Inside `heap_4`
 
-Each block starts with a header: a far pointer to the next free block (4 bytes) and a size (2 bytes). Six bytes in
-all. The top bit of the size says "allocated". Free blocks form one list, **sorted by address**.
+Why look inside? Because it explains both the memory you lose to bookkeeping and the way the heap can break into
+pieces. Each block starts with a header: a far pointer to the next free block (4 bytes) and a size (2 bytes). Six bytes
+in all. The top bit of the size says "allocated". Free blocks form one list, **sorted by address**.
 
 - **Allocate:** walk the list from the start and take the first block that is large enough. Split it if the remainder
   would be larger than two headers (12 bytes); otherwise give the whole block.
@@ -84,7 +92,8 @@ way, with dynamic allocation switched off. Its configuration is not the course's
 
 ## How big must a stack be?
 
-The stack of a task must hold, at the worst moment, all of these at once:
+This is the question that everyone asks. There is no single number, because the stack of a task must hold, at the worst
+moment, all of these at once:
 
 1. the deepest chain of your function calls, with their local variables;
 2. library functions: `printf` and the file functions are large;
@@ -100,6 +109,8 @@ Static analysis of the call graph gives an upper bound for your own code; recurs
 it. Measuring gives what happened, not what can happen. Use both.
 
 ## How the two checks work
+
+Knowing how a check works tells you how far to trust it.
 
 At creation the stack is filled with `0xA5`. The **high water mark** counts such bytes from the low end upwards and
 divides by the size of a word. A local array that is declared but not written leaves the pattern intact and can hide
@@ -121,6 +132,8 @@ The processor itself offers no help: the 8086 has no memory protection†.
 
 ## Beyond 640 KB
 
+If 640 KB is not enough, these are the usual routes†:
+
 | Kind† | How it is reached | Available from |
 |---|---|---|
 | Expanded memory (EMS) | pages switched into a 64 KB window, by a driver on interrupt 67h | 8088, with a card |
@@ -130,6 +143,11 @@ The processor itself offers no help: the 8086 has no memory protection†.
 Expanded memory and tasks need care: the page window is a shared resource. Panels maps a task's pages back in when the
 task is switched in, so a far pointer into the window is valid only for its own task. Never pass such a pointer through
 a queue.
+
+## Your next step
+
+Open the Task Manager, use every feature of one program, and note the smallest free stack you see. Then decide on a
+margin and write down why. After that, continue with [DOS and re-entrancy](09-dos-and-re-entrancy.md).
 
 ## Further reading
 

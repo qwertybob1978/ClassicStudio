@@ -2,14 +2,17 @@
 
 [Back to chapter 4](../04-queues.md) | [Course index](../README.md)
 
-This page is background and reference for advanced readers. You do not need it for the course.
+Welcome. Queues are the tool you will reach for most often, so it pays to know them well. Here you can see how one is
+built, why it copies your data, what really happens when it is full or empty, and how to choose its length and block
+time.
 
-Kernel behaviour was read from `queue.c` and `tasks.c` of FreeRTOS V11.3.1; sizes were measured with the course's
-build. A dagger (†) marks general knowledge that was not checked here.
+The behaviour was read from `queue.c` and `tasks.c` of FreeRTOS V11.3.1, and the sizes were measured with the course's
+build. A dagger (†) marks what comes from general knowledge and was not checked against a source here.
 
 ## The structure of a queue
 
-One allocation holds the queue's record and, directly behind it, the storage for the items.
+One allocation holds the queue's record and, directly behind it, the storage for the items. Each part of the record is
+there to answer a question that the kernel meets at every send and receive:
 
 | Part | Purpose |
 |---|---|
@@ -37,7 +40,8 @@ who owns the buffer: usually the receiver owns it from the moment the send succe
 
 ## What `xQueueSend` does
 
-The send function is a loop.
+You might imagine that a full queue simply holds your task until there is room. The truth is a little different: the
+send function is a loop.
 
 ```mermaid
 flowchart TD
@@ -66,10 +70,14 @@ Both waiting lists are sorted by priority. The most important waiter is woken fi
 waited longest. There is no other fairness. A high priority consumer that asks again at once can keep a low priority
 consumer waiting for ever. That is intended.
 
-When a send wakes a task that is more important than the sender, the sender is pre-empted **inside** `xQueueSend`. The
-output of chapter 4's program depends on exactly this.
+When a queue call wakes a task that is more important than the caller, the caller is pre-empted **inside** that call.
+You can see it in chapter 4's program: when the consumer takes the first key, the waiting producer wakes and runs at
+once, so `close sent` appears before `got key 1`.
 
 ## The block time is a design decision
+
+Every blocking call asks you the same question: how long are you prepared to wait, and what will you do if nothing
+comes?
 
 | Block time | Meaning | Fits |
 |---|---|---|
@@ -97,6 +105,8 @@ them all, and why `xSemaphoreGive` returns "failed" on a semaphore that is alrea
 
 ## Related objects that this course does not build
 
+You may meet these in other projects, and it helps to know what problem each one solves:
+
 | Object | What it adds | Note |
 |---|---|---|
 | Queue set | wait on several queues and semaphores at once | needs `configUSE_QUEUE_SETS` |
@@ -104,8 +114,8 @@ them all, and why `xSemaphoreGive` returns "failed" on a semaphore that is alrea
 | Message buffer | the same, with a length before each message | also one writer, one reader |
 | Event group | wait for any or all of a set of bits | `event_groups.c` |
 
-The course's `build.bat` compiles neither of the last two source files. The single-writer, single-reader rule of stream
-buffers is not checked for you.
+The course's `build.bat` compiles neither `stream_buffer.c` nor `event_groups.c`. The single-writer, single-reader rule
+of stream buffers is not checked for you.
 
 Often a better alternative to a queue set is a single queue whose items carry a type field, as `DwmEvent` does.
 
@@ -118,12 +128,19 @@ not tested here.
 
 ## Pitfalls
 
+Most queue faults are quiet ones, so look for these when data seems to go missing or change:
+
 - A wrong item size. `xQueueCreate(8, sizeof(Event *))` and `sizeof(Event)` differ in one character, and the kernel
   cannot notice.
 - Sending a pointer to a buffer and then writing to the buffer again.
 - Deleting a queue while tasks wait on it. Deletion does not end their wait, and they later touch freed memory.
 - Using `uxQueueMessagesWaiting` to decide whether a send will succeed. The answer may be old before you act on it;
   call the send and test its result.
+
+## Your next step
+
+Look at one queue in a program of yours and write down what you lose when it is full. If the answer is "I don't know",
+you have just found something worth fixing. Then continue with [mutexes and priority inversion](05-mutexes.md).
 
 ## Further reading
 

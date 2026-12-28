@@ -2,13 +2,18 @@
 
 [Back to chapter 12](../12-porting.md) | [Course index](../README.md)
 
-This page is background and reference for advanced readers. You do not need it for the course.
+Welcome. The port is where the kernel meets the machine, and it is small enough for you to understand completely. Here
+you can follow an interrupt from its first push to the other task's last pop, and see which assumptions the DOS port
+makes without saying so.
 
-It was written from `port.c`, `portmacro.h` and `portcomn.c` of the FreeRTOS V11.3.1 port `oWatcom/16BitDOS`, the
-repository's `portasm.h`, and a disassembly of the object file built by the course's `build.bat`. A dagger (†) marks
-general knowledge.
+This page was written from `port.c`, `portmacro.h` and `portcomn.c` of the FreeRTOS V11.3.1 port `oWatcom/16BitDOS`,
+the repository's `portasm.h`, and a disassembly of the object file built by the course's `build.bat`. A dagger (†)
+marks what comes from general knowledge and was not checked against a source here.
 
 ## The interface of a port
+
+To move a kernel to a new machine, you supply only a short list of things. That short list is why FreeRTOS runs on so
+many processors.
 
 | The port supplies | Here |
 |---|---|
@@ -25,7 +30,8 @@ plain C. The port is a few hundred lines.
 
 ## The frame of an interrupt function
 
-Open Watcom's `__interrupt` keyword generates the prologue and epilogue. In this build the prologue is:
+You will not find the register saving in the C source, because Open Watcom's `__interrupt` keyword generates the
+prologue and epilogue for you. In this build the prologue is:
 
 ```text
 push ax     push cx     push dx     push bx
@@ -36,8 +42,8 @@ mov  bp,sp  cld
 
 The epilogue pops in reverse, pops the saved stack pointer into `bx` without using it, and ends with `iret`. The eight
 registers appear in the order of the 80186 instruction `pusha`, but as separate pushes, which an 8086 can execute. The
-two extra words at the bottom probably stand in the places for `fs` and `gs` in the compiler's register structure†; the
-port's own comment says it does not know why they are there.
+two extra words at the bottom stand in the places of `gs` and `fs` in the compiler's register structure (`INTPACKW` in
+Open Watcom's `i86.h`); the port's own comment says it does not know why they are there.
 
 ## A context switch is one change of stack
 
@@ -63,7 +69,8 @@ DOS handler, which does), and after a yield it does not, because `int 80h` did n
 
 ## The first frame of a new task
 
-`pxPortInitialiseStack` forges what the handler would have left behind. From the high address downwards:
+A new task has never been interrupted, so how can it be "resumed"? `pxPortInitialiseStack` forges what the handler
+would have left behind. From the high address downwards:
 
 | Words | Content | Taken by |
 |---|---|---|
@@ -78,7 +85,7 @@ argument. Twenty words are used before the task executes one instruction.
 
 ## Starting and ending
 
-`xPortStartScheduler` saves three vectors (8, 80h, 81h), programmes the timer, points interrupt 80h at the yield
+`xPortStartScheduler` saves three vectors (8, 80h, 81h), programs the timer, points interrupt 80h at the yield
 handler, moves the old timer handler to 81h, installs the new one on 8, and calls `setjmp`. Then `portFIRST_CONTEXT`
 loads the first task's stack and executes `iret`.
 
@@ -87,14 +94,14 @@ the default divisor and the two borrowed vectors, and enables interrupts.
 
 ## The 8086 and `popa`
 
-The upstream `portFIRST_CONTEXT` ends with `popa`, an instruction of the 80186 and later†. The repository's
-`portasm.h` replaces it with seven pops and an `add sp,2` that skips the stored stack pointer, so that the first task
-also starts on an 8088 or V20. The course's build picks this header up because its include directory comes before the
-port's own.
+The upstream `portFIRST_CONTEXT` uses `popa`, an instruction of the 80186 and later†, which an 8088 does not have. The
+repository's `portasm.h` replaces it with seven pops and an `add sp,2` that skips the stored stack pointer, so that the
+first task also starts on an 8088 or 8086. (The NEC V20 does have `popa`†.) The course's build picks this header up
+because its include directory comes before the port's own.
 
 ## The tick arithmetic
 
-The timer setup is short enough to read in full:
+The timer setup is short enough for you to read in full:
 
 ```c
 ulOutput = ulPIT_CONST / ulTickRateHz;          /* ulPIT_CONST is 1193180 */
@@ -104,8 +111,8 @@ portOUTPUT_BYTE( usPIT0, ( uint16_t ) ( ulOutput & ( uint32_t ) 0xff ) );
 ```
 
 Nothing checks that the quotient is below 65536. At 18 Hz it is 66287, and the timer receives 751. The second half of
-the job, chaining to DOS, uses `portTICKS_PER_DOS_TICK`, the tick rate divided by 18.20648 and rounded: 1 for 18 Hz,
-so the DOS handler then runs on every tick, and the DOS clock races with the kernel's. This course asks for 36 Hz. A port
+the job, chaining to DOS, uses `portTICKS_PER_DOS_TICK`, the tick rate divided by 18.20648 and rounded: 1 for 18 Hz, so
+the DOS handler then runs on every tick, and the DOS clock races with the kernel's. This course asks for 36 Hz. A port
 should reject an impossible rate at compile time:
 
 ```c
@@ -115,6 +122,8 @@ should reject an impossible rate at compile time:
 ```
 
 ## Assumptions that the port does not state
+
+Every port relies on things it does not check. If you change the build, look here first:
 
 - The stack segment equals the data group, unless the program is compiled with `-zu` and data is addressed
   accordingly (chapter 8).
@@ -131,7 +140,7 @@ should reject an impossible rate at compile time:
 | Yield | software interrupt 80h | setting the PendSV exception pending |
 | Saving registers | all by the handler | half by the hardware, the rest by PendSV |
 | Stacks | one `ss:sp` per task | a process stack per task, a main stack for handlers |
-| Critical section | interrupt flag off | raise the priority mask, so urgent interrupts still run |
+| Critical section | interrupt flag off | on most parts, raise the priority mask, so urgent interrupts still run |
 
 Cortex-M performs the switch in the lowest priority exception, so that it never delays another handler. Handlers have
 their own stack there, so task stacks need not allow for them. The PC has neither advantage.
@@ -141,9 +150,14 @@ and interrupts arrive through the extender. The repository's version is `platfor
 
 ## Testing a port
 
-A port fault is usually silent for a long time. Test with tasks that fill all registers with their own pattern and
-check it in a loop while others yield and the tick pre-empts them; run for hours; verify that the machine is normal
-after the scheduler ends (clock rate, keyboard, a second run).
+Be patient here, because a port fault is usually silent for a long time. Test with tasks that fill all registers with
+their own pattern and check it in a loop while others yield and the tick pre-empts them; run for hours; verify that the
+machine is normal after the scheduler ends (clock rate, keyboard, a second run).
+
+## Your next step
+
+Open `port.c` beside this page and find each step of the switch in it. It is a good feeling when there is nothing left
+that looks like magic. Then finish with [the final project](13-final-project.md).
 
 ## Further reading
 

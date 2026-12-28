@@ -2,10 +2,12 @@
 
 [Back to chapter 6](../06-critical-sections.md) | [Course index](../README.md)
 
-This page is background and reference for advanced readers. You do not need it for the course.
+Welcome. Lost updates are among the hardest faults to find, because they hide until the timing is just wrong. Here you
+can see how this port switches interrupts off, what that costs, which operations are safe on an 8086, and why the
+RetroLink ring buffer needs no lock.
 
-The port's definitions and the kernel's behaviour were read from FreeRTOS V11.3.1. A dagger (†) marks general knowledge
-of the hardware that was not checked here.
+The port and kernel behaviour was read from FreeRTOS V11.3.1. A dagger (†) marks general knowledge of the hardware that
+was not checked against a source here.
 
 ## How this port implements a critical section
 
@@ -15,7 +17,7 @@ of the hardware that was not checked here.
 ```
 
 (Shortened from `portmacro.h`.) Entering saves the flags on the stack and clears the interrupt flag. Leaving restores
-the flags. Two consequences:
+the flags. It is worth knowing this trick, because it has two consequences for your own code:
 
 - **Nesting works** without a counter. The inner exit restores "interrupts off", the outer one restores the original
   state. It is also safe inside an interrupt handler.
@@ -31,15 +33,17 @@ interrupt or direct memory access†. Because the task switch is driven by inter
 unless you call a function that yields: the software interrupt `int 80h` is not affected by the flag. That is why you
 must not call a blocking function inside the section.
 
-While interrupts are off:
+Keeping your sections short matters, because while interrupts are off:
 
 - at most one request per line is remembered by the interrupt controller†; a second timer tick is lost;
-- a serial chip without a buffer, such as the 8250†, loses a byte if the next one arrives before the first is read. At
-  9600 bits per second with one start and one stop bit, bytes arrive about every millisecond;
+- a serial chip without a buffer, such as the 8250†, loses a byte if a second one has arrived completely before you
+  have read the first. At 9600 bits per second with one start and one stop bit, bytes arrive about every millisecond;
 - the latency of every interrupt grows by the length of the longest section in the whole program, the kernel's
   included.
 
 ## Three levels of protection
+
+You do not always need the strongest tool. The more you switch off, the more of the program you hold up.
 
 | Tool | Stops tasks | Stops interrupts | May block inside | Cost |
 |---|---|---|---|---|
@@ -56,8 +60,9 @@ ends.
 
 ## Atomicity on the 8086
 
-An interrupt is taken between instructions†. So a single instruction that reads or writes an aligned or unaligned word
-cannot be torn apart by another task on a single processor. What the C compiler produces is the real question:
+Which statements can you leave unprotected? An interrupt is taken between instructions†. So a single instruction that
+reads or writes an aligned or unaligned word cannot be torn apart by another task on a single processor. What the C
+compiler produces is the real question:
 
 | C statement | Typical code | Safe without a lock? |
 |---|---|---|
@@ -86,13 +91,18 @@ The serial handler in RetroLink writes `ring_head`; the task writes `ring_tail`.
 
 1. each index has exactly one writer;
 2. each index is 16 bits and is written by one instruction;
-3. the handler stores the byte **before** it publishes the new head, and both the array and the indexes are `volatile`;
+3. the handler stores the byte **before** it publishes the new head, and both the array and `ring_head` are `volatile`;
 4. the task reads the byte **before** it advances the tail.
+
+(`ring_tail` is not `volatile`. That is tolerable here, because the task cannot run in the middle of the handler, and
+the handler reads the variable afresh each time it is entered.)
 
 One slot of the 2048 stays empty, so that "full" and "empty" can be told apart. The argument depends on a single
 processor. On a multi-core machine it would also need memory barriers†.
 
 ## Rules for interrupt handlers
+
+A handler interrupts your program at a moment you did not choose, so it has to be a polite guest:
 
 - Do little. Move the data, note the event, acknowledge the controller (`outp(0x20, 0x20)`; with a second controller,
   for lines 8 to 15, that one too†).
@@ -107,12 +117,19 @@ port must supply the means to perform it. This DOS port supplies no macro for th
 
 ## Race conditions that are not about `++`
 
+Once you have learned to spot the lost update, train your eye for its relatives:
+
 - **Check then act:** `if (queue_has_room) send` — the room may be gone.
 - **Read several related values:** hour, minute, second read one by one across a change.
 - **Publish before initialize:** storing a pointer where another task finds it, then filling the object.
 
 Testing rarely finds these. Review finds them: list every datum that two contexts touch, and write beside each one what
 protects it.
+
+## Your next step
+
+Pick one variable that two tasks in your program share and write beside it what protects it. If you cannot, you have a
+candidate for a mutex or a queue. Then continue with [notifications and timers](07-notifications-and-timers.md).
 
 ## Further reading
 

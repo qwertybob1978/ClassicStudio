@@ -2,15 +2,19 @@
 
 [Back to chapter 1](../01-why-a-kernel.md) | [Course index](../README.md)
 
-This page is background and reference for advanced readers. You do not need it for the course.
+Welcome. You have built your first program with two tasks, and perhaps you now wonder what you have really taken on.
+This page answers that: what "real time" means, when a kernel is worth its price, where FreeRTOS comes from, and what
+happens when you start and stop it. You do not need any of it for the course, so read it at your own pace.
 
-Statements about the kernel were checked against the FreeRTOS kernel source V11.3.1 and the files of this repository.
-A dagger (†) marks a statement from general knowledge that was not checked against a source here.
+What it says about the kernel was checked against the FreeRTOS source V11.3.1 and the files of this repository. A
+dagger (†) marks what comes from general knowledge and was not checked against a source here.
 
 ## What "real time" commits you to
 
 A real-time requirement has two parts: an event and a deadline. The result must be correct *and* delivered before the
-deadline. Speed on average is irrelevant; what matters is the worst case.
+deadline. Why does that matter so much? Because a program that is fast on average can still be late once, and once may
+be one time too many. So you design for the worst case, and average speed tells you very little. It helps to ask how bad
+a late answer would be for you:
 
 | Class | A missed deadline means† | Typical example† |
 |---|---|---|
@@ -25,6 +29,9 @@ management mode of the processor†.
 
 ## Four ways to structure an embedded program
 
+A kernel is one choice among several. Compare them before you pay for it: each row further down buys you a better
+worst-case response and asks for more care in return.
+
 | Structure | How work is chosen | Worst-case response | Cost |
 |---|---|---|---|
 | Super loop | one `for (;;)` visits everything | the sum of all pieces | none |
@@ -32,20 +39,22 @@ management mode of the processor†.
 | Cooperative scheduler | each activity returns or yields | the longest single step | one stack per task, if tasks keep their place |
 | Pre-emptive kernel | the highest ready priority runs | blocking and interference only | stacks, locks, context switches |
 
-The second structure is the most common in small firmware† and it is often the right answer. A kernel pays off when
+The second structure is very common in small firmware†, and it is often the right answer. A kernel pays off when
 one piece of work is long, another is urgent, and cutting the long one into steps by hand would distort it. Note that
 the price of pre-emption is not the switching time. It is that every piece of shared data now needs an argument why it
 is safe.
 
-## A short history†
+## A short history
 
-- Multiprogramming began on large computers in the 1960s. Edsger Dijkstra's THE operating system showed how to build
-  a system from cooperating sequential processes, and gave us the semaphore.
-- Commercial real-time kernels for microprocessors followed in the 1980s; VxWorks, QNX and pSOS are well-known names.
+Knowing where the ideas come from helps you to search for them: many of the words you meet here are older than the PC.
+
+- Multiprogramming began on large computers around 1960†. Edsger Dijkstra's THE operating system showed how to build
+  a system from cooperating sequential processes, using his semaphore†.
+- Commercial real-time kernels for microprocessors followed in the 1980s; VxWorks, QNX and pSOS are well-known names†.
 - FreeRTOS was written by Richard Barry and first released around 2003. Its aim was a small kernel in plain C that
   could be moved to many microcontrollers.
-- For many years it carried a modified GPL licence. Amazon took over stewardship in 2017, and from version 10 the
-  kernel has been under the MIT licence. The source used here carries that licence.
+- For many years it carried a modified GPL licence. Amazon announced in 2017 that it had taken over stewardship,
+  and from version 10 the kernel has been under the MIT licence†. The source used here carries that licence.
 
 ## What the kernel is, file by file
 
@@ -61,8 +70,9 @@ The course's `build.bat` compiles eight C files besides your program. That list 
 | `port.c`, `portcomn.c` | the processor-specific part |
 | `hooks.c` | the course's reactions to faults |
 
-The kernel is a library, not an operating system. It has no files, no drivers and no memory protection. Under DOS this
-is visible: DOS keeps providing the files, and FreeRTOS only borrows the timer interrupt and runs several stacks.
+Why is that list worth a look? Because it is short enough for you to read. The kernel is a library, not an operating
+system. It has no files, no drivers and no memory protection. Under DOS this is visible: DOS keeps providing the files,
+and FreeRTOS only borrows the timer interrupt and runs several stacks.
 
 ```mermaid
 flowchart TD
@@ -79,27 +89,31 @@ the root of chapter 9.
 ## Starting and stopping the scheduler
 
 `vTaskStartScheduler` does, in order: it creates the idle task, creates the timer task when timers are enabled,
-switches interrupts off, and calls the port. The port saves the old interrupt vectors, reprogrammes the timer, records
+switches interrupts off, and calls the port. The port saves the old interrupt vectors, reprograms the timer, records
 the current processor state with `setjmp`, and jumps into the first task.
 
 `vTaskEndScheduler` deletes the timer and idle tasks, frees the tasks that were waiting to be cleaned up, and lets the
-port `longjmp` back. The function therefore appears to "return" from `vTaskStartScheduler`. Two consequences are easy
-to miss:
+port `longjmp` back. To you it looks as if `vTaskStartScheduler` has simply returned. Two consequences are easy to
+miss, and both can leave your DOS session in a poor state:
 
 - Tasks that you did not delete are not tidied up. Their memory stays in the kernel heap, and whatever they held open
   stays open.
-- Most ports for microcontrollers cannot end the scheduler at all†. The ability to return is what makes FreeRTOS usable
-  inside a DOS program.
+- Do not expect this elsewhere. Many ports for microcontrollers, the Cortex-M3 one among them, cannot end the
+  scheduler at all, because there is nothing to return to. The DOS port can, and that is why your program gets back to
+  the prompt.
 
 ## A measured warning about the tick rate
 
-The course configures 36 ticks per second. It once asked for 18, and that did not work. The unmodified DOS port computes the timer divisor as
-`1193180 / configTICK_RATE_HZ` and writes it as two bytes. For 18 Hz the quotient is 66287, which does not fit in 16
-bits. The hardware receives 66287 - 65536 = 751, so the timer runs at about 1589 Hz.
+Here is a true story from the making of this course. It shows why you should measure even the things you have written
+down yourself.
 
-This was measured on 28 December 2026 with the course's own `build.bat` in DOSBox 0.74: a delay of 18000 ticks took
-roughly twelve seconds, not the thousand seconds that 18 Hz would give. The PC's clock count advanced by 18000 in the
-same interval, so the DOS time of day runs far too fast while such a program runs.
+The course configures 36 ticks per second. It once asked for 18, and that did not work. The unmodified DOS port
+computes the timer divisor as `1193180 / configTICK_RATE_HZ` and writes it as two bytes. For 18 Hz the quotient is
+66287, which does not fit in 16 bits. The hardware receives 66287 - 65536 = 751, so the timer runs at about 1589 Hz.
+
+This was measured on 28 December 2026 with the course's own `build.bat`, then set to 18 Hz, in DOSBox 0.74: a delay of
+18000 ticks took roughly twelve seconds, not the thousand seconds that 18 Hz would give. The PC's clock count advanced
+by 18000 in the same interval, so the DOS time of day runs far too fast while such a program runs.
 
 What this shows:
 
@@ -114,10 +128,18 @@ page shows the code.
 
 ## Pitfalls
 
+These are easy traps to fall into when a kernel is new to you:
+
 - Treating priorities as a tool for speed. A priority decides order, never duration.
 - Adding a kernel to hide a design that has no clear events and deadlines.
 - Measuring in an emulator and claiming the figure for real hardware. DOSBox executes a chosen number of instructions
   per millisecond; a real 8088 does not.
+
+## Your next step
+
+Take a program you know well and write down its events and how soon each needs an answer. If one long job and one urgent
+job appear in your list, you have found a case where a kernel may help. Then go on to
+[tasks, states and priorities](02-tasks.md) to see how the kernel keeps track of them.
 
 ## Further reading
 

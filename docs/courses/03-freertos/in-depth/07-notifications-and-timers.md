@@ -2,22 +2,25 @@
 
 [Back to chapter 7](../07-notifications-and-timers.md) | [Course index](../README.md)
 
-This page is background and reference for advanced readers. You do not need it for the course.
+Welcome. Notifications and software timers look small, and they save you memory and code when you use them well. Here
+you can see what is inside each, where their limits are, and why a timer callback needs good manners.
 
-Kernel behaviour was read from `tasks.c` and `timers.c` of FreeRTOS V11.3.1; sizes were measured with the course's
-build. A dagger (†) marks general knowledge that was not checked here.
+The behaviour was read from `tasks.c` and `timers.c` of FreeRTOS V11.3.1, and the sizes were measured with the course's
+build. A dagger (†) marks what comes from general knowledge and was not checked against a source here.
 
 ## The notification inside the TCB
 
 Each task has, for every notification index, a 32-bit **value** and one byte of **state**: not waiting, waiting, or
 received. `configTASK_NOTIFICATION_ARRAY_ENTRIES` is 1 by default. A notification needs no object of its own, which
 is why it costs no heap; a semaphore took a 66-byte allocation in the course's build. It is also faster, because the
-sender knows the receiver: there is no queue to copy into and no waiting list to search. The vendor publishes a speed
-comparison with semaphores; it was not measured here.
+sender knows the receiver: there is no queue to copy into and no waiting list to search. The FreeRTOS documentation
+states that waking a task this way is 45 per cent faster than with a binary semaphore†; that was not measured here.
 
 Sending means: change the value according to an action, mark it received, and, if the task was waiting, make it ready.
 
-| Call | Action on the value | Replaces |
+You choose what a notification does to the value, and that choice decides which object it can stand in for:
+
+| Call or action | Effect on the value | Replaces |
 |---|---|---|
 | `xTaskNotifyGive` | add 1 | a counting or binary semaphore |
 | `xTaskNotify` with `eSetBits` | OR the given bits in | a simple event group |
@@ -30,6 +33,8 @@ Sending means: change the value according to an action, mark it received, and, i
 `pdFALSE` it subtracts one. `xTaskNotifyWait` is the receiver for bits, and can clear chosen bits on entry and exit.
 
 ## The limits
+
+A notification is cheap because it does less. Check these before you choose one instead of a semaphore or queue:
 
 - Exactly one receiver, and it must be known by its handle.
 - The sender cannot block: there is nothing to be full.
@@ -65,6 +70,8 @@ the same way as the delayed task lists.
 
 ## Consequences of the design
 
+Because a task runs your callbacks, a few things follow. If you know them, timers will not surprise you.
+
 **The period counts from the command.** The command records the tick count at the moment of the call. If the daemon is
 late in reading it, the expiry does not move. A timer started before the scheduler runs counts from tick 0.
 
@@ -79,8 +86,8 @@ would be waiting for itself to empty the queue.
 daemon at once. Below the busy tasks, callbacks run when the processor is free, however late that is.
 
 **All callbacks share one stack**, `configTIMER_TASK_STACK_DEPTH`. It must suit the hungriest one. `printf` needs a
-good deal of stack and may block on the console, which holds up every other timer: that is the risk in chapter 7's
-program.
+good deal of stack and takes a long time on the screen, which holds up every other timer: that is the risk in chapter
+7's program.
 
 **Stop is not instantaneous.** A callback may already be running, or due before the stop command is read. Do not free
 the data a callback uses immediately after `xTimerStop`. `xTimerDelete` is a command too.
@@ -92,6 +99,8 @@ One callback may serve many timers: `pvTimerGetTimerID` returns a pointer that y
 In the course's build a timer took 42 bytes of heap. The timer service itself costs a task (TCB and 1024 bytes of
 stack) and a queue. With one or two periodic jobs that is often more than it saves, which is why Panels switches timers
 off and lets the shell's loop do the work.
+
+So which should you use? Start from what you need:
 
 | Need | Reasonable choice |
 |---|---|
@@ -106,6 +115,11 @@ off and lets the shell's loop do the work.
 `INCLUDE_xTimerPendFunctionCall` is 1. It is a general "do this later, in a task" service. It shares the daemon's
 priority and queue with the timers, and the same remark about switching from a handler under this port applies as in
 chapter 6.
+
+## Your next step
+
+In chapter 7's program, let the one-shot callback send a notification instead of calling `printf`, and let a task do
+the printing. Then explain to yourself why that is safer. After that, go on to [memory](08-memory.md).
 
 ## Further reading
 
