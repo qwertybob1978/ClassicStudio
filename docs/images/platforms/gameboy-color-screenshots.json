@@ -31,19 +31,19 @@
       "file": "gameboy-color-cellar-chase-title.png",
       "game": "cellar-chase",
       "scene": "title",
-      "artifactSha256": "d17301f81342802c7fe234ffa5499216f17cd294837c30aef75ecda5cf0e21e1"
+      "artifactSha256": "6aa8b08b67e681e7cf59e64b86cc7f9a33ca1113775f16854f607bc4371df0a5"
     },
     {
       "file": "gameboy-color-cellar-chase-play.png",
       "game": "cellar-chase",
       "scene": "play",
-      "artifactSha256": "d17301f81342802c7fe234ffa5499216f17cd294837c30aef75ecda5cf0e21e1"
+      "artifactSha256": "6aa8b08b67e681e7cf59e64b86cc7f9a33ca1113775f16854f607bc4371df0a5"
     },
     {
       "file": "gameboy-color-cellar-chase-later.png",
       "game": "cellar-chase",
       "scene": "later",
-      "artifactSha256": "d17301f81342802c7fe234ffa5499216f17cd294837c30aef75ecda5cf0e21e1"
+      "artifactSha256": "6aa8b08b67e681e7cf59e64b86cc7f9a33ca1113775f16854f607bc4371df0a5"
     },
     {
       "file": "gameboy-color-ember-ledges-title.png",

@@ -25,7 +25,8 @@
       "file": "megadrive-cellar-chase-play.png",
       "game": "cellar-chase",
       "scene": "play",
-      "artifactSha256": "0aa3ff534cc363e951e4ef5654b03f568a8a88d44aff7206337118944c2e4864"
+      "artifactSha256": "d36795715f9eefcf510a31d9abd96d281654031d636adecc0511339d161e1740",
+      "captureNote": "Genesis Plus GX libretro core, headless host, scripted input"
     },
     {
       "file": "megadrive-comet-courier-play.png",

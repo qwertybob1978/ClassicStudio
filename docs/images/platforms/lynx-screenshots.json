@@ -11,7 +11,8 @@
     {
       "file": "lynx-cellar-chase.png",
       "game": "cellar-chase",
-      "romSha256": "5fc91ec0d43168467799a31223caa3d93977939b478103b7f4458fc98c8b81c4"
+      "romSha256": "b2f383c5c45ec46f27f9db5392663f135c8cac89c50441b9733b1d226cc24a61",
+      "captureNote": "Handy core in RetroArch 1.22.2, max-frames screenshot without input"
     },
     {
       "file": "lynx-starfall-guard.png",
