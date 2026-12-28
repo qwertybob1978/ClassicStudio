@@ -1,6 +1,9 @@
 # 9. Time and sound: in depth
 
-[Back to the chapter](../09-time-and-sound.md) | Reference material for advanced readers.
+[Back to the chapter](../09-time-and-sound.md)
+
+Welcome. Why is `SLEEP 1` sometimes much shorter than a second? How does a PC make a beep? You will find the answers
+here, together with a table of musical notes for later projects.
 
 ## Clocks in a PC
 
@@ -36,14 +39,11 @@ just under 4 seconds. To time the user's typing more finely you need the BIOS ti
 A key pressed during `SLEEP` ends the wait **and is consumed**: a following `INKEY$` does not see it. A key already
 waiting in the buffer ends it at once, so drain the buffer before a timed pause.
 
-One further remark from reading the runtime, not tried on a machine: in order not to hang on computers without a clock,
-`SLEEP` with a number gives up if the count is still 0 after some 60,000 keyboard polls. On a fast PC this might cut
-short a `SLEEP` in the program's first second.
-
 ## Machines without a clock
 
 The Apple II, CP/M machines and the BBC Micro have no clock that the runtime can use, so `TIMER` and `SLEEP n` are
-rejected there. `HAS("timer")` lets a program choose.
+rejected when you build the program, rather than leaving it waiting for ever. With `#IF HAS("timer")` a program can do
+something else on those machines.
 
 ## The speaker
 
@@ -55,7 +55,7 @@ nothing else meanwhile.
 
 ## Notes and frequencies
 
-Western tuning divides the octave, a doubling of frequency, into twelve equal semitones, so each is the twelfth root of
+If you want to play a tune, you need to know which number stands for which note. Western tuning divides the octave, a doubling of frequency, into twelve equal semitones, so each is the twelfth root of
 2 (about 1.05946) above the one before. With A above middle C at 440 Hz:
 
 | Note | Hz | Divisor |
@@ -78,7 +78,7 @@ those who write that part in C.
 
 ## Arithmetic with time
 
-Minutes and seconds come from division and remainder, and a leading zero from string handling:
+Users think in minutes and seconds, while `TIMER` counts only seconds. Minutes and seconds come from division and remainder, and a leading zero from string handling:
 
 <!-- basic: d09a -->
 ```basic
@@ -95,6 +95,11 @@ PRINT LTRIM$(STR$(t \ 60)); ":"; RIGHT$("0" + LTRIM$(STR$(t MOD 60)), 2)
 
 - [PC sound](../../../retro-reference/pc-sound.md) and [timer and input](../../../retro-reference/pc-timer-input.md) in
   this repository.
-- Hermann Helmholtz, *On the Sensations of Tone*, for why some intervals sound well together.
+- Hermann von Helmholtz, *On the Sensations of Tone*, for why some intervals sound well together.
+
+## Your next step
+
+Print `TIMER` before and after a `SLEEP 3` a few times and compare what you see with the explanation above. Measuring is
+how programmers find the truth. Then meet windows and buttons in [chapter 10](../10-windows.md).
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

@@ -1,6 +1,9 @@
 # 4. Subroutines and functions: in depth
 
-[Back to the chapter](../04-subroutines-and-functions.md) | Reference material for advanced readers.
+[Back to the chapter](../04-subroutines-and-functions.md)
+
+Welcome. Splitting a program into routines is one of the most useful skills you can learn. This page tells you where
+your variables live, what "by reference" really means, and how a routine can call itself.
 
 ## GOSUB, the ancestor
 
@@ -14,11 +17,13 @@ understand one routine without reading all the others.
 
 ## Where variables live
 
+When a value is "lost" or changes by surprise, this table usually tells you why.
+
 | Declared as | Visible in | Lifetime |
 |---|---|---|
 | first use or `DIM` in the main program | the main program only | the whole run |
 | `DIM SHARED` in the main program | everywhere | the whole run |
-| `CONST` in the main program | everywhere, unless a local name hides it | fixed at build time |
+| `CONST` in the main program | everywhere, unless a routine declares a local of the same name | fixed at build time |
 | first use or `DIM` in a `SUB` | that `SUB` | emptied on every call |
 | `STATIC` in a `SUB` | that `SUB` | the whole run |
 
@@ -81,7 +86,7 @@ parameter. Declare the parameter `BYVAL`, or put the argument in parentheses.
 
 ## The function's name
 
-Inside a `FUNCTION`, its name is a variable that holds the result. It starts at 0 or empty. Reading it without
+Inside a `FUNCTION`, its name is a variable that holds the result, so you can build the result up step by step. It starts at 0 or empty. Reading it without
 parentheses reads that variable, so `Count = Count + 1` adds one to the result so far; writing the name *with* arguments
 calls the function again. A function without parameters is called without parentheses, as `Roll` is in the dice game,
 and each mention is a fresh call. `Roll + Roll` is two throws, which have a different distribution from `2 * Roll`: 7 is
@@ -89,7 +94,7 @@ six times as likely as 2.
 
 ## Recursion
 
-A routine that calls itself must give each call its own variables. RetroBASIC notices recursion, including recursion
+A routine that calls itself (recursion) must give each call its own variables, or one call would overwrite another. RetroBASIC notices recursion, including recursion
 through a second routine, and places the locals of those routines on the processor's stack; the locals of all others
 are fixed in memory, which is faster and smaller on 8-bit machines.
 
@@ -113,11 +118,12 @@ END FUNCTION
 -25216
 ```
 
-8! is 40,320, which does not fit in an INTEGER. Recursion does not warn you.
+8! is 40,320, which does not fit in an INTEGER, so the result wraps round without any warning. Check how large your
+answers can become.
 
 Depth is limited to 200 calls (32 on the small 8-bit compilers) and then stops with error 7. On DOS the program is
 linked with an 8 KB stack, so a deep recursion with large local strings could exhaust the stack before reaching 200.
-That follows from the build switches; it has not been tried here.
+That follows from the build switches; I have not tried it.
 
 ## Design notes
 
@@ -129,5 +135,11 @@ That follows from the build switches; it has not been tried here.
 
 - David Parnas, *On the Criteria To Be Used in Decomposing Systems into Modules*.
 - Steve McConnell, *Code Complete*, on routines.
+
+## Your next step
+
+Take one program that you wrote earlier and move one job into a `SUB` or a `FUNCTION` with a good name. Run it again and
+compare. When it still works, you have done your first refactoring. [Chapter 5](../05-arrays-and-strings.md) is waiting
+with lists and text.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

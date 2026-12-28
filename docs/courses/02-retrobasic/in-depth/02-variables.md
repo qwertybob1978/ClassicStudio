@@ -1,10 +1,13 @@
 # 2. Variables, expressions, input and output: in depth
 
-[Back to the chapter](../02-variables.md) | Reference material for advanced readers.
+[Back to the chapter](../02-variables.md)
+
+Welcome. Here you can look closely at numbers and text: why `200 * 200` gives a strange answer, how division treats the
+remainder, and where "random" numbers come from. You do not need any of it to continue the course.
 
 ## Names and types
 
-The suffix convention (`name$` for text) comes from Dartmouth and Microsoft BASIC, where it saved the interpreter a
+Why does a text variable end in `$`? The suffix convention (`name$` for text) comes from Dartmouth and Microsoft BASIC, where it saved the interpreter a
 declaration. Microsoft later added `%` (integer), `!` and `#` (single and double precision) and `&` (long). RetroBASIC
 accepts `%` and `$`; `&`, `!` and `#` are reported as not available yet. `DEFINT`, `DEFBYT` and `DEFSTR` choose the type
 of unsuffixed names by their first letter, a device that Fortran programmers will recognize.
@@ -29,12 +32,13 @@ the low 16 bits of a result, on every machine, so that a program behaves the sam
 | `-32768 \ -1` | -32768 | the same reason; no error |
 
 GW-BASIC reported an overflow here. RetroBASIC does not, because a check after every operation would cost code and time
-on small processors. Where a sum might grow large, keep it in smaller units, or split it into two variables (thousands
+on small processors. That means you have to look out for it yourself. Where a sum might grow large, keep it in smaller units, or split it into two variables (thousands
 and the rest).
 
 ## Division and remainder
 
-`\` and `/` both divide whole numbers. The quotient is cut off *towards zero*, and `MOD` takes the sign of the left
+`\` and `/` both divide whole numbers. It matters what happens to the part that is left over, above all with negative
+numbers. The quotient is cut off *towards zero*, and `MOD` takes the sign of the left
 operand, so that `(a \ b) * b + a MOD b` is always `a`.
 
 <!-- basic: d02a -->
@@ -49,15 +53,15 @@ PRINT 7 MOD 2; -7 MOD 2; 7 MOD -2
  1 -1  1
 ```
 
-To wrap a position round a screen of 40 columns, `(x - 1) MOD 40` therefore gives -1 at the left edge, not 39. Add the
-width first: `(x + 39) MOD 40`.
+This can surprise you when you wrap a position round a screen with columns numbered 0 to 39. Moving left from column 0,
+`(x - 1) MOD 40` gives -1, not 39. Add the width first: `(x + 39) MOD 40`.
 
 A division by the constant zero is rejected when the program is built; by a variable that happens to be zero it stops
 the program with error 11.
 
 ## Precedence
 
-From the weakest binding to the strongest:
+Precedence decides which part of an expression is worked out first. From the weakest binding to the strongest:
 
 | Level | Operators |
 |---|---|
@@ -77,6 +81,7 @@ and `100 \ 7 * 2` is `100 \ 14`, which is 7. Parentheses cost nothing; use them.
 
 ## Random numbers that are not random
 
+A computer follows rules, so it cannot make up a number by chance. It calculates a series that only looks random.
 `RND` uses an *xorshift* generator: a 16-bit state that is shifted and combined with itself three times. It needs no
 multiplication, which matters on a 6502. It visits all 65,535 non-zero states before repeating, and `RND(n)` is the
 remainder of the state divided by `n`.
@@ -88,8 +93,8 @@ remainder of the state divided by `n`.
 | `RANDOMIZE TIMER` | seeded from the machine's clock and from how often the keyboard has been polled |
 
 The remainder method is slightly unfair when `n` does not divide 65,535. For `RND(6)` three faces occur 10,923 times in
-a full cycle and three 10,922 times, which no player will notice. For `RND(30000)` the numbers below 5535 occur three
-times and the rest only twice, a serious bias. Keep `n` small compared with 65,535.
+a full cycle and three 10,922 times, which no player will notice. For `RND(30000)` the numbers 1 to 5535 occur three
+times and all the others, 0 included, only twice: a serious bias. Keep `n` small compared with 65,535.
 
 There are two further limits. Seeds 10860 and 10861 give the same series, because the generator may not start from
 zero and replaces that state by one. And this is a generator for games: anyone who sees a few values can predict the
@@ -104,7 +109,7 @@ takes the whole line.
 
 ## Printing numbers
 
-A number is written with a leading space (or a minus sign) and a trailing space. The leading space keeps the columns of
+So that tables line up without any work from you, a number is written with a leading space (or a minus sign) and a trailing space. The leading space keeps the columns of
 positive and negative numbers aligned. `,` moves to the next zone of 14 columns; `;` adds nothing. For a number without
 the spaces, use `LTRIM$(STR$(n))`.
 
@@ -119,5 +124,11 @@ who halves, and hard on one who does not.
 - George Marsaglia, *Xorshift RNGs* (Journal of Statistical Software).
 - Donald Knuth, *The Art of Computer Programming*, volume 2, on random numbers.
 - Henry Warren, *Hacker's Delight*, on two's complement and division.
+
+## Your next step
+
+Before you move on, try one line in the IDE: `PRINT 200 * 200`. Predict the answer first, then check it with the table
+above. If you can explain it, sixteen-bit arithmetic holds no more surprises for you. Next comes
+[chapter 3](../03-decisions-and-loops.md).
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

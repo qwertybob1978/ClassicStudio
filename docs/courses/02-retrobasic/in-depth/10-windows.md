@@ -1,12 +1,15 @@
 # 10. Windows and forms: in depth
 
-[Back to the chapter](../10-windows.md) | Reference material for advanced readers.
+[Back to the chapter](../10-windows.md)
+
+Welcome. With windows your program stops asking questions in a fixed order and starts reacting to the user. This page
+shows how that works inside, which keys work everywhere, and where the limits are.
 
 ## Turning the program inside out
 
 The programs of earlier chapters decide what happens next: ask, wait, answer. A window program cannot, since the user
 may press any control at any time. It describes its controls, registers what to do for each event, and then hands over
-to a loop that waits. This arrangement, *event-driven programming*, was developed with the graphical interfaces of
+to a loop that waits. You no longer decide the order of things; the user does. This arrangement, *event-driven programming*, was developed with the graphical interfaces of
 Xerox PARC and reached a wide public through the Macintosh, GEM, the Amiga and Windows.
 
 ```mermaid
@@ -47,14 +50,16 @@ rb_top1: ;
 
 ## Events
 
+Each event answers the question "what did just happen?".
+
 | Statement | When |
 |---|---|
 | `ON CLICK` | a button, check box, radio button or menu item is used |
 | `ON CHANGE` | the *user* changes a text box, slider, list, check box or radio button |
-| `ON SELECT` | Enter on a list row or in a text box |
+| `ON SELECT` | Enter or a second click on a list row, or Enter in a text box |
 | `ON KEY` | a key that no control used; read `KEYCODE` |
 | `ON TIMER(s)` | every `s` seconds, while events are being handled |
-| `ON CLOSE` | the window is closed |
+| `ON CLOSE` | the user closes the window, with its close box or with Esc |
 
 Setting a property from your program raises no `ON CHANGE`, which prevents a handler from setting itself off. A
 second `ON` for the same event and control replaces the first. Events wait in a queue of eight; a timer that was missed
@@ -69,10 +74,14 @@ Positions and sizes are in character cells, not pixels. That coarse unit is what
 GEM, the RISC OS Wimp and the Amiga Workbench. Where there is a desktop, the window is a real window of it, and
 `MSGBOX` and `INPUTBOX$` are its own dialogues; elsewhere the runtime draws with characters.
 
-| Screen | Keys (character windows) |
+In a window drawn with characters you can do everything from the keyboard:
+
+| To | Press |
 |---|---|
-| move to the next control | Tab or Down |
+| move to the next control | Tab (also Down, except in a list or on a menu) |
 | press or tick | Enter or Space |
+| choose a row in a list | Up and Down |
+| open a menu | Down on its title |
 | move a slider | Left and Right |
 | close | Esc |
 
@@ -85,7 +94,8 @@ GEM, the RISC OS Wimp and the Amiga Workbench. Where there is a desktop, the win
 | rows in all list boxes together | 16 | 128 |
 | characters in a control's text | 28 | 80 |
 
-These are enforced quietly at run time: an `items.ADD` beyond the last row does nothing, and too long a text is cut. In
+Why the limits? Memory for every control is reserved in advance, which keeps the program small and predictable. They
+are enforced quietly at run time, so test with long lists: an `items.ADD` beyond the last row does nothing, and too long a text is cut. In
 a list, a row holds at most 48 characters on the larger machines.
 
 <!-- basic: d10a -->
@@ -118,8 +128,8 @@ The program never shows its window: properties work before `SHOW`.
 
 ## The cost
 
-A window library is real code. Built for DOS with the switches given on the page for chapter 1, the shopping list is 31,714 bytes against
-14,328 for the small loop of chapter 11. On the VIC-20 and the BBC Micro it does not fit at all.
+A window library is real code. Built for DOS with the switches given on the page for chapter 1, the shopping list is 31,700 bytes against
+14,330 for the small loop of chapter 11. On the VIC-20 and the BBC Micro it does not fit at all.
 
 ## Design advice
 
@@ -132,5 +142,10 @@ A window library is real code. Built for DOS with the switches given on the page
 
 - Apple's *Macintosh Human Interface Guidelines*.
 - Jeff Johnson, *Designing with the Mind in Mind*.
+
+## Your next step
+
+Add one more button to the shopping list, for example *Remove last*, or a total that counts something else. Then try to use
+your window with the keyboard only. [Chapter 11](../11-generated-c.md) shows you what all this becomes in C.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

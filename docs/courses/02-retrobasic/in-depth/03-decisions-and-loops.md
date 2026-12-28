@@ -1,15 +1,18 @@
 # 3. Decisions and loops: in depth
 
-[Back to the chapter](../03-decisions-and-loops.md) | Reference material for advanced readers.
+[Back to the chapter](../03-decisions-and-loops.md)
+
+Welcome. This page goes behind `IF`, `FOR` and friends: why blocks replaced jumps, why true is -1, and exactly when a
+loop stops. Dip in wherever a question of yours is waiting.
 
 ## From jumps to blocks
 
-Early BASIC had `IF condition THEN line` and `GOTO`, and programs became webs of jumps. In 1966 Böhm and Jacopini showed
+Why write blocks at all, when a jump can go anywhere? Early BASIC had `IF condition THEN line` and `GOTO`, and programs became webs of jumps. In 1966 Böhm and Jacopini showed
 that sequence, choice and repetition suffice to express any flowchart; in 1968 Edsger Dijkstra's letter, published under
 the heading *Go To Statement Considered Harmful*, argued that a reader should be able to tell from the program text
 where execution has been. Block `IF`, `SELECT CASE` and `DO ... LOOP` reached Microsoft's BASICs with QuickBASIC in the
 1980s, and RetroBASIC follows that style while keeping `GOTO` for old listings. A jump may leave a block but never enter
-one: the checker refuses it, because the loop's limit would not have been set up.
+one: the checker refuses it, because, for a loop, the limit would not have been set up.
 
 ## Truth is a number
 
@@ -17,7 +20,7 @@ There is no boolean type. A comparison yields -1 for true and 0 for false, and a
 but 0. The choice of -1 is deliberate: in two's complement it is all ones, so that the bitwise operators `AND`, `OR`
 and `NOT` double as logical ones.
 
-The trick holds only for 0 and -1:
+The trick holds only for 0 and -1, and it is worth seeing what goes wrong with other values:
 
 | Expression | Value | As a condition |
 |---|---|---|
@@ -78,6 +81,8 @@ A constant `STEP 0` is rejected. A step held in a variable that is zero cannot b
 
 ## Choosing a loop
 
+Pick the loop that says what you mean; the next reader, often you, will thank you.
+
 | You know | Write |
 |---|---|
 | how many times | `FOR` |
@@ -95,12 +100,18 @@ falling through into the next one, unlike C's `switch`. A case may list values, 
 (`IS > 8`). Strings are compared byte by byte, so case matters and `"Zebra"` sorts before `"apple"`: apply `UCASE$` to
 the value, as the quiz does. Because the ranges may overlap, put the narrow cases first.
 
-The generated code is a chain of tests, not a jump table, so the cost grows with the number of cases. If one case is
+The generated code is a chain of tests, not a jump table, so the cost grows with the number of cases. So if one case is
 far more frequent than the rest, list it first.
 
 ## Further reading
 
 - Edsger Dijkstra, the 1968 letter in *Communications of the ACM*.
 - Donald Knuth, *Structured Programming with go to Statements*: the other side of the argument.
+
+## Your next step
+
+Try the table of truth values yourself: `PRINT NOT 1` is a small surprise that you will never forget once you have seen
+it. Then take what you know to [chapter 4](../04-subroutines-and-functions.md), where your programs get parts with
+names.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

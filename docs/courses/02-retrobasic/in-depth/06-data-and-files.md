@@ -1,6 +1,9 @@
 # 6. Data and files: in depth
 
-[Back to the chapter](../06-data-and-files.md) | Reference material for advanced readers.
+[Back to the chapter](../06-data-and-files.md)
+
+Welcome. This page is about keeping data: inside your program with `DATA`, and outside it in files. It also shows how to
+protect your user's scores when something goes wrong.
 
 ## DATA: a file inside the program
 
@@ -32,9 +35,12 @@ gives error 4. A common safeguard is a marker value at the end of each table, or
 
 ## Text files
 
-A text file is a sequence of bytes divided into lines. DOS and Windows end a line with two bytes, carriage return (13)
+A text file is a sequence of bytes divided into lines. Systems disagree about how a line ends, which explains many
+odd-looking files. DOS and Windows end a line with two bytes, carriage return (13)
 and line feed (10); Unix uses the line feed alone, and the classic Macintosh used the carriage return alone. The DOS
 runtime writes DOS line ends and ignores carriage returns when reading.
+
+RetroBASIC has two ways to write and two to read, because files for people and files for programs have different needs.
 
 | Statement | Writes or reads | Use it for |
 |---|---|---|
@@ -43,7 +49,7 @@ runtime writes DOS line ends and ignores carriage returns when reading.
 | `INPUT #` | one item, up to a comma or a line end | reading what `WRITE #` wrote |
 | `LINE INPUT #` | a whole line | free text |
 
-Four files may be open, numbered 1 to 4.
+Up to four files may be open at once, numbered 1 to 4.
 
 ## What reading checks
 
@@ -58,7 +64,10 @@ stops the program. Nothing is cut or changed silently:
 | a number outside 0 to 255 for a `BYTE` | error 6 |
 | an empty item where a number is needed | 0 |
 
-These are the rules of `READ`. `WRITE #` doubles a quotation mark inside a string, the convention that comma separated
+Why so strict? A wrong value that slips through is much harder to find later than a clear error now. `READ` treats a
+`DATA` item that is not a number just as strictly.
+
+`WRITE #` doubles a quotation mark inside a string, the convention that comma separated
 files commonly use, and `INPUT #` turns the pair back into one:
 
 <!-- basic: d06b -->
@@ -119,7 +128,7 @@ that holds the program. Keep names short if the program should also run on a Com
 
 ## Records
 
-Two arrays with a shared index are a *structure of arrays*. A record type would give an *array of structures*. The
+A high-score table keeps a name and a score together. Two arrays with a shared index are a *structure of arrays*. A record type would give an *array of structures*. The
 first is perfectly respectable, and games use it for speed; its weakness is that every move, such as the one in `Add`,
 must remember to move every field.
 
@@ -127,5 +136,10 @@ must remember to move every field.
 
 - [File formats](../../../retro-reference/file-formats.md) in this repository.
 - Ray Duncan, *Advanced MS-DOS Programming*, on how DOS handles files.
+
+## Your next step
+
+Write a small file with `WRITE #`, then open it in the IDE and look at it. Nothing explains a file format as well as seeing
+the bytes you made yourself. When you are ready, [chapter 7](../07-graphics.md) lets you draw.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

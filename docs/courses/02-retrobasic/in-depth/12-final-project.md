@@ -1,6 +1,9 @@
 # 12. Final project: in depth
 
-[Back to the chapter](../12-final-project.md) | Reference material for advanced readers.
+[Back to the chapter](../12-final-project.md)
+
+Welcome, and well done for getting this far. This page gives you ideas for making your adventure bigger and kinder to
+its player: a little history, states, data tables, understanding words, saving and testing.
 
 ## A short history of the text adventure
 
@@ -12,7 +15,7 @@ this chapter's is: tables of rooms and a loop that obeys words.
 
 ## The game as a state machine
 
-The *state* is everything that can differ from one moment to another: here `room`, `hasKey` and `finished`. Everything
+Thinking in *states* helps you to see what can go wrong. The *state* is everything that can differ from one moment to another: here `room`, `hasKey` and `finished`. Everything
 else (names, exits) is fixed data.
 
 ```mermaid
@@ -35,7 +38,7 @@ dropped anywhere give 5 x 6 x 6 = 180; playing at random will not visit them all
 
 ## Data rather than code
 
-The exits are numbers in a table, so a new room is a new `DATA` line and not a new branch. The same idea applies to the
+Why keep the map in `DATA`? The exits are numbers in a table, so a new room is a new `DATA` line and not a new branch. The same idea applies to the
 things. Give each thing a place, and let a special number mean "carried":
 
 <!-- basic: d12a -->
@@ -85,10 +88,10 @@ command is one assignment.
 
 ## Words from the player
 
-The chapter's program obeys exact words. Players type `Go North`, `n` or `take the key`. Three small steps help a great
+The chapter's program obeys exact words (in any mix of capitals). Players type `Go North`, `n` or `take the key`. Three small steps help a great
 deal:
 
-1. Tidy the line: `LCASE$`, `LTRIM$` and `RTRIM$`.
+1. Tidy the line: `LCASE$` (the chapter does this already), `LTRIM$` and `RTRIM$`.
 2. Split it at the first space, with `INSTR`, into a verb and an object.
 3. List synonyms in one `CASE`: `CASE "north", "n"`.
 
@@ -138,5 +141,10 @@ path on paper first; it is far cheaper to move a line on paper than a room in th
 
 - Nick Montfort, *Twisty Little Passages: An Approach to Interactive Fiction*.
 - Ian Millington and John Funge, *Artificial Intelligence for Games*, on state machines.
+
+## Your next step
+
+Pick just one idea from this page, such as synonyms or a `drop` command, and add it to your game. Then let somebody else
+play it. You can build real programs now; enjoy making this one your own.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

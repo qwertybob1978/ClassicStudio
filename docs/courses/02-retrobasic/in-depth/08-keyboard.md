@@ -1,6 +1,9 @@
 # 8. The keyboard: a paddle game: in depth
 
-[Back to the chapter](../08-keyboard.md) | Reference material for advanced readers.
+[Back to the chapter](../08-keyboard.md)
+
+Welcome. A game feels good when the keyboard answers at once. Here you see how a key travels to your program, why a held
+key stutters, and what makes a game fair.
 
 ## From key to string
 
@@ -28,7 +31,7 @@ fills.
 
 ## Special keys
 
-Arrow and function keys have no ASCII character. The BIOS reports them as two values, a zero (or `E0h`) followed by the
+Arrow and function keys have no ASCII character, so they need special treatment. The BIOS reports them as two values, a zero (or `E0h`) followed by the
 scan code. The runtime reads both and translates the four arrows:
 
 | Key | `ASC(k$)` |
@@ -45,7 +48,7 @@ runtime's own, the same on every machine, which is why the program need not know
 
 ## Held keys
 
-A held key produces one character, then nothing for a moment, then a stream: the *typematic* delay and repeat rate,
+Games often want to know whether a key is being held down, and that is harder than it sounds. A held key produces one character, then nothing for a moment, then a stream: the *typematic* delay and repeat rate,
 typically about half a second and about ten a second on PCs of the period, and set by the keyboard or BIOS rather than
 by your program. This gives the familiar stutter when a paddle starts to move. Exercise 2 asks you to improve it. One
 approach is momentum: remember the last direction and keep moving until another key arrives.
@@ -77,7 +80,7 @@ input first and drawing straight after the update keeps the delay between key an
 The wait here is a counting loop, whose length depends on the processor (see
 [chapter 7](07-graphics.md)). Two further effects make the speed uneven: the BIOS calls that draw take time, and a
 round in which something is drawn takes longer than one in which nothing is. Professional loops wait for a clock tick
-instead, so that each round lasts equally long; a PC's standard tick comes 18.2 times a second.
+instead, so that each round lasts equally long; a PC's standard tick comes about 18.2 times a second.
 
 ## Making the game fair
 
@@ -90,5 +93,10 @@ that a game *can* be won is part of designing it.
 
 - [PC timer and input](../../../retro-reference/pc-timer-input.md) in this repository.
 - Robert Nystrom, *Game Programming Patterns*, the chapter on the game loop.
+
+## Your next step
+
+Add the small loop that drains the key buffer to your paddle game and feel the difference. Then ask a friend to play, and
+watch what they find hard. [Chapter 9](../09-time-and-sound.md) adds time and sound.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

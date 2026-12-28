@@ -1,9 +1,13 @@
 # 5. Arrays and strings: in depth
 
-[Back to the chapter](../05-arrays-and-strings.md) | Reference material for advanced readers.
+[Back to the chapter](../05-arrays-and-strings.md)
+
+Welcome. Here you find out what your arrays and strings look like inside the machine, what safety checks cost, and why a
+fair shuffle is harder than it looks.
 
 ## Arrays in memory
 
+It pays to know what an array costs, because these machines have little memory.
 An array is one unbroken run of elements; the index is turned into a distance from the start. For two dimensions
 RetroBASIC stores row after row, so that in `DIM m(1 TO 3, 0 TO 3)` the element `m(2, 1)` lies at
 (2 - 1) x 4 + 1 = 5 elements from the start.
@@ -18,7 +22,7 @@ RetroBASIC stores row after row, so that in `DIM m(1 TO 3, 0 TO 3)` the element 
 Bounds are constants, so all memory is reserved when the program starts. There is no `REDIM`. One array is limited to
 32,767 bytes; `DIM a$(1000)` asks for 81,081 and is refused.
 
-On DOS there is a second limit. The program uses Open Watcom's large memory model, but static variables still share
+On DOS there is a second limit, which you may meet in a larger program. The program uses Open Watcom's large memory model, but static variables still share
 one 64 KB segment (`DGROUP`) with the other data of the program. Two arrays of `DIM a(16000)` are each legal and
 together too much: the linker reports `size of group DGROUP exceeds 64k`, and the IDE explains that the program is too
 large. Use `BYTE` where the values allow, and shorter strings.
@@ -50,7 +54,7 @@ Some consequences of the representation:
   compute it once: `n = LEN(s$)`. A `FOR` loop does this for you, because its limit is read once.
 - `s$ = s$ + c$` builds the result in a temporary buffer and copies it back. Appending *n* characters one at a time
   therefore copies about *n* squared / 2 characters. For 80 characters it hardly matters.
-- The result of joining strings is at most 255 characters long.
+- The result of joining strings can be at most 255 characters; a longer one stops the program with error 15.
 
 `LEFT$`, `RIGHT$` and `MID$` are forgiving at the far end (`MID$("abc", 9)` is empty) and strict at the near one (a
 start below 1 is error 5). `MID$` on the left of `=` overwrites characters in place and never changes the length.
@@ -76,6 +80,8 @@ for 6 orders, and 27 is not a multiple of 6. A second limit is the generator: it
 65,535 different games exist, whereas a pack has about 8 x 10^67 orders. That is ample for a game and not for gambling.
 
 ## Sorting and searching
+
+Which method is best depends on how much data you have and whether it is already in order.
 
 | Method | Work for *n* items | Needs |
 |---|---|---|
@@ -124,5 +130,11 @@ Note the `IF` inside the loop. Writing `DO WHILE j >= 0 AND a(j) > v` would be s
 
 - Donald Knuth, *The Art of Computer Programming*, volume 3, on sorting and searching.
 - Jon Bentley, *Programming Pearls*.
+
+## Your next step
+
+Run the insertion sort above with your own numbers in the `DATA` line, and remember to change `Last` if you change how
+many there are. Watching it work is the best way to understand it. Then continue with
+[chapter 6](../06-data-and-files.md), where your data learns to survive the end of the program.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

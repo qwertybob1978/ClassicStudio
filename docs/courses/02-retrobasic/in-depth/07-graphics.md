@@ -1,12 +1,15 @@
 # 7. Drawing and moving shapes: in depth
 
-[Back to the chapter](../07-graphics.md) | Reference material for advanced readers.
+[Back to the chapter](../07-graphics.md)
+
+Welcome. Have you wondered what really happens when you `PRINT` a star, or why a moving shape flickers? This page follows
+a character to the video card and gives you a classic way to draw straight lines.
 
 ## What a text screen is
 
 In a PC text mode the video card holds two bytes for every position: a character code and an *attribute* (colours, or
-on a monochrome card brightness, underline and blinking). The card draws the letter shapes from its own table, sixty or
-so times a second. A colour screen of 80 by 25 is thus only 4,000 bytes, at segment `B800h`; a monochrome card,
+on a monochrome card brightness, underline and blinking). The card draws the letter shapes from its own table, between fifty and
+seventy times a second. A colour screen of 80 by 25 is thus only 4,000 bytes, at segment `B800h`; a monochrome card,
 including the Hercules, keeps it at `B000h`. That is why character graphics were fast enough for action games on a
 4.77 MHz machine.
 
@@ -31,7 +34,9 @@ The diagram shows one printed character passing from the program through the run
 
 ## The runtime's cursor
 
-- `LOCATE` positions outside the screen are clamped to the last row or column.
+If text appears in an unexpected place, one of these rules is usually the reason.
+
+- `LOCATE` positions beyond the screen are moved back to the last row or column; 0 keeps the current row or column.
 - Codes below 32 and above 126 are written as a space, so the box-drawing characters of the PC code page are not
   available through `PRINT`. Draw frames with `+`, `-` and `|`.
 - The wrap at the end of a line is *deferred*: after writing in column 80 the cursor waits there, and the next character
@@ -98,14 +103,20 @@ as wide, so a box needs about twice as many columns as rows to look square.
 
 ## Elsewhere
 
-The bitmap statements (`SCREEN`, `LINE`, `CIRCLE`) are available on the Commodore 64 and 128 only, where the VIC-II
+The bitmap statements (`SCREEN`, `LINE`, `CIRCLE`) are available only on the Commodore 64 (including the C64 Ultimate) and on the Commodore 128 in its 40 column profile.
+There the VIC-II
 chip limits the number of colours within each 8 by 8 cell. Put them under `#IF HAS("graphics")` in a portable program.
-The lines left out are still checked for correct syntax.
+The lines left out are still checked for correct syntax, so a typing mistake there cannot hide until later.
 
 ## Further reading
 
 - [PC video](../../../retro-reference/pc-video.md) in this repository.
 - Michael Abrash, *Graphics Programming Black Book*.
 - J. E. Bresenham, *Algorithm for computer control of a digital plotter* (IBM Systems Journal).
+
+## Your next step
+
+Change `x1` and `y1` in the line program and predict the points before you run it. After that, put the `LOCATE` version on
+the screen and enjoy your own line drawing. [Chapter 8](../08-keyboard.md) then puts you in control with the keyboard.
 
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../../LICENSE.md).*

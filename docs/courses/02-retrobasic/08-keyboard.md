@@ -58,7 +58,7 @@ PRINT "Caught"; caught; " missed"; missed
 ```
 
 Each round of the loop: read a key, move the paddle, move the ball down, check whether it reached the bottom, draw.
-The two loops with `FOR i` set the speed.
+The loop with `FOR i` sets the speed.
 
 ## Follow along
 
