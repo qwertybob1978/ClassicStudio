@@ -14,7 +14,9 @@ Note: scroll all the way down to see part of my collection 😉
 
 **[Watch the videos](https://www.youtube.com/@qwertybob1978)**: ClassicStudio on YouTube - not much, I am no YouTuber.
 
-**[Download ready-to-run images](output/README.md)**: disks, cartridges and tapes of the examples, one folder per machine.
+**[Download ready-to-run images](output/README.md)**: disks, cartridges and tapes of the examples.
+
+**[Some of the background legacy](docs/retro-reference/README.md)**: old information, part of my personal knowledgebase.
 
 ## What you can make
 
@@ -28,17 +30,6 @@ Note: scroll all the way down to see part of my collection 😉
 | Connected programs | Two-machine games over a null-modem cable, file transfer and debugging over serial | Machines with a serial port ([guide](docs/serial-link.md), [RetroLink](docs/retrolink-plan.md)) |
 
 ### Games
-
-**Crater Duel** is a PAL Commodore 64 artillery game for two to four local or computer crews. Aim across a changing
-landscape and spend credits on shells between rounds. Edit the ridge in Level, the tanks in Sprites and the rules in Data.
-[Crater Duel manual](docs/games/types/strategy/tactics/crater-duel.md)
-
-<img src="docs/images/overview/crater-duel-c64.png" width="300" alt="Crater Duel surveyed ridge on a PAL Commodore 64">
-
-**Ford and Ridge** is a PAL Commodore 64 hex wargame in text and graphics. Defend or capture a crossing in
-three editable scenarios, against a computer opponent or another person. [Ford and Ridge manual](docs/games/types/strategy/tactics/ford-and-ridge.md)
-
-<img src="docs/images/overview/ford-and-ridge-c64.png" width="300" alt="Ford and Ridge hex tactics board on PAL Commodore 64">
 
 The example games are small, editable projects: levels, sprites, tiles, rules and texts are asset files with their own
 editors. One game is built for many machines, with art drawn for each screen.
