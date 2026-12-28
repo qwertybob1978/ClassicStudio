@@ -401,6 +401,7 @@ class Builder:
                     folder = out / f"{which}{seed}"
                     if folder.exists():
                         shutil.rmtree(folder)
+                    folder.mkdir(parents=True)
                     run([out / f"{which}.exe"], cwd=folder, quiet=True,
                         env=dict(env, RETRO_HOST_KEYS=keys, CMS_TRACE="trace.txt"))
                     results.append((folder / "trace.txt").read_bytes())
