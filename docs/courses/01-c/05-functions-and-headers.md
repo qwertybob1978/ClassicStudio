@@ -152,4 +152,6 @@ The name starts with `money_`, so anyone who reads a call knows which module it 
 - Writing a function's body in a header that two source files include. The linker then finds it twice. Put only the
   declaration in the header, or mark the function `static`.
 
+**In depth:** [background and reference for advanced readers](in-depth/05-functions-and-headers.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

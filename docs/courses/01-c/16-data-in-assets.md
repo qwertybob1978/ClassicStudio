@@ -84,4 +84,6 @@ reaches level 3.
 
 - [Editor specifications](../../editor-specs.md) describe the common rules of the editors.
 
+**In depth:** [background and reference for advanced readers](in-depth/16-data-in-assets.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

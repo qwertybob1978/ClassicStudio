@@ -108,4 +108,6 @@ The compiler warnings are your first tool. Build with `-wx`.
 - A test that depends on the result of an earlier test.
 - Changing the code until the test is quiet, without understanding why it failed.
 
+**In depth:** [background and reference for advanced readers](in-depth/15-testing-and-debugging.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

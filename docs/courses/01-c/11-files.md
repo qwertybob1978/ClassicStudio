@@ -143,4 +143,6 @@ different implementation for each machine.
 - Using `gets` or `scanf("%s")`. They do not limit the length. `fgets` does.
 - A backslash in a C string must be written twice: `"C:\\DATA"`.
 
+**In depth:** [background and reference for advanced readers](in-depth/11-files.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

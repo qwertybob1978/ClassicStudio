@@ -131,4 +131,6 @@ guard 10
 - A `case` without `break` or `return`: the code continues into the next case.
 - Making a member `char` and expecting it to hold 300.
 
+**In depth:** [background and reference for advanced readers](in-depth/07-structures-and-enumerations.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

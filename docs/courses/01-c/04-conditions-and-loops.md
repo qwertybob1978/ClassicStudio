@@ -147,4 +147,6 @@ rank 12 is worth 10
 - A loop whose condition never becomes false. Press `Ctrl` + `F9` to close DOSBox.
 - Counting from 1 to the size of an array. C counts from 0.
 
+**In depth:** [background and reference for advanced readers](in-depth/04-conditions-and-loops.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

@@ -194,4 +194,6 @@ In a ClassicStudio project the same messages appear in the **Output** pane, and 
 
 - The Open Watcom documentation explains every compiler option.
 
+**In depth:** [background and reference for advanced readers](in-depth/02-compiler-and-linker.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

@@ -179,6 +179,8 @@ Check for the current edition:
 - MISRA C, a set of guidelines for C in safety-related systems.
 - The Open Watcom documentation.
 
+**In depth:** [background and reference for advanced readers](in-depth/17-final-project.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*
 ![A larger program built from the same parts: the spreadsheet on DOS.](../../images/apps/spreadsheet-dos-vga.png)
 

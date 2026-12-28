@@ -155,4 +155,6 @@ bottom row 10.
 - Testing an unsigned value with `< 0` or `>= 0`. The answer is always the same.
 - Printing a `long` with `%d`.
 
+**In depth:** [background and reference for advanced readers](in-depth/03-values-and-types.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

@@ -145,4 +145,6 @@ height 27
 - Counting time by the number of loop turns when the loop has no brake.
 - Moving more than one cell in a tick and passing through a wall. The game moves one dot at a time for this reason.
 
+**In depth:** [background and reference for advanced readers](in-depth/12-game-loop.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

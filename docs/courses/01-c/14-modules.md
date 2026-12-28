@@ -163,4 +163,6 @@ game at a time. Choose what the program needs.
 - A header that includes everything.
 - Two modules that include each other.
 
+**In depth:** [background and reference for advanced readers](in-depth/14-modules.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

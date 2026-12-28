@@ -135,4 +135,6 @@ row first. This is the same check that Depot Shift makes before it reads a level
 - Comparing strings with `==`. It compares addresses, not text. Use `strcmp`.
 - `for (i = 0; i < strlen(s); ++i)` inside a loop that changes `s`.
 
+**In depth:** [background and reference for advanced readers](in-depth/06-arrays-and-strings.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

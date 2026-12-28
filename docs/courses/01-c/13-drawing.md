@@ -155,4 +155,6 @@ The second rectangle sticks out of the screen. The test inside `fill` clips it.
 - Drawing straight to the visible screen while the picture is being read: flicker and tearing.
 - Forgetting `retro_gfx_present()`, so nothing appears.
 
+**In depth:** [background and reference for advanced readers](in-depth/13-drawing.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

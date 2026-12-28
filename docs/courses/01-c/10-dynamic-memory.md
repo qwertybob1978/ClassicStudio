@@ -143,4 +143,6 @@ Read the lines after them in the file: the program uses the buffers only when bo
 - `sizeof list` when `list` is a pointer. It gives the size of the pointer, not of the block.
 - Releasing memory that was not allocated, such as an array.
 
+**In depth:** [background and reference for advanced readers](in-depth/10-dynamic-memory.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

@@ -193,4 +193,6 @@ the pointer.
 - `int *a, b;` makes `a` a pointer and `b` a plain `int`.
 - Confusing `*p++` (move the pointer) with `(*p)++` (add one to the value).
 
+**In depth:** [background and reference for advanced readers](in-depth/08-pointers.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

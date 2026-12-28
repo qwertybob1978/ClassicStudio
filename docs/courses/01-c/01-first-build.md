@@ -133,4 +133,6 @@ A text between quotation marks is called a **string**.
 | A black or broken screen in DOSBox | DOSBox does not emulate Hercules. Check `hercules.conf`. |
 | Your change does not appear | You did not build again, or the build failed. Read the **Output** pane. |
 
+**In depth:** [background and reference for advanced readers](in-depth/01-first-build.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

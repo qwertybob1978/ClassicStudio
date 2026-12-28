@@ -28,6 +28,31 @@ the text you write into a program that a computer can run.
 | 16 | [Data in assets, not in code](16-data-in-assets.md) | the Data and level editors |
 | 17 | [Final project](17-final-project.md) | your own small game |
 
+## In depth
+
+For advanced readers there is a page of background and reference material for each chapter. It goes far beyond what
+the course needs, and you can skip it.
+
+| Page |
+|---|
+| [1. Installing, and the first build](in-depth/01-first-build.md) |
+| [2. Source files, compiler and linker](in-depth/02-compiler-and-linker.md) |
+| [3. Values and types on a 16-bit machine](in-depth/03-values-and-types.md) |
+| [4. Conditions and loops](in-depth/04-conditions-and-loops.md) |
+| [5. Functions and header files](in-depth/05-functions-and-headers.md) |
+| [6. Arrays and strings](in-depth/06-arrays-and-strings.md) |
+| [7. Structures and enumerations](in-depth/07-structures-and-enumerations.md) |
+| [8. Pointers](in-depth/08-pointers.md) |
+| [9. Memory under DOS: segments, near and far](in-depth/09-dos-memory.md) |
+| [10. Allocating and releasing memory](in-depth/10-dynamic-memory.md) |
+| [11. Files](in-depth/11-files.md) |
+| [12. Input, timing and the game loop](in-depth/12-game-loop.md) |
+| [13. Drawing: text mode, Hercules and VGA](in-depth/13-drawing.md) |
+| [14. Modules: rules apart from drawing](in-depth/14-modules.md) |
+| [15. Testing and debugging](in-depth/15-testing-and-debugging.md) |
+| [16. Data in assets, not in code](in-depth/16-data-in-assets.md) |
+| [17. Final project: a small game of your own](in-depth/17-final-project.md) |
+
 ## The coding standard
 
 All code in this course follows the [C coding standard](../../coding-standard.md). Read it after chapter 2. The example

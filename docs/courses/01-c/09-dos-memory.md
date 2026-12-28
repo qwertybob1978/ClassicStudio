@@ -157,4 +157,6 @@ is the copy for VGA:
 - `y * 320` in an `int`: 199 x 320 is 63,680, more than 32,767. Use `unsigned`.
 - Forgetting that a PC program has no such tricks: Windows protects memory, DOS does not.
 
+**In depth:** [background and reference for advanced readers](in-depth/09-dos-memory.md).
+
 *You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*
