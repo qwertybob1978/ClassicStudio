@@ -693,9 +693,24 @@ class Builder:
 STEPS = ["test", "golden", "dos", "dosrun", "amiga", "atarist", "arch", "riscpc", "mac", "ide", "editions"]
 
 
+def apps(work):
+    """The C++ applications template of MS-DOS Panels, made and built as the IDE does, in real and protected mode."""
+    builder = Builder(work)
+    for profile in ["dos-desktop-8088-hercules", "dos-desktop-386-vga"]:
+        out = work / "apps" / profile
+        builder.generate("project", "dos-desktop", profile, "desktop-cpp", "OUT", out=out)
+        plan = json.loads((out / "plan.json").read_text())
+        if plan["Missing"]:
+            raise RuntimeError(f"apps: missing {plan['Missing']}")
+        for step in plan["Steps"]:
+            run([step["FileName"], *step["Arguments"]], cwd=step["WorkingDirectory"], env=step["Environment"],
+                quiet=True)
+        print(f"  ide {profile}: DWM.EXE {Path(plan['ProgramPath']).stat().st_size} bytes")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("program", choices=["all", *PROGRAMS])
+    parser.add_argument("program", choices=["all", "apps", *PROGRAMS])
     parser.add_argument("steps", nargs="+", choices=["all", *STEPS])
     parser.add_argument("--work", required=True, type=Path)
     args = parser.parse_args()
@@ -704,7 +719,14 @@ def main():
         parser.error("--work must be outside the repository")
     work.mkdir(parents=True, exist_ok=True)
     failures = []
-    for name in PROGRAMS if args.program == "all" else [args.program]:
+    if args.program == "apps" or args.program == "all" and ("ide" in args.steps or "all" in args.steps):
+        print("applications")
+        try:
+            apps(work)
+        except (RuntimeError, subprocess.TimeoutExpired, StopIteration, OSError) as error:
+            print(f"  ide FAILED: {error}")
+            failures.append("apps ide")
+    for name in PROGRAMS if args.program == "all" else [] if args.program == "apps" else [args.program]:
         editions = [False] if "template" in PROGRAMS[name] else []
         editions += [True] if "text" in PROGRAMS[name] else []
         for text in editions:

@@ -23,6 +23,8 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
     public const string LvglTemplateId = "desktop-lvgl";
     public const string GamesTemplateId = "desktop-games";
     public const string MusicTemplateId = "desktop-music";
+    /// <summary>The C++ programs of PanelsPP (platforms/panelspp/examples), as sources of the project.</summary>
+    public const string CppTemplateId = "desktop-cpp";
     public const string AppsFile = "apps.cfg";
 
     public string Id => PlatformId;
@@ -109,6 +111,11 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
                     "The desktop plus a graphical Tracker and the Tune Deck music player on the sound card of the Control Panel, " +
                     "with the bundled songs as editable sound documents.",
                     RetroSoftwareType.Desktop),
+                new RetroProjectTemplate(CppTemplateId, "Multitasking desktop with C++ applications",
+                    "Calculator, clock, task manager, stopwatch and more, written in C++ on the PanelsPP classes, as " +
+                    "editable sources. File manager, Control Panel, Tracker and Tune Deck are in the project, switched " +
+                    "on in apps.cfg.",
+                    RetroSoftwareType.Desktop),
             ];
 
     public DesignerWidgetRegistry CreateWidgetRegistry() => new([]);
@@ -177,12 +184,17 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
             throw new ArgumentException($"Profile '{profile.Id}' is not a DOS Panels profile.", nameof(profile));
         }
 
-        if (templateId is not (DesktopTemplateId or SuiteTemplateId or LvglTemplateId or GamesTemplateId or MusicTemplateId))
+        if (templateId is not (DesktopTemplateId or SuiteTemplateId or LvglTemplateId or GamesTemplateId or MusicTemplateId or CppTemplateId))
         {
             throw new ArgumentException($"Unknown template '{templateId}'.", nameof(templateId));
         }
 
         var files = new Dictionary<string, string>();
+        if (templateId == CppTemplateId)
+        {
+            return CreateCppProject(projectName, profile);
+        }
+
         var apps = new StringBuilder()
             .AppendLine("# The programs of this desktop: id|title|kind|folder|stack words|flags (1: started with the desktop).")
             .AppendLine("# kind: builtin (part of the desktop), gfx or text (a game folder), desk (a desk.h application folder).")
@@ -270,6 +282,67 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
 
             apps.AppendLine("tracker|Tracker|builtin||1536|0");
             apps.AppendLine("deck|Tune Deck|builtin||1536|0");
+        }
+
+        files[AppsFile] = apps.ToString();
+        var project = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null,
+            new MacFormProperties { ShowTitleBar = false }, null, PlatformId);
+        return new MacTemplateOutput(project, files);
+    }
+
+    /// <summary>
+    /// The C++ applications: folder under panelspp/examples, id, title and whether a new project runs it. DOS memory does
+    /// not hold them all; a 386 protected mode project runs every one.
+    /// </summary>
+    private static readonly (string Folder, string Id, string Title, string Icon, bool Active)[] CppPrograms =
+    [
+        ("stopwatch", "stopwatch", "Stopwatch", "clock", true),
+        ("temperature", "temperature", "Temperature", "app", true),
+        ("calculator", "calc", "Calculator", "calculator", true),
+        ("clock", "clock", "Clock", "clock", true),
+        ("tasks", "tasks", "Task list", "app", true),
+        ("mixer", "mixer", "Colour mixer", "app", true),
+        ("taskman", "taskman", "Task Manager", "taskman", true),
+        ("files", "files", "File Manager", "files", false),
+        ("control", "control", "Control Panel", "control", false),
+        ("tracker", "tracker", "Tracker", "tracker", false),
+        ("deck", "deck", "Tune Deck", "deck", false),
+    ];
+
+    private const string CppExamplePrefix = "PanelsPPExamples/";
+
+    private MacTemplateOutput CreateCppProject(string projectName, MacTargetProfile profile)
+    {
+        var assembly = typeof(DosDesktopRetroPlatform).Assembly;
+        var resources = assembly.GetManifestResourceNames()
+            .Where(name => name.StartsWith(CppExamplePrefix, StringComparison.Ordinal)).ToList();
+        var files = new Dictionary<string, string>();
+        var apps = new StringBuilder()
+            .AppendLine("# The programs of this desktop: id|title|kind|folder|stack words|flags|icon.")
+            .AppendLine("# A cpp folder holds main.cpp, which names a window class in PP_PROGRAM (see platforms/panelspp).");
+        var commented = false;
+        foreach (var program in CppPrograms)
+        {
+            var active = program.Active || profile.Id == ProtectedProfileId;
+            foreach (var resource in resources)
+            {
+                var path = resource[CppExamplePrefix.Length..].Replace('\\', '/');
+                if (!path.StartsWith(program.Folder + "/", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                using var reader = new StreamReader(assembly.GetManifestResourceStream(resource)!);
+                files["apps/" + path] = reader.ReadToEnd();
+            }
+
+            if (!active && !commented)
+            {
+                apps.AppendLine("# More programs: DOS memory does not hold all of them, so remove one # and add another.");
+                commented = true;
+            }
+
+            apps.AppendLine($"{(active ? "" : "#")}{program.Id}|{program.Title}|cpp|apps/{program.Folder}|||{program.Icon}");
         }
 
         files[AppsFile] = apps.ToString();

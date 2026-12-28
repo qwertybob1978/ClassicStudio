@@ -663,7 +663,10 @@ A desktop for 8088 and NEC V20 PCs in which every program is a task with its own
    **Multitasking desktop with graphical games** (see below) or **Multitasking desktop with games
    and applications** (also Depot Shift, Cellar Chase, Twenty-One, Switchboard, a word processor and a spreadsheet) or **Multitasking desktop with LVGL applications** (Calculator,
    Stopwatch, Colour mixer, Task list, Temperature converter) or **Multitasking desktop with Tracker and Tune Deck**
-   (see **Music** below).
+   (see **Music** below). **Multitasking desktop with C++ applications** puts the C++ programs of PanelsPP in the
+   project, one folder each under `src/apps/`: stopwatch, temperature, calculator, clock, task list, mixer and task
+   manager are on the desktop; the lines of the file manager, Control Panel, Tracker and Tune Deck in `src/apps.cfg` are
+   commented out on the 8088 profiles (remove the `#` to add them; they need memory) and active on the 386 profile.
 3. Press **Build & Run**. The first build compiles LVGL and takes several minutes. The result is `build/DWM.EXE`.
 
 **Use the desktop**
@@ -748,8 +751,8 @@ themselves cannot run in a window; see [design and limits](dos-multitasking.md).
 `main.cpp`, which names your window class in `PP_PROGRAM`, and its headers in a folder, and list it as
 `id|Title|cpp|folder`. A `text` or `gfx` entry also takes the `src` folder of a C++ game project (one such game in a
 desktop). The thirteen examples of PanelsPP (calculator, clock, task manager, file manager, tune deck,
-spreadsheet and others) are built from the command line with `platforms/panelspp/build-dos.ps1`; there is no New
-Project template for them yet. The desktop shell also exists as C++ classes: `build-desktop.ps1 -CppShell`, and for
+spreadsheet and others) are built from the command line with `platforms/panelspp/build-dos.ps1`; most of them are
+also in the template **Multitasking desktop with C++ applications** (above). The desktop shell also exists as C++ classes: `build-desktop.ps1 -CppShell`, and for
 Amiga Panels `CPPSHELL=1 PANELSPP=1 bash build.sh <output-folder>`, from the command line.
 
 ### Amiga Panels

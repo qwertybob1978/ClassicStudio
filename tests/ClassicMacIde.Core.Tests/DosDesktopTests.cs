@@ -17,8 +17,38 @@ public sealed class DosDesktopTests
         Assert.Equal(platform.TargetProfiles.Select(profile => profile.Id), version.Hardware.Select(hardware => hardware.Id));
         Assert.All(version.Hardware, hardware => Assert.Equal(
             [DosDesktopRetroPlatform.DesktopTemplateId, DosDesktopRetroPlatform.SuiteTemplateId, DosDesktopRetroPlatform.LvglTemplateId,
-                DosDesktopRetroPlatform.GamesTemplateId, DosDesktopRetroPlatform.MusicTemplateId],
+                DosDesktopRetroPlatform.GamesTemplateId, DosDesktopRetroPlatform.MusicTemplateId, DosDesktopRetroPlatform.CppTemplateId],
             platform.GetTemplates(version, hardware, RetroSoftwareType.Desktop).Select(template => template.Id)));
+    }
+
+    [Theory]
+    [InlineData(DosDesktopRetroPlatform.HerculesProfileId, 7)]
+    [InlineData(DosDesktopRetroPlatform.ProtectedProfileId, 11)]
+    public void ACppProjectHoldsTheSourcesOfEachProgram(string profileId, int running)
+    {
+        var platform = DesignerPlatforms.For(DosDesktopRetroPlatform.PlatformId);
+        var directory = Directory.CreateTempSubdirectory("cms-desktop-cpp-").FullName;
+        try
+        {
+            GameWorkspace.CreateProject(platform, DosDesktopRetroPlatform.CppTemplateId,
+                platform.TargetProfiles.Single(profile => profile.Id == profileId), Path.Combine(directory, "Apps.cmideproj"));
+            var source = Path.Combine(directory, "src");
+            var lines = File.ReadAllLines(Path.Combine(source, DosDesktopRetroPlatform.AppsFile))
+                .Where(line => line.Contains("|cpp|", StringComparison.Ordinal)).ToList();
+
+            Assert.Equal(11, lines.Count);
+            Assert.Equal(running, lines.Count(line => !line.StartsWith('#')));
+            foreach (var fields in lines.Select(line => line.TrimStart('#').Split('|')))
+            {
+                Assert.True(File.Exists(Path.Combine(source, fields[3], "main.cpp")), fields[0]);
+            }
+
+            Assert.True(File.Exists(Path.Combine(source, "apps", "calculator", "calculator_window.hpp")));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact]

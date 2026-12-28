@@ -46,6 +46,9 @@ the Start menu. Tune Deck plays the `.CTS` songs next to `DWM.EXE`.
 A desktop project can have C++ programs too: a line `id|Title|cpp|folder` in `apps.cfg`, where the folder holds
 `main.cpp` with `PP_PROGRAM` (C sources in it are linked too).
 
+In ClassicStudio: **New Project**, MS-DOS Panels, **Multitasking desktop with C++ applications** makes a project
+with these programs in `src/apps/`.
+
 ## The C++ shell
 
 `shell/` implements the interface of `dwm.h` as classes: `Theme`, `WindowManager`, `Programs`, `StartMenu`, `TaskBar`,

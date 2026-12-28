@@ -1620,6 +1620,11 @@ runs in WSL. A new shell or app function that uses the PC must be guarded or giv
 rebuilt to check it (remove its `obj-68000` folder after a header change). `PANELSPP=1` adds the C++ programs of
 PanelsPP (their entries are in `apps_table.c`), `CPPSHELL=1` builds the C++ shell; neither is used by the IDE.
 
+The template `desktop-cpp` (`DosDesktopRetroPlatform.CreateCppProject`) copies the programs of
+`platforms/panelspp/examples` (embedded in Core) to `src/apps/<folder>/` and writes their `cpp` lines in
+`src/apps.cfg`; a new example is added to its `CppPrograms` list. `python platforms/cpp/build.py apps ide` builds it
+for a Hercules and a 386 profile.
+
 `Platforms/AmigaPanelsPlatform.cs` is the IDE platform (`amiga-desktop`): `SourceBuildPlan` runs `build.sh` and writes
 the boot floppy with `AmigaBootMedia` (program, startup script, `assets/config/panels.cfg` as `DWM.CFG`), and
 `WinUaeRunner` boots that floppy. `AmigaPanelsTests` covers them; set `CMS_AMIGA_PANELS_OUT` to keep a built floppy.
