@@ -2,35 +2,71 @@
 
 ## Goal
 
-At the end you can keep many things without the heap and without overflow.
+At the end you can keep many things without asking for memory while the program runs, and without overflow.
 
-## Explanation
+## Words you need
 
-`pp::List<T, Capacity>` and `pp::Text<N>` have a fixed size. `add` returns false when full; `at` is safe for any index.
-The task list (`examples/tasks`) and the mixer (`examples/mixer`) use them.
+- **Capacity**: how many items a container can hold at most.
+- **Overflow**: writing more than there is room for.
 
-**Design lesson: make the limit a fact of the design.** "At most four tasks" is something the user can be told. Running
-out of memory at a random moment is not.
+## A list with a fixed size
 
-**Coding standard rule.** Prefer a member or a fixed capacity to the heap.
+`pp::List<T, Capacity>` and `pp::Text<N>` are templates (chapter 12). The number in the angle brackets is their size,
+and it never changes. `add` returns `false` when the list is full. `at` is safe for every index: for a wrong one it
+gives an empty item.
 
-**Practice: stories with numbers.** "The list holds 4 tasks" is a story you can test.
+```mermaid
+classDiagram
+    class List {
+        -items_
+        -int count_
+        +add(item) bool
+        +remove_at(index) bool
+        +at(index)
+    }
+    class TaskList {
+        +add(title) bool
+    }
+    TaskList *-- List : owns
+```
 
-**Testing: empty, one, full, one too many.** The four cases of every container.
+## Why a fixed size?
+
+A list that grows must ask for more memory, copy everything over, and may fail at any moment on a small machine. A
+fixed list cannot fail by surprise. The limit becomes a fact of your program that you can tell the user: "at most four
+tasks".
+
+You pay for it: the room is used even when the list is empty. So choose the number with care.
+
+## Four tests for every container
+
+Test it **empty**, with **one** item, **full**, and with **one too many**:
+
+<!-- quote: docs/courses/06-cpp/solutions/ch19.cpp -->
+```cpp
+    for (int i = 0; i < tasks::TaskList::CAPACITY; ++i) CHECK(list.add("work"));
+    CHECK(!list.add("too much"));
+```
+
+The test uses the name `CAPACITY`, not the number. If you change the limit, the test is still right.
+
+It also helps to write the limit in the user's story: "the list holds 4 tasks" is a sentence you can test.
 
 ## Follow along
 
-Run `python build.py 19`. Then look at `TaskList::add` and find the check for a full list.
+1. Run `python build.py 19`. You see `12 checks, 0 failed`.
+2. Open `platforms/panelspp/examples/tasks/task_list.hpp` and find the check for a full list.
 
 ## Exercises
 
-1. Add `bool remove(int index)` to your copy of the task list. *Check:* the four cases.
-2. Write a test that fills a `pp::Text<5>` with `"overflow"`. What is left?
+1. **Remove.** Add `bool remove(int index)` to your own copy of the task list. *Check:* the four cases.
+2. **Cut off.** Put `"overflow"` into a `pp::Text<5>`. What is left? Write the test first.
 
-## Solutions
+[`solutions/ch19.cpp`](solutions/ch19.cpp) and [notes](solutions/19-lists-and-containers.md)
 
-[`solutions/ch19.cpp`](solutions/ch19.cpp).
+## Common mistakes
 
-## What can go wrong
+- A large `List` as a local variable fills the small stack of a DOS program. Make it a member.
+- Not looking at what `add` returns.
 
-- A large `List` as a local variable fills the small DOS stack. Make it a member.
+*You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

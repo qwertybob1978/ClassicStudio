@@ -1,18 +1,25 @@
-# 6. C++ and object-oriented design
+# Course 6: C++ and object-oriented design
 
-For readers who know C ([course 1](../01-c/README.md)). You learn C++98 as it is used for our small machines, object
-oriented design, building window programs with [PanelsPP](../../../platforms/panelspp/README.md), and working the way
-professionals do.
+This course is for you if you know some C, for example from [course 1](../01-c/README.md). You learn C++ as it is used
+on our small machines, you learn to design programs with objects, you build programs with windows, and you learn how
+people who program for a living work together.
 
-Every chapter has a goal, an explanation on real code, one **design lesson**, one **coding standard rule**, one
-**practice** (from Extreme Programming) and one **test**, then steps to follow, exercises with a check and what can go
-wrong. From chapter 7 on you build an application of your own.
+The language is **C++98**, the older version of C++ that our compilers for old machines understand. The window programs
+use [PanelsPP](../../../platforms/panelspp/README.md), our own library for windows. A **compiler** is a program that
+turns the text you write into a program that a computer can run.
+
+## How a chapter works
+
+Each chapter starts with a **goal**. Then comes the explanation, with code from this repository, and pictures where they
+help. After that you **follow along** on your own computer, do the **exercises**, and read the **common mistakes**. From
+chapter 7 on, you also build a program of your own.
 
 ## You need
 
-- `g++` on the PC (MinGW on Windows) and Python 3 for `solutions/build.py`.
-- For MS-DOS: Open Watcom, the FreeRTOS kernel and DOSBox ([installing tools](../../installing-tools.md)).
-- WSL for chapter 29's sanitisers; Doxygen for chapter 31.
+- `g++`, the C++ compiler for your PC (MinGW on Windows), and Python 3 to run the solutions.
+- For programs under MS-DOS: Open Watcom, the FreeRTOS kernel and DOSBox. See
+  [installing tools](../../installing-tools.md).
+- For chapter 29, WSL (Linux inside Windows). For chapter 31, Doxygen.
 
 ## Part A: from C to C++
 
@@ -32,7 +39,7 @@ wrong. From chapter 7 on you build an application of your own.
 |---|---|
 | 8 | [Inheritance](08-inheritance.md) |
 | 9 | [Virtual functions](09-virtual-functions.md) |
-| 10 | [Interfaces and abstract classes](10-interfaces-and-fakes.md) |
+| 10 | [Interfaces and fakes](10-interfaces-and-fakes.md) |
 | 11 | [Composition](11-composition.md) |
 | 12 | [Templates](12-templates.md) |
 | 13 | [Events: signals and slots](13-events.md) |
@@ -71,13 +78,14 @@ wrong. From chapter 7 on you build an application of your own.
 
 ## Solutions
 
-In [`solutions/`](solutions/): one self-contained test program per chapter with code, built and run with
+The folder [`solutions/`](solutions/README.md) holds a test program for each chapter with code, and notes for every
+chapter.
 
-```
-python build.py            all chapters
-python build.py 3 16       these chapters
-```
+## Where the rules are
 
-Testing theory shared with [course 5](../05-requirements-testing/README.md) is linked, not repeated. The
-[C++ coding standard](../../cpp-coding-standard.md) holds the rules. [Licence](../LICENSE.md): you may reuse the course
-if you credit the author, Maarten Roest.
+The [C++ coding standard](../../cpp-coding-standard.md) holds the rules the code follows. Theory about testing is shared
+with [course 5](../05-requirements-testing/README.md) and is linked, not repeated.
+
+## Reuse
+
+You may reuse this course if you credit the author, **Maarten Roest**. See the [licence](../LICENSE.md).

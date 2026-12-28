@@ -2,35 +2,62 @@
 
 ## Goal
 
-At the end your application has a list of stories in order, each with a test that says when it is done.
+At the end your application has a list of stories in order of worth, each with a test that says when it is done.
 
-## Explanation
+## Words you need
 
-A **story** is what a user wants, in the user's words: "As a teacher I add a mark and see the new average." It is small
-enough for a few hours. [Course 5, chapter 9](../05-requirements-testing/09-user-stories.md) teaches writing them; do
-not skip its "INVEST" list.
+- **User story**: one thing a user wants, told in the user's words.
+- **Acceptance test**: an example that shows the story works.
+- **Release**: a version that somebody can really use.
 
-**The planning game.** The user says what is worth most; the programmer says what it costs. Together they choose what
-the next small release holds.
+## A story
 
-An **acceptance test** is the story as an example: *given* marks 6 and 8, *when* I add 10, *then* the average is 8.
+"As a teacher I add a mark and see the new average." It says **who** wants it, **what** they do and **why** it is useful
+to them. It does not say which classes to write. A good story fits in a few hours of work.
+[Course 5, chapter 9](../05-requirements-testing/09-user-stories.md) teaches how to write them; read its "INVEST" list,
+a short check for a good story.
 
-**Design lesson: build a thin slice through all layers** first: one story from button to file.
+## The planning game
 
-**Coding standard rule.** A test's name says the story: `adding_a_mark_changes_the_average`.
+The user says what is worth most. The programmer says what each story costs. Neither decides the other's part. Together
+they choose what goes into the next small release. Why share it like this? The user cannot know what is hard, and the
+programmer cannot know what is useful.
 
-**Testing: acceptance tests against the window.** With `FakeBackend` they click the buttons the user clicks (chapter
-16), so they run in seconds.
+## The story as a test
+
+Write an example in three parts:
+
+```mermaid
+flowchart LR
+    A["given: marks 6 and 8"] --> B["when: add 10"]
+    B --> C["then: average is 8"]
+```
+
+Now it can be a test. With `FakeBackend` the test clicks the same buttons the user clicks (chapter 16) and reads the
+labels. It runs in a second, so you can run it after every change.
+
+Name the test after the story: `adding_a_mark_changes_the_average`. A list of test names then reads like a list of what
+your program can do.
+
+## A thin slice first
+
+Build your first story through **all** parts: button, model, file. Do not build the whole model first. A thin slice
+shows early whether the parts fit together, which is where surprises live.
 
 ## Follow along
 
-Take the stopwatch: write three stories it satisfies and one it does not.
+Take the stopwatch. Write three stories that it satisfies, and one that it does not.
 
 ## Exercises
 
-1. Write five stories for your application, with an example each. Put them in order.
-2. Turn the first example into a test with `FakeBackend`. *Check:* it fails before the code exists.
+1. **Five stories.** Write five for your application, with one example each, and put them in order.
+2. **First test.** Turn the first example into a test with `FakeBackend`. *Check:* it fails before the code exists.
 
-## What can go wrong
+[Notes on the solutions](solutions/25-user-stories.md)
 
-- Stories that are tasks: "make the class" is not something a user sees.
+## Common mistakes
+
+- Stories that are really jobs: "make the class" is not something a user sees.
+- An example without numbers, such as "shows the right average". Which average?
+
+*You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

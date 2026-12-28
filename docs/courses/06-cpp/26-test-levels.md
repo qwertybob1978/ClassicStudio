@@ -4,35 +4,56 @@
 
 At the end you have a test plan that says what is checked at which level.
 
-## Explanation
+## Words you need
+
+- **Test level**: how big the piece is that a test checks.
+- **Regression**: something that worked before, and does not work now.
+
+## Four levels
 
 | Level | Checks | Here |
 |---|---|---|
 | Unit | one class | the model tests |
-| Integration | classes together | a window with its model and `FakeBackend` |
+| Integration | classes working together | a window, its model and `FakeBackend` |
 | System | the whole program on the machine | DOSBox with a script (chapter 30) |
 | Acceptance | what the user asked for | the stories of chapter 25 |
 
-**Regression**: something that worked stops working. Run all tests after every change; that is why they must be fast.
-[Course 5, chapter 16](../05-requirements-testing/16-levels-types.md) has the theory.
+The higher the level, the more the test proves, and the more it costs: it is slower, and when it fails it is harder to
+find where the fault is. So have many small tests and only a few big ones. This is called the **test pyramid**:
 
-**Design lesson:** the more you can test at a low level, the fewer slow tests you need.
+```mermaid
+flowchart TD
+    A[few system tests] --> B[some integration tests]
+    B --> C[many unit tests]
+```
 
-**Coding standard rule.** A fault found later gets a test before it gets a fix.
+This also says something about design. The more of your program that can be tested at the lowest level, the fewer slow
+tests you need. That is one more reason for chapter 17.
 
-**Practice: all tests pass before you go on.**
+## Regression
 
-**Testing: the pyramid.** Many unit tests, some integration tests, few system tests.
+You change one thing and another breaks. It is one of the most common surprises in programming. The answer is to run
+**all** the tests after each change, not only the tests of the part you touched. That only works if they are fast.
+
+When you find a fault that the tests missed, write a test for it first, see it fail, then repair the fault. The same
+fault can then never come back without being seen.
+
+[Course 5, chapter 16](../05-requirements-testing/16-levels-types.md) tells more about the theory.
 
 ## Follow along
 
-Run `python build.py`: every solution of this course is a regression suite of its own.
+Run `python build.py`. Every solution of this course is checked again. That is a regression run.
 
 ## Exercises
 
-1. Write the test plan of your application on one page: what, at which level, when.
-2. Time your tests. *Check:* under ten seconds, or split them.
+1. **Plan.** Write the test plan of your application on one page: what, at which level, and when.
+2. **Time.** Measure how long your tests take. *Check:* under ten seconds; if not, split them into two groups.
 
-## What can go wrong
+[Notes on the solutions](solutions/26-test-levels.md)
 
-- Only testing by hand: the second time you skip half.
+## Common mistakes
+
+- Testing only by hand. The second time you skip half of it.
+- Carrying on while a test fails.
+
+*You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*

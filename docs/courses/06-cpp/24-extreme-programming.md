@@ -2,13 +2,35 @@
 
 ## Goal
 
-At the end you can name the values and practices of Extreme Programming (XP) and plan your application with them,
-alone or in a pair.
+At the end you can name the values and practices of Extreme Programming, and plan your application with them, alone or
+with a partner.
 
-## Explanation
+## Words you need
 
-XP is a way of working in small steps with much feedback. Its **values**: communication, simplicity, feedback, courage
-and respect. You have already practised most of it:
+- **Extreme Programming**, or **XP**: a way of building software in small steps, with a lot of feedback.
+- **Practice**: something you do again and again, on purpose.
+- **Feedback**: finding out quickly whether what you did was right.
+
+## Why this way of working?
+
+The longer you wait to find out that something is wrong, the more work you have built on top of it. A mistake found
+after a minute costs a minute. The same mistake found after three months may cost weeks. XP shortens that wait: tests
+answer in seconds, a partner answers at once, the user answers after every small release.
+
+XP names five **values**: communication, simplicity, feedback, courage and respect. Courage means that you dare to
+change code, and throw away what is wrong. Your tests are what make that safe.
+
+```mermaid
+flowchart LR
+    A[story] --> B[test]
+    B --> C[code]
+    C --> D[refactor]
+    D --> E[build all]
+    E --> F[release]
+    F --> A
+```
+
+## You have already practised most of it
 
 | Practice | Chapter |
 |---|---|
@@ -21,25 +43,31 @@ and respect. You have already practised most of it:
 | User stories, planning game | 13, 25 |
 | Sustainable pace | 20 |
 
-**Alone or in a pair.** In a pair, one writes and one reviews, and you change often. Alone, the test is your partner:
-write it first, leave the code for an hour, then read it as somebody else's.
+The practices hold each other up. Refactoring is risky without tests. Collective ownership is hard without a coding
+standard. So if you drop one, look at what was leaning on it.
 
-**Design lesson: design all the time,** not once at the start.
+## Alone or with a partner
 
-**Coding standard rule.** Code that breaks the rules is not finished.
+With a partner, one writes and one reviews, and you change places often. Alone, the test is your partner: write it
+first, leave the code for an hour, then read it as if somebody else wrote it.
 
-**Testing: every story has a test.**
+Design all the time, a little at once, not only at the start. You know more in week three than on day one.
 
 ## Follow along
 
-Compare XP with Scrum and Kanban in [course 5](../05-requirements-testing/README.md) (chapters 5 and 6). Which
-practices do they leave to the team?
+Read [course 5](../05-requirements-testing/README.md), chapters 5 and 6, about Scrum and Kanban. Which of the practices
+above do they leave to the team to choose?
 
 ## Exercises
 
-1. Write one page: how you work on your application this week. *Check:* it says when you test and when you release.
-2. Pick the practice you skip most. Use it for one day and note what changed.
+1. **This week.** Write one page: how you work on your application. *Check:* it says when you test and when you release.
+2. **The skipped one.** Pick the practice you skip most often. Use it for one day and write down what changed.
 
-## What can go wrong
+[Notes on the solutions](solutions/24-extreme-programming.md)
 
-- Taking the practices without feedback: a daily build nobody looks at helps nobody.
+## Common mistakes
+
+- Doing the practices without the feedback: a build that nobody looks at helps nobody.
+- Calling long hours "extreme". The name has nothing to do with that.
+
+*You may reuse this material if you credit the author, Maarten Roest. See the [licence](../LICENSE.md).*
