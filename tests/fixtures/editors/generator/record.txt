@@ -1,0 +1,15 @@
+after open, tabs marked changed: none
+the editor's text of the unedited asset equals the file: yes
+unedited save: no file
+after unedited save, tabs marked changed: none
+export:
+  new src/gen_crypt.c
+  new src/gen_crypt.h
+  new src/retro_gen.c (runtime library, content not recorded)
+  new src/retro_gen.h (runtime library, content not recorded)
+edit "Next seed", tabs marked by the edit itself: none
+after a refresh, tabs marked changed: gen
+written by the edit: no file
+written by saving the edit:
+  changed assets/generators/crypt.cmgen
+after saving, tabs marked changed: none

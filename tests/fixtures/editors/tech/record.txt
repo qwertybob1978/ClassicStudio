@@ -1,0 +1,12 @@
+after open, tabs marked changed: none
+the workspace does not track this asset
+unedited save: no file
+after unedited save, tabs marked changed: none
+export:
+  new src/tech_table.h
+edit "Add node", tabs marked by the edit itself: none
+after a refresh, tabs marked changed: none
+written by the edit: no file
+written by saving the edit:
+  changed assets/data/mars.cmtech
+after saving, tabs marked changed: none

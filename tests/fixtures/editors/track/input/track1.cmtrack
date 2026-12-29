@@ -1,0 +1,81 @@
+{
+  "Version": 1,
+  "Name": "coast",
+  "RoadWidth": 60,
+  "Laps": 3,
+  "Segments": [
+    {
+      "Length": 40,
+      "Curve": 0,
+      "Hill": 0,
+      "Objects": [
+        {
+          "Type": "sign",
+          "Offset": 120
+        }
+      ]
+    },
+    {
+      "Length": 30,
+      "Curve": 40,
+      "Hill": 0,
+      "Objects": [
+        {
+          "Type": "tree",
+          "Offset": -140
+        },
+        {
+          "Type": "tree",
+          "Offset": 140
+        }
+      ]
+    },
+    {
+      "Length": 25,
+      "Curve": 0,
+      "Hill": 50,
+      "Objects": []
+    },
+    {
+      "Length": 25,
+      "Curve": 0,
+      "Hill": -50,
+      "Objects": []
+    },
+    {
+      "Length": 35,
+      "Curve": -75,
+      "Hill": 0,
+      "Objects": [
+        {
+          "Type": "billboard",
+          "Offset": 160
+        }
+      ]
+    },
+    {
+      "Length": 30,
+      "Curve": 0,
+      "Hill": 0,
+      "Objects": []
+    }
+  ],
+  "Checkpoints": [
+    2,
+    4,
+    5
+  ],
+  "Cars": [
+    {
+      "Name": "rival1",
+      "Speed": 110,
+      "Lane": -40
+    },
+    {
+      "Name": "rival2",
+      "Speed": 140,
+      "Lane": 40
+    }
+  ],
+  "TotalSlices": 185
+}

@@ -1,0 +1,12 @@
+after open, tabs marked changed: none
+the editor's text of the unedited asset equals the file: yes
+unedited save: no file
+after unedited save, tabs marked changed: none
+export:
+  new assets/board.tiles.h
+edit "Clear map", tabs marked by the edit itself: tiles
+after a refresh, tabs marked changed: tiles
+written by the edit: no file
+written by saving the edit:
+  changed assets/tiles/board.tiles.json
+after saving, tabs marked changed: none

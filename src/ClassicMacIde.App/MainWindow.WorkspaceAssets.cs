@@ -10,6 +10,18 @@ namespace ClassicMacIde.App;
 
 public partial class MainWindow
 {
+    // Hooks of the editor safety net (EditorSafetyNet).
+    internal DockWorkspace DockForSmoke => WorkspaceTabs;
+    internal string StatusForSmoke => StatusText.Text;
+    internal bool SaveProjectForSmoke() => SaveCurrentProject();
+    internal void RefreshDirtyForSmoke() => RefreshWorkspaceDirty();
+
+    /// <summary>What the workspace would save for an asset it tracks, or null.</summary>
+    internal string? AssetTextForSmoke(string path) =>
+        _workspaceAssets.TryGetValue(path, out var asset) ? asset.Read()
+        : _workspaceSprites.TryGetValue(path, out var sprites) ? sprites.ToJson()
+        : _levelFiles.FirstOrDefault(level => string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase))?.Document.ToJson();
+
     private sealed record ArtState(string Dataset, string Map, string? LegacyTiles, object? Levels);
     private sealed record WorkspaceAsset(string Editor, string Saved, Func<string> Read);
     private readonly Dictionary<string, SpriteDataset> _workspaceSprites = new(StringComparer.OrdinalIgnoreCase);

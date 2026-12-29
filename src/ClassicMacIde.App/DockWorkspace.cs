@@ -160,6 +160,38 @@ internal sealed class DockWorkspace
         _pending.Clear();
     }
 
+    /// <summary>The ids of the editors marked as changed (the editor safety net).</summary>
+    internal IReadOnlyList<string> MarkedIdsForSmoke() => _entries.Values
+        .Where(entry => entry.Model?.Title?.EndsWith(" *", StringComparison.Ordinal) == true)
+        .Select(entry => entry.Id).Order(StringComparer.Ordinal).ToArray();
+
+    /// <summary>The content of an editor or pane, or null for an unknown id.</summary>
+    internal UIElement? ContentOf(string id) => _entries.TryGetValue(id, out var entry) ? entry.Content : null;
+
+    internal IEnumerable<UIElement> ToolContentsForSmoke() => _entries.Values.Where(entry => !entry.IsDocument).Select(entry => entry.Content);
+
+    /// <summary>The tab order, the dock ids and where each is docked, as text to compare between versions.</summary>
+    internal string DescribeForSmoke()
+    {
+        var text = new System.Text.StringBuilder();
+        text.AppendLine("editor tabs in order:");
+        foreach (var tab in Items)
+        {
+            var entry = _entries.Values.First(candidate => ReferenceEquals(candidate.Tab, tab));
+            text.Append("  ").Append(entry.Id).Append(" \"").Append(entry.Title).Append("\" ")
+                .AppendLine(tab.Visibility == Visibility.Visible ? "shown" : "hidden");
+        }
+
+        text.AppendLine("tool panes: " + string.Join(", ", _entries.Values.Where(entry => !entry.IsDocument).Select(entry => entry.Id)));
+        if (_dock is null) return text.ToString();
+        foreach (var pane in _dock.Layout.Descendents().OfType<LayoutDocumentPane>())
+            text.AppendLine("document pane: " + string.Join(", ", pane.Children.OfType<LayoutContent>().Select(model => model.ContentId)));
+        foreach (var pane in _dock.Layout.Descendents().OfType<LayoutAnchorablePane>())
+            text.AppendLine("tool pane: " + string.Join(", ", pane.Children.Select(model => model.ContentId)));
+        text.AppendLine("hidden panes: " + string.Join(", ", _dock.Layout.Hidden.Select(model => model.ContentId).Order(StringComparer.Ordinal)));
+        return text.ToString();
+    }
+
     internal void SetDirty(string id, bool dirty)
     {
         if (_entries.TryGetValue(id, out var entry) && entry.Model is { } model)

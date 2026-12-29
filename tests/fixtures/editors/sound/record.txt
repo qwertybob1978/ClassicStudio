@@ -1,0 +1,13 @@
+after open, tabs marked changed: sound
+the editor's text of the unedited asset equals the file: no (see open/)
+unedited save:
+  changed assets/sound/tune.cmsound
+after unedited save, tabs marked changed: none
+export:
+  new generated/game_sound.h
+edit "Add a sound effect", tabs marked by the edit itself: none
+after a refresh, tabs marked changed: sound
+written by the edit: no file
+written by saving the edit:
+  changed assets/sound/tune.cmsound
+after saving, tabs marked changed: none

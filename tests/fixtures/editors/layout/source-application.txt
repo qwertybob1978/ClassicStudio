@@ -1,0 +1,31 @@
+editor tabs in order:
+  designer "Review" shown
+  code "Code" shown
+  flow "Flow" hidden
+  sprites "Sprites" hidden
+  palette "Palette" hidden
+  tiles "Tiles" hidden
+  data "Data" hidden
+  animation "Animation" hidden
+  entities "Entities" hidden
+  sound "Sound" hidden
+  hex "Map strategy" hidden
+  rules "Rules" hidden
+  scene "Scenes" hidden
+  track "Track" hidden
+  level "Level" hidden
+  tech "Tech" hidden
+  unit "Unit" hidden
+  charset "Charset" hidden
+  mesh "Mesh" hidden
+  gen "Generator" hidden
+  cfg "Config" hidden
+  terrain "Terrain" hidden
+  split "Split screen" hidden
+  manual "Manual" hidden
+tool panes: project, components, inspector, output, music-inspector, music-instruments, music-mixer, level-tiles, level-inspector, mesh-inspector, mesh-parts, gen-steps, gen-inspector, cfg-inspector
+document pane: code, designer
+tool pane: project
+tool pane: 
+tool pane: 
+hidden panes: cfg-inspector, components, gen-inspector, gen-steps, inspector, level-inspector, level-tiles, mesh-inspector, mesh-parts, music-inspector, music-instruments, music-mixer, output

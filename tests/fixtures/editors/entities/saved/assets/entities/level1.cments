@@ -1,0 +1,301 @@
+{
+  "Version": 1,
+  "Name": "shmup",
+  "LevelWidth": 320,
+  "LevelHeight": 200,
+  "ScrollSpeed": 0.5,
+  "Types": [
+    {
+      "Name": "scout",
+      "Sprite": "scout",
+      "HitBoxWidth": 16,
+      "HitBoxHeight": 16,
+      "HitPoints": 1,
+      "Speed": 1.5,
+      "Behaviour": "Linear",
+      "Direction": 90,
+      "Amplitude": 24,
+      "Period": 64,
+      "FireInterval": 0
+    },
+    {
+      "Name": "weaver",
+      "Sprite": "weaver",
+      "HitBoxWidth": 16,
+      "HitBoxHeight": 16,
+      "HitPoints": 2,
+      "Speed": 1,
+      "Behaviour": "Sine",
+      "Direction": 90,
+      "Amplitude": 40,
+      "Period": 80,
+      "FireInterval": 0
+    },
+    {
+      "Name": "turret",
+      "Sprite": "turret",
+      "HitBoxWidth": 16,
+      "HitBoxHeight": 16,
+      "HitPoints": 4,
+      "Speed": 0.5,
+      "Behaviour": "Turret",
+      "Direction": 90,
+      "Amplitude": 24,
+      "Period": 64,
+      "FireInterval": 45
+    },
+    {
+      "Name": "swooper",
+      "Sprite": "swooper",
+      "HitBoxWidth": 16,
+      "HitBoxHeight": 16,
+      "HitPoints": 2,
+      "Speed": 2,
+      "Behaviour": "PatrolPath",
+      "Direction": 90,
+      "Amplitude": 24,
+      "Period": 64,
+      "FireInterval": 0
+    },
+    {
+      "Name": "boss",
+      "Sprite": "boss",
+      "HitBoxWidth": 48,
+      "HitBoxHeight": 32,
+      "HitPoints": 40,
+      "Speed": 0.75,
+      "Behaviour": "Sine",
+      "Direction": 0,
+      "Amplitude": 80,
+      "Period": 160,
+      "FireInterval": 40
+    }
+  ],
+  "Paths": [
+    {
+      "Name": "swoop",
+      "Kind": "Bezier",
+      "Closed": false,
+      "Points": [
+        {
+          "X": 20,
+          "Y": -16,
+          "Speed": 2,
+          "InX": 0,
+          "InY": 0,
+          "OutX": 0,
+          "OutY": 80,
+          "Wait": 0
+        },
+        {
+          "X": 160,
+          "Y": 100,
+          "Speed": 2,
+          "InX": -80,
+          "InY": 0,
+          "OutX": 80,
+          "OutY": 0,
+          "Wait": 0
+        },
+        {
+          "X": 300,
+          "Y": -16,
+          "Speed": 0,
+          "InX": 0,
+          "InY": 80,
+          "OutX": 0,
+          "OutY": 0,
+          "Wait": 0
+        }
+      ]
+    },
+    {
+      "Name": "guard_loop",
+      "Kind": "Polyline",
+      "Closed": true,
+      "Points": [
+        {
+          "X": 40,
+          "Y": 40,
+          "Speed": 0,
+          "InX": 0,
+          "InY": 0,
+          "OutX": 0,
+          "OutY": 0,
+          "Wait": 20
+        },
+        {
+          "X": 280,
+          "Y": 40,
+          "Speed": 0,
+          "InX": 0,
+          "InY": 0,
+          "OutX": 0,
+          "OutY": 0,
+          "Wait": 20
+        },
+        {
+          "X": 280,
+          "Y": 160,
+          "Speed": 0,
+          "InX": 0,
+          "InY": 0,
+          "OutX": 0,
+          "OutY": 0,
+          "Wait": 20
+        },
+        {
+          "X": 40,
+          "Y": 160,
+          "Speed": 0,
+          "InX": 0,
+          "InY": 0,
+          "OutX": 0,
+          "OutY": 0,
+          "Wait": 20
+        }
+      ]
+    },
+    {
+      "Name": "path",
+      "Kind": "Polyline",
+      "Closed": false,
+      "Points": []
+    }
+  ],
+  "Waves": [
+    {
+      "Name": "scouts",
+      "Trigger": "Time",
+      "At": 30,
+      "Repeat": 2,
+      "RepeatInterval": 150,
+      "Spawns": [
+        {
+          "Type": "scout",
+          "X": 160,
+          "Y": -16,
+          "Path": "",
+          "Count": 5,
+          "Spacing": 0,
+          "Formation": "Vee",
+          "FormationSpacing": 28
+        }
+      ]
+    },
+    {
+      "Name": "weavers",
+      "Trigger": "Time",
+      "At": 300,
+      "Repeat": 0,
+      "RepeatInterval": 120,
+      "Spawns": [
+        {
+          "Type": "weaver",
+          "X": 160,
+          "Y": -16,
+          "Path": "",
+          "Count": 4,
+          "Spacing": 20,
+          "Formation": "Column",
+          "FormationSpacing": 24
+        }
+      ]
+    },
+    {
+      "Name": "swoopers",
+      "Trigger": "Scroll",
+      "At": 120,
+      "Repeat": 0,
+      "RepeatInterval": 120,
+      "Spawns": [
+        {
+          "Type": "swooper",
+          "X": 20,
+          "Y": -16,
+          "Path": "swoop",
+          "Count": 3,
+          "Spacing": 24,
+          "Formation": "Single",
+          "FormationSpacing": 24
+        }
+      ]
+    },
+    {
+      "Name": "turrets",
+      "Trigger": "Time",
+      "At": 500,
+      "Repeat": 0,
+      "RepeatInterval": 120,
+      "Spawns": [
+        {
+          "Type": "turret",
+          "X": 60,
+          "Y": -16,
+          "Path": "",
+          "Count": 2,
+          "Spacing": 0,
+          "Formation": "Line",
+          "FormationSpacing": 200
+        }
+      ]
+    },
+    {
+      "Name": "boss_escort",
+      "Trigger": "Time",
+      "At": 60000,
+      "Repeat": 0,
+      "RepeatInterval": 120,
+      "Spawns": [
+        {
+          "Type": "scout",
+          "X": 160,
+          "Y": -16,
+          "Path": "",
+          "Count": 6,
+          "Spacing": 0,
+          "Formation": "Circle",
+          "FormationSpacing": 40
+        }
+      ]
+    },
+    {
+      "Name": "boss_wave",
+      "Trigger": "Time",
+      "At": 900,
+      "Repeat": 0,
+      "RepeatInterval": 120,
+      "Spawns": [
+        {
+          "Type": "boss",
+          "X": 160,
+          "Y": -40,
+          "Path": "",
+          "Count": 1,
+          "Spacing": 8,
+          "Formation": "Single",
+          "FormationSpacing": 24
+        }
+      ]
+    }
+  ],
+  "BossPhases": [
+    {
+      "Name": "phase1",
+      "Boss": "boss",
+      "BelowPercent": 100,
+      "Behaviour": "Sine",
+      "FireInterval": 40,
+      "Wave": ""
+    },
+    {
+      "Name": "phase2",
+      "Boss": "boss",
+      "BelowPercent": 50,
+      "Behaviour": "Homing",
+      "FireInterval": 25,
+      "Wave": "boss_escort"
+    }
+  ],
+  "Patrols": []
+}

@@ -1,0 +1,12 @@
+after open, tabs marked changed: none
+the editor's text of the unedited asset equals the file: yes
+unedited save: no file
+after unedited save, tabs marked changed: none
+export:
+  new assets/coast.track.h
+edit "Straight", tabs marked by the edit itself: none
+after a refresh, tabs marked changed: track
+written by the edit: no file
+written by saving the edit:
+  changed assets/tracks/track1.cmtrack
+after saving, tabs marked changed: none

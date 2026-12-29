@@ -1,0 +1,12 @@
+after open, tabs marked changed: none
+the editor's text of the unedited asset equals the file: yes
+unedited save: no file
+after unedited save, tabs marked changed: none
+export:
+  new assets/split_screen.h
+edit "New", tabs marked by the edit itself: split
+after a refresh, tabs marked changed: split
+written by the edit: no file
+written by saving the edit:
+  changed assets/split/screen.cmsplit
+after saving, tabs marked changed: none

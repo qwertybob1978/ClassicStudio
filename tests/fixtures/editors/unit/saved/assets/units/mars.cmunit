@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "spriteSet": "hero.cmsprites",
+  "cellSize": 8,
+  "units": [
+    {
+      "id": "scout",
+      "dataRef": "",
+      "width": 1,
+      "height": 1,
+      "members": 1,
+      "layers": [
+        {
+          "sprite": "hero",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "unit2",
+      "dataRef": "",
+      "width": 1,
+      "height": 1,
+      "members": 1,
+      "layers": []
+    }
+  ]
+}
