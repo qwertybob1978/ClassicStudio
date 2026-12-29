@@ -75,15 +75,18 @@ internal static class EditorSafetyNet
         Dos("tech-new", "mars.cmtech", EditorIds.Tech, "Add node", null, TechSample) with { NoFile = true },
         Dos("unit-new", "mars.cmunit", EditorIds.Unit, "Add unit", null, UnitSample) with { NoFile = true },
         Dos("sound", "tune.cmsound", EditorIds.Sound, "Add a sound effect", "Export in the selected format for the platform",
-            () => SoundProject.CreateDefault().ToJson()),
+            SoundSample),
         Dos("sound-legacy", "tune.cmsound", EditorIds.Sound, "Add a sound effect", "Export in the selected format for the platform",
-            () => SoundProject.CreateDefault().ToJson()) with { LegacySources = true },
+            SoundSample) with { LegacySources = true },
         Dos("level", "level.cmlevel", EditorIds.Level, "New", "Export C", () => LevelDocument.Sample().ToJson()),
         Dos("sprites", "hero.cmsprites", EditorIds.Sprites, "Flip", "Export C", SpriteSample),
         C64("tiles", "board.tiles.json", EditorIds.Tiles, "Clear map", "Export C", LegacyTilesSample),
         Dos("tilemap", "room.cmmap", EditorIds.Tiles, "Clear map", null, () => SampleMap().ToJson()),
         Dos("palette", "art.cmspal", EditorIds.Palette, null, null,
             () => new PaletteDocument("dos-x86", "vga", RetroPalette.Commodore64.Colors).ToJson()),
+        Dos("palette-import", "art.cmspal", EditorIds.Palette, null, null,
+            () => new PaletteDocument("dos-x86", "vga", RetroPalette.Commodore64.Colors.Reverse().ToList()).ToJson())
+            with { Needs = ("hero.cmsprites", SpriteSample) },
         Dos("flow", "flow.graph.json", EditorIds.Flow, "Add Room node", null, FlowSample),
     ];
 
@@ -165,6 +168,13 @@ internal static class EditorSafetyNet
             SmokeTest.Pump();
             window.RefreshDirtyForSmoke();
             report.AppendLine("after open, tabs marked changed: " + Marked(window));
+            if (item.Editor == EditorIds.Sound)
+            {
+                SelectEveryEntry(window, item);
+                window.RefreshDirtyForSmoke();
+                report.AppendLine("after selecting every pattern, instrument and effect, tabs marked changed: " + Marked(window));
+            }
+
             var text = File.Exists(path) ? window.AssetTextForSmoke(path) : null;
             if (item.NoFile)
             {
@@ -371,6 +381,27 @@ internal static class EditorSafetyNet
         SmokeTest.Pump();
     }
 
+    /// <summary>Selects every entry of the numbered lists, as a look around the song does.</summary>
+    private static void SelectEveryEntry(MainWindow window, Case item)
+    {
+        var lists = Controls<Selector>(window, item.Editor)
+            .Where(list => list.Items.Count > 0 && list.Items[0] is string first && first.StartsWith("00 ", StringComparison.Ordinal))
+            .Distinct().ToList();
+        if (lists.Count < 3) throw new InvalidOperationException("Editor record sound: the song's lists were not found.");
+        foreach (var list in lists)
+        {
+            var selected = list.SelectedIndex;
+            for (var index = 0; index < list.Items.Count; index++)
+            {
+                list.SelectedIndex = index;
+                SmokeTest.Pump();
+            }
+
+            list.SelectedIndex = selected;
+            SmokeTest.Pump();
+        }
+    }
+
     private static void ChooseGameSoundFormat(MainWindow window, Case item)
     {
         var box = Controls<ComboBox>(window, item.Editor).FirstOrDefault(candidate => candidate.Items.Contains(SoundExportFormat.GameSound))
@@ -524,6 +555,14 @@ internal static class EditorSafetyNet
         SpriteSet = "hero.cmsprites",
         Units = [new UnitBlueprint { Id = "scout", Layers = [new UnitLayer { Sprite = "hero" }] }],
     }.ToJson();
+
+    private static string SoundSample()
+    {
+        var song = SoundProject.CreateDefault();
+        // One that is not selected on opening.
+        song.Instruments.Add(new SoundInstrument { Name = "Bass" });
+        return song.ToJson();
+    }
 
     private static string SpriteSample()
     {

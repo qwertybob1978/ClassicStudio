@@ -598,7 +598,8 @@ and a sound project. Any difference fails the smoke test and names the files;
 the new ones are kept in `%TEMP%\cms-smoke-*\editor-net\actual`.
 
 The records describe what the IDE does today, including normalisations (Sound
-rewrites a default song when it is saved, Sprites adds default tile properties).
+fills in the chip, the card and each instrument's chip settings, which are written
+only with a real change; Sprites adds default tile properties).
 When a change
 is intended, set `CMS_UPDATE_EDITOR_RECORDS=1`, run the smoke test and review
 the diff of `tests/fixtures/editors`. `CLASSICSTUDIO_SMOKE_EDITORS_ONLY=1` skips

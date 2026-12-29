@@ -1162,6 +1162,8 @@ Tiles tab with an asterisk, and saving the project writes the map back to its fi
 On machines with programmable colours, select an entry and edit its RGB channels. Sprites and Tiles preview the
 same palette immediately. Save the project to store it in the sprite dataset. Use palette import and export commands
 to exchange `.cmspal` and native palette files.
+Opening a palette whose colours the artwork already has changes nothing. One with other colours replaces the
+artwork's palette and marks the art tabs with an asterisk until the project is saved.
 
 ### Animation
 

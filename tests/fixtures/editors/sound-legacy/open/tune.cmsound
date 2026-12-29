@@ -33,6 +33,24 @@
         "Duty": 0.5
       },
       "Mac": null
+    },
+    {
+      "Name": "Bass",
+      "Waveform": "Pulse",
+      "AttackMs": 5,
+      "DecayMs": 120,
+      "Sustain": 10,
+      "ReleaseMs": 150,
+      "PulseWidth": 0.5,
+      "Sid": null,
+      "Opl": null,
+      "Paula": null,
+      "Ay": null,
+      "Speaker": {
+        "Arpeggio": [],
+        "Duty": 0.5
+      },
+      "Mac": null
     }
   ],
   "Effects": [

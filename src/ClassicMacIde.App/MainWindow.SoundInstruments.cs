@@ -30,7 +30,8 @@ public partial class MainWindow
         AddSoundField(shared, "Pulse", ins.PulseWidth.ToString("0.##", CultureInfo.InvariantCulture), v => { if (double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) && n is >= 0 and <= 1 && n != ins.PulseWidth) { PushSoundUndo(); ins.PulseWidth = n; } });
         if (chip.Length == 0) { return; }
 
-        SoundInstrumentConversion.EnsureBlock(ins, chip);
+        // All instruments at once: looking at another one must not change the song.
+        foreach (var instrument in _sound.Instruments) SoundInstrumentConversion.EnsureBlock(instrument, chip);
         switch (SoundInstrumentConversion.ChipFamily(chip))
         {
             case "sid" when ins.Sid is { } sid: BuildSidFields(panel, sid); break;

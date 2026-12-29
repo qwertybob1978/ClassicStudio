@@ -1,7 +1,7 @@
-after open, tabs marked changed: sound
+after open, tabs marked changed: none
+after selecting every pattern, instrument and effect, tabs marked changed: none
 the editor's text of the unedited asset equals the file: no (see open/)
-unedited save:
-  changed assets/sound/tune.cmsound
+unedited save: no file
 after unedited save, tabs marked changed: none
 export:
   new src/game_sound.h
