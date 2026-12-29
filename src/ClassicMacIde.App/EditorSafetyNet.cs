@@ -38,6 +38,12 @@ internal static class EditorSafetyNet
 
         /// <summary>The project has no file for this editor yet: the edit must create one.</summary>
         public bool NoFile { get; init; }
+
+        /// <summary>A source file the project has, which an export looks for.</summary>
+        public string? SourceFile { get; init; }
+
+        /// <summary>An older project: the game's sources are in generated/ instead of src/.</summary>
+        public bool LegacySources { get; init; }
     }
 
     private static Case Dos(string name, string file, string editor, string? edit, string? export, Func<string> sample, string? save = null) =>
@@ -50,7 +56,8 @@ internal static class EditorSafetyNet
     [
         Dos("rules", "puzzle1.cmrules", EditorIds.Rules, "Add level", "Export C", () => RulesPack.SampleSokoban().ToJson()),
         Dos("scene", "adventure1.cmscene", EditorIds.Scene, "New scene", "Export C", () => SceneDocument.Sample().ToJson()),
-        Dos("track", "track1.cmtrack", EditorIds.Track, "Straight", "Export C", () => TrackDocument.Sample().ToJson()),
+        Dos("track", "track1.cmtrack", EditorIds.Track, "Straight", "Export C", () => TrackDocument.Sample().ToJson())
+            with { SourceFile = "race_engine.h" },
         C64("charset", "font1.cmchars", EditorIds.Charset, "Invert", "Export C", () => CharsetDocument.Sample("c64").ToJson()),
         Dos("entities", "level1.cments", EditorIds.Entities, "New path", "Export C", () => EntityDocument.SampleShmup().ToJson()),
         Dos("terrain", "landscape.cmterrain", EditorIds.Terrain, "New", "Export C", () => TerrainDocument.Create(64, 40).ToJson()),
@@ -69,6 +76,8 @@ internal static class EditorSafetyNet
         Dos("unit-new", "mars.cmunit", EditorIds.Unit, "Add unit", null, UnitSample) with { NoFile = true },
         Dos("sound", "tune.cmsound", EditorIds.Sound, "Add a sound effect", "Export in the selected format for the platform",
             () => SoundProject.CreateDefault().ToJson()),
+        Dos("sound-legacy", "tune.cmsound", EditorIds.Sound, "Add a sound effect", "Export in the selected format for the platform",
+            () => SoundProject.CreateDefault().ToJson()) with { LegacySources = true },
         Dos("level", "level.cmlevel", EditorIds.Level, "New", "Export C", () => LevelDocument.Sample().ToJson()),
         Dos("sprites", "hero.cmsprites", EditorIds.Sprites, "Flip", "Export C", SpriteSample),
         C64("tiles", "board.tiles.json", EditorIds.Tiles, "Clear map", "Export C", LegacyTilesSample),
@@ -118,6 +127,16 @@ internal static class EditorSafetyNet
     {
         var project = CreateProject(folder, item.Platform, item.Profile);
         var path = AssetPath(folder, item.File);
+        if (item.SourceFile is { } source)
+        {
+            File.WriteAllText(Path.Combine(folder, GameWorkspace.SourceFolder, source), "/* editor record */\n");
+        }
+
+        if (item.LegacySources)
+        {
+            Directory.Move(Path.Combine(folder, GameWorkspace.SourceFolder), Path.Combine(folder, "generated"));
+        }
+
         if (!item.NoFile) PlaceAsset(folder, input, item.File, item.Sample, update);
         if (item.Needs is { } needed) PlaceAsset(folder, input, needed.File, needed.Sample, update);
         Directory.CreateDirectory(actual);

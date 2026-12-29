@@ -1,0 +1,420 @@
+{
+  "Version": 2,
+  "Name": "sound1",
+  "Tempo": 120,
+  "RowsPerBeat": 4,
+  "ChannelCount": 3,
+  "LoopIndex": -1,
+  "Speed": 0,
+  "FrameHz": 50,
+  "ChipId": "pcspeaker",
+  "SoundCardId": "none",
+  "SidCount": 1,
+  "TrackSids": [],
+  "ReserveEffectVoices": false,
+  "MutedChannels": [],
+  "SoloChannels": [],
+  "ChannelVolumes": [],
+  "Instruments": [
+    {
+      "Name": "Lead",
+      "Waveform": "Pulse",
+      "AttackMs": 5,
+      "DecayMs": 120,
+      "Sustain": 10,
+      "ReleaseMs": 150,
+      "PulseWidth": 0.5,
+      "Sid": null,
+      "Opl": null,
+      "Paula": null,
+      "Ay": null,
+      "Speaker": {
+        "Arpeggio": [],
+        "Duty": 0.5
+      },
+      "Mac": null
+    }
+  ],
+  "Effects": [
+    {
+      "Name": "Blip",
+      "Waveform": "Pulse",
+      "StartHz": 880,
+      "EndHz": 220,
+      "DurationMs": 300,
+      "AttackMs": 2,
+      "DecayMs": 80,
+      "Sustain": 8,
+      "ReleaseMs": 60,
+      "PulseWidth": 0.5,
+      "Volume": 15
+    },
+    {
+      "Name": "Effect 1",
+      "Waveform": "Pulse",
+      "StartHz": 880,
+      "EndHz": 220,
+      "DurationMs": 300,
+      "AttackMs": 2,
+      "DecayMs": 80,
+      "Sustain": 8,
+      "ReleaseMs": 60,
+      "PulseWidth": 0.5,
+      "Volume": 15
+    }
+  ],
+  "Patterns": [
+    {
+      "Name": "Pattern 0",
+      "Rows": 16,
+      "Channels": [
+        [
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          }
+        ],
+        [
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          }
+        ],
+        [
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          },
+          {
+            "Pitch": -1,
+            "Instrument": 0,
+            "Volume": 15,
+            "Effect": -1,
+            "Param": 0
+          }
+        ]
+      ]
+    }
+  ],
+  "Order": [
+    0
+  ],
+  "NeedsVersion3": false
+}

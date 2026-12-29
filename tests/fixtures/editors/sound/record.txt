@@ -4,7 +4,7 @@ unedited save:
   changed assets/sound/tune.cmsound
 after unedited save, tabs marked changed: none
 export:
-  new generated/game_sound.h
+  new src/game_sound.h
 edit "Add a sound effect", tabs marked by the edit itself: none
 after a refresh, tabs marked changed: sound
 written by the edit: no file

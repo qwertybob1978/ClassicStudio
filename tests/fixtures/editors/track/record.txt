@@ -4,6 +4,7 @@ unedited save: no file
 after unedited save, tabs marked changed: none
 export:
   new assets/coast.track.h
+  new src/race_track.h
 edit "Straight", tabs marked by the edit itself: none
 after a refresh, tabs marked changed: track
 written by the edit: no file

@@ -667,7 +667,7 @@ public partial class MainWindow
             // The game sound header belongs next to the game's code, where the build finds it.
             if (format == SoundExportFormat.GameSound && ProjectFolder is { } folder)
             {
-                directory = Path.Combine(folder, _platform.SourceFolderName);
+                directory = Path.Combine(folder, ProjectSourceFolder);
             }
 
             Directory.CreateDirectory(directory);
