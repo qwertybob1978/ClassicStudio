@@ -1,0 +1,5 @@
+after open, tabs marked changed: palette, sprites, tiles
+the workspace does not track this asset
+unedited save:
+  changed assets/sprites/hero.cmsprites
+after unedited save, tabs marked changed: none

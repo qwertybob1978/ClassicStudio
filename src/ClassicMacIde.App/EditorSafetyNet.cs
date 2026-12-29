@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -38,6 +39,12 @@ internal static class EditorSafetyNet
 
         /// <summary>The project has no file for this editor yet: the edit must create one.</summary>
         public bool NoFile { get; init; }
+
+        /// <summary>A source file the project has, which an export looks for.</summary>
+        public string? SourceFile { get; init; }
+
+        /// <summary>An older project: the game's sources are in generated/ instead of src/.</summary>
+        public bool LegacySources { get; init; }
     }
 
     private static Case Dos(string name, string file, string editor, string? edit, string? export, Func<string> sample, string? save = null) =>
@@ -50,7 +57,8 @@ internal static class EditorSafetyNet
     [
         Dos("rules", "puzzle1.cmrules", EditorIds.Rules, "Add level", "Export C", () => RulesPack.SampleSokoban().ToJson()),
         Dos("scene", "adventure1.cmscene", EditorIds.Scene, "New scene", "Export C", () => SceneDocument.Sample().ToJson()),
-        Dos("track", "track1.cmtrack", EditorIds.Track, "Straight", "Export C", () => TrackDocument.Sample().ToJson()),
+        Dos("track", "track1.cmtrack", EditorIds.Track, "Straight", "Export C", () => TrackDocument.Sample().ToJson())
+            with { SourceFile = "race_engine.h" },
         C64("charset", "font1.cmchars", EditorIds.Charset, "Invert", "Export C", () => CharsetDocument.Sample("c64").ToJson()),
         Dos("entities", "level1.cments", EditorIds.Entities, "New path", "Export C", () => EntityDocument.SampleShmup().ToJson()),
         Dos("terrain", "landscape.cmterrain", EditorIds.Terrain, "New", "Export C", () => TerrainDocument.Create(64, 40).ToJson()),
@@ -68,13 +76,18 @@ internal static class EditorSafetyNet
         Dos("tech-new", "mars.cmtech", EditorIds.Tech, "Add node", null, TechSample) with { NoFile = true },
         Dos("unit-new", "mars.cmunit", EditorIds.Unit, "Add unit", null, UnitSample) with { NoFile = true },
         Dos("sound", "tune.cmsound", EditorIds.Sound, "Add a sound effect", "Export in the selected format for the platform",
-            () => SoundProject.CreateDefault().ToJson()),
+            SoundSample),
+        Dos("sound-legacy", "tune.cmsound", EditorIds.Sound, "Add a sound effect", "Export in the selected format for the platform",
+            SoundSample) with { LegacySources = true },
         Dos("level", "level.cmlevel", EditorIds.Level, "New", "Export C", () => LevelDocument.Sample().ToJson()),
         Dos("sprites", "hero.cmsprites", EditorIds.Sprites, "Flip", "Export C", SpriteSample),
         C64("tiles", "board.tiles.json", EditorIds.Tiles, "Clear map", "Export C", LegacyTilesSample),
         Dos("tilemap", "room.cmmap", EditorIds.Tiles, "Clear map", null, () => SampleMap().ToJson()),
         Dos("palette", "art.cmspal", EditorIds.Palette, null, null,
             () => new PaletteDocument("dos-x86", "vga", RetroPalette.Commodore64.Colors).ToJson()),
+        Dos("palette-import", "art.cmspal", EditorIds.Palette, null, null,
+            () => new PaletteDocument("dos-x86", "vga", RetroPalette.Commodore64.Colors.Reverse().ToList()).ToJson())
+            with { Needs = ("hero.cmsprites", SpriteSample) },
         Dos("flow", "flow.graph.json", EditorIds.Flow, "Add Room node", null, FlowSample),
     ];
 
@@ -118,6 +131,16 @@ internal static class EditorSafetyNet
     {
         var project = CreateProject(folder, item.Platform, item.Profile);
         var path = AssetPath(folder, item.File);
+        if (item.SourceFile is { } source)
+        {
+            File.WriteAllText(Path.Combine(folder, GameWorkspace.SourceFolder, source), "/* editor record */\n");
+        }
+
+        if (item.LegacySources)
+        {
+            Directory.Move(Path.Combine(folder, GameWorkspace.SourceFolder), Path.Combine(folder, "generated"));
+        }
+
         if (!item.NoFile) PlaceAsset(folder, input, item.File, item.Sample, update);
         if (item.Needs is { } needed) PlaceAsset(folder, input, needed.File, needed.Sample, update);
         Directory.CreateDirectory(actual);
@@ -146,6 +169,13 @@ internal static class EditorSafetyNet
             SmokeTest.Pump();
             window.RefreshDirtyForSmoke();
             report.AppendLine("after open, tabs marked changed: " + Marked(window));
+            if (item.Editor == EditorIds.Sound)
+            {
+                SelectEveryEntry(window, item);
+                window.RefreshDirtyForSmoke();
+                report.AppendLine("after selecting every pattern, instrument and effect, tabs marked changed: " + Marked(window));
+            }
+
             var text = File.Exists(path) ? window.AssetTextForSmoke(path) : null;
             if (item.NoFile)
             {
@@ -349,7 +379,34 @@ internal static class EditorSafetyNet
                 candidate.Content as string == name || AutomationProperties.GetName(candidate) == name)
             ?? throw new InvalidOperationException($"Editor record {item.Name}: there is no button \"{name}\".");
         button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        // A real click ends with a mouse release, which is what marks a changed tab.
+        InputManager.Current.ProcessInput(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+        {
+            RoutedEvent = Mouse.MouseUpEvent,
+            Source = button,
+        });
         SmokeTest.Pump();
+    }
+
+    /// <summary>Selects every entry of the numbered lists, as a look around the song does.</summary>
+    private static void SelectEveryEntry(MainWindow window, Case item)
+    {
+        var lists = Controls<Selector>(window, item.Editor)
+            .Where(list => list.Items.Count > 0 && list.Items[0] is string first && first.StartsWith("00 ", StringComparison.Ordinal))
+            .Distinct().ToList();
+        if (lists.Count < 3) throw new InvalidOperationException("Editor record sound: the song's lists were not found.");
+        foreach (var list in lists)
+        {
+            var selected = list.SelectedIndex;
+            for (var index = 0; index < list.Items.Count; index++)
+            {
+                list.SelectedIndex = index;
+                SmokeTest.Pump();
+            }
+
+            list.SelectedIndex = selected;
+            SmokeTest.Pump();
+        }
     }
 
     private static void ChooseGameSoundFormat(MainWindow window, Case item)
@@ -505,6 +562,14 @@ internal static class EditorSafetyNet
         SpriteSet = "hero.cmsprites",
         Units = [new UnitBlueprint { Id = "scout", Layers = [new UnitLayer { Sprite = "hero" }] }],
     }.ToJson();
+
+    private static string SoundSample()
+    {
+        var song = SoundProject.CreateDefault();
+        // One that is not selected on opening.
+        song.Instruments.Add(new SoundInstrument { Name = "Bass" });
+        return song.ToJson();
+    }
 
     private static string SpriteSample()
     {

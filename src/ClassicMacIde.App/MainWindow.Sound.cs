@@ -641,9 +641,11 @@ public partial class MainWindow
             var sound = SoundProject.FromJson(ReadWorkspaceAsset(path, EditorIds.Sound));
             PushSoundUndo();
             _sound = sound;
+            // The editor fills in the chip, the card and the instruments' chip settings; that is not a change.
+            RefreshSoundLists(0);
             TrackWorkspaceAsset(path, EditorIds.Sound, () => _sound.ToJson());
             WorkspaceTabs.SelectedItem = _soundTab;
-            RefreshSoundLists(0);
+            RefreshWorkspaceDirty();
             _soundStatus!.Text = "Loaded " + Path.GetFileName(path);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or System.Text.Json.JsonException)
@@ -667,7 +669,7 @@ public partial class MainWindow
             // The game sound header belongs next to the game's code, where the build finds it.
             if (format == SoundExportFormat.GameSound && ProjectFolder is { } folder)
             {
-                directory = Path.Combine(folder, _platform.SourceFolderName);
+                directory = Path.Combine(folder, ProjectSourceFolder);
             }
 
             Directory.CreateDirectory(directory);

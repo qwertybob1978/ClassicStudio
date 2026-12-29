@@ -8,7 +8,7 @@ export:
   new src/retro_mesh.c (runtime library, content not recorded)
   new src/retro_mesh.h (runtime library, content not recorded)
   new src/retro_mesh_tables.c (runtime library, content not recorded)
-edit "Mirror X", tabs marked by the edit itself: none
+edit "Mirror X", tabs marked by the edit itself: mesh
 after a refresh, tabs marked changed: mesh
 written by the edit: no file
 written by saving the edit:

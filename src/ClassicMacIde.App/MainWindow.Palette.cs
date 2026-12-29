@@ -253,7 +253,9 @@ public partial class MainWindow
                 _paletteModeBox.SelectedIndex = index;
             }
 
-            SetImportedPalette(document.Colors, overrideLegacy: !_readingWorkspace);
+            // Opening the colours the artwork already has changes nothing.
+            if (!document.Colors.SequenceEqual(_spriteDataset.Palette))
+                SetImportedPalette(document.Colors, overrideLegacy: !_readingWorkspace);
             SelectPaletteEntry(0);
             WorkspaceTabs.SelectedItem = _paletteTab;
             _paletteStatus!.Text = "Loaded " + Path.GetFileName(path);

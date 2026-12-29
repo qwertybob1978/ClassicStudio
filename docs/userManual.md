@@ -1117,6 +1117,9 @@ Tiles shows the tiles from the workspace's sprite dataset. **Game tiles** return
 legacy map. **Legacy map** opens the working map from an imported `*.tiles.json` file. Expedition games still
 read those legacy maps. Use **Import .tiles.json** or **Export .tiles.json** to exchange them.
 
+Double-click a `.cmmap` file (the Level Generator writes them) to open that map. Painting or **Clear map** marks the
+Tiles tab with an asterisk, and saving the project writes the map back to its file.
+
 ### Tile matrix and test view
 
 1. Open a game with sprite art and select **Tiles**. Use the zoom slider to browse the matrix from 1? to 8?.
@@ -1131,6 +1134,9 @@ read those legacy maps. Use **Import .tiles.json** or **Export .tiles.json** to 
    area. The grid is optional. The test matrix is a scratch view.
 5. Save the project. An asterisk on an art tab indicates unsaved changes in the shared dataset. **Undo art** and
    **Redo art** remain available after saving. Recovery copies of modified assets are written to `build/asset-recovery`.
+
+Every asset editor marks its tab with an asterisk as soon as an edit is done (on releasing the mouse button or the
+key), and the mark goes away when the project is saved.
 
 ### Editing a level
 
@@ -1159,6 +1165,8 @@ read those legacy maps. Use **Import .tiles.json** or **Export .tiles.json** to 
 On machines with programmable colours, select an entry and edit its RGB channels. Sprites and Tiles preview the
 same palette immediately. Save the project to store it in the sprite dataset. Use palette import and export commands
 to exchange `.cmspal` and native palette files.
+Opening a palette whose colours the artwork already has changes nothing. One with other colours replaces the
+artwork's palette and marks the art tabs with an asterisk until the project is saved.
 
 ### Animation
 

@@ -4,7 +4,7 @@ unedited save: no file
 after unedited save, tabs marked changed: none
 export:
   new assets/data.data.h
-edit "Add row", tabs marked by the edit itself: none
+edit "Add row", tabs marked by the edit itself: data
 after a refresh, tabs marked changed: data
 written by the edit: no file
 written by saving the edit:

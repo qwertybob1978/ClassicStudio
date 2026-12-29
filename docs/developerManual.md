@@ -598,8 +598,9 @@ and a sound project. Any difference fails the smoke test and names the files;
 the new ones are kept in `%TEMP%\cms-smoke-*\editor-net\actual`.
 
 The records describe what the IDE does today, including normalisations (Sound
-rewrites a default song when it is saved, Sprites adds default tile properties)
-and edits that no tab marks (`.cmmap`). When a change
+fills in the chip, the card and each instrument's chip settings, which are written
+only with a real change; Sprites adds default tile properties).
+When a change
 is intended, set `CMS_UPDATE_EDITOR_RECORDS=1`, run the smoke test and review
 the diff of `tests/fixtures/editors`. `CLASSICSTUDIO_SMOKE_EDITORS_ONLY=1` skips
 the other checks. The records are compared byte for byte (`-text` in
@@ -1139,7 +1140,9 @@ and flags. Sprite names remain stable keys for engine exports and animation refe
 set from frames of common dimensions and colour count. The editor remaps the art indices in loaded levels on tile
 reorder or removal. Legacy expedition maps continue to keep their engine-specific map and tile IDs in `*.tiles.json`.
 Project save writes changed documents and refreshes the generated headers used by the workspace. The recovery timer
-copies modified assets into the project's ignored `build/asset-recovery` folder.
+copies modified assets into the project's ignored `build/asset-recovery` folder. Editors do not report their edits:
+after each mouse release, key release (outside the code editor) or drop, the window compares the tracked documents
+with their saved text once, when idle, and marks the changed tabs. A new editor only needs to track its document.
 
 ### Rules, Scene, Track and Charset editors
 

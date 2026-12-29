@@ -33,11 +33,42 @@
         "Duty": 0.5
       },
       "Mac": null
+    },
+    {
+      "Name": "Bass",
+      "Waveform": "Pulse",
+      "AttackMs": 5,
+      "DecayMs": 120,
+      "Sustain": 10,
+      "ReleaseMs": 150,
+      "PulseWidth": 0.5,
+      "Sid": null,
+      "Opl": null,
+      "Paula": null,
+      "Ay": null,
+      "Speaker": {
+        "Arpeggio": [],
+        "Duty": 0.5
+      },
+      "Mac": null
     }
   ],
   "Effects": [
     {
       "Name": "Blip",
+      "Waveform": "Pulse",
+      "StartHz": 880,
+      "EndHz": 220,
+      "DurationMs": 300,
+      "AttackMs": 2,
+      "DecayMs": 80,
+      "Sustain": 8,
+      "ReleaseMs": 60,
+      "PulseWidth": 0.5,
+      "Volume": 15
+    },
+    {
+      "Name": "Effect 1",
       "Waveform": "Pulse",
       "StartHz": 880,
       "EndHz": 220,

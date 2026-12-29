@@ -4,7 +4,7 @@ unedited save: no file
 after unedited save, tabs marked changed: none
 export:
   new assets/fighter.anim.h
-edit "+ state", tabs marked by the edit itself: none
+edit "+ state", tabs marked by the edit itself: animation
 after a refresh, tabs marked changed: animation
 written by the edit: no file
 written by saving the edit:
