@@ -75,6 +75,18 @@ names local tool paths, so it is not committed.
 
 None of these cover the Macintosh and DOS C builds or the WPF application.
 
+## C# coding standard
+
+`.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers
+for every project, as warnings. Check the layout before committing:
+
+```powershell
+dotnet format whitespace . --folder --include src/ tests/ tools/ --verify-no-changes
+```
+
+Do not add new warnings: a full build reported 346 in the IDE project and its references when the rules were turned on.
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` makes `git blame` skip the formatting commit.
+
 ## Build the Windows installer
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and
