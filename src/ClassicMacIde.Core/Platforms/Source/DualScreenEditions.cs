@@ -31,7 +31,7 @@ public static class DualScreenEditions
 
     /// <summary>The templates that have a dual screen edition.</summary>
     public static readonly string[] Templates =
-        [Apps.SpreadsheetApp.TemplateId, Apps.WordProcessorTemplate.TemplateId, .. GameTemplates];
+        [SpreadsheetApp.TemplateId, WordProcessorTemplate.TemplateId, .. GameTemplates];
 
     public static bool IsDual(string? profileId) => profileId is ProfileD or ProfileDcr;
 
@@ -79,8 +79,8 @@ public static class DualScreenEditions
     private static class Manuals
     {
         private static string Name(string templateId) =>
-            templateId == Apps.SpreadsheetApp.TemplateId ? "spreadsheet"
-            : templateId == Apps.WordProcessorTemplate.TemplateId ? "word-processor"
+            templateId == SpreadsheetApp.TemplateId ? "spreadsheet"
+            : templateId == WordProcessorTemplate.TemplateId ? "word-processor"
             : PortableGameTemplate.BaseId(templateId);
 
         public static string For(string templateId) =>

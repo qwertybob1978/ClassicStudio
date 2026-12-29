@@ -1,4 +1,6 @@
-﻿namespace ClassicMacIde.Core.Sound;
+﻿using ClassicMacIde.Core.Profiles;
+
+namespace ClassicMacIde.Core.Sound;
 
 /// <summary>What kind of voice a chip channel can play.</summary>
 [Flags]
@@ -79,7 +81,7 @@ public static class SoundChips
     /// <summary>Chips a project of the given platform can target.</summary>
     public static IReadOnlyList<SoundChip> For(string platformId)
     {
-        string[] ids = Platforms.PlatformFamily.Base(platformId) switch
+        string[] ids = PlatformFamily.Base(platformId) switch
         {
             "c64" => ["sid6581", "sid8580"],
             "amiga" => ["paula"],

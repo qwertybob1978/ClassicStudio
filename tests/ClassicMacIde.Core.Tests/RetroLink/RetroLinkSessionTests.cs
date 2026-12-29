@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using ClassicMacIde.Core.Agent;
 using ClassicMacIde.Core.RetroLink;
 
 namespace ClassicMacIde.Core.Tests.RetroLink;

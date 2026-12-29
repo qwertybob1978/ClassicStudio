@@ -3,7 +3,7 @@ using System.IO;
 using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Controls;
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Video;
 using Microsoft.Win32;
 

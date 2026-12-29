@@ -1,5 +1,6 @@
 ﻿using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 using ClassicMacIde.Core.Testing;
 

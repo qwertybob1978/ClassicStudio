@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>The platform-dependent commands and choices of the IDE shell.</summary>

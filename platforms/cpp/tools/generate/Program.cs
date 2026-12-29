@@ -6,7 +6,6 @@
 //     the windowed, Workbench, high-resolution and two-machine editions of the game's C++ template
 using System.Reflection;
 using System.Text.Json;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Toolchains;
 

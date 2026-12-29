@@ -1,5 +1,6 @@
 using System.Globalization;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Emulators;
 

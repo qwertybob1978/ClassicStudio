@@ -1,6 +1,5 @@
 ﻿using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
-using ClassicMacIde.Core.Platforms.Source.Apps;
 
 namespace ClassicMacIde.Core.Tests.Dos;
 
@@ -138,7 +137,7 @@ public sealed class AmigaWorkbenchTests
             var frame = set.Sprites[0].Frames[0];
             frame.Set(0, 0, frame.Get(0, 0) == 2 ? 3 : 2);
             File.WriteAllText(art, set.ToJson());
-            Platform.WriteGeneratedSources(Core.StudioProjectSerializer.Load(project, Platform.CreateWidgetRegistry()), directory);
+            Platform.WriteGeneratedSources(ClassicMacIde.Core.Platforms.StudioProjectSerializer.Load(project, Platform.CreateWidgetRegistry()), directory);
             Assert.NotEqual(before, File.ReadAllText(header));
         }
         finally

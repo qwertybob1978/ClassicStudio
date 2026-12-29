@@ -5,6 +5,7 @@
 - [Build the Windows installer](#build-the-windows-installer)
 - [Scope and compatibility](#scope-and-compatibility)
 - [Architecture](#architecture)
+- [Build plan execution](#build-plan-execution)
 - [Projects, files, and code](#projects-files-and-code)
 - [Editing, settings, and startup](#editing-settings-and-startup)
 - [MCP server for AI assistants](#mcp-server-for-ai-assistants)
@@ -68,6 +69,8 @@ Two test classes under `tests/ClassicMacIde.Core.Tests/Snapshots` guard a restru
   `CMS_SNAPSHOT_DETAILS=<folder>` writes the digest of every file, to find the one that differs.
 - `ArchitectureTests` holds limits that only go down: the number of `MainWindow` partial files and the number of places
   that compare a platform id with a string. Lower a limit in the commit that lowers the count.
+- The same class rejects new two-way dependencies between Core namespaces and any `.cs` file in the root of
+  `src/ClassicMacIde.Core`: new code goes into a folder (see [Architecture](#architecture)).
 
 `BuildPlanSnapshotTests` checks build commands before and after a change. Set `CMS_PLAN_SNAPSHOT` to a folder (for
 example under `build/`), run it once before the change to record this machine's plans, and again after. The record
@@ -84,7 +87,9 @@ for every project, as warnings. Check the layout before committing:
 dotnet format whitespace . --folder --include src/ tests/ tools/ --verify-no-changes
 ```
 
-Do not add new warnings: a full build reported 346 in the IDE project and its references when the rules were turned on.
+Do not add new warnings: a full rebuild reports 1,546 (December 2026), 1,330 in the IDE project and its references and
+216 in the test project. The `warnings` stage of `scripts/ci/run-tests.ps1` fails when the total or the count of any code
+rises above `scripts/ci/warning-baseline.txt`, and the `format` stage runs the layout check above; see [ci.md](ci.md).
 `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes `git blame` skip the formatting commit.
 
 ## Build the Windows installer
@@ -164,6 +169,65 @@ the inputs for its compiler. `SourceBuildPlan` serves the cc65, Z88DK and Amiga 
 DOS have their own integration paths. Platform guides document the generator and runtime details. The
 [portable LVGL and FreeRTOS workflow](platforms/dos-pc.md#portable-lvgl-and-freertos-workflow) describes
 the shared widget generator and links to the Macintosh and Amiga drivers.
+
+### Core folders
+
+`src/ClassicMacIde.Core` has no source files in its root. A folder's namespace is `ClassicMacIde.Core.<folder path>`.
+
+| Folder | Contents |
+|---|---|
+| `Agent/` | Macintosh serial agent protocol, session and package; XMODEM sender |
+| `Ai/` | AI providers, agent loop and prompts |
+| `Assets/` | Editable asset documents and their exporters |
+| `Basic/` | RetroBASIC front end, back ends, runtime and templates |
+| `Building/` | Build plan execution, process runner, diagnostic parser |
+| `CodeAssist/` | Completion, folding, symbol index, AI code helpers |
+| `Common/` | Small helpers with no platform knowledge (CRC, color, C identifiers, license header) |
+| `Data/` | Data tables and level packs |
+| `Debug/` | GDB/MI parser and session |
+| `Designer/` | Form designer model, widget registry, node graph |
+| `Feedback/` | Feedback and crash report text |
+| `Help/` | Help index and Markdown model |
+| `Ide/` | IDE settings (with the code assistance and floppy settings), command line, themes, IDE bridge |
+| `Mac/` | Macintosh widget catalogues, form code generators, guest tests, advisor |
+| `Platforms/` | Platform registry, project model (`StudioProject`), tool directories; `Source/`, `Toolchains/`, `Emulators/`, `Dos/` |
+| `Profiles/` | Target and graphics profiles, display geometry, platform defaults |
+| `Projects/` | Project editing and the recent projects list |
+| `RetroLink/` | IDE side of RetroLink |
+| `Sound/` | Music model, synthesis, exporters and players |
+| `Testing/` | Game test scripts and code review |
+| `Tooling/` | Git and static analysis |
+| `Video/` | Recording of games and tracker videos |
+
+### Build plan execution
+
+`ClassicMacIde.Core.Building` executes the `SourceBuildPlan` used by the IDE and the project matrix. Callers check
+`CanBuild` and report missing tools. `BuildPlanExecutor` creates the project's `build/` folder, applies copies and
+generated files, and runs commands in order. It returns the first failed command and its exit code. Post-build
+actions run after all commands succeed. Callers handle emulator launch.
+
+`IProcessRunner` runs one `ToolCommand` and reports stdout and stderr lines. `ProcessRunner` applies the command's
+arguments, working directory, environment overrides and optional stdin file. It kills the process tree on
+cancellation. Executor tests supply a fake runner to verify the build sequence without invoking a toolchain.
+
+The project matrix uses a 15-minute cancellation token for each build command. For Macintosh and DOS, the
+runner captures stdout and stderr as text on failure so the matrix can apply its original diagnostic line selection.
+ExportOutput also uses this capture to report the last 300 characters of the combined output on failure.
+It redirects and closes stdin, after copying any input file, before starting its 10-minute exit wait.
+
+### Macintosh and DOS build commands
+
+`MacBuildCommands` creates the IDE PowerShell command, the Exporter PowerShell build-only command, and
+the project matrix WSL command. The matrix reads the application name from CMake and converts its Windows
+paths to WSL mount paths. The PowerShell variants use `DesignerForm`.
+
+`DosBuildCommands` creates the IDE and matrix PowerShell commands and the Exporter batch command. The IDE
+DOS build inherits its working directory. The matrix recognizes `retro_game_dos.c` as standalone.
+The IDE check also recognizes the other standalone source backends. For PCem and 86Box, the IDE uses the
+command helper to select the tracker, Ridgefall or standard FreeRTOS executable name.
+
+The IDE runs the Macintosh and DOS commands with its existing output handlers. The Macintosh handler prefixes
+stderr with `ERROR:` and tracks the emulator process reported by the script.
 
 ## Projects, files, and code
 
@@ -1231,7 +1295,7 @@ effects on reserved voices, a gap frame before a steal, priority replacement), `
 
 ## Word processor examples (portable core and platform interfaces)
 
-`Platforms/Source/Apps/WordProcessorTemplate.cs` registers the `word-processor` (and DOS `word-processor-text`) desktop
+`Platforms/Source/WordProcessorTemplate.cs` registers the `word-processor` (and DOS `word-processor-text`) desktop
 templates for every platform (`For`, `Describe`, `Create`, `CreateWorkspace`). `MacRetroPlatform`, `DosRetroPlatform`
 and `SourceRetroPlatform` call it with one line each. The C sources are embedded resources
 (`ClassicMacIde.Apps.<file>`, see `ClassicMacIde.Core.csproj`):

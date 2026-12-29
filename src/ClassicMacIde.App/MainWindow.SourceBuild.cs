@@ -1,9 +1,10 @@
 using System.Diagnostics;
 using System.IO;
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 using Path = System.IO.Path;
 
 namespace ClassicMacIde.App;
@@ -75,31 +76,16 @@ public partial class MainWindow
         BuildTestButton.IsEnabled = false;
         try
         {
-            Directory.CreateDirectory(Path.Combine(projectDirectory, "build"));
-            foreach (var copy in plan.Copies)
+            var executor = new BuildPlanExecutor(new ProcessRunner());
+            var result = await executor.ExecuteAsync(
+                plan, projectDirectory,
+                (line, _) => AppendFromTool(line),
+                onPrepared: () => AppendBuildOutput($"Building {_platform.DisplayName} project..."),
+                onStepStarting: step => AppendFromTool("> " + Path.GetFileName(step.FileName) + " " + string.Join(' ', step.Arguments)));
+            if (result.FailedStep is { } failedStep)
             {
-                File.Copy(copy.Source, copy.Destination, overwrite: true);
-            }
-
-            foreach (var file in plan.Files)
-            {
-                File.WriteAllText(file.Path, file.Content);
-            }
-
-            AppendBuildOutput($"Building {_platform.DisplayName} project...");
-            foreach (var step in plan.Steps)
-            {
-                var exitCode = await RunToolStepAsync(step);
-                if (exitCode != 0)
-                {
-                    StatusText.Text = $"Build failed ({Path.GetFileName(step.FileName)} exit code {exitCode}).";
-                    return null;
-                }
-            }
-
-            foreach (var action in plan.PostSteps ?? [])
-            {
-                action();
+                StatusText.Text = $"Build failed ({Path.GetFileName(failedStep.FileName)} exit code {result.ExitCode}).";
+                return null;
             }
 
             StatusText.Text = $"Built {Path.GetFileName(plan.ProgramPath)}.";
@@ -149,49 +135,5 @@ public partial class MainWindow
         }
     }
 
-    private async Task<int> RunToolStepAsync(ToolCommand step)
-    {
-        var start = new ProcessStartInfo(step.FileName)
-        {
-            WorkingDirectory = step.WorkingDirectory,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            RedirectStandardInput = step.StdinFile is not null,
-        };
-        foreach (var argument in step.Arguments)
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        foreach (var (key, value) in step.Environment ?? new Dictionary<string, string>())
-        {
-            start.Environment[key] = value;
-        }
-
-        AppendBuildOutput("> " + Path.GetFileName(step.FileName) + " " + string.Join(' ', step.Arguments));
-        using var process = Process.Start(start)!;
-        process.OutputDataReceived += (_, args) => AppendFromTool(args.Data);
-        process.ErrorDataReceived += (_, args) => AppendFromTool(args.Data);
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
-        if (step.StdinFile is not null)
-        {
-            await using var input = File.OpenRead(step.StdinFile);
-            await input.CopyToAsync(process.StandardInput.BaseStream);
-            process.StandardInput.Close();
-        }
-
-        await process.WaitForExitAsync();
-        return process.ExitCode;
-    }
-
-    private void AppendFromTool(string? line)
-    {
-        if (line is not null)
-        {
-            Dispatcher.Invoke(() => AppendBuildOutput(line));
-        }
-    }
+    private void AppendFromTool(string line) => Dispatcher.Invoke(() => AppendBuildOutput(line));
 }

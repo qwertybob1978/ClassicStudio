@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json.Nodes;
+using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Mac;
+using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Mcp;
 
 namespace ClassicMacIde.Core.Tests;
@@ -228,9 +231,9 @@ public sealed class McpServerTests : IDisposable
         var server = NewServer();
         Assert.Contains("Ctrl+Space", Text(Call(server, 1, "toolbox_lookup", new JsonObject { ["query"] = "Param" })));
 
-        ClassicMacIde.Core.ToolboxIndexParser.Save(
+        ClassicMacIde.Core.Platforms.Toolchains.ToolboxIndexParser.Save(
             Path.Combine(_dir, "toolbox-index.json"),
-            ClassicMacIde.Core.ToolboxIndexParser.Parse(
+            ClassicMacIde.Core.Platforms.Toolchains.ToolboxIndexParser.Parse(
                 "pascal void ParamText(ConstStringPtr p0) M68K_INLINE(0xA98B);\npascal void GetDialogItem(DialogPtr dp) M68K_INLINE(0xA98D);\n"));
         var found = Text(Call(server, 2, "toolbox_lookup", new JsonObject { ["query"] = "paramt" }));
 

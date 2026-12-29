@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.CodeAssist;
 
 /// <summary>
@@ -395,7 +397,7 @@ public static class SymbolCatalog
     /// <summary>True when the section applies to the platform (an empty platform list means all of them).</summary>
     public static bool Applies(Section section, string platformId) =>
         section.Platforms.Length == 0 || section.Platforms.Contains(platformId, StringComparer.OrdinalIgnoreCase) ||
-        section.Platforms.Contains(Platforms.PlatformFamily.Base(platformId), StringComparer.OrdinalIgnoreCase);
+        section.Platforms.Contains(PlatformFamily.Base(platformId), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>All symbols that apply to a platform (C library, game libraries, and the platform's own libraries).</summary>
     public static IReadOnlyList<CodeSymbol> For(string platformId) =>

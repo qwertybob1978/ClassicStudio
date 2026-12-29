@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Designer;
 
 namespace ClassicMacIde.App;
 

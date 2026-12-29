@@ -5,6 +5,7 @@ using ClassicMacIde.Core.Basic;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Tests.Games;
 using Xunit;
 

@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 
 namespace ClassicMacIde.Core.Tests.Snapshots;
@@ -82,7 +83,7 @@ public class ProjectSnapshotTests
             try
             {
                 if (SoundTutorialProject.IsTrackerTemplate(item.Template))
-                    SoundTutorialProject.CreateAt(file, SoundTutorialProject.Songs[0].Id, profile.Id);
+                    SoundTutorialWorkspace.CreateAt(file, SoundTutorialProject.Songs[0].Id, profile.Id);
                 else
                     GameWorkspace.CreateProject(platform, item.Template, profile, file);
             }

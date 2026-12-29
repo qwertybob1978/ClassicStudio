@@ -1,4 +1,7 @@
+using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Source.Petwin;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source.Gfxwin;
 
@@ -151,7 +154,7 @@ public sealed class GfxWinFormSupport : ISourceFormSupport
         var written = new List<string>();
         foreach (var name in GfxWinRuntime.FileNames)
         {
-            if (MacProjectSourceWriter.WriteIfChanged(Path.Combine(directory, name), GfxWinRuntime.Read(name)))
+            if (LicenseHeader.WriteIfChanged(Path.Combine(directory, name), GfxWinRuntime.Read(name)))
             {
                 written.Add(name);
             }
@@ -165,7 +168,7 @@ public sealed class GfxWinFormSupport : ISourceFormSupport
             ("user_events.h", generated.UserEventsHeader),
         })
         {
-            if (MacProjectSourceWriter.WriteIfChanged(Path.Combine(directory, name), content))
+            if (LicenseHeader.WriteIfChanged(Path.Combine(directory, name), content))
             {
                 written.Add(name);
             }

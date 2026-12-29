@@ -1,5 +1,7 @@
 using System.Text;
 using System.Text.Json;
+using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Assets;
 
@@ -68,7 +70,7 @@ public sealed record PaletteCapabilities(
             return direct;
         }
 
-        var defaultMode = Platforms.PlatformFamily.Base(platformId.ToLowerInvariant()) switch
+        var defaultMode = PlatformFamily.Base(platformId.ToLowerInvariant()) switch
         {
             "c64" or "c128" => "c64",
             "apple2" => "apple2",

@@ -1,11 +1,10 @@
-using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Basic;
+using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.Platforms;
-using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 
 namespace ExportOutput;
 
@@ -42,17 +41,12 @@ internal static class Exporter
         var built = new List<string>();
         if (platformId == "mac" && !basic)
         {
-            var build = Path.Combine(work, "build");
-            Run(work, "powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                Path.Combine(repository, "scripts", "windows", "build-and-run-mac-se.ps1"),
-                "-TargetProfileId", profile.Id, "-SourceDirectory", Path.Combine(work, "src"), "-BuildDirectory", build,
-                "-AppName", "DesignerForm", "-Retro68Toolchain", ToolDirectories.Retro68Toolchain, "-BuildOnly"],
-                ToolDirectories.MacScriptEnvironment().ToDictionary(pair => pair.Key, pair => pair.Value));
+            Run(MacBuildCommands.CreateExportCommand(repository, work, profile,
+                ToolDirectories.Retro68Toolchain, ToolDirectories.MacScriptEnvironment()));
         }
         else if (platformId == "dos-x86" && !basic)
         {
-            Run(work, "cmd.exe", ["/c", Path.Combine(repository, "platforms", "dos", "runtime", "build.bat"), work],
-                new Dictionary<string, string> { ["FREERTOSX86_DISPLAY"] = PcemInstall.DisplayBackendFor(profile) });
+            Run(DosBuildCommands.CreateExportCommand(repository, work, profile));
         }
         else
         {
@@ -87,7 +81,7 @@ internal static class Exporter
             {
                 // The blank disk has no system files for the plan to delete.
                 if (apple && step.Arguments.Contains("-d")) continue;
-                Run(step.WorkingDirectory, step.FileName, step.Arguments, step.Environment, step.StdinFile);
+                Run(step);
             }
 
             foreach (var action in plan.PostSteps ?? []) action();
@@ -157,43 +151,26 @@ internal static class Exporter
     private static void BlankProDosDisk(SourceBuildPlan plan, string path)
     {
         var step = plan.Steps.First(item => Path.GetFileName(item.FileName).Equals("ac.exe", StringComparison.OrdinalIgnoreCase));
-        Run(Path.GetDirectoryName(path)!, step.FileName, ["-pro140", path, "CLASSIC"], step.Environment);
+        Run(new ToolCommand(step.FileName, ["-pro140", path, "CLASSIC"], Path.GetDirectoryName(path)!, step.Environment));
     }
 
-    private static void Run(string directory, string fileName, IEnumerable<string> arguments,
-        IReadOnlyDictionary<string, string>? environment = null, string? stdinFile = null)
+    private static void Run(ToolCommand command)
     {
-        var start = new ProcessStartInfo(fileName)
+        var fileName = Path.GetFileName(command.FileName);
+        try
         {
-            WorkingDirectory = directory,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            RedirectStandardInput = true,
-        };
-        foreach (var argument in arguments) start.ArgumentList.Add(argument);
-        foreach (var (key, value) in environment ?? new Dictionary<string, string>()) start.Environment[key] = value;
-        using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        if (stdinFile is not null)
-        {
-            using var input = File.OpenRead(stdinFile);
-            input.CopyTo(process.StandardInput.BaseStream);
+            var (exitCode, output, error) = ProcessRunner.RunWithFailureOutputAsync(
+                command, closeStandardInput: true, exitTimeout: TimeSpan.FromMinutes(10)).GetAwaiter().GetResult();
+            if (exitCode != 0)
+            {
+                var text = (output + error).Trim();
+                throw new InvalidOperationException(
+                    $"{fileName} exit {exitCode}: {text[Math.Max(0, text.Length - 300)..].ReplaceLineEndings(" ")}");
+            }
         }
-
-        process.StandardInput.Close();
-        if (!process.WaitForExit(TimeSpan.FromMinutes(10)))
+        catch (TimeoutException)
         {
-            process.Kill(entireProcessTree: true);
-            throw new InvalidOperationException($"{Path.GetFileName(fileName)} did not finish in ten minutes");
-        }
-
-        if (process.ExitCode != 0)
-        {
-            var text = (output.Result + error.Result).Trim();
-            throw new InvalidOperationException($"{Path.GetFileName(fileName)} exit {process.ExitCode}: {text[Math.Max(0, text.Length - 300)..].ReplaceLineEndings(" ")}");
+            throw new InvalidOperationException($"{fileName} did not finish in ten minutes");
         }
     }
 }

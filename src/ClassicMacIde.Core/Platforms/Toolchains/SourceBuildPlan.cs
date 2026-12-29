@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Platforms.Toolchains;
 
 /// <summary>A file copy to do before the build steps run (for example the ProDOS template disk).</summary>
@@ -107,7 +109,7 @@ public sealed record SourceBuildPlan(
                     if (AmigaGccToolchain.Locate(environment) is { } compiler)
                     {
                         var objects = Path.Combine(buildDirectory, "panels");
-                        steps.Add(AmigaPanelsPlatform.CreateBuild(compiler, repositoryRoot, objects, projectDirectory));
+                        steps.Add(AmigaPanelsBuild.CreateBuild(compiler, repositoryRoot, objects, projectDirectory));
                         var floppy = program;
                         post.Add(() => File.WriteAllBytes(floppy,
                             AmigaPanelsPlatform.CreateFloppy(File.ReadAllBytes(Path.Combine(objects, "Panels")), projectDirectory)));

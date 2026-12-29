@@ -1,6 +1,7 @@
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 
 namespace ClassicMacIde.Core.Video;

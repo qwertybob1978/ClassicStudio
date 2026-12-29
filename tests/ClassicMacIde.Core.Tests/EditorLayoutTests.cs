@@ -1,4 +1,6 @@
-﻿using ClassicMacIde.Core.Platforms;
+﻿using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 using Xunit;
 

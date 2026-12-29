@@ -1,6 +1,6 @@
 using System.IO.Compression;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Source;
-using ClassicMacIde.Core.Platforms.Source.Gfxwin;
 
 namespace ClassicMacIde.Core.Platforms;
 
@@ -88,8 +88,7 @@ public static class ProjectPackage
 
             var json = File.ReadAllText(stagedProject);
             var platform = DesignerPlatforms.For(StudioProjectSerializer.PeekPlatformId(json));
-            var widgets = MacLvglForm.IsLvglProjectJson(json) ? MacLvglForm.CreateRegistry()
-                : GfxWinForm.IsGfxWinProjectJson(json) ? GfxWinForm.CreateRegistry() : platform.CreateWidgetRegistry();
+            var widgets = MacLvglForm.RegistryForProjectJson(json, platform.CreateWidgetRegistry);
             var project = StudioProjectSerializer.Load(stagedProject, widgets, platform.CreateComponentRegistry());
             var name = Path.GetFileNameWithoutExtension(destination);
             var renamed = new StudioProject(name, project.TargetProfileId, project.FormTitle, project.Controls,

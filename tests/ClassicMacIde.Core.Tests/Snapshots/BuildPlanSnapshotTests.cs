@@ -5,6 +5,7 @@ using System.Text.Json;
 using ClassicMacIde.Core.Basic;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 
 namespace ClassicMacIde.Core.Tests.Snapshots;
@@ -61,7 +62,7 @@ public class BuildPlanSnapshotTests
             var file = Path.Combine(work.FullName, "Probe", "Probe.cmideproj");
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             if (SoundTutorialProject.IsTrackerTemplate(templateId))
-                file = SoundTutorialProject.CreateAt(file, SoundTutorialProject.Songs[0].Id, profile.Id);
+                file = SoundTutorialWorkspace.CreateAt(file, SoundTutorialProject.Songs[0].Id, profile.Id);
             else
                 file = GameWorkspace.CreateProject(platform, templateId, profile, file);
             var directory = Path.GetDirectoryName(file)!;

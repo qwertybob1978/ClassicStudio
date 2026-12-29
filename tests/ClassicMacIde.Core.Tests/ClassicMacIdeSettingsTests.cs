@@ -1,4 +1,5 @@
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Ide;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Tests;
 

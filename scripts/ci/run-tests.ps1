@@ -2,24 +2,28 @@
 .SYNOPSIS
   Runs every automated test of ClassicStudio. A failure never stops the run; a report follows at the end.
 .DESCRIPTION
-  Stages: preflight, build, unit, deno, cpp, panelspp, smoke, projects, installer, sandbox, report.
+  Stages: preflight, build, format, warnings, unit, deno, cpp, panelspp, smoke, projects, installer, sandbox, report.
   'projects' is the reduced New Project run: one machine profile per platform. 'projects-full' runs every profile; it
   takes days, is not part of 'all', and honours CMS_PROJECT_MATRIX_ONLY to run it a platform at a time.
+  'format' checks the C# layout against .editorconfig. 'warnings' rebuilds the IDE and the test project and fails when
+  the compiler and analyzer warnings rise above scripts\ci\warning-baseline.txt; -UpdateWarningBaseline rewrites that file.
   Each writes <OutputDir>\<stage>\result.json and its logs; 'report' merges them into report.md and junit.xml.
   Exit code 1 when a stage that ran has a failure. 'skipped' means not covered, never passed.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\ci\run-tests.ps1
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\ci\run-tests.ps1 -Stage build,unit,report
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File scripts\ci\run-tests.ps1 -Stage warnings -UpdateWarningBaseline
 #>
 [CmdletBinding()]
-param([string[]]$Stage = @('all'), [string]$OutputDir)
+param([string[]]$Stage = @('all'), [string]$OutputDir, [switch]$UpdateWarningBaseline)
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 if (-not $OutputDir) { $OutputDir = Join-Path $RepoRoot 'ci-out' }
 $Stage = @($Stage | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
-$all = @('preflight', 'build', 'unit', 'deno', 'cpp', 'panelspp', 'smoke', 'projects', 'projects-full', 'installer', 'sandbox', 'report')
+$all = @('preflight', 'build', 'format', 'warnings', 'unit', 'deno', 'cpp', 'panelspp', 'smoke', 'projects', 'projects-full', 'installer', 'sandbox', 'report')
 if ($Stage -contains 'all') { $Stage = @($all | Where-Object { $_ -ne 'projects-full' }) }
 $unknown = @($Stage | Where-Object { $all -notcontains $_ })
 if ($unknown) { throw "Unknown stage: $($unknown -join ', '). Known: $($all -join ', ')." }
@@ -78,6 +82,77 @@ function Add-Trx([string]$path, [string]$label) {
     }
 }
 
+# The C# layout rules of .editorconfig, over the folders the coding standard covers.
+function Test-Format([string]$folder) {
+    $arguments = @('format', 'whitespace', '.', '--folder', '--include', 'src/', 'tests/', 'tools/')
+    $log = Join-Path $folder 'format.log'
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $code = Invoke-Logged 'dotnet.exe' ($arguments + '--verify-no-changes') $log 15
+    if ($code -eq 0) { Add-Result 'C# layout' 'passed' '' $clock.Elapsed.TotalSeconds; return }
+    $files = @(Get-Content $log | ForEach-Object { if ($_ -match '^\s*(.+?)\(\d+,\d+\): (error|warning) ') { $Matches[1].Replace("$RepoRoot\", '') } } | Sort-Object -Unique)
+    if ($files) {
+        $files | ForEach-Object { Write-Host "    not formatted: $(Hide-Personal $_)" }
+        $named = ($files | Select-Object -First 5) -join ', '
+        $why = "$($files.Count) C# file(s) do not follow .editorconfig: $named. Fix with: dotnet $($arguments -join ' ')"
+    }
+    else { $why = "dotnet format ended with exit code $code; see format.log" }
+    Add-Result 'C# layout' 'failed' (Hide-Personal $why) $clock.Elapsed.TotalSeconds
+}
+
+# Compiler and analyzer warnings of a full rebuild, counted once per file, line, column and code, against the baseline.
+function Test-Warnings([string]$folder) {
+    $baselineFile = Join-Path $PSScriptRoot 'warning-baseline.txt'
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $seen = New-Object 'Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    $found = @()
+    foreach ($project in 'src\ClassicMacIde.App', $testProject) {
+        $name = Split-Path $project -Leaf
+        $log = Join-Path $folder "$name.log"
+        $code = Invoke-Logged 'dotnet.exe' @('build', $project, '-c', 'Release', '--no-incremental', '--nologo', '-v:minimal', '-tl:off', '-nodeReuse:false') $log 30
+        if ($code -ne 0) { Add-Result "rebuild $name" 'failed' "exit code $code; see $name.log" $clock.Elapsed.TotalSeconds; return }
+        foreach ($line in Get-Content $log -Encoding UTF8) {
+            if ($line -notmatch '^\s*(?<file>.+?)\s*(\((?<line>\d+),(?<column>\d+)(,\d+,\d+)?\))?\s*:\s*warning\s+(?<code>[A-Za-z]+\d+)\s*:') { continue }
+            $warning = $Matches['code']
+            # MSBuild, SDK and package warnings are not the code's.
+            if ($warning -match '^(MSB|NU|NETSDK)\d') { continue }
+            $file = $Matches['file'].Replace("$RepoRoot\", '')
+            $place = "$file($([int]$Matches['line']),$([int]$Matches['column']))"
+            if ($seen.Add("$place $warning")) { $found += [pscustomobject]@{ code = $warning; place = $place } }
+        }
+    }
+    Set-Content (Join-Path $folder 'warnings.txt') @($found | ForEach-Object { Hide-Personal "$($_.code) $($_.place)" } | Sort-Object) -Encoding UTF8
+    $now = @{}
+    foreach ($w in $found) { $now[$w.code] = 1 + $now[$w.code] }
+    $total = $found.Count
+
+    if ($UpdateWarningBaseline) {
+        $lines = @('# Compiler and analyzer warnings allowed per code. Checked by the warnings stage of run-tests.ps1.',
+            '# Rewrite with: run-tests.ps1 -Stage warnings -UpdateWarningBaseline', "total $total")
+        $lines += $now.Keys | Sort-Object | ForEach-Object { "$_ $($now[$_])" }
+        Set-Content $baselineFile $lines -Encoding ASCII
+        Add-Result 'warning ratchet' 'passed' "baseline written: $total warnings" $clock.Elapsed.TotalSeconds
+        return
+    }
+    if (-not (Test-Path $baselineFile)) { Add-Result 'warning ratchet' 'failed' 'scripts\ci\warning-baseline.txt is missing' $clock.Elapsed.TotalSeconds; return }
+    $allowed = @{}
+    foreach ($line in Get-Content $baselineFile) { if ($line -match '^(\w+)\s+(\d+)\s*$') { $allowed[$Matches[1]] = [int]$Matches[2] } }
+
+    $rose = @($now.Keys | Sort-Object | Where-Object { $now[$_] -gt [int]$allowed[$_] })
+    $changes = @($rose | ForEach-Object { "$_ $([int]$allowed[$_]) -> $($now[$_])" })
+    if ($total -gt [int]$allowed['total']) { $changes = @("total $([int]$allowed['total']) -> $total") + $changes }
+    if ($changes) {
+        foreach ($warning in $rose) {
+            Write-Host "    $warning $([int]$allowed[$warning]) -> $($now[$warning]); every place of this code:"
+            $found | Where-Object code -eq $warning | Sort-Object place | ForEach-Object { Write-Host "      $(Hide-Personal $_.place)" }
+        }
+        Add-Result 'warning ratchet' 'failed' "warnings rose: $($changes -join ', ')" $clock.Elapsed.TotalSeconds
+        return
+    }
+    $note = "$total warnings, baseline $([int]$allowed['total'])"
+    if ($total -lt [int]$allowed['total']) { $note += '; lower it with -UpdateWarningBaseline' }
+    Add-Result 'warning ratchet' 'passed' $note $clock.Elapsed.TotalSeconds
+}
+
 $python = 'python.exe'
 $testProject = 'tests\ClassicMacIde.Core.Tests'
 $work = Join-Path $env:TEMP 'cms-ci'
@@ -87,6 +162,8 @@ function Invoke-Stage([string]$name, [string]$folder) {
         'build' {
             [void](Test-Command 'solution (Release)' 'dotnet.exe' @('build', 'ClassicMacIde.slnx', '-c', 'Release', '--nologo') 30)
         }
+        'format' { Test-Format $folder }
+        'warnings' { Test-Warnings $folder }
         'unit' {
             # A missing tool must fail here, not pass silently.
             foreach ($v in 'CMS_REQUIRE_GCC', 'CMS_REQUIRE_BASIC_TOOLS', 'CMS_REQUIRE_CROSS_TOOLS', 'CMS_REQUIRE_RETRO68', 'CMS_REQUIRE_EMULATOR') { Set-Item "env:$v" '1' }

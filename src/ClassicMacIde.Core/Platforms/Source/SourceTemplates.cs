@@ -3,6 +3,12 @@ namespace ClassicMacIde.Core.Platforms.Source;
 /// <summary>Starter <c>main.c</c> programs for the source-only platforms (each compiles with its toolchain).</summary>
 public static class SourceTemplates
 {
+    internal static RetroProjectTemplate C64GraphicalForm =>
+        new(Gfxwin.GfxWinForm.TemplateId, "Graphical form (gfxwin)",
+            "A GEOS-like pixel-graphics form built in the designer: title-barred windows, buttons, check boxes, " +
+            "text fields, lists, sliders, menu bar, icons and a pointer, in a proportional bitmap font " +
+            "(VIC-II hires; C128 VDC 640 x 200).", RetroSoftwareType.Desktop);
+
     public static string Commodore64(string templateId, string projectName) => templateId == Gfxwin.GfxWinForm.TemplateId
         ? Gfxwin.GfxWinForm.MainSource.Replace("{0}", projectName, StringComparison.Ordinal)
         : templateId == "petwin-form"

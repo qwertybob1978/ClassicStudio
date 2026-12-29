@@ -1,4 +1,7 @@
 using System.Text;
+using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Dos;
 
@@ -172,7 +175,7 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
     /// <summary>The desktop applications of the suite: the desk.h editions, on this desktop's implementation.</summary>
     private static readonly (string Id, string Title, string TemplateId)[] SuiteApplications =
     [
-        ("words", "Word Processor", Source.Apps.WordProcessorTemplate.TemplateId),
+        ("words", "Word Processor", Source.WordProcessorTemplate.TemplateId),
     ];
 
     public TemplateOutput CreateProject(string templateId, string projectName, TargetProfile profile)
@@ -229,7 +232,7 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
             }
 
             // The spreadsheet is the desktop's own graphical one; the project holds its engine.
-            var engine = Source.DesktopEditions.ApplicationSources(Source.Apps.SpreadsheetApp.TemplateId, 0);
+            var engine = Source.DesktopEditions.ApplicationSources(Source.SpreadsheetApp.TemplateId, 0);
             files["apps/sheet/sheet.c"] = engine["sheet.c"];
             files["apps/sheet/sheet.h"] = engine["sheet.h"];
             apps.AppendLine("sheet|Spreadsheet|grid|apps/sheet|3072|0");

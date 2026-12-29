@@ -1,4 +1,5 @@
 ﻿using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -9,8 +10,8 @@ namespace ClassicMacIde.Core.Platforms.Source;
 /// </summary>
 public static class AcornComputers
 {
-    public const string ArchimedesId = "archimedes";
-    public const string RiscPcId = "riscpc";
+    public const string ArchimedesId = PlatformFamily.ArchimedesId;
+    public const string RiscPcId = PlatformFamily.RiscPcId;
 
     public const string A3000 = "arc-a3000";
     public const string A440 = "arc-a440";

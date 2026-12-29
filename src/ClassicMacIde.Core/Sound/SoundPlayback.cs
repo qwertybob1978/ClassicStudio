@@ -1,4 +1,6 @@
-﻿namespace ClassicMacIde.Core.Sound;
+﻿using ClassicMacIde.Core.Profiles;
+
+namespace ClassicMacIde.Core.Sound;
 
 /// <summary>Which model renders the preview: the emulation of the song's chip, or the chip-neutral synth.</summary>
 public enum SoundPreviewEngine { ChipModel, GenericSynth }
@@ -25,7 +27,7 @@ public sealed record SoundPlaybackAssessment(string IntendedDevice, string Previ
 /// <summary>Decides whether the preview matches the sound hardware a project's platform and sound card are made for.</summary>
 public static class SoundPlaybackAdvisor
 {
-    private static string PlatformName(string platformId) => Platforms.PlatformFamily.Base(platformId) switch
+    private static string PlatformName(string platformId) => PlatformFamily.Base(platformId) switch
     {
         "c64" or "c128" => "Commodore 64/128",
         "amiga" => "Amiga",

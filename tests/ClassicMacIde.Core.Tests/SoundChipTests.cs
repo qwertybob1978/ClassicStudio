@@ -1,5 +1,7 @@
 ﻿using System.Security.Cryptography;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
+using ClassicMacIde.Core.Platforms;
 using Xunit;
 
 namespace ClassicMacIde.Core.Tests;
@@ -261,11 +263,11 @@ public sealed class SoundCardConfigTests
         Assert.Contains("sbtype = sb16", SoundCardConfig.DosboxLines("sb16"));
         Assert.Contains("gus = true", SoundCardConfig.DosboxLines("gus"));
         Assert.Equal(["-sidengine", "1", "-sidmodel", "1"], SoundCardConfig.ViceArguments("vice-8580"));
-        var profile = ClassicMacIde.Core.TargetProfileCatalog.Find("dos-8088-hercules")!;
+        var profile = TargetProfileCatalog.Find("dos-8088-hercules")!;
         var conf = ClassicMacIde.Core.Platforms.Emulators.DosboxXRunner.CreateConfig(profile, "A.EXE", "sbprov2");
         Assert.Contains("oplmode = opl3", conf);
         Assert.Contains("[autoexec]", conf);
-        var launch = new ClassicMacIde.Core.Platforms.Emulators.ViceRunner("c64").CreateLaunch("x64sc.exe", new ClassicMacIde.Core.Platforms.Emulators.EmulatorRunRequest(@"C:\p", @"C:\p\a.prg", ClassicMacIde.Core.TargetProfileCatalog.Find("c64-pal")!, null, "vice-8580"));
+        var launch = new ClassicMacIde.Core.Platforms.Emulators.ViceRunner("c64").CreateLaunch("x64sc.exe", new ClassicMacIde.Core.Platforms.Emulators.EmulatorRunRequest(@"C:\p", @"C:\p\a.prg", TargetProfileCatalog.Find("c64-pal")!, null, "vice-8580"));
         Assert.Contains("-sidmodel", launch.Arguments);
     }
 

@@ -1,3 +1,6 @@
+using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Platforms.Source.Petwin;
 
 /// <summary>Grid constants of the petwin text-cell toolkit: every character cell is 8 x 8 pixels on the C64 and C128.</summary>

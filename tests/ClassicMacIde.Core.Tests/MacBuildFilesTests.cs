@@ -1,4 +1,8 @@
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Mac;
+using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Platforms.Toolchains;
 
 namespace ClassicMacIde.Core.Tests;
 

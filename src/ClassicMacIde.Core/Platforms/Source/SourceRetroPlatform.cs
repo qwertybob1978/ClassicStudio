@@ -1,6 +1,9 @@
 ﻿using System.Text;
+using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Source.Petwin;
 using ClassicMacIde.Core.Platforms.Source.Gfxwin;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -75,16 +78,16 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
             // The Atari, Spectrum and VIC-20 offer only the games that work on the selected machine.
             .Where(template => !ClassicComputers.Includes(Id) || template.SoftwareType != RetroSoftwareType.Game ||
                 ClassicComputers.Offers(Id, template.Id, hardware.Id))
-            .Concat(Apps.WordProcessorTemplate.For(Id, hardware, softwareType))
+            .Concat(WordProcessorTemplate.For(Id, hardware, softwareType))
             .Concat(AmigaWorkbench.IsWorkbench(hardware.Id) ? [] : Basic.BasicTemplates.For(Id, hardware.Id, softwareType))
             .Where(template => !AmigaWorkbench.IsWorkbench(hardware.Id) || AmigaWorkbench.Offers(template.Id))
             .Where(template => !AmigaWorkbench.IsHires(hardware.Id) || AmigaWorkbench.OffersHires(template.Id))
             .Where(template => template.Id != SplitScreenProject.TemplateId || SplitScreenProject.Offers(hardware.Id)).ToArray();
         if (softwareType == RetroSoftwareType.Game && FordProjectAssets.Offers(Id, hardware.Id))
             templates = [.. templates, PortableGameTemplate.Ford];
-        if (softwareType == RetroSoftwareType.Desktop && ((Apps.SpreadsheetApp.AppliesTo(Id) && (Id != Msx.Id || Msx.IsDisk(hardware.Id))) || RetroMachines.Spreadsheet(Id, hardware.Id)))
+        if (softwareType == RetroSoftwareType.Desktop && ((SpreadsheetApp.AppliesTo(Id) && (Id != Msx.Id || Msx.IsDisk(hardware.Id))) || RetroMachines.Spreadsheet(Id, hardware.Id)))
         {
-            templates = [.. templates, Apps.SpreadsheetApp.Template(Id)];
+            templates = [.. templates, SpreadsheetApp.Template(Id)];
         }
 
         if (softwareType == RetroSoftwareType.Desktop && AmigaWorkbench.IsWorkbench(hardware.Id))
@@ -228,9 +231,9 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
             return Basic.BasicTemplates.Create(Id, templateId, projectName, profile);
         }
 
-        if (Apps.WordProcessorTemplate.Handles(templateId))
+        if (WordProcessorTemplate.Handles(templateId))
         {
-            return Apps.WordProcessorTemplate.Create(Id, templateId, projectName, profile);
+            return WordProcessorTemplate.Create(Id, templateId, projectName, profile);
         }
 
         var form = new MacFormProperties
@@ -244,10 +247,10 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
             Width = profile.ScreenWidth,
             Height = profile.ScreenHeight,
         };
-        if (Apps.SpreadsheetApp.IsSpreadsheet(templateId))
+        if (SpreadsheetApp.IsSpreadsheet(templateId))
         {
             var sheet = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            var sheetFiles = Apps.SpreadsheetApp.SourceFiles(Id, profile);
+            var sheetFiles = SpreadsheetApp.SourceFiles(Id, profile);
             foreach (var (fileName, content) in RetroMachines.Runtime(Id))
             {
                 sheetFiles[fileName] = content;
@@ -484,7 +487,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
 
         written.AddRange(MonoGameArt.Refresh(projectDirectory, SourceFolderName));
         written.AddRange(MonoGameArt.RefreshHires(projectDirectory, SourceFolderName));
-        written.AddRange(Assets.LevelProjectAssets.Refresh(projectDirectory, SourceFolderName, PlatformFamily.Base(Id)));
+        written.AddRange(LevelProjectAssets.Refresh(projectDirectory, SourceFolderName, PlatformFamily.Base(Id)));
         written.AddRange(ClassicGameAssets.Refresh(projectDirectory, SourceFolderName, Id));
         written.AddRange(FlightGameAssets.Refresh(projectDirectory, SourceFolderName, Id));
         if (_form is not null && _form.AppliesTo(project, directory) &&

@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>A display mode of an 8-bit machine; the <c>Bits</c> are per pixel (or per cell color for bitmaps).</summary>

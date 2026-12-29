@@ -1,4 +1,9 @@
-﻿namespace ClassicMacIde.Core.Platforms;
+﻿using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Mac;
+using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
+
+namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>
 /// The Macintosh platform module. It wraps the existing target profile table and
@@ -33,11 +38,11 @@ public sealed class MacRetroPlatform : IDesignerPlatform
     }
 
     private TemplateOutput CreateEdition(string templateId, string projectName, TargetProfile profile) =>
-        Source.Apps.SpreadsheetApp.IsSpreadsheet(templateId)
+        Source.SpreadsheetApp.IsSpreadsheet(templateId)
             ? new(new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, new MacFormProperties(), null, Id),
-                Source.Apps.SpreadsheetApp.SourceFiles(Id))
-            : Source.Apps.WordProcessorTemplate.Handles(templateId)
-            ? Source.Apps.WordProcessorTemplate.Create(Id, templateId, projectName, profile)
+                Source.SpreadsheetApp.SourceFiles(Id))
+            : Source.WordProcessorTemplate.Handles(templateId)
+            ? Source.WordProcessorTemplate.Create(Id, templateId, projectName, profile)
             : Source.MacDesktopApps.Handles(templateId)
             ? Source.MacDesktopApps.Create(templateId, projectName, profile)
             : Source.LvglExamples.Handles(templateId)
@@ -114,7 +119,7 @@ public sealed class MacRetroPlatform : IDesignerPlatform
             : Array.Empty<RetroProjectTemplate>();
         if (softwareType == RetroSoftwareType.Desktop && builds)
         {
-            lvgl = [.. lvgl, Source.Apps.SpreadsheetApp.Template(Id), .. Source.MacDesktopApps.Templates()];
+            lvgl = [.. lvgl, Source.SpreadsheetApp.Template(Id), .. Source.MacDesktopApps.Templates()];
         }
 
         RetroProjectTemplate[] offered = builds
@@ -124,7 +129,7 @@ public sealed class MacRetroPlatform : IDesignerPlatform
                 .Select(template => new RetroProjectTemplate(
                     template.Id, template.DisplayName, template.Description, softwareType))
                 .Concat(lvgl)
-                .Concat(Source.Apps.WordProcessorTemplate.For(Id, hardware with { CanBuildAndRun = builds }, softwareType))
+                .Concat(Source.WordProcessorTemplate.For(Id, hardware with { CanBuildAndRun = builds }, softwareType))
                 .ToArray()
             : [];
         return [.. offered, .. Source.CppEditions.Variants(Id, hardware.Id, offered), .. Source.LinkEditions.Variants(Id, hardware.Id, offered)];

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
 using ClassicMacIde.Core.Sound;
 using ClassicMacIde.Core.Testing;

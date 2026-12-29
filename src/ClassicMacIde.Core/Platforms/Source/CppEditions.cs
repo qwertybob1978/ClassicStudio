@@ -22,8 +22,8 @@ public static class CppEditions
 
     private static readonly Dictionary<string, App> AppEditions = new(StringComparer.Ordinal)
     {
-        [Apps.SpreadsheetApp.TemplateId] = new("spreadsheet", ["main.c", "ss_text.c"], ["atari-st", AcornComputers.ArchimedesId]),
-        [Apps.WordProcessorTemplate.TemplateId] = new("wordprocessor", ["main.c"], ["atari-st"]),
+        [SpreadsheetApp.TemplateId] = new("spreadsheet", ["main.c", "ss_text.c"], ["atari-st", AcornComputers.ArchimedesId]),
+        [WordProcessorTemplate.TemplateId] = new("wordprocessor", ["main.c"], ["atari-st"]),
     };
 
     private const string AppResourcePrefix = "CppApps/";

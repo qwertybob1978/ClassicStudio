@@ -1,5 +1,8 @@
 ﻿using System.Text;
+using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Platforms.Dos;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -38,9 +41,12 @@ public static class MacLvglForm
 
     /// <summary>The widget registry of a Mac project file: LVGL for LVGL forms, the System 7 controls otherwise.</summary>
     public static DesignerWidgetRegistry RegistryForProjectJson(string json) =>
+        RegistryForProjectJson(json, ClassicMacWidgetCatalog.CreateRegistry);
+
+    internal static DesignerWidgetRegistry RegistryForProjectJson(string json, Func<DesignerWidgetRegistry> fallback) =>
         IsLvglProjectJson(json) ? CreateRegistry()
         : Gfxwin.GfxWinForm.IsGfxWinProjectJson(json) ? Gfxwin.GfxWinForm.CreateRegistry()
-        : ClassicMacWidgetCatalog.CreateRegistry();
+        : fallback();
 
     /// <summary>The controls of the "LVGL form" template: a title, a button, a checkbox, a slider, a switch, a bar and a dropdown.</summary>
     public static IReadOnlyList<DesignerControl> CreateSampleControls(DesignerWidgetRegistry registry) =>

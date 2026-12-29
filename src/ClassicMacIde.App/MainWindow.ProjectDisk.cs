@@ -1,6 +1,6 @@
 using System.IO;
 using System.Windows;
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using Microsoft.Win32;
 
@@ -156,13 +156,16 @@ public partial class MainWindow
 
     internal bool HasBuildableProjectForSmoke()
     {
+        // A platform without a disk format, such as the Exidy Sorcerer, hides the disk buttons.
+        var disks = ProjectDiskImage.ForPlatform(_platform.Id) is not null;
+        var expected = disks ? Visibility.Visible : Visibility.Collapsed;
         if (_projectFilePath is not { } path || !BuildRunButton.IsEnabled ||
-            SaveDiskImageButton.Visibility != Visibility.Visible || WriteDiskButton.Visibility != Visibility.Visible)
+            SaveDiskImageButton.Visibility != expected || WriteDiskButton.Visibility != expected)
         {
             return false;
         }
 
-        var built = ProjectDiskImage.FindBuild(path, _platform.Id) is not null;
+        var built = disks && ProjectDiskImage.FindBuild(path, _platform.Id) is not null;
         return SaveDiskImageButton.IsEnabled == built && WriteDiskButton.IsEnabled == built &&
             (WorkspaceTabs.SelectedItem != CodeTab || CodeEditor.Document.TextLength > 0);
     }

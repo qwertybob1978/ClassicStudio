@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using ClassicMacIde.Core.Platforms.Emulators;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.RetroLink;
 using ClassicMacIde.Core.Tests.Basic;
 
@@ -54,7 +55,7 @@ public sealed class RetroLinkEmulatorTests
         await File.WriteAllTextAsync(startup, script);
         var bootFloppy = Path.Combine(build, "amiga-run-boot.adf");             // Kickstart 1.3 boots this instead
         if (File.Exists(bootFloppy))
-            await File.WriteAllBytesAsync(bootFloppy, ClassicMacIde.Core.Platforms.Emulators.AmigaBootMedia.CreateBootDisk(
+            await File.WriteAllBytesAsync(bootFloppy, ClassicMacIde.Core.Platforms.AmigaBootMedia.CreateBootDisk(
                 "Project", new Dictionary<string, byte[]> { ["s/Startup-Sequence"] = System.Text.Encoding.Latin1.GetBytes(script) }));
         int port;
         using (var free = TcpRetroLink.Listen()) port = free.Port;

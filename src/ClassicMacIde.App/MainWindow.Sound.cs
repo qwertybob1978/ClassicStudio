@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Sound;
 
 namespace ClassicMacIde.App;
@@ -705,7 +706,7 @@ public partial class MainWindow
         if (AssetsDirectory is not { } directory) { _soundStatus!.Text = "Open or save a project first; assets are stored beside it."; return; }
         try
         {
-            var cc65 = SoundTrackerExporters.LocateCc65(FindRepositoryRoot());
+            var cc65 = Cc65Toolchain.LocateCc65(FindRepositoryRoot());
             if (cc65 is null) { _soundStatus!.Text = "cc65 (ca65/ld65) was not found under .local-tools."; return; }
             var chip = _sound.ChipId == "sid8580" ? "sid8580" : "sid6581";
             var files = SoundExporters.Export(_sound, SoundExportFormat.SidPlayer);

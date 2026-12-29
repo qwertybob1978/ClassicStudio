@@ -1,4 +1,5 @@
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.CodeAssist;
+using ClassicMacIde.Core.Platforms.Toolchains;
 
 namespace ClassicMacIde.Core.Tests;
 

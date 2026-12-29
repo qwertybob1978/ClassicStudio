@@ -2,7 +2,7 @@ using System.Diagnostics;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Source;
-using ClassicMacIde.Core.Platforms.Source.Apps;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Tests.Dos;
 
@@ -78,7 +78,7 @@ public sealed class DosHiResTests
             var frame = set.Sprites[0].Frames[0];
             frame.Set(0, 0, frame.Get(0, 0) == 2 ? 3 : 2);
             File.WriteAllText(art, set.ToJson());
-            Platform.WriteGeneratedSources(Core.StudioProjectSerializer.Load(project, Platform.CreateWidgetRegistry()), directory);
+            Platform.WriteGeneratedSources(ClassicMacIde.Core.Platforms.StudioProjectSerializer.Load(project, Platform.CreateWidgetRegistry()), directory);
             Assert.NotEqual(before, File.ReadAllText(header));
         }
         finally

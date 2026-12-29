@@ -2,9 +2,11 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
+using ClassicMacIde.Core.Projects;
 
 namespace ClassicMacIde.App;
 
@@ -200,7 +202,7 @@ internal static class SmokeTest
 
             var gitFolder = Path.Combine(dataDirectory, "git-check");
             Checkpoint("source control and code assistance");
-            ClassicMacIde.Core.GitRepository.Init(gitFolder);
+            ClassicMacIde.Core.Tooling.GitRepository.Init(gitFolder);
             File.WriteAllText(Path.Combine(gitFolder, "a.c"), "int a;\n");
             var sourceControl = Track(new SourceControlWindow(gitFolder), windows);
             sourceControl.Show();

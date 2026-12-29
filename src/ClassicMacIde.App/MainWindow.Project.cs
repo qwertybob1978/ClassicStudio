@@ -10,8 +10,11 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 using ICSharpCode.AvalonEdit.Highlighting;
 using Microsoft.Win32;
 using Path = System.IO.Path;
@@ -66,7 +69,7 @@ public partial class MainWindow
         {
             // A tracker project is the music tutorial project: the chosen song and the others beside it.
             var targetFile = wizard.SelectedSongId is { } song
-                ? Core.Sound.SoundTutorialProject.CreateAt(wizard.ProjectFilePath, song, profile.Id)
+                ? SoundTutorialWorkspace.CreateAt(wizard.ProjectFilePath, song, profile.Id)
                 : GameWorkspace.CreateProject(newPlatform, templateId, profile, wizard.ProjectFilePath);
             if (!OpenProjectFile(targetFile))
             {

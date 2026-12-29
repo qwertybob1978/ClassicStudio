@@ -1,3 +1,4 @@
+using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Sound;
 using ClassicMacIde.Core.Sound.Songs;
 using Xunit;
@@ -125,7 +126,7 @@ public sealed class SynthSongTests(ITestOutputHelper output)
         var directory = Path.Combine(Path.GetTempPath(), "synth-" + Guid.NewGuid().ToString("N"));
         try
         {
-            SoundTutorialProject.Create(directory, "voltage-runner", "c64-pal");
+            SoundTutorialWorkspace.Create(directory, "voltage-runner", "c64-pal");
             var song = SoundProject.Load(Path.Combine(directory, "assets", "sound", "song.cmsound"));
             Assert.Equal("voltage-runner", song.Name);
             Assert.Equal(3, song.ChannelCount);

@@ -1,4 +1,6 @@
 using System.Globalization;
+using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Dos;
 

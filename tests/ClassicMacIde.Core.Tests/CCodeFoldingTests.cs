@@ -1,4 +1,4 @@
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.CodeAssist;
 
 namespace ClassicMacIde.Core.Tests;
 

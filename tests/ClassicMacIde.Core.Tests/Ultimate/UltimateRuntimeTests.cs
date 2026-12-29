@@ -253,6 +253,6 @@ public sealed class UltimateRuntimeTests : IDisposable
 
     private static void WordProcessorTemplateHelper(string platform, string template, string directory, string profile)
     {
-        ClassicMacIde.Core.Platforms.Source.Apps.WordProcessorTemplate.CreateWorkspace(platform, template, directory, profile);
+        ClassicMacIde.Core.Platforms.Source.WordProcessorTemplate.CreateWorkspace(platform, template, directory, profile);
     }
 }

@@ -1,5 +1,6 @@
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -126,10 +127,10 @@ public static class RetroMachines
             [
                 new("pet-4032", "PET 4032 (40 columns, 32 KB)", "MOS 6502 1 MHz", 32, "40 x 25 text", 320, 200, 40, 25,
                     "pet", ".prg", [], ["-model", "4032"], "Builds with cc65 and runs in VICE (xpet).")
-                { Excluded = [Apps.SpreadsheetApp.TemplateId] },
+                { Excluded = [SpreadsheetApp.TemplateId] },
                 new("pet-8032", "PET 8032 (80 columns, 32 KB)", "MOS 6502 1 MHz", 32, "80 x 25 text", 640, 200, 80, 25,
                     "pet", ".prg", [], ["-model", "8032"], "Builds with cc65 and runs in VICE (xpet). Programs use the left 40 columns.")
-                { Excluded = [Apps.SpreadsheetApp.TemplateId] },
+                { Excluded = [SpreadsheetApp.TemplateId] },
             ])
         { SpreadsheetTerminal = "ss_term_cc65.c" },
         new(Plus4Id, "Commodore Plus/4 and C16",
@@ -140,10 +141,10 @@ public static class RetroMachines
                     "plus4", ".prg", [], ["-model", "plus4pal"], "Builds with cc65 and runs in VICE (xplus4)."),
                 new("c16-pal", "C16 (16 KB, PAL)", "MOS 7501 1.77 MHz", 16, "40 x 25 text, 121 colours (TED)", 320, 200, 40, 25,
                     "c16", ".prg", [], ["-model", "c16pal"], "Builds with cc65 and runs in VICE (xplus4). Only about 12 KB for the program.")
-                { Excluded = [PortableGameTemplate.HcmId, PortableGameTemplate.WatershedId, PortableGameTemplate.CryptDelveId, Apps.SpreadsheetApp.TemplateId] },
+                { Excluded = [PortableGameTemplate.HcmId, PortableGameTemplate.WatershedId, PortableGameTemplate.CryptDelveId, SpreadsheetApp.TemplateId] },
                 new("c16-32k-pal", "C16 expanded to 32 KB (PAL)", "MOS 7501 1.77 MHz", 32, "40 x 25 text, 121 colours (TED)", 320, 200, 40, 25,
                     "c16", ".prg", ["-C", "c16-32k.cfg"], ["-model", "c16pal", "-ramsize", "32"], "Builds with cc65 and runs in VICE (xplus4).")
-                { Excluded = [PortableGameTemplate.HcmId, Apps.SpreadsheetApp.TemplateId] },
+                { Excluded = [PortableGameTemplate.HcmId, SpreadsheetApp.TemplateId] },
             ])
         { SpreadsheetTerminal = "ss_term_cc65.c" },
         new(OricId, "Oric Atmos and Telestrat",
@@ -152,7 +153,7 @@ public static class RetroMachines
             [
                 new("oric-atmos", "Oric Atmos (48 KB)", "MOS 6502A 1 MHz", 48, "40 x 28 text, 8 colours", 240, 224, 40, 27,
                     "atmos", ".tap", [], ["-ma"], "Builds with cc65; runs in Oricutron when you have installed it.")
-                { Excluded = [Apps.SpreadsheetApp.TemplateId] },
+                { Excluded = [SpreadsheetApp.TemplateId] },
                 new("oric-telestrat", "Oric Telestrat", "MOS 6502A 1 MHz", 64, "40 x 28 text, 8 colours", 240, 224, 40, 27,
                     "telestrat", ".tap", [], ["-mt"], "Builds with cc65; runs in Oricutron when you have installed it."),
             ])
@@ -187,7 +188,7 @@ public static class RetroMachines
                     "srr", ".bin", ["-create-app", "-m"], ["-ramsize", "48K"], "Builds with Z88DK into a tape file; runs in MAME."),
                 new("sorcerer-32k", "Exidy Sorcerer (32 KB)", "Z80 2.1 MHz", 32, "64 x 30 characters, monochrome", 512, 240, 64, 30,
                     "srr", ".bin", ["-create-app", "-m"], ["-ramsize", "32K"], "Builds with Z88DK into a tape file; runs in MAME.")
-                { Excluded = [Apps.SpreadsheetApp.TemplateId] },
+                { Excluded = [SpreadsheetApp.TemplateId] },
             ])
         { TextBackendOverride = "retro_game_sorcerer.c", SpreadsheetTerminal = "ss_term_sorcerer.c", ExtraEditors = [EditorIds.Charset] },
         new(Trs80Id, "TRS-80 Model 4 and 4P",
@@ -264,7 +265,7 @@ public static class RetroMachines
 
     /// <summary>True when the text spreadsheet (ss_text.c on the conio terminal layer) is offered for the hardware.</summary>
     public static bool Spreadsheet(string platformId, string hardwareId) =>
-        Find(platformId) is { HasSpreadsheet: true } && Offers(platformId, hardwareId, Apps.SpreadsheetApp.TemplateId);
+        Find(platformId) is { HasSpreadsheet: true } && Offers(platformId, hardwareId, SpreadsheetApp.TemplateId);
 
     public static SourceRetroPlatform Create(RetroMachine machine)
     {

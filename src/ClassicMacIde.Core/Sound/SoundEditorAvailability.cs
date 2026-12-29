@@ -1,11 +1,13 @@
-﻿namespace ClassicMacIde.Core.Sound;
+﻿using ClassicMacIde.Core.Profiles;
+
+namespace ClassicMacIde.Core.Sound;
 
 /// <summary>Sound authoring and preview availability, plus the hardware exports each platform offers.</summary>
 public static class SoundEditorAvailability
 {
     public static bool IsVisible(string platformId) => platformId == "cpm-z80" || Formats(platformId).Count > 0;
 
-    public static IReadOnlyList<SoundExportFormat> Formats(string platformId) => Platforms.PlatformFamily.Base(platformId) switch
+    public static IReadOnlyList<SoundExportFormat> Formats(string platformId) => PlatformFamily.Base(platformId) switch
     {
         "c64" => [SoundExportFormat.Sid, SoundExportFormat.SidPlayer, SoundExportFormat.GameSound],
         "amiga" => [SoundExportFormat.Paula, SoundExportFormat.GameSound],
@@ -26,5 +28,5 @@ public static class SoundEditorAvailability
     /// multi-SID layout), 1 on the stock C64 and C128, none elsewhere.
     /// </summary>
     public static IReadOnlyList<int> SidCounts(string platformId) =>
-        Platforms.PlatformFamily.IsUltimate(platformId) ? SidLayout.AllowedCounts : Platforms.PlatformFamily.Base(platformId) == "c64" ? [1] : [];
+        PlatformFamily.IsUltimate(platformId) ? SidLayout.AllowedCounts : PlatformFamily.Base(platformId) == "c64" ? [1] : [];
 }

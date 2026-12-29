@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms;
 
 namespace ClassicMacIde.App;

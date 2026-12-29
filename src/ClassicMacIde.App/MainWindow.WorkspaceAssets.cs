@@ -1,8 +1,8 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
 
