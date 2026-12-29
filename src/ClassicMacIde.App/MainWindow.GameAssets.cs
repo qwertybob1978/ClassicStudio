@@ -7,8 +7,27 @@ using ClassicMacIde.Core.Platforms;
 namespace ClassicMacIde.App;
 
 /// <summary>Setting up the game asset editors, their asset paths and opening asset files.</summary>
-public partial class MainWindow
+public partial class MainWindow : IEditorHost
 {
+    /// <summary>The editors that are classes of their own, in tab order.</summary>
+    private readonly List<IEditorPane> _panes = [];
+
+    private void AddPane(IEditorPane pane)
+    {
+        WorkspaceTabs.Items.Add(pane.Tab);
+        _panes.Add(pane);
+    }
+
+    string? IEditorHost.ProjectFolder => ProjectFolder;
+    string IEditorHost.SourceFolder => ProjectSourceFolder;
+    string IEditorHost.PlatformId => _platform.Id;
+    string IEditorHost.AssetPlatformId => AssetPlatformId;
+    string? IEditorHost.AssetPath(string fileName, TextBlock status) => GameAssetPath(fileName, status);
+    string IEditorHost.ReadAsset(string path, string paneId) => ReadWorkspaceAsset(path, paneId);
+    void IEditorHost.TrackAsset(string path, string paneId, Func<string> read) => TrackWorkspaceAsset(path, paneId, read);
+    void IEditorHost.RefreshProjectTree() => RefreshProjectTree();
+    void IEditorHost.Show(string paneId) => WorkspaceTabs.SelectedItem = _panes.First(pane => pane.Id == paneId).Tab;
+
     private void InitializeGameEditors()
     {
         InitializeRulesEditor();
@@ -29,6 +48,12 @@ public partial class MainWindow
     {
         RefreshAssetEditorProject();
         ApplyCharsetEditor();
+        foreach (var pane in _panes)
+        {
+            pane.FollowProject();
+            pane.Tab.Visibility = Show(pane.Shows(layout));
+        }
+
         if (_rulesTab is not null) _rulesTab.Visibility = layout.Rules ? Visibility.Visible : Visibility.Collapsed;
         if (_sceneTab is not null) _sceneTab.Visibility = layout.Scene ? Visibility.Visible : Visibility.Collapsed;
         if (_levelTab is not null) _levelTab.Visibility = Show(layout.Level);
@@ -77,6 +102,14 @@ public partial class MainWindow
                 if (!_readingWorkspace) WorkspaceTabs.SelectedItem = _tilesTab;
                 return true;
             }
+
+            var extension = Path.GetExtension(path);
+            if (_panes.FirstOrDefault(pane => pane.Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase)) is { } owner)
+            {
+                owner.Open(path);
+                return true;
+            }
+
             switch (Path.GetExtension(path).ToLowerInvariant())
             {
                 case ".cmdata": OpenDataAsset(path); return true;
