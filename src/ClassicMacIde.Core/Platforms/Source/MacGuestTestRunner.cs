@@ -8,7 +8,7 @@ using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>The outcome of one scenario run in an emulator.</summary>
 public sealed record MacGuestTestResult(

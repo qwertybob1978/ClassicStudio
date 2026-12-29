@@ -8,6 +8,7 @@ using System.Xml;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Basic;
 using ClassicMacIde.Core.Help;
+using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 using ICSharpCode.AvalonEdit.CodeCompletion;

@@ -1,7 +1,8 @@
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Mac;
+using ClassicMacIde.Core.Platforms;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Projects;
 
 /// <summary>
 /// Headless, validated edits of a <see cref="StudioProject"/>. Each method returns

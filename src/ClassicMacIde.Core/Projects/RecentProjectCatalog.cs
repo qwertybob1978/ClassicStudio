@@ -1,6 +1,7 @@
 using ClassicMacIde.Core.Ide;
+using ClassicMacIde.Core.Platforms;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Projects;
 
 /// <summary>One row of the start wizard's recent-project list.</summary>
 public sealed record RecentProjectEntry(

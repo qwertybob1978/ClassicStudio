@@ -6,7 +6,7 @@ using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Profiles;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>Defines the persisted, target-aware contents of a designer project.</summary>
 public sealed record StudioProject

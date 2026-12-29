@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Mac;
+using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Mcp;
 
 namespace ClassicMacIde.Core.Tests;

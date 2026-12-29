@@ -1,5 +1,7 @@
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Projects;
 
 namespace ClassicMacIde.Core.Tests;
 

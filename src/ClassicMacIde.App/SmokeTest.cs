@@ -7,6 +7,7 @@ using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
+using ClassicMacIde.Core.Projects;
 
 namespace ClassicMacIde.App;
 

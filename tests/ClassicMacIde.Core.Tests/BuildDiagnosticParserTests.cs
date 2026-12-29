@@ -1,6 +1,7 @@
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.Mac;
+using ClassicMacIde.Core.Platforms;
 
 namespace ClassicMacIde.Core.Tests;
 

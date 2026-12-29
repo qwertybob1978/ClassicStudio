@@ -4,7 +4,7 @@ using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>A new project: its model plus the editable C files to create next to it.</summary>
 public sealed record TemplateOutput(
