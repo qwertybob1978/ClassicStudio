@@ -10,6 +10,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Platforms;
@@ -75,12 +76,9 @@ public partial class MainWindow
 
         try
         {
+            var programName = DosBuildCommands.GetProgramName(Path.Combine(projectDirectory, ProjectSourceFolder));
             var launch = runner.CreateLaunch(executable, new EmulatorRunRequest(
-                projectDirectory, Path.Combine(projectDirectory, "build", CurrentProjectHasSource(Core.Sound.DosTrackerProject.PlayerFile)
-                    ? Core.Sound.DosTrackerProject.ProgramName
-                    : (CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.EngineFile) ||
-                        CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.CppEngineFile))
-                        ? Core.Platforms.Source.RidgefallProject.ProgramName : "FRTOSGUI.EXE"), profile, SoundCardId: SelectedSoundCardId));
+                projectDirectory, Path.Combine(projectDirectory, "build", programName), profile, SoundCardId: SelectedSoundCardId));
             var start = new ProcessStartInfo(launch.FileName) { WorkingDirectory = launch.WorkingDirectory, UseShellExecute = false };
             foreach (var argument in launch.Arguments)
             {
@@ -164,11 +162,6 @@ public partial class MainWindow
                 }
             }
 
-            var scriptPath = Path.Combine(
-                workspaceRoot,
-                "scripts",
-                "windows",
-                "build-and-run-mac-se.ps1");
             var temporaryProjectDirectory = Path.Combine(
                 workspaceRoot,
                 ".local-tools",
@@ -227,24 +220,18 @@ public partial class MainWindow
                     ? "Generated sources are unchanged."
                     : $"Generated sources updated: {string.Join(", ", rewritten)}.");
             RefreshProjectTree();
-            var processStart = new ProcessStartInfo
-            {
-                FileName = "powershell.exe",
-                WorkingDirectory = workspaceRoot,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true,
-            };
-            foreach (var argument in MacBuildRunCommand.CreatePowerShellArguments(
+            var command = MacBuildCommands.CreateIdeCommand(
+                workspaceRoot,
                 profile,
-                scriptPath,
                 sourceDirectory,
                 buildDirectory,
-                "DesignerForm",
-                testRequestPath,
-                telemetryPath,
-                _selectedEmulator,
+                environment: ToolDirectories.MacScriptEnvironment(),
+                wslDistribution: ToolDirectories.WslDistribution,
+                retro68Toolchain: ToolDirectories.Retro68Toolchain,
+                buildOnly: !bootSetup.IsComplete,
+                testRequestPath: testRequestPath,
+                telemetryPath: telemetryPath,
+                emulator: _selectedEmulator,
                 basiliskSerialA: _selectedEmulator == MacEmulator.BasiliskII
                     ? _basiliskSerialA
                     : null,
@@ -252,27 +239,8 @@ public partial class MainWindow
                     ? _basiliskSerialB
                     : null,
                 diskImagePath: bootSetup.DiskPath,
-                romImagePath: bootSetup.RomPath))
-            {
-                processStart.ArgumentList.Add(argument);
-            }
-            if (!bootSetup.IsComplete)
-            {
-                processStart.ArgumentList.Add("-BuildOnly");
-            }
-
-            foreach (var (variable, value) in ToolDirectories.MacScriptEnvironment())
-            {
-                processStart.Environment[variable] = value;
-            }
-
-            if (ToolDirectories.WslDistribution is { } distribution && distribution != "Ubuntu")
-            {
-                processStart.ArgumentList.Add("-WslDistribution");
-                processStart.ArgumentList.Add(distribution);
-            }
-            processStart.ArgumentList.Add("-Retro68Toolchain");
-            processStart.ArgumentList.Add(ToolDirectories.Retro68Toolchain);
+                romImagePath: bootSetup.RomPath);
+            var processStart = CreateBuildStartInfo(command);
 
             using var process = new Process { StartInfo = processStart };
             process.OutputDataReceived += (_, args) =>
@@ -598,46 +566,12 @@ public partial class MainWindow
             return;
         }
 
-        var start = new ProcessStartInfo("powershell.exe")
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        foreach (var argument in new[]
-        {
-            "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-            Path.Combine(tools.RuntimeDirectory!, "build-and-run.ps1"),
-            "-ProjectDirectory", Path.GetDirectoryName(_projectFilePath)!,
-        })
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        if (smokeTest)
-        {
-            start.ArgumentList.Add("-SmokeTest");
-        }
-
-        start.Environment["WATCOM"] = tools.WatcomDirectory!;
-        if (tools.KernelDirectory is not null)
-        {
-            start.Environment["FREERTOS_KERNEL"] = tools.KernelDirectory;
-        }
-        start.Environment["FREERTOSX86_DISPLAY"] = Core.Platforms.Dos.PcemInstall.DisplayBackendFor(buildProfile);
-        var pcem = UsePcem && !smokeTest;
+        var usePcem = UsePcem;
+        var command = DosBuildCommands.CreateIdeCommand(Path.GetDirectoryName(_projectFilePath)!, buildProfile, tools, smokeTest, usePcem);
+        var start = CreateBuildStartInfo(command);
+        var pcem = usePcem && !smokeTest;
         // Only 86Box shows the Compaq panel's 400 lines, whatever the toolbar's choice of emulator.
         var compaq = buildProfile.GraphicsBackendId == "compaq" && !smokeTest;
-        if (pcem || buildProfile.GraphicsBackendId == "compaq")
-        {
-            start.ArgumentList.Add("-NoLaunch");
-        }
-
-        if (tools.DosboxPath is not null)
-        {
-            start.Environment["DOSBOX_X"] = tools.DosboxPath;
-        }
 
         BuildRunButton.IsEnabled = false;
         BuildTestButton.IsEnabled = false;
@@ -682,6 +616,32 @@ public partial class MainWindow
         {
             UpdateBuildRunAvailability();
         }
+    }
+
+    private static ProcessStartInfo CreateBuildStartInfo(ToolCommand command)
+    {
+        var start = new ProcessStartInfo(command.FileName)
+        {
+            WorkingDirectory = command.WorkingDirectory,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        foreach (var argument in command.Arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        if (command.Environment is not null)
+        {
+            foreach (var (key, value) in command.Environment)
+            {
+                start.Environment[key] = value;
+            }
+        }
+
+        return start;
     }
 
     private bool CurrentProjectHasSource(string name) =>

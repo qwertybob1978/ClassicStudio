@@ -368,39 +368,19 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
     /// <summary>Runs a build step; a non-zero exit or a hang fails with the lines that name an error.</summary>
     private static void Run(ToolCommand command)
     {
-        var start = new ProcessStartInfo(command.FileName)
+        using var timeout = new CancellationTokenSource(BuildLimit);
+        try
         {
-            WorkingDirectory = command.WorkingDirectory,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        foreach (var argument in command.Arguments)
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        if (command.Environment is not null)
-        {
-            foreach (var (key, value) in command.Environment)
+            var (exitCode, output, errors) = ProcessRunner.RunWithFailureOutputAsync(command, cancellationToken: timeout.Token)
+                .GetAwaiter().GetResult();
+            if (exitCode != 0)
             {
-                start.Environment[key] = value;
+                throw BuildFailure(command.FileName, exitCode, (output + "\n" + errors).Split('\n'));
             }
         }
-
-        using var process = Process.Start(start) ?? throw new InvalidOperationException("could not start " + start.FileName);
-        var output = process.StandardOutput.ReadToEndAsync();
-        var errors = process.StandardError.ReadToEndAsync();
-        if (!process.WaitForExit(BuildLimit))
+        catch (OperationCanceledException) when (timeout.IsCancellationRequested)
         {
-            process.Kill(entireProcessTree: true);
-            throw BuildTimeout(start.FileName);
-        }
-
-        if (process.ExitCode != 0)
-        {
-            throw BuildFailure(start.FileName, process.ExitCode, (output.Result + "\n" + errors.Result).Split('\n'));
+            throw BuildTimeout(command.FileName);
         }
     }
 

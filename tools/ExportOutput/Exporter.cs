@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using ClassicMacIde.Core.Basic;
@@ -152,46 +151,26 @@ internal static class Exporter
     private static void BlankProDosDisk(SourceBuildPlan plan, string path)
     {
         var step = plan.Steps.First(item => Path.GetFileName(item.FileName).Equals("ac.exe", StringComparison.OrdinalIgnoreCase));
-        Run(Path.GetDirectoryName(path)!, step.FileName, ["-pro140", path, "CLASSIC"], step.Environment);
+        Run(new ToolCommand(step.FileName, ["-pro140", path, "CLASSIC"], Path.GetDirectoryName(path)!, step.Environment));
     }
 
-    private static void Run(ToolCommand command) =>
-        Run(command.WorkingDirectory, command.FileName, command.Arguments, command.Environment, command.StdinFile);
-
-    private static void Run(string directory, string fileName, IEnumerable<string> arguments,
-        IReadOnlyDictionary<string, string>? environment = null, string? stdinFile = null)
+    private static void Run(ToolCommand command)
     {
-        var start = new ProcessStartInfo(fileName)
+        var fileName = Path.GetFileName(command.FileName);
+        try
         {
-            WorkingDirectory = directory,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            RedirectStandardInput = true,
-        };
-        foreach (var argument in arguments) start.ArgumentList.Add(argument);
-        foreach (var (key, value) in environment ?? new Dictionary<string, string>()) start.Environment[key] = value;
-        using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        if (stdinFile is not null)
-        {
-            using var input = File.OpenRead(stdinFile);
-            input.CopyTo(process.StandardInput.BaseStream);
+            var (exitCode, output, error) = ProcessRunner.RunWithFailureOutputAsync(
+                command, closeStandardInput: true, exitTimeout: TimeSpan.FromMinutes(10)).GetAwaiter().GetResult();
+            if (exitCode != 0)
+            {
+                var text = (output + error).Trim();
+                throw new InvalidOperationException(
+                    $"{fileName} exit {exitCode}: {text[Math.Max(0, text.Length - 300)..].ReplaceLineEndings(" ")}");
+            }
         }
-
-        process.StandardInput.Close();
-        if (!process.WaitForExit(TimeSpan.FromMinutes(10)))
+        catch (TimeoutException)
         {
-            process.Kill(entireProcessTree: true);
-            throw new InvalidOperationException($"{Path.GetFileName(fileName)} did not finish in ten minutes");
-        }
-
-        if (process.ExitCode != 0)
-        {
-            var text = (output.Result + error.Result).Trim();
-            throw new InvalidOperationException($"{Path.GetFileName(fileName)} exit {process.ExitCode}: {text[Math.Max(0, text.Length - 300)..].ReplaceLineEndings(" ")}");
+            throw new InvalidOperationException($"{fileName} did not finish in ten minutes");
         }
     }
 }
