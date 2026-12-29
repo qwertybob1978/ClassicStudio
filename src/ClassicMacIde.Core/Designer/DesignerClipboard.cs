@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>
 /// Copy/paste of designer controls as a small JSON payload, plus unique ID

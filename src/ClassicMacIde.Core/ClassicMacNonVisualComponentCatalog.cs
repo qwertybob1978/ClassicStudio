@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Designer;
+
 namespace ClassicMacIde.Core;
 
 /// <summary>Creates built-in file, menu, serial, and transfer components.</summary>

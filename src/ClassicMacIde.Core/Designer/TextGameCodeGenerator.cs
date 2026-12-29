@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>
 /// Turns a text-game flow graph (Start, Room, Choice, Ending nodes) into portable C that only needs

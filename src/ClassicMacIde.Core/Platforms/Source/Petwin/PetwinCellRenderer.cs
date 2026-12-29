@@ -1,4 +1,5 @@
 using System.Globalization;
+using ClassicMacIde.Core.Designer;
 
 namespace ClassicMacIde.Core.Platforms.Source.Petwin;
 

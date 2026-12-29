@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>
 /// Finder identity and process settings of the generated application:

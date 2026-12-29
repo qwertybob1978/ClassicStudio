@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using ClassicMacIde.Core;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Tests;

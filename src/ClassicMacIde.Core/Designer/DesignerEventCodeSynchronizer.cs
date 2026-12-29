@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Common;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>Synchronizes designer event bindings with user-owned C handler source.</summary>
 public static class DesignerEventCodeSynchronizer

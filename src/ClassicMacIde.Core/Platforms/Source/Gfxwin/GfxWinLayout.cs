@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Designer;
+
 namespace ClassicMacIde.Core.Platforms.Source.Gfxwin;
 
 /// <summary>

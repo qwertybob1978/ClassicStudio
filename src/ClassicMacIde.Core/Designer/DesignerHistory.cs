@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>
 /// Immutable copy of every undoable piece of designer state: controls,

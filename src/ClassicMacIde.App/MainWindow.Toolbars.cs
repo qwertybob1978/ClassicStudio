@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using ClassicMacIde.Core;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms;
 
 namespace ClassicMacIde.App;

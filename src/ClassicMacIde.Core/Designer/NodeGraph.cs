@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>A connection point on a node kind.</summary>
 public sealed record NodePortDefinition(string Name, bool IsOutput);

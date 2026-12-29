@@ -1,7 +1,7 @@
 using System.Globalization;
 using ClassicMacIde.Core.Common;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>Looks up and validates widget definitions available to the designer.</summary>
 public sealed class DesignerWidgetRegistry

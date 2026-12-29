@@ -1,4 +1,4 @@
-﻿namespace ClassicMacIde.Core;
+﻿namespace ClassicMacIde.Core.Designer;
 
 /// <summary>
 /// The kind of a widget, shared by every platform so the ribbon gallery groups widgets the same

@@ -1,3 +1,4 @@
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Profiles;
 

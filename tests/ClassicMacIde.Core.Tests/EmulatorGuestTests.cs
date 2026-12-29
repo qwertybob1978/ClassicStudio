@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using ClassicMacIde.Core;
 using Xunit.Sdk;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
 

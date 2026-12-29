@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using ClassicMacIde.Core.Common;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>Defines a project-owned component instance without form geometry.</summary>
 public sealed record DesignerNonVisualComponent

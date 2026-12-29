@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json.Nodes;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Mcp;
 
 namespace ClassicMacIde.Core.Tests;

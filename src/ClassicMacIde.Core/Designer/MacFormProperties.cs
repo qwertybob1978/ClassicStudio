@@ -1,6 +1,6 @@
 ﻿using ClassicMacIde.Core.Profiles;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>Classic Macintosh window attributes configured in the form designer.</summary>
 public sealed record MacFormProperties

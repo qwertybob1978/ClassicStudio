@@ -1,7 +1,7 @@
 ﻿using System.Text;
 using ClassicMacIde.Core.Profiles;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>Identifies the toolbox category that contains a designer item.</summary>
 public enum DesignerWidgetCategory

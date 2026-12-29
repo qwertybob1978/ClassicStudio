@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core;

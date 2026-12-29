@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Source.Petwin;
 using ClassicMacIde.Core.Platforms.Source.Gfxwin;
 using ClassicMacIde.Core.Profiles;

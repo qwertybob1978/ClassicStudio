@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>Provides snapping and alignment operations for designer controls.</summary>
 public static class DesignerGeometry

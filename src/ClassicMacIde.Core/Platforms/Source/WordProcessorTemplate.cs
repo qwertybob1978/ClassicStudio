@@ -1,3 +1,4 @@
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Source.Petwin;
 using ClassicMacIde.Core.Profiles;

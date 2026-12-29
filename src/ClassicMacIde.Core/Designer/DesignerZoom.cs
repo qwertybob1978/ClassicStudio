@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>Zoom levels and ruler tick spacing for the form designer.</summary>
 public static class DesignerZoom

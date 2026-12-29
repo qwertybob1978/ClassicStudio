@@ -1,7 +1,7 @@
 using System.Text;
 using ClassicMacIde.Core.Profiles;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>Groups nonvisual components in the component palette.</summary>
 public enum DesignerNonVisualComponentCategory

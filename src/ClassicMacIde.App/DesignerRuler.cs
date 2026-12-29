@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using ClassicMacIde.Core;
+using ClassicMacIde.Core.Designer;
 
 namespace ClassicMacIde.App;
 

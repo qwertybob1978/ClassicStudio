@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using ClassicMacIde.Core;
+using ClassicMacIde.Core.Designer;
 
 namespace ClassicMacIde.App;
 

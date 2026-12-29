@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 public sealed record GeneratedMacForm(
     string CSource,

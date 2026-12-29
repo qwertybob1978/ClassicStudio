@@ -1,7 +1,7 @@
 using System.Globalization;
 using ClassicMacIde.Core.Common;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>Looks up, creates, and validates nonvisual component instances.</summary>
 public sealed class DesignerNonVisualComponentRegistry

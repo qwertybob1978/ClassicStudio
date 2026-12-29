@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Profiles;
 using ICSharpCode.AvalonEdit.Highlighting;
 using Microsoft.Win32;

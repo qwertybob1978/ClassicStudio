@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using ClassicMacIde.Core.Common;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Designer;
 
 /// <summary>
 /// Defines a classic Macintosh widget instance and its logical form geometry.

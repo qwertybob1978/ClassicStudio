@@ -1,5 +1,6 @@
 ﻿using ClassicMacIde.Core;
 using ClassicMacIde.Core.Basic;
+using ClassicMacIde.Core.Designer;
 
 // cms-test: runs guest test scenarios for a ClassicStudio project in an emulator.
 //

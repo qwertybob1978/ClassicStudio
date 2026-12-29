@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using ClassicMacIde.Core.Designer;
 
 namespace ClassicMacIde.Core;
 

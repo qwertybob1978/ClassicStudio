@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Profiles;
 using Path = System.IO.Path;
