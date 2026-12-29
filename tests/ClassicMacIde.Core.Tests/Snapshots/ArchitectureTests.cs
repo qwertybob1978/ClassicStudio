@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
 
 namespace ClassicMacIde.Core.Tests.Snapshots;
 
@@ -13,7 +14,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 85;
-    private const int PlatformIdComparisons = 385;
+    private const int PlatformIdComparisons = 381;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -45,6 +46,45 @@ public class ArchitectureTests
 
         Assert.True(count <= PlatformIdComparisons,
             $"{count} comparisons with a platform id, the limit is {PlatformIdComparisons}: ask the platform instead.");
+    }
+
+    [Fact]
+    public void TheGameBoyIdStaysInItsModule()
+    {
+        const string module = "ClassicMacIde.Core/Platforms/Source/GameBoy.cs";
+        // SameBoy declares which platform it serves so the existing runner registry can match profiles.
+        const string runner = "ClassicMacIde.Core/Platforms/Emulators/SameBoyRunner.cs";
+        var allowedRunnerReferences = 0;
+        var unexpected = new List<string>();
+
+        foreach (var path in Directory.EnumerateFiles(Source(), "*.cs", SearchOption.AllDirectories).Where(path => !IsBuildOutput(path)))
+        {
+            var relative = Path.GetRelativePath(Source(), path).Replace('\\', '/');
+            if (relative == module) continue;
+
+            var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path);
+            foreach (var expression in tree.GetRoot().DescendantNodes().OfType<ExpressionSyntax>().Where(UsesGameBoyId))
+            {
+                if (relative == runner && expression is MemberAccessExpressionSyntax &&
+                    expression.Parent is ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax { Identifier.ValueText: "PlatformId" } })
+                {
+                    allowedRunnerReferences++;
+                    continue;
+                }
+
+                var line = expression.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+                unexpected.Add($"{relative}:{line}");
+            }
+        }
+
+        Assert.Empty(unexpected);
+        Assert.Equal(1, allowedRunnerReferences);
+
+        static bool UsesGameBoyId(ExpressionSyntax expression) =>
+            expression is LiteralExpressionSyntax literal && literal.IsKind(SyntaxKind.StringLiteralExpression) &&
+                string.Equals(literal.Token.ValueText, GameBoy.Id, StringComparison.OrdinalIgnoreCase) ||
+            expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: nameof(GameBoy.Id) } access &&
+                access.Expression.GetLastToken().ValueText == nameof(GameBoy);
     }
 
     // Remove a pair as soon as either direction goes away.

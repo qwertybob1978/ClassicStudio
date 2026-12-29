@@ -80,6 +80,10 @@ public sealed record SourceBuildPlan(
         string? runner = platformId == "c64" && Source.Petwin.C128Native.IsNative(profileId) ? "c128" : platformId;
         switch (platformId)
         {
+            case var _ when (RetroPlatformCatalog.FindBuiltIn(platformId) as Source.SourceRetroPlatform)?.BuildPlanner is { } planner:
+                program = planner.Plan(profileId, name, sources, projectDirectory, repositoryRoot, environment, missing, steps, post);
+                break;
+
             case Dos.DosDesktopRetroPlatform.PlatformId:
                 {
                     program = Path.Combine(buildDirectory, "DWM.EXE");
@@ -496,10 +500,6 @@ public sealed record SourceBuildPlan(
             case Source.Sega.SmsId:
             case Source.Sega.GameGearId:
                 program = Source.Sega.PlanBuild(platformId, name, sources, projectDirectory, repositoryRoot, environment, steps, missing, post);
-                break;
-
-            case Source.GameBoy.Id:
-                program = Source.GameBoy.PlanBuild(profileId, name, sources, projectDirectory, repositoryRoot, environment, missing, steps, post);
                 break;
 
             case Source.Lynx.Id:

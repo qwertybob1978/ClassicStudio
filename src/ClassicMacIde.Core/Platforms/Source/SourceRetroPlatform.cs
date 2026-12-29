@@ -1,8 +1,10 @@
 ﻿using System.Text;
+using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Source.Petwin;
 using ClassicMacIde.Core.Platforms.Source.Gfxwin;
+using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source;
@@ -12,7 +14,7 @@ namespace ClassicMacIde.Core.Platforms.Source;
 /// Apple II and Amiga. It wraps the wizard metadata of a <see cref="DescribedRetroPlatform"/> and adds target
 /// profiles plus new-project templates, so the wizard can create a project and the shell can build and run it.
 /// </summary>
-public sealed class SourceRetroPlatform : IDesignerPlatform
+public class SourceRetroPlatform : IDesignerPlatform
 {
     private static readonly UTF8Encoding Utf8NoBom = new(false);
     private readonly DescribedRetroPlatform _meta;
@@ -50,6 +52,47 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
 
     public string SourceFolderName => "src";
 
+    public virtual ISourceBuildPlanner? BuildPlanner => null;
+
+    public virtual PlatformSoundProfile? SoundProfile => null;
+
+    public virtual IReadOnlyList<SpriteEditorFormat> SpriteFormats => [];
+
+    public virtual IReadOnlyList<TileEditorFormat> TileFormats => [];
+
+    public virtual Func<string, IReadOnlyList<IndexedBitmap>, string>? ExportTileArt => null;
+
+    public virtual IReadOnlyList<PlatformPaletteMode> PaletteModes => [];
+
+    internal virtual int? StaticAssetBudget => null;
+
+    internal static IEnumerable<PlatformPaletteMode> RegisteredPaletteModes => RetroPlatformCatalog.BuiltIn.All
+        .OfType<SourceRetroPlatform>().SelectMany(platform => platform.PaletteModes);
+
+    internal static SourceRetroPlatform? Find(string? platformId) => RetroPlatformCatalog.FindBuiltIn(platformId) as SourceRetroPlatform;
+
+    internal virtual Func<string, string, GameProfile?>? GameDetector => null;
+
+    internal virtual EditorLayout? GetEditorLayout(string? hardwareId) => null;
+
+    internal virtual PlatformEditorSet? EditorSet => null;
+
+    internal virtual string? BasicUnsupportedReason => null;
+
+    internal static IEnumerable<string> BasicUnsupportedPlatformIds => RetroPlatformCatalog.BuiltIn.All
+        .OfType<SourceRetroPlatform>().Where(platform => platform.BasicUnsupportedReason is not null).Select(platform => platform.Id);
+
+    internal virtual Func<string, string?>? TemplatePreview => null;
+
+    internal virtual IReadOnlyList<ToolDirectoryDefinition> ToolDefinitions => [];
+
+    protected virtual bool OffersTemplate(string templateId) => true;
+
+    protected virtual IReadOnlyDictionary<string, string>? CreatePlatformSources(
+        string templateId, string projectName, TargetProfile profile) => null;
+
+    protected virtual IReadOnlyList<string>? RefreshPlatformSources(StudioProject project, string projectDirectory) => null;
+
     public IReadOnlyList<RetroSoftwareType> GetSoftwareTypes(RetroHardwareSpec hardware)
     {
         var types = _meta.GetSoftwareTypes(hardware);
@@ -70,8 +113,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
             .Where(template => Id != Nes.Id || Nes.Offers(template.Id))
             .Where(template => !Sega.Includes(Id) || Sega.Offers(Id, template.Id))
             .Where(template => Id != MegaDrive.Id || MegaDrive.Offers(template.Id))
-            // The Game Boy has its own editions of a few games; the shared catalog's other games are not offered.
-            .Where(template => Id != GameBoy.Id || GameBoy.Offers(template.Id))
+            .Where(template => OffersTemplate(template.Id))
             .Where(template => Id != Lynx.Id || Lynx.Offers(template.Id))
             // The MOD tracker draws its own 640-wide hires screen: offered for the two machines, not for single display modes.
             .Where(template => template.Id != Sound.ModTrackerProject.TemplateId || hardware.Id is "amiga-500" or "amiga-1200")
@@ -272,12 +314,10 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
             return new TemplateOutput(player, Sound.ModTrackerProject.SourceFiles());
         }
 
-        if (Id == GameBoy.Id)
+        if (CreatePlatformSources(templateId, projectName, profile) is { } platformSources)
         {
-            var cartridge = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new TemplateOutput(cartridge, templateId == GameBoy.TextTemplateId
-                ? new Dictionary<string, string> { ["main.c"] = GameBoy.Main(templateId, projectName) }
-                : GameBoy.GameFiles(templateId, profile.Id));
+            var platformProject = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(platformProject, platformSources);
         }
 
         if (Id == MegaDrive.Id && templateId == MegaDriveSgdk.TemplateId)
@@ -449,16 +489,8 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
             return MacProjectSourceWriter.WriteIfChanged(Path.Combine(directory, "form.c"), lvglForm) ? ["form.c"] : [];
         }
 
-        if (Id == GameBoy.Id)
+        if (RefreshPlatformSources(project, projectDirectory) is { } generated)
         {
-            var generated = new List<string>(GameBoy.Refresh(projectDirectory, SourceFolderName));
-            var source = Path.Combine(directory, "main.c");
-            if (!File.Exists(source))
-            {
-                File.WriteAllText(source, LicenseHeader.Apply(source, _mainSource("hello", project.Name)), Utf8NoBom);
-                generated.Add("main.c");
-            }
-
             return generated;
         }
 
@@ -497,13 +529,21 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         }
 
         var main = Path.Combine(directory, "main.c");
-        if (!File.Exists(main) && !File.Exists(Path.Combine(directory, "main.cpp")))   // a C++ program has its own
+        if (!File.Exists(Path.Combine(directory, "main.cpp")))   // a C++ program has its own
         {
-            File.WriteAllText(main, LicenseHeader.Apply(main, _mainSource("hello", project.Name)), Utf8NoBom);
-            written.Add("main.c");
+            WriteMissingMain(main, project, written);
         }
 
         return written;
+    }
+
+    protected void WriteMissingMain(string path, StudioProject project, List<string> written)
+    {
+        if (!File.Exists(path))
+        {
+            File.WriteAllText(path, LicenseHeader.Apply(path, _mainSource("hello", project.Name)), Utf8NoBom);
+            written.Add("main.c");
+        }
     }
 
     private static TargetProfile Profile(
@@ -514,13 +554,10 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         { PlatformId = platformId };
 
     /// <summary>The target profiles of every source platform (used by the profile catalog).</summary>
-    public static IReadOnlyList<TargetProfile> AllProfiles { get; } =
-        Array.AsReadOnly(
-            new[] { CreateCommodore64(), CreateCommodore64Ultimate(), CreateAppleII(), CreateAmiga(), CreateCpmZ80(),
-                    ClassicComputers.CreateAtari8(), ClassicComputers.CreateSpectrum(), ClassicComputers.CreateVic20(), AtariSt.CreatePlatform(),
-                    AcornComputers.CreateArchimedes(), AcornComputers.CreateRiscPc(), Msx.Create(), Nes.Create(), GameBoy.Create(), Sega.CreateMasterSystem(), Sega.CreateGameGear(), Lynx.Create(), MegaDrive.Create() }
-                .Concat(RetroMachines.All.Select(RetroMachines.Create))
-                .SelectMany(platform => platform.TargetProfiles).ToArray());
+    public static IReadOnlyList<TargetProfile> AllProfiles => Profiles.Value;
+
+    private static readonly Lazy<IReadOnlyList<TargetProfile>> Profiles = new(() =>
+        Array.AsReadOnly(RetroPlatformCatalog.BuiltIn.InSourceProfileOrder.SelectMany(platform => platform.TargetProfiles).ToArray()));
 
     public static SourceRetroPlatform CreateCommodore64() => new(
         DescribedRetroPlatform.CreateCommodore64(),

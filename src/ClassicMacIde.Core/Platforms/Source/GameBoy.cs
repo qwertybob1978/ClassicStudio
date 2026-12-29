@@ -1,5 +1,6 @@
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
@@ -55,7 +56,7 @@ public static class GameBoy
         var cgb = new RetroHardwareSpec(Cgb, "Game Boy Color", "Sharp SM83 4.19 / 8.39 MHz", 8, "160 x 144, 32768 colours, 40 sprites",
             new GraphicsProfile(160, 144, 15, PaletteModel.Clut, HardwareSprites: true, TileWidth: 8, TileHeight: 8),
             CanBuildAndRun: true, Notes: "Builds a colour-only .gbc cartridge ROM with GBDK-2020 and runs in SameBoy.");
-        var version = new RetroPlatformVersion("gameboy", "Cartridge (no operating system)", [dmg, cgb]);
+        var version = new RetroPlatformVersion(Id, "Cartridge (no operating system)", [dmg, cgb]);
         var meta = new DescribedRetroPlatform(
             Id, "Nintendo Game Boy",
             "Games for the Game Boy, built with GBDK-2020 into cartridge ROMs and run in SameBoy.",
@@ -69,8 +70,107 @@ public static class GameBoy
             hardware.Id, hardware.DisplayName, MacArchitecture.Sm83, 160, 144, IsColor(hardware.Id) ? DisplayColorMode.Color : DisplayColorMode.Grayscale, IsColor(hardware.Id) ? 15 : 2,
             TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true)
         { PlatformId = Id }).ToArray();
-        return new SourceRetroPlatform(meta, profiles, Main);
+        return new Module(meta, profiles);
     }
+
+    private sealed class Module(DescribedRetroPlatform meta, IReadOnlyList<TargetProfile> profiles)
+        : SourceRetroPlatform(meta, profiles, Main)
+    {
+        public override ISourceBuildPlanner BuildPlanner { get; } = new GbdkBuildPlanner();
+
+        internal override int? StaticAssetBudget => 8 * 1024;
+
+        public override PlatformSoundProfile SoundProfile { get; } = new("Game Boy", ["gbapu"], "gbapu", ExportsGameSound: true);
+
+        public override IReadOnlyList<SpriteEditorFormat> SpriteFormats => ArtFormats.Sprites;
+
+        public override IReadOnlyList<TileEditorFormat> TileFormats => ArtFormats.Tiles;
+
+        public override Func<string, IReadOnlyList<IndexedBitmap>, string> ExportTileArt => GameBoyArtExporter.TilesC;
+
+        public override IReadOnlyList<PlatformPaletteMode> PaletteModes => ColorModes.Value;
+
+        private static readonly Lazy<IReadOnlyList<PlatformPaletteMode>> ColorModes = new(() =>
+        [
+            new(Cgb, new(Cgb, "Game Boy Color", PaletteKind.CustomClut, 5, 32, 32768, false,
+                    "15-bit palettes of four colours: the build groups each tile's colours into up to 7 background and 8 sprite palettes."),
+                ".colors", PaletteCapabilities.ToGbcColorBytes, PaletteCapabilities.FromGbcColorBytes),
+        ]);
+
+        internal override Func<string, string, GameProfile?> GameDetector => DetectGame;
+
+        internal override EditorLayout GetEditorLayout(string? hardwareId) =>
+            EditorLayout.From(PaletteModes.Any(mode => mode.HardwareId == hardwareId)
+                ? [.. GameEditors, EditorIds.Palette] : GameEditors);
+
+        internal override PlatformEditorSet EditorSet { get; } = new(Sprites: true, Tiles: true, Flow: false);
+
+        internal override string BasicUnsupportedReason =>
+            "RetroBASIC has no Game Boy console yet, and the Game Boy has no keyboard.";
+
+        internal override Func<string, string?> TemplatePreview => Preview;
+
+        internal override IReadOnlyList<ToolDirectoryDefinition> ToolDefinitions => Tools;
+
+        protected override bool OffersTemplate(string templateId) => Offers(templateId);
+
+        protected override IReadOnlyDictionary<string, string> CreatePlatformSources(
+            string templateId, string projectName, TargetProfile profile) =>
+            templateId == TextTemplateId
+                ? new Dictionary<string, string> { ["main.c"] = Main(templateId, projectName) }
+                : GameFiles(templateId, profile.Id);
+
+        protected override IReadOnlyList<string> RefreshPlatformSources(StudioProject project, string projectDirectory)
+        {
+            var generated = new List<string>(Refresh(projectDirectory, SourceFolderName));
+            WriteMissingMain(Path.Combine(projectDirectory, SourceFolderName, "main.c"), project, generated);
+            return generated;
+        }
+    }
+
+    // The shared palettes can look up module data while they initialize.
+    private static class ArtFormats
+    {
+        internal static IReadOnlyList<SpriteEditorFormat> Sprites { get; } =
+        [
+            new(Id, "Game Boy tile 8x8 (4 shades)", 8, 8, 4, RetroPalette.GameBoy),
+            new(Id, "Game Boy 16x16 (four tiles)", 16, 16, 4, RetroPalette.GameBoy),
+        ];
+
+        internal static IReadOnlyList<TileEditorFormat> Tiles { get; } =
+        [
+            new(Id, "Game Boy tiles 8x8 (4 shades)", 8, 8, 4, 20, 18, RetroPalette.GameBoy),
+        ];
+    }
+
+    private static readonly string[] GameEditors =
+        [EditorIds.Sprites, EditorIds.Tiles, EditorIds.Data, EditorIds.Rules, EditorIds.Level, EditorIds.Sound];
+
+    private static GameProfile? DetectGame(string projectDirectory, string sourceFolder) =>
+        CompiledEditors(projectDirectory, sourceFolder) is { } editors ? new(Id, "Game Boy game", editors) : null;
+
+    private static string? Preview(string slug) => TemplatePreviews.HasGameCapture(slug)
+        ? $"platforms/{Id}-{slug}-{(slug == "lucky-reels" ? "title" : "play")}.png"
+        : null;
+
+    internal const string EmulatorId = "sameboy";
+    internal const string EmulatorName = "SameBoy";
+    internal const string EmulatorEnvironment = "SAMEBOY";
+    internal const string EmulatorExecutable = "sameboy.exe";
+
+    internal static string EmulatorModel(string? profileId) => IsColor(profileId) ? "cgb" : "dmg";
+
+    private static IReadOnlyList<ToolDirectoryDefinition> Tools =>
+    [
+        ToolDirectoryCatalog.Dir("gbdk", "GBDK-2020", "Game Boy", "Folder with bin\\lcc.exe (the Game Boy compiler, assembler and linker).",
+            GbdkToolchain.EnvironmentVariable,
+            dir => File.Exists(Path.Combine(dir, "bin", "lcc.exe")) || File.Exists(Path.Combine(dir, "gbdk", "bin", "lcc.exe")),
+            root => ToolDirectoryCatalog.NonEmpty(ToolDirectoryCatalog.Local(root, "gbdk"))),
+        ToolDirectoryCatalog.Exe(EmulatorId, EmulatorName, "Game Boy",
+            "Folder with sameboy.exe (the Game Boy and Game Boy Color emulator; it brings its own boot ROMs).",
+            EmulatorEnvironment, [EmulatorExecutable],
+            root => ToolDirectoryCatalog.NonEmpty(ToolDirectoryCatalog.Local(root, EmulatorId))),
+    ];
 
     public static string Main(string templateId, string projectName)
     {
@@ -210,27 +310,5 @@ public static class GameBoy
     {
         var title = new string(name.ToUpperInvariant().Where(char.IsAsciiLetterOrDigit).ToArray());
         return title.Length == 0 ? "PROGRAM" : title.Length > 11 ? title[..11] : title;
-    }
-
-    /// <summary>
-    /// The build of a profile: the cartridge ROM, then the programmer images of its board profile in <c>build/eprom</c>.
-    /// Returns the ROM path.
-    /// </summary>
-    internal static string PlanBuild(
-        string profileId, string name, IReadOnlyList<string> sources, string projectDirectory, string repositoryRoot,
-        Func<string, string?>? environment, List<string> missing, List<ToolCommand> steps, List<Action> post)
-    {
-        var program = Path.Combine(projectDirectory, "build", name.ToLowerInvariant() + (IsColor(profileId) ? ".gbc" : ".gb"));
-        if (GbdkToolchain.Locate(repositoryRoot, environment) is not { } gbdk)
-        {
-            missing.Add("GBDK-2020 (extract it to .local-tools/gbdk or set GBDK_HOME)");
-            return program;
-        }
-
-        var banked = sources.Any(path => File.ReadAllText(path).Contains("#pragma bank", StringComparison.Ordinal));
-        var game = sources.Any(path => Path.GetFileName(path) == "retro_gb.c");
-        steps.Add(gbdk.CreateBuild(sources, program, projectDirectory, CartridgeTitle(name), IsColor(profileId), banked, game));
-        post.Add(() => GameBoyCartridge.ExportEprom(program, Path.Combine(projectDirectory, "build", "eprom")));
-        return program;
     }
 }

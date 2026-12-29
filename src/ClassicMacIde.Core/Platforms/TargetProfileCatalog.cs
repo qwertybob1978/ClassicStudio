@@ -14,7 +14,7 @@ public static class TargetProfileCatalog
             .Concat(FreeRTOSx86TargetProfiles.Hardware)
             .Concat(Source.SourceRetroPlatform.AllProfiles)
             // The desktops with their own platform module (MS-DOS Panels, Amiga Panels).
-            .Concat(RetroPlatformCatalog.CreateDefault().All.OfType<IDesignerPlatform>()
+            .Concat(RetroPlatformCatalog.BuiltIn.All.OfType<IDesignerPlatform>()
                 .SelectMany(platform => platform.TargetProfiles))
             .DistinctBy(profile => profile.Id)
             .ToArray());

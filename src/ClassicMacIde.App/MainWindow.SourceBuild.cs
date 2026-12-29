@@ -3,6 +3,7 @@ using System.IO;
 using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 using Path = System.IO.Path;
@@ -14,10 +15,11 @@ public partial class MainWindow
 {
     private static readonly HashSet<string> SourcePlatformIds = new(StringComparer.Ordinal)
     {
-        "c64", "c64u", "apple2", "cpm-z80", "amiga", "atari8", "zx-spectrum", "vic20", "atari-st", "msx", "nes", "sms", "gamegear", "lynx", "megadrive", "archimedes", "riscpc", "gameboy", "dos-desktop", "amiga-desktop",
+        "c64", "c64u", "apple2", "cpm-z80", "amiga", "atari8", "zx-spectrum", "vic20", "atari-st", "msx", "nes", "sms", "gamegear", "lynx", "megadrive", "archimedes", "riscpc", "dos-desktop", "amiga-desktop",
     };
 
-    private bool IsSourcePlatform => SourcePlatformIds.Contains(_platform.Id) || Core.Platforms.Source.RetroMachines.Includes(_platform.Id);
+    private bool IsSourcePlatform => _platform is SourceRetroPlatform { BuildPlanner: not null } ||
+        SourcePlatformIds.Contains(_platform.Id) || RetroMachines.Includes(_platform.Id);
 
     private static string? FindRepositoryRoot()
     {
