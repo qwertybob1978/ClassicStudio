@@ -84,7 +84,9 @@ for every project, as warnings. Check the layout before committing:
 dotnet format whitespace . --folder --include src/ tests/ tools/ --verify-no-changes
 ```
 
-Do not add new warnings: a full build reported 346 in the IDE project and its references when the rules were turned on.
+Do not add new warnings: a full rebuild reports 1,546 (December 2026), 1,330 in the IDE project and its references and
+216 in the test project. The `warnings` stage of `scripts/ci/run-tests.ps1` fails when the total or the count of any code
+rises above `scripts/ci/warning-baseline.txt`, and the `format` stage runs the layout check above; see [ci.md](ci.md).
 `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes `git blame` skip the formatting commit.
 
 ## Build the Windows installer

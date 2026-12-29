@@ -39,12 +39,27 @@ something required is missing; `warn` means some tests are not covered.
 | Job | Stages of [run-tests.ps1](../scripts/ci/run-tests.ps1) | Covers |
 |---|---|---|
 | `preflight` | preflight | the runner itself |
+| `standard` | format, warnings | the C# layout rules and the warning ratchet (see below) |
 | `unit` | build, unit, deno | the solution, the .NET tests (missing tools count as failures), the Deno tests |
 | `cpp` | cpp, panelspp | the C++ games on the PC, against the C games, built and run under DOS, and the PanelsPP tests |
 | `ide` | smoke, projects | IDE start and sample projects; the **reduced** New Project run |
 | `projects-full` | projects-full | the **full** New Project run, one job per platform; only by hand or on schedule |
 | `installer` | installer, sandbox | both installers; install, start and uninstall in a fresh Windows Sandbox |
 | `report` | report | `report.md` and a JUnit file GitLab shows with the pipeline |
+
+## Format check and warning ratchet
+
+`format` runs `dotnet format whitespace . --folder --include src/ tests/ tools/ --verify-no-changes` and names the
+files that do not follow `.editorconfig`.
+
+`warnings` rebuilds `src/ClassicMacIde.App` and the test project (Release, not incremental) and counts the compiler and
+analyzer warnings once per file, line, column and code. It fails when the total or the count of any code is above
+[warning-baseline.txt](../scripts/ci/warning-baseline.txt), and prints the codes that rose with their places.
+After removing warnings, or after an SDK update that changes the analyzers, rewrite the baseline and commit it:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\ci\run-tests.ps1 -Stage warnings -UpdateWarningBaseline
+```
 
 ## Reduced and full New Project runs
 
