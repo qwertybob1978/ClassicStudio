@@ -1173,7 +1173,10 @@ points, scrub or play the simulation on the timeline, and export the tables (`as
 
 ### Map strategy
 
-Hex or province maps for the strategy game.
+Hex or province maps for the strategy game. Opening a `.cmhex` file, choosing **New** or **Sample** makes that map
+the one you edit, export and save. A change marks the tab with an asterisk; saving the project writes it, as does the
+editor's own **Save** button. A new or sample map is saved under its name in `assets/data`, with a number added when a
+file of that name exists.
 
 ### Rules
 
@@ -1799,12 +1802,14 @@ for display limits and controls.
 1. Open **Tech tree** or double-click the project's **mars.cmtech** file. Select a node to see its cost, build time and mission availability.
 2. Drag **Unlocks** from a prerequisite to the receiving node's **AND** or **OR** port. Use **Produces** to connect a unit to its factory or barracks.
 3. Drag nodes to rearrange the diagram or choose **Auto-layout**. Use **Validate** to check for cycles, missing producers and unreachable entries, then **Save** and build.
+Changes to the tree mark its tab with an asterisk, and saving the project writes them like **Save** does.
 
 ### Assembling a unit
 
 1. Open **Units** or double-click **mars.cmunit**. Select a blueprint and set its tile footprint and squad size.
 2. Choose **Add layer**, pick a sprite from the artwork, and enter its X and Y offset. Use the preview frame slider to check how the layers line up.
 3. Choose **Validate** and **Save**. Open a mission in **Level** and choose the unit in the object dialog. Set **side** to **0** for the Aurelian force or **1** for the Syndicate.
+Changes to blueprints mark the tab with an asterisk, and saving the project writes them like **Save** does.
 
 Each real-time game opens the editors that fit it (Window > Editors changes that):
 

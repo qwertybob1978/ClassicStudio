@@ -6,7 +6,7 @@
 #define RIVER_WAR_CLASSES 2
 #define RIVER_WAR_TERRAINS 6
 #define RIVER_WAR_UNIT_TYPES 3
-#define RIVER_WAR_SCENARIOS 2
+#define RIVER_WAR_SCENARIOS 3
 #define RIVER_WAR_PROVINCES 0
 #define RIVER_WAR_IMPASSABLE 255
 #define RIVER_WAR_RULE_ZOC 0
@@ -120,4 +120,23 @@ static const unsigned char river_war_s1_objectives[8] = {
 /* river_war_s1_victory: kind (0 hold objectives, 1 destroy enemy, 2 survive turns), side, value */
 static const unsigned char river_war_s1_victory[3] = {
     0x01, 0x00, 0x00,
+};
+/* scenario 2: From the file */
+#define RIVER_WAR_S2_UNITS 0
+#define RIVER_WAR_S2_OBJECTIVES 0
+#define RIVER_WAR_S2_VICTORY 0
+#define RIVER_WAR_S2_TURNS 20
+#define RIVER_WAR_S2_MAX_STACK 3
+#define RIVER_WAR_S2_FOG 0
+/* river_war_s2_units: type, side, strength, col, row, arrival turn (0 = at start), flags (1 = hidden) */
+static const unsigned char river_war_s2_units[1] = {
+    0x00,
+};
+/* river_war_s2_objectives: side, col, row, points */
+static const unsigned char river_war_s2_objectives[1] = {
+    0x00,
+};
+/* river_war_s2_victory: kind (0 hold objectives, 1 destroy enemy, 2 survive turns), side, value */
+static const unsigned char river_war_s2_victory[1] = {
+    0x00,
 };

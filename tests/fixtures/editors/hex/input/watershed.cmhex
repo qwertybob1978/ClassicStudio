@@ -267,6 +267,15 @@
           "Value": 0
         }
       ]
+    },
+    {
+      "Name": "From the file",
+      "TurnLimit": 20,
+      "MaxStack": 3,
+      "FogOfWar": false,
+      "Units": [],
+      "Objectives": [],
+      "Victory": []
     }
   ],
   "Provinces": []

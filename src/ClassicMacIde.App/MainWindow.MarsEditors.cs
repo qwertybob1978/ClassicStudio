@@ -39,7 +39,7 @@ public partial class MainWindow
             Visibility = Visibility.Collapsed,
             Content = AssetEditorLayout(MarsEditorSplit(_techGraph, _techInspector), _techStatus,
                 GameButton("Load", (_, _) => AssetEditorAction(_techStatus, () => { if (PickAsset("Tech trees", TechDocument.FileExtension) is { } path) OpenTech(path); })),
-                GameButton("Save", (_, _) => AssetEditorAction(_techStatus, () => SaveEditorAsset("mars", TechDocument.FileExtension, ref _techPath, _tech.ToJson(), _techStatus))),
+                GameButton("Save", (_, _) => AssetEditorAction(_techStatus, SaveTech)),
                 GameButton("Add node", (_, _) =>
                 {
                     var id = _techGraph.Graph.NewNodeId("technology");
@@ -70,7 +70,7 @@ public partial class MainWindow
             Visibility = Visibility.Collapsed,
             Content = AssetEditorLayout(MarsEditorSplit(center, _unitInspector), _unitStatus,
                 GameButton("Load", (_, _) => AssetEditorAction(_unitStatus, () => { if (PickAsset("Unit documents", UnitDocument.FileExtension) is { } path) OpenUnit(path); })),
-                GameButton("Save", (_, _) => AssetEditorAction(_unitStatus, () => SaveEditorAsset("mars", UnitDocument.FileExtension, ref _unitPath, _unit.ToJson(), _unitStatus))),
+                GameButton("Save", (_, _) => AssetEditorAction(_unitStatus, SaveUnit)),
                 GameButton("Add unit", (_, _) =>
                 {
                     var index = _unit.Units.Count + 1;
@@ -101,6 +101,9 @@ public partial class MainWindow
     private void RefreshMarsEditorProject()
     {
         if (_techTab is null || _unitTab is null) return;
+        // Unsaved edits of the documents being replaced stay with their files.
+        DetachWorkspaceAsset(EditorIds.Tech);
+        DetachWorkspaceAsset(EditorIds.Unit);
         _techPath = EditorAssetFiles(TechDocument.FileExtension).FirstOrDefault();
         _unitPath = EditorAssetFiles(UnitDocument.FileExtension).FirstOrDefault();
         _tech = new TechDocument();
@@ -111,10 +114,23 @@ public partial class MainWindow
         BindUnits();
     }
 
+    private void SaveTech()
+    {
+        SaveEditorAsset("mars", TechDocument.FileExtension, ref _techPath, _tech.ToJson(), _techStatus);
+        if (_techPath is { } path) MarkAssetSaved(path, EditorIds.Tech, () => _tech.ToJson());
+    }
+
+    private void SaveUnit()
+    {
+        SaveEditorAsset("mars", UnitDocument.FileExtension, ref _unitPath, _unit.ToJson(), _unitStatus);
+        if (_unitPath is { } path) MarkAssetSaved(path, EditorIds.Unit, () => _unit.ToJson());
+    }
+
     private void OpenTech(string path)
     {
-        _tech = TechDocument.Load(path);
+        _tech = TechDocument.FromJson(ReadWorkspaceAsset(path, EditorIds.Tech));
         _techPath = path;
+        TrackWorkspaceAsset(path, EditorIds.Tech, () => _tech.ToJson());
         BindTech();
         if (!_readingWorkspace) ShowIdeWindow(EditorIds.Tech);
         ValidateTech();
@@ -215,8 +231,9 @@ public partial class MainWindow
 
     private void OpenUnit(string path)
     {
-        _unit = UnitDocument.Load(path);
+        _unit = UnitDocument.FromJson(ReadWorkspaceAsset(path, EditorIds.Unit));
         _unitPath = path;
+        TrackWorkspaceAsset(path, EditorIds.Unit, () => _unit.ToJson());
         BindUnits();
         if (!_readingWorkspace) ShowIdeWindow(EditorIds.Unit);
         _unitStatus.Text = "Loaded " + Path.GetFileName(path);

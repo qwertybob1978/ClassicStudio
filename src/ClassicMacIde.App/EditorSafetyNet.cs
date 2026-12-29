@@ -35,6 +35,9 @@ internal static class EditorSafetyNet
     {
         /// <summary>A second asset the editor reads (the tech tree's statistics).</summary>
         public (string File, Func<string> Sample)? Needs { get; init; }
+
+        /// <summary>The project has no file for this editor yet: the edit must create one.</summary>
+        public bool NoFile { get; init; }
     }
 
     private static Case Dos(string name, string file, string editor, string? edit, string? export, Func<string> sample, string? save = null) =>
@@ -61,6 +64,9 @@ internal static class EditorSafetyNet
         Dos("generator", "crypt.cmgen", EditorIds.Generator, "Next seed", "Export C", () => GeneratorDocument.Sample().ToJson()),
         Dos("tech", "mars.cmtech", EditorIds.Tech, "Add node", "Export C", TechSample, "Save") with { Needs = ("mars.cmdata", StatisticsSample) },
         Dos("unit", "mars.cmunit", EditorIds.Unit, "Add unit", null, UnitSample, "Save"),
+        Dos("hex-new", "river_war.cmhex", EditorIds.Hex, "Add scenario", null, HexSample) with { NoFile = true },
+        Dos("tech-new", "mars.cmtech", EditorIds.Tech, "Add node", null, TechSample) with { NoFile = true },
+        Dos("unit-new", "mars.cmunit", EditorIds.Unit, "Add unit", null, UnitSample) with { NoFile = true },
         Dos("sound", "tune.cmsound", EditorIds.Sound, "Add a sound effect", "Export in the selected format for the platform",
             () => SoundProject.CreateDefault().ToJson()),
         Dos("level", "level.cmlevel", EditorIds.Level, "New", "Export C", () => LevelDocument.Sample().ToJson()),
@@ -112,7 +118,7 @@ internal static class EditorSafetyNet
     {
         var project = CreateProject(folder, item.Platform, item.Profile);
         var path = AssetPath(folder, item.File);
-        PlaceAsset(folder, input, item.File, item.Sample, update);
+        if (!item.NoFile) PlaceAsset(folder, input, item.File, item.Sample, update);
         if (item.Needs is { } needed) PlaceAsset(folder, input, needed.File, needed.Sample, update);
         Directory.CreateDirectory(actual);
         var report = new StringBuilder();
@@ -121,7 +127,7 @@ internal static class EditorSafetyNet
         try
         {
             var flow = item.Editor == EditorIds.Flow;
-            if (!flow && item.Editor != EditorIds.Hex && !window.OpenGameAssetForSmoke(path))
+            if (!flow && !item.NoFile && item.Editor != EditorIds.Hex && !window.OpenGameAssetForSmoke(path))
             {
                 Fail(item, "OpenGameAsset has no editor for it.");
             }
@@ -140,8 +146,12 @@ internal static class EditorSafetyNet
             SmokeTest.Pump();
             window.RefreshDirtyForSmoke();
             report.AppendLine("after open, tabs marked changed: " + Marked(window));
-            var text = window.AssetTextForSmoke(path);
-            if (text is null)
+            var text = File.Exists(path) ? window.AssetTextForSmoke(path) : null;
+            if (item.NoFile)
+            {
+                report.AppendLine("the project has no file for this editor");
+            }
+            else if (text is null)
             {
                 report.AppendLine("the workspace does not track this asset");
             }
@@ -184,14 +194,25 @@ internal static class EditorSafetyNet
                 window.RefreshDirtyForSmoke();
                 report.AppendLine("after a refresh, tabs marked changed: " + Marked(window));
                 files = Step(report, "written by the edit", folder, files, Path.Combine(actual, "edit"));
-                if (item.Save is not null)
+                if (item.Save is not null || item.NoFile)
                 {
-                    Click(window, item, item.Save);
+                    window.WriteRecoveryForSmoke();
+                    report.AppendLine("asset recovery copies: " + Recovered(folder));
                 }
 
                 Save(window, item);
                 files = Step(report, "written by saving the edit", folder, files, Path.Combine(actual, "saved"));
                 report.AppendLine("after saving, tabs marked changed: " + Marked(window));
+
+                // The editor's own Save button, after a second edit.
+                if (item.Save is not null)
+                {
+                    Click(window, item, item.Edit);
+                    Click(window, item, item.Save);
+                    window.RefreshDirtyForSmoke();
+                    files = Step(report, $"written by the editor's \"{item.Save}\" after a second edit", folder, files, Path.Combine(actual, "own-save"));
+                    report.AppendLine("after that, tabs marked changed: " + Marked(window));
+                }
             }
         }
         finally
@@ -310,6 +331,13 @@ internal static class EditorSafetyNet
         }
 
         SmokeTest.Pump();
+    }
+
+    private static string Recovered(string folder)
+    {
+        var root = Path.Combine(folder, "build", "asset-recovery");
+        return !Directory.Exists(root) ? "none" : string.Join(", ", Directory.GetFiles(root, "*", SearchOption.AllDirectories)
+            .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/')).Order(StringComparer.Ordinal));
     }
 
     private static string Marked(MainWindow window) =>
@@ -448,7 +476,10 @@ internal static class EditorSafetyNet
     private static string HexSample()
     {
         var path = Path.Combine(Path.GetTempPath(), "cms-hex-" + Guid.NewGuid().ToString("N") + HexMap.FileExtension);
-        HexMapSamples.Wargame20x15().Save(path);
+        // Unlike the built-in sample the editor starts with, so that a record shows which of the two was used.
+        var map = HexMapSamples.Wargame20x15();
+        map.Scenarios.Add(new Scenario { Name = "From the file" });
+        map.Save(path);
         try { return File.ReadAllText(path); }
         finally { File.Delete(path); }
     }

@@ -588,7 +588,9 @@ also saves a screenshot of the main window.
 asset type the IDE opens (and for the flow graph) it copies the sample from
 `tests/fixtures/editors/<case>/input/` into a temporary project, opens it, saves
 the workspace without an edit, clicks the editor's export button, makes one edit
-with one of the editor's buttons and saves. It records which tabs were marked
+with one of the editor's buttons and saves the workspace. Editors with their own
+**Save** button then make a second edit and use it; a case with no file opens what
+the editor starts with. It records which tabs were marked
 changed, which files each step wrote, and their content; the runtime libraries
 (`retro_*`) are listed by name only. `tests/fixtures/editors/layout/` holds the
 editor tab order and dock ids of an application, a source application, a game
@@ -597,7 +599,7 @@ the new ones are kept in `%TEMP%\cms-smoke-*\editor-net\actual`.
 
 The records describe what the IDE does today, including normalisations (Sound
 rewrites a default song when it is saved, Sprites adds default tile properties)
-and edits that no tab marks (Map strategy, Tech, Units, `.cmmap`). When a change
+and edits that no tab marks (`.cmmap`). When a change
 is intended, set `CMS_UPDATE_EDITOR_RECORDS=1`, run the smoke test and review
 the diff of `tests/fixtures/editors`. `CLASSICSTUDIO_SMOKE_EDITORS_ONLY=1` skips
 the other checks. The records are compared byte for byte (`-text` in

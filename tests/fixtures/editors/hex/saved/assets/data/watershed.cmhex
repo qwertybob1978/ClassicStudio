@@ -269,7 +269,16 @@
       ]
     },
     {
-      "Name": "Scenario 3",
+      "Name": "From the file",
+      "TurnLimit": 20,
+      "MaxStack": 3,
+      "FogOfWar": false,
+      "Units": [],
+      "Objectives": [],
+      "Victory": []
+    },
+    {
+      "Name": "Scenario 4",
       "TurnLimit": 20,
       "MaxStack": 3,
       "FogOfWar": false,

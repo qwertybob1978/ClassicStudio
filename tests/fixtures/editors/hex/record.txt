@@ -1,12 +1,16 @@
 after open, tabs marked changed: none
-the workspace does not track this asset
+the editor's text of the unedited asset equals the file: yes
 unedited save: no file
 after unedited save, tabs marked changed: none
 export:
   new assets/river_war.map.h
 edit "Add scenario", tabs marked by the edit itself: none
-after a refresh, tabs marked changed: none
+after a refresh, tabs marked changed: hex
 written by the edit: no file
+asset recovery copies: assets/data/watershed.cmhex
 written by saving the edit:
   changed assets/data/watershed.cmhex
 after saving, tabs marked changed: none
+written by the editor's "Save" after a second edit:
+  changed assets/data/watershed.cmhex
+after that, tabs marked changed: none
