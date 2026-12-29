@@ -117,7 +117,7 @@ internal sealed class CharsetPane : IEditorPane
     public CharsetDocument Document => _document;
 
     /// <summary>Follows the project's platform: the charset's range, cell width and bit order are the platform's.</summary>
-    public void FollowProject()
+    public void LayoutApplied(EditorLayout layout)
     {
         if (!CharsetPlatforms.Supports(_host.AssetPlatformId) || _document.Platform == _host.AssetPlatformId)
         {

@@ -628,13 +628,13 @@ Do not name a file `*.Designer.cs`; the compiler treats it as generated code.
 
 Asset editors are moving out of `MainWindow` into classes of their own. A pane implements `IEditorPane` (its
 `EditorIds` value, file extensions, tab, `Shows(EditorLayout)`, `Open(path)` and, when it follows the project's
-platform, `FollowProject()`) and reaches the window only through `IEditorHost`: project and source folder, platform,
+platform or must stop something while hidden, `LayoutApplied(EditorLayout)`) and reaches the window only through `IEditorHost`: project and source folder, platform,
 asset paths, reading and tracking workspace assets, the project tree and bringing its tab forward. Controls come from
 the static `PaneControls`. A pane class must not reference `MainWindow` (`ArchitectureTests`).
 
 `InitializeGameEditors` (`MainWindow.GameAssets.cs`) registers panes with `AddPane`; the order of the calls, among the
 editors that are still partial classes, is the tab order. `OpenGameAsset` asks the registered panes before its own
-extension switch, and `ApplyGameEditorTabs` calls `FollowProject` and sets each pane's visibility. A pane's tab header
+extension switch, and `ApplyGameEditorTabs` calls `LayoutApplied` and sets each pane's visibility. A pane's tab header
 must be mapped to its id in `DockWorkspace.TabIds`. What another editor needs from a pane is a public member of the
 pane (the Config preview reads `CharsetPane.Document`).
 

@@ -52,7 +52,7 @@ public partial class MainWindow : IEditorHost
         RefreshAssetEditorProject();
         foreach (var pane in _panes)
         {
-            pane.FollowProject();
+            pane.LayoutApplied(layout);
             pane.Tab.Visibility = Show(pane.Shows(layout));
         }
 
