@@ -197,11 +197,20 @@ public partial class MainWindow
 
     private void OpenGeneratedMap(string path)
     {
-        var map = TileMap.FromJson(File.ReadAllText(path));
+        // A map without unsaved changes is read again: the Generator may have rewritten it.
+        if (_workspaceAssets.TryGetValue(path, out var asset) && asset.Read() == asset.Saved)
+        {
+            _workspaceAssets.Remove(path);
+            if (string.Equals(OpenMapPath, path, StringComparison.OrdinalIgnoreCase)) _activeAsset.Remove(TileMapAsset);
+        }
+
+        var map = TileMap.FromJson(ReadWorkspaceAsset(path, TileMapAsset));
         var last = map.MaxTile();
         while (_tileSet.Count <= last) _tileSet.Add();
+        if (OpenMapPath is null) _heldTilesMap = _tileMap.ToJson();
         _tileMap = map;
         BindTileModel();
+        TrackWorkspaceAsset(path, TileMapAsset, () => _tileMap.ToJson());
         if (ShowIdeWindow(EditorIds.Tiles)) _tileStatus!.Text = $"Loaded {Path.GetFileName(path)}.";
     }
 

@@ -23,7 +23,7 @@ public partial class MainWindow
         : _workspaceSprites.TryGetValue(path, out var sprites) ? sprites.ToJson()
         : _levelFiles.FirstOrDefault(level => string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase))?.Document.ToJson();
 
-    private sealed record ArtState(string Dataset, string Map, string? LegacyTiles, object? Levels);
+    private sealed record ArtState(string Dataset, string Map, string? MapPath, string? LegacyTiles, object? Levels);
     private sealed record WorkspaceAsset(string Editor, string Saved, Func<string> Read);
     private readonly Dictionary<string, SpriteDataset> _workspaceSprites = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _savedArt = new(StringComparer.OrdinalIgnoreCase);
@@ -36,6 +36,14 @@ public partial class MainWindow
     private string? _emptyArtBaseline;
     private (string Editor, string Path, string Contents)? _previousAsset;
 
+    // The Tiles editor works on two documents at once: its tile set and, when a .cmmap is open, that map.
+    private const string TileMapAsset = EditorIds.Tiles + ".map";
+
+    /// <summary>The map of a .tiles.json set aside while the Tiles editor shows a .cmmap.</summary>
+    private string _heldTilesMap = "";
+
+    private string? OpenMapPath => _activeAsset.GetValueOrDefault(TileMapAsset);
+
     partial void CaptureLevelArtState(ref object? snapshot);
     partial void RestoreLevelArtState(object? snapshot);
     partial void LoadWorkspaceLevels(IEnumerable<string> paths, List<string> errors);
@@ -46,7 +54,7 @@ public partial class MainWindow
     {
         object? snapshot = null;
         CaptureLevelArtState(ref snapshot);
-        return new(_spriteDataset.ToJson(), _tileMap.ToJson(), _legacyTileSet?.ToJson(), snapshot);
+        return new(_spriteDataset.ToJson(), _tileMap.ToJson(), OpenMapPath, _legacyTileSet?.ToJson(), snapshot);
     }
 
     private void RecordArt()
@@ -73,7 +81,8 @@ public partial class MainWindow
         var state = from.Pop();
         _spriteDataset = SpriteDataset.FromJson(state.Dataset);
         if (_loadedSpritesPath is { } path) _workspaceSprites[path] = _spriteDataset;
-        _tileMap = TileMap.FromJson(state.Map);
+        // A step taken while another map was open must not put that map into this one's file.
+        if (string.Equals(state.MapPath, OpenMapPath, StringComparison.OrdinalIgnoreCase)) _tileMap = TileMap.FromJson(state.Map);
         _legacyTileSet = state.LegacyTiles is { } legacy ? TileSet.FromJson(legacy) : null;
         _editingSprite = null;
         RestoreLevelArtState(state.Levels);
@@ -291,10 +300,11 @@ public partial class MainWindow
             var art = writes.Keys.Any(path => path.EndsWith(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase));
             WorkspaceTabs.SetDirty(EditorIds.Sprites, art);
             WorkspaceTabs.SetDirty(EditorIds.Palette, art);
-            WorkspaceTabs.SetDirty(EditorIds.Tiles, art || writes.Keys.Any(path => path.EndsWith(".tiles.json", StringComparison.OrdinalIgnoreCase)));
+            WorkspaceTabs.SetDirty(EditorIds.Tiles, art || writes.Keys.Any(path => path.EndsWith(".tiles.json", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".cmmap", StringComparison.OrdinalIgnoreCase)));
             WorkspaceTabs.SetDirty(EditorIds.Level, _deletedLevels.Count != 0 || writes.Keys.Any(path => path.EndsWith(".cmlevel", StringComparison.OrdinalIgnoreCase)));
             foreach (var group in _workspaceAssets.GroupBy(asset => asset.Value.Editor))
-                if (group.Key != EditorIds.Tiles) WorkspaceTabs.SetDirty(group.Key, group.Any(asset => writes.ContainsKey(asset.Key)));
+                if (group.Key is not (EditorIds.Tiles or TileMapAsset)) WorkspaceTabs.SetDirty(group.Key, group.Any(asset => writes.ContainsKey(asset.Key)));
         }
         catch (Exception error) when (AssetFileError(error))
         {

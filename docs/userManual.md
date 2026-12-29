@@ -1117,6 +1117,9 @@ Tiles shows the tiles from the workspace's sprite dataset. **Game tiles** return
 legacy map. **Legacy map** opens the working map from an imported `*.tiles.json` file. Expedition games still
 read those legacy maps. Use **Import .tiles.json** or **Export .tiles.json** to exchange them.
 
+Double-click a `.cmmap` file (the Level Generator writes them) to open that map. Painting or **Clear map** marks the
+Tiles tab with an asterisk, and saving the project writes the map back to its file.
+
 ### Tile matrix and test view
 
 1. Open a game with sprite art and select **Tiles**. Use the zoom slider to browse the matrix from 1? to 8?.

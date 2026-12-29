@@ -169,6 +169,7 @@ public partial class MainWindow
 
         if (_legacyTileSet is not null || DatasetTiles.Items(_spriteDataset).Length != 0) return;
         var format = CurrentTileFormat;
+        DetachWorkspaceAsset(TileMapAsset);
         _tileSet = new TileSet(format.TileWidth, format.TileHeight, format.Colors, 64);
         _tileMap = new TileMap(format.Columns * (_tileLevelBox!.IsChecked == true ? 3 : 1), format.Rows);
         BindTileModel();
@@ -262,11 +263,12 @@ public partial class MainWindow
             _tileFormatBox.SelectedItem = format;
             _legacyTileSet = tiles;
             _editingLegacyTiles = !_readingWorkspace;
+            DetachWorkspaceAsset(TileMapAsset);
             _tileSet = tiles;
             _tileMap = map;
             BindTileModel();
             TrackWorkspaceAsset(path, EditorIds.Tiles, () => System.Text.Json.JsonSerializer.Serialize(
-                new { Format = format.Name, Tiles = (_legacyTileSet ?? tiles).ToJson(), Map = _tileMap.ToJson() }));
+                new { Format = format.Name, Tiles = (_legacyTileSet ?? tiles).ToJson(), Map = OpenMapPath is null ? _tileMap.ToJson() : _heldTilesMap }));
             _tileStatus!.Text = "Loaded " + Path.GetFileName(path);
         }
         catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or FormatException or KeyNotFoundException or InvalidOperationException or ArgumentException or OverflowException)
