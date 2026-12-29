@@ -8,6 +8,7 @@ using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms;
+using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
 

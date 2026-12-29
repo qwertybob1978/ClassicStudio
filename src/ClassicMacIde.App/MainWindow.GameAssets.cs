@@ -6,7 +6,7 @@ using ClassicMacIde.Core.Platforms;
 
 namespace ClassicMacIde.App;
 
-/// <summary>Helpers shared by the Rules, Scene, Track and Charset tabs: toolbar parts, asset paths and opening asset files.</summary>
+/// <summary>Setting up the game asset editors, their asset paths and opening asset files.</summary>
 public partial class MainWindow
 {
     private void InitializeGameEditors()
@@ -52,45 +52,6 @@ public partial class MainWindow
             WorkspaceTabs.SelectedItem = found;
         }
     }
-
-    private static Button GameButton(string text, RoutedEventHandler handler)
-    {
-        var button = new Button { Content = text, Margin = new Thickness(2), Padding = new Thickness(8, 2, 8, 2) };
-        button.Click += handler;
-        return button;
-    }
-
-    private static TextBlock GameStatus()
-    {
-        var status = new TextBlock { Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = 520 };
-        status.SetResourceReference(TextBlock.ForegroundProperty, "Theme.MutedText");
-        return status;
-    }
-
-    private static TextBox GameJsonBox() => new()
-    {
-        AcceptsReturn = true,
-        AcceptsTab = true,
-        FontFamily = new System.Windows.Media.FontFamily("Consolas"),
-        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-        Width = 340,
-    };
-
-    private static DockPanel GameSidePanel(string title, TextBox json, Button apply)
-    {
-        var side = new DockPanel { Margin = new Thickness(4) };
-        var heading = new TextBlock { Text = title, Margin = new Thickness(4) };
-        DockPanel.SetDock(heading, Dock.Top);
-        side.Children.Add(heading);
-        DockPanel.SetDock(apply, Dock.Bottom);
-        side.Children.Add(apply);
-        side.Children.Add(json);
-        return side;
-    }
-
-    private static string GameAssetName(string text, string fallback) =>
-        System.Text.RegularExpressions.Regex.IsMatch(text, "^[A-Za-z_][A-Za-z0-9_]*$") ? text : fallback;
 
     /// <summary>The path for an asset file in the project's workspace (its kind's folder is created when the workspace has one).</summary>
     private string? GameAssetPath(string fileName, TextBlock status)

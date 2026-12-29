@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
+using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
 

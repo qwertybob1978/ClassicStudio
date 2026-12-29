@@ -11,6 +11,7 @@ using System.Windows.Threading;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
 using Microsoft.Win32;
+using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
 
