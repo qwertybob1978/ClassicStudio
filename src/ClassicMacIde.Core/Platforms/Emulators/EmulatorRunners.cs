@@ -413,9 +413,12 @@ public sealed class Box86Runner : IEmulatorRunner
 /// <summary>All known runners.</summary>
 public static class EmulatorRunners
 {
-    public static IReadOnlyList<IEmulatorRunner> All { get; } = [new Box86Runner(), new DosboxXRunner(), new PcemRunner(), new ViceRunner("c64"), new ViceRunner(PlatformFamily.UltimateId), new ViceRunner("c128"), new AppleWinRunner(), new WinUaeRunner(),
-        new ViceRunner(Source.ClassicComputers.Vic20Id), new AltirraRunner(), new FuseRunner(), new HatariRunner(), new ArcEmRunner(), new RpcEmuRunner(), new OpenMsxRunner(), new MesenRunner(), new MesenRunner(Source.Sega.SmsId), new MesenRunner(Source.Sega.GameGearId), new SameBoyRunner(), new RetroArchRunner(), new BlastEmRunner(),
-        .. Source.RetroMachines.All.Select(machine => new MachineRunner(machine))];
+    public static IReadOnlyList<IEmulatorRunner> All { get; } = Source.SourceRetroPlatform.IncludeModuleEntries<IEmulatorRunner>(
+    [new Box86Runner(), new DosboxXRunner(), new PcemRunner(), new ViceRunner("c64"), new ViceRunner(PlatformFamily.UltimateId), new ViceRunner("c128"), new AppleWinRunner(), new WinUaeRunner(),
+        new ViceRunner(Source.ClassicComputers.Vic20Id), new AltirraRunner(), new FuseRunner(), new HatariRunner(), new ArcEmRunner(), new RpcEmuRunner(), new OpenMsxRunner(), new MesenRunner(), new MesenRunner(Source.Sega.SmsId), new MesenRunner(Source.Sega.GameGearId), new SameBoyRunner(), new BlastEmRunner(),
+        .. Source.RetroMachines.All.Select(machine => new MachineRunner(machine))
+    ], Source.SourceRetroPlatform.RegisteredEntries(platform => platform.RetroArch)
+        .Select(entry => ((IEmulatorRunner)new RetroArchRunner(entry.Value), entry.Before)), runner => runner.Id);
 
     public static IEmulatorRunner? For(TargetProfile profile) => All.FirstOrDefault(runner => runner.Supports(profile));
 }

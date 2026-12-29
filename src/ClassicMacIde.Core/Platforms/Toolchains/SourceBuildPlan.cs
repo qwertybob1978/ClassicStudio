@@ -1,4 +1,4 @@
-using ClassicMacIde.Core.Profiles;
+﻿using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Toolchains;
 
@@ -500,10 +500,6 @@ public sealed record SourceBuildPlan(
             case Source.Sega.SmsId:
             case Source.Sega.GameGearId:
                 program = Source.Sega.PlanBuild(platformId, name, sources, projectDirectory, repositoryRoot, environment, steps, missing, post);
-                break;
-
-            case Source.Lynx.Id:
-                program = Source.Lynx.PlanBuild(name, sources, projectDirectory, repositoryRoot, environment, steps, missing, post);
                 break;
 
             default:

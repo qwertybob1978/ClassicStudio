@@ -1,4 +1,4 @@
-using ClassicMacIde.Core.Common;
+﻿using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Assets;
@@ -7,7 +7,7 @@ public static class EditorAssetExport
 {
     public static bool IsSupported(string platformId) =>
         Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.StaticAssetBudget is not null ||
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "c128" or "apple2" or "cpm-z80" or "atari8" or "zx-spectrum" or "atari-st" or "msx" or "archimedes" or "nes" or "sms" or "gamegear" or "megadrive" or "lynx" || Platforms.Source.RetroMachines.Includes(platformId);
+        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "c128" or "apple2" or "cpm-z80" or "atari8" or "zx-spectrum" or "atari-st" or "msx" or "archimedes" or "nes" or "sms" or "gamegear" or "megadrive" || Platforms.Source.RetroMachines.Includes(platformId);
 
     public static int StaticBudget(string platformId) =>
         Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.StaticAssetBudget ?? LegacyBudget(PlatformFamily.Base(platformId));
@@ -19,7 +19,7 @@ public static class EditorAssetExport
         "dos-x86" or "amiga" or "archimedes" => 128 * 1024,
         "c64" or "c128" => 16 * 1024,
         "apple2" => 6 * 1024,
-        "msx" or "lynx" => 8 * 1024,
+        "msx" => 8 * 1024,
         "nes" => 16 * 1024,
         // Constant data in ROM; the program area is 32 KB.
         "sms" or "gamegear" => 16 * 1024,

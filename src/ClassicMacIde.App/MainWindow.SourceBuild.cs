@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.Platforms;
@@ -15,7 +15,7 @@ public partial class MainWindow
 {
     private static readonly HashSet<string> SourcePlatformIds = new(StringComparer.Ordinal)
     {
-        "c64", "c64u", "apple2", "cpm-z80", "amiga", "atari8", "zx-spectrum", "vic20", "atari-st", "msx", "nes", "sms", "gamegear", "lynx", "megadrive", "archimedes", "riscpc", "dos-desktop", "amiga-desktop",
+        "c64", "c64u", "apple2", "cpm-z80", "amiga", "atari8", "zx-spectrum", "vic20", "atari-st", "msx", "nes", "sms", "gamegear", "megadrive", "archimedes", "riscpc", "dos-desktop", "amiga-desktop",
     };
 
     private bool IsSourcePlatform => _platform is SourceRetroPlatform { BuildPlanner: not null } ||

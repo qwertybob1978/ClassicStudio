@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -25,14 +25,14 @@ internal static class Pages
         foreach (var file in files) text.AppendLine($"- [{file}]({file}?raw=true)");
         text.AppendLine().AppendLine("## Run").AppendLine()
             .AppendLine($"Built for: {profile.DisplayName}.").AppendLine()
-            .AppendLine(HowToRun(job.Platform.Id, files)).AppendLine()
+            .AppendLine(HowToRun(job.Platform, files)).AppendLine()
             .AppendLine("## Source").AppendLine()
             .AppendLine($"In ClassicStudio choose **New Project > {job.Platform.DisplayName} > {title}**. " +
                         "The images hold only what that project builds: no ROMs and no system software of the machine's maker.");
         File.WriteAllText(Path.Combine(folder, "README.md"), text.ToString().ReplaceLineEndings("\n"));
     }
 
-    private static string HowToRun(string platform, List<string> files) => platform switch
+    private static string HowToRun(IRetroPlatform platform, List<string> files) => platform.Id switch
     {
         "mac" => "Insert the disk in a Macintosh or emulator that has started from your own System disk, and open the application.",
         "dos-x86" => "The `.img` is a data floppy. Write it to a disk, or in DOSBox: `imgmount a <file>.img -t floppy`, `a:`, then run the `.EXE`.",
@@ -54,9 +54,12 @@ internal static class Pages
         "zx-spectrum" => "Use the `.dsk` in a Spectrum +3, or load the `.tap` tape with `LOAD \"\"`.",
         "archimedes" or "riscpc" => "Insert the `.adf` disc and press Shift+Break, or open it and double-click the application.",
         "trs80" => "Insert the `.jv3` disk in drive 0 and reset.",
-        "nes" or "gameboy" or "sms" or "gamegear" or "lynx" or "megadrive" => "A cartridge image: load it in an emulator or a flash cartridge.",
+        "nes" or "gameboy" or "sms" or "gamegear" or "megadrive" => CartridgeInstructions,
+        _ when platform.UsesCartridgeImage => CartridgeInstructions,
         _ => "Load the image in the machine or its emulator.",
     };
+
+    private const string CartridgeInstructions = "A cartridge image: load it in an emulator or a flash cartridge.";
 
     private static string? FindPicture(string repository, string platform, string template, string slug)
     {

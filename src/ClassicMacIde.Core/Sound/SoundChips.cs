@@ -102,7 +102,6 @@ public static class SoundChips
         "nes" => ["nesapu"],
         "sms" or "gamegear" => ["sn76489"],
         "megadrive" => ["sn76496"],
-        "lynx" => ["mikey"],
         _ => [],
     };
 }

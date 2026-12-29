@@ -1,5 +1,6 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Assets;
@@ -10,7 +11,7 @@ public sealed record EntityScreen(string PlatformId, int Width, int Height);
 /// <summary>Compact C tables (entity types, paths, waves, patrols, boss phases) in 8.8 fixed point, scaled per platform.</summary>
 public static class EntityExporters
 {
-    private static readonly EntityScreen[] Screens =
+    public static IReadOnlyList<EntityScreen> SupportedScreens { get; } = SourceRetroPlatform.IncludeModuleEntries<EntityScreen>(
     [
         new("mac", 512, 342),
         new("dos-x86", 320, 200),
@@ -25,14 +26,11 @@ public static class EntityExporters
         new("nes", 256, 192),
         new("sms", 256, 192),
         new("gamegear", 160, 144),
-        new("lynx", 256, 192),
         new("megadrive", 256, 192),
-    ];
-
-    public static IReadOnlyList<EntityScreen> SupportedScreens => Screens;
+    ], SourceRetroPlatform.RegisteredEntries(platform => platform.AssetOptions.EntityScreen), screen => screen.PlatformId);
 
     public static EntityScreen ScreenFor(string platformId) =>
-        Screens.FirstOrDefault(s => s.PlatformId == PlatformFamily.Base(platformId))
+        SupportedScreens.FirstOrDefault(s => s.PlatformId == PlatformFamily.Base(platformId))
         ?? throw new ArgumentException($"The entity editor has no exporter for platform '{platformId}'.", nameof(platformId));
 
     /// <summary>

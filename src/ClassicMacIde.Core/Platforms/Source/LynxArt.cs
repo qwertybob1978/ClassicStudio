@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 
@@ -12,7 +12,7 @@ public static class LynxArt
 {
     public const string PaletteFile = "palette.cmspal";
     public const string HeaderFile = "lynx_palette.h";
-    public const string ModeId = "lynx";
+    public const string ModeId = Lynx.Id;
 
     /// <summary>The default colours in the order of retro_gfx.h.</summary>
     public static IReadOnlyList<ClassicMacRgbColor> DefaultColors { get; } =

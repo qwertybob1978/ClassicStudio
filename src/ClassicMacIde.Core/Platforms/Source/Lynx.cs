@@ -1,3 +1,4 @@
+﻿using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
@@ -12,8 +13,13 @@ namespace ClassicMacIde.Core.Platforms.Source;
 public static class Lynx
 {
     public const string Id = "lynx";
-    public const string Console = "lynx";
+    public const string Console = Id;
     public const string TextTemplateId = "text-screen";
+
+    internal const string Backend = "retro_gfx_lynx.c";
+    internal const string EmulatorCoreFile = "handy_libretro.dll";
+
+    internal static RetroArchCore EmulatorCore { get; } = new(Id, "retroarch-handy", "Handy (RetroArch)", EmulatorCoreFile);
 
     /// <summary>The portable games the console carries, each with its own view of the 256 x 192 playfield.</summary>
     public static IReadOnlyList<string> Games { get; } =
@@ -43,7 +49,79 @@ public static class Lynx
             hardware.Id, hardware.DisplayName, MacArchitecture.Mos6502, 160, 102, DisplayColorMode.Color, 4,
             TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true)
         { PlatformId = Id };
-        return new SourceRetroPlatform(meta, [profile], Main);
+        return new Module(meta, [profile]);
+    }
+
+    private sealed class Module(DescribedRetroPlatform meta, IReadOnlyList<TargetProfile> profiles)
+        : SourceRetroPlatform(meta, profiles, Main)
+    {
+        public override ISourceBuildPlanner BuildPlanner { get; } = new BuildPlannerStrategy();
+
+        public override bool UsesCartridgeImage => true;
+
+        public override PlatformSoundProfile SoundProfile { get; } = new("Atari Lynx", ["mikey"], "mikey", ExportsGameSound: true);
+
+        public override IReadOnlyList<SpriteEditorFormat> SpriteFormats => ArtFormats.Sprites;
+
+        public override IReadOnlyList<TileEditorFormat> TileFormats => ArtFormats.Tiles;
+
+        public override Func<string, IReadOnlyList<IndexedBitmap>, string> ExportTileArt => LynxSpriteExporters.SpritesC;
+
+        internal override (PaletteCapabilities Value, string? Before)? DefaultPalette => (MikeyPalette.Value, "mda");
+
+        internal override PlatformEditorSet EditorSet { get; } = new(Sprites: true, Tiles: true, Flow: false);
+
+        internal override int? StaticAssetBudget => 8 * 1024;
+
+        internal override SourceAssetOptions AssetOptions { get; } = new(
+            ByteSizedAssets: true, CompactGenerator: true, JoystickBindings: true,
+            Meshes: true, Animation: true, HexMaps: true, EntityScreen: (new(Lynx.Id, 256, 192), "megadrive"));
+
+        internal override PortableGameSupport PortableGame { get; } = new(
+            Backend, Offers, LynxProject.Add, new(LynxArt.DefaultColors, static (_, _) => { }, static (_, _, _) => [],
+                LynxArt.PaletteFile, LynxArt.HeaderFile, static text => LynxArt.Header(PaletteDocument.FromJson(text))));
+
+        internal override string BasicUnsupportedReason =>
+            "RetroBASIC has no Atari Lynx console yet, and the Lynx has no keyboard.";
+
+        internal override (RetroArchCore Value, string? Before)? RetroArch => (EmulatorCore, "blastem");
+
+        internal override IReadOnlyList<ToolDirectoryDefinition> ToolDefinitions =>
+        [
+            ToolDirectoryCatalog.Exe("retroarch", "RetroArch with the Handy core", "Atari Lynx",
+                @"Folder with retroarch.exe and cores\handy_libretro.dll (the Lynx emulator; no boot ROM needed).",
+                "RETROARCH", ["retroarch.exe"], root => ToolDirectoryCatalog.NonEmpty(ToolDirectoryCatalog.Local(root, "retroarch"))),
+        ];
+
+        internal override string ToolDefinitionsBefore => "sgdk";
+
+        protected override void AddProgramRuntime(Dictionary<string, string> files) => LynxProject.AddRuntime(files);
+    }
+
+    private static readonly Lazy<PaletteCapabilities> MikeyPalette = new(() =>
+        new(LynxArt.ModeId, "Atari Lynx (Mikey)", PaletteKind.CustomClut, 4, 16, 4096, true,
+            "16 of 4096 colours (4 bits per channel); the games' 16 logical colours, kept in palette.cmspal."));
+
+    private static class ArtFormats
+    {
+        internal static IReadOnlyList<SpriteEditorFormat> Sprites { get; } =
+        [
+            new(Id, "Lynx Suzy sprite 8x8 (15 colours and clear)", 8, 8, 16, RetroPalette.LynxGame),
+            new(Id, "Lynx Suzy sprite 16x16 (15 colours and clear)", 16, 16, 16, RetroPalette.LynxGame),
+        ];
+
+        internal static IReadOnlyList<TileEditorFormat> Tiles { get; } =
+        [
+            new(Id, "Lynx tiles 8x8 (15 colours and clear)", 8, 8, 16, 32, 24, RetroPalette.LynxGame),
+        ];
+    }
+
+    private sealed class BuildPlannerStrategy : ISourceBuildPlanner
+    {
+        public string Plan(string profileId, string name, IReadOnlyList<string> sources, string projectDirectory,
+            string repositoryRoot, Func<string, string?>? environment, List<string> missing,
+            List<ToolCommand> steps, List<Action> post) =>
+            PlanBuild(name, sources, projectDirectory, repositoryRoot, environment, steps, missing, post);
     }
 
     public static string Main(string templateId, string projectName)
@@ -75,7 +153,7 @@ public static class Lynx
     /// The build of the console profile: cl65 links the <c>.lnx</c> image with cc65's own cartridge header and boot
     /// loader, and the image for a flash cartridge or EPROM is written next to it. Returns the <c>.lnx</c> path.
     /// </summary>
-    internal static string PlanBuild(
+    private static string PlanBuild(
         string name, IReadOnlyList<string> sources, string projectDirectory, string repositoryRoot,
         Func<string, string?>? environment, List<ToolCommand> steps, List<string> missing, List<Action> post)
     {
@@ -87,8 +165,8 @@ public static class Lynx
             return program;
         }
 
-        var graphics = sources.Any(path => Path.GetFileName(path) == "retro_gfx_lynx.c");
-        var build = cc65.CreateBuild("lynx", sources, program, projectDirectory);
+        var graphics = sources.Any(path => Path.GetFileName(path) == Backend);
+        var build = cc65.CreateBuild(Id, sources, program, projectDirectory);
         // Optimised for speed, without inlining (-Oi): cc65 2.19 then emits a branch that is out of range.
         steps.Add(build with
         {

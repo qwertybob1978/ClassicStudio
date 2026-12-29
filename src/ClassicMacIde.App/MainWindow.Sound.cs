@@ -734,10 +734,11 @@ public partial class MainWindow
         _editorsShowAll = true;
         try
         {
-            string[] legacyPlatforms =
-                ["c64", "c64u", "amiga", "apple2", "dos-x86", "cpm-z80", "mac", "atari-st", "msx", "nes", "sms", "gamegear", "lynx", "megadrive", "archimedes"];
+            var legacyPlatforms = WithPortableGameModules(
+                ["c64", "c64u", "amiga", "apple2", "dos-x86", "cpm-z80", "mac", "atari-st", "msx",
+                    "nes", "sms", "gamegear", "megadrive", "archimedes"]);
             var modulePlatforms = RetroPlatformCatalog.BuiltInPlatforms.Where(platform => platform.SoundProfile is not null).Select(platform => platform.Id);
-            foreach (var id in legacyPlatforms.Concat(modulePlatforms))
+            foreach (var id in legacyPlatforms.Concat(modulePlatforms).Distinct(StringComparer.Ordinal))
             {
                 ApplyPlatform(DesignerPlatforms.For(id));
                 if ((_soundTab!.Visibility == Visibility.Visible) != SoundEditorAvailability.IsVisible(id))

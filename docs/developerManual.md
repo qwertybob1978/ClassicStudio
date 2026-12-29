@@ -1,4 +1,4 @@
-# ClassicStudio Developer Manual
+﻿# ClassicStudio Developer Manual
 
 ## Contents
 
@@ -201,20 +201,25 @@ the shared widget generator and links to the Macintosh and Amiga drivers.
 
 ### Add a platform module
 
-Use [Game Boy](../src/ClassicMacIde.Core/Platforms/Source/GameBoy.cs) as the example for a source platform.
-Keep its metadata and project behavior together and register one module in `RetroPlatformCatalog.CreateDefault`.
+Use [Game Boy](../src/ClassicMacIde.Core/Platforms/Source/GameBoy.cs) for a platform with its own project sources
+and [Atari Lynx](../src/ClassicMacIde.Core/Platforms/Source/Lynx.cs) for one that shares the portable C templates.
+Keep the metadata and project behavior together and register one module in `RetroPlatformCatalog.CreateDefault`.
 The wizard reads its versions, hardware and templates. Runtime callers use `RetroPlatformCatalog.FindBuiltIn`
 with the stored platform ID. Keep IDs stable for project and asset files.
 
-1. Extend `SourceRetroPlatform` with the platform's hardware and target profiles. Override the template and
-   source refresh hooks for platform-specific files. The shared project wrapper still handles the common template processing.
+1. Extend `SourceRetroPlatform` with the platform's hardware and target profiles. Override the source hooks
+   for a standalone generator. For shared portable games, supply the backend, template filter and game file
+   contributions through `PortableGameSupport`. Supply the text runtime through `AddProgramRuntime`.
+   The shared template and refresh paths assemble the project and apply any classic game art contribution.
 2. Attach an `ISourceBuildPlanner` for the toolchain. The shared planner discovers sources and reports missing
    source files. The toolchain strategy supplies its program path, commands, tool diagnostics and post-build actions.
-3. Declare the module's editor layout and its asset formats, palette modes, sound profile and tool definitions as
-   data. Supply a workspace detector or a format encoder where those capabilities need behavior. The shell reads
-   the same module data when it sets up the editors and export commands.
+3. Declare the editor layout, asset formats and limits, sound profile and tool definitions in the module.
+   Use `DefaultPalette` for a platform-wide palette and `PaletteModes` for hardware-specific modes with native
+   codecs. Supply a workspace detector or a format encoder where the editor needs behavior. Register a RetroArch
+   core through the module when it runs the cartridge. Use catalog capabilities for shell commands and exports.
 4. Verify the wizard, editor and toolchain paths for each hardware profile. Compare the project and build-plan
    snapshots, and lower the architecture comparison limit when the migration removes platform ID comparisons.
+   Extend the architecture guard to keep the new module's platform ID out of production callers.
 
 ### Build plan execution
 
