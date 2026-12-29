@@ -6,17 +6,39 @@ using ClassicMacIde.Core.Platforms;
 
 namespace ClassicMacIde.App;
 
-/// <summary>Helpers shared by the Rules, Scene, Track and Charset tabs: toolbar parts, asset paths and opening asset files.</summary>
-public partial class MainWindow
+/// <summary>Setting up the game asset editors, their asset paths and opening asset files.</summary>
+public partial class MainWindow : IEditorHost
 {
+    /// <summary>The editors that are classes of their own, in tab order.</summary>
+    private readonly List<IEditorPane> _panes = [];
+
+    /// <summary>Kept for the Config preview.</summary>
+    private CharsetPane? _charsetPane;
+
+    private void AddPane(IEditorPane pane)
+    {
+        WorkspaceTabs.Items.Add(pane.Tab);
+        _panes.Add(pane);
+    }
+
+    string? IEditorHost.ProjectFolder => ProjectFolder;
+    string IEditorHost.SourceFolder => ProjectSourceFolder;
+    string IEditorHost.PlatformId => _platform.Id;
+    string IEditorHost.AssetPlatformId => AssetPlatformId;
+    string? IEditorHost.AssetPath(string fileName, TextBlock status) => GameAssetPath(fileName, status);
+    string IEditorHost.ReadAsset(string path, string paneId) => ReadWorkspaceAsset(path, paneId);
+    void IEditorHost.TrackAsset(string path, string paneId, Func<string> read) => TrackWorkspaceAsset(path, paneId, read);
+    void IEditorHost.RefreshProjectTree() => RefreshProjectTree();
+    void IEditorHost.Show(string paneId) => WorkspaceTabs.SelectedItem = _panes.First(pane => pane.Id == paneId).Tab;
+
     private void InitializeGameEditors()
     {
-        InitializeRulesEditor();
-        InitializeSceneEditor();
-        InitializeTrackEditor();
+        AddPane(new RulesPane(this));
+        AddPane(new ScenePane(this));
+        AddPane(new TrackPane(this));
         InitializeLevelEditor();
         InitializeMarsEditors();
-        InitializeCharsetEditor();
+        AddPane(_charsetPane = new CharsetPane(this));
         InitializeMeshEditor();
         InitializeGeneratorEditor();
         InitializeConfigEditor();
@@ -28,17 +50,18 @@ public partial class MainWindow
     private void ApplyGameEditorTabs(EditorLayout layout)
     {
         RefreshAssetEditorProject();
-        ApplyCharsetEditor();
-        if (_rulesTab is not null) _rulesTab.Visibility = layout.Rules ? Visibility.Visible : Visibility.Collapsed;
-        if (_sceneTab is not null) _sceneTab.Visibility = layout.Scene ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var pane in _panes)
+        {
+            pane.FollowProject();
+            pane.Tab.Visibility = Show(pane.Shows(layout));
+        }
+
         if (_levelTab is not null) _levelTab.Visibility = Show(layout.Level);
         if (_techTab is not null) _techTab.Visibility = Show(layout.Tech);
         if (_unitTab is not null) _unitTab.Visibility = Show(layout.Unit);
         if (_terrainTab is not null) _terrainTab.Visibility = Show(layout.Terrain);
         if (_splitTab is not null) _splitTab.Visibility = Show(layout.Split);
         if (_manualTab is not null) _manualTab.Visibility = Show(layout.Manual);
-        if (_trackTab is not null) _trackTab.Visibility = layout.Track ? Visibility.Visible : Visibility.Collapsed;
-        if (_charsetTab is not null) _charsetTab.Visibility = layout.Charset ? Visibility.Visible : Visibility.Collapsed;
         if (_meshTab is not null) _meshTab.Visibility = layout.Mesh ? Visibility.Visible : Visibility.Collapsed;
         if (_generatorTab is not null) _generatorTab.Visibility = layout.Generator ? Visibility.Visible : Visibility.Collapsed;
         if (_configTab is not null) _configTab.Visibility = layout.Config ? Visibility.Visible : Visibility.Collapsed;
@@ -52,45 +75,6 @@ public partial class MainWindow
             WorkspaceTabs.SelectedItem = found;
         }
     }
-
-    private static Button GameButton(string text, RoutedEventHandler handler)
-    {
-        var button = new Button { Content = text, Margin = new Thickness(2), Padding = new Thickness(8, 2, 8, 2) };
-        button.Click += handler;
-        return button;
-    }
-
-    private static TextBlock GameStatus()
-    {
-        var status = new TextBlock { Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = 520 };
-        status.SetResourceReference(TextBlock.ForegroundProperty, "Theme.MutedText");
-        return status;
-    }
-
-    private static TextBox GameJsonBox() => new()
-    {
-        AcceptsReturn = true,
-        AcceptsTab = true,
-        FontFamily = new System.Windows.Media.FontFamily("Consolas"),
-        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-        Width = 340,
-    };
-
-    private static DockPanel GameSidePanel(string title, TextBox json, Button apply)
-    {
-        var side = new DockPanel { Margin = new Thickness(4) };
-        var heading = new TextBlock { Text = title, Margin = new Thickness(4) };
-        DockPanel.SetDock(heading, Dock.Top);
-        side.Children.Add(heading);
-        DockPanel.SetDock(apply, Dock.Bottom);
-        side.Children.Add(apply);
-        side.Children.Add(json);
-        return side;
-    }
-
-    private static string GameAssetName(string text, string fallback) =>
-        System.Text.RegularExpressions.Regex.IsMatch(text, "^[A-Za-z_][A-Za-z0-9_]*$") ? text : fallback;
 
     /// <summary>The path for an asset file in the project's workspace (its kind's folder is created when the workspace has one).</summary>
     private string? GameAssetPath(string fileName, TextBlock status)
@@ -116,6 +100,14 @@ public partial class MainWindow
                 if (!_readingWorkspace) WorkspaceTabs.SelectedItem = _tilesTab;
                 return true;
             }
+
+            var extension = Path.GetExtension(path);
+            if (_panes.FirstOrDefault(pane => pane.Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase)) is { } owner)
+            {
+                owner.Open(path);
+                return true;
+            }
+
             switch (Path.GetExtension(path).ToLowerInvariant())
             {
                 case ".cmdata": OpenDataAsset(path); return true;
@@ -124,13 +116,9 @@ public partial class MainWindow
                 case ".cmanim": OpenAnimationAsset(path); return true;
                 case ".cments": OpenEntityAsset(path); return true;
                 case ".cmsound": OpenSoundAsset(path); return true;
-                case ".cmrules": OpenRulesPack(path); return true;
-                case ".cmscene": OpenSceneDocument(path); return true;
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case TechDocument.FileExtension: OpenTech(path); return true;
                 case UnitDocument.FileExtension: OpenUnit(path); return true;
-                case ".cmtrack": OpenTrackDocument(path); return true;
-                case ".cmchars": OpenCharset(path); return true;
                 case TerrainDocument.FileExtension: OpenTerrain(path); return true;
                 case SplitScreenDocument.FileExtension: OpenSplitScreen(path); return true;
                 case ManualDocument.FileExtension: OpenManual(path); return true;

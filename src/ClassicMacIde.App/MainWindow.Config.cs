@@ -11,6 +11,7 @@ using System.Windows.Threading;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
 using Microsoft.Win32;
+using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
 
@@ -187,7 +188,7 @@ public partial class MainWindow
         {
             BuildConfigMatrix();
             _configPreview.Settings = _config.Settings;
-            _configPreview.Charset = _charset;
+            _configPreview.Charset = _charsetPane!.Document;
             _configPreview.InvalidateVisual();
             var errors = _config.Validate(AssetPlatformId);
             var warnings = _config.PortabilityWarnings(AssetPlatformId);

@@ -69,6 +69,7 @@ Two test classes under `tests/ClassicMacIde.Core.Tests/Snapshots` guard a restru
   `CMS_SNAPSHOT_DETAILS=<folder>` writes the digest of every file, to find the one that differs.
 - `ArchitectureTests` holds limits that only go down: the number of `MainWindow` partial files and the number of places
   that compare a platform id with a string. Lower a limit in the commit that lowers the count.
+- It also keeps [editor panes](#editor-panes) free of `MainWindow`.
 - The same class rejects new two-way dependencies between Core namespaces and any `.cs` file in the root of
   `src/ClassicMacIde.Core`: new code goes into a folder (see [Architecture](#architecture)).
 
@@ -623,6 +624,23 @@ so an editor can move out of `MainWindow` without changing the records.
 `.Serial`, `.Panes`, `.Edit`, `.History`, `.Settings`, `.Zoom`, and `.Startup`.
 Do not name a file `*.Designer.cs`; the compiler treats it as generated code.
 
+### Editor panes
+
+Asset editors are moving out of `MainWindow` into classes of their own. A pane implements `IEditorPane` (its
+`EditorIds` value, file extensions, tab, `Shows(EditorLayout)`, `Open(path)` and, when it follows the project's
+platform, `FollowProject()`) and reaches the window only through `IEditorHost`: project and source folder, platform,
+asset paths, reading and tracking workspace assets, the project tree and bringing its tab forward. Controls come from
+the static `PaneControls`. A pane class must not reference `MainWindow` (`ArchitectureTests`).
+
+`InitializeGameEditors` (`MainWindow.GameAssets.cs`) registers panes with `AddPane`; the order of the calls, among the
+editors that are still partial classes, is the tab order. `OpenGameAsset` asks the registered panes before its own
+extension switch, and `ApplyGameEditorTabs` calls `FollowProject` and sets each pane's visibility. A pane's tab header
+must be mapped to its id in `DockWorkspace.TabIds`. What another editor needs from a pane is a public member of the
+pane (the Config preview reads `CharsetPane.Document`).
+
+To move an editor, add to `IEditorHost` only what it needs, implement it in `MainWindow.GameAssets.cs`, lower
+`MainWindowFiles` and run the editor records after each editor.
+
 ## MCP server for AI assistants
 
 `ClassicStudio.Mcp` (project `src/ClassicMacIde.Mcp`) is a small Model Context
@@ -1151,11 +1169,10 @@ with their saved text once, when idle, and marks the changed tabs. A new editor 
 
 ### Rules, Scene, Track and Charset editors
 
-Each has a Core model with versioned JSON, validation and C export (`Core/Assets`), and a tab built in code in its own
-`MainWindow.<Name>.cs`; `ApplyGameEditorTabs` (`MainWindow.GameAssets.cs`) is the single visibility hook and
-`InitializeGameEditors` the single init. Shared helpers (`GameButton`, `GameAssetPath`, `OpenGameAsset`) are in
-`MainWindow.GameAssets.cs`; the canvases are in `GameEditorControls.cs`. Files save through `GameWorkspace.EnsureAssetPath`,
-which creates the asset kind's folder on demand in a scaffolded workspace.
+Each has a Core model with versioned JSON, validation and C export (`Core/Assets`) and is an editor pane (see
+[Editor panes](#editor-panes)): `RulesPane`, `ScenePane`, `TrackPane` and `CharsetPane`. The canvases are in
+`GameEditorControls.cs`. Files save through `GameWorkspace.EnsureAssetPath`, which creates the asset kind's folder on
+demand in a scaffolded workspace.
 
 | Editor | Model | File | Folder | Check |
 |---|---|---|---|---|

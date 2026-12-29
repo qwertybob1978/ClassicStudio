@@ -16,96 +16,11 @@ public partial class MainWindow
 
     private string? AssetHardwareId => (TargetProfileSelector.SelectedItem as TargetProfile)?.Id;
 
-    private static DockPanel AssetEditorLayout(FrameworkElement content, TextBlock status, params UIElement[] commands)
-    {
-        var root = new DockPanel { Margin = new Thickness(5) };
-        var toolbar = new WrapPanel();
-        foreach (var command in commands) toolbar.Children.Add(command);
-        DockPanel.SetDock(toolbar, Dock.Top);
-        DockPanel.SetDock(status, Dock.Bottom);
-        root.Children.Add(toolbar);
-        root.Children.Add(status);
-        root.Children.Add(content);
-        return root;
-    }
-
-    private static StackPanel AssetPane() => new() { Margin = new Thickness(7) };
-
     private void RegisterAssetPane(string id, FrameworkElement pane)
     {
         var scrolling = new ScrollViewer { Content = pane, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         WorkspaceTabs.RegisterTool(id, PanelPlacement.Info(id).Title, scrolling);
     }
-
-    private static Binding AssetBinding(string path) => new(path)
-    {
-        UpdateSourceTrigger = UpdateSourceTrigger.LostFocus,
-        ValidatesOnExceptions = true,
-        NotifyOnValidationError = true,
-    };
-
-    private static DataGrid AssetGrid(bool readOnly, params (string Title, string Path)[] columns)
-    {
-        var grid = new DataGrid
-        {
-            AutoGenerateColumns = false,
-            CanUserAddRows = false,
-            CanUserDeleteRows = false,
-            SelectionUnit = DataGridSelectionUnit.FullRow,
-            SelectionMode = DataGridSelectionMode.Single,
-            IsReadOnly = readOnly,
-            MinHeight = 75,
-            Margin = new Thickness(0, 3, 0, 3),
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-        };
-        foreach (var (title, path) in columns)
-            grid.Columns.Add(new DataGridTextColumn { Header = title, Binding = AssetBinding(path), Width = new(1, DataGridLengthUnitType.Star) });
-        return grid;
-    }
-
-    private static void AssetField(Panel pane, string title, string property, Action changed, string? tip = null, IEnumerable<string>? options = null, bool toggle = false)
-    {
-        var row = new DockPanel { Margin = new Thickness(0, 2, 0, 2), ToolTip = tip };
-        var label = new TextBlock { Text = title, Width = 104, VerticalAlignment = VerticalAlignment.Center };
-        row.Children.Add(label);
-        if (options is not null)
-        {
-            var choice = new ComboBox { ItemsSource = options };
-            choice.SetBinding(SelectorProperty, new Binding(property) { UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
-            choice.DropDownClosed += (_, _) => changed();
-            row.Children.Add(choice);
-        }
-        else if (toggle)
-        {
-            var check = new CheckBox { VerticalAlignment = VerticalAlignment.Center };
-            check.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, property);
-            check.Click += (_, _) => changed();
-            row.Children.Add(check);
-        }
-        else
-        {
-            var field = new TextBox { MinWidth = 45 };
-            field.SetBinding(TextBox.TextProperty, AssetBinding(property));
-            field.LostKeyboardFocus += (_, _) => changed();
-            field.KeyDown += (_, e) =>
-            {
-                if (e.Key != System.Windows.Input.Key.Enter) return;
-                field.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
-                changed();
-                e.Handled = true;
-            };
-            row.Children.Add(field);
-        }
-        pane.Children.Add(row);
-    }
-
-    private static DependencyProperty SelectorProperty => System.Windows.Controls.Primitives.Selector.SelectedItemProperty;
-
-    private static void AssetHeading(Panel pane, string value) =>
-        pane.Children.Add(new TextBlock { Text = value, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 2) });
-
-    private static void AssetEditCommitted(DataGrid grid, Action refresh) =>
-        grid.CellEditEnding += (_, _) => grid.Dispatcher.BeginInvoke(refresh, System.Windows.Threading.DispatcherPriority.Background);
 
     private void AssetEditorAction(TextBlock status, Action action)
     {

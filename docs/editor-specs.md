@@ -12,7 +12,7 @@ Read before you start: `AGENTS.md`, `docs/developerManual.md`, and these referen
 | C exporters | `src/ClassicMacIde.Core/Assets/AssetExporters.cs`, `HexMapExporters.cs`, `EntityExporters.cs` |
 | Editor registration and per-platform capability | `src/ClassicMacIde.Core/Platforms/EditorLayout.cs` (`EditorIds`, `EditorLayouts`, `GameProfile`) |
 | Panel placement and relevance | `src/ClassicMacIde.Core/Platforms/DockLayout.cs`, `PanelPlacement.cs`, `IdeWindows.cs` |
-| WPF tab, canvas control, toolbar | `src/ClassicMacIde.App/MainWindow.Track.cs`, `MainWindow.Charset.cs`, `GameEditorControls.cs` |
+| WPF tab, canvas control, toolbar | `src/ClassicMacIde.App/TrackPane.cs`, `CharsetPane.cs` (`IEditorPane`), `GameEditorControls.cs` |
 | Opening files by extension, tab-to-editor map | `MainWindow.GameAssets.cs`, `DockWorkspace.cs` (`TabIds`) |
 | Game runtime C API | `src/ClassicMacIde.Core/Platforms/Source/Games/retro_gfx.h` and the per-platform `retro_gfx_*.c` backends |
 | Tests for an editor | `tests/ClassicMacIde.Core.Tests/GameEditorsTests.cs`, `EditorLayoutTests.cs`, `DockLayoutTests.cs` |
@@ -33,11 +33,11 @@ Read before you start: `AGENTS.md`, `docs/developerManual.md`, and these referen
 4. **Docking**: add the editor to `EditorPanels`/`PanelGroup` in `DockLayout.cs` (World group for level and world editors,
    Art for drawing editors), add side panes (inspector, palette of parts) to `PanelPlacement` (zone, preferred size,
    relevance: shown only while this editor is in front, reachable from the Window menu through `IdeWindows`).
-5. **WPF**: `src/ClassicMacIde.App/MainWindow.<Name>.cs` (a `partial class MainWindow`, a `TabItem`, an
-   `Initialize<Name>Editor()` called where the other editors are initialised), a canvas control in `GameEditorControls.cs`
-   style, toolbar buttons via `GameButton(...)`, a status line via `GameStatus()`; map the tab header in
-   `DockWorkspace.TabIds`; open by extension in `MainWindow.GameAssets.cs`; add the Editors menu entry
-   (`MainWindow.EditorsMenu.cs`).
+5. **WPF**: an editor pane, `src/ClassicMacIde.App/<Name>Pane.cs` (implements `IEditorPane`, reaches the window only
+   through `IEditorHost`, and is registered with `AddPane` in `InitializeGameEditors`; see "Editor panes" in the
+   developer manual), a canvas control in `GameEditorControls.cs` style, toolbar buttons via `GameButton(...)` and a
+   status line via `GameStatus()` (`PaneControls`); map the tab header in `DockWorkspace.TabIds`; add the Editors menu
+   entry (`MainWindow.EditorsMenu.cs`). Do not add a `MainWindow` partial class.
 6. **Project tree and Help**: show the asset folder `assets/<kind>/` (see `GameWorkspace`), and list the new topic in
    `HelpIndex`/`HelpLibrary` and the embedded docs in `ClassicMacIde.App.csproj` if you add a document file.
 7. **Runtime C module** under `src/ClassicMacIde.Core/Platforms/Source/Games/` (sections 2.5, 3.5, 4.4), embedded like

@@ -6,6 +6,7 @@ using System.Windows.Media.Imaging;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
+using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
 
