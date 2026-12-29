@@ -81,16 +81,16 @@ public sealed partial class Binder
 
                     break;
                 case ProcedureStmt syntax:
-                {
-                    var procedure = new ProcedureSymbol(syntax);
-                    var key = syntax.Name.ToUpperInvariant();
-                    if (Builtins.IsReserved(key)) Error(syntax.Pos, $"{syntax.Name} is a built-in name.");
-                    if (!_procedures.TryAdd(key, procedure)) Error(syntax.Pos, $"{syntax.Name} is defined twice.");
-                    procedure.CName = Unique((syntax.IsFunction ? "f_" : "s_") + syntax.Name.ToLowerInvariant());
-                    procedure.Scope = new ScopeSymbol { Procedure = procedure, Body = syntax.Body };
-                    _program.Procedures.Add(procedure);
-                    break;
-                }
+                    {
+                        var procedure = new ProcedureSymbol(syntax);
+                        var key = syntax.Name.ToUpperInvariant();
+                        if (Builtins.IsReserved(key)) Error(syntax.Pos, $"{syntax.Name} is a built-in name.");
+                        if (!_procedures.TryAdd(key, procedure)) Error(syntax.Pos, $"{syntax.Name} is defined twice.");
+                        procedure.CName = Unique((syntax.IsFunction ? "f_" : "s_") + syntax.Name.ToLowerInvariant());
+                        procedure.Scope = new ScopeSymbol { Procedure = procedure, Body = syntax.Body };
+                        _program.Procedures.Add(procedure);
+                        break;
+                    }
             }
         }
     }
@@ -245,22 +245,22 @@ public sealed partial class Binder
             switch (statement)
             {
                 case LabelStmt label:
-                {
-                    var info = new LabelInfo(label, blocks, order++) { DataIndex = _dataAt.GetValueOrDefault(label) };
-                    if (!_scope.Labels.TryAdd(label.Label, info))
                     {
-                        var other = _scope.Labels[label.Label].Statement.Pos;
-                        Error(label.Pos, $"{label.Label} is already used in {Path.GetFileName(other.File)} line {other.Line}.");
-                    }
+                        var info = new LabelInfo(label, blocks, order++) { DataIndex = _dataAt.GetValueOrDefault(label) };
+                        if (!_scope.Labels.TryAdd(label.Label, info))
+                        {
+                            var other = _scope.Labels[label.Label].Statement.Pos;
+                            Error(label.Pos, $"{label.Label} is already used in {Path.GetFileName(other.File)} line {other.Line}.");
+                        }
 
-                    if (label.Numbered && long.TryParse(label.Label, out var number))
-                    {
-                        if (number < last) _diagnostics.Warning(label.Pos, $"Line number {number} is lower than {last}: lines run in the order they are written.");
-                        last = number;
-                    }
+                        if (label.Numbered && long.TryParse(label.Label, out var number))
+                        {
+                            if (number < last) _diagnostics.Warning(label.Pos, $"Line number {number} is lower than {last}: lines run in the order they are written.");
+                            last = number;
+                        }
 
-                    break;
-                }
+                        break;
+                    }
 
                 case IfStmt conditional:
                     foreach (var branch in conditional.Branches) Block(branch.Body, ref order, ref last);
@@ -324,20 +324,20 @@ public sealed partial class Binder
         switch (statement)
         {
             case AssignStmt assign:
-            {
-                var value = Bind(assign.Value);
-                if (BindTarget(assign.Target, value) is { } target) CheckAssign(target, assign.Value, assign.Pos);
-                break;
-            }
+                {
+                    var value = Bind(assign.Value);
+                    if (BindTarget(assign.Target, value) is { } target) CheckAssign(target, assign.Value, assign.Pos);
+                    break;
+                }
 
             case MidAssignStmt mid:
-            {
-                Numeric(mid.Start);
-                if (mid.Count is not null) Numeric(mid.Count);
-                Text(mid.Value);
-                if (BindTarget(mid.Target, null) is { } target && !target.IsString) Error(mid.Pos, "MID$ changes a string variable.");
-                break;
-            }
+                {
+                    Numeric(mid.Start);
+                    if (mid.Count is not null) Numeric(mid.Count);
+                    Text(mid.Value);
+                    if (BindTarget(mid.Target, null) is { } target && !target.IsString) Error(mid.Pos, "MID$ changes a string variable.");
+                    break;
+                }
 
             case SelectStmt select:
                 BindSelect(select);
@@ -352,12 +352,12 @@ public sealed partial class Binder
                 BindMethod(method);
                 break;
             case PropertyAssignStmt property:
-            {
-                var value = Bind(property.Value);
-                BindProperty(property.Target, assigned: true);
-                if (property.Target.IsString != value.IsString) Error(property.Value.Pos, $"Type mismatch: {(property.Target.IsString ? "a string" : "a number")} is needed.");
-                break;
-            }
+                {
+                    var value = Bind(property.Value);
+                    BindProperty(property.Target, assigned: true);
+                    if (property.Target.IsString != value.IsString) Error(property.Value.Pos, $"Type mismatch: {(property.Target.IsString ? "a string" : "a number")} is needed.");
+                    break;
+                }
 
             case OpenStmt open:
                 BindOpen(open);
@@ -445,12 +445,12 @@ public sealed partial class Binder
                 if (!_boundConstants.Contains(constants)) BindConst(constants);
                 break;
             case SwapStmt swap:
-            {
-                var left = BindTarget(swap.Left, null);
-                var right = BindTarget(swap.Right, null);
-                if (left is { } a && right is { } b && a != b) Error(swap.Pos, "SWAP needs two variables of the same type.");
-                break;
-            }
+                {
+                    var left = BindTarget(swap.Left, null);
+                    var right = BindTarget(swap.Right, null);
+                    if (left is { } a && right is { } b && a != b) Error(swap.Pos, "SWAP needs two variables of the same type.");
+                    break;
+                }
 
             case EraseStmt erase:
                 foreach (var array in erase.Arrays)
@@ -1151,20 +1151,20 @@ public sealed partial class Binder
                 UsesFiles(name.Pos);
                 break;
             case "HAS" or "PLATFORM":
-            {
-                var text = arguments[0].ConstantText;
-                if (text is null)
                 {
-                    Error(name.Pos, $"{builtin.Name} takes a name in quotes.");
-                    return;
-                }
+                    var text = arguments[0].ConstantText;
+                    if (text is null)
+                    {
+                        Error(name.Pos, $"{builtin.Name} takes a name in quotes.");
+                        return;
+                    }
 
-                var has = builtin.Name == "HAS";
-                var result = has ? _program.Target.Has(text) : _program.Target.IsPlatform(text);
-                if (result is null) Error(arguments[0].Pos, has ? BasicTargets.UnknownCapability(text) : BasicTargets.UnknownPlatform(text));
-                name.Constant = result == true ? -1 : 0;
-                break;
-            }
+                    var has = builtin.Name == "HAS";
+                    var result = has ? _program.Target.Has(text) : _program.Target.IsPlatform(text);
+                    if (result is null) Error(arguments[0].Pos, has ? BasicTargets.UnknownCapability(text) : BasicTargets.UnknownPlatform(text));
+                    name.Constant = result == true ? -1 : 0;
+                    break;
+                }
 
             case "TIMER":
                 if (!_program.Target.Has("timer")!.Value)

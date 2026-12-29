@@ -44,7 +44,9 @@ public sealed class LevelDocumentTests
     {
         var level = new LevelDocument
         {
-            Width = 3, Height = 2, GridValidation = true,
+            Width = 3,
+            Height = 2,
+            GridValidation = true,
             Tiles = [new("floor", 32), new("wall", 35, Solid: true), new("dot", 46, Collectible: true)],
             Cells = [0, 1, 2, 0, 1, 2],
             Objects = [new("player", 0, 0, PlayerStart: true), new("ghost", 1, 1, Start: true)],

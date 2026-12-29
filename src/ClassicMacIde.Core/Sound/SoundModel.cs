@@ -42,8 +42,13 @@ public sealed class SoundEffect
 
     public SoundInstrument ToInstrument() => new()
     {
-        Name = Name, Waveform = Waveform, AttackMs = AttackMs, DecayMs = DecayMs,
-        Sustain = Sustain, ReleaseMs = ReleaseMs, PulseWidth = PulseWidth,
+        Name = Name,
+        Waveform = Waveform,
+        AttackMs = AttackMs,
+        DecayMs = DecayMs,
+        Sustain = Sustain,
+        ReleaseMs = ReleaseMs,
+        PulseWidth = PulseWidth,
     };
 }
 

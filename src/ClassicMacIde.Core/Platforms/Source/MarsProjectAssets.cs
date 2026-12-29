@@ -174,9 +174,9 @@ public static class MarsProjectAssets
                 !table.Rows.Select(row => row[0]).ToHashSet(StringComparer.Ordinal).SetEquals(actual.Rows.Select(row => row[0])))
                 throw new InvalidDataException($"Keep the columns and row IDs of '{table.Name}'.");
             foreach (var row in actual.Rows)
-            for (var i = 0; i < row.Count; i++)
-                if (table.Columns[i].IsInteger && (!DataSet.TryParseInteger(row[i], out var value) || value < table.Columns[i].Min || value > table.Columns[i].Max))
-                    throw new InvalidDataException($"{table.Name}: '{table.Columns[i].Name}' is out of range.");
+                for (var i = 0; i < row.Count; i++)
+                    if (table.Columns[i].IsInteger && (!DataSet.TryParseInteger(row[i], out var value) || value < table.Columns[i].Min || value > table.Columns[i].Max))
+                        throw new InvalidDataException($"{table.Name}: '{table.Columns[i].Name}' is out of range.");
         }
 
         var expectedIds = MarsContent.Tech(edition).Nodes.Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
@@ -287,10 +287,10 @@ public static class MarsProjectAssets
                     starts[team] = o.Y * level.Width + o.X;
                 }
                 for (var y = o.Y; y < o.Y + bp.Height; y++)
-                for (var x = o.X; x < o.X + bp.Width; x++)
-                    if (x >= level.Width || y >= level.Height || terrain[y * level.Width + x] is 5 or 6 ||
-                        !occupied.Add(y * level.Width + x))
-                        throw new InvalidDataException($"{level.Name}: {o.Kind} at {o.X},{o.Y} has an obstructed footprint.");
+                    for (var x = o.X; x < o.X + bp.Width; x++)
+                        if (x >= level.Width || y >= level.Height || terrain[y * level.Width + x] is 5 or 6 ||
+                            !occupied.Add(y * level.Width + x))
+                            throw new InvalidDataException($"{level.Name}: {o.Kind} at {o.X},{o.Y} has an obstructed footprint.");
                 mapText.Append(CultureInfo.InvariantCulture, $"    {{ {id}, {team}, {o.X}, {o.Y} }},\n");
             }
             mapText.Append($"}};\nstatic const MarsOreSetup {level.Name}_ore[] = {{\n");
@@ -368,12 +368,12 @@ public static class MarsProjectAssets
             var extent = bp.Width * bp.Height;
             var compactStamp = edition.Compact || edition.Id == "ultimate" && !edition.Large;
             for (var team = 0; team < (compactStamp ? 1 : 2); team++)
-            for (var tile = 0; tile < (compactStamp ? 1 : extent); tile++)
-            {
-                var mini = compactStamp && extent > 1 ? Downsample(centered) : centered;
-                artRows.Add(Cell(team != 0 ? hostile : mini, tile % bp.Width * unitCell, tile / bp.Width * unitCell, team != 0));
-                large?.Add(node.Id, 0, tile % bp.Width, tile / bp.Width, team != 0, bp.Width, bp.Height);
-            }
+                for (var tile = 0; tile < (compactStamp ? 1 : extent); tile++)
+                {
+                    var mini = compactStamp && extent > 1 ? Downsample(centered) : centered;
+                    artRows.Add(Cell(team != 0 ? hostile : mini, tile % bp.Width * unitCell, tile / bp.Width * unitCell, team != 0));
+                    large?.Add(node.Id, 0, tile % bp.Width, tile / bp.Width, team != 0, bp.Width, bp.Height);
+                }
             artText.Append(CultureInfo.InvariantCulture, $"    {{ {first}, {(compactStamp ? first : first + extent)} }},\n");
         }
         artText.Append("};\n");
@@ -465,13 +465,13 @@ public static class MarsProjectAssets
     {
         var runs = new List<byte>();
         for (var row = 0; row < tiles.Length; row += width)
-        for (var x = 0; x < width;)
-        {
-            var length = 1;
-            while (length < 16 && x + length < width && tiles[row + x + length] == tiles[row + x]) length++;
-            runs.Add((byte)((length - 1) << 4 | tiles[row + x]));
-            x += length;
-        }
+            for (var x = 0; x < width;)
+            {
+                var length = 1;
+                while (length < 16 && x + length < width && tiles[row + x + length] == tiles[row + x]) length++;
+                runs.Add((byte)((length - 1) << 4 | tiles[row + x]));
+                x += length;
+            }
 
         return [.. runs];
     }
@@ -516,14 +516,14 @@ public static class MarsProjectAssets
     {
         var result = new IndexedBitmap(8, 8, 16);
         for (var y = 0; y < 8; y++)
-        for (var x = 0; x < 8; x++)
-        {
-            var ink = 0;
-            for (var dy = 0; dy < source.Height / 8 && ink == 0; dy++)
-            for (var dx = 0; dx < source.Width / 8 && ink == 0; dx++)
-                ink = source.Get(x * source.Width / 8 + dx, y * source.Height / 8 + dy);
-            result.Set(x, y, ink);
-        }
+            for (var x = 0; x < 8; x++)
+            {
+                var ink = 0;
+                for (var dy = 0; dy < source.Height / 8 && ink == 0; dy++)
+                    for (var dx = 0; dx < source.Width / 8 && ink == 0; dx++)
+                        ink = source.Get(x * source.Width / 8 + dx, y * source.Height / 8 + dy);
+                result.Set(x, y, ink);
+            }
         return result;
     }
 
@@ -560,12 +560,12 @@ public static class MarsProjectAssets
             {
                 var pixels = new int[32];
                 for (var y = 0; y < 8; y++)
-                for (var x = 0; x < 4; x++)
-                {
-                    int ink = image.Get(column * 16 + (cell & 1) * 8 + x * 2, row * 16 + (cell >> 1) * 8 + y) & 15;
-                    if (enemy) ink = ink switch { 13 => 2, 5 => 9, 14 => 10, _ => ink };
-                    pixels[y * 4 + x] = ink;
-                }
+                    for (var x = 0; x < 4; x++)
+                    {
+                        int ink = image.Get(column * 16 + (cell & 1) * 8 + x * 2, row * 16 + (cell >> 1) * 8 + y) & 15;
+                        if (enemy) ink = ink switch { 13 => 2, 5 => 9, 14 => 10, _ => ink };
+                        pixels[y * 4 + x] = ink;
+                    }
 
                 // Three colours and black per cell: the most used win, the others take the nearest of them.
                 var chosen = pixels.Where(p => p != 0).GroupBy(p => p).OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
@@ -574,13 +574,13 @@ public static class MarsProjectAssets
                 screen[cell] = (byte)(chosen[0] << 4 | chosen[1]);
                 color[cell] = (byte)chosen[2];
                 for (var y = 0; y < 8; y++)
-                for (var x = 0; x < 4; x++)
-                {
-                    var ink = pixels[y * 4 + x];
-                    var code = ink == 0 ? 0 : chosen.IndexOf(ink) + 1;
-                    if (code == 0 && ink != 0) code = Enumerable.Range(0, 3).MinBy(i => Distance(chosen[i], ink)) + 1;
-                    bitmap[cell * 8 + y] |= (byte)(code << (6 - x * 2));
-                }
+                    for (var x = 0; x < 4; x++)
+                    {
+                        var ink = pixels[y * 4 + x];
+                        var code = ink == 0 ? 0 : chosen.IndexOf(ink) + 1;
+                        if (code == 0 && ink != 0) code = Enumerable.Range(0, 3).MinBy(i => Distance(chosen[i], ink)) + 1;
+                        bitmap[cell * 8 + y] |= (byte)(code << (6 - x * 2));
+                    }
             }
 
             _data.AddRange(bitmap);
@@ -616,14 +616,14 @@ public static class MarsProjectAssets
         var color = Enumerable.Range(1, 7).MaxBy(ink => counts[ink]);
         var glyph = new byte[8];
         for (var y = 0; y < 8; y++)
-        for (var x = 0; x < 8; x += 2)
-        {
-            var first = pixels[y * 8 + x];
-            var second = pixels[y * 8 + x + 1];
-            var ink = first == 0 ? second : first;
-            if (rock && ink == 12 && (x / 2 + y * 2) % 3 == 0) ink = 9;
-            glyph[y] = (byte)((glyph[y] << 2) | (ink switch { 0 => 0, 9 => 1, 8 => 2, _ => 3 }));
-        }
+            for (var x = 0; x < 8; x += 2)
+            {
+                var first = pixels[y * 8 + x];
+                var second = pixels[y * 8 + x + 1];
+                var ink = first == 0 ? second : first;
+                if (rock && ink == 12 && (x / 2 + y * 2) % 3 == 0) ink = 9;
+                glyph[y] = (byte)((glyph[y] << 2) | (ink switch { 0 => 0, 9 => 1, 8 => 2, _ => 3 }));
+            }
         return (glyph, (byte)(color | 8));
     }
 
@@ -632,8 +632,8 @@ public static class MarsProjectAssets
     {
         var rows = new byte[32];
         for (var y = 0; y < MarsMonoArt.Cell; y++)
-        for (var x = 0; x < MarsMonoArt.Cell; x++)
-            if (image.Get(left + x, top + y) != 0) rows[y * 2 + x / 8] |= (byte)(0x80 >> (x % 8));
+            for (var x = 0; x < MarsMonoArt.Cell; x++)
+                if (image.Get(left + x, top + y) != 0) rows[y * 2 + x / 8] |= (byte)(0x80 >> (x % 8));
         return rows;
     }
 

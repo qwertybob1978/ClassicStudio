@@ -41,23 +41,23 @@ public sealed class WizardProjectTests : IDisposable
         {
             var retro = (IRetroPlatform)platform;
             foreach (var version in retro.Versions)
-            foreach (var hardware in version.Hardware)
-            {
-                var profile = platform.TargetProfiles.FirstOrDefault(item => item.Id == hardware.Id);
-                if (profile is null) continue;
-                foreach (var type in retro.GetSoftwareTypes(hardware))
-                foreach (var template in retro.GetTemplates(version, hardware, type))
+                foreach (var hardware in version.Hardware)
                 {
-                    try
-                    {
-                        platform.CreateProject(template.Id, "Check", profile).Project.FormProperties.ValidateFor(profile);
-                    }
-                    catch (Exception error)
-                    {
-                        problems.Add($"{retro.Id} {hardware.Id} {template.Id}: {error.Message}");
-                    }
+                    var profile = platform.TargetProfiles.FirstOrDefault(item => item.Id == hardware.Id);
+                    if (profile is null) continue;
+                    foreach (var type in retro.GetSoftwareTypes(hardware))
+                        foreach (var template in retro.GetTemplates(version, hardware, type))
+                        {
+                            try
+                            {
+                                platform.CreateProject(template.Id, "Check", profile).Project.FormProperties.ValidateFor(profile);
+                            }
+                            catch (Exception error)
+                            {
+                                problems.Add($"{retro.Id} {hardware.Id} {template.Id}: {error.Message}");
+                            }
+                        }
                 }
-            }
         }
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems.Distinct()));

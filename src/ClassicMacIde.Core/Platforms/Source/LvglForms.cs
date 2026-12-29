@@ -59,8 +59,14 @@ public static class LvglForms
         // window belongs to the desktop).
         var form = new MacFormProperties
         {
-            ShowTitleBar = false, CenterOnScreen = true, Movable = false, Resizable = false, HasCloseBox = false, HasZoomBox = false,
-            Width = profile.ScreenWidth, Height = profile.ScreenHeight,
+            ShowTitleBar = false,
+            CenterOnScreen = true,
+            Movable = false,
+            Resizable = false,
+            HasCloseBox = false,
+            HasZoomBox = false,
+            Width = profile.ScreenWidth,
+            Height = profile.ScreenHeight,
         };
         var project = new ClassicMacProject(
             projectName, profile.Id, projectName,

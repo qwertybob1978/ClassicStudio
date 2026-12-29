@@ -5,9 +5,17 @@ public sealed partial class CEmitter
 {
     private static readonly Dictionary<string, string> ControlKinds = new(StringComparer.Ordinal)
     {
-        ["LABEL"] = "RWIN_LABEL", ["BUTTON"] = "RWIN_BUTTON", ["CHECKBOX"] = "RWIN_CHECKBOX", ["RADIO"] = "RWIN_RADIO",
-        ["TEXTBOX"] = "RWIN_TEXTBOX", ["LISTBOX"] = "RWIN_LISTBOX", ["SLIDER"] = "RWIN_SLIDER",
-        ["PROGRESS"] = "RWIN_PROGRESS", ["PANEL"] = "RWIN_PANEL", ["MENU"] = "RWIN_MENU", ["MENUITEM"] = "RWIN_MENUITEM",
+        ["LABEL"] = "RWIN_LABEL",
+        ["BUTTON"] = "RWIN_BUTTON",
+        ["CHECKBOX"] = "RWIN_CHECKBOX",
+        ["RADIO"] = "RWIN_RADIO",
+        ["TEXTBOX"] = "RWIN_TEXTBOX",
+        ["LISTBOX"] = "RWIN_LISTBOX",
+        ["SLIDER"] = "RWIN_SLIDER",
+        ["PROGRESS"] = "RWIN_PROGRESS",
+        ["PANEL"] = "RWIN_PANEL",
+        ["MENU"] = "RWIN_MENU",
+        ["MENUITEM"] = "RWIN_MENUITEM",
     };
 
     /// <summary>The declarations of the WINDOW blocks, run before the program's first statement.</summary>
@@ -43,12 +51,12 @@ public sealed partial class CEmitter
                 Line("rwin_quit();");
                 break;
             case "MSGBOX":
-            {
-                var text = KeepText(Text(statement.Args[0]), statement.Args[0].MaxLength, statement.Args.Skip(1).Any(HasEffect));
-                var title = statement.Args.Count > 1 ? Text(statement.Args[1]) : "\"\"";
-                Line($"rwin_message({title}, {text});");
-                break;
-            }
+                {
+                    var text = KeepText(Text(statement.Args[0]), statement.Args[0].MaxLength, statement.Args.Skip(1).Any(HasEffect));
+                    var title = statement.Args.Count > 1 ? Text(statement.Args[1]) : "\"\"";
+                    Line($"rwin_message({title}, {text});");
+                    break;
+                }
 
             default:
                 Events(statement.Keyword == "WAIT");

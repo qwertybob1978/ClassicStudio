@@ -112,8 +112,12 @@ public partial class MainWindow
             var color = i;
             var swatch = new Border
             {
-                Width = 24, Height = 24, Margin = new Thickness(2), BorderThickness = new Thickness(2),
-                Background = new SolidColorBrush(SplitScreenCanvas.Vic(i)), ToolTip = colors[i],
+                Width = 24,
+                Height = 24,
+                Margin = new Thickness(2),
+                BorderThickness = new Thickness(2),
+                Background = new SolidColorBrush(SplitScreenCanvas.Vic(i)),
+                ToolTip = colors[i],
             };
             swatch.MouseLeftButtonDown += (_, _) => SelectSplitColor(color);
             _splitSwatches.Add(swatch);
@@ -124,7 +128,8 @@ public partial class MainWindow
         side.Children.Add(_splitProblems);
         side.Children.Add(new TextBlock
         {
-            Margin = new Thickness(4), TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(4),
+            TextWrapping = TextWrapping.Wrap,
             Text = "Drag the dashed line to move the split. A hi-res cell holds two colours; a multicolour cell the paper and three more.",
         });
 

@@ -28,10 +28,10 @@ public partial class MainWindow
             case "status":
                 return BridgeStatus();
             case "output":
-            {
-                var lines = Math.Clamp(args["lines"]?.GetValue<int>() ?? 80, 1, 2000);
-                return new JsonObject { ["output"] = LastLines(BuildOutput.Text, lines) };
-            }
+                {
+                    var lines = Math.Clamp(args["lines"]?.GetValue<int>() ?? 80, 1, 2000);
+                    return new JsonObject { ["output"] = LastLines(BuildOutput.Text, lines) };
+                }
 
             case "problems":
                 return new JsonObject
@@ -46,38 +46,38 @@ public partial class MainWindow
                         }).ToArray()),
                 };
             case "build_and_run":
-            {
-                if (_projectFilePath is null)
                 {
-                    throw new IdeBridgeException("No project is open in the IDE.");
-                }
+                    if (_projectFilePath is null)
+                    {
+                        throw new IdeBridgeException("No project is open in the IDE.");
+                    }
 
-                if (_bridgeBuilding || !BuildRunButton.IsEnabled)
-                {
-                    throw new IdeBridgeException("Build & Run is not available right now (a build is running or the profile cannot build).");
-                }
+                    if (_bridgeBuilding || !BuildRunButton.IsEnabled)
+                    {
+                        throw new IdeBridgeException("Build & Run is not available right now (a build is running or the profile cannot build).");
+                    }
 
-                if (Environment.GetEnvironmentVariable("CMS_BRIDGE_AUTOAPPROVE") != "1" &&
-                    MessageBox.Show(this, "A connected tool asks the IDE to build and run this project. Allow it?",
-                        "Build & Run request", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
-                {
-                    throw new IdeBridgeException("The person declined the Build & Run request.");
-                }
+                    if (Environment.GetEnvironmentVariable("CMS_BRIDGE_AUTOAPPROVE") != "1" &&
+                        MessageBox.Show(this, "A connected tool asks the IDE to build and run this project. Allow it?",
+                            "Build & Run request", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                    {
+                        throw new IdeBridgeException("The person declined the Build & Run request.");
+                    }
 
-                _bridgeBuilding = true;
-                try
-                {
-                    await BuildFormAsync(runTests: false);
-                }
-                finally
-                {
-                    _bridgeBuilding = false;
-                }
+                    _bridgeBuilding = true;
+                    try
+                    {
+                        await BuildFormAsync(runTests: false);
+                    }
+                    finally
+                    {
+                        _bridgeBuilding = false;
+                    }
 
-                var result = BridgeStatus();
-                result["output"] = LastLines(BuildOutput.Text, 40);
-                return result;
-            }
+                    var result = BridgeStatus();
+                    result["output"] = LastLines(BuildOutput.Text, 40);
+                    return result;
+                }
 
             default:
                 throw new IdeBridgeException($"Unknown operation '{op}'. Use status, output, problems or build_and_run.");

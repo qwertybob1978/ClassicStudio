@@ -64,7 +64,8 @@ public partial class MainWindow
 
         _meshTab = new TabItem
         {
-            Header = "Mesh", Visibility = Visibility.Collapsed,
+            Header = "Mesh",
+            Visibility = Visibility.Collapsed,
             Content = AssetEditorLayout(_meshCanvas, _meshStatus,
                 GameButton("New", (_, _) => LoadMesh(MeshDocument.Sample(), null)),
                 GameButton("Load", (_, _) => AssetEditorAction(_meshStatus, () => { if (PickAsset("Mesh documents", MeshDocument.FileExtension) is { } p) OpenMesh(p); })),

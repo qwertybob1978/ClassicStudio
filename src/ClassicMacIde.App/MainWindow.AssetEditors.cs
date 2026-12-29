@@ -49,9 +49,14 @@ public partial class MainWindow
     {
         var grid = new DataGrid
         {
-            AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false,
-            SelectionUnit = DataGridSelectionUnit.FullRow, SelectionMode = DataGridSelectionMode.Single,
-            IsReadOnly = readOnly, MinHeight = 75, Margin = new Thickness(0, 3, 0, 3),
+            AutoGenerateColumns = false,
+            CanUserAddRows = false,
+            CanUserDeleteRows = false,
+            SelectionUnit = DataGridSelectionUnit.FullRow,
+            SelectionMode = DataGridSelectionMode.Single,
+            IsReadOnly = readOnly,
+            MinHeight = 75,
+            Margin = new Thickness(0, 3, 0, 3),
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
         };
         foreach (var (title, path) in columns)
@@ -117,7 +122,9 @@ public partial class MainWindow
     {
         var dialog = new OpenFileDialog
         {
-            Title = title, Filter = $"{title}|*{extension}|All files|*.*", DefaultExt = extension.Split(';')[0],
+            Title = title,
+            Filter = $"{title}|*{extension}|All files|*.*",
+            DefaultExt = extension.Split(';')[0],
             InitialDirectory = AssetsDirectory ?? ProjectFolder ?? "",
         };
         return dialog.ShowDialog(this) == true ? dialog.FileName : null;
@@ -163,23 +170,23 @@ public partial class MainWindow
         var total = bytes;
         var kinds = new[] { MeshDocument.FileExtension, GeneratorDocument.FileExtension, ConfigDocument.FileExtension };
         foreach (var kind in kinds)
-        foreach (var path in EditorAssetFiles(kind).Where(p => !string.Equals(p, openPath, StringComparison.OrdinalIgnoreCase)))
-        {
-            if (kind == MeshDocument.FileExtension)
+            foreach (var path in EditorAssetFiles(kind).Where(p => !string.Equals(p, openPath, StringComparison.OrdinalIgnoreCase)))
             {
-                if (!MeshDocument.Supports(AssetPlatformId, AssetHardwareId)) continue;
-                includesMesh = true;
+                if (kind == MeshDocument.FileExtension)
+                {
+                    if (!MeshDocument.Supports(AssetPlatformId, AssetHardwareId)) continue;
+                    includesMesh = true;
+                }
+                var (otherName, size) = kind switch
+                {
+                    MeshDocument.FileExtension => ReadMesh(path),
+                    GeneratorDocument.FileExtension => ReadGenerator(path),
+                    _ => ReadConfig(path),
+                };
+                if (kind == extension && otherName == name)
+                    throw new InvalidDataException($"The asset name '{name}' is also used in {Path.GetFileName(path)}.");
+                total += size;
             }
-            var (otherName, size) = kind switch
-            {
-                MeshDocument.FileExtension => ReadMesh(path),
-                GeneratorDocument.FileExtension => ReadGenerator(path),
-                _ => ReadConfig(path),
-            };
-            if (kind == extension && otherName == name)
-                throw new InvalidDataException($"The asset name '{name}' is also used in {Path.GetFileName(path)}.");
-            total += size;
-        }
         if (includesMesh) total += 512;
         if (total > EditorAssetExport.StaticBudget(AssetPlatformId))
             throw new InvalidDataException(EditorAssetExport.SizeLine(total, AssetPlatformId) + " for this asset set exceeds the target budget.");

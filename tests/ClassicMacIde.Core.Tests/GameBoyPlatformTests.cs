@@ -24,8 +24,8 @@ public sealed class GameBoyPlatformTests : IDisposable
         {
             var data = new TheoryData<string, string>();
             foreach (var profile in new[] { "gb", "gbc" })
-            foreach (var template in Games.Prepend("text-screen"))
-                data.Add(profile, template);
+                foreach (var template in Games.Prepend("text-screen"))
+                    data.Add(profile, template);
             return data;
         }
     }

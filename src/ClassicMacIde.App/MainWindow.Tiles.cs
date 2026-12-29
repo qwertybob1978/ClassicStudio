@@ -498,7 +498,9 @@ public partial class MainWindow
                     map.Set(2, 1, 1);
                     File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(new
                     {
-                        Format = CurrentTileFormat.Name, Tiles = _tileSet.ToJson(), Map = map.ToJson(),
+                        Format = CurrentTileFormat.Name,
+                        Tiles = _tileSet.ToJson(),
+                        Map = map.ToJson(),
                     }));
                     LoadTiles(path);
                     if (_tileMap.Columns != 3 || _tileMap.Get(2, 1) != 1)

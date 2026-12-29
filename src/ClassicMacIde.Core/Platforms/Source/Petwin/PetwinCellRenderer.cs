@@ -152,141 +152,141 @@ public static class PetwinCellRenderer
 
                 break;
             case PetwinWidgetCatalog.Button:
-            {
-                var role = !enabled ? RDisabled : focused ? RFocus : RButton;
-                canvas.Fill(0, 0, cols, rows, 0x20, role);
-                var pad = cols > text.Length ? (cols - text.Length) / 2 : 0;
-                canvas.Text(pad, rows / 2, text, cols - pad, role);
-                break;
-            }
+                {
+                    var role = !enabled ? RDisabled : focused ? RFocus : RButton;
+                    canvas.Fill(0, 0, cols, rows, 0x20, role);
+                    var pad = cols > text.Length ? (cols - text.Length) / 2 : 0;
+                    canvas.Text(pad, rows / 2, text, cols - pad, role);
+                    break;
+                }
 
             case PetwinWidgetCatalog.Checkbox:
             case PetwinWidgetCatalog.Radio:
-            {
-                var check = control.WidgetTypeId == PetwinWidgetCatalog.Checkbox;
-                var on = bool.TryParse(control.Properties.GetValueOrDefault("checked"), out var c) && c;
-                var role = enabled ? RText : RDisabled;
-                canvas.Fill(0, 0, cols, rows, 0x20, role);
-                var mark = focused ? RFocus : role;
-                canvas.Put(0, 0, check ? 0x1B : 0x28, mark);
-                canvas.Put(1, 0, on ? (check ? 0x18 : 0x2A) : 0x20, mark);
-                canvas.Put(2, 0, check ? 0x1D : 0x29, mark);
-                canvas.Text(4, 0, text, Math.Max(cols - 4, 0), role);
-                break;
-            }
+                {
+                    var check = control.WidgetTypeId == PetwinWidgetCatalog.Checkbox;
+                    var on = bool.TryParse(control.Properties.GetValueOrDefault("checked"), out var c) && c;
+                    var role = enabled ? RText : RDisabled;
+                    canvas.Fill(0, 0, cols, rows, 0x20, role);
+                    var mark = focused ? RFocus : role;
+                    canvas.Put(0, 0, check ? 0x1B : 0x28, mark);
+                    canvas.Put(1, 0, on ? (check ? 0x18 : 0x2A) : 0x20, mark);
+                    canvas.Put(2, 0, check ? 0x1D : 0x29, mark);
+                    canvas.Text(4, 0, text, Math.Max(cols - 4, 0), role);
+                    break;
+                }
 
             case PetwinWidgetCatalog.Input:
-            {
-                var role = enabled ? RInput : RDisabled;
-                canvas.Fill(0, 0, cols, rows, 0x20, role);
-                canvas.Text(0, 0, text, cols, role);
-                break;
-            }
+                {
+                    var role = enabled ? RInput : RDisabled;
+                    canvas.Fill(0, 0, cols, rows, 0x20, role);
+                    canvas.Text(0, 0, text, cols, role);
+                    break;
+                }
 
             case PetwinWidgetCatalog.Spin:
-            {
-                var role = !enabled ? RDisabled : focused ? RFocus : RInput;
-                var value = Int(control, "value", 0).ToString(CultureInfo.InvariantCulture);
-                canvas.Fill(0, 0, cols, rows, 0x20, role);
-                canvas.Put(0, 0, 0x3C, role);
-                canvas.Put(cols - 1, 0, 0x3E, role);
-                canvas.Text(cols > value.Length ? (cols - value.Length) / 2 : 0, 0, value, value.Length, role);
-                break;
-            }
+                {
+                    var role = !enabled ? RDisabled : focused ? RFocus : RInput;
+                    var value = Int(control, "value", 0).ToString(CultureInfo.InvariantCulture);
+                    canvas.Fill(0, 0, cols, rows, 0x20, role);
+                    canvas.Put(0, 0, 0x3C, role);
+                    canvas.Put(cols - 1, 0, 0x3E, role);
+                    canvas.Text(cols > value.Length ? (cols - value.Length) / 2 : 0, 0, value, value.Length, role);
+                    break;
+                }
 
             case PetwinWidgetCatalog.List:
-            {
-                var items = Items(control);
-                var selected = Int(control, "selected", 0);
-                var textWidth = items.Count > rows ? cols - 1 : cols;
-                for (var row = 0; row < rows; row++)
                 {
-                    canvas.Text(0, row, row < items.Count ? items[row] : string.Empty, textWidth, row == selected ? RSelect : RInput);
-                }
-
-                if (items.Count > rows && rows > 1)
-                {
-                    var thumb = selected * (rows - 1) / (items.Count - 1);
+                    var items = Items(control);
+                    var selected = Int(control, "selected", 0);
+                    var textWidth = items.Count > rows ? cols - 1 : cols;
                     for (var row = 0; row < rows; row++)
                     {
-                        canvas.Put(cols - 1, row, row == thumb ? 0x20 : 0x66, row == thumb ? RBarFill : RBar);
+                        canvas.Text(0, row, row < items.Count ? items[row] : string.Empty, textWidth, row == selected ? RSelect : RInput);
                     }
-                }
 
-                break;
-            }
+                    if (items.Count > rows && rows > 1)
+                    {
+                        var thumb = selected * (rows - 1) / (items.Count - 1);
+                        for (var row = 0; row < rows; row++)
+                        {
+                            canvas.Put(cols - 1, row, row == thumb ? 0x20 : 0x66, row == thumb ? RBarFill : RBar);
+                        }
+                    }
+
+                    break;
+                }
 
             case PetwinWidgetCatalog.Dropdown:
-            {
-                var items = Items(control);
-                var role = !enabled ? RDisabled : focused ? RFocus : RInput;
-                var selected = Math.Clamp(Int(control, "selected", 0), 0, Math.Max(items.Count - 1, 0));
-                canvas.Text(0, 0, items.Count > 0 ? items[selected] : string.Empty, cols - 1, role);
-                canvas.Put(cols - 1, 0, 0x16, role);
-                break;
-            }
-
-            case PetwinWidgetCatalog.MenuBar:
-            {
-                canvas.Fill(0, 0, cols, 1, 0x20, RMenu);
-                var x = 1;
-                var first = true;
-                foreach (var line in Items(control))
                 {
-                    var title = line.Split('=', 2)[0].Trim();
-                    if (first && focused)
-                    {
-                        canvas.Fill(x - 1, 0, title.Length + 2, 1, 0x20, RMenuSel);
-                        canvas.Text(x, 0, title, title.Length, RMenuSel);
-                    }
-                    else
-                    {
-                        canvas.Text(x, 0, title, title.Length, RMenu);
-                    }
-
-                    first = false;
-                    x += title.Length + 2;
+                    var items = Items(control);
+                    var role = !enabled ? RDisabled : focused ? RFocus : RInput;
+                    var selected = Math.Clamp(Int(control, "selected", 0), 0, Math.Max(items.Count - 1, 0));
+                    canvas.Text(0, 0, items.Count > 0 ? items[selected] : string.Empty, cols - 1, role);
+                    canvas.Put(cols - 1, 0, 0x16, role);
+                    break;
                 }
 
-                break;
-            }
+            case PetwinWidgetCatalog.MenuBar:
+                {
+                    canvas.Fill(0, 0, cols, 1, 0x20, RMenu);
+                    var x = 1;
+                    var first = true;
+                    foreach (var line in Items(control))
+                    {
+                        var title = line.Split('=', 2)[0].Trim();
+                        if (first && focused)
+                        {
+                            canvas.Fill(x - 1, 0, title.Length + 2, 1, 0x20, RMenuSel);
+                            canvas.Text(x, 0, title, title.Length, RMenuSel);
+                        }
+                        else
+                        {
+                            canvas.Text(x, 0, title, title.Length, RMenu);
+                        }
+
+                        first = false;
+                        x += title.Length + 2;
+                    }
+
+                    break;
+                }
 
             case PetwinWidgetCatalog.Progress:
                 DrawProgress(canvas, control, cols, rows);
                 break;
             case PetwinWidgetCatalog.Scrollbar:
-            {
-                var vertical = Bool(control, "vertical");
-                var length = vertical ? rows : cols;
-                var minimum = Int(control, "minimum", 0);
-                var maximum = Int(control, "maximum", 100);
-                var value = Int(control, "value", 0);
-                var thumb = maximum > minimum && length > 1 ? (value - minimum) * (length - 1) / (maximum - minimum) : 0;
-                for (var i = 0; i < length; i++)
                 {
-                    canvas.Put(vertical ? 0 : i, vertical ? i : 0, i == thumb ? 0x20 : 0x66, i == thumb ? RBarFill : RBar);
-                }
+                    var vertical = Bool(control, "vertical");
+                    var length = vertical ? rows : cols;
+                    var minimum = Int(control, "minimum", 0);
+                    var maximum = Int(control, "maximum", 100);
+                    var value = Int(control, "value", 0);
+                    var thumb = maximum > minimum && length > 1 ? (value - minimum) * (length - 1) / (maximum - minimum) : 0;
+                    for (var i = 0; i < length; i++)
+                    {
+                        canvas.Put(vertical ? 0 : i, vertical ? i : 0, i == thumb ? 0x20 : 0x66, i == thumb ? RBarFill : RBar);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case PetwinWidgetCatalog.Tabs:
-            {
-                canvas.Fill(0, 0, cols, 1, 0x20, RWindow);
-                var x = 0;
-                var selected = Int(control, "selected", 0);
-                var index = 0;
-                foreach (var title in Items(control))
                 {
-                    var role = index == selected ? RSelect : RButton;
-                    canvas.Fill(x, 0, title.Length + 2, 1, 0x20, role);
-                    canvas.Text(x + 1, 0, title, title.Length, role);
-                    x += title.Length + 3;
-                    index++;
-                }
+                    canvas.Fill(0, 0, cols, 1, 0x20, RWindow);
+                    var x = 0;
+                    var selected = Int(control, "selected", 0);
+                    var index = 0;
+                    foreach (var title in Items(control))
+                    {
+                        var role = index == selected ? RSelect : RButton;
+                        canvas.Fill(x, 0, title.Length + 2, 1, 0x20, role);
+                        canvas.Text(x + 1, 0, title, title.Length, role);
+                        x += title.Length + 3;
+                        index++;
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case PetwinWidgetCatalog.Status:
                 canvas.Fill(0, 0, cols, 1, 0x20, RStatus);

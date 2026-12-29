@@ -26,8 +26,8 @@ internal static class MarsMonoArt
             {
                 var image = tile.AddFrame();
                 for (var y = 0; y < Cell; y++)
-                for (var x = 0; x < Cell; x++)
-                    if (Terrain(i, x, y, frame)) image.Set(x, y, 1);
+                    for (var x = 0; x < Cell; x++)
+                        if (Terrain(i, x, y, frame)) image.Set(x, y, 1);
             }
             art.Sprites.Add(tile);
         }
@@ -38,7 +38,10 @@ internal static class MarsMonoArt
             var size = node.Kind == "structure" && node.Id != "murus" ? 2 : 1;
             var blueprint = new UnitBlueprint
             {
-                Id = node.Id, DataRef = node.DataRef, Width = size, Height = size,
+                Id = node.Id,
+                DataRef = node.DataRef,
+                Width = size,
+                Height = size,
                 Members = node.Id is "legionary" or "sagittarius" ? 3 : 1,
             };
             var name = node.Id + "_body";
@@ -72,8 +75,8 @@ internal static class MarsMonoArt
             var sprite = new DatasetSprite(name, Cell, Cell, "indexed-2", 2);
             var image = sprite.AddFrame();
             for (var y = 0; y < Cell; y++)
-            for (var x = 0; x < Cell; x++)
-                if (pattern[y][x] == '#') image.Set(x, y, 1);
+                for (var x = 0; x < Cell; x++)
+                    if (pattern[y][x] == '#') image.Set(x, y, 1);
             art.Sprites.Add(sprite);
         }
 
@@ -89,8 +92,14 @@ internal static class MarsMonoArt
         bool Rock() => y % 8 == 0 || (x + (y / 8 % 2 == 0 ? 0 : 4)) % 8 == 0 || (x * 5 + y * 3) % 23 == 0;
         var edge = type switch
         {
-            8 => y < 2, 9 => y < 2 || x > 13, 10 => x > 13, 11 => y > 13 || x > 13,
-            12 => y > 13, 13 => x < 2 || y > 13, 14 => x < 2, 15 => y < 2 || x < 2,
+            8 => y < 2,
+            9 => y < 2 || x > 13,
+            10 => x > 13,
+            11 => y > 13 || x > 13,
+            12 => y > 13,
+            13 => x < 2 || y > 13,
+            14 => x < 2,
+            15 => y < 2 || x < 2,
             _ => false,
         };
         switch (type)
@@ -99,21 +108,21 @@ internal static class MarsMonoArt
             case 1: return (x * 5 + y * 3) % 13 == 0 || (x * 3 + y * 7 + 4) % 17 == 0;
             case 2: return (x + y * 2) % 9 == 0 || ((x + 1) + y * 2) % 9 == 0 && y % 3 == 0 || (x * 7 + y) % 19 == 0;
             case 4:
-            {
-                int[] wave = [0, 0, 1, 1, 2, 2, 1, 1, 0, 0, -1, -1, -2, -2, -1, -1];
-                return y == 3 + wave[x] || y == 11 + wave[(x + 5) % 16] || (y == 4 + wave[x] && x % 3 == 0) || (y == 12 + wave[(x + 5) % 16] && x % 3 == 1);
-            }
+                {
+                    int[] wave = [0, 0, 1, 1, 2, 2, 1, 1, 0, 0, -1, -1, -2, -2, -1, -1];
+                    return y == 3 + wave[x] || y == 11 + wave[(x + 5) % 16] || (y == 4 + wave[x] && x % 3 == 0) || (y == 12 + wave[(x + 5) % 16] && x % 3 == 1);
+                }
             case 5: return radius is >= 5.2 and <= 6.9 || radius < 5.2 && dx + dy < -1 && (x + y) % 2 == 0 || radius is > 6.9 and < 7.6 && dx + dy > 3 && (x + y) % 2 == 0;
             case 6: return y < 2 || y > 13 || (x + y) % 4 < 2 || x == 7 && y % 5 != 0;
             case 7:
-            {
-                bool Crystal(int cx, int cy, int r) => Math.Abs(x - cx) + Math.Abs(y - cy) == r ||
-                    (r > 2 && Math.Abs(x - cx) + Math.Abs(y - cy) < r - 1 && (x + y) % 2 == 0);
-                (int X, int Y)[] sparkle = [(3, 2), (12, 3), (13, 12), (2, 10)];
-                var s = sparkle[frame % 4];
-                return Crystal(4, 5, 3) || Crystal(11, 8, 4) || Crystal(6, 12, 2) ||
-                    x == s.X && Math.Abs(y - s.Y) <= 1 || y == s.Y && Math.Abs(x - s.X) <= 1;
-            }
+                {
+                    bool Crystal(int cx, int cy, int r) => Math.Abs(x - cx) + Math.Abs(y - cy) == r ||
+                        (r > 2 && Math.Abs(x - cx) + Math.Abs(y - cy) < r - 1 && (x + y) % 2 == 0);
+                    (int X, int Y)[] sparkle = [(3, 2), (12, 3), (13, 12), (2, 10)];
+                    var s = sparkle[frame % 4];
+                    return Crystal(4, 5, 3) || Crystal(11, 8, 4) || Crystal(6, 12, 2) ||
+                        x == s.X && Math.Abs(y - s.Y) <= 1 || y == s.Y && Math.Abs(x - s.X) <= 1;
+                }
             default: return edge || Rock();
         }
     }
@@ -127,7 +136,7 @@ internal static class MarsMonoArt
         void Box(int x, int y, int w, int h, bool on = true)
         {
             for (var row = y; row < y + h; row++)
-            for (var col = x; col < x + w; col++) Pixel(col, row, on);
+                for (var col = x; col < x + w; col++) Pixel(col, row, on);
         }
         void Outline(int x, int y, int w, int h)
         {
@@ -142,8 +151,8 @@ internal static class MarsMonoArt
         void Hatch(int x, int y, int w, int h, int period = 2)
         {
             for (var row = y; row < y + h; row++)
-            for (var col = x; col < x + w; col++)
-                if ((col + row) % period == 0) Pixel(col, row);
+                for (var col = x; col < x + w; col++)
+                    if ((col + row) % period == 0) Pixel(col, row);
         }
         // Allegiance: a flag on buildings, a pip on units. Friendly marks are outlines, enemy marks are solid.
         void Flag(int x, int y, int pole = 9)
@@ -171,11 +180,11 @@ internal static class MarsMonoArt
                     break;
                 case "solar":
                     for (var px = 0; px < 3; px++)
-                    for (var py = 0; py < 2; py++)
-                    {
-                        var x = 2 + px * 10; var y = 5 + py * 12;
-                        Outline(x, y, 9, 9); Line(x + 4, y, x + 4, y + 8); Line(x, y + 4, x + 8, y + 4);
-                    }
+                        for (var py = 0; py < 2; py++)
+                        {
+                            var x = 2 + px * 10; var y = 5 + py * 12;
+                            Outline(x, y, 9, 9); Line(x + 4, y, x + 4, y + 8); Line(x, y + 4, x + 8, y + 4);
+                        }
                     Box(15, 25, 2, 5); Flag(28, 0);
                     break;
                 case "fornax":

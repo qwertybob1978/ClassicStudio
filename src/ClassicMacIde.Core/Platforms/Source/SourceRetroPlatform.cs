@@ -317,18 +317,18 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         var gameBackend = PortableGameTemplate.IsGraphics(templateId)
             ? PortableGameTemplate.GraphicsBackend(Id)
             : Id switch
-        {
-            "c64" or "c64u" or "apple2" => "retro_game_cc65.c",
-            "cpm-z80" => "retro_game_cpm.c",
-            "amiga" => "retro_game_amiga.c",
-            "atari-st" => "retro_game_atarist.c",
-            "atari8" => "retro_game_atari.c",
-            "zx-spectrum" => "retro_game_spectrum.c",
-            "vic20" => "retro_game_vic20.c",
-            AcornComputers.ArchimedesId or AcornComputers.RiscPcId => "retro_game_riscos.c",
-            Msx.Id => "retro_game_msx.c",
-            _ => RetroMachines.Find(Id)?.TextBackend,
-        };
+            {
+                "c64" or "c64u" or "apple2" => "retro_game_cc65.c",
+                "cpm-z80" => "retro_game_cpm.c",
+                "amiga" => "retro_game_amiga.c",
+                "atari-st" => "retro_game_atarist.c",
+                "atari8" => "retro_game_atari.c",
+                "zx-spectrum" => "retro_game_spectrum.c",
+                "vic20" => "retro_game_vic20.c",
+                AcornComputers.ArchimedesId or AcornComputers.RiscPcId => "retro_game_riscos.c",
+                Msx.Id => "retro_game_msx.c",
+                _ => RetroMachines.Find(Id)?.TextBackend,
+            };
         var sourceFiles = PortableGameTemplate.IsGame(templateId) && gameBackend is not null
             ? PortableGameTemplate.ReadSourceFiles(gameBackend, templateId, profile.Id)
             : new Dictionary<string, string>(_form?.CreateTemplateFiles(templateId) ?? new Dictionary<string, string>())
@@ -507,7 +507,8 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         string id, string name, MacArchitecture architecture, int width, int height,
         DisplayColorMode color, int depth, string platformId) =>
         new(id, name, architecture, width, height, color, depth, TargetVerificationState.Candidate,
-            graphicsBackendId: "text", isFullScreen: true) { PlatformId = platformId };
+            graphicsBackendId: "text", isFullScreen: true)
+        { PlatformId = platformId };
 
     /// <summary>The target profiles of every source platform (used by the profile catalog).</summary>
     public static IReadOnlyList<MacTargetProfile> AllProfiles { get; } =

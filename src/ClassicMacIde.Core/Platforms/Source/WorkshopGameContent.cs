@@ -14,7 +14,9 @@ internal static class WorkshopGameContent
         static DataTable Table(string name, DataColumn[] columns, string[] rows, string? key = null) =>
             new()
             {
-                Name = name, Columns = [.. columns], KeyColumn = key,
+                Name = name,
+                Columns = [.. columns],
+                KeyColumn = key,
                 Rows = rows.Select(row => row.Split('|').ToList()).ToList(),
             };
 
@@ -110,7 +112,8 @@ internal static class WorkshopGameContent
 
     internal static SceneDocument Story() => new()
     {
-        Name = "bell_story", Start = "keeper",
+        Name = "bell_story",
+        Start = "keeper",
         Scenes =
         [
             new() { Name = "keeper", Hotspots = [new() { Name = "errand", Use = "Clear two knots on the moor.", Goto = "moor" }] },
@@ -121,7 +124,9 @@ internal static class WorkshopGameContent
 
     internal static EntityDocument Patrols() => new()
     {
-        Name = "archive", LevelWidth = 96, LevelHeight = 64,
+        Name = "archive",
+        LevelWidth = 96,
+        LevelHeight = 64,
         Types = [new() { Name = "watch", Sprite = "guard_up", Behaviour = EntityBehaviour.PatrolPath, Speed = 1 }],
         Paths =
         [
@@ -141,7 +146,9 @@ internal static class WorkshopGameContent
 
     private static EntityPath Path(string name, params (int X, int Y)[] points) => new()
     {
-        Name = name, Closed = true, Points = points.Select(p => new PathPoint { X = p.X, Y = p.Y }).ToList(),
+        Name = name,
+        Closed = true,
+        Points = points.Select(p => new PathPoint { X = p.X, Y = p.Y }).ToList(),
     };
 
     internal static AnimationSet Animation() => new()
@@ -167,7 +174,8 @@ internal static class WorkshopGameContent
 
     private static AnimFrame Pose(int sprite, int ticks) => new()
     {
-        SpriteFrame = sprite, DurationTicks = ticks,
+        SpriteFrame = sprite,
+        DurationTicks = ticks,
         Boxes = [new() { Kind = HitBoxKind.Hurt, X = 2, Y = 1, Width = 4, Height = 7 }],
     };
 
@@ -178,7 +186,8 @@ internal static class WorkshopGameContent
         active.Attack = new() { Damage = damage, HitStunTicks = 5 };
         return new()
         {
-            Name = name, Frames = [Pose(0, windup), active, Pose(0, recovery)],
+            Name = name,
+            Frames = [Pose(0, windup), active, Pose(0, recovery)],
             Transitions = [new() { Target = "idle" }],
         };
     }

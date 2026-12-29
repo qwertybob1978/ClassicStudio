@@ -159,8 +159,13 @@ public partial class MainWindow
         {
             _reviewContent.Content = new TextBox
             {
-                Text = result.Output, IsReadOnly = true, FontFamily = new FontFamily("Consolas"), Margin = new Thickness(12),
-                Background = Brushes.Black, Foreground = Brushes.Gainsboro, TextWrapping = TextWrapping.NoWrap,
+                Text = result.Output,
+                IsReadOnly = true,
+                FontFamily = new FontFamily("Consolas"),
+                Margin = new Thickness(12),
+                Background = Brushes.Black,
+                Foreground = Brushes.Gainsboro,
+                TextWrapping = TextWrapping.NoWrap,
             };
         }
         else
@@ -172,7 +177,9 @@ public partial class MainWindow
                 {
                     "window" => new Border
                     {
-                        Background = Brushes.Navy, Padding = new Thickness(8, 2, 40, 2), Margin = new Thickness(0, 10, 0, 2),
+                        Background = Brushes.Navy,
+                        Padding = new Thickness(8, 2, 40, 2),
+                        Margin = new Thickness(0, 10, 0, 2),
                         Child = new TextBlock { Text = item.Text, Foreground = Brushes.White, FontWeight = FontWeights.Bold },
                     },
                     "button" => new Button { Content = item.Text, HorizontalAlignment = HorizontalAlignment.Left, IsHitTestVisible = false, Margin = new Thickness(item.X, 2, 0, 2), Padding = new Thickness(8, 1, 8, 1) },

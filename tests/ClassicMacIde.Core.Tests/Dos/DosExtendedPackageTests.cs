@@ -42,8 +42,11 @@ public sealed class DosExtendedPackageTests : IDisposable
     {
         var info = new ProcessStartInfo(file)
         {
-            WorkingDirectory = directory, RedirectStandardOutput = true, RedirectStandardError = true,
-            UseShellExecute = false, CreateNoWindow = true,
+            WorkingDirectory = directory,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
         };
         foreach (var argument in arguments)
         {

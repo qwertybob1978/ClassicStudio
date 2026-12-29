@@ -136,10 +136,10 @@ public sealed class MsxPlatformTests : IDisposable
     {
         var tile = new IndexedBitmap(8, 8, 16);
         for (var y = 0; y < 8; y++)
-        for (var x = 0; x < 8; x++)
-        {
-            tile.Set(x, y, (byte)(x < 4 ? 4 : 11));
-        }
+            for (var x = 0; x < 8; x++)
+            {
+                tile.Set(x, y, (byte)(x < 4 ? 4 : 11));
+            }
 
         var (pattern, colours) = MsxSpriteExporters.Screen2Tile(tile);
         Assert.Equal(0x0F, pattern[0]);

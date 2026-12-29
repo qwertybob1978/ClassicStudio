@@ -93,18 +93,18 @@ public static partial class ClassicGameAssets
 
         var wide = scale == 2 ? 1 : 2;
         for (var y = 0; y < bitmap.Height; y++)
-        for (var x = 0; x + wide <= bitmap.Width; x += wide)
-        {
-            var pair = Enumerable.Range(x, wide).Select(i => (int)bitmap.Get(i, y)).Where(c => c < Key).ToArray();
-            var value = Key;
-            if (pair.Length > 0)
+            for (var x = 0; x + wide <= bitmap.Width; x += wide)
             {
-                var pick = pair.MaxBy(c => AtariWeight[c]);
-                value = AtariPure[(y & 1) == 0 ? AtariEven[pick] : AtariOdd[pick]];
-            }
+                var pair = Enumerable.Range(x, wide).Select(i => (int)bitmap.Get(i, y)).Where(c => c < Key).ToArray();
+                var value = Key;
+                if (pair.Length > 0)
+                {
+                    var pick = pair.MaxBy(c => AtariWeight[c]);
+                    value = AtariPure[(y & 1) == 0 ? AtariEven[pick] : AtariOdd[pick]];
+                }
 
-            for (var i = 0; i < wide; i++) bitmap.Set(x + i, y, value);
-        }
+                for (var i = 0; i < wide; i++) bitmap.Set(x + i, y, value);
+            }
     }
 
     /// <summary>What of the picture the machine cannot show; empty when it can.</summary>
@@ -123,9 +123,9 @@ public static partial class ClassicGameAssets
 
         if (scale == 2) return [];
         for (var y = 0; y < bitmap.Height; y++)
-        for (var x = 0; x + 1 < bitmap.Width; x += 2)
-            if (bitmap.Get(x, y) != bitmap.Get(x + 1, y))
-                return [$"{name}: the pixels at {x},{y} and {x + 1},{y} differ (an Atari pixel in this mode is two wide)."];
+            for (var x = 0; x + 1 < bitmap.Width; x += 2)
+                if (bitmap.Get(x, y) != bitmap.Get(x + 1, y))
+                    return [$"{name}: the pixels at {x},{y} and {x + 1},{y} differ (an Atari pixel in this mode is two wide)."];
         return [];
     }
 
@@ -134,8 +134,8 @@ public static partial class ClassicGameAssets
     private static IEnumerable<(int X, int Y)[]> Cells(IndexedBitmap bitmap, int width, int height)
     {
         for (var top = 0; top < bitmap.Height; top += height)
-        for (var left = 0; left < bitmap.Width; left += width)
-            yield return [.. from y in Enumerable.Range(top, Math.Min(height, bitmap.Height - top))
+            for (var left = 0; left < bitmap.Width; left += width)
+                yield return [.. from y in Enumerable.Range(top, Math.Min(height, bitmap.Height - top))
                              from x in Enumerable.Range(left, Math.Min(width, bitmap.Width - left))
                              select (x, y)];
     }

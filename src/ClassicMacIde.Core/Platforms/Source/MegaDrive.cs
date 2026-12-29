@@ -50,7 +50,8 @@ public static class MegaDrive
             []);
         var profiles = new[] { ntsc, pal }.Select(hardware => new MacTargetProfile(
             hardware.Id, hardware.DisplayName, MacArchitecture.M68k, 320, IsPal(hardware.Id) ? 240 : 224, DisplayColorMode.Color, 4,
-            TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true) { PlatformId = Id }).ToArray();
+            TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true)
+        { PlatformId = Id }).ToArray();
         return new SourceRetroPlatform(meta, profiles, Main);
     }
 

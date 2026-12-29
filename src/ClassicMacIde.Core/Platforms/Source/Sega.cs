@@ -74,7 +74,8 @@ public static partial class Sega
             []);
         var profiles = hardware.Select(item => new MacTargetProfile(
             item.Id, item.DisplayName, MacArchitecture.Z80, item.Graphics!.Width, item.Graphics.Height, DisplayColorMode.Color, 4,
-            TargetVerificationState.Candidate, graphicsBackendId: id, isFullScreen: true) { PlatformId = id }).ToArray();
+            TargetVerificationState.Candidate, graphicsBackendId: id, isFullScreen: true)
+        { PlatformId = id }).ToArray();
         return new SourceRetroPlatform(meta, profiles, Main);
     }
 

@@ -186,14 +186,14 @@ public sealed class MeshDocument
         {
             sides = kind switch { "cube" or "tank" => 4, "prism" => 3, _ => Math.Clamp(sides, 3, 32) };
             for (var ring = 0; ring < 2; ring++)
-            for (var i = 0; i < sides; i++)
-            {
-                var angle = i * 256 / sides + (sides == 4 ? 32 : 0);
-                var radius = kind == "asteroid" ? 45 + (i * 17 + ring * 7) % 18 : 64;
-                var x = MeshProjection.Sin(angle + 64) * radius / 256;
-                var z = MeshProjection.Sin(angle) * radius / 256;
-                mesh.Vertices.Add(new(x, (ring * 2 - 1) * (kind == "tank" ? 23 : 45), kind == "tank" ? z * 3 / 2 : z));
-            }
+                for (var i = 0; i < sides; i++)
+                {
+                    var angle = i * 256 / sides + (sides == 4 ? 32 : 0);
+                    var radius = kind == "asteroid" ? 45 + (i * 17 + ring * 7) % 18 : 64;
+                    var x = MeshProjection.Sin(angle + 64) * radius / 256;
+                    var z = MeshProjection.Sin(angle) * radius / 256;
+                    mesh.Vertices.Add(new(x, (ring * 2 - 1) * (kind == "tank" ? 23 : 45), kind == "tank" ? z * 3 / 2 : z));
+                }
             for (var i = 0; i < sides; i++)
             {
                 var next = (i + 1) % sides;
@@ -205,23 +205,23 @@ public sealed class MeshDocument
 
         var edges = new HashSet<(int, int)>();
         foreach (var face in mesh.Faces)
-        for (var i = 0; i < face.V.Count; i++)
-        {
-            var a = face.V[i];
-            var b = face.V[(i + 1) % face.V.Count];
-            if (edges.Add((Math.Min(a, b), Math.Max(a, b)))) mesh.Edges.Add(new(a, b));
-        }
+            for (var i = 0; i < face.V.Count; i++)
+            {
+                var a = face.V[i];
+                var b = face.V[(i + 1) % face.V.Count];
+                if (edges.Add((Math.Min(a, b), Math.Max(a, b)))) mesh.Edges.Add(new(a, b));
+            }
         return mesh;
 
         void AddCap(List<int> cap)
         {
             if (cap.Count <= 8) mesh.Faces.Add(Face([.. cap]));
             else while (cap.Count > 2)
-            {
-                var count = Math.Min(8, cap.Count);
-                mesh.Faces.Add(Face([.. cap.Take(count)]));
-                cap.RemoveRange(1, count - 2);
-            }
+                {
+                    var count = Math.Min(8, cap.Count);
+                    mesh.Faces.Add(Face([.. cap.Take(count)]));
+                    cap.RemoveRange(1, count - 2);
+                }
         }
         static MeshFace Face(params int[] indices) => new() { V = [.. indices], Color = 3 };
     }

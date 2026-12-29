@@ -102,7 +102,9 @@ public sealed class OpenAiResponsesProvider : IStreamingAiProvider
                 {
                     input.Add(new JsonObject
                     {
-                        ["type"] = "function_call", ["call_id"] = call.Id, ["name"] = call.Name,
+                        ["type"] = "function_call",
+                        ["call_id"] = call.Id,
+                        ["name"] = call.Name,
                         ["arguments"] = call.Input.ToJsonString(),
                     });
                 }

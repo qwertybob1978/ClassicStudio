@@ -86,7 +86,8 @@ public static class AtariSt
     private static MacTargetProfile Profile(string id, string name, bool mono) =>
         new(id, name, MacArchitecture.M68k, mono ? 640 : 320, mono ? 400 : 200,
             mono ? DisplayColorMode.Monochrome : DisplayColorMode.Color, mono ? 1 : 4, TargetVerificationState.Candidate,
-            graphicsBackendId: "atarist", isFullScreen: true) { PlatformId = Id };
+            graphicsBackendId: "atarist", isFullScreen: true)
+        { PlatformId = Id };
 
     /// <summary>The starter program of the templates that are not portable games.</summary>
     public static string Main(string templateId, string projectName) => templateId switch

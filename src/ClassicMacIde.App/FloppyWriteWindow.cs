@@ -25,8 +25,11 @@ public sealed class FloppyWriteWindow : Window
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
     private readonly TextBox _output = new()
     {
-        IsReadOnly = true, FontFamily = new("Consolas"), VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, MinHeight = 120,
+        IsReadOnly = true,
+        FontFamily = new("Consolas"),
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+        MinHeight = 120,
     };
     private readonly ProgressBar _progress = new() { Height = 4, Visibility = Visibility.Collapsed };
     private readonly Button _write = new() { Content = "Write floppy", MinWidth = 105 };
@@ -61,19 +64,22 @@ public sealed class FloppyWriteWindow : Window
         top.Children.Add(new TextBlock
         {
             Text = $"{_name}  ·  {_image.Medium.Name}  ·  {_image.Data.Length:N0} bytes",
-            FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10),
+            FontWeight = FontWeights.SemiBold,
+            Margin = new Thickness(0, 0, 0, 10),
         });
         if (stale)
         {
             top.Children.Add(new TextBlock
             {
                 Text = "Project files have changed since the last build. This disk will contain the last compiled version.",
-                TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 8),
             });
         }
         _writer.Items.Add(new ComboBoxItem
         {
-            Content = image.Medium.SupportsXum1541 ? "Greaseweazle (PC drive)" : "Greaseweazle", Tag = FloppyWriter.Greaseweazle,
+            Content = image.Medium.SupportsXum1541 ? "Greaseweazle (PC drive)" : "Greaseweazle",
+            Tag = FloppyWriter.Greaseweazle,
         });
         if (image.Medium.SupportsXum1541)
         {
@@ -188,7 +194,10 @@ public sealed class FloppyWriteWindow : Window
         var extension = _image.Medium.Extension;
         var save = new SaveFileDialog
         {
-            Title = "Prepare Floppy Image", FileName = _name, DefaultExt = extension, AddExtension = true,
+            Title = "Prepare Floppy Image",
+            FileName = _name,
+            DefaultExt = extension,
+            AddExtension = true,
             Filter = $"{_image.Medium.Name} (*{extension})|*{extension}",
         };
         if (save.ShowDialog(this) != true) return;

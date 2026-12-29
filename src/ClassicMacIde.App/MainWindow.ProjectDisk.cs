@@ -53,7 +53,8 @@ public partial class MainWindow
     private void ShowFloppySetup(FloppyMedium medium)
     {
         var wizard = new FloppySetupWindow(medium, _settings.FloppyHardware, _settings.ToolPaths, FindRepositoryRoot(),
-            () => InstallTools_Click(this, new RoutedEventArgs())) { Owner = this };
+            () => InstallTools_Click(this, new RoutedEventArgs()))
+        { Owner = this };
         if (wizard.ShowDialog() != true) return;
 
         _settings = _settings with { FloppyHardware = wizard.Settings, ToolPaths = new Dictionary<string, string>(wizard.ToolPaths) };
@@ -112,7 +113,8 @@ public partial class MainWindow
                 {
                     ShowToolOptions(owner, writer);
                     return (_settings.FloppyHardware, ToolDirectories.CreateResolver(FindRepositoryRoot()));
-                }) { Owner = this };
+                })
+            { Owner = this };
             window.ShowDialog();
             if (window.Result is { } result)
             {

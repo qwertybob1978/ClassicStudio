@@ -20,8 +20,8 @@ public sealed class RetroMachineTests : IDisposable
         {
             var data = new TheoryData<string, string>();
             foreach (var machine in RetroMachines.All)
-            foreach (var profile in machine.Profiles)
-                data.Add(machine.PlatformId, profile.Id);
+                foreach (var profile in machine.Profiles)
+                    data.Add(machine.PlatformId, profile.Id);
             return data;
         }
     }

@@ -77,7 +77,7 @@ public static class SplitScreenProject
 
         // A two colour cell keeps the ridge sharp: make every cell hold what the machine can show.
         for (var y = 0; y < height; y += 8)
-        for (var x = 0; x < SplitScreenDocument.Width; x += 8) document.Paint(x, y, document.Pixel(x, y));
+            for (var x = 0; x < SplitScreenDocument.Width; x += 8) document.Paint(x, y, document.Pixel(x, y));
         var row = document.SplitRow;
         void Write(int at, string text, int color)
         {

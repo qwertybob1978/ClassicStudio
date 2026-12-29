@@ -172,14 +172,14 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
     {
         var seen = new HashSet<string>();
         foreach (var platform in RetroPlatformCatalog.CreateDefault().All)
-        foreach (var version in platform.Versions)
-        foreach (var hardware in version.Hardware)
-        foreach (var type in platform.GetSoftwareTypes(hardware))
-        foreach (var template in platform.GetTemplates(version, hardware, type))
-        {
-            if (seen.Add($"{platform.Id}|{hardware.Id}|{template.Id}"))
-                yield return new(platform, hardware.Id, template.Id, type);
-        }
+            foreach (var version in platform.Versions)
+                foreach (var hardware in version.Hardware)
+                    foreach (var type in platform.GetSoftwareTypes(hardware))
+                        foreach (var template in platform.GetTemplates(version, hardware, type))
+                        {
+                            if (seen.Add($"{platform.Id}|{hardware.Id}|{template.Id}"))
+                                yield return new(platform, hardware.Id, template.Id, type);
+                        }
     }
 
     /// <summary>Creates and builds one combination; returns a note for the report.</summary>

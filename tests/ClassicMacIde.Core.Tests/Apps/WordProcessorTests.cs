@@ -55,8 +55,12 @@ public sealed class WordProcessorTests : IDisposable
     {
         var start = new ProcessStartInfo(file)
         {
-            RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = input is not null,
-            UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = workingDirectory ?? "",
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            RedirectStandardInput = input is not null,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = workingDirectory ?? "",
         };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         foreach (var (key, value) in environment ?? new Dictionary<string, string>()) start.Environment[key] = value;
@@ -183,7 +187,9 @@ public sealed class WordProcessorTests : IDisposable
             ["/d", "/c", Path.Combine(tools.RuntimeDirectory!, "build.bat"), directory], directory, null,
             new Dictionary<string, string>
             {
-                ["WATCOM"] = tools.WatcomDirectory!, ["FREERTOS_KERNEL"] = tools.KernelDirectory!, ["FREERTOSX86_DISPLAY"] = display,
+                ["WATCOM"] = tools.WatcomDirectory!,
+                ["FREERTOS_KERNEL"] = tools.KernelDirectory!,
+                ["FREERTOSX86_DISPLAY"] = display,
             }, 900_000);
         Assert.True(code == 0 && File.Exists(Path.Combine(directory, "build", "FRTOSGUI.EXE")), output);
     }

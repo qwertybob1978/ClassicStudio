@@ -112,8 +112,11 @@ public static partial class CodeAnalysis
         {
             var start = new ProcessStartInfo(step.FileName)
             {
-                WorkingDirectory = step.WorkingDirectory, UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true,
+                WorkingDirectory = step.WorkingDirectory,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
             };
             foreach (var argument in step.Arguments) start.ArgumentList.Add(argument);
             using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start " + step.FileName);

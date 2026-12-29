@@ -149,11 +149,25 @@ public static class BasicTargets
 
     private static readonly Dictionary<string, string> Names = new(StringComparer.Ordinal)
     {
-        ["dos-x86"] = "MS-DOS", ["amiga"] = "Amiga", ["c64"] = "Commodore 64", ["c64u"] = "Commodore 64 Ultimate",
-        ["apple2"] = "Apple II", ["cpm-z80"] = "CP/M", ["atari8"] = "Atari 8-bit", ["zx-spectrum"] = "ZX Spectrum",
-        ["vic20"] = "VIC-20", ["msx"] = "MSX", ["pet"] = "Commodore PET", ["plus4"] = "Plus/4 and C16",
-        ["atari-st"] = "Atari ST", ["archimedes"] = "Archimedes", ["riscpc"] = "Risc PC",
-        ["oric"] = "Oric", ["bbc"] = "BBC Micro", ["cpc"] = "Amstrad CPC", ["osborne1"] = "Osborne 1",
+        ["dos-x86"] = "MS-DOS",
+        ["amiga"] = "Amiga",
+        ["c64"] = "Commodore 64",
+        ["c64u"] = "Commodore 64 Ultimate",
+        ["apple2"] = "Apple II",
+        ["cpm-z80"] = "CP/M",
+        ["atari8"] = "Atari 8-bit",
+        ["zx-spectrum"] = "ZX Spectrum",
+        ["vic20"] = "VIC-20",
+        ["msx"] = "MSX",
+        ["pet"] = "Commodore PET",
+        ["plus4"] = "Plus/4 and C16",
+        ["atari-st"] = "Atari ST",
+        ["archimedes"] = "Archimedes",
+        ["riscpc"] = "Risc PC",
+        ["oric"] = "Oric",
+        ["bbc"] = "BBC Micro",
+        ["cpc"] = "Amstrad CPC",
+        ["osborne1"] = "Osborne 1",
     };
 
     public static string PlatformsWith(string capability) =>

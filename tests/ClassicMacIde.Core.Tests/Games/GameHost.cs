@@ -58,24 +58,24 @@ internal static class GameHost
             printf("mono_missing=%lu\n", retro_gfx_host_mono_missing());
         #endif
         """ + "\n" + game switch
-        {
-            "depot-shift" => "    printf(\"level=%u\\nmoves=%lu\\npushes=%lu\\nsolved=%d\\n\", (unsigned)level_index, moves, pushes, solved());",
-            "touchline-football" => "    printf(\"home=%u\\naway=%u\\nelapsed=%u\\n\", (unsigned)score[0], (unsigned)score[1], (unsigned)elapsed);",
-            "watershed-strategy" => "    printf(\"year=%u\\ngold=%u\\nunits=%d\\ntowns=%u\\noutcome=%d\\n\", year, factions[PLAYER].treasury, (int)selected, (unsigned)controlled(PLAYER), outcome);",
-            "harbor-management" => "    printf(\"day=%u\\ncash=%ld\\nport=%u\\nhold=%u\\n\", (unsigned)company.day, company.cash, (unsigned)company.port, (unsigned)cargo_used(&company));",
-            "cellar-chase" => "    printf(\"score=%lu\\nlives=%u\\ndots=%u\\noutcome=%d\\n\", score, (unsigned)lives, (unsigned)dots_left, (int)maze_outcome);",
-            "starfall-guard" => "    printf(\"score=%lu\\nlives=%u\\nwave=%u\\nalive=%u\\noutcome=%d\\n\", arc_score, (unsigned)arc_lives, (unsigned)arc_wave, (unsigned)arc_alive_count, (int)arc_outcome);",
-            "ember-ledges" => "    printf(\"score=%lu\\nlives=%u\\nlevel=%u\\ngems=%u\\npy=%d\\nground=%d\\noutcome=%d\\n\", ledge_score, (unsigned)ledge_lives, (unsigned)ledge_level, (unsigned)ledge_gems, (int)ledge_y, (int)ledge_ground, (int)ledge_outcome);",
-            "canyon-strike" => "    printf(\"score=%lu\\nlives=%u\\nscroll=%u\\nboss=%u\\noutcome=%d\\n\", can_score, (unsigned)can_lives, (unsigned)can_scroll, (unsigned)can_boss_on, (int)can_outcome);",
-            "comet-courier" => "    printf(\"score=%u\\nlives=%u\\nhp=%u\\nammo=%u\\ngems=%u\\nkey=%u\\nx=%d\\ny=%d\\ncam=%u\\noutcome=%d\\n\", (unsigned)cm.score, (unsigned)cm.lives, (unsigned)cm.hp, (unsigned)cm.ammo, (unsigned)cm.gems, (unsigned)cm.key, (int)cm.x, (int)cm.y, (unsigned)cm.cam_x, (int)cm.outcome);",
-            "orbit-pinball" => "    printf(\"score=%lu\\nball=%u\\nmult=%u\\nstate=%u\\ncam=%u\\noutcome=%d\\n\", pin_score, (unsigned)pin_ball, (unsigned)pin_mult, (unsigned)pin_state, (unsigned)pin_cam_row, (int)pin_outcome);",
-            "torchlight-crypt" => "    printf(\"score=%lu\\nhp=%u\\nroom=%u\\nkey=%u\\noutcome=%d\\n\", td_score, (unsigned)td_hp, (unsigned)td_room, (unsigned)td_key, (int)td_outcome);",
-            "sunset-circuit" => "    printf(\"outcome=%d\\nlap=%u\\nrank=%u\\ntime=%d\\ncrashes=%u\\nscore=%lu\\n\", (int)race_outcome, (unsigned)race_p.lap, (unsigned)race_rank(), (int)race_time, (unsigned)race_crashes, race_score);",
-            "lantern-reach" => "    printf(\"credits=%ld\\nhull=%d\\nkills=%d\\nending=%d\\nmode=%u\\n\", credits, hull, kills, ending, (unsigned)mode);",
-            "thistle-raid" => "    printf(\"score=%ld\\nlives=%u\\nmission=%u\\ndone=%u\\nending=%d\\nmode=%u\\n\", score, (unsigned)lives, (unsigned)mission, (unsigned)done, ending, (unsigned)mode);",
-            "metro-planner" => "    printf(\"pop=%u\\nfunds=%ld\\nmonths=%u\\napproval=%u\\nending=%d\\n\", (unsigned)pop, funds, (unsigned)months, (unsigned)approval, ending);",
-            _ => "",
-        } + "\n    return 0;\n}\n";
+    {
+        "depot-shift" => "    printf(\"level=%u\\nmoves=%lu\\npushes=%lu\\nsolved=%d\\n\", (unsigned)level_index, moves, pushes, solved());",
+        "touchline-football" => "    printf(\"home=%u\\naway=%u\\nelapsed=%u\\n\", (unsigned)score[0], (unsigned)score[1], (unsigned)elapsed);",
+        "watershed-strategy" => "    printf(\"year=%u\\ngold=%u\\nunits=%d\\ntowns=%u\\noutcome=%d\\n\", year, factions[PLAYER].treasury, (int)selected, (unsigned)controlled(PLAYER), outcome);",
+        "harbor-management" => "    printf(\"day=%u\\ncash=%ld\\nport=%u\\nhold=%u\\n\", (unsigned)company.day, company.cash, (unsigned)company.port, (unsigned)cargo_used(&company));",
+        "cellar-chase" => "    printf(\"score=%lu\\nlives=%u\\ndots=%u\\noutcome=%d\\n\", score, (unsigned)lives, (unsigned)dots_left, (int)maze_outcome);",
+        "starfall-guard" => "    printf(\"score=%lu\\nlives=%u\\nwave=%u\\nalive=%u\\noutcome=%d\\n\", arc_score, (unsigned)arc_lives, (unsigned)arc_wave, (unsigned)arc_alive_count, (int)arc_outcome);",
+        "ember-ledges" => "    printf(\"score=%lu\\nlives=%u\\nlevel=%u\\ngems=%u\\npy=%d\\nground=%d\\noutcome=%d\\n\", ledge_score, (unsigned)ledge_lives, (unsigned)ledge_level, (unsigned)ledge_gems, (int)ledge_y, (int)ledge_ground, (int)ledge_outcome);",
+        "canyon-strike" => "    printf(\"score=%lu\\nlives=%u\\nscroll=%u\\nboss=%u\\noutcome=%d\\n\", can_score, (unsigned)can_lives, (unsigned)can_scroll, (unsigned)can_boss_on, (int)can_outcome);",
+        "comet-courier" => "    printf(\"score=%u\\nlives=%u\\nhp=%u\\nammo=%u\\ngems=%u\\nkey=%u\\nx=%d\\ny=%d\\ncam=%u\\noutcome=%d\\n\", (unsigned)cm.score, (unsigned)cm.lives, (unsigned)cm.hp, (unsigned)cm.ammo, (unsigned)cm.gems, (unsigned)cm.key, (int)cm.x, (int)cm.y, (unsigned)cm.cam_x, (int)cm.outcome);",
+        "orbit-pinball" => "    printf(\"score=%lu\\nball=%u\\nmult=%u\\nstate=%u\\ncam=%u\\noutcome=%d\\n\", pin_score, (unsigned)pin_ball, (unsigned)pin_mult, (unsigned)pin_state, (unsigned)pin_cam_row, (int)pin_outcome);",
+        "torchlight-crypt" => "    printf(\"score=%lu\\nhp=%u\\nroom=%u\\nkey=%u\\noutcome=%d\\n\", td_score, (unsigned)td_hp, (unsigned)td_room, (unsigned)td_key, (int)td_outcome);",
+        "sunset-circuit" => "    printf(\"outcome=%d\\nlap=%u\\nrank=%u\\ntime=%d\\ncrashes=%u\\nscore=%lu\\n\", (int)race_outcome, (unsigned)race_p.lap, (unsigned)race_rank(), (int)race_time, (unsigned)race_crashes, race_score);",
+        "lantern-reach" => "    printf(\"credits=%ld\\nhull=%d\\nkills=%d\\nending=%d\\nmode=%u\\n\", credits, hull, kills, ending, (unsigned)mode);",
+        "thistle-raid" => "    printf(\"score=%ld\\nlives=%u\\nmission=%u\\ndone=%u\\nending=%d\\nmode=%u\\n\", score, (unsigned)lives, (unsigned)mission, (unsigned)done, ending, (unsigned)mode);",
+        "metro-planner" => "    printf(\"pop=%u\\nfunds=%ld\\nmonths=%u\\napproval=%u\\nending=%d\\n\", (unsigned)pop, funds, (unsigned)months, (unsigned)approval, ending);",
+        _ => "",
+    } + "\n    return 0;\n}\n";
 
     /// <summary>Writes the graphical template's sources next to the host backend and compiles them; returns the executable.</summary>
     public static string Build(string game, string directory, params string[] defines)

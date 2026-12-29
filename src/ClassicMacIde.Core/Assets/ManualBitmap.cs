@@ -131,11 +131,11 @@ public static partial class ManualBitmap
             if (left + (8 * scale) > Width) break;
             var glyph = (c - ' ') * 8;
             for (var y = 0; y < 8 * scale; y++)
-            for (var x = 0; x < 8 * scale; x++)
-            {
-                // The font keeps the leftmost pixel in bit 0.
-                if ((Font.Value[glyph + (y / scale)] & (1 << (x / scale))) != 0) Set(page, left + x, (row * 8) + y, color);
-            }
+                for (var x = 0; x < 8 * scale; x++)
+                {
+                    // The font keeps the leftmost pixel in bit 0.
+                    if ((Font.Value[glyph + (y / scale)] & (1 << (x / scale))) != 0) Set(page, left + x, (row * 8) + y, color);
+                }
         }
     }
 
@@ -153,16 +153,16 @@ public static partial class ManualBitmap
         var colors = art.Palette.Select(Nearest).ToArray();
         var counts = new Dictionary<int, int[]>();
         for (var y = 0; y < sprite.Height && (row * 8) + y < Height; y++)
-        for (var x = 0; x < sprite.Width; x++)
-        {
-            var index = frame.Get(x, y);
-            if (index == 0 || index >= colors.Length || colors[index] == 0) continue;
-            var py = (row * 8) + y;
-            page.Bits[(py * 80) + ((left + x) / 8)] |= (byte)(0x80 >> ((left + x) % 8));
-            var cell = (py / 8 * 80) + ((left + x) / 8);
-            if (!counts.TryGetValue(cell, out var count)) counts[cell] = count = new int[16];
-            count[colors[index]]++;
-        }
+            for (var x = 0; x < sprite.Width; x++)
+            {
+                var index = frame.Get(x, y);
+                if (index == 0 || index >= colors.Length || colors[index] == 0) continue;
+                var py = (row * 8) + y;
+                page.Bits[(py * 80) + ((left + x) / 8)] |= (byte)(0x80 >> ((left + x) % 8));
+                var cell = (py / 8 * 80) + ((left + x) / 8);
+                if (!counts.TryGetValue(cell, out var count)) counts[cell] = count = new int[16];
+                count[colors[index]]++;
+            }
 
         foreach (var (cell, count) in counts) page.Attributes[cell] = (byte)Array.IndexOf(count, count.Max());
     }

@@ -77,7 +77,9 @@ public partial class MainWindow
                 while (_config.Settings.Any(s => s.Id == "setting" + index)) index++;
                 _config.Settings.Add(new()
                 {
-                    Id = "setting" + index, Label = "Setting " + index, Type = type,
+                    Id = "setting" + index,
+                    Label = "Setting " + index,
+                    Type = type,
                     Default = type == "bool" ? new ConfigValue(0, true) : new ConfigValue(0, false),
                 });
                 BindConfigSettings();
@@ -95,7 +97,8 @@ public partial class MainWindow
         body.Children.Add(_configPreview);
         _configTab = new TabItem
         {
-            Header = "Config", Visibility = Visibility.Collapsed,
+            Header = "Config",
+            Visibility = Visibility.Collapsed,
             Content = AssetEditorLayout(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, _configStatus,
                 GameButton("New", (_, _) => LoadConfig(ConfigDocument.Sample(AssetPlatformId), null)),
                 GameButton("Load", (_, _) => AssetEditorAction(_configStatus, () => { if (PickAsset("Config documents", ConfigDocument.FileExtension) is { } path) OpenConfig(path); })),
@@ -207,55 +210,55 @@ public partial class MainWindow
         var conflicts = _config.Conflicts();
         var devices = ConfigDocument.Devices.Where(d => ConfigDocument.SupportsDevice(AssetPlatformId, d) || _config.Bindings.Any(b => b.Device == d)).ToArray();
         foreach (var action in _config.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal))
-        foreach (var device in devices)
-        {
-            var row = matrix.RowDefinitions.Count;
-            matrix.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            Put(new TextBlock { Text = action + " / " + device, Margin = new Thickness(4), TextTrimming = TextTrimming.CharacterEllipsis }, row, 0);
-            for (var p = 1; p <= players; p++)
+            foreach (var device in devices)
             {
-                var cell = (Player: p, Action: action, Device: device);
-                var bindings = _config.Bindings.Select((binding, index) => (binding, index))
-                    .Where(b => Matches(b.binding, cell)).ToArray();
-                var text = bindings.Length == 0 ? "+" : string.Join(", ", bindings.Select(b => b.binding.Key ?? ButtonName(b.binding.Button.GetValueOrDefault())));
-                var button = GameButton(text, (_, _) =>
+                var row = matrix.RowDefinitions.Count;
+                matrix.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                Put(new TextBlock { Text = action + " / " + device, Margin = new Thickness(4), TextTrimming = TextTrimming.CharacterEllipsis }, row, 0);
+                for (var p = 1; p <= players; p++)
                 {
-                    _configCapture = cell;
-                    _configTesting = false;
-                    _configTestStatus.Text = $"Capture {device} for player {cell.Player} / {action}. Delete clears the cell.";
-                });
-                button.Tag = cell;
-                button.ToolTip = "Click to capture, or right-click to clear";
-                if (device == "keyboard") button.PreviewMouseRightButtonUp += (_, e) => { ClearConfigCell(cell); e.Handled = true; };
-                var bad = bindings.FirstOrDefault(b => conflicts.ContainsKey(b.index));
-                if (bad.binding is not null)
-                {
-                    button.BorderBrush = Brushes.IndianRed;
-                    button.BorderThickness = new Thickness(2);
-                    button.ToolTip = conflicts[bad.index];
-                }
-                else if (!ConfigDocument.SupportsDevice(AssetPlatformId, device))
-                {
-                    button.BorderBrush = Brushes.DarkOrange;
-                    button.ToolTip = $"{device} is unavailable on {AssetPlatformId}. Right-click to remove the binding.";
-                }
-                if (device != "keyboard")
-                {
-                    var choices = new ContextMenu();
-                    foreach (var code in Enumerable.Range(1, 8).Where(code => ConfigDocument.ValidButton(device, code)))
+                    var cell = (Player: p, Action: action, Device: device);
+                    var bindings = _config.Bindings.Select((binding, index) => (binding, index))
+                        .Where(b => Matches(b.binding, cell)).ToArray();
+                    var text = bindings.Length == 0 ? "+" : string.Join(", ", bindings.Select(b => b.binding.Key ?? ButtonName(b.binding.Button.GetValueOrDefault())));
+                    var button = GameButton(text, (_, _) =>
                     {
-                        var item = new MenuItem { Header = ButtonName(code) };
-                        item.Click += (_, _) => SetConfigCell(cell, null, code);
-                        choices.Items.Add(item);
+                        _configCapture = cell;
+                        _configTesting = false;
+                        _configTestStatus.Text = $"Capture {device} for player {cell.Player} / {action}. Delete clears the cell.";
+                    });
+                    button.Tag = cell;
+                    button.ToolTip = "Click to capture, or right-click to clear";
+                    if (device == "keyboard") button.PreviewMouseRightButtonUp += (_, e) => { ClearConfigCell(cell); e.Handled = true; };
+                    var bad = bindings.FirstOrDefault(b => conflicts.ContainsKey(b.index));
+                    if (bad.binding is not null)
+                    {
+                        button.BorderBrush = Brushes.IndianRed;
+                        button.BorderThickness = new Thickness(2);
+                        button.ToolTip = conflicts[bad.index];
                     }
-                    var clear = new MenuItem { Header = "Clear binding" };
-                    clear.Click += (_, _) => ClearConfigCell(cell);
-                    choices.Items.Add(clear);
-                    button.ContextMenu = choices;
+                    else if (!ConfigDocument.SupportsDevice(AssetPlatformId, device))
+                    {
+                        button.BorderBrush = Brushes.DarkOrange;
+                        button.ToolTip = $"{device} is unavailable on {AssetPlatformId}. Right-click to remove the binding.";
+                    }
+                    if (device != "keyboard")
+                    {
+                        var choices = new ContextMenu();
+                        foreach (var code in Enumerable.Range(1, 8).Where(code => ConfigDocument.ValidButton(device, code)))
+                        {
+                            var item = new MenuItem { Header = ButtonName(code) };
+                            item.Click += (_, _) => SetConfigCell(cell, null, code);
+                            choices.Items.Add(item);
+                        }
+                        var clear = new MenuItem { Header = "Clear binding" };
+                        clear.Click += (_, _) => ClearConfigCell(cell);
+                        choices.Items.Add(clear);
+                        button.ContextMenu = choices;
+                    }
+                    Put(button, row, p);
                 }
-                Put(button, row, p);
             }
-        }
 
         void Put(UIElement element, int row, int column)
         {

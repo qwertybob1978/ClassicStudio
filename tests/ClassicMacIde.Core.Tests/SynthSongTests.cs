@@ -45,7 +45,12 @@ public sealed class SynthSongTests(ITestOutputHelper output)
     {
         var channels = new Dictionary<SynthVariant, int>
         {
-            [SynthVariant.Sid1] = 3, [SynthVariant.Sid2] = 5, [SynthVariant.Sid4] = 9, [SynthVariant.Sid8] = 18, [SynthVariant.Paula] = 4, [SynthVariant.Dos] = 12,
+            [SynthVariant.Sid1] = 3,
+            [SynthVariant.Sid2] = 5,
+            [SynthVariant.Sid4] = 9,
+            [SynthVariant.Sid8] = 18,
+            [SynthVariant.Paula] = 4,
+            [SynthVariant.Dos] = 12,
         };
         foreach (var (variant, count) in channels)
         {

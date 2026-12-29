@@ -92,8 +92,7 @@ public sealed class DosPanelsMusicTests
     {
         var header = DosTrackerProject.Export(DosPanelsMusic.Song(SoundExamples.All.Single(e => e.Id == "neon-horizon"))).Header;
         var desktop = File.ReadAllText(Path.Combine(Root(), "platforms", "dos", "desktop", "music", "song_data.h"));
-        string Struct(string text) => text.ReplaceLineEndings("\n")[text.ReplaceLineEndings("\n").IndexOf("typedef struct SongInfo", StringComparison.Ordinal)..
-            text.ReplaceLineEndings("\n").IndexOf("} SongInfo;", StringComparison.Ordinal)];
+        string Struct(string text) => text.ReplaceLineEndings("\n")[text.ReplaceLineEndings("\n").IndexOf("typedef struct SongInfo", StringComparison.Ordinal)..text.ReplaceLineEndings("\n").IndexOf("} SongInfo;", StringComparison.Ordinal)];
 
         Assert.Equal(Struct(header), Struct(desktop));
         foreach (var line in header.ReplaceLineEndings("\n").Split('\n').Where(line => line.StartsWith("#define SONG_", StringComparison.Ordinal) ||

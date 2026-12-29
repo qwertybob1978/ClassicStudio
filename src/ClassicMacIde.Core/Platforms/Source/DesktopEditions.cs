@@ -80,8 +80,13 @@ public static class DesktopEditions
             var framed = !profile.IsFullScreen; // a full-screen profile's form has no title bar or boxes
             var form = new MacFormProperties
             {
-                Width = profile.ScreenWidth, Height = profile.ScreenHeight, ShowTitleBar = framed, Resizable = framed,
-                HasCloseBox = framed, HasZoomBox = framed, Movable = framed,
+                Width = profile.ScreenWidth,
+                Height = profile.ScreenHeight,
+                ShowTitleBar = framed,
+                Resizable = framed,
+                HasCloseBox = framed,
+                HasZoomBox = framed,
+                Movable = framed,
             };
             var project = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, platform.Id);
             return new MacTemplateOutput(project, Application(platform.Id, baseId));

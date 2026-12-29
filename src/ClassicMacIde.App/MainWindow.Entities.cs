@@ -262,7 +262,7 @@ public partial class MainWindow
         try
         {
             LoadEntityDocument(EntityDocument.FromJson(ReadWorkspaceAsset(path, EditorIds.Entities)));
-        TrackWorkspaceAsset(path, EditorIds.Entities, () => _entityDocument.ToJson());
+            TrackWorkspaceAsset(path, EditorIds.Entities, () => _entityDocument.ToJson());
             _entityNameBox!.Text = Path.GetFileNameWithoutExtension(path);
             WorkspaceTabs.SelectedItem = _entitiesTab;
             _entityStatus!.Text = "Loaded " + Path.GetFileName(path);

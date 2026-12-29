@@ -67,7 +67,10 @@ public sealed class UltimateSettingsWindow : Window
         panel.Children.Add(new TextBlock
         {
             Text = "VICE does not emulate the Ultimate's turbo registers: in the emulator a program runs at 1 MHz. Speed is tested on the device.",
-            Opacity = 0.7, TextWrapping = TextWrapping.Wrap, FontSize = 11, Margin = new Thickness(0, 8, 0, 0),
+            Opacity = 0.7,
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 11,
+            Margin = new Thickness(0, 8, 0, 0),
         });
 
         var save = new Button { Content = "Save", IsDefault = true, Width = 80, Margin = new Thickness(0, 0, 8, 0) };

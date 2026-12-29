@@ -67,11 +67,11 @@ public sealed partial class CEmitter
             case UnaryExpr { Op: "NOT" } unary when IsBoolean(unary.Operand):
                 return $"!({Condition(unary.Operand)})";
             case BinaryExpr { Op: "AND" or "OR" } binary when IsBoolean(binary) && !HasEffect(binary.Right):
-            {
-                var left = Condition(binary.Left);
-                var right = Condition(binary.Right);
-                return $"({left}) {(binary.Op == "AND" ? "&&" : "||")} ({right})";
-            }
+                {
+                    var left = Condition(binary.Left);
+                    var right = Condition(binary.Right);
+                    return $"({left}) {(binary.Op == "AND" ? "&&" : "||")} ({right})";
+                }
 
             case BinaryExpr { Op: "=" or "<>" or "<" or ">" or "<=" or ">=" } binary:
                 return Comparison(binary);
@@ -107,10 +107,10 @@ public sealed partial class CEmitter
             case ParenExpr paren:
                 return Value(paren.Inner);
             case UnaryExpr unary:
-            {
-                var operand = Value(unary.Operand);
-                return unary.Op == "-" ? $"RB_NEG({operand})" : $"RB_NOT({operand})";
-            }
+                {
+                    var operand = Value(unary.Operand);
+                    return unary.Op == "-" ? $"RB_NEG({operand})" : $"RB_NOT({operand})";
+                }
 
             case BinaryExpr binary:
                 return Binary(binary);
@@ -172,23 +172,23 @@ public sealed partial class CEmitter
             case "INT" or "FIX" or "CINT":
                 return Argument(0);
             case "MIN" or "MAX":
-            {
-                var a = Argument(0);
-                var b = Argument(1);
-                return $"rb_{name.Builtin.ToLowerInvariant()}({a}, {b})";
-            }
+                {
+                    var a = Argument(0);
+                    var b = Argument(1);
+                    return $"rb_{name.Builtin.ToLowerInvariant()}({a}, {b})";
+                }
 
             case "SQR":
                 Use("math");
                 return $"rb_sqr({Argument(0)}, {Here})";
             case "RND":
-            {
-                Use("random");
-                var limit = Argument(0);
-                var result = NewNumber();
-                Line($"{result} = rrnd_below({limit});");
-                return result;
-            }
+                {
+                    Use("random");
+                    var limit = Argument(0);
+                    var result = NewNumber();
+                    Line($"{result} = rrnd_below({limit});");
+                    return result;
+                }
 
             case "LEN":
                 return $"(rb_i16)strlen({Text(args[0])})";
@@ -199,13 +199,13 @@ public sealed partial class CEmitter
                 Use("str");
                 return $"rb_val({Text(args[0])})";
             case "INSTR":
-            {
-                Use("str");
-                var offset = args.Count == 3 ? 1 : 0;
-                var start = offset == 1 ? Keep(Value(args[0]), HasEffect(args[1]) || HasEffect(args[2])) : "1";
-                var text = KeepText(Text(args[offset]), args[offset].MaxLength, HasEffect(args[offset + 1]));
-                return $"rb_instr({start}, {text}, {Text(args[offset + 1])}, {Here})";
-            }
+                {
+                    Use("str");
+                    var offset = args.Count == 3 ? 1 : 0;
+                    var start = offset == 1 ? Keep(Value(args[0]), HasEffect(args[1]) || HasEffect(args[2])) : "1";
+                    var text = KeepText(Text(args[offset]), args[offset].MaxLength, HasEffect(args[offset + 1]));
+                    return $"rb_instr({start}, {text}, {Text(args[offset + 1])}, {Here})";
+                }
 
             case "TIMER":
                 Use("time");
@@ -222,12 +222,12 @@ public sealed partial class CEmitter
             case "KEYCODE":
                 return "rb_keycode";
             case "CONFIRM":
-            {
-                var question = KeepText(Text(args[0]), args[0].MaxLength, args.Skip(1).Any(HasEffect));
-                var result = NewNumber();
-                Line($"{result} = rb_truth(rwin_confirm({(args.Count > 1 ? Text(args[1]) : "\"\"")}, {question}));");
-                return result;
-            }
+                {
+                    var question = KeepText(Text(args[0]), args[0].MaxLength, args.Skip(1).Any(HasEffect));
+                    var result = NewNumber();
+                    Line($"{result} = rb_truth(rwin_confirm({(args.Count > 1 ? Text(args[1]) : "\"\"")}, {question}));");
+                    return result;
+                }
 
             case "EOF":
                 Use("file");
@@ -251,33 +251,33 @@ public sealed partial class CEmitter
             case ParenExpr paren:
                 return Text(paren.Inner);
             case BinaryExpr binary:
-            {
-                Use("str");
-                var operands = new List<Expr>();
-                Flatten(binary, operands);
-                var parts = new List<string>();
-                for (var i = 0; i < operands.Count; i++)
                 {
-                    parts.Add(KeepText(Text(operands[i]), operands[i].MaxLength, operands.Skip(i + 1).Any(HasEffect)));
-                }
+                    Use("str");
+                    var operands = new List<Expr>();
+                    Flatten(binary, operands);
+                    var parts = new List<string>();
+                    for (var i = 0; i < operands.Count; i++)
+                    {
+                        parts.Add(KeepText(Text(operands[i]), operands[i].MaxLength, operands.Skip(i + 1).Any(HasEffect)));
+                    }
 
-                var capacity = Math.Clamp(binary.MaxLength, 1, 255);
-                var result = NewString(capacity);
-                Line($"rb_str_set({result}, {capacity}, {parts[0]}, {Here});");
-                foreach (var part in parts.Skip(1)) Line($"rb_str_append({result}, {capacity}, {part}, {Here});");
-                return result;
-            }
+                    var capacity = Math.Clamp(binary.MaxLength, 1, 255);
+                    var result = NewString(capacity);
+                    Line($"rb_str_set({result}, {capacity}, {parts[0]}, {Here});");
+                    foreach (var part in parts.Skip(1)) Line($"rb_str_append({result}, {capacity}, {part}, {Here});");
+                    return result;
+                }
 
             case PropertyExpr property:
                 return PropertyText(property);
             case NameExpr name when name.Builtin is not null:
                 return TextBuiltin(name);
             case NameExpr name when name.Function is not null:
-            {
-                var result = NewString(name.Function.ReturnType.Capacity);
-                Line(Call(name.Function, name.Args ?? [], result) + ";");
-                return result;
-            }
+                {
+                    var result = NewString(name.Function.ReturnType.Capacity);
+                    Line(Call(name.Function, name.Args ?? [], result) + ";");
+                    return result;
+                }
 
             case NameExpr name:
                 return Reference(name);

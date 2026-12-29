@@ -223,7 +223,7 @@ internal sealed class AssistantPanel : UserControl
         if (choice.Id != AiProviderCatalog.Anthropic)
         {
             _connection.Text += "  " + AiProviderCatalog.EffectiveBaseUrl(choice.Id, settings.AiBaseUrl);
-        _connection.ToolTip = _connection.Text;
+            _connection.ToolTip = _connection.Text;
         }
     }
 
@@ -464,8 +464,12 @@ internal sealed class AssistantPanel : UserControl
 
     private static TextBox PlainText(string text) => new()
     {
-        Text = text, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, BorderThickness = new Thickness(0),
-        Background = Brushes.Transparent, AcceptsReturn = true,
+        Text = text,
+        IsReadOnly = true,
+        TextWrapping = TextWrapping.Wrap,
+        BorderThickness = new Thickness(0),
+        Background = Brushes.Transparent,
+        AcceptsReturn = true,
     };
 
     private void AddCard(string heading, UIElement content)

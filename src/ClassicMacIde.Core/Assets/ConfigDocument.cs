@@ -195,9 +195,9 @@ public sealed class ConfigDocument
         }
 
         for (var player = 1; player <= Math.Min(4, Players.Max); player++)
-        foreach (var action in ids)
-            if (!bindings.Any(b => b.Player == player && b.Action == action && b.Code != 0))
-                errors.Add($"Player {player}: action '{action}' needs a binding.");
+            foreach (var action in ids)
+                if (!bindings.Any(b => b.Player == player && b.Action == action && b.Code != 0))
+                    errors.Add($"Player {player}: action '{action}' needs a binding.");
 
         if (Settings.Count > 32) errors.Add("Use at most 32 settings.");
         ids.Clear();
@@ -268,15 +268,15 @@ public sealed class ConfigDocument
             ["I", "K", "J", "L", "U"], ["8", "5", "4", "6", "0"]];
         string[] actions = ["up", "down", "left", "right", "fire"];
         for (var player = 1; player <= Math.Min(Players.Max, 4); player++)
-        for (var i = 0; i < actions.Length; i++)
-        {
-            if (!Actions.Any(a => a.Id == actions[i])) continue;
-            if (preset == "Joystick only")
+            for (var i = 0; i < actions.Length; i++)
             {
-                if (player <= 2) result.Add(new() { Player = player, Action = actions[i], Device = "joystick" + player, Button = i == 4 ? 1 : i + 5 });
+                if (!Actions.Any(a => a.Id == actions[i])) continue;
+                if (preset == "Joystick only")
+                {
+                    if (player <= 2) result.Add(new() { Player = player, Action = actions[i], Device = "joystick" + player, Button = i == 4 ? 1 : i + 5 });
+                }
+                else result.Add(new() { Player = player, Action = actions[i], Key = keyboard[player - 1][i] });
             }
-            else result.Add(new() { Player = player, Action = actions[i], Key = keyboard[player - 1][i] });
-        }
         return result;
     }
 }

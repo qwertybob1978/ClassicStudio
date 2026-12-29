@@ -184,13 +184,13 @@ public sealed class ManualDocument
         data[5] = Rows;
         data[6] = (byte)pages.Count;
         for (var p = 0; p < pages.Count; p++)
-        for (var row = 0; row < Rows; row++)
-        for (var column = 0; column < columns; column++)
-        {
-            var line = pages[p].Lines[row];
-            data[256 + p * columns * Rows + row * columns + column] =
-                SplitScreenDocument.ScreenCode(column < line.Length ? line[column] : ' ');
-        }
+            for (var row = 0; row < Rows; row++)
+                for (var column = 0; column < columns; column++)
+                {
+                    var line = pages[p].Lines[row];
+                    data[256 + p * columns * Rows + row * columns + column] =
+                        SplitScreenDocument.ScreenCode(column < line.Length ? line[column] : ' ');
+                }
 
         return data;
     }

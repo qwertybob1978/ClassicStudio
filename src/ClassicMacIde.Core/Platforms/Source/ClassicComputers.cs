@@ -104,7 +104,8 @@ public static class ClassicComputers
         var profiles = version.Hardware.Select(hardware => new MacTargetProfile(
             hardware.Id, hardware.DisplayName, architecture, hardware.Graphics.Width, hardware.Graphics.Height,
             DisplayColorMode.Color, hardware.Graphics.ColorDepthBits, TargetVerificationState.Candidate,
-            graphicsBackendId: "text", isFullScreen: true) { PlatformId = id }).ToArray();
+            graphicsBackendId: "text", isFullScreen: true)
+        { PlatformId = id }).ToArray();
         var columns = Petwin.PetwinCodeGenerator.ColumnsOf(profiles[0]);
         var rows = Petwin.PetwinCodeGenerator.RowsOf(profiles[0]);
         return new SourceRetroPlatform(meta, profiles, mainSource, new ClassicComputerForms(columns, rows));

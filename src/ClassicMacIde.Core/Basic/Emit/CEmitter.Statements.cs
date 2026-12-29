@@ -46,14 +46,14 @@ public sealed partial class CEmitter
                 Assign(assign);
                 break;
             case MidAssignStmt mid:
-            {
-                Use("str");
-                var start = Keep(Value(mid.Start), HasEffect(mid.Count) || HasEffect(mid.Value));
-                var count = mid.Count is null ? "255" : Keep(Value(mid.Count), HasEffect(mid.Value));
-                var value = Text(mid.Value);
-                Line($"rb_mid_set({Reference(mid.Target)}, {start}, {count}, {value}, {Here});");
-                break;
-            }
+                {
+                    Use("str");
+                    var start = Keep(Value(mid.Start), HasEffect(mid.Count) || HasEffect(mid.Value));
+                    var count = mid.Count is null ? "255" : Keep(Value(mid.Count), HasEffect(mid.Value));
+                    var value = Text(mid.Value);
+                    Line($"rb_mid_set({Reference(mid.Target)}, {start}, {count}, {value}, {Here});");
+                    break;
+                }
 
             case PrintStmt { Channel: not null } print:
                 PrintFile(print);
@@ -99,21 +99,21 @@ public sealed partial class CEmitter
                 Return(returns);
                 break;
             case OnStmt on:
-            {
-                var selector = Value(on.Selector);
-                Line($"switch ({selector}) {{");
-                for (var i = 0; i < on.Targets.Count; i++)
                 {
-                    Line($"case {i + 1}:");
-                    _function.Indent++;
-                    if (on.Gosub) Gosub("L_" + on.Targets[i].Label, breaks: true);
-                    else Line($"goto L_{on.Targets[i].Label};");
-                    _function.Indent--;
-                }
+                    var selector = Value(on.Selector);
+                    Line($"switch ({selector}) {{");
+                    for (var i = 0; i < on.Targets.Count; i++)
+                    {
+                        Line($"case {i + 1}:");
+                        _function.Indent++;
+                        if (on.Gosub) Gosub("L_" + on.Targets[i].Label, breaks: true);
+                        else Line($"goto L_{on.Targets[i].Label};");
+                        _function.Indent--;
+                    }
 
-                Line("}");
-                break;
-            }
+                    Line("}");
+                    break;
+                }
 
             case IfStmt conditional:
                 If(conditional, 0);
@@ -138,12 +138,12 @@ public sealed partial class CEmitter
 
                 break;
             case ContinueStmt next:
-            {
-                var id = next.Kind is { } kind ? _function.Stack.Last(item => item.Kind == kind).Id : _function.Stack[^1].Id;
-                _continued.Add(id);
-                Line($"goto rb_next{id};");
-                break;
-            }
+                {
+                    var id = next.Kind is { } kind ? _function.Stack.Last(item => item.Kind == kind).Id : _function.Stack[^1].Id;
+                    _continued.Add(id);
+                    Line($"goto rb_next{id};");
+                    break;
+                }
 
             case SwapStmt swap:
                 Swap(swap);

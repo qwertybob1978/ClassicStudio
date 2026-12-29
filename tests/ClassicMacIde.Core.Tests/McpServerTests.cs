@@ -76,12 +76,20 @@ public sealed class McpServerTests : IDisposable
 
         var added = Call(server, 1, "add_control", new JsonObject
         {
-            ["path"] = path, ["widget"] = "button", ["x"] = 20, ["y"] = 20, ["text"] = "Hi", ["id"] = "hiButton",
+            ["path"] = path,
+            ["widget"] = "button",
+            ["x"] = 20,
+            ["y"] = 20,
+            ["text"] = "Hi",
+            ["id"] = "hiButton",
         });
         Assert.Contains("Added control 'hiButton'", Text(added), StringComparison.Ordinal);
         var updated = Call(server, 2, "update_control", new JsonObject
         {
-            ["path"] = path, ["id"] = "hiButton", ["text"] = "Hello", ["events"] = new JsonObject { ["OnClick"] = "OnHello" },
+            ["path"] = path,
+            ["id"] = "hiButton",
+            ["text"] = "Hello",
+            ["events"] = new JsonObject { ["OnClick"] = "OnHello" },
         });
         Assert.Null(updated["result"]!["isError"]);
 
@@ -93,7 +101,9 @@ public sealed class McpServerTests : IDisposable
 
         var bad = Call(server, 3, "update_control", new JsonObject
         {
-            ["path"] = path, ["id"] = "hiButton", ["x"] = 99999,
+            ["path"] = path,
+            ["id"] = "hiButton",
+            ["x"] = 99999,
         });
         Assert.True(bad["result"]!["isError"]!.GetValue<bool>());
         Assert.Equal(after.Controls.Count, ClassicMacProjectSerializer.Load(

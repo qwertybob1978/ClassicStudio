@@ -34,25 +34,25 @@ public sealed class TemplatePreviewTests
         var missing = new List<string>();
         var shown = 0;
         foreach (var platform in RetroPlatformCatalog.CreateDefault().All)
-        foreach (var version in platform.Versions)
-        foreach (var hardware in version.Hardware)
-        foreach (var type in platform.GetSoftwareTypes(hardware))
-        foreach (var template in platform.GetTemplates(version, hardware, type))
-        {
-            if (TemplatePreviews.RelativePath(platform.Id, template.Id) is not { } relative)
-            {
-                continue;
-            }
+            foreach (var version in platform.Versions)
+                foreach (var hardware in version.Hardware)
+                    foreach (var type in platform.GetSoftwareTypes(hardware))
+                        foreach (var template in platform.GetTemplates(version, hardware, type))
+                        {
+                            if (TemplatePreviews.RelativePath(platform.Id, template.Id) is not { } relative)
+                            {
+                                continue;
+                            }
 
-            if (File.Exists(Path.Combine(ImageRoot(), relative.Replace('/', Path.DirectorySeparatorChar))))
-            {
-                shown++;
-            }
-            else
-            {
-                missing.Add($"{platform.Id}/{template.Id}: {relative}");
-            }
-        }
+                            if (File.Exists(Path.Combine(ImageRoot(), relative.Replace('/', Path.DirectorySeparatorChar))))
+                            {
+                                shown++;
+                            }
+                            else
+                            {
+                                missing.Add($"{platform.Id}/{template.Id}: {relative}");
+                            }
+                        }
 
         Assert.True(shown > 80, "Most game templates should have a preview image.");
         // Games not offered on a platform in the overview have no capture; they simply show no preview.

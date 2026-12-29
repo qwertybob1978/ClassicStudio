@@ -86,84 +86,84 @@ public static class GfxWinRenderer
                 Text(image, 4, textY, Tail(text, width - 12), width - 8, false, disabled);
                 break;
             case GfxWinWidgetCatalog.List:
-            {
-                Rect(image, 0, 0, width, height);
-                var items = GfxWinLayout.Lines(control, "items");
-                var rows = (height - 4) / 8;
-                var selected = int.TryParse(control.Properties.GetValueOrDefault("selected"), out var value) ? value : 0;
-                var scroll = items.Count > rows ? 6 : 0;
-                for (var row = 0; row < rows && row < items.Count; row++)
                 {
-                    var y = 2 + row * 8;
-                    if (row == selected)
+                    Rect(image, 0, 0, width, height);
+                    var items = GfxWinLayout.Lines(control, "items");
+                    var rows = (height - 4) / 8;
+                    var selected = int.TryParse(control.Properties.GetValueOrDefault("selected"), out var value) ? value : 0;
+                    var scroll = items.Count > rows ? 6 : 0;
+                    for (var row = 0; row < rows && row < items.Count; row++)
                     {
-                        Fill(image, 2, y, width - 4 - scroll, 8);
+                        var y = 2 + row * 8;
+                        if (row == selected)
+                        {
+                            Fill(image, 2, y, width - 4 - scroll, 8);
+                        }
+
+                        Text(image, 4, y, items[row], width - 10 - scroll, row == selected, disabled);
                     }
 
-                    Text(image, 4, y, items[row], width - 10 - scroll, row == selected, disabled);
-                }
+                    if (scroll > 0)
+                    {
+                        Fill(image, width - 6, 2, 1, height - 4);
+                        Fill(image, width - 5, 4, 3, Math.Max(4, (height - 8) * rows / items.Count));
+                    }
 
-                if (scroll > 0)
-                {
-                    Fill(image, width - 6, 2, 1, height - 4);
-                    Fill(image, width - 5, 4, 3, Math.Max(4, (height - 8) * rows / items.Count));
+                    break;
                 }
-
-                break;
-            }
 
             case GfxWinWidgetCatalog.Dropdown:
-            {
-                Rect(image, 0, 0, width, height);
-                Fill(image, width - 14, 0, 1, height);
-                for (var i = 0; i < 4; i++)
                 {
-                    Fill(image, width - 11 + i, height / 2 - 1 + i, 7 - 2 * i, 1);
-                }
+                    Rect(image, 0, 0, width, height);
+                    Fill(image, width - 14, 0, 1, height);
+                    for (var i = 0; i < 4; i++)
+                    {
+                        Fill(image, width - 11 + i, height / 2 - 1 + i, 7 - 2 * i, 1);
+                    }
 
-                var items = GfxWinLayout.Lines(control, "items");
-                var selected = int.TryParse(control.Properties.GetValueOrDefault("selected"), out var value) ? value : 0;
-                if (items.Count > 0)
-                {
-                    Text(image, 4, textY, items[Math.Clamp(selected, 0, items.Count - 1)], width - 20, false, disabled);
-                }
+                    var items = GfxWinLayout.Lines(control, "items");
+                    var selected = int.TryParse(control.Properties.GetValueOrDefault("selected"), out var value) ? value : 0;
+                    if (items.Count > 0)
+                    {
+                        Text(image, 4, textY, items[Math.Clamp(selected, 0, items.Count - 1)], width - 20, false, disabled);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case GfxWinWidgetCatalog.Slider:
-            {
-                Fill(image, 4, height / 2 - 1, width - 8, 2);
-                var min = Prop(control, "minimum", 0);
-                var max = Prop(control, "maximum", 100);
-                var value = Math.Clamp(Prop(control, "value", 50), min, max);
-                var thumb = max > min ? (value - min) * (width - 15) / (max - min) : 0;
-                Clear(image, 4 + thumb, 2, 7, height - 4);
-                Rect(image, 4 + thumb, 2, 7, height - 4);
-                break;
-            }
-
-            case GfxWinWidgetCatalog.Progress:
-            {
-                Rect(image, 0, 0, width, height);
-                var max = Math.Max(Prop(control, "maximum", 100), 1);
-                var value = Math.Clamp(Prop(control, "value", 50), 0, max);
-                Fill(image, 2, 2, (width - 4) * value / max, height - 4);
-                break;
-            }
-
-            case GfxWinWidgetCatalog.MenuBar:
-            {
-                Fill(image, 0, height - 1, width, 1);
-                var x = 4;
-                foreach (var (title, _) in GfxWinLayout.Menus(control))
                 {
-                    Text(image, x + 6, textY, title, width, false, false);
-                    x += GfxWinAssets.TextWidth(title) + 12;
+                    Fill(image, 4, height / 2 - 1, width - 8, 2);
+                    var min = Prop(control, "minimum", 0);
+                    var max = Prop(control, "maximum", 100);
+                    var value = Math.Clamp(Prop(control, "value", 50), min, max);
+                    var thumb = max > min ? (value - min) * (width - 15) / (max - min) : 0;
+                    Clear(image, 4 + thumb, 2, 7, height - 4);
+                    Rect(image, 4 + thumb, 2, 7, height - 4);
+                    break;
                 }
 
-                break;
-            }
+            case GfxWinWidgetCatalog.Progress:
+                {
+                    Rect(image, 0, 0, width, height);
+                    var max = Math.Max(Prop(control, "maximum", 100), 1);
+                    var value = Math.Clamp(Prop(control, "value", 50), 0, max);
+                    Fill(image, 2, 2, (width - 4) * value / max, height - 4);
+                    break;
+                }
+
+            case GfxWinWidgetCatalog.MenuBar:
+                {
+                    Fill(image, 0, height - 1, width, 1);
+                    var x = 4;
+                    foreach (var (title, _) in GfxWinLayout.Menus(control))
+                    {
+                        Text(image, x + 6, textY, title, width, false, false);
+                        x += GfxWinAssets.TextWidth(title) + 12;
+                    }
+
+                    break;
+                }
 
             case GfxWinWidgetCatalog.Status:
                 Fill(image, 0, 0, width, 1);
@@ -173,58 +173,58 @@ public static class GfxWinRenderer
                 Fill(image, 0, height / 2, width, 1);
                 break;
             case GfxWinWidgetCatalog.Panel:
-            {
-                Rect(image, 0, 3, width, height - 3);
-                var textWidth = GfxWinAssets.TextWidth(text);
-                if (textWidth > 0)
                 {
-                    Clear(image, 6, 0, textWidth + 6, 8);
-                    Text(image, 9, 0, text, width - 12, false, false);
-                }
+                    Rect(image, 0, 3, width, height - 3);
+                    var textWidth = GfxWinAssets.TextWidth(text);
+                    if (textWidth > 0)
+                    {
+                        Clear(image, 6, 0, textWidth + 6, 8);
+                        Text(image, 9, 0, text, width - 12, false, false);
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case GfxWinWidgetCatalog.Icon:
-            {
-                var art = GfxWinAssets.Icons[Math.Clamp(Prop(control, "icon", 2), 0, GfxWinAssets.IconCount - 1)];
-                var left = (width - 16) / 2;
-                for (var row = 0; row < 16; row++)
                 {
-                    for (var column = 0; column < 16; column++)
+                    var art = GfxWinAssets.Icons[Math.Clamp(Prop(control, "icon", 2), 0, GfxWinAssets.IconCount - 1)];
+                    var left = (width - 16) / 2;
+                    for (var row = 0; row < 16; row++)
                     {
-                        image[left + column, 2 + row] = (byte)(art[row][column] == 'X' ? 1 : 0);
+                        for (var column = 0; column < 16; column++)
+                        {
+                            image[left + column, 2 + row] = (byte)(art[row][column] == 'X' ? 1 : 0);
+                        }
                     }
-                }
 
-                TextCentered(image, 0, height - 8, width, text, false, disabled);
-                break;
-            }
+                    TextCentered(image, 0, height - 8, width, text, false, disabled);
+                    break;
+                }
 
             case GfxWinWidgetCatalog.MessageBox:
             case GfxWinWidgetCatalog.Confirm:
-            {
-                Fill(image, 0, 0, width, GfxWinGeometry.TitleBarHeight);
-                Rect(image, 0, 0, width, height);
-                Fill(image, width - 2, 0, 1, height);
-                Fill(image, 0, height - 2, width, 1);
-                TextCentered(image, 2, 4, width - 4, control.Properties.GetValueOrDefault("title") ?? "Message", true, false);
-                var line = 0;
-                foreach (var part in text.Replace("\\n", "\n", StringComparison.Ordinal).Split('\n'))
                 {
-                    Text(image, 16, 24 + line++ * 8, part, width - 32, false, false);
-                }
+                    Fill(image, 0, 0, width, GfxWinGeometry.TitleBarHeight);
+                    Rect(image, 0, 0, width, height);
+                    Fill(image, width - 2, 0, 1, height);
+                    Fill(image, 0, height - 2, width, 1);
+                    TextCentered(image, 2, 4, width - 4, control.Properties.GetValueOrDefault("title") ?? "Message", true, false);
+                    var line = 0;
+                    foreach (var part in text.Replace("\\n", "\n", StringComparison.Ordinal).Split('\n'))
+                    {
+                        Text(image, 16, 24 + line++ * 8, part, width - 32, false, false);
+                    }
 
-                var buttons = control.WidgetTypeId == GfxWinWidgetCatalog.Confirm ? new[] { "Yes", "No" } : ["OK"];
-                for (var i = 0; i < buttons.Length; i++)
-                {
-                    var x = width / 2 - (buttons.Length == 2 ? 48 : 20) + i * 56;
-                    RoundRect(image, x, height - 24, 40, 16);
-                    TextCentered(image, x + 3, height - 24 + 4, 34, buttons[i], false, false);
-                }
+                    var buttons = control.WidgetTypeId == GfxWinWidgetCatalog.Confirm ? new[] { "Yes", "No" } : ["OK"];
+                    for (var i = 0; i < buttons.Length; i++)
+                    {
+                        var x = width / 2 - (buttons.Length == 2 ? 48 : 20) + i * 56;
+                        RoundRect(image, x, height - 24, 40, 16);
+                        TextCentered(image, x + 3, height - 24 + 4, 34, buttons[i], false, false);
+                    }
 
-                break;
-            }
+                    break;
+                }
         }
 
         return image;

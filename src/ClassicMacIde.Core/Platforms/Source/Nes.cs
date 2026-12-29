@@ -44,7 +44,8 @@ public static class Nes
             []);
         var profiles = new[] { ntsc, pal }.Select(hardware => new MacTargetProfile(
             hardware.Id, hardware.DisplayName, MacArchitecture.Mos6502, 256, 240, DisplayColorMode.Color, 2,
-            TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true) { PlatformId = Id }).ToArray();
+            TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true)
+        { PlatformId = Id }).ToArray();
         return new SourceRetroPlatform(meta, profiles, Main);
     }
 
@@ -112,8 +113,11 @@ public static class Nes
         string[] extra = ["-C", config, "-m", Path.ChangeExtension(program, ".map"), .. IsPal(profileId) ? new[] { "-DNES_PAL=1" } : []];
         var graphics = sources.Any(path => Path.GetFileName(path) == "retro_gfx_nes.c");
         // Full optimisation: the games are bound by the 1.8 MHz CPU.
-        steps.Add(build with { Arguments = [.. build.Arguments.Take(2), .. extra, .. graphics ? new[] { "-DRETRO_GRAPHICS=1" } : [],
-            .. build.Arguments.Skip(2).Select(argument => argument == "-O" ? "-Oirs" : argument)] });
+        steps.Add(build with
+        {
+            Arguments = [.. build.Arguments.Take(2), .. extra, .. graphics ? new[] { "-DRETRO_GRAPHICS=1" } : [],
+            .. build.Arguments.Skip(2).Select(argument => argument == "-O" ? "-Oirs" : argument)]
+        });
         post.Add(() => NesCartridge.WriteEprom(program, Path.Combine(buildDirectory, "eprom")));
         return program;
     }

@@ -45,7 +45,8 @@ public partial class MainWindow
         var video = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "ClassicStudio",
             Path.GetFileNameWithoutExtension(projectPath) + ".mp4");
         new RecordVideoWindow(program, video, RecordingSeconds(directory), DosDisplayBackend() == "hercules", FindRepositoryRoot(),
-            MachineRecordingFor(directory)) { Owner = this }.ShowDialog();
+            MachineRecordingFor(directory))
+        { Owner = this }.ShowDialog();
     }
 
     /// <summary>How the current project's machine records, or null for DOS.</summary>

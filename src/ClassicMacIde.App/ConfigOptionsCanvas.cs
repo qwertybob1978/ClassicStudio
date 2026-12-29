@@ -40,9 +40,9 @@ internal sealed class ConfigOptionsCanvas : FrameworkElement
                 if (Charset is { } art && glyph >= 0 && glyph < art.Count && art.GetGlyph(glyph).Any(b => b != 0))
                 {
                     for (var gy = 0; gy < 8; gy++)
-                    for (var gx = 0; gx < art.PixelWidth; gx++)
-                        if (art.GetPixel(glyph, gx, gy) != 0)
-                            dc.DrawRectangle(foreground, null, new Rect(p.X + gx * size, p.Y + gy * size, size, size));
+                        for (var gx = 0; gx < art.PixelWidth; gx++)
+                            if (art.GetPixel(glyph, gx, gy) != 0)
+                                dc.DrawRectangle(foreground, null, new Rect(p.X + gx * size, p.Y + gy * size, size, size));
                 }
                 else dc.DrawText(new FormattedText(text[x].ToString(), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
                     new Typeface("Consolas"), 8 * size, foreground, VisualTreeHelper.GetDpi(this).PixelsPerDip), p);

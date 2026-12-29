@@ -116,7 +116,7 @@ public sealed class SplitAndDualScreenTests
         var sprite = new DatasetSprite("box", 16, 16, "indexed-16", 2);
         var frame = sprite.AddFrame();
         for (var y = 0; y < 16; y++)
-        for (var x = 0; x < 16; x++) frame.Set(x, y, 1);
+            for (var x = 0; x < 16; x++) frame.Set(x, y, 1);
         art.Sprites.Add(sprite);
 
         var page = Assert.Single(ManualBitmap.Render(manual, art));

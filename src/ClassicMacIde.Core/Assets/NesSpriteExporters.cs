@@ -27,13 +27,13 @@ public static class NesSpriteExporters
 
         var pattern = new byte[16];
         for (var y = 0; y < 8; y++)
-        for (var x = 0; x < 8; x++)
-        {
-            var colour = bitmap.Get(left + x, top + y);
-            var value = colour == 0 ? 0 : used.IndexOf(colour) + 1;
-            if ((value & 1) != 0) pattern[y] |= (byte)(0x80 >> x);
-            if ((value & 2) != 0) pattern[8 + y] |= (byte)(0x80 >> x);
-        }
+            for (var x = 0; x < 8; x++)
+            {
+                var colour = bitmap.Get(left + x, top + y);
+                var value = colour == 0 ? 0 : used.IndexOf(colour) + 1;
+                if ((value & 1) != 0) pattern[y] |= (byte)(0x80 >> x);
+                if ((value & 2) != 0) pattern[8 + y] |= (byte)(0x80 >> x);
+            }
 
         return (pattern, [.. Enumerable.Range(0, 3).Select(i => i < used.Count ? used[i] : (byte)0)]);
     }
@@ -54,12 +54,12 @@ public static class NesSpriteExporters
             }
 
             for (var top = 0; top < bitmap.Height; top += 8)
-            for (var left = 0; left < bitmap.Width; left += 8)
-            {
-                var tile = Tile(bitmap, left, top);
-                patterns.AddRange(tile.Pattern);
-                colours.AddRange(tile.Colours);
-            }
+                for (var left = 0; left < bitmap.Width; left += 8)
+                {
+                    var tile = Tile(bitmap, left, top);
+                    patterns.AddRange(tile.Pattern);
+                    colours.AddRange(tile.Colours);
+                }
         }
 
         var text = new StringBuilder();

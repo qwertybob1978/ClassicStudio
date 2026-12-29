@@ -99,8 +99,13 @@ public static class LevelExporters
             throw new InvalidDataException($"No tile mapping for C value {value}.")).ToArray();
         return new LevelDocument
         {
-            Name = name ?? (marker.Success ? marker.Groups[1].Value : arrayName), ArrayName = arrayName, Encoding = array.Encoding,
-            Width = columns, Height = cells.Length / columns, Tiles = tiles, Cells = cells,
+            Name = name ?? (marker.Success ? marker.Groups[1].Value : arrayName),
+            ArrayName = arrayName,
+            Encoding = array.Encoding,
+            Width = columns,
+            Height = cells.Length / columns,
+            Tiles = tiles,
+            Cells = cells,
         };
     }
 

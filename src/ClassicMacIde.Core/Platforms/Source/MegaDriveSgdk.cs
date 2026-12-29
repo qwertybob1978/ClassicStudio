@@ -66,8 +66,8 @@ public static class MegaDriveSgdk
             var bitmap = sprite.AddFrame();
             var rows = top.Concat(frame).ToArray();
             for (var y = 0; y < 16; y++)
-            for (var x = 0; x < 16; x++)
-                if (rows[y][x] != '.') bitmap.Set(x, y, (byte)Convert.ToInt32(rows[y][x].ToString(), 16));
+                for (var x = 0; x < 16; x++)
+                    if (rows[y][x] != '.') bitmap.Set(x, y, (byte)Convert.ToInt32(rows[y][x].ToString(), 16));
         }
 
         set.Sprites.Add(sprite);
@@ -171,8 +171,8 @@ public static class MegaDriveSgdk
         foreach (var frame in frames)
         {
             for (var y = 0; y < frame.Height; y++)
-            for (var x = 0; x < frame.Width; x++)
-                raw[y * (width + 1) + 1 + left + x] = (byte)(frame.Get(x, y) & 15);
+                for (var x = 0; x < frame.Width; x++)
+                    raw[y * (width + 1) + 1 + left + x] = (byte)(frame.Get(x, y) & 15);
             left += frame.Width;
         }
 

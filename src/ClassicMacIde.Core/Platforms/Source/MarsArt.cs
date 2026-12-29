@@ -26,8 +26,8 @@ internal static class MarsArt
             {
                 var image = tile.AddFrame();
                 for (var y = 0; y < 8; y++)
-                for (var x = 0; x < 8; x++)
-                    image.Set(x, y, Terrain(edition, i, x, y, frame));
+                    for (var x = 0; x < 8; x++)
+                        image.Set(x, y, Terrain(edition, i, x, y, frame));
             }
             art.Sprites.Add(tile);
         }
@@ -38,7 +38,10 @@ internal static class MarsArt
             var size = node.Kind == "structure" && node.Id != "murus" ? 2 : 1;
             var blueprint = new UnitBlueprint
             {
-                Id = node.Id, DataRef = node.DataRef, Width = size, Height = size,
+                Id = node.Id,
+                DataRef = node.DataRef,
+                Width = size,
+                Height = size,
                 Members = node.Id is "legionary" or "sagittarius" ? 3 : 1,
             };
             var tracked = node.Id is "testudo" or "aquila" or "ballista" or "fossor" or "drill_rig" or "raider" or "cursor";
@@ -65,8 +68,8 @@ internal static class MarsArt
             var sprite = new DatasetSprite(name, 8, 8, "indexed-16", 16);
             var image = sprite.AddFrame();
             for (var y = 0; y < 8; y++)
-            for (var x = 0; x < 8; x++)
-                if (pattern[y][x] == '#') image.Set(x, y, edition.Mono ? 1 : ink);
+                for (var x = 0; x < 8; x++)
+                    if (pattern[y][x] == '#') image.Set(x, y, edition.Mono ? 1 : ink);
             art.Sprites.Add(sprite);
         }
 
@@ -88,8 +91,14 @@ internal static class MarsArt
         if (type == 0) return 0;
         var edge = type switch
         {
-            8 => y < 2, 9 => y < 2 || x > 5, 10 => x > 5, 11 => y > 5 || x > 5,
-            12 => y > 5, 13 => x < 2 || y > 5, 14 => x < 2, 15 => y < 2 || x < 2,
+            8 => y < 2,
+            9 => y < 2 || x > 5,
+            10 => x > 5,
+            11 => y > 5 || x > 5,
+            12 => y > 5,
+            13 => x < 2 || y > 5,
+            14 => x < 2,
+            15 => y < 2 || x < 2,
             _ => false,
         };
         var dx = x - 3;
@@ -137,7 +146,7 @@ internal static class MarsArt
         void Box(int x, int y, int w, int h, int ink)
         {
             for (var row = y; row < y + h; row++)
-            for (var col = x; col < x + w; col++) Pixel(col, row, ink);
+                for (var col = x; col < x + w; col++) Pixel(col, row, ink);
         }
 
         if (image.Width == 16)
@@ -150,7 +159,7 @@ internal static class MarsArt
             {
                 case "solar":
                     for (var y = 4; y < 11; y += 2)
-                    for (var x = 2; x < 14; x += 3) Box(x, y, 2, 1, 3);
+                        for (var x = 2; x < 14; x += 3) Box(x, y, 2, 1, 3);
                     break;
                 case "fornax": Box(4, 1, 3, 9, 8); Box(8, 0, 2, 7, 15); Box(10, 9, 3, 4, 2); break;
                 case "castra": Box(3, 7, 3, 3, 14); Box(10, 7, 3, 3, 14); Box(7, 9, 2, 5, 15); break;
@@ -163,7 +172,7 @@ internal static class MarsArt
             if (mono)
             {
                 for (var y = 6; y < 13; y += 2)
-                for (var x = 3; x < 13; x += 2) Pixel(x, y, 0);
+                    for (var x = 3; x < 13; x += 2) Pixel(x, y, 0);
             }
             Box(12, 1, 1, 12, 1); Box(12, 1, 4, 3, 7);
             return;

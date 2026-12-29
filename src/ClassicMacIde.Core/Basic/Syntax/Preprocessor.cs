@@ -190,36 +190,36 @@ public sealed class Preprocessor
         switch (word)
         {
             case "IF":
-            {
-                var value = active && Evaluate(rest, pos);
-                conditions.Push(new Condition { ParentActive = active, Value = value, Taken = value, Pos = pos });
-                break;
-            }
+                {
+                    var value = active && Evaluate(rest, pos);
+                    conditions.Push(new Condition { ParentActive = active, Value = value, Taken = value, Pos = pos });
+                    break;
+                }
 
             case "ELSEIF":
             case "ELSE":
-            {
-                if (conditions.Count == 0 || conditions.Peek().InElse)
                 {
-                    _diagnostics.Error(pos, $"#{word} without #IF.");
-                    return;
-                }
+                    if (conditions.Count == 0 || conditions.Peek().InElse)
+                    {
+                        _diagnostics.Error(pos, $"#{word} without #IF.");
+                        return;
+                    }
 
-                var condition = conditions.Peek();
-                CheckSyntax(condition);
-                if (word == "ELSE")
-                {
-                    condition.InElse = true;
-                    condition.Value = !condition.Taken;
-                }
-                else
-                {
-                    condition.Value = !condition.Taken && condition.ParentActive && Evaluate(rest, pos);
-                    condition.Taken |= condition.Value;
-                }
+                    var condition = conditions.Peek();
+                    CheckSyntax(condition);
+                    if (word == "ELSE")
+                    {
+                        condition.InElse = true;
+                        condition.Value = !condition.Taken;
+                    }
+                    else
+                    {
+                        condition.Value = !condition.Taken && condition.ParentActive && Evaluate(rest, pos);
+                        condition.Taken |= condition.Value;
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case "ENDIF":
                 if (conditions.Count == 0) _diagnostics.Error(pos, "#END IF without #IF.");

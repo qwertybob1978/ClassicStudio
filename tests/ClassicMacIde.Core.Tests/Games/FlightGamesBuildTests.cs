@@ -27,7 +27,11 @@ public class FlightGamesBuildTests
         ExampleGames.Create("dos-x86", game + "+gfx", work, profile);
         var info = new ProcessStartInfo(Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe")
         {
-            WorkingDirectory = work, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
+            WorkingDirectory = work,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
         };
         var runtime = Path.Combine(RetroCompileTests.RepoRoot(), "platforms", "dos", "runtime", "build.bat");
         foreach (var argument in new[] { "/d", "/c", runtime, work }) info.ArgumentList.Add(argument);

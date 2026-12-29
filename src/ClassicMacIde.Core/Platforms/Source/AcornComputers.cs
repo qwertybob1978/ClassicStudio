@@ -84,7 +84,8 @@ public static class AcornComputers
         var profiles = version.Hardware.Select(hardware => new MacTargetProfile(
             hardware.Id, hardware.DisplayName, architecture, hardware.Graphics.Width, hardware.Graphics.Height,
             DisplayColorMode.Color, hardware.Graphics.ColorDepthBits, TargetVerificationState.Candidate,
-            graphicsBackendId: "text", isFullScreen: true) { PlatformId = id }).ToArray();
+            graphicsBackendId: "text", isFullScreen: true)
+        { PlatformId = id }).ToArray();
         return new SourceRetroPlatform(meta, profiles, MainSource);
     }
 

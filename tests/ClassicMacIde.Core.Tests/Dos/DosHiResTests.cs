@@ -100,8 +100,11 @@ public sealed class DosHiResTests
         ExampleGames.Create("dos-x86", id, work, Profile);
         var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe")
         {
-            WorkingDirectory = work, RedirectStandardOutput = true, RedirectStandardError = true,
-            UseShellExecute = false, CreateNoWindow = true,
+            WorkingDirectory = work,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
         };
         foreach (var argument in new[] { "/d", "/c", Path.Combine(root.FullName, "platforms", "dos", "runtime", "build.bat"), work })
             start.ArgumentList.Add(argument);

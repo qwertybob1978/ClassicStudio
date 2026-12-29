@@ -52,29 +52,29 @@ public static class GameWorkspace
     public static string? AssetFolderFor(string fileName) => fileName.EndsWith(".tiles.json", StringComparison.OrdinalIgnoreCase)
         ? "assets/tiles"
         : Path.GetExtension(fileName).ToLowerInvariant() switch
-    {
-        ".cmdata" or ".cmhex" or TechDocument.FileExtension => DataFolder,
-        UnitDocument.FileExtension => "assets/units",
-        ".cmsprites" => "assets/sprites",
-        ".cmanim" => "assets/animations",
-        ".cments" => "assets/entities",
-        ".cmsound" => "assets/sound",
-        ".cmspal" => "assets/palettes",
-        ".cmrules" => "assets/rules",
-        ".cmscene" => "assets/scenes",
-        LevelDocument.FileExtension => "assets/levels",
-        ".cmtrack" => "assets/tracks",
-        ".cmmesh" => "assets/meshes",
-        ".cmgen" => "assets/generators",
-        ".cmcfg" => "assets/config",
-        TerrainDocument.FileExtension => "assets/terrain",
-        SplitScreenDocument.FileExtension => "assets/split",
-        ManualDocument.FileExtension => "assets/manual",
-        ".cmmap" => "assets/tiles",
-        ".cmchars" => "assets/charsets",
-        ".cmtest" => TestsFolder,
-        _ => null,
-    };
+        {
+            ".cmdata" or ".cmhex" or TechDocument.FileExtension => DataFolder,
+            UnitDocument.FileExtension => "assets/units",
+            ".cmsprites" => "assets/sprites",
+            ".cmanim" => "assets/animations",
+            ".cments" => "assets/entities",
+            ".cmsound" => "assets/sound",
+            ".cmspal" => "assets/palettes",
+            ".cmrules" => "assets/rules",
+            ".cmscene" => "assets/scenes",
+            LevelDocument.FileExtension => "assets/levels",
+            ".cmtrack" => "assets/tracks",
+            ".cmmesh" => "assets/meshes",
+            ".cmgen" => "assets/generators",
+            ".cmcfg" => "assets/config",
+            TerrainDocument.FileExtension => "assets/terrain",
+            SplitScreenDocument.FileExtension => "assets/split",
+            ManualDocument.FileExtension => "assets/manual",
+            ".cmmap" => "assets/tiles",
+            ".cmchars" => "assets/charsets",
+            ".cmtest" => TestsFolder,
+            _ => null,
+        };
 
     public static bool IsDataFile(string fileName) => AssetFolderFor(fileName) is not null;
 

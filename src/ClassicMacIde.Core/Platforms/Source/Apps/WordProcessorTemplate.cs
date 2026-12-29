@@ -109,8 +109,14 @@ public static class WordProcessorTemplate
         IReadOnlyList<DesignerControl> controls = [];
         var form = new MacFormProperties
         {
-            ShowTitleBar = false, CenterOnScreen = true, Movable = false, Resizable = false,
-            HasCloseBox = false, HasZoomBox = false, Width = profile.ScreenWidth, Height = profile.ScreenHeight,
+            ShowTitleBar = false,
+            CenterOnScreen = true,
+            Movable = false,
+            Resizable = false,
+            HasCloseBox = false,
+            HasZoomBox = false,
+            Width = profile.ScreenWidth,
+            Height = profile.ScreenHeight,
         };
         var formTitle = projectName;
         switch (PlatformFamily.Base(platformId))
@@ -169,14 +175,14 @@ public static class WordProcessorTemplate
                 files["wp_config.h"] = Config("#define WP_CAPACITY 6000");
                 break;
             case "c64":
-            {
-                // The C128 program must fit cc65's single 35 KB bank (the petwin library alone is 15 KB), the C64 has 46 KB.
-                files["user_events.c"] = Read("wp_c64_events.c");
-                files["main.c"] = PetwinMain;
-                files["wp_config.h"] = Config(C128Native.IsNative(profile.Id) ? "#define WP_CAPACITY 2600" : "#define WP_CAPACITY 6000");
-                controls = C64Controls(profile);
-                break;
-            }
+                {
+                    // The C128 program must fit cc65's single 35 KB bank (the petwin library alone is 15 KB), the C64 has 46 KB.
+                    files["user_events.c"] = Read("wp_c64_events.c");
+                    files["main.c"] = PetwinMain;
+                    files["wp_config.h"] = Config(C128Native.IsNative(profile.Id) ? "#define WP_CAPACITY 2600" : "#define WP_CAPACITY 6000");
+                    controls = C64Controls(profile);
+                    break;
+                }
 
             case "apple2":
                 files["main.c"] = Read("wp_apple2_main.c");

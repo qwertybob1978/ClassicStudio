@@ -92,7 +92,7 @@ internal static class MarsContent
         [], ["castrum"], ["solar"], ["solar"], ["fornax"], ["fornax"], ["specula","fabrica"], ["castra"], ["castrum"],
         [], [], [], [], [], [], [], [], [],
     ];
-    private static readonly string[] Producers = ["","","","","","","","","","castra","castra","fornax","fabrica","fabrica","collegium","collegium","fornax","fabrica"];
+    private static readonly string[] Producers = ["", "", "", "", "", "", "", "", "", "castra", "castra", "fornax", "fabrica", "fabrica", "collegium", "collegium", "fornax", "fabrica"];
 
     private static bool Includes(MarsEdition edition, string id) => !edition.Compact || CompactIds.Contains(id);
 
@@ -106,8 +106,13 @@ internal static class MarsContent
             var kind = i < 9 ? "structure" : "unit";
             doc.Nodes.Add(new()
             {
-                Id = id, Name = Names[i], Kind = kind, DataRef = kind + "s." + id, Producer = Producers[i],
-                Requires = new() { All = [.. Prerequisites[i]] }, AvailableIn = [.. Enumerable.Range(i is 6 or 14 or 15 ? 2 : 1, i is 6 or 14 or 15 ? Missions - 1 : Missions)],
+                Id = id,
+                Name = Names[i],
+                Kind = kind,
+                DataRef = kind + "s." + id,
+                Producer = Producers[i],
+                Requires = new() { All = [.. Prerequisites[i]] },
+                AvailableIn = [.. Enumerable.Range(i is 6 or 14 or 15 ? 2 : 1, i is 6 or 14 or 15 ? Missions - 1 : Missions)],
             });
         }
         doc.Arrange();
@@ -119,9 +124,13 @@ internal static class MarsContent
         var content = new DataSet();
         foreach (var group in new[] { "structures", "units" })
         {
-            var table = new DataTable { Name = group, KeyColumn = "id",
+            var table = new DataTable
+            {
+                Name = group,
+                KeyColumn = "id",
                 Columns = [Text("id"), Text("name"), Number("cost", 0, 10000), Number("seconds", 0, 120), Number("hp", 1, 6000),
-                    Number("damage", 0, 250), Number("range", 0, 12), Number("speed", 0, 16), Number("power", -16, 16)] };
+                    Number("damage", 0, 250), Number("range", 0, 12), Number("speed", 0, 16), Number("power", -16, 16)]
+            };
             for (var i = 0; i < EntryIds.Length; i++)
                 if ((i < 9) == (group == "structures") && Includes(edition, EntryIds[i]))
                     table.Rows.Add([EntryIds[i], Names[i], .. Stats[i].Select(Invariant)]);
@@ -195,9 +204,16 @@ internal static class MarsContent
         var layout = test ? null : MarsLayouts.All[mission];
         var map = new LevelDocument
         {
-            Name = MapNames[mission], Order = mission, Width = size, Height = size, ArrayName = "mars_terrain",
-            TileSet = "mars.cmsprites", Music = (mission & 1) == 1 ? "Valley of Winds" : "Red Plain", Encoding = LevelEncoding.Bytes,
-            Cells = new byte[size * size], Tiles = TileNames.Select((name, i) => new LevelTile(name, (byte)i, i, i is 5 or 6)).ToList(),
+            Name = MapNames[mission],
+            Order = mission,
+            Width = size,
+            Height = size,
+            ArrayName = "mars_terrain",
+            TileSet = "mars.cmsprites",
+            Music = (mission & 1) == 1 ? "Valley of Winds" : "Red Plain",
+            Encoding = LevelEncoding.Bytes,
+            Cells = new byte[size * size],
+            Tiles = TileNames.Select((name, i) => new LevelTile(name, (byte)i, i, i is 5 or 6)).ToList(),
         };
         // Layouts are drawn on a 32 by 32 grid and stretched to the edition's map.
         int At(int grid) => grid * size / 32;
@@ -207,37 +223,37 @@ internal static class MarsContent
         var enemyY = test ? 7 : At(layout!.Enemy.Y);
         var ground = layout?.Draw();
         for (var y = 0; y < size; y++)
-        for (var x = 0; x < size; x++)
-        {
-            // Dust and dune drifts come in small patches, different on every edition and mission.
-            // The maps are stored run length encoded, so the editions short of memory get sparser drifts.
-            var noise = (((x + seed) / 3) * 29 ^ ((y + mission) / 2) * 47 ^ (seed * 11 + mission * 53)) %
-                (edition.Compact || edition.Id == "ultimate" ? 31 : 13);
-            var tile = (byte)(noise is 0 or 7 ? 2 : noise == 4 ? 4 : 1);
-            if (!test)
+            for (var x = 0; x < size; x++)
             {
-                var feature = x == 0 || y == 0 || x == size - 1 || y == size - 1 ? '#' : ground![y * 32 / size, x * 32 / size];
-                if (feature == '#') tile = 6;
-                else if (feature == 'o') tile = 5;
-                else if (feature == 'r') tile = 3;
+                // Dust and dune drifts come in small patches, different on every edition and mission.
+                // The maps are stored run length encoded, so the editions short of memory get sparser drifts.
+                var noise = (((x + seed) / 3) * 29 ^ ((y + mission) / 2) * 47 ^ (seed * 11 + mission * 53)) %
+                    (edition.Compact || edition.Id == "ultimate" ? 31 : 13);
+                var tile = (byte)(noise is 0 or 7 ? 2 : noise == 4 ? 4 : 1);
+                if (!test)
+                {
+                    var feature = x == 0 || y == 0 || x == size - 1 || y == size - 1 ? '#' : ground![y * 32 / size, x * 32 / size];
+                    if (feature == '#') tile = 6;
+                    else if (feature == 'o') tile = 5;
+                    else if (feature == 'r') tile = 3;
+                }
+                else if (x >= homeX - 1 && x <= homeX + 6 && y >= homeY - 5 && y <= homeY + 4 ||
+                         x >= enemyX - 4 && x <= enemyX + 4 && y >= enemyY - 4 && y <= enemyY + 4)
+                {
+                    tile = y == homeY - 5 || y == enemyY - 4 ? (byte)8 : x == homeX - 1 || x == enemyX - 4 ? (byte)14 : (byte)3;
+                }
+                map.Cells[y * size + x] = tile;
             }
-            else if (x >= homeX - 1 && x <= homeX + 6 && y >= homeY - 5 && y <= homeY + 4 ||
-                     x >= enemyX - 4 && x <= enemyX + 4 && y >= enemyY - 4 && y <= enemyY + 4)
-            {
-                tile = y == homeY - 5 || y == enemyY - 4 ? (byte)8 : x == homeX - 1 || x == enemyX - 4 ? (byte)14 : (byte)3;
-            }
-            map.Cells[y * size + x] = tile;
-        }
 
         // The building ground around both camps gets its lighter edges.
         if (!test)
             for (var y = 1; y < size - 1; y++)
-            for (var x = 1; x < size - 1; x++)
-                if (map.Cells[y * size + x] == 3)
-                {
-                    if (map.Cells[(y - 1) * size + x] is 1 or 2 or 4) map.Cells[y * size + x] = 8;
-                    else if (map.Cells[y * size + x - 1] is 1 or 2 or 4) map.Cells[y * size + x] = 14;
-                }
+                for (var x = 1; x < size - 1; x++)
+                    if (map.Cells[y * size + x] == 3)
+                    {
+                        if (map.Cells[(y - 1) * size + x] is 1 or 2 or 4) map.Cells[y * size + x] = 8;
+                        else if (map.Cells[y * size + x - 1] is 1 or 2 or 4) map.Cells[y * size + x] = 14;
+                    }
 
         Actor("castrum", homeX, homeY, 0, start: true);
         Actor("legionary", homeX + 2, homeY, 0);
@@ -319,12 +335,12 @@ internal static class MarsContent
             doc.Bindings.RemoveAll(b => b.Action == action);
         }
 
-        foreach (var (id, key) in new[] { ("up","W"), ("down","K"), ("left","J"), ("right","L") })
+        foreach (var (id, key) in new[] { ("up", "W"), ("down", "K"), ("left", "J"), ("right", "L") })
             doc.Bindings.Add(new() { Action = id, Key = key });
         var stick = edition.Id is "vic" or "c128" or "ultimate" ? "joystick2" : edition.Id == "iie" ? "paddle" : null;
         if (stick is not null)
         {
-            foreach (var (id, button) in new[] { ("up",5), ("down",6), ("left",7), ("right",8), ("select",1) })
+            foreach (var (id, button) in new[] { ("up", 5), ("down", 6), ("left", 7), ("right", 8), ("select", 1) })
                 doc.Bindings.Add(new() { Action = id, Button = button, Device = stick });
         }
         return doc;

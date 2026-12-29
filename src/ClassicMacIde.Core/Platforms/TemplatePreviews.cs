@@ -56,8 +56,10 @@ public static class TemplatePreviews
         ["gfxwin-form"] = new() { ["c64"] = "gfxwin-c64-form.png", ["c64u"] = "gfxwin-c64-form.png" },
         ["petwin-form"] = new()
         {
-            ["c64"] = "gfxwin-c64-dialog.png", ["c64u"] = "gfxwin-c64-dialog.png",
-            ["atari8"] = "apps/petwin-form-atari8.png", ["zx-spectrum"] = "apps/petwin-form-zx-spectrum.png",
+            ["c64"] = "gfxwin-c64-dialog.png",
+            ["c64u"] = "gfxwin-c64-dialog.png",
+            ["atari8"] = "apps/petwin-form-atari8.png",
+            ["zx-spectrum"] = "apps/petwin-form-zx-spectrum.png",
             ["vic20"] = "apps/petwin-form-vic20.png",
         },
         ["lvgl-form"] = new() { ["mac"] = "mac-lvgl-form.png" },

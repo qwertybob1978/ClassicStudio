@@ -52,12 +52,12 @@ public static class GameBoyArtExporter
     {
         var data = new byte[16];
         for (var y = 0; y < 8; y++)
-        for (var x = 0; x < 8; x++)
-        {
-            var value = pixels[y * 8 + x];
-            if ((value & 1) != 0) data[y * 2] |= (byte)(0x80 >> x);
-            if ((value & 2) != 0) data[y * 2 + 1] |= (byte)(0x80 >> x);
-        }
+            for (var x = 0; x < 8; x++)
+            {
+                var value = pixels[y * 8 + x];
+                if ((value & 1) != 0) data[y * 2] |= (byte)(0x80 >> x);
+                if ((value & 2) != 0) data[y * 2 + 1] |= (byte)(0x80 >> x);
+            }
 
         return data;
     }
@@ -78,17 +78,17 @@ public static class GameBoyArtExporter
             ids.Add((sprite.Name, isSprite ? list.Count : BackgroundBase + list.Count));
             var frame = sprite.Frames[0];
             for (var top = 0; top < sprite.Height; top += 8)
-            for (var left = 0; left < sprite.Width; left += 8)
-            {
-                var pixels = new ClassicMacRgbColor?[64];
-                for (var i = 0; i < 64; i++)
+                for (var left = 0; left < sprite.Width; left += 8)
                 {
-                    var colour = palette[frame.Get(left + i % 8, top + i / 8)];
-                    pixels[i] = IsKey(colour) ? null : colour;
-                }
+                    var pixels = new ClassicMacRgbColor?[64];
+                    for (var i = 0; i < 64; i++)
+                    {
+                        var colour = palette[frame.Get(left + i % 8, top + i / 8)];
+                        pixels[i] = IsKey(colour) ? null : colour;
+                    }
 
-                list.Add((sprite.Name, pixels));
-            }
+                    list.Add((sprite.Name, pixels));
+                }
         }
 
         if (background.Count > MaxBackgroundTiles)
@@ -231,8 +231,8 @@ public static class GameBoyArtExporter
         {
             if (bitmap.Width % 8 != 0 || bitmap.Height % 8 != 0) throw new ArgumentException("A Game Boy picture is made of 8 x 8 tiles.");
             for (var top = 0; top < bitmap.Height; top += 8)
-            for (var left = 0; left < bitmap.Width; left += 8)
-                bytes.AddRange(Encode([.. Enumerable.Range(0, 64).Select(i => Math.Min(3, (int)bitmap.Get(left + i % 8, top + i / 8)))]));
+                for (var left = 0; left < bitmap.Width; left += 8)
+                    bytes.AddRange(Encode([.. Enumerable.Range(0, 64).Select(i => Math.Min(3, (int)bitmap.Get(left + i % 8, top + i / 8)))]));
         }
 
         return $"/* {name}: {bytes.Count / 16} Game Boy tiles (2 bits per pixel). */\n#define {name.ToUpperInvariant()}_TILES {bytes.Count / 16}\n" +

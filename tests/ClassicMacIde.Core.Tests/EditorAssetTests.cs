@@ -84,7 +84,9 @@ public sealed class MeshExporterTests
         var (header, source) = MeshExporters.ToC(mesh, "mac");
         var files = new Dictionary<string, string>
         {
-            ["mesh_ship.h"] = header, ["mesh_ship.c"] = source, ["retro_mesh_tables.c"] = MeshExporters.TablesToC(),
+            ["mesh_ship.h"] = header,
+            ["mesh_ship.c"] = source,
+            ["retro_mesh_tables.c"] = MeshExporters.TablesToC(),
             ["main.c"] = """
                 #include <stdio.h>
                 #include "mesh_ship.h"
@@ -116,8 +118,15 @@ public sealed class MeshExporterTests
         var expected = new List<string>();
         for (var i = 0; i < 200; i++)
         {
-            var pose = new MeshInstance { X = random.Next(-140, 141), Y = random.Next(-150, 151), Z = random.Next(-30, 421),
-                Ax = random.Next(256), Ay = random.Next(256), Az = random.Next(256) };
+            var pose = new MeshInstance
+            {
+                X = random.Next(-140, 141),
+                Y = random.Next(-150, 151),
+                Z = random.Next(-30, 421),
+                Ax = random.Next(256),
+                Ay = random.Next(256),
+                Az = random.Next(256)
+            };
             var mode = (MeshRenderMode)(i % 3);
             input.Append(CultureInfo.InvariantCulture, $"{pose.X} {pose.Y} {pose.Z} {pose.Ax} {pose.Ay} {pose.Az} {(int)mode}\n");
             foreach (var v in mesh.Vertices)
@@ -237,7 +246,8 @@ public sealed class GeneratorExporterTests
             var stem = "gen_" + document.Name;
             var files = new Dictionary<string, string>
             {
-                [stem + ".h"] = pair.Header, [stem + ".c"] = pair.Source,
+                [stem + ".h"] = pair.Header,
+                [stem + ".c"] = pair.Source,
                 ["main.c"] = $$"""
                     #include <stdio.h>
                     #include "{{stem}}.h"
@@ -316,7 +326,9 @@ public sealed class ConfigExporterTests
         Assert.Contains("unsigned short cfg_options_values[3] = { 1, 5, 0 };", pair.Source);
         var settings = Enumerable.Range(0, 32).Select(i => new ConfigSetting
         {
-            Id = $"test{i}", Label = new('X', 24), Values = Enumerable.Repeat(new string('Y', 120), 8).ToList(),
+            Id = $"test{i}",
+            Label = new('X', 24),
+            Values = Enumerable.Repeat(new string('Y', 120), 8).ToList(),
         });
         document.Settings = settings.ToList();
         Assert.Empty(document.Validate("mac"));
@@ -329,7 +341,8 @@ public sealed class ConfigExporterTests
         var pair = ConfigExporters.ToC(ConfigDocument.Sample(), "mac");
         var files = new Dictionary<string, string>
         {
-            ["cfg_options.h"] = pair.Header, ["cfg_options.c"] = pair.Source,
+            ["cfg_options.h"] = pair.Header,
+            ["cfg_options.c"] = pair.Source,
             ["main.c"] = """
                 #include <stdio.h>
                 #include "cfg_options.h"
@@ -390,8 +403,12 @@ internal static class EditorC89
     {
         var start = new ProcessStartInfo(executable)
         {
-            WorkingDirectory = folder, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true,
-            RedirectStandardInput = true, CreateNoWindow = true,
+            WorkingDirectory = folder,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            RedirectStandardInput = true,
+            CreateNoWindow = true,
         };
         if (HostGameTestDriver.FindGcc() is { } gcc)
             start.Environment["PATH"] = Path.GetDirectoryName(gcc) + Path.PathSeparator + start.Environment["PATH"];

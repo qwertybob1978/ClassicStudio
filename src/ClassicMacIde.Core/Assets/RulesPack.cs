@@ -195,7 +195,7 @@ public sealed class RulesPack
         switch (Kind)
         {
             case RulesKind.Sokoban:
-                return RulesChecker.ParseSokoban(this, level, out _) ;
+                return RulesChecker.ParseSokoban(this, level, out _);
             case RulesKind.SlidingTiles:
                 return RulesChecker.ParseSliding(this, level, out _);
             default:
