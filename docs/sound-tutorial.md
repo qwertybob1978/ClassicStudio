@@ -144,8 +144,8 @@ split the range on A7 and A8). The [platform specification](platform-specs/c64-u
 *The Tuneful Eight (Ultimate Edition)* is a C64 demo by The Tuneful Eight (Evoke 2019; code by Sokrates, music by LMan and others) that
 plays on eight SIDs. It is the reference for what a Commodore 64 Ultimate with eight UltiSIDs sounds like. It is copyrighted scene
 work with no licence to redistribute it, so ClassicStudio does **not** bundle it and cannot import it (it is a compiled program, not
-a MIDI or module file). *Help > The Tuneful Eight...* opens its page on
-[CSDb](https://csdb.dk/release/?id=182735); download `u64_124.zip` there (the firmware package that contains the demo and a
+a MIDI or module file). Open its page on
+[CSDb](https://csdb.dk/release/?id=182735) and download `u64_124.zip` there (the firmware package that contains the demo and a
 configuration file for the Ultimate). According to the readme on that page, load the `.cfg` file on the device first (it maps the
 eight SIDs and sets the audio mixer), then load and run the `.prg`. Use it to compare your own song with the address map and
 mixer settings that the device needs.

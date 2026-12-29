@@ -301,8 +301,6 @@
                 <MenuItem Header="IDE Help"
                           InputGestureText="F1"
                           Click="OpenHelp_Click" />
-                <MenuItem Header="Amiga MOD _tracker tutorial" Click="ModTrackerTutorial_Click" />
-                <MenuItem Header="The _Tuneful Eight, an 8-SID demo to hear on a C64 Ultimate (opens CSDb, not bundled)..." Click="TunefulEight_Click" />
                 <MenuItem Header="Install _tools (download emulators and compilers)..." Click="InstallTools_Click" />
                 <MenuItem Header="Send _feedback..." Click="SendFeedback_Click"
                           ToolTip="Tell the author about a bug, an idea or a question. You see and edit the report before anything is sent." />

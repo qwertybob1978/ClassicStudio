@@ -1206,7 +1206,7 @@ The template **MOD tracker player** (Amiga 500 and Amiga 1200) makes a music pro
 1. *File > New Project*, pick the Amiga 500 or 1200, software type *Desktop*, template **Music tutorial: MOD tracker (sound project)**.
    A new project starts with *Neon Horizon*; under **Song the program plays** you can pick Grieg, Bach or one of the
    [original synthesizer songs](#original-synthesizer-songs) instead.
-   *Help > Amiga MOD tracker tutorial* walks through running and editing it
+   The **Amiga MOD tracker tutorial** (under *Tutorials* in *Help > IDE Help*) walks through running and editing it
    ([guide](../tutorial/guides/amiga-mod-tracker.md), [sample project](../tutorial/samples/amiga-mod-tracker/)).
 2. In the Sound tab edit notes, instruments (Paula samples: import WAV or raw data, loop, volume, finetune) and effects, and
    save. *Import* reads a `.mod` with its order, patterns, samples and effect commands unchanged (four channels at most).
@@ -1401,7 +1401,7 @@ editor: for 8 SIDs split the range on A7 and A8; see the [platform specification
 and `-sid2address 0xd420` and so on. A `.sid` file is written for up to two SIDs only. Game sound: when the song reserves effect voices
 and has several tracks, **Game sound** export writes the multi-voice data and the SID count into the game; re-export and rebuild.
 
-**Worked example: an 8-SID song (Commodore 64 Ultimate).** The full walk-through, with a ready project from *File > New Project* (template **Music tutorial: SID tracker**, for the Ultimate, a C128 in 80 columns or a C64; *Help > The Tuneful Eight* opens the CSDb page of a third-party 8-SID demo, which is not bundled), is the [sound tutorial](sound-tutorial.md). In short, to see all 24 voices at work without writing a song:
+**Worked example: an 8-SID song (Commodore 64 Ultimate).** The full walk-through, with a ready project from *File > New Project* (template **Music tutorial: SID tracker**, for the Ultimate, a C128 in 80 columns or a C64; a third-party 8-SID demo to listen to is on [CSDb](https://csdb.dk/release/?id=182735), and is not bundled), is the [sound tutorial](sound-tutorial.md). In short, to see all 24 voices at work without writing a song:
 1. *File > New Project*, platform **Commodore 64 Ultimate**, template **Music tutorial: SID tracker (sound project)**. Double-click
    `assets/sound/song.cmsound` to open the Music designer.
 2. In the *Voices* group set **SIDs** to **8** and tick **Reserve effect voices**. The tooltip of the Voices text now lists the eight
