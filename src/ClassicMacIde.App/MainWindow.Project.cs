@@ -13,6 +13,7 @@ using System.Windows.Shapes;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 using ICSharpCode.AvalonEdit.Highlighting;
 using Microsoft.Win32;
 using Path = System.IO.Path;

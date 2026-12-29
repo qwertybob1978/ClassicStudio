@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Profiles;
 
 /// <summary>How a platform's colors are defined.</summary>
 public enum PaletteModel

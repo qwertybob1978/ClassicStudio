@@ -1,4 +1,5 @@
 using System.Reflection;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 

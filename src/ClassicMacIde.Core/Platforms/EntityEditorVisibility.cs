@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>Which platforms show the Entities (waves, paths and AI) editor.</summary>

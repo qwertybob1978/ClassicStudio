@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Profiles;
 
 /// <summary>
 /// Platforms that share a machine family. The Commodore 64 Ultimate (<c>c64u</c>) is its own platform in the wizard and

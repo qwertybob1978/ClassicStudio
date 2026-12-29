@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Testing;

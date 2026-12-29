@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Common;
 
 /// <summary>
 /// The licence notice every demo, example and generated project source carries. One shared helper, applied where

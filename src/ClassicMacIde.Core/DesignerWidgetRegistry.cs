@@ -1,4 +1,5 @@
 using System.Globalization;
+using ClassicMacIde.Core.Common;
 
 namespace ClassicMacIde.Core;
 

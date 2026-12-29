@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Common;
 
 public readonly record struct ClassicMacRgbColor(byte Red, byte Green, byte Blue)
 {

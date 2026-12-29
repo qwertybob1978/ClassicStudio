@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Platforms.Toolchains;
 
 /// <summary>One process to run during a build: program, arguments, working directory and environment.</summary>

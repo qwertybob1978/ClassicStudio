@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>Which asset editors a platform offers; the IDE shows only these for a project of that platform.</summary>

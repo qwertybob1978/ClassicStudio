@@ -2,6 +2,7 @@ using System.Text;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Tests;
 

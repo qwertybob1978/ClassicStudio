@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using ClassicMacIde.Core.Common;
 
 namespace ClassicMacIde.Core.Assets;
 

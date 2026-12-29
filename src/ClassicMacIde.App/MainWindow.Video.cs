@@ -5,6 +5,7 @@ using ClassicMacIde.Core;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 using ClassicMacIde.Core.Video;
 

@@ -1,4 +1,6 @@
-﻿namespace ClassicMacIde.Core.Sound;
+﻿using ClassicMacIde.Core.Profiles;
+
+namespace ClassicMacIde.Core.Sound;
 
 /// <summary>Sound authoring and preview availability, plus the hardware exports each platform offers.</summary>
 public static class SoundEditorAvailability

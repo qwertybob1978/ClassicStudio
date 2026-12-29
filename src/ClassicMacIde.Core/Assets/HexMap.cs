@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using ClassicMacIde.Core.Common;
 
 namespace ClassicMacIde.Core.Assets;
 

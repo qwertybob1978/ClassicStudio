@@ -1,4 +1,5 @@
 ﻿using System.Security.Cryptography;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 using ClassicMacIde.Core.Platforms;
 using Xunit;

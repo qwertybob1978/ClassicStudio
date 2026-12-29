@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 using Xunit;
 

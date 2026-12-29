@@ -2,6 +2,7 @@ using System.Diagnostics;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Tests.Dos;
 

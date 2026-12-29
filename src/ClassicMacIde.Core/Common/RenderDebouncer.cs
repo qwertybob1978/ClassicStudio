@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Common;
 
 /// <summary>
 /// Coalesces bursts of edits into one background job: each <see cref="Request"/> restarts the delay and cancels

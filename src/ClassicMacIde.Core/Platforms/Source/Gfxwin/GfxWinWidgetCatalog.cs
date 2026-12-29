@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Platforms.Source.Gfxwin;
 
 /// <summary>Geometry of the gfxwin toolkit: widgets sit on the 8 x 8 pixel grid of the VIC-II colour cells.</summary>

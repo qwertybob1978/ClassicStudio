@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using ClassicMacIde.Core.Platforms.Emulators;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.RetroLink;
 using ClassicMacIde.Core.Tests.Basic;
 

@@ -1,4 +1,6 @@
-﻿namespace ClassicMacIde.Core.Sound;
+﻿using ClassicMacIde.Core.Profiles;
+
+namespace ClassicMacIde.Core.Sound;
 
 /// <summary>
 /// Turns a <see cref="SoundCard"/> choice into emulator settings. PCem keys were checked against its sound card table

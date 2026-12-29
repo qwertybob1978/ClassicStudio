@@ -1,4 +1,6 @@
-﻿namespace ClassicMacIde.Core.Sound;
+﻿using ClassicMacIde.Core.Profiles;
+
+namespace ClassicMacIde.Core.Sound;
 
 /// <summary>Which model renders the preview: the emulation of the song's chip, or the chip-neutral synth.</summary>
 public enum SoundPreviewEngine { ChipModel, GenericSynth }

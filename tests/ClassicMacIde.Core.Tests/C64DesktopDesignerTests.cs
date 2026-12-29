@@ -1,4 +1,5 @@
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Profiles;
 using Xunit;
 
 namespace ClassicMacIde.Core.Tests;

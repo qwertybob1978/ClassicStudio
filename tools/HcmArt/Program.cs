@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Common;
 
 // hcm-art <catalog.json> <cache-folder> <out.cmsprites>
 // Reads every photo named in the catalog from the local scrape cache (file name = first 12 hex digits of the SHA-256 of

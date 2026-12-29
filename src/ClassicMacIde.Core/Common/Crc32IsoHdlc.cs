@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Common;
 
 public static class Crc32IsoHdlc
 {

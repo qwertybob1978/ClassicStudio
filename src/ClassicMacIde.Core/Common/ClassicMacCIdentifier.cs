@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Common;
 
 internal static class ClassicMacCIdentifier
 {

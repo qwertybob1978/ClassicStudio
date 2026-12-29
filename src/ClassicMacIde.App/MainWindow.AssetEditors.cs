@@ -6,6 +6,7 @@ using System.Windows.Data;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Profiles;
 using Microsoft.Win32;
 
 namespace ClassicMacIde.App;

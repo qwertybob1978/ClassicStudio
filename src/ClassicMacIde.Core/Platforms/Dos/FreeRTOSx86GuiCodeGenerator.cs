@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text;
 
 using ClassicMacIde.Core;
+using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Dos;
 

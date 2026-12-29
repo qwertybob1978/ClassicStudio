@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 using Xunit;
 

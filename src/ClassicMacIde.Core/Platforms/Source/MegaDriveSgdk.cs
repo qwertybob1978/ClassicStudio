@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Sound;

@@ -1,4 +1,6 @@
-﻿namespace ClassicMacIde.Core.Platforms.Emulators;
+﻿using ClassicMacIde.Core.Profiles;
+
+namespace ClassicMacIde.Core.Platforms.Emulators;
 
 /// <summary>How to start an emulator for a project.</summary>
 public sealed record EmulatorLaunch(

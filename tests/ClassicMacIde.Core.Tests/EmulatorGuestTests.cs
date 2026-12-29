@@ -3,6 +3,7 @@ using System.Text;
 using ClassicMacIde.Core;
 using Xunit.Sdk;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Tests;
 

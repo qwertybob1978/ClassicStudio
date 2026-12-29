@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Common;
+
 namespace ClassicMacIde.Core.Assets;
 
 /// <summary>A decoded picture: 24-bit RGB, row-major (the tools decode JPEG and PNG, the converter never touches a file).</summary>

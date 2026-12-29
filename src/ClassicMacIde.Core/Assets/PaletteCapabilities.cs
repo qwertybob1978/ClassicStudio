@@ -1,5 +1,7 @@
 using System.Text;
 using System.Text.Json;
+using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Assets;
 

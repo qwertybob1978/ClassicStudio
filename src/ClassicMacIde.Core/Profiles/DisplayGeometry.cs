@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Profiles;
 
 /// <summary>How a mode looks on the monitor that target was used with: pixels are not always square.</summary>
 /// <param name="DisplayAspect">Width divided by height of the whole picture on screen.</param>

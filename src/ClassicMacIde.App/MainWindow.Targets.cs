@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.App;
 

@@ -1,6 +1,7 @@
 
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 

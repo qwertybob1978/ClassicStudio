@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Common;
 
 /// <summary>The product was renamed from ClassicMacStudio to ClassicStudio: per-user folders of the old name are copied once.</summary>
 public static class LegacyFolderMigration
