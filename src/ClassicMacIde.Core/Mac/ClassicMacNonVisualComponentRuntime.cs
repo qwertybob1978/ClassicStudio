@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Mac;
 
@@ -237,216 +239,101 @@ public static partial class MacFormCodeGenerator
         IReadOnlyList<(DesignerNonVisualComponent component, int ComponentIndex)> files,
         short errorEventIndex)
     {
+        var declarations = new CodeWriter(Environment.NewLine);
         foreach (var (component, componentIndex) in files)
         {
             AppendPascalStringArray(
-                source,
+                declarations,
                 $"gMacStudioFileOpenPrompt{componentIndex}",
                 component.Properties.GetValueOrDefault("openPrompt") ?? "Open:");
             AppendPascalStringArray(
-                source,
+                declarations,
                 $"gMacStudioFileSavePrompt{componentIndex}",
                 component.Properties.GetValueOrDefault("savePrompt") ?? "Save as:");
             AppendPascalStringArray(
-                source,
+                declarations,
                 $"gMacStudioFileDefaultName{componentIndex}",
                 component.Properties.GetValueOrDefault("defaultName") ?? "Untitled");
         }
 
-        source.AppendLine("static short MacStudioFileComponentConfiguration(");
-        source.AppendLine("    const char *componentId, ConstStringPtr *openPrompt,");
-        source.AppendLine("    ConstStringPtr *savePrompt, ConstStringPtr *defaultName,");
-        source.AppendLine("    OSType *fileType)");
-        source.AppendLine("{");
+        source.Append(declarations.ToString());
+
+        var cases = new CodeWriter(Environment.NewLine);
         foreach (var (component, componentIndex) in files)
         {
-            source.AppendLine(
+            cases.AppendInvariantLine(
                 $"    if (strcmp(componentId, \"{EscapeCString(component.Id)}\") == 0)");
-            source.AppendLine("    {");
-            source.AppendLine($"        *openPrompt = gMacStudioFileOpenPrompt{componentIndex};");
-            source.AppendLine($"        *savePrompt = gMacStudioFileSavePrompt{componentIndex};");
-            source.AppendLine($"        *defaultName = gMacStudioFileDefaultName{componentIndex};");
-            source.AppendLine(
+            cases.AppendLine("    {");
+            cases.AppendInvariantLine($"        *openPrompt = gMacStudioFileOpenPrompt{componentIndex};");
+            cases.AppendInvariantLine($"        *savePrompt = gMacStudioFileSavePrompt{componentIndex};");
+            cases.AppendInvariantLine($"        *defaultName = gMacStudioFileDefaultName{componentIndex};");
+            cases.AppendInvariantLine(
                 $"        *fileType = '{component.Properties.GetValueOrDefault("fileType") ?? "TEXT"}';");
-            source.AppendLine("        return 1;");
-            source.AppendLine("    }");
+            cases.AppendLine("        return 1;");
+            cases.AppendLine("    }");
         }
-        source.AppendLine("    return 0;");
-        source.AppendLine("}");
-        source.AppendLine();
 
-        source.AppendLine("short MacStudioFileLoad(");
-        source.AppendLine("    const char *componentId, unsigned char *data,");
-        source.AppendLine("    long capacity, long *length)");
-        source.AppendLine("{");
-        source.AppendLine("    ConstStringPtr openPrompt;");
-        source.AppendLine("    ConstStringPtr savePrompt;");
-        source.AppendLine("    ConstStringPtr defaultName;");
-        source.AppendLine("    OSType fileType;");
-        source.AppendLine("    SFTypeList fileTypes;");
-        source.AppendLine("    StandardFileReply reply;");
-        source.AppendLine("    INTEGER fileRef = 0;");
-        source.AppendLine("    LONGINT fileLength = 0;");
-        source.AppendLine("    LONGINT count;");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine("    if (componentId == NULL || data == NULL || length == NULL || capacity < 0)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    *length = 0;");
-        source.AppendLine("    if (!MacStudioFileComponentConfiguration(");
-        source.AppendLine("            componentId, &openPrompt, &savePrompt, &defaultName, &fileType))");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    fileTypes[0] = fileType;");
-        source.AppendLine("    StandardGetFile(NULL, 1, fileTypes, &reply);");
-        source.AppendLine("    if (!reply.sfGood)");
-        source.AppendLine("        return -128;");
-        source.AppendLine("    error = HOpenDF(reply.sfFile.vRefNum, reply.sfFile.parID,");
-        source.AppendLine("        reply.sfFile.name, fsRdPerm, &fileRef);");
-        source.AppendLine("    if (error == noErr)");
-        source.AppendLine("        error = GetEOF(fileRef, &fileLength);");
-        source.AppendLine("    if (error == noErr && fileLength > capacity)");
-        source.AppendLine("        error = memFullErr;");
-        source.AppendLine("    if (error == noErr && fileLength > 0)");
-        source.AppendLine("    {");
-        source.AppendLine("        count = fileLength;");
-        source.AppendLine("        error = FSRead(fileRef, &count, data);");
-        source.AppendLine("        if (error == noErr && count != fileLength)");
-        source.AppendLine("            error = ioErr;");
-        source.AppendLine("    }");
-        source.AppendLine("    if (fileRef != 0)");
-        source.AppendLine("    {");
-        source.AppendLine("        OSErr closeError = FSClose(fileRef);");
-        source.AppendLine("        if (error == noErr)");
-        source.AppendLine("            error = closeError;");
-        source.AppendLine("    }");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("    {");
-        source.AppendLine("        MacStudioSetLastSerialError(componentIndex, error);");
-        source.AppendLine(
-            $"        MacStudioDispatchNonVisualEventById(componentId, {errorEventIndex});");
-        source.AppendLine("        return error;");
-        source.AppendLine("    }");
-        source.AppendLine("    *length = fileLength;");
-        source.AppendLine("    return noErr;");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("short MacStudioFileSave(");
-        source.AppendLine("    const char *componentId, const unsigned char *data, long length)");
-        source.AppendLine("{");
-        source.AppendLine("    ConstStringPtr openPrompt;");
-        source.AppendLine("    ConstStringPtr savePrompt;");
-        source.AppendLine("    ConstStringPtr defaultName;");
-        source.AppendLine("    OSType fileType;");
-        source.AppendLine("    StandardFileReply reply;");
-        source.AppendLine("    INTEGER fileRef = 0;");
-        source.AppendLine("    LONGINT count;");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine("    if (componentId == NULL || (data == NULL && length > 0) || length < 0)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    if (!MacStudioFileComponentConfiguration(");
-        source.AppendLine("            componentId, &openPrompt, &savePrompt, &defaultName, &fileType))");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    StandardPutFile(savePrompt, defaultName, &reply);");
-        source.AppendLine("    if (!reply.sfGood)");
-        source.AppendLine("        return -128;");
-        source.AppendLine("    if (reply.sfReplacing)");
-        source.AppendLine("    {");
-        source.AppendLine("        error = HDelete(reply.sfFile.vRefNum, reply.sfFile.parID,");
-        source.AppendLine("            reply.sfFile.name);");
-        source.AppendLine("        if (error != noErr)");
-        source.AppendLine("            goto file_save_error;");
-        source.AppendLine("    }");
-        source.AppendLine("    error = HCreate(reply.sfFile.vRefNum, reply.sfFile.parID,");
-        source.AppendLine("        reply.sfFile.name, 'MSID', fileType);");
-        source.AppendLine("    if (error == noErr)");
-        source.AppendLine("        error = HOpenDF(reply.sfFile.vRefNum, reply.sfFile.parID,");
-        source.AppendLine("            reply.sfFile.name, fsWrPerm, &fileRef);");
-        source.AppendLine("    if (error == noErr && length > 0)");
-        source.AppendLine("    {");
-        source.AppendLine("        count = length;");
-        source.AppendLine("        error = FSWrite(fileRef, &count, data);");
-        source.AppendLine("        if (error == noErr && count != length)");
-        source.AppendLine("            error = ioErr;");
-        source.AppendLine("    }");
-        source.AppendLine("    if (fileRef != 0)");
-        source.AppendLine("    {");
-        source.AppendLine("        OSErr closeError = FSClose(fileRef);");
-        source.AppendLine("        if (error == noErr)");
-        source.AppendLine("            error = closeError;");
-        source.AppendLine("    }");
-        source.AppendLine("    if (error == noErr)");
-        source.AppendLine("        return noErr;");
-        source.AppendLine("file_save_error:");
-        source.AppendLine(
-            $"    MacStudioDispatchNonVisualEventById(componentId, {errorEventIndex});");
-        source.AppendLine("    return error;");
-        source.AppendLine("}");
-        source.AppendLine();
+        source.Append(RenderMacRuntime("mac_form_file.c", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["FILE_CASES"] = cases.ToString(),
+            ["ERROR_EVENT"] = errorEventIndex.ToString(CultureInfo.InvariantCulture),
+        }));
     }
+
+    private static string RenderMacRuntime(string name, IReadOnlyDictionary<string, string> values) =>
+        StrictTemplate.Render(name, ReadMacRuntime(name).ReplaceLineEndings(Environment.NewLine), values);
 
     private static void AppendSerialRuntimeSource(
         StringBuilder source,
         IReadOnlyList<(DesignerNonVisualComponent component, int ComponentIndex)> serialPorts,
         short errorEventIndex)
     {
+        var slots = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["DRIVER_DECLARATIONS"] = SerialDriverDeclarations(serialPorts),
+            ["CONFIGURATION_CASES"] = SerialConfigurationCases(serialPorts),
+            ["ERROR_EVENT"] = errorEventIndex.ToString(CultureInfo.InvariantCulture),
+        };
+        AddSerialStateCases(slots, serialPorts);
+        AddSerialDriverCases(slots, serialPorts);
+
+        source.Append(RenderMacRuntime("mac_form_serial.c", slots));
+    }
+
+    private static string SerialDriverDeclarations(
+        IReadOnlyList<(DesignerNonVisualComponent component, int ComponentIndex)> serialPorts)
+    {
+        var writer = new CodeWriter(Environment.NewLine);
         foreach (var (_, componentIndex) in serialPorts)
         {
             AppendPascalStringArray(
-                source,
+                writer,
                 $"gMacStudioSerialModemInputDriverName{componentIndex}",
                 ".AIn");
             AppendPascalStringArray(
-                source,
+                writer,
                 $"gMacStudioSerialModemOutputDriverName{componentIndex}",
                 ".AOut");
             AppendPascalStringArray(
-                source,
+                writer,
                 $"gMacStudioSerialPrinterInputDriverName{componentIndex}",
                 ".BIn");
             AppendPascalStringArray(
-                source,
+                writer,
                 $"gMacStudioSerialPrinterOutputDriverName{componentIndex}",
                 ".BOut");
-            source.AppendLine(
+            writer.AppendInvariantLine(
                 $"static short gMacStudioSerialPortOverride{componentIndex} = 0;");
-            source.AppendLine(
+            writer.AppendInvariantLine(
                 $"static long gMacStudioSerialBaudOverride{componentIndex} = 0;");
         }
-        source.AppendLine();
+        return writer.ToString();
+    }
 
-        source.AppendLine("static short MacStudioSerialBaudConfiguration(long baudRate)");
-        source.AppendLine("{");
-        source.AppendLine("    switch (baudRate)");
-        source.AppendLine("    {");
-        foreach (var (baudRate, baudConstant) in new[]
-                 {
-                     (300, "baud300"),
-                     (600, "baud600"),
-                     (1200, "baud1200"),
-                     (1800, "baud1800"),
-                     (2400, "baud2400"),
-                     (3600, "baud3600"),
-                     (4800, "baud4800"),
-                     (7200, "baud7200"),
-                     (9600, "baud9600"),
-                     (14400, "baud14400"),
-                     (19200, "baud19200"),
-                     (28800, "baud28800"),
-                     (38400, "baud38400"),
-                     (57600, "baud57600"),
-                 })
-        {
-            source.AppendLine($"        case {baudRate}: return {baudConstant};");
-        }
-        source.AppendLine("        default: return -1;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("static short MacStudioSerialConfiguration(");
-        source.AppendLine("    const char *componentId, short *inputRef, short *outputRef,");
-        source.AppendLine("    short *configuration, SerShk *handshake)");
-        source.AppendLine("{");
+    private static string SerialConfigurationCases(
+        IReadOnlyList<(DesignerNonVisualComponent component, int ComponentIndex)> serialPorts)
+    {
+        var writer = new CodeWriter(Environment.NewLine);
         foreach (var (component, componentIndex) in serialPorts)
         {
             var defaultPrinterPort =
@@ -478,426 +365,149 @@ public static partial class MacFormCodeGenerator
                 ? "stop20"
                 : "stop10";
             var flowControl = component.Properties.GetValueOrDefault("flowControl") ?? "None";
-            source.AppendLine(
+            writer.AppendInvariantLine(
                 $"    if (strcmp(componentId, \"{EscapeCString(component.Id)}\") == 0)");
-            source.AppendLine("    {");
-            source.AppendLine(
-                $"        *inputRef = gMacStudioSerialPortOverride{componentIndex} == 0 ? {inputRef} : gMacStudioSerialPortOverride{componentIndex} == 1 ? MODEMIRNUM : PRNTRIRNUM;");
-            source.AppendLine(
-                $"        *outputRef = gMacStudioSerialPortOverride{componentIndex} == 0 ? {outputRef} : gMacStudioSerialPortOverride{componentIndex} == 1 ? MODEMORNUM : PRNTRORNUM;");
-            source.AppendLine(
-                $"        *configuration = (gMacStudioSerialBaudOverride{componentIndex} == 0 ? {baud} : MacStudioSerialBaudConfiguration(gMacStudioSerialBaudOverride{componentIndex})) | {dataBits} | {parity} | {stopBits};");
-            source.AppendLine("        handshake->fXOn = 0;");
-            source.AppendLine("        handshake->fCTS = 0;");
-            source.AppendLine("        handshake->xOn = 0x11;");
-            source.AppendLine("        handshake->xOff = 0x13;");
-            source.AppendLine("        handshake->errs = 0;");
-            source.AppendLine("        handshake->evts = 0;");
-            source.AppendLine("        handshake->fInX = 0;");
-            source.AppendLine("        handshake->null = 0;");
+            writer.AppendLine("    {");
+            writer.AppendInvariant($"        *inputRef = gMacStudioSerialPortOverride{componentIndex} == 0 ? {inputRef} : ")
+                .AppendInvariantLine($"gMacStudioSerialPortOverride{componentIndex} == 1 ? MODEMIRNUM : PRNTRIRNUM;");
+            writer.AppendInvariant($"        *outputRef = gMacStudioSerialPortOverride{componentIndex} == 0 ? {outputRef} : ")
+                .AppendInvariantLine($"gMacStudioSerialPortOverride{componentIndex} == 1 ? MODEMORNUM : PRNTRORNUM;");
+            writer.AppendInvariant($"        *configuration = (gMacStudioSerialBaudOverride{componentIndex} == 0 ? {baud} : ")
+                .AppendInvariant($"MacStudioSerialBaudConfiguration(gMacStudioSerialBaudOverride{componentIndex}))")
+                .AppendInvariantLine($" | {dataBits} | {parity} | {stopBits};");
+            writer.AppendLine("        handshake->fXOn = 0;");
+            writer.AppendLine("        handshake->fCTS = 0;");
+            writer.AppendLine("        handshake->xOn = 0x11;");
+            writer.AppendLine("        handshake->xOff = 0x13;");
+            writer.AppendLine("        handshake->errs = 0;");
+            writer.AppendLine("        handshake->evts = 0;");
+            writer.AppendLine("        handshake->fInX = 0;");
+            writer.AppendLine("        handshake->null = 0;");
             if (flowControl == "Hardware")
             {
-                source.AppendLine("        handshake->fCTS = 1;");
+                writer.AppendLine("        handshake->fCTS = 1;");
             }
             else if (flowControl == "Software")
             {
-                source.AppendLine("        handshake->fXOn = 1;");
-                source.AppendLine("        handshake->fInX = 1;");
+                writer.AppendLine("        handshake->fXOn = 1;");
+                writer.AppendLine("        handshake->fInX = 1;");
             }
-            source.AppendLine($"        return {componentIndex};");
-            source.AppendLine("    }");
+            writer.AppendInvariantLine($"        return {componentIndex};");
+            writer.AppendLine("    }");
         }
-        source.AppendLine("    return 0;");
-        source.AppendLine("}");
-        source.AppendLine();
+        return writer.ToString();
+    }
 
-        source.AppendLine("static void MacStudioSetSerialOpenState(short componentIndex, Boolean isOpen)");
-        source.AppendLine("{");
-        source.AppendLine("    switch (componentIndex)");
-        source.AppendLine("    {");
-        foreach (var (_, componentIndex) in serialPorts)
-        {
-            source.AppendLine($"        case {componentIndex}:");
-            source.AppendLine($"            gMacStudioSerialOpen{componentIndex} = isOpen;");
-            source.AppendLine("            break;");
-        }
-        source.AppendLine("        default:");
-        source.AppendLine("            break;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("static Boolean MacStudioSerialIsOpen(short componentIndex)");
-        source.AppendLine("{");
-        source.AppendLine("    switch (componentIndex)");
-        source.AppendLine("    {");
-        foreach (var (_, componentIndex) in serialPorts)
-        {
-            source.AppendLine($"        case {componentIndex}:");
-            source.AppendLine($"            return gMacStudioSerialOpen{componentIndex};");
-        }
-        source.AppendLine("        default:");
-        source.AppendLine("            return false;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("static void MacStudioSetSerialReferences(");
-        source.AppendLine("    short componentIndex, short inputRef, short outputRef)");
-        source.AppendLine("{");
-        source.AppendLine("    switch (componentIndex)");
-        source.AppendLine("    {");
-        foreach (var (_, componentIndex) in serialPorts)
-        {
-            source.AppendLine($"        case {componentIndex}:");
-            source.AppendLine(
-                $"            gMacStudioSerialInputRef{componentIndex} = inputRef;");
-            source.AppendLine(
-                $"            gMacStudioSerialOutputRef{componentIndex} = outputRef;");
-            source.AppendLine("            break;");
-        }
-        source.AppendLine("        default:");
-        source.AppendLine("            break;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("static Boolean MacStudioGetSerialReferences(");
-        source.AppendLine("    short componentIndex, short *inputRef, short *outputRef)");
-        source.AppendLine("{");
-        source.AppendLine("    if (inputRef == NULL || outputRef == NULL)");
-        source.AppendLine("        return false;");
-        source.AppendLine("    switch (componentIndex)");
-        source.AppendLine("    {");
-        foreach (var (_, componentIndex) in serialPorts)
-        {
-            source.AppendLine($"        case {componentIndex}:");
-            source.AppendLine(
-                $"            if (!gMacStudioSerialOpen{componentIndex})");
-            source.AppendLine("                return false;");
-            source.AppendLine(
-                $"            *inputRef = gMacStudioSerialInputRef{componentIndex};");
-            source.AppendLine(
-                $"            *outputRef = gMacStudioSerialOutputRef{componentIndex};");
-            source.AppendLine("            if (*inputRef == 0 || *outputRef == 0)");
-            source.AppendLine("                return false;");
-            source.AppendLine("            return true;");
-        }
-        source.AppendLine("        default:");
-        source.AppendLine("            return false;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("static void MacStudioSetLastSerialError(short componentIndex, OSErr error)");
-        source.AppendLine("{");
-        source.AppendLine("    switch (componentIndex)");
-        source.AppendLine("    {");
-        foreach (var (_, componentIndex) in serialPorts)
-        {
-            source.AppendLine($"        case {componentIndex}:");
-            source.AppendLine(
-                $"            gMacStudioLastSerialError{componentIndex} = error;");
-            source.AppendLine("            break;");
-        }
-        source.AppendLine("        default:");
-        source.AppendLine("            break;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("short MacStudioGetLastSerialError(const char *componentId)");
-        source.AppendLine("{");
-        source.AppendLine("    if (componentId == NULL)");
-        source.AppendLine("        return paramErr;");
+    private static void AddSerialStateCases(
+        Dictionary<string, string> slots,
+        IReadOnlyList<(DesignerNonVisualComponent component, int ComponentIndex)> serialPorts)
+    {
+        var setOpen = new CodeWriter(Environment.NewLine);
+        var isOpen = new CodeWriter(Environment.NewLine);
+        var setReferences = new CodeWriter(Environment.NewLine);
+        var getReferences = new CodeWriter(Environment.NewLine);
+        var setError = new CodeWriter(Environment.NewLine);
+        var getError = new CodeWriter(Environment.NewLine);
         foreach (var (component, componentIndex) in serialPorts)
         {
-            source.AppendLine(
+            setOpen.AppendInvariantLine($"        case {componentIndex}:");
+            setOpen.AppendInvariantLine($"            gMacStudioSerialOpen{componentIndex} = isOpen;");
+            setOpen.AppendLine("            break;");
+
+            isOpen.AppendInvariantLine($"        case {componentIndex}:");
+            isOpen.AppendInvariantLine($"            return gMacStudioSerialOpen{componentIndex};");
+
+            setReferences.AppendInvariantLine($"        case {componentIndex}:");
+            setReferences.AppendInvariantLine(
+                $"            gMacStudioSerialInputRef{componentIndex} = inputRef;");
+            setReferences.AppendInvariantLine(
+                $"            gMacStudioSerialOutputRef{componentIndex} = outputRef;");
+            setReferences.AppendLine("            break;");
+
+            getReferences.AppendInvariantLine($"        case {componentIndex}:");
+            getReferences.AppendInvariantLine(
+                $"            if (!gMacStudioSerialOpen{componentIndex})");
+            getReferences.AppendLine("                return false;");
+            getReferences.AppendInvariantLine(
+                $"            *inputRef = gMacStudioSerialInputRef{componentIndex};");
+            getReferences.AppendInvariantLine(
+                $"            *outputRef = gMacStudioSerialOutputRef{componentIndex};");
+            getReferences.AppendLine("            if (*inputRef == 0 || *outputRef == 0)");
+            getReferences.AppendLine("                return false;");
+            getReferences.AppendLine("            return true;");
+
+            setError.AppendInvariantLine($"        case {componentIndex}:");
+            setError.AppendInvariantLine(
+                $"            gMacStudioLastSerialError{componentIndex} = error;");
+            setError.AppendLine("            break;");
+
+            getError.AppendInvariantLine(
                 $"    if (strcmp(componentId, \"{EscapeCString(component.Id)}\") == 0)");
-            source.AppendLine(
+            getError.AppendInvariantLine(
                 $"        return gMacStudioLastSerialError{componentIndex};");
         }
-        source.AppendLine("    return paramErr;");
-        source.AppendLine("}");
-        source.AppendLine();
 
-        source.AppendLine("static OSErr MacStudioOpenSerialDrivers(");
-        source.AppendLine("    short componentIndex, short *inputRef, short *outputRef)");
-        source.AppendLine("{");
-        source.AppendLine("    short configuredInputRef;");
-        source.AppendLine("    short configuredOutputRef;");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine("    if (inputRef == NULL || outputRef == NULL)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    configuredInputRef = *inputRef;");
-        source.AppendLine("    configuredOutputRef = *outputRef;");
-        source.AppendLine("    *inputRef = 0;");
-        source.AppendLine("    *outputRef = 0;");
-        source.AppendLine("    switch (componentIndex)");
-        source.AppendLine("    {");
+        slots["SET_OPEN_CASES"] = setOpen.ToString();
+        slots["IS_OPEN_CASES"] = isOpen.ToString();
+        slots["SET_REFERENCES_CASES"] = setReferences.ToString();
+        slots["GET_REFERENCES_CASES"] = getReferences.ToString();
+        slots["SET_ERROR_CASES"] = setError.ToString();
+        slots["GET_ERROR_CASES"] = getError.ToString();
+    }
+
+    private static void AddSerialDriverCases(
+        Dictionary<string, string> slots,
+        IReadOnlyList<(DesignerNonVisualComponent component, int ComponentIndex)> serialPorts)
+    {
+        var openDriver = new CodeWriter(Environment.NewLine);
+        var setBuffer = new CodeWriter(Environment.NewLine);
+        var setOverrides = new CodeWriter(Environment.NewLine);
         foreach (var (_, componentIndex) in serialPorts)
         {
-            source.AppendLine($"        case {componentIndex}:");
-            source.AppendLine(
-                $"            error = OpenDriver(configuredInputRef == PRNTRIRNUM ? gMacStudioSerialPrinterInputDriverName{componentIndex} : gMacStudioSerialModemInputDriverName{componentIndex}, inputRef);");
-            source.AppendLine("            if (error != noErr)");
-            source.AppendLine("                return error;");
-            source.AppendLine(
-                $"            error = OpenDriver(configuredOutputRef == PRNTRORNUM ? gMacStudioSerialPrinterOutputDriverName{componentIndex} : gMacStudioSerialModemOutputDriverName{componentIndex}, outputRef);");
-            source.AppendLine("            if (error != noErr)");
-            source.AppendLine("            {");
-            source.AppendLine("                CloseDriver(*inputRef);");
-            source.AppendLine("                *inputRef = 0;");
-            source.AppendLine("                return error;");
-            source.AppendLine("            }");
-            source.AppendLine("            return noErr;");
-        }
-        source.AppendLine("        default:");
-        source.AppendLine("            return paramErr;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
+            openDriver.AppendInvariantLine($"        case {componentIndex}:");
+            openDriver.Append("            error = OpenDriver(configuredInputRef == PRNTRIRNUM ? ")
+                .AppendInvariant($"gMacStudioSerialPrinterInputDriverName{componentIndex} : ")
+                .AppendInvariantLine($"gMacStudioSerialModemInputDriverName{componentIndex}, inputRef);");
+            openDriver.AppendLine("            if (error != noErr)");
+            openDriver.AppendLine("                return error;");
+            openDriver.Append("            error = OpenDriver(configuredOutputRef == PRNTRORNUM ? ")
+                .AppendInvariant($"gMacStudioSerialPrinterOutputDriverName{componentIndex} : ")
+                .AppendInvariantLine($"gMacStudioSerialModemOutputDriverName{componentIndex}, outputRef);");
+            openDriver.AppendLine("            if (error != noErr)");
+            openDriver.AppendLine("            {");
+            openDriver.AppendLine("                CloseDriver(*inputRef);");
+            openDriver.AppendLine("                *inputRef = 0;");
+            openDriver.AppendLine("                return error;");
+            openDriver.AppendLine("            }");
+            openDriver.AppendLine("            return noErr;");
 
-        source.AppendLine("static OSErr MacStudioSetSerialBuffer(short componentIndex, short inputRef)");
-        source.AppendLine("{");
-        source.AppendLine("    switch (componentIndex)");
-        source.AppendLine("    {");
-        foreach (var (_, componentIndex) in serialPorts)
-        {
-            source.AppendLine($"        case {componentIndex}:");
-            source.AppendLine(
-                $"            return SerSetBuf(inputRef, (Ptr)gMacStudioSerialBuffer{componentIndex}, (short)sizeof(gMacStudioSerialBuffer{componentIndex}));");
-        }
-        source.AppendLine("        default:");
-        source.AppendLine("            return paramErr;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
+            setBuffer.AppendInvariantLine($"        case {componentIndex}:");
+            setBuffer.AppendInvariant($"            return SerSetBuf(inputRef, (Ptr)gMacStudioSerialBuffer{componentIndex}, ")
+                .AppendInvariantLine($"(short)sizeof(gMacStudioSerialBuffer{componentIndex}));");
 
-        source.AppendLine("static void MacStudioSetSerialOverrides(");
-        source.AppendLine("    short componentIndex, short portIndex, long baudRate)");
-        source.AppendLine("{");
-        source.AppendLine("    switch (componentIndex)");
-        source.AppendLine("    {");
-        foreach (var (_, componentIndex) in serialPorts)
-        {
-            source.AppendLine($"        case {componentIndex}:");
-            source.AppendLine(
+            setOverrides.AppendInvariantLine($"        case {componentIndex}:");
+            setOverrides.AppendInvariantLine(
                 $"            gMacStudioSerialPortOverride{componentIndex} = portIndex;");
-            source.AppendLine(
+            setOverrides.AppendInvariantLine(
                 $"            gMacStudioSerialBaudOverride{componentIndex} = baudRate;");
-            source.AppendLine("            break;");
+            setOverrides.AppendLine("            break;");
         }
-        source.AppendLine("        default:");
-        source.AppendLine("            break;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
 
-        source.AppendLine("short MacStudioSerialOpen(const char *componentId)");
-        source.AppendLine("{");
-        source.AppendLine("    short inputRef = 0;");
-        source.AppendLine("    short outputRef = 0;");
-        source.AppendLine("    short configuration = 0;");
-        source.AppendLine("    short componentIndex;");
-        source.AppendLine("    SerShk handshake;");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine("    if (componentId == NULL)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    componentIndex = MacStudioSerialConfiguration(");
-        source.AppendLine("        componentId, &inputRef, &outputRef, &configuration, &handshake);");
-        source.AppendLine("    if (componentIndex == 0)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    MacStudioSetLastSerialError(componentIndex, noErr);");
-        source.AppendLine("    if (MacStudioSerialIsOpen(componentIndex))");
-        source.AppendLine("        return noErr;");
-        source.AppendLine("    error = MacStudioOpenSerialDrivers(componentIndex, &inputRef, &outputRef);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("        goto serial_open_failed;");
-        source.AppendLine("    error = SerReset(inputRef, configuration);");
-        source.AppendLine("    if (error == noErr)");
-        source.AppendLine("        error = SerReset(outputRef, configuration);");
-        source.AppendLine("    if (error == noErr)");
-        source.AppendLine("        error = MacStudioSetSerialBuffer(componentIndex, inputRef);");
-        source.AppendLine("    if (error == noErr)");
-        source.AppendLine("        error = SerHShake(inputRef, &handshake);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("    {");
-        source.AppendLine("        if (outputRef != 0)");
-        source.AppendLine("            CloseDriver(outputRef);");
-        source.AppendLine("        if (inputRef != 0)");
-        source.AppendLine("            CloseDriver(inputRef);");
-        source.AppendLine("        goto serial_open_failed;");
-        source.AppendLine("    }");
-        source.AppendLine("    MacStudioSetSerialReferences(componentIndex, inputRef, outputRef);");
-        source.AppendLine("    MacStudioSetSerialOpenState(componentIndex, true);");
-        source.AppendLine("    return noErr;");
-        source.AppendLine("serial_open_failed:");
-        source.AppendLine("    MacStudioSetLastSerialError(componentIndex, error);");
-        source.AppendLine("    MacStudioSetSerialOpenState(componentIndex, false);");
-        source.AppendLine("    MacStudioSetSerialReferences(componentIndex, 0, 0);");
-        source.AppendLine(
-            $"    MacStudioDispatchNonVisualEventById(componentId, {errorEventIndex});");
-        source.AppendLine("    return error;");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("short MacStudioSerialOpenConfigured(");
-        source.AppendLine("    const char *componentId, short portIndex, long baudRate)");
-        source.AppendLine("{");
-        source.AppendLine("    short inputRef = 0;");
-        source.AppendLine("    short outputRef = 0;");
-        source.AppendLine("    short configuration = 0;");
-        source.AppendLine("    short componentIndex;");
-        source.AppendLine("    SerShk handshake;");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine("    if (componentId == NULL || portIndex < 0 || portIndex > 2)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    if (baudRate != 0 && MacStudioSerialBaudConfiguration(baudRate) < 0)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    componentIndex = MacStudioSerialConfiguration(");
-        source.AppendLine("        componentId, &inputRef, &outputRef, &configuration, &handshake);");
-        source.AppendLine("    if (componentIndex == 0)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    if (MacStudioSerialIsOpen(componentIndex))");
-        source.AppendLine("    {");
-        source.AppendLine("        error = MacStudioSerialClose(componentId);");
-        source.AppendLine("        if (error != noErr)");
-        source.AppendLine("            return error;");
-        source.AppendLine("    }");
-        source.AppendLine("    MacStudioSetSerialOverrides(componentIndex, portIndex, baudRate);");
-        source.AppendLine("    return MacStudioSerialOpen(componentId);");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("static OSErr MacStudioKillSerialIO(short serialRefNum)");
-        source.AppendLine("{");
-        source.AppendLine("    ParamBlockRec parameterBlock;");
-        source.AppendLine("    memset(&parameterBlock, 0, sizeof(parameterBlock));");
-        source.AppendLine("    parameterBlock.cntrlParam.ioCRefNum = serialRefNum;");
-        source.AppendLine("    return PBKillIOSync(&parameterBlock);");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("short MacStudioSerialClose(const char *componentId)");
-        source.AppendLine("{");
-        source.AppendLine("    short inputRef = 0;");
-        source.AppendLine("    short outputRef = 0;");
-        source.AppendLine("    short configuration = 0;");
-        source.AppendLine("    short componentIndex;");
-        source.AppendLine("    SerShk handshake;");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine("    OSErr closeError;");
-        source.AppendLine("    if (componentId == NULL)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    componentIndex = MacStudioSerialConfiguration(");
-        source.AppendLine("        componentId, &inputRef, &outputRef, &configuration, &handshake);");
-        source.AppendLine("    if (componentIndex == 0)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    if (!MacStudioGetSerialReferences(componentIndex, &inputRef, &outputRef))");
-        source.AppendLine("        return noErr;");
-        source.AppendLine("    error = MacStudioKillSerialIO(inputRef);");
-        source.AppendLine("    closeError = MacStudioKillSerialIO(outputRef);");
-        source.AppendLine("    if (error == noErr)");
-        source.AppendLine("        error = closeError;");
-        source.AppendLine("    closeError = CloseDriver(outputRef);");
-        source.AppendLine("    if (error == noErr)");
-        source.AppendLine("        error = closeError;");
-        source.AppendLine("    closeError = CloseDriver(inputRef);");
-        source.AppendLine("    if (error == noErr)");
-        source.AppendLine("        error = closeError;");
-        source.AppendLine("    MacStudioSetSerialReferences(componentIndex, 0, 0);");
-        source.AppendLine("    MacStudioSetSerialOpenState(componentIndex, false);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("    {");
-        source.AppendLine("        MacStudioSetLastSerialError(componentIndex, error);");
-        source.AppendLine(
-            $"        MacStudioDispatchNonVisualEventById(componentId, {errorEventIndex});");
-        source.AppendLine("    }");
-        source.AppendLine("    return error;");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("short MacStudioSerialRead(");
-        source.AppendLine("    const char *componentId, unsigned char *data,");
-        source.AppendLine("    long capacity, long *readCount)");
-        source.AppendLine("{");
-        source.AppendLine("    short inputRef = 0;");
-        source.AppendLine("    short outputRef = 0;");
-        source.AppendLine("    short configuration = 0;");
-        source.AppendLine("    short componentIndex;");
-        source.AppendLine("    long available = 0;");
-        source.AppendLine("    LONGINT count;");
-        source.AppendLine("    SerShk handshake;");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine("    if (componentId == NULL || data == NULL || readCount == NULL || capacity < 0)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    *readCount = 0;");
-        source.AppendLine("    componentIndex = MacStudioSerialConfiguration(");
-        source.AppendLine("        componentId, &inputRef, &outputRef, &configuration, &handshake);");
-        source.AppendLine("    if (componentIndex == 0 || !MacStudioGetSerialReferences(componentIndex, &inputRef, &outputRef))");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    if (capacity == 0)");
-        source.AppendLine("        return noErr;");
-        source.AppendLine("    error = SerGetBuf(inputRef, &available);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("        goto serial_read_error;");
-        source.AppendLine("    if (available <= 0)");
-        source.AppendLine("        return noErr;");
-        source.AppendLine("    count = available < capacity ? available : capacity;");
-        source.AppendLine("    error = FSRead(inputRef, &count, data);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("        goto serial_read_error;");
-        source.AppendLine("    *readCount = count;");
-        source.AppendLine("    return noErr;");
-        source.AppendLine("serial_read_error:");
-        source.AppendLine("    MacStudioSetLastSerialError(componentIndex, error);");
-        source.AppendLine(
-            $"    MacStudioDispatchNonVisualEventById(componentId, {errorEventIndex});");
-        source.AppendLine("    return error;");
-        source.AppendLine("}");
-        source.AppendLine();
-
-        source.AppendLine("short MacStudioSerialWrite(");
-        source.AppendLine("    const char *componentId, const unsigned char *data, long length)");
-        source.AppendLine("{");
-        source.AppendLine("    short inputRef = 0;");
-        source.AppendLine("    short outputRef = 0;");
-        source.AppendLine("    short configuration = 0;");
-        source.AppendLine("    short componentIndex;");
-        source.AppendLine("    LONGINT count;");
-        source.AppendLine("    SerShk handshake;");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine("    if (componentId == NULL || (data == NULL && length > 0) || length < 0)");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    componentIndex = MacStudioSerialConfiguration(");
-        source.AppendLine("        componentId, &inputRef, &outputRef, &configuration, &handshake);");
-        source.AppendLine("    if (componentIndex == 0 || !MacStudioGetSerialReferences(componentIndex, &inputRef, &outputRef))");
-        source.AppendLine("        return paramErr;");
-        source.AppendLine("    if (length == 0)");
-        source.AppendLine("        return noErr;");
-        source.AppendLine("    count = length;");
-        source.AppendLine("    error = FSWrite(outputRef, &count, data);");
-        source.AppendLine("    if (error == noErr && count != length)");
-        source.AppendLine("        error = ioErr;");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine(
-            $"        MacStudioDispatchNonVisualEventById(componentId, {errorEventIndex});");
-        source.AppendLine("    return error;");
-        source.AppendLine("}");
-        source.AppendLine();
+        slots["OPEN_DRIVER_CASES"] = openDriver.ToString();
+        slots["SET_BUFFER_CASES"] = setBuffer.ToString();
+        slots["SET_OVERRIDES_CASES"] = setOverrides.ToString();
     }
 
     private static void AppendPascalStringArray(
-        StringBuilder source,
+        CodeWriter source,
         string identifier,
         string value)
     {
         var bytes = Encoding.ASCII.GetBytes(value);
-        source.Append($"static const unsigned char {identifier}[] = {{ {bytes.Length}");
+        source.AppendInvariant($"static const unsigned char {identifier}[] = {{ {bytes.Length}");
         foreach (var valueByte in bytes)
         {
-            source.Append($", {valueByte}");
+            source.AppendInvariant($", {valueByte}");
         }
         source.AppendLine(" };");
     }
