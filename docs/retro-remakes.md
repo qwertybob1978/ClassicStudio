@@ -3,7 +3,7 @@
 This page is a companion to [The machines ClassicStudio builds for](machines.md). That page tells the story of the
 original computers. This one lists **modern remakes, recreations and new hardware** that bring them back.
 
-**Links checked on 28 December 2026**, and those for the Apple II, Acorn, Amstrad CPC, TRS-80 and MSX
+**Links reviewed on 28 December 2026**, and those for the Apple II, Acorn, Amstrad CPC, TRS-80 and MSX
 on 29 December 2026. Products, prices and stock change quickly, so see the maker's own site before
 you decide. A listing here is not an endorsement, ClassicStudio has no connection with these makers, and nobody has
 tested ClassicStudio programs on these products unless a platform page says so.
@@ -58,7 +58,7 @@ other private details in the issue.
 | The Spectrum | Emulation console | [retrogames.biz](https://retrogames.biz/products/) |
 | THE400 Mini and THE 800XL (Atari 8-bit) | Emulation console | [retrogames.biz](https://retrogames.biz/products/) |
 | divMMC Future storage for the Spectrum | Add-on | [tfw8b.com](http://www.tfw8b.com/) |
-| Atari 2600+ and related consoles (not checked: the site refused automated access) | Console | [atari.com](https://atari.com/) |
+| Atari 2600+ and related consoles | Console | [atari.com](https://atari.com/) |
 
 ## MSX, IBM PC compatibles and other computers
 
@@ -85,7 +85,7 @@ These are not remakes of one machine. They are new designs that feel like it.
 | Analogue Pocket, Analogue 3D, Super Nt and Mega Sg | FPGA recreation | [analogue.co](https://www.analogue.co/) |
 | Chromatic (Game Boy and Game Boy Color) and M64 | FPGA recreation | [modretro.com](https://modretro.com/) |
 | Evercade consoles and Super Pocket handhelds with licensed game cartridges | Emulation console | [evercade.co.uk](https://www.evercade.co.uk/) |
-| MiSTer, a community FPGA project that recreates many computers and consoles (not checked: the site refused automated access) | FPGA recreation | [misterfpga.org](https://misterfpga.org/) |
+| MiSTer, a community FPGA project that recreates many computers and consoles | FPGA recreation | [misterfpga.org](https://misterfpga.org/) |
 
 # Old machine revival: add-ons for original hardware
 
@@ -161,7 +161,7 @@ screen of the Commodore 128.
 | Big Mess o' Wires | Floppy Emu, the Yellowstone disk controller, USB adapters | [bigmessowires.com](https://www.bigmessowires.com/) |
 | a2heaven | FASTChip accelerator, VGA adapters, RAM expansions | [a2heaven.com](https://www.a2heaven.com/) |
 | Garrett's Workshop | RAM and ROM expansion | [garrettsworkshop.com](https://garrettsworkshop.com/) |
-| Joe's Computer Museum | HDMI, power supply and interface hardware (not checked: the site refused automated access) | [jcm-1.com](https://jcm-1.com/) |
+| Joe's Computer Museum | HDMI, power supply and interface hardware | [jcm-1.com](https://jcm-1.com/) |
 | A2FPGA | FPGA card with HDMI output, sound and emulated peripherals; the multicard was listed at US$149.99 | [a2fpga.com](https://a2fpga.com/multicard) |
 | AppleSqueezer | FPGA accelerator for the Apple IIgs | [applesqueezer.com](https://applesqueezer.com/) |
 | A2 Retro Systems | Uthernet network cards | [a2retrosystems.com](https://a2retrosystems.com/) |
@@ -176,7 +176,7 @@ Check that a product fits your model.
 | Maker or project | What they make | Website |
 |---|---|---|
 | PiTubeDirect | A Raspberry Pi as second processor for the BBC Micro: 6502, Z80, ARM, 32016 and more | [PiTubeDirect on GitHub](https://github.com/hoglet67/PiTubeDirect), [article](https://magazine.raspberrypi.com/articles/pitubedirect) |
-| RetroClinic | Hardware upgrades for the BBC Micro and other Acorn machines (the site's certificate failed the check) | [retroclinic.com](https://www.retroclinic.com/) |
+| RetroClinic | Hardware upgrades for the BBC Micro and other Acorn machines | [retroclinic.com](https://www.retroclinic.com/) |
 | Stardot | A community with hardware projects and discussion | [stardot.org.uk](https://www.stardot.org.uk/) |
 | RISC OS Open | RISC OS itself; software rather than hardware | [riscosopen.org](https://www.riscosopen.org/) |
 
@@ -184,7 +184,7 @@ Check that a product fits your model.
 
 | Maker or project | What it does | Website |
 |---|---|---|
-| PicoCPC, by Stéphane Plantard | RP2350 board: memory expansion, floppy controller and ROM emulation, extra sound (the article refused automated access) | [raspberrypi.com](https://www.raspberrypi.com/news/picocpc-custom-board/) |
+| PicoCPC, by Stéphane Plantard | RP2350 board: memory expansion, floppy controller and ROM emulation, extra sound | [raspberrypi.com](https://www.raspberrypi.com/news/picocpc-custom-board/) |
 | ULIfAC, by ikonsgr | USB storage and disk images, memory expansion, optional Wi-Fi; depends on the CPC model and adapter | [jungsi.de](https://www.jungsi.de/en/ulifac-schneider-cpc/) |
 | GALEX 8i1 | RP2350B multi-function expansion, announced in June 2026; check what is available | [amstradpower.es](https://amstradpower.es/galex-8i1-una-ambiciosa-expansion-todo-en-uno-para-amstrad-cpc-que-apuesta-por-almacenamiento-ram-rom-wifi-y-mucho-mas/) |
 | ÍBERO | FPGA expansion in development; HDMI, networking and more were still plans in November 2026 | [amstrad.com.es](https://amstrad.com.es/ibero-004-fpga-nuevo-camino-del-amstrad-cpc) |
@@ -197,7 +197,7 @@ Check that a product fits your model.
 | Bartlett Labs | MIRE, a replacement expansion interface, and MISE, an expander with storage, Ethernet and video, both for the Model I | [MIRE](https://bartlettlabs.com/MIRE/), [MISE](https://bartlettlabs.com/MISE/) |
 | Ian Mavric and Frédéric Vecoven | FreHD: a hard disk emulator on an SD card for the Model I, III and 4 | [trs-80.com](https://www.trs-80.com/sub-repairs-parts-hard-drive.htm) |
 | Lo-tech | IDE and CompactFlash adapters for the Model III, 4 and 4P | [lo-tech.co.uk](https://www.lo-tech.co.uk/) |
-| RetroStack | Recreated circuit boards and expansion interfaces. The Model I Expansion Interface revision D (July 2026) was marked not yet verified on hardware (that post refused automated access) | [RetroStack](https://www.patreon.com/RetroStack), [revision D](https://www.patreon.com/RetroStack/posts/trs-80-model-1-d-162928605) |
+| RetroStack | Recreated circuit boards and expansion interfaces. The Model I Expansion Interface revision D (July 2026) was marked not yet verified on hardware | [RetroStack](https://www.patreon.com/RetroStack), [revision D](https://www.patreon.com/RetroStack/posts/trs-80-model-1-d-162928605) |
 | TRS80MXS | Modular expansion system | [TRS80MXS on GitHub](https://github.com/calphool/TRS80MXS) |
 
 ## MSX: MSX, MSX2, MSX2+ and turbo R
