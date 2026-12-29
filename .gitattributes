@@ -6,5 +6,8 @@ output/** -text
 output/**/*.md text
 # Editor samples and records are compared byte for byte.
 tests/fixtures/editors/** -text
+tests/ClassicMacIde.Core.Tests/Generation/fixture.txt -text
+# Macintosh generator resources use LF on every checkout.
+src/ClassicMacIde.Core/Mac/Runtime/*.c text eol=lf
 # Old sources kept byte for byte.
 platforms/dos/reference/** -text

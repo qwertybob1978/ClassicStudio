@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <None Update="Fixtures/generator-fnv.txt" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Generation/fixture.txt" LogicalName="Generation.fixture.txt" />
     <None Include="Games\MarsMovementProbe.c" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

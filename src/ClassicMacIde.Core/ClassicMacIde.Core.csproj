@@ -8,6 +8,9 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="ClassicMacIde.Core.Tests" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_serial.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_serial.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_file.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_file.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_protocol.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_protocol.c" />
     <EmbeddedResource Include="..\..\platforms\link\*.c;..\..\platforms\link\*.h;..\..\platforms\link\games\*.c;..\..\platforms\link\games\*.h" LogicalName="ClassicMacIde.Link.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\platforms\mac\apps\*.*" LogicalName="ClassicMacIde.MacApps.%(Filename)%(Extension)" />
     <!-- The C++ editions of the games (CppEditions). -->
