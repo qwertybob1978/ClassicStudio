@@ -35,7 +35,7 @@ run in its emulator. The bugs found are fixed. What could not be checked here:
 - [ ] 386 build: the digital sound card drivers (Sound Blaster mixing, UltraSound) are not ported to protected mode.
 - [ ] Amiga Panels: no games, File Manager or hardware settings editor (Tracker and Tune Deck are built).
 - [x] [High-resolution matrix](high-resolution-matrix.md): DOS Panels, Amiga Panels and the PCem cards are in it.
-- [x] Example list (the local file `todo-examples.md`) and `output/` rebuilt with the NES, Sega and Lynx games.
+- [x] Example list and `output/` rebuilt with the NES, Sega and Lynx games.
 - [ ] Ember Ledges has five of its six levels on the Apple II; rebuild the Acorn images once the RISC OS compiler is
   installed again.
 
@@ -95,7 +95,7 @@ Word processor and spreadsheet have windowed editions on the Macintosh, Amiga Wo
 
 ## RetroBASIC and LVGL
 
-- [~] Extend RetroBASIC to full usability, with desktop windows and LVGL statements (plan: `retrobasic-plan.md`, local).
+- [~] Extend RetroBASIC to full usability, with desktop windows and LVGL statements.
   Done: windows, controls, menus and events (GEM, Wimp, Workbench, text; LVGL widgets on the Amiga), `SELECT CASE`,
   text files, Atari ST / Archimedes / Risc PC targets, completion, outline and renumbering.
   Open: `FORM LOAD` of designer forms, graphics and sound for games, `TYPE`, `ON ERROR`, `LONG`, floating point,
@@ -174,7 +174,7 @@ Design and limits: [dos-multitasking.md](dos-multitasking.md).
 
 ## Examples that do not exist yet
 
-See the list per target in the local file `todo-examples.md` (regenerate it from `output/`).
+The examples that are built, per target, are listed in [output/](../output/README.md).
 
 - [ ] Too big to build: Atari 8-bit `lantern-reach` and `thistle-raid`, ZX Spectrum `lantern-reach`.
 - [ ] Larger games on the 8-bit machines.
@@ -189,7 +189,7 @@ rail shooters, networked games, hex wargames, beat-em-up, isometric action, musi
 
 ## New platforms
 
-From the platform master plan (`classicstudio-platform-master-plan.md`, local). None is started.
+None is started.
 
 - [ ] ColecoVision, Cambridge Z88, SAM Coupé, Amstrad PCW, Enterprise 64/128.
 - [ ] PC Engine, ZX81, Sharp MZ, NEC PC-8801, Philips P2000T.
@@ -220,7 +220,7 @@ The matrix is in [high-resolution editions](high-resolution-matrix.md).
 ## Speed
 
 - [ ] Performance measurements and the remaining steps of the [improvement manual](improvement-manual.md).
-- Paused by the owner: the Open Watcom NEC V20 code generator (the notes are in the local file NEC_V20.md).
+- Paused by the owner: the Open Watcom NEC V20 code generator.
 
 ## Real hardware (needs the owner's equipment)
 
@@ -231,9 +231,7 @@ The matrix is in [high-resolution editions](high-resolution-matrix.md).
 
 ## Documentation
 
-- [ ] The RetroBASIC plan still says nothing is implemented.
 - [ ] [Documentation review](documentation-review.md): seven verification gaps.
-- [ ] Tidy the old feature port plan (`feature-port-plan.md`, local) and toolchain inventory (`toolchain-inventory.md`, local).
 
 ## RISC OS desktop applications (2026-12-27)
 
