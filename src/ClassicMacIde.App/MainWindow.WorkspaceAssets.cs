@@ -192,7 +192,6 @@ public partial class MainWindow
 
         TrackNewAsset("mars", TechDocument.FileExtension, EditorIds.Tech, () => _tech.ToJson());
         TrackNewAsset("mars", UnitDocument.FileExtension, EditorIds.Unit, () => _unit.ToJson());
-        TrackNewHexMap();
         foreach (var pane in _panes) pane.WorkspaceLoaded();
         if (errors.Count != 0) StatusText.Text = string.Join(" | ", errors);
         RefreshWorkspaceDirty();

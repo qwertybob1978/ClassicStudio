@@ -19,6 +19,9 @@ public sealed partial class MainWindow : IEditorHost
 
     internal bool GameDataLoaded => _dataPane!.GameDataLoaded;
 
+    /// <summary>Kept for the project, which opens its strategy map.</summary>
+    private HexPane? _hexPane;
+
     /// <summary>Kept for the Level editor.</summary>
     private EntitiesPane? _entitiesPane;
 
@@ -45,6 +48,7 @@ public sealed partial class MainWindow : IEditorHost
         TrackNewAsset(stem, extension, paneId, read);
     void IEditorHost.ShowWindow(string paneId) => ShowIdeWindow(paneId);
     void IEditorHost.RefreshDirty() => RefreshWorkspaceDirty();
+    void IEditorHost.DetachAsset(string paneId) => DetachWorkspaceAsset(paneId);
     void IEditorHost.RefreshProjectTree() => RefreshProjectTree();
     void IEditorHost.Show(string paneId) => WorkspaceTabs.SelectedItem = _panes.First(pane => pane.Id == paneId).Tab;
 

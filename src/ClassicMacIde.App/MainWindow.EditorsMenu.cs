@@ -67,13 +67,17 @@ public partial class MainWindow
         _tileFormatBox.SelectedIndex = _tileFormatBox.Items.Count > 0 ? 0 : -1;
         ApplyPaletteEditor(layout.Palette);
         ApplySoundEditor();
-        ApplyHexEditor(platformId);
+        if (_hexPane is not null)
+        {
+            _hexPane.ApplyPlatform(platformId);
+            if (WorkspaceTabs.SelectedItem is TabItem { Visibility: Visibility.Collapsed }) WorkspaceTabs.SelectedIndex = 0;
+        }
+
         // The per-editor Apply methods set up platform formats; visibility comes from the layout alone.
         _spritesTab.Visibility = Show(layout.Sprites);
         _tilesTab.Visibility = Show(layout.Tiles);
         if (_paletteTab is not null) _paletteTab.Visibility = Show(layout.Palette);
         if (_soundTab is not null) _soundTab.Visibility = Show(layout.Sound);
-        if (_hexTab is not null) _hexTab.Visibility = Show(layout.Hex);
         ApplyGameEditorTabs(layout);
         ApplyGameTests(layout);
 

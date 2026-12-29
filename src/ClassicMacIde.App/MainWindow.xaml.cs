@@ -147,7 +147,7 @@ public partial class MainWindow : Window
         AddPane(new AnimationPane(this));
         AddPane(_entitiesPane = new EntitiesPane(this));
         InitializeSoundEditor();
-        InitializeHexEditor();
+        AddPane(_hexPane = new HexPane(this));
         InitializeGameEditors();
         InitializeGameTests();
         LoadSettings();

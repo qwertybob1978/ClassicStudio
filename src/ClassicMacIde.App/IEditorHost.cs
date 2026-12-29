@@ -42,6 +42,9 @@ internal interface IEditorHost
     /// </summary>
     void TrackNewAsset(string stem, string extension, string paneId, Func<string> read);
 
+    /// <summary>Keeps the unsaved contents of the editor's open asset before it shows another document.</summary>
+    void DetachAsset(string paneId);
+
     void RefreshProjectTree();
 
     /// <summary>Brings the pane's tab to the front.</summary>
