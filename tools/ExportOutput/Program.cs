@@ -5,7 +5,6 @@
 //   export-output <repository> --index          rewrites the index pages only
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Basic;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Dos;

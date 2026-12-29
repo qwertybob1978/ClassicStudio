@@ -1,7 +1,6 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Mac;

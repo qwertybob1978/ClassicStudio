@@ -1,4 +1,3 @@
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.CodeAssist;
 using ClassicMacIde.Core.Ide;
 

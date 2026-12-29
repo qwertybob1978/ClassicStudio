@@ -3,10 +3,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms;
-using ClassicMacIde.Core.CodeAssist;
 using ClassicMacIde.Core.Platforms.Toolchains;
 
 namespace ClassicMacIde.App;

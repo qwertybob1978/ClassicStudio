@@ -5,7 +5,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using System.Xml;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Basic;
 using ClassicMacIde.Core.Help;
 using ClassicMacIde.Core.Platforms;

@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Ai;
 using ClassicMacIde.Core.Ide;
 

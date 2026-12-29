@@ -1,6 +1,5 @@
 using System.IO;
 using System.Windows.Threading;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.CodeAssist;
 using ICSharpCode.AvalonEdit.Folding;
 using ICSharpCode.AvalonEdit.Indentation.CSharp;

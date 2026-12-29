@@ -1,4 +1,3 @@
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Dos;

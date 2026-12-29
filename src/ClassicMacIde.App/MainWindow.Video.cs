@@ -1,7 +1,6 @@
 using System.IO;
 using System.Runtime.Versioning;
 using System.Windows;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Toolchains;

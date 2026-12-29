@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.CodeAssist;
 using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms;

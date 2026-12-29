@@ -4,7 +4,6 @@ using System.Text;
 using System.Text.Json;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 

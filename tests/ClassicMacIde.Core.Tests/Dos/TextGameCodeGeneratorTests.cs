@@ -1,4 +1,3 @@
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using Xunit;

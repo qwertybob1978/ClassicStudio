@@ -26,6 +26,15 @@ public class ArchitectureTests
     }
 
     [Fact]
+    public void TheCoreRootHasNoSourceFiles()
+    {
+        var files = Directory.EnumerateFiles(Source("ClassicMacIde.Core"), "*.cs", SearchOption.TopDirectoryOnly)
+            .Select(Path.GetFileName);
+
+        Assert.Empty(files);
+    }
+
+    [Fact]
     public void PlatformIdsAreNotComparedInMorePlaces()
     {
         var ids = string.Join('|', RetroPlatformCatalog.CreateDefault().All.Select(platform => Regex.Escape(platform.Id)));
@@ -41,9 +50,6 @@ public class ArchitectureTests
     // Remove a pair as soon as either direction goes away.
     private static readonly (string From, string To)[] AllowedNamespaceCycles =
     [
-        ("Core", "Core.CodeAssist"),
-        ("Core", "Core.Platforms"),
-        ("Core", "Core.Platforms.Source"),
         ("Core.Assets", "Core.Platforms.Source"),
         ("Core.Basic", "Core.Platforms.Dos"),
         ("Core.Basic", "Core.Platforms.Source"),

@@ -10,7 +10,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Profiles;

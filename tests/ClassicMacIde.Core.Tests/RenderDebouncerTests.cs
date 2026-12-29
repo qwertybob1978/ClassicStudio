@@ -1,4 +1,3 @@
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Common;
 using Xunit;
 

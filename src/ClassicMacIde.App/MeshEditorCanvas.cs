@@ -1,9 +1,7 @@
-
 using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 

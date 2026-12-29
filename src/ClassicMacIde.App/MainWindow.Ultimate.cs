@@ -1,6 +1,5 @@
 using System.IO;
 using System.Windows;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Platforms.Ultimate;

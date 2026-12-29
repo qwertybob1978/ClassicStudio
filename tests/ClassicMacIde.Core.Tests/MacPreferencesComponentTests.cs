@@ -1,5 +1,4 @@
-﻿using ClassicMacIde.Core;
-using ClassicMacIde.Core.Designer;
+﻿using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Profiles;
 

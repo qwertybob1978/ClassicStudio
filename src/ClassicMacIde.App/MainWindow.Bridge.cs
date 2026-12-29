@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using System.Windows;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Profiles;
 
