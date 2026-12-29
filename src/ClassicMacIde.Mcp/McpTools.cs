@@ -5,6 +5,7 @@ using ClassicMacIde.Core;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Mac;
+using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Mcp;

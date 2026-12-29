@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Platforms.Toolchains;
 
 /// <summary>
 /// Copies built applications into HFS disk images (for BlueSCSI, SCSI2SD or

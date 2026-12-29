@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Tooling;
 
 /// <summary>One changed path in <c>git status</c>.</summary>
 public sealed record GitChange(string Path, char Index, char WorkTree)

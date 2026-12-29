@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Platforms.Toolchains;
 
 /// <summary>How serious a memory finding is.</summary>
 public enum MemoryFindingLevel

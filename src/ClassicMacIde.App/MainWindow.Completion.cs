@@ -6,6 +6,7 @@ using System.Windows.Media;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.CodeAssist;
 using ClassicMacIde.Core.Ide;
+using ClassicMacIde.Core.Platforms.Toolchains;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;

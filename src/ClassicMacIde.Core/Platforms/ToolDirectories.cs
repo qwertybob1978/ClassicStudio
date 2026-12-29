@@ -1,7 +1,7 @@
 using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>Where a resolved tool directory came from.</summary>
 public enum ToolDirectorySource

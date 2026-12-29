@@ -1,5 +1,7 @@
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Mac;
+using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 using Xunit;
 

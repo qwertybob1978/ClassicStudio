@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using ClassicMacIde.Core.Platforms.Toolchains;
 
 namespace ClassicMacIde.Core.CodeAssist;
 

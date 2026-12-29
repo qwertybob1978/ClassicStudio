@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Platforms.Toolchains;
 
 /// <summary>A Toolbox (or library) function found in the Retro68 headers.</summary>
 public sealed record ToolboxFunction(string Name, string Signature, string? Trap);

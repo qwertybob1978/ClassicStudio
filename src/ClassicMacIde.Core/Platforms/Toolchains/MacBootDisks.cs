@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Platforms.Toolchains;
 
 /// <summary>One System disk image the IDE can boot a Macintosh emulator from, and the target profiles it works for.</summary>
 /// <param name="FileName">File name inside the Mac images folder (Tools &gt; Options &gt; Tool directories).</param>

@@ -202,7 +202,7 @@ internal static class SmokeTest
 
             var gitFolder = Path.Combine(dataDirectory, "git-check");
             Checkpoint("source control and code assistance");
-            ClassicMacIde.Core.GitRepository.Init(gitFolder);
+            ClassicMacIde.Core.Tooling.GitRepository.Init(gitFolder);
             File.WriteAllText(Path.Combine(gitFolder, "a.c"), "int a;\n");
             var sourceControl = Track(new SourceControlWindow(gitFolder), windows);
             sourceControl.Show();

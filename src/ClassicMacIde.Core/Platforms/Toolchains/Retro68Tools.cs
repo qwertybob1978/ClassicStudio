@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using ClassicMacIde.Core.Designer;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Platforms.Toolchains;
 
 /// <summary>Runs Retro68 tools that live in the Ubuntu WSL distribution.</summary>
 public static class Retro68Tools

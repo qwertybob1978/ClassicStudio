@@ -11,6 +11,7 @@ using ClassicMacIde.Core.Ai;
 using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.CodeAssist;
 using ClassicMacIde.Core.Ide;
+using ClassicMacIde.Core.Platforms.Toolchains;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 

@@ -1,8 +1,9 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Building;
+using ClassicMacIde.Core.Platforms;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Tooling;
 
 /// <summary>The external checkers the IDE can run over a project's own C and C++ files.</summary>
 public enum AnalysisTool

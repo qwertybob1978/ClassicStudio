@@ -1,4 +1,5 @@
 using ClassicMacIde.Core;
+using ClassicMacIde.Core.Tooling;
 
 namespace ClassicMacIde.Core.Tests;
 
