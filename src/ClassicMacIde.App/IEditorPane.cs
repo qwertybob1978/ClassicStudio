@@ -26,4 +26,9 @@ internal interface IEditorPane
     }
 
     void Open(string path);
+
+    /// <summary>Called after a project's assets were loaded: track a document the project has no file for.</summary>
+    void WorkspaceLoaded()
+    {
+    }
 }

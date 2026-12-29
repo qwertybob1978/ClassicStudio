@@ -28,6 +28,9 @@ public partial class MainWindow : IEditorHost
     string? IEditorHost.AssetPath(string fileName, TextBlock status) => GameAssetPath(fileName, status);
     string IEditorHost.ReadAsset(string path, string paneId) => ReadWorkspaceAsset(path, paneId);
     void IEditorHost.TrackAsset(string path, string paneId, Func<string> read) => TrackWorkspaceAsset(path, paneId, read);
+    void IEditorHost.MarkAssetSaved(string path, string paneId, Func<string> read) => MarkAssetSaved(path, paneId, read);
+    void IEditorHost.TrackNewAsset(string stem, string extension, string paneId, Func<string> read) =>
+        TrackNewAsset(stem, extension, paneId, read);
     void IEditorHost.RefreshProjectTree() => RefreshProjectTree();
     void IEditorHost.Show(string paneId) => WorkspaceTabs.SelectedItem = _panes.First(pane => pane.Id == paneId).Tab;
 

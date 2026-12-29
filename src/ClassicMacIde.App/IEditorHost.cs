@@ -26,6 +26,16 @@ internal interface IEditorHost
     /// <summary>Makes the document just read the editor's asset, so that it is marked, saved and recovered.</summary>
     void TrackAsset(string path, string paneId, Func<string> read);
 
+    /// <summary>After the editor's own save: the file now holds the document, and the editor works on it.</summary>
+    void MarkAssetSaved(string path, string paneId, Func<string> read);
+
+    /// <summary>
+    /// Tracks a document that has no file yet, under <paramref name="stem"/> or a numbered name that is free, so that
+    /// editing it marks the tab and the workspace save writes it. Does nothing while the workspace is read or when the
+    /// editor already has an asset.
+    /// </summary>
+    void TrackNewAsset(string stem, string extension, string paneId, Func<string> read);
+
     void RefreshProjectTree();
 
     /// <summary>Brings the pane's tab to the front.</summary>
