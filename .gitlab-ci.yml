@@ -45,6 +45,13 @@ unit:
   timeout: 4h
   variables: { CI_STAGES: "build,unit,deno" }
 
+standard:
+  extends: .stage
+  stage: test
+  when: always
+  timeout: 1h
+  variables: { CI_STAGES: "format,warnings" }
+
 cpp:
   extends: .stage
   stage: test
