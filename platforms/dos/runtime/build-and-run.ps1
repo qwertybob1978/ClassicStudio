@@ -22,7 +22,8 @@ if (-not $dosbox) {
 $outputDirectory = Join-Path $projectPath 'build'
 # The DOS tracker (sound project) builds TRACKER.EXE and runs on a faster machine with a sound card.
 $isTracker = Test-Path -LiteralPath (Join-Path $projectPath 'src\dosplayer.c') -PathType Leaf
-$isRidge = Test-Path -LiteralPath (Join-Path $projectPath 'src\ridge_engine.h') -PathType Leaf
+$isRidge = (Test-Path -LiteralPath (Join-Path $projectPath 'src\ridge_engine.h') -PathType Leaf) -or
+    (Test-Path -LiteralPath (Join-Path $projectPath 'src\ridge.hpp') -PathType Leaf)
 $programName = if ($isTracker) { 'TRACKER.EXE' } elseif ($isRidge) { 'RIDGE.EXE' } else { 'FRTOSGUI.EXE' }
 $executable = Join-Path $outputDirectory $programName
 
