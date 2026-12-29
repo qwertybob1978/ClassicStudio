@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.IO;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Agent;
 
 public sealed class XModemTransferException : IOException
 {

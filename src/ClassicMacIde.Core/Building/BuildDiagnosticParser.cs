@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Building;
 
 public enum BuildDiagnosticSeverity
 {

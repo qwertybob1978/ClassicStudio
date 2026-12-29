@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Ai;
+using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.CodeAssist;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;

@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Channels;
 using ClassicMacIde.Core;
+using ClassicMacIde.Core.Agent;
 
 namespace ClassicMacIde.Core.Tests;
 

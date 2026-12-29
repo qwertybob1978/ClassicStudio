@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Agent;
 
 public sealed record MacStudioAgentDebugRecord(
     uint Sequence,

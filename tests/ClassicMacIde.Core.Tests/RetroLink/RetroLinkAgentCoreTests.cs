@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text;
+using ClassicMacIde.Core.Agent;
 using ClassicMacIde.Core.RetroLink;
 
 namespace ClassicMacIde.Core.Tests.RetroLink;

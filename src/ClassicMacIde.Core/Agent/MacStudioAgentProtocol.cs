@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Agent;
 
 public enum MacStudioAgentMessageType : byte
 {

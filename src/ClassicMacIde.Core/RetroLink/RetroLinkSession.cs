@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Channels;
+using ClassicMacIde.Core.Agent;
 using ClassicMacIde.Core.Common;
 
 namespace ClassicMacIde.Core.RetroLink;

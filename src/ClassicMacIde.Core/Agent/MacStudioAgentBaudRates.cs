@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Agent;
 
 public static class MacStudioAgentBaudRates
 {

@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.IO;
 using System.Threading.Channels;
 using ClassicMacIde.Core;
+using ClassicMacIde.Core.Agent;
 
 namespace ClassicMacIde.Core.Tests;
 

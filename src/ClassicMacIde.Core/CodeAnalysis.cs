@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
+using ClassicMacIde.Core.Building;
 
 namespace ClassicMacIde.Core;
 

@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Building;
+
 namespace ClassicMacIde.Core.Basic;
 
 public enum BasicSeverity
