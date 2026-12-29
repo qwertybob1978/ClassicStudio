@@ -1,3 +1,4 @@
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms;
 using Xunit;
 

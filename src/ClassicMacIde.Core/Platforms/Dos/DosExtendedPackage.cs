@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Platforms.Source;
+
 namespace ClassicMacIde.Core.Platforms.Dos;
 
 /// <summary>

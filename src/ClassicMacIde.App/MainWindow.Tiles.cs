@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Testing;
 
 namespace ClassicMacIde.App;
 
@@ -409,7 +410,7 @@ public partial class MainWindow
         // Widgets and forms are the application surface; a game can opt in for its menus and dialogs.
         DesignerToolGroup.Visibility = Show(layout.Designer);
         DesignerAddGroup.Visibility = Show(layout.Designer);
-        var review = ProjectFolder is not null && Core.CodeReview.Applies(layout, CurrentProjectKind);
+        var review = ProjectFolder is not null && CodeReview.Applies(layout, CurrentProjectKind);
         DesignerTab.Visibility = Show(layout.Designer || review);
         ApplyReview(review);
         ComponentsRibbonTab.Visibility = Show(layout.Designer);

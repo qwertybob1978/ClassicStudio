@@ -1,7 +1,6 @@
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Source;
-using ClassicMacIde.Core.Platforms.Source.Apps;
 using ClassicMacIde.Core.Platforms.Toolchains;
 
 namespace ClassicMacIde.Core.Tests;

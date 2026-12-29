@@ -1,4 +1,5 @@
 using System.Text;
+using ClassicMacIde.Core.Platforms.Source;
 
 namespace ClassicMacIde.Core.Platforms.Dos;
 
@@ -72,25 +73,25 @@ public sealed class DosRetroPlatform : IDesignerPlatform
         // The two applications have native 640 x 400 one-bit editions for the Compaq panel.
         if (softwareType == RetroSoftwareType.Desktop && hardware.Id == Source.HiResEditions.DosCompaq)
         {
-            return [Source.Apps.SpreadsheetApp.Template(PlatformId) with
+            return [Source.SpreadsheetApp.Template(PlatformId) with
                 {
                     Description = "A spreadsheet for the Compaq plasma panel, 640 x 400 in one bit: toolbar of pictures, formula bar, mouse " +
                         "selection and a bar chart. 26 x 100 cells, double precision.",
                 },
-                .. Source.Apps.WordProcessorTemplate.For(PlatformId, hardware, softwareType)];
+                .. Source.WordProcessorTemplate.For(PlatformId, hardware, softwareType)];
         }
 
         if (softwareType == RetroSoftwareType.Desktop && Source.HiResEditions.IsHiRes(hardware.Id))
         {
             // Programs that use the whole 640 x 480 screen (or the text screen) themselves.
-            return [Source.Apps.SpreadsheetApp.Template(PlatformId),
-                .. Source.Apps.WordProcessorTemplate.For(PlatformId, hardware, softwareType)
-                    .Where(template => template.Id == Source.Apps.WordProcessorTemplate.TextTemplateId)];
+            return [Source.SpreadsheetApp.Template(PlatformId),
+                .. Source.WordProcessorTemplate.For(PlatformId, hardware, softwareType)
+                    .Where(template => template.Id == Source.WordProcessorTemplate.TextTemplateId)];
         }
 
         return softwareType == RetroSoftwareType.Desktop
             ? [
-                .. SpreadsheetOffered(hardware.Id) ? [Source.Apps.SpreadsheetApp.Template(PlatformId)] : Array.Empty<RetroProjectTemplate>(),
+                .. SpreadsheetOffered(hardware.Id) ? [Source.SpreadsheetApp.Template(PlatformId)] : Array.Empty<RetroProjectTemplate>(),
                 new RetroProjectTemplate(
                     "blank", "Blank screen",
                     "An empty full-screen LVGL screen. Add widgets in the designer.", RetroSoftwareType.Desktop),
@@ -102,7 +103,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                     Sound.DosTrackerProject.TemplateId, "Music tutorial: DOS tracker (sound project)",
                     "A music project: a player for the PC's sound cards and an on-screen tracker on the 80 column text screen. " +
                     "The song is edited in the Sound tab.", RetroSoftwareType.Desktop),
-                .. Source.Apps.WordProcessorTemplate.For(PlatformId, hardware, softwareType),
+                .. Source.WordProcessorTemplate.For(PlatformId, hardware, softwareType),
                 .. Basic.BasicTemplates.For(PlatformId, hardware.Id, softwareType),
                 // The examples need a display with a FreeRTOS driver: a design-only card gets no generated code.
                 .. FreeRTOSx86TargetProfiles.All.Any(item => item.Id == hardware.Id) ? Source.LvglExamples.Templates() : [],
@@ -136,7 +137,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
             return Basic.BasicTemplates.Create(PlatformId, templateId, projectName, profile);
         }
 
-        if (Source.Apps.SpreadsheetApp.IsSpreadsheet(templateId))
+        if (Source.SpreadsheetApp.IsSpreadsheet(templateId))
         {
             if (!SpreadsheetOffered(profile.Id))
             {
@@ -145,7 +146,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
 
             var sheet = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null,
                 new MacFormProperties { ShowTitleBar = false }, null, PlatformId);
-            return new TemplateOutput(sheet, Source.Apps.SpreadsheetApp.SourceFiles(PlatformId, profile));
+            return new TemplateOutput(sheet, Source.SpreadsheetApp.SourceFiles(PlatformId, profile));
         }
 
         if (templateId == Source.RidgefallProject.TemplateId)
@@ -162,9 +163,9 @@ public sealed class DosRetroPlatform : IDesignerPlatform
             return new TemplateOutput(player, Sound.DosTrackerProject.SourceFiles());
         }
 
-        if (Source.Apps.WordProcessorTemplate.Handles(templateId))
+        if (Source.WordProcessorTemplate.Handles(templateId))
         {
-            return Source.Apps.WordProcessorTemplate.Create(PlatformId, templateId, projectName, profile);
+            return Source.WordProcessorTemplate.Create(PlatformId, templateId, projectName, profile);
         }
 
         var form = new MacFormProperties
@@ -259,7 +260,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                 .. Source.MarsProjectAssets.Refresh(projectDirectory, sourceFolder),
                 .. Source.MonoGameArt.Refresh(projectDirectory, sourceFolder),
                 .. Source.MonoGameArt.RefreshHires(projectDirectory, sourceFolder),
-                .. Assets.LevelProjectAssets.Refresh(projectDirectory, sourceFolder, PlatformId),
+                .. Source.LevelProjectAssets.Refresh(projectDirectory, sourceFolder, PlatformId),
                 .. Source.FlightGameAssets.Refresh(projectDirectory, sourceFolder, PlatformId)];
         if (Sound.DosTrackerProject.IsSoundProject(directory))
         {

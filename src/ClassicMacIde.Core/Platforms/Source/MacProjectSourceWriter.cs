@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>
 /// Generates a project's C/Rez sources and writes them into its
@@ -42,7 +42,7 @@ public static class MacProjectSourceWriter
         foreach (var backend in new[]
         {
             StandaloneGameBackend, GraphicsGameBackend, SpreadsheetBackend, WordProcessorBackend,
-            Platforms.Source.MacDesktopApps.TuneDeckBackend, Platforms.Source.MacDesktopApps.RetroLinkBackend,
+            MacDesktopApps.TuneDeckBackend, MacDesktopApps.RetroLinkBackend,
         })
         {
             if (File.Exists(Path.Combine(sourceDirectory, backend)))
@@ -58,24 +58,24 @@ public static class MacProjectSourceWriter
     public static IReadOnlyList<string> WriteStandaloneGameBuild(string sourceDirectory, string appName)
     {
         const string fileName = "CMakeLists.txt";
-        if (FindStandaloneBackend(sourceDirectory) is Platforms.Source.MacDesktopApps.TuneDeckBackend or
-            Platforms.Source.MacDesktopApps.RetroLinkBackend)
+        if (FindStandaloneBackend(sourceDirectory) is MacDesktopApps.TuneDeckBackend or
+            MacDesktopApps.RetroLinkBackend)
         {
-            return Platforms.Source.MacDesktopApps.WriteBuild(sourceDirectory, appName, FindStandaloneBackend(sourceDirectory)!);
+            return MacDesktopApps.WriteBuild(sourceDirectory, appName, FindStandaloneBackend(sourceDirectory)!);
         }
 
         var project = Path.GetDirectoryName(Path.GetFullPath(sourceDirectory))!;
         var source = Path.GetFileName(sourceDirectory);
-        string[] assetFiles = [.. Platforms.Source.WorkshopGameAssets.Refresh(project, source, "mac"),
-            .. Platforms.Source.MarsProjectAssets.Refresh(project, source),
-            .. Platforms.Source.MonoGameArt.Refresh(project, source),
-            .. Platforms.Source.MonoGameArt.RefreshHires(project, source),
-            .. Assets.LevelProjectAssets.Refresh(project, source, "mac"),
-            .. Platforms.Source.FlightGameAssets.Refresh(project, source, "mac")];
+        string[] assetFiles = [.. WorkshopGameAssets.Refresh(project, source, "mac"),
+            .. MarsProjectAssets.Refresh(project, source),
+            .. MonoGameArt.Refresh(project, source),
+            .. MonoGameArt.RefreshHires(project, source),
+            .. LevelProjectAssets.Refresh(project, source, "mac"),
+            .. FlightGameAssets.Refresh(project, source, "mac")];
         var backend = FindStandaloneBackend(sourceDirectory) ?? StandaloneGameBackend;
         if (backend == SpreadsheetBackend)
         {
-            return WriteIfChanged(Path.Combine(sourceDirectory, fileName), Platforms.Source.Apps.SpreadsheetApp.MacCMake(appName)) ? [fileName] : [];
+            return WriteIfChanged(Path.Combine(sourceDirectory, fileName), SpreadsheetApp.MacCMake(appName)) ? [fileName] : [];
         }
 
         var editorSources = Directory.EnumerateFiles(sourceDirectory, "*.c").Select(Path.GetFileName)
@@ -212,17 +212,7 @@ public static class MacProjectSourceWriter
     }
 
     /// <summary>Writes <paramref name="content"/> unless the file already holds exactly it.</summary>
-    public static bool WriteIfChanged(string path, string content)
-    {
-        var bytes = Utf8NoBom.GetBytes(LicenseHeader.Apply(path, content));
-        if (File.Exists(path) && File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes))
-        {
-            return false;
-        }
-
-        File.WriteAllBytes(path, bytes);
-        return true;
-    }
+    public static bool WriteIfChanged(string path, string content) => LicenseHeader.WriteIfChanged(path, content);
 
     /// <summary>Creates <c>main.c</c> and <c>user_events.c</c> if they do not exist.</summary>
     public static void EnsureUserSourceFiles(string sourceDirectory, string? mainSource = null)

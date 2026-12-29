@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using ClassicMacIde.Core.Platforms.Dos;
+using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Source;
 using Xunit;

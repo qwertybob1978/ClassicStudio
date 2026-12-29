@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Platforms.Source;
+
 namespace ClassicMacIde.Core;
 
 /// <summary>A new project: its model plus the editable C files to create next to it.</summary>

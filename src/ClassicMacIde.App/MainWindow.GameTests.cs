@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms;
 
 namespace ClassicMacIde.App;
@@ -55,7 +56,7 @@ public partial class MainWindow
 
         var project = Path.Combine(dataDirectory, "game-tests-project");
         Directory.CreateDirectory(Path.Combine(project, "src"));
-        foreach (var (name, content) in ClassicMacIde.Core.Testing.GameTestGames.TemplateSources("cellar-chase"))
+        foreach (var (name, content) in GameTestGames.TemplateSources("cellar-chase"))
         {
             File.WriteAllText(Path.Combine(project, "src", name), content);
         }

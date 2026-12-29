@@ -1,4 +1,5 @@
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Testing;
 using ClassicMacIde.Core.Tests.Games;

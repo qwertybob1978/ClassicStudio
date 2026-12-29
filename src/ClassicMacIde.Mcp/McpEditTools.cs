@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using ClassicMacIde.Core;
+using ClassicMacIde.Core.Platforms.Source;
 
 namespace ClassicMacIde.Mcp;
 

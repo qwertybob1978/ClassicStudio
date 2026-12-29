@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core.Platforms;
+namespace ClassicMacIde.Core;
 
 /// <summary>
 /// Platforms that share a machine family. The Commodore 64 Ultimate (<c>c64u</c>) is its own platform in the wizard and
@@ -15,11 +15,14 @@ public static class PlatformFamily
     public const string UltimateElite2 = "c64u-elite2";
     public const string UltimateStock = "c64u-stock";
 
+    internal const string ArchimedesId = "archimedes";
+    internal const string RiscPcId = "riscpc";
+
     /// <summary>The platform whose editors, palette, sound chip and game backend a platform uses (<c>c64u</c> uses <c>c64</c>).</summary>
     public static string Base(string platformId) => platformId switch
     {
         UltimateId => "c64",
-        Source.AcornComputers.RiscPcId => Source.AcornComputers.ArchimedesId,
+        RiscPcId => ArchimedesId,
         _ => platformId,
     };
 

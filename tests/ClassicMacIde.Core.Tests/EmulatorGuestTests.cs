@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using ClassicMacIde.Core;
 using Xunit.Sdk;
+using ClassicMacIde.Core.Platforms.Source;
 
 namespace ClassicMacIde.Core.Tests;
 

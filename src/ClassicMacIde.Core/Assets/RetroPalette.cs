@@ -76,11 +76,11 @@ public sealed class RetroPalette
         isFixed: false);
 
     /// <summary>The palette to start from for a graphics profile.</summary>
-    public static RetroPalette For(Platforms.GraphicsProfile profile)
+    public static RetroPalette For(GraphicsProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
         var colors = 1 << profile.ColorDepthBits;
-        return profile.Palette == Platforms.PaletteModel.Fixed && colors == 16
+        return profile.Palette == PaletteModel.Fixed && colors == 16
             ? Commodore64
             : GrayRamp(Math.Clamp(colors, 2, 256));
     }

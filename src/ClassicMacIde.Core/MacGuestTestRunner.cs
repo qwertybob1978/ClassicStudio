@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Security;
 using System.Text;
+using ClassicMacIde.Core.Platforms.Source;
 
 namespace ClassicMacIde.Core;
 

@@ -1,6 +1,6 @@
 ﻿using ClassicMacIde.Core.Platforms.Dos;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>
 /// Every target profile of every platform module, so a project file can name its profile
@@ -11,9 +11,9 @@ public static class TargetProfileCatalog
     public static IReadOnlyList<TargetProfile> All { get; } =
         Array.AsReadOnly(MacTargetProfiles.All
             .Concat(FreeRTOSx86TargetProfiles.Hardware)
-            .Concat(Platforms.Source.SourceRetroPlatform.AllProfiles)
+            .Concat(Source.SourceRetroPlatform.AllProfiles)
             // The desktops with their own platform module (MS-DOS Panels, Amiga Panels).
-            .Concat(Platforms.RetroPlatformCatalog.CreateDefault().All.OfType<Platforms.IDesignerPlatform>()
+            .Concat(RetroPlatformCatalog.CreateDefault().All.OfType<IDesignerPlatform>()
                 .SelectMany(platform => platform.TargetProfiles))
             .DistinctBy(profile => profile.Id)
             .ToArray());

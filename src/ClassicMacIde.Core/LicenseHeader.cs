@@ -44,6 +44,18 @@ public static class LicenseHeader
         };
     }
 
+    internal static bool WriteIfChanged(string path, string content)
+    {
+        var bytes = Encoding.UTF8.GetBytes(Apply(path, content));
+        if (File.Exists(path) && File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes))
+        {
+            return false;
+        }
+
+        File.WriteAllBytes(path, bytes);
+        return true;
+    }
+
     /// <summary>True when the file kind takes a comment header (data and JSON assets do not).</summary>
     public static bool Supports(string fileName) => StyleOf(fileName) != Style.None;
 

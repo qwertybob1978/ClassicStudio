@@ -1,7 +1,6 @@
-using ClassicMacIde.Core.Platforms.Source;
-using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Testing;
 
-namespace ClassicMacIde.Core.Testing;
+namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>One portable game the Tests pane knows: its template id, the file that identifies it in a project and its endings.</summary>
 public sealed record GameTestGame(string Id, string Title, string EngineFile, IReadOnlyList<GameEnding> Endings);
@@ -178,7 +177,7 @@ public static class GameTestGames
                              WorkshopGameAssets.PlatformFor(backend, hardware)))
                     files[name] = code;
             }
-            foreach (var (name, code) in ClassicMacIde.Core.Assets.LevelProjectAssets.Headers(projectDirectory, Path.GetFileName(folder), "dos-x86"))
+            foreach (var (name, code) in LevelProjectAssets.Headers(projectDirectory, Path.GetFileName(folder), "dos-x86"))
                 files[name] = code;
             return files;
         }

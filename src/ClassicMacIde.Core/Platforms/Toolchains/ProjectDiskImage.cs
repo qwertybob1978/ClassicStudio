@@ -1,6 +1,5 @@
 using System.Text;
 using ClassicMacIde.Core.Platforms.Dos;
-using ClassicMacIde.Core.Platforms.Emulators;
 
 namespace ClassicMacIde.Core.Platforms.Toolchains;
 

@@ -82,7 +82,7 @@ public class ProjectSnapshotTests
             try
             {
                 if (SoundTutorialProject.IsTrackerTemplate(item.Template))
-                    SoundTutorialProject.CreateAt(file, SoundTutorialProject.Songs[0].Id, profile.Id);
+                    SoundTutorialWorkspace.CreateAt(file, SoundTutorialProject.Songs[0].Id, profile.Id);
                 else
                     GameWorkspace.CreateProject(platform, item.Template, profile, file);
             }

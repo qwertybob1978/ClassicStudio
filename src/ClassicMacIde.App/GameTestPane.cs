@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Testing;
 
 namespace ClassicMacIde.App;

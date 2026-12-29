@@ -80,7 +80,7 @@ public sealed class WslQuotingTests : IDisposable
         var compiler = new AmigaGccToolchain("/no/compiler/here");
 
         RunsNothingFromANameInside(compiler.CreateLvglBuild(hostile, hostile, Path.Combine(hostile, "out")));
-        RunsNothingFromANameInside(AmigaPanelsPlatform.CreateBuild(compiler, hostile, Path.Combine(hostile, "build"), hostile));
+        RunsNothingFromANameInside(AmigaPanelsBuild.CreateBuild(compiler, hostile, Path.Combine(hostile, "build"), hostile));
     }
 
     [Fact]

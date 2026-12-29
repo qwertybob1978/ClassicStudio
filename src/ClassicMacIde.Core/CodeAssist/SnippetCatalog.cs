@@ -62,7 +62,7 @@ public static partial class SnippetCatalog
     public static IReadOnlyList<CodeSnippet> For(string platformId, bool cpp = false) =>
         [.. (cpp ? Cpp.Concat(All.Where(s => Cpp.All(own => own.Trigger != s.Trigger))) : All).Where(snippet => snippet.Platforms.Length == 0 ||
             snippet.Platforms.Contains(platformId, StringComparer.OrdinalIgnoreCase) ||
-            snippet.Platforms.Contains(Platforms.PlatformFamily.Base(platformId), StringComparer.OrdinalIgnoreCase))];
+            snippet.Platforms.Contains(PlatformFamily.Base(platformId), StringComparer.OrdinalIgnoreCase))];
 
     [GeneratedRegex(@"\$\{(?<n>\d+):(?<text>[^}]*)\}|\$(?<n2>\d+)")]
     private static partial Regex Placeholder();

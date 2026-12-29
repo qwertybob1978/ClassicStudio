@@ -1245,7 +1245,7 @@ effects on reserved voices, a gap frame before a steal, priority replacement), `
 
 ## Word processor examples (portable core and platform interfaces)
 
-`Platforms/Source/Apps/WordProcessorTemplate.cs` registers the `word-processor` (and DOS `word-processor-text`) desktop
+`Platforms/Source/WordProcessorTemplate.cs` registers the `word-processor` (and DOS `word-processor-text`) desktop
 templates for every platform (`For`, `Describe`, `Create`, `CreateWorkspace`). `MacRetroPlatform`, `DosRetroPlatform`
 and `SourceRetroPlatform` call it with one line each. The C sources are embedded resources
 (`ClassicMacIde.Apps.<file>`, see `ClassicMacIde.Core.csproj`):

@@ -1,7 +1,7 @@
 using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Source.Petwin;
 
-namespace ClassicMacIde.Core.Platforms.Source.Apps;
+namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>
 /// The word processor example application, one per platform. Every platform shares the portable editing core
