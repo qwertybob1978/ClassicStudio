@@ -345,24 +345,12 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
     private static string BuildDos(string directory, TargetProfile profile)
     {
         var tools = DosToolchain.Locate([AppContext.BaseDirectory]);
-        var standalone = File.Exists(Path.Combine(directory, "src", "retro_game_dos.c"));
+        var standalone = DosBuildCommands.IsMatrixStandaloneGame(directory);
         if (!profile.BuildSupported && !standalone) throw new Skip("the IDE has no build toolchain for this target");
         var missing = tools.GetMissing(requiresKernel: !standalone);
         if (missing.Count > 0) throw new Skip("toolchain missing: " + string.Join("; ", missing));
-        var start = new ProcessStartInfo("powershell.exe") { WorkingDirectory = directory };
-        foreach (var argument in new[]
-                 {
-                     "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                     Path.Combine(tools.RuntimeDirectory!, "build-and-run.ps1"), "-ProjectDirectory", directory, "-NoLaunch",
-                 })
-        {
-            start.ArgumentList.Add(argument);
-        }
 
-        start.Environment["WATCOM"] = tools.WatcomDirectory!;
-        if (tools.KernelDirectory is not null) start.Environment["FREERTOS_KERNEL"] = tools.KernelDirectory;
-        start.Environment["FREERTOSX86_DISPLAY"] = PcemInstall.DisplayBackendFor(profile);
-        Run(start);
+        Run(DosBuildCommands.CreateMatrixCommand(directory, profile, tools));
         return "built";
     }
 
@@ -370,34 +358,36 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
     {
         var cmake = Path.Combine(source, "CMakeLists.txt");
         if (!File.Exists(cmake)) throw new Skip("built from the form designer by the IDE only; not covered here");
-        var name = Regex.Match(File.ReadAllText(cmake), @"add_application\s*\(\s*(\w+)") is { Success: true } match
-            ? match.Groups[1].Value
-            : "DesignerForm";
-        var build = Path.Combine(directory, "build", "mac");
-        var start = new ProcessStartInfo("wsl.exe") { WorkingDirectory = directory };
-        foreach (var argument in new[]
-                 {
-                     "-d", ToolDirectories.WslDistribution, "-e", "bash", Linux(Path.Combine(root, "scripts", "wsl", "build-hello-mac.sh")),
-                     Linux(source), Linux(build), name, ToolDirectories.Retro68Toolchain,
-                 })
+        var name = MacBuildCommands.GetAppName(File.ReadAllText(cmake));
+        Run(MacBuildCommands.CreateMatrixCommand(root, directory, source, name,
+            ToolDirectories.WslDistribution, ToolDirectories.Retro68Toolchain));
+        return "built";
+    }
+
+    /// <summary>Runs a build step; a non-zero exit or a hang fails with the lines that name an error.</summary>
+    private static void Run(ToolCommand command)
+    {
+        var start = new ProcessStartInfo(command.FileName)
+        {
+            WorkingDirectory = command.WorkingDirectory,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        foreach (var argument in command.Arguments)
         {
             start.ArgumentList.Add(argument);
         }
 
-        Run(start);
-        return "built";
+        if (command.Environment is not null)
+        {
+            foreach (var (key, value) in command.Environment)
+            {
+                start.Environment[key] = value;
+            }
+        }
 
-        static string Linux(string path) =>
-            "/mnt/" + char.ToLowerInvariant(path[0]) + path[2..].Replace('\\', '/');
-    }
-
-    /// <summary>Runs a build step; a non-zero exit or a hang fails with the lines that name an error.</summary>
-    private static void Run(ProcessStartInfo start)
-    {
-        start.UseShellExecute = false;
-        start.CreateNoWindow = true;
-        start.RedirectStandardOutput = true;
-        start.RedirectStandardError = true;
         using var process = Process.Start(start) ?? throw new InvalidOperationException("could not start " + start.FileName);
         var output = process.StandardOutput.ReadToEndAsync();
         var errors = process.StandardError.ReadToEndAsync();

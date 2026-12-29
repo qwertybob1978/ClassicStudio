@@ -179,6 +179,16 @@ actions run after all commands succeed. Callers handle emulator launch.
 arguments, working directory, environment overrides and optional stdin file. It kills the process tree on
 cancellation. Executor tests supply a fake runner to verify the build sequence without invoking a toolchain.
 
+### Macintosh and DOS build commands
+
+`MacBuildCommands` creates the IDE PowerShell command, the Exporter PowerShell build-only command, and
+the project matrix WSL command. The matrix reads the application name from CMake and converts its Windows
+paths to WSL mount paths. The PowerShell variants use `DesignerForm`.
+
+`DosBuildCommands` creates the IDE and matrix PowerShell commands and the Exporter batch command. The matrix
+recognizes `retro_game_dos.c` as standalone. The IDE check also recognizes the other standalone source backends.
+The DOS program name helper uses the tracker, Ridgefall or standard FreeRTOS executable name.
+
 ## Projects, files, and code
 
 The top ribbon groups frequent actions into **Home**, **Components**, and
