@@ -4,7 +4,7 @@ unedited save: no file
 after unedited save, tabs marked changed: none
 export:
   new assets/depot.rules.h
-edit "Add level", tabs marked by the edit itself: none
+edit "Add level", tabs marked by the edit itself: rules
 after a refresh, tabs marked changed: rules
 written by the edit: no file
 written by saving the edit:

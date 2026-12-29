@@ -1,10 +1,12 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
+using ICSharpCode.AvalonEdit.Editing;
 
 namespace ClassicMacIde.App;
 
@@ -193,6 +195,7 @@ public partial class MainWindow
         RefreshWorkspaceDirty();
         _assetRecovery ??= new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background,
             (_, _) => WriteAssetRecovery(), Dispatcher);
+        WatchForEdits();
 
         void Load(string path, Action action)
         {
@@ -289,6 +292,39 @@ public partial class MainWindow
     {
         try { return _deletedLevels.Count != 0 || WorkspaceWrites().Count != 0; }
         catch (Exception error) when (AssetFileError(error)) { return true; }
+    }
+
+    private bool _watchingForEdits;
+    private bool _dirtyRefreshPending;
+
+    /// <summary>
+    /// Marks a changed tab as soon as the input that changed it is over, so no editor has to ask for it. The input
+    /// manager also sees floating panes and dialogs. Typing in the code editor is left out: it edits no asset.
+    /// </summary>
+    private void WatchForEdits()
+    {
+        if (_watchingForEdits) return;
+        _watchingForEdits = true;
+        ProcessInputEventHandler watch = (_, e) =>
+        {
+            var routed = e.StagingItem.Input.RoutedEvent;
+            if (routed == Mouse.MouseUpEvent || routed == Keyboard.KeyUpEvent && Keyboard.FocusedElement is not TextArea)
+                ScheduleDirtyRefresh();
+        };
+        InputManager.Current.PostProcessInput += watch;
+        AddHandler(DragDrop.DropEvent, new DragEventHandler((_, _) => ScheduleDirtyRefresh()), handledEventsToo: true);
+        Closed += (_, _) => InputManager.Current.PostProcessInput -= watch;
+    }
+
+    private void ScheduleDirtyRefresh()
+    {
+        if (_dirtyRefreshPending || ProjectFolder is null) return;
+        _dirtyRefreshPending = true;
+        Dispatcher.BeginInvoke(() =>
+        {
+            _dirtyRefreshPending = false;
+            RefreshWorkspaceDirty();
+        }, DispatcherPriority.ContextIdle);
     }
 
     private void RefreshWorkspaceDirty()

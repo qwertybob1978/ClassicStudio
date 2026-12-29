@@ -1140,7 +1140,9 @@ and flags. Sprite names remain stable keys for engine exports and animation refe
 set from frames of common dimensions and colour count. The editor remaps the art indices in loaded levels on tile
 reorder or removal. Legacy expedition maps continue to keep their engine-specific map and tile IDs in `*.tiles.json`.
 Project save writes changed documents and refreshes the generated headers used by the workspace. The recovery timer
-copies modified assets into the project's ignored `build/asset-recovery` folder.
+copies modified assets into the project's ignored `build/asset-recovery` folder. Editors do not report their edits:
+after each mouse release, key release (outside the code editor) or drop, the window compares the tracked documents
+with their saved text once, when idle, and marks the changed tabs. A new editor only needs to track its document.
 
 ### Rules, Scene, Track and Charset editors
 

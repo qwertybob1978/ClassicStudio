@@ -1135,6 +1135,9 @@ Tiles tab with an asterisk, and saving the project writes the map back to its fi
 5. Save the project. An asterisk on an art tab indicates unsaved changes in the shared dataset. **Undo art** and
    **Redo art** remain available after saving. Recovery copies of modified assets are written to `build/asset-recovery`.
 
+Every asset editor marks its tab with an asterisk as soon as an edit is done (on releasing the mouse button or the
+key), and the mark goes away when the project is saved.
+
 ### Editing a level
 
 1. Open **Level** or double-click a `.cmlevel` file under `assets/levels` in the project tree. For a new map choose

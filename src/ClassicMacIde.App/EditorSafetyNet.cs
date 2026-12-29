@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -378,6 +379,12 @@ internal static class EditorSafetyNet
                 candidate.Content as string == name || AutomationProperties.GetName(candidate) == name)
             ?? throw new InvalidOperationException($"Editor record {item.Name}: there is no button \"{name}\".");
         button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        // A real click ends with a mouse release, which is what marks a changed tab.
+        InputManager.Current.ProcessInput(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+        {
+            RoutedEvent = Mouse.MouseUpEvent,
+            Source = button,
+        });
         SmokeTest.Pump();
     }
 
