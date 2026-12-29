@@ -19,6 +19,8 @@ using ICSharpCode.AvalonEdit.Highlighting;
 using Microsoft.Win32;
 using Path = System.IO.Path;
 
+using static ClassicMacIde.App.PaneControls;
+
 namespace ClassicMacIde.App;
 
 /// <summary>Project files: new, open, save, project tree.</summary>

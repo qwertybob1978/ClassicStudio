@@ -46,4 +46,10 @@ internal interface IEditorHost
 
     /// <summary>Brings the pane's tab to the front.</summary>
     void Show(string paneId);
+
+    /// <summary>Shows the pane's window, turning the editor on when the project hides it.</summary>
+    void ShowWindow(string paneId);
+
+    /// <summary>Marks changed tabs now, for an edit no mouse or key release follows.</summary>
+    void RefreshDirty();
 }

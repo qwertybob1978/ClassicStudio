@@ -4,6 +4,8 @@ using System.Windows.Controls;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
 
+using static ClassicMacIde.App.PaneControls;
+
 namespace ClassicMacIde.App;
 
 /// <summary>Setting up the game asset editors, their asset paths and opening asset files.</summary>
@@ -36,6 +38,8 @@ public partial class MainWindow : IEditorHost
     void IEditorHost.MarkAssetSaved(string path, string paneId, Func<string> read) => MarkAssetSaved(path, paneId, read);
     void IEditorHost.TrackNewAsset(string stem, string extension, string paneId, Func<string> read) =>
         TrackNewAsset(stem, extension, paneId, read);
+    void IEditorHost.ShowWindow(string paneId) => ShowIdeWindow(paneId);
+    void IEditorHost.RefreshDirty() => RefreshWorkspaceDirty();
     void IEditorHost.RefreshProjectTree() => RefreshProjectTree();
     void IEditorHost.Show(string paneId) => WorkspaceTabs.SelectedItem = _panes.First(pane => pane.Id == paneId).Tab;
 
@@ -50,7 +54,7 @@ public partial class MainWindow : IEditorHost
         InitializeMeshEditor();
         InitializeGeneratorEditor();
         InitializeConfigEditor();
-        InitializeTerrainEditor();
+        AddPane(new TerrainPane(this));
         InitializeSplitScreenEditor();
         InitializeManualEditor();
     }
@@ -67,7 +71,6 @@ public partial class MainWindow : IEditorHost
         if (_levelTab is not null) _levelTab.Visibility = Show(layout.Level);
         if (_techTab is not null) _techTab.Visibility = Show(layout.Tech);
         if (_unitTab is not null) _unitTab.Visibility = Show(layout.Unit);
-        if (_terrainTab is not null) _terrainTab.Visibility = Show(layout.Terrain);
         if (_splitTab is not null) _splitTab.Visibility = Show(layout.Split);
         if (_manualTab is not null) _manualTab.Visibility = Show(layout.Manual);
         if (_meshTab is not null) _meshTab.Visibility = layout.Mesh ? Visibility.Visible : Visibility.Collapsed;
@@ -126,7 +129,6 @@ public partial class MainWindow : IEditorHost
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case TechDocument.FileExtension: OpenTech(path); return true;
                 case UnitDocument.FileExtension: OpenUnit(path); return true;
-                case TerrainDocument.FileExtension: OpenTerrain(path); return true;
                 case SplitScreenDocument.FileExtension: OpenSplitScreen(path); return true;
                 case ManualDocument.FileExtension: OpenManual(path); return true;
                 case MeshDocument.FileExtension: OpenMesh(path); return true;

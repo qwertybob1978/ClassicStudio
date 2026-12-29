@@ -8,6 +8,8 @@ using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
 using ICSharpCode.AvalonEdit.Editing;
 
+using static ClassicMacIde.App.PaneControls;
+
 namespace ClassicMacIde.App;
 
 public partial class MainWindow
@@ -207,9 +209,6 @@ public partial class MainWindow
             }
         }
     }
-
-    private static bool AssetFileError(Exception error) => error is IOException or UnauthorizedAccessException or
-        InvalidDataException or ArgumentException or FormatException or System.Text.Json.JsonException or InvalidOperationException or OverflowException;
 
     private string ReadWorkspaceAsset(string path, string editor)
     {

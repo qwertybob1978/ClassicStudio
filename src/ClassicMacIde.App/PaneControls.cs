@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -10,6 +11,10 @@ namespace ClassicMacIde.App;
 /// </summary>
 internal static class PaneControls
 {
+    /// <summary>The errors that mean an asset file could not be read or written, to report instead of crashing.</summary>
+    internal static bool AssetFileError(Exception error) => error is IOException or UnauthorizedAccessException or
+        InvalidDataException or ArgumentException or FormatException or System.Text.Json.JsonException or InvalidOperationException or OverflowException;
+
     internal static Button GameButton(string text, RoutedEventHandler handler)
     {
         var button = new Button { Content = text, Margin = new Thickness(2), Padding = new Thickness(8, 2, 8, 2) };
