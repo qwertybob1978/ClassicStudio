@@ -6,7 +6,7 @@ Welcome. Notifications and software timers look small, and they save you memory 
 you can see what is inside each, where their limits are, and why a timer callback needs good manners.
 
 The behaviour was read from `tasks.c` and `timers.c` of FreeRTOS V11.3.1, and the sizes were measured with the course's
-build. A dagger (†) marks what comes from general knowledge and was not checked against a source here.
+build. The mark [!] shows what comes from general knowledge and was not checked against a source here.
 
 ## The notification inside the TCB
 
@@ -14,7 +14,7 @@ Each task has, for every notification index, a 32-bit **value** and one byte of 
 received. `configTASK_NOTIFICATION_ARRAY_ENTRIES` is 1 by default. A notification needs no object of its own, which
 is why it costs no heap; a semaphore took a 66-byte allocation in the course's build. It is also faster, because the
 sender knows the receiver: there is no queue to copy into and no waiting list to search. The FreeRTOS documentation
-states that waking a task this way is 45 per cent faster than with a binary semaphore†; that was not measured here.
+states that waking a task this way is 45 per cent faster than with a binary semaphore[!]; that was not measured here.
 
 Sending means: change the value according to an action, mark it received, and, if the task was waiting, make it ready.
 
@@ -124,7 +124,7 @@ the printing. Then explain to yourself why that is safer. After that, go on to [
 ## Further reading
 
 - `timers.c`: `prvTimerTask`, `prvProcessReceivedCommands`, `prvReloadTimer`.
-- George Varghese and Anthony Lauck on "timing wheels" (1987), for how larger systems manage very many timers.†
+- George Varghese and Anthony Lauck on "timing wheels" (1987), for how larger systems manage very many timers.[!]
 
 [Previous in depth](06-critical-sections.md) | [Back to chapter 7](../07-notifications-and-timers.md) |
 [Next in depth](08-memory.md)

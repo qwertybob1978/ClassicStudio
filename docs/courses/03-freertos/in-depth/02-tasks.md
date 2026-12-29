@@ -7,7 +7,7 @@ behind that rule: what a task is made of, how the kernel finds the next one, and
 one. Knowing this makes many puzzling behaviours easy to predict.
 
 The kernel behaviour was read from the FreeRTOS source V11.3.1, and the sizes were measured with the course's build.
-A dagger (†) marks what comes from general knowledge and was not checked against a source here.
+The mark [!] shows what comes from general knowledge and was not checked against a source here.
 
 ## A task is two blocks of memory
 
@@ -82,7 +82,7 @@ last of its priority to get a turn.
 
 The cost of step 2 grows with the number of priority levels, not with the number of tasks. That is one reason to keep
 `configMAX_PRIORITIES` small. The other is memory: each level is one `List_t` of 16 bytes here. Ports for 32-bit
-processors often use a bit map and a "count leading zeros" instruction instead†; the 8086 has no such instruction.
+processors often use a bit map and a "count leading zeros" instruction instead[!]; the 8086 has no such instruction.
 
 ## When a switch happens
 
@@ -121,7 +121,7 @@ priority 0 is ready (`configIDLE_SHOULD_YIELD` is 1), and it goes round again. W
 your own function, which must never block.
 
 The port does not stop the processor in the idle loop. A DOS program built this way keeps the processor busy all the
-time, which an emulator or a laptop notices†.
+time, which an emulator or a laptop notices[!].
 
 ## Priorities in Panels
 
@@ -135,7 +135,7 @@ that runs at that moment.
 If a task behaves strangely, check these first:
 
 - Passing the address of a local variable of `main` as the task parameter. This port leaves `main`'s stack intact,
-  but other ports reuse that memory†. Use a `static` object or a constant.
+  but other ports reuse that memory[!]. Use a `static` object or a constant.
 - Letting a task function return. This port puts no safety net behind the function: the return takes two of the filler
   words of the initial stack as an address and jumps into nowhere.
 - Calling `vTaskSuspend` as a synchronization tool. A resume that arrives *before* the suspend is lost. Notifications

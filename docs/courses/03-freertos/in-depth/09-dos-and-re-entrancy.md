@@ -6,7 +6,7 @@ Welcome. DOS was written long before anybody asked it to serve two tasks at once
 wrong, how older resident programs coped, and how to choose a protection that fits your program.
 
 The statements about FreeRTOS and Panels were checked in the sources. What the page says about the insides of DOS and
-the BIOS is general knowledge, marked with a dagger (†).
+the BIOS is general knowledge, marked with [!].
 
 ## Three properties that are often confused
 
@@ -19,10 +19,10 @@ These words sound alike, and mixing them up leads to the wrong fix:
 | Interrupt-safe | may be called from a handler | the kernel's `FromISR` functions |
 
 A function is re-entrant when it keeps no modifiable static data, returns no pointer to such data, and calls only
-re-entrant functions†. A mutex makes a function thread-safe, but it does not make it re-entrant: a handler that
+re-entrant functions[!]. A mutex makes a function thread-safe, but it does not make it re-entrant: a handler that
 interrupts the holder cannot wait for the mutex.
 
-## Why DOS cannot be entered twice†
+## Why DOS cannot be entered twice[!]
 
 DOS was written for one program. On a call through interrupt 21h it saves the caller's stack pointer in a fixed place,
 changes to one of a few internal stacks, and works with fixed buffers and tables. A second call overwrites the saved
@@ -32,7 +32,7 @@ cause: a corrupted directory or a crash minutes later.
 Programs that stayed resident in memory (TSRs) met this problem before you did, and their tools show how DOS can tell
 you that it is busy:
 
-| Mechanism† | Purpose |
+| Mechanism[!] | Purpose |
 |---|---|
 | InDOS flag (address from function 34h of interrupt 21h) | non-zero while DOS is executing a call |
 | critical error flag, stored beside it | set while the critical error handler runs |
@@ -43,9 +43,9 @@ A TSR could only *wait* until DOS was free. With a kernel you have a better opti
 
 ## The BIOS and the libraries
 
-BIOS services share state too: the video cursor, the disk controller and its data area†. The C library adds its own.
+BIOS services share state too: the video cursor, the disk controller and its data area[!]. The C library adds its own.
 `printf` and `fopen` use shared stream structures, `malloc` a shared heap, `errno` is one variable unless the library
-provides one per thread, and `strtok`, `localtime` and `rand` keep static data†. The kernel's `configUSE_POSIX_ERRNO`
+provides one per thread, and `strtok`, `localtime` and `rand` keep static data[!]. The kernel's `configUSE_POSIX_ERRNO`
 switches its own variable `FreeRTOS_errno` with the task; it does not change what a C library does.
 
 FreeRTOS's own `heap_3` shows the minimum: it suspends the scheduler around `malloc` and `free`. That protects only
@@ -94,7 +94,7 @@ rule "nobody else calls DOS" holds, screen output by `printf` included.
 ## The critical error handler
 
 When a drive has no disk, DOS calls interrupt 24h, whose default handler prints "Abort, Retry, Fail?" and waits at the
-keyboard†. In a multitasking program with a graphics screen that is a freeze. Panels installs a handler with
+keyboard[!]. In a multitasking program with a graphics screen that is a freeze. Panels installs a handler with
 `_harderr` that answers "fail", so that the call simply returns an error. Do the same in any program that keeps its own
 screen. Ctrl-Break is the other door to close, and Panels ignores it. A program that leaves without stopping the
 scheduler leaves the timer interrupt pointing into memory that DOS will reuse.
@@ -124,9 +124,9 @@ name appears, pick a protection from the table above. Then go on to [design](10-
 
 ## Further reading
 
-- Ray Duncan, *Advanced MS-DOS Programming*.†
-- Andrew Schulman and others, *Undocumented DOS*.†
-- Ralf Brown's Interrupt List, the usual reference for DOS and BIOS calls.†
+- Ray Duncan, *Advanced MS-DOS Programming*.[!]
+- Andrew Schulman and others, *Undocumented DOS*.[!]
+- Ralf Brown's Interrupt List, the usual reference for DOS and BIOS calls.[!]
 
 [Previous in depth](08-memory.md) | [Back to chapter 9](../09-dos-and-re-entrancy.md) |
 [Next in depth](10-design.md)

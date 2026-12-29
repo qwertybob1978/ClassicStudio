@@ -7,8 +7,8 @@ you can follow an interrupt from its first push to the other task's last pop, an
 makes without saying so.
 
 This page was written from `port.c`, `portmacro.h` and `portcomn.c` of the FreeRTOS V11.3.1 port `oWatcom/16BitDOS`,
-the repository's `portasm.h`, and a disassembly of the object file built by the course's `build.bat`. A dagger (†)
-marks what comes from general knowledge and was not checked against a source here.
+the repository's `portasm.h`, and a disassembly of the object file built by the course's `build.bat`. The mark [!]
+shows what comes from general knowledge and was not checked against a source here.
 
 ## The interface of a port
 
@@ -94,9 +94,9 @@ the default divisor and the two borrowed vectors, and enables interrupts.
 
 ## The 8086 and `popa`
 
-The upstream `portFIRST_CONTEXT` uses `popa`, an instruction of the 80186 and later†, which an 8088 does not have. The
+The upstream `portFIRST_CONTEXT` uses `popa`, an instruction of the 80186 and later[!], which an 8088 does not have. The
 repository's `portasm.h` replaces it with seven pops and an `add sp,2` that skips the stored stack pointer, so that the
-first task also starts on an 8088 or 8086. (The NEC V20 does have `popa`†.) The course's build picks this header up
+first task also starts on an 8088 or 8086. (The NEC V20 does have `popa`[!].) The course's build picks this header up
 because its include directory comes before the port's own.
 
 ## The tick arithmetic
@@ -132,7 +132,7 @@ Every port relies on things it does not check. If you change the build, look her
 - No macro for switching from an application's interrupt handler.
 - Only 16-bit registers are saved: not the upper halves of 386 registers, nor `fs` and `gs`.
 
-## The same jobs on a Cortex-M†
+## The same jobs on a Cortex-M[!]
 
 | Job | 16-bit DOS | ARM Cortex-M |
 |---|---|---|
@@ -162,8 +162,8 @@ that looks like magic. Then finish with [the final project](13-final-project.md)
 ## Further reading
 
 - The port files named at the top, about half an hour of reading.
-- Intel's manuals for the 8086 family.†
-- Joseph Yiu, *The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors*.†
+- Intel's manuals for the 8086 family.[!]
+- Joseph Yiu, *The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors*.[!]
 
 [Previous in depth](11-measuring.md) | [Back to chapter 12](../12-porting.md) | [Next in depth](13-final-project.md)
 

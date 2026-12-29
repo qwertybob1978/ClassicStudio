@@ -6,7 +6,7 @@ Welcome. Good design makes most of the faults in the earlier chapters impossible
 tasks, a method to check that they will meet their deadlines, and some patterns that others have found useful.
 
 The statements about Panels were checked in its sources, and the worked numbers were computed for this page. The
-scheduling theory is from the sources named in the text; a dagger (†) marks what was not checked against them.
+scheduling theory is from the sources named in the text; the mark [!] shows what was not checked against them.
 
 ## Start from events and deadlines
 
@@ -27,7 +27,7 @@ other must not wait.
 
 Which task should get the higher priority? Many people answer "the most important one". There is a better rule.
 
-Liu and Layland (1973)† studied independent periodic tasks on one processor, with the deadline equal to the period and
+Liu and Layland (1973)[!] studied independent periodic tasks on one processor, with the deadline equal to the period and
 free pre-emption. Among fixed priority rules the best is **rate monotonic**: the shorter the period, the higher the
 priority. Importance plays no part. A vital job that runs once a minute gets a low priority, and still meets its
 deadline if the set is schedulable.
@@ -47,7 +47,7 @@ period divides the next longer one, up to 100 % is schedulable.
 
 ## Response time analysis
 
-If the simple test cannot decide, you can calculate. A sharper method (Joseph and Pandya, 1986†) computes the worst
+If the simple test cannot decide, you can calculate. A sharper method (Joseph and Pandya, 1986[!]) computes the worst
 response R of a task: its own time C, plus one run of each more important task for every time that task is released
 during R.
 
@@ -141,10 +141,10 @@ were right.
 ## Further reading
 
 - C. L. Liu and J. W. Layland, "Scheduling algorithms for multiprogramming in a hard-real-time environment",
-  *Journal of the ACM*, 1973.†
-- M. Joseph and P. Pandya, "Finding response times in a real-time system", *The Computer Journal*, 1986.†
-- Alan Burns and Andy Wellings, *Real-Time Systems and Programming Languages*.†
-- David Parnas, "On the criteria to be used in decomposing systems into modules", *Communications of the ACM*, 1972.†
+  *Journal of the ACM*, 1973.[!]
+- M. Joseph and P. Pandya, "Finding response times in a real-time system", *The Computer Journal*, 1986.[!]
+- Alan Burns and Andy Wellings, *Real-Time Systems and Programming Languages*.[!]
+- David Parnas, "On the criteria to be used in decomposing systems into modules", *Communications of the ACM*, 1972.[!]
 
 [Previous in depth](09-dos-and-re-entrancy.md) | [Back to chapter 10](../10-design.md) |
 [Next in depth](11-measuring.md)

@@ -7,7 +7,7 @@ built, why it copies your data, what really happens when it is full or empty, an
 time.
 
 The behaviour was read from `queue.c` and `tasks.c` of FreeRTOS V11.3.1, and the sizes were measured with the course's
-build. A dagger (†) marks what comes from general knowledge and was not checked against a source here.
+build. The mark [!] shows what comes from general knowledge and was not checked against a source here.
 
 ## The structure of a queue
 
@@ -146,7 +146,7 @@ you have just found something worth fixing. Then continue with [mutexes and prio
 
 - `queue.c`: `xQueueGenericSend`, `xQueueReceive`, `prvUnlockQueue`.
 - C. A. R. Hoare, *Communicating Sequential Processes*: the theory of programs that share nothing and send
-  messages.†
+  messages.[!]
 
 [Previous in depth](03-time.md) | [Back to chapter 4](../04-queues.md) | [Next in depth](05-mutexes.md)
 

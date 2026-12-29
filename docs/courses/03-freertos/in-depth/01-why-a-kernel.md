@@ -6,8 +6,8 @@ Welcome. You have built your first program with two tasks, and perhaps you now w
 This page answers that: what "real time" means, when a kernel is worth its price, where FreeRTOS comes from, and what
 happens when you start and stop it. You do not need any of it for the course, so read it at your own pace.
 
-What it says about the kernel was checked against the FreeRTOS source V11.3.1 and the files of this repository. A
-dagger (†) marks what comes from general knowledge and was not checked against a source here.
+What it says about the kernel was checked against the FreeRTOS source V11.3.1 and the files of this repository. The
+mark [!] shows what comes from general knowledge and was not checked against a source here.
 
 ## What "real time" commits you to
 
@@ -16,7 +16,7 @@ deadline. Why does that matter so much? Because a program that is fast on averag
 be one time too many. So you design for the worst case, and average speed tells you very little. It helps to ask how bad
 a late answer would be for you:
 
-| Class | A missed deadline means† | Typical example† |
+| Class | A missed deadline means[!] | Typical example[!] |
 |---|---|---|
 | Hard | the system has failed | airbag control, engine timing |
 | Firm | the late result is worthless, but one miss is survivable | a dropped video frame |
@@ -25,7 +25,7 @@ a late answer would be for you:
 A kernel does not make a program real-time. It gives you a scheduling rule that is simple enough to reason about. The
 reasoning (chapter 10) is still your task. A kernel also cannot repair a platform whose longest delay is unknown, and a
 PC running DOS has several such delays: BIOS disk services, the critical error prompt, and on later machines the system
-management mode of the processor†.
+management mode of the processor[!].
 
 ## Four ways to structure an embedded program
 
@@ -39,7 +39,7 @@ worst-case response and asks for more care in return.
 | Cooperative scheduler | each activity returns or yields | the longest single step | one stack per task, if tasks keep their place |
 | Pre-emptive kernel | the highest ready priority runs | blocking and interference only | stacks, locks, context switches |
 
-The second structure is very common in small firmware†, and it is often the right answer. A kernel pays off when
+The second structure is very common in small firmware[!], and it is often the right answer. A kernel pays off when
 one piece of work is long, another is urgent, and cutting the long one into steps by hand would distort it. Note that
 the price of pre-emption is not the switching time. It is that every piece of shared data now needs an argument why it
 is safe.
@@ -48,13 +48,13 @@ is safe.
 
 Knowing where the ideas come from helps you to search for them: many of the words you meet here are older than the PC.
 
-- Multiprogramming began on large computers around 1960†. Edsger Dijkstra's THE operating system showed how to build
-  a system from cooperating sequential processes, using his semaphore†.
-- Commercial real-time kernels for microprocessors followed in the 1980s; VxWorks, QNX and pSOS are well-known names†.
+- Multiprogramming began on large computers around 1960[!]. Edsger Dijkstra's THE operating system showed how to build
+  a system from cooperating sequential processes, using his semaphore[!].
+- Commercial real-time kernels for microprocessors followed in the 1980s; VxWorks, QNX and pSOS are well-known names[!].
 - FreeRTOS was written by Richard Barry and first released around 2003. Its aim was a small kernel in plain C that
   could be moved to many microcontrollers.
 - For many years it carried a modified GPL licence. Amazon announced in 2017 that it had taken over stewardship,
-  and from version 10 the kernel has been under the MIT licence†. The source used here carries that licence.
+  and from version 10 the kernel has been under the MIT licence[!]. The source used here carries that licence.
 
 ## What the kernel is, file by file
 
@@ -145,8 +145,8 @@ job appear in your list, you have found a case where a kernel may help. Then go 
 
 - Richard Barry, *Mastering the FreeRTOS Real Time Kernel*, and the FreeRTOS reference manual, at
   [freertos.org](https://www.freertos.org).
-- Jane W. S. Liu, *Real-Time Systems*.†
-- E. W. Dijkstra, "The structure of the THE multiprogramming system", *Communications of the ACM*, 1968.†
+- Jane W. S. Liu, *Real-Time Systems*.[!]
+- E. W. Dijkstra, "The structure of the THE multiprogramming system", *Communications of the ACM*, 1968.[!]
 - In this repository: [dos-multitasking.md](../../../dos-multitasking.md).
 
 [Back to chapter 1](../01-why-a-kernel.md) | [Course index](../README.md) | [Next in depth](02-tasks.md)

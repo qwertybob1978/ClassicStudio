@@ -6,7 +6,7 @@ Welcome. Lost updates are among the hardest faults to find, because they hide un
 can see how this port switches interrupts off, what that costs, which operations are safe on an 8086, and why the
 RetroLink ring buffer needs no lock.
 
-The port and kernel behaviour was read from FreeRTOS V11.3.1. A dagger (†) marks general knowledge of the hardware that
+The port and kernel behaviour was read from FreeRTOS V11.3.1. The mark [!] shows general knowledge of the hardware that
 was not checked against a source here.
 
 ## How this port implements a critical section
@@ -29,14 +29,14 @@ the flags. It is worth knowing this trick, because it has two consequences for y
 ## What switching interrupts off does, and does not do
 
 `cli` holds off the maskable interrupts: timer, keyboard, serial ports, disk. It does not stop the non-maskable
-interrupt or direct memory access†. Because the task switch is driven by interrupts, no other task can run either,
+interrupt or direct memory access[!]. Because the task switch is driven by interrupts, no other task can run either,
 unless you call a function that yields: the software interrupt `int 80h` is not affected by the flag. That is why you
 must not call a blocking function inside the section.
 
 Keeping your sections short matters, because while interrupts are off:
 
-- at most one request per line is remembered by the interrupt controller†; a second timer tick is lost;
-- a serial chip without a buffer, such as the 8250†, loses a byte if a second one has arrived completely before you
+- at most one request per line is remembered by the interrupt controller[!]; a second timer tick is lost;
+- a serial chip without a buffer, such as the 8250[!], loses a byte if a second one has arrived completely before you
   have read the first. At 9600 bits per second with one start and one stop bit, bytes arrive about every millisecond;
 - the latency of every interrupt grows by the length of the longest section in the whole program, the kernel's
   included.
@@ -60,7 +60,7 @@ ends.
 
 ## Atomicity on the 8086
 
-Which statements can you leave unprotected? An interrupt is taken between instructions†. So a single instruction that
+Which statements can you leave unprotected? An interrupt is taken between instructions[!]. So a single instruction that
 reads or writes an aligned or unaligned word cannot be torn apart by another task on a single processor. What the C
 compiler produces is the real question:
 
@@ -73,7 +73,7 @@ compiler produces is the real question:
 | reading a far pointer | `les` or `lds`, or two moves | only if it is the single instruction |
 
 Do not rely on the third or the last row: a change of compiler or switches changes the answer. Note also that the
-8088 has an 8-bit bus and moves a word in two bus cycles†; this does not matter for interrupts, which wait for the end
+8088 has an 8-bit bus and moves a word in two bus cycles[!]; this does not matter for interrupts, which wait for the end
 of the instruction, but it does matter for hardware that reads memory directly.
 
 `long` is the classic trap here. A 32-bit counter read while its halves are being updated can be wrong by 65536. Read
@@ -82,7 +82,7 @@ it inside a critical section, or read the high half, the low half and the high h
 ## What `volatile` promises
 
 `volatile` makes the compiler perform every read and write that the source contains, in order with respect to other
-volatile accesses†. You need it for a variable that an interrupt handler changes, or a loop may keep using a copy in a
+volatile accesses[!]. You need it for a variable that an interrupt handler changes, or a loop may keep using a copy in a
 register. It does not make an update atomic, and it orders nothing around it that is not volatile.
 
 ## The ring buffer, examined
@@ -98,14 +98,14 @@ The serial handler in RetroLink writes `ring_head`; the task writes `ring_tail`.
 the handler reads the variable afresh each time it is entered.)
 
 One slot of the 2048 stays empty, so that "full" and "empty" can be told apart. The argument depends on a single
-processor. On a multi-core machine it would also need memory barriers†.
+processor. On a multi-core machine it would also need memory barriers[!].
 
 ## Rules for interrupt handlers
 
 A handler interrupts your program at a moment you did not choose, so it has to be a polite guest:
 
 - Do little. Move the data, note the event, acknowledge the controller (`outp(0x20, 0x20)`; with a second controller,
-  for lines 8 to 15, that one too†).
+  for lines 8 to 15, that one too[!]).
 - Call no DOS function, and nothing that may allocate or print (chapter 9).
 - Remember whose stack you are on: a handler runs on the stack of whichever task it interrupted. Every task stack must
   have room for the deepest handler.
@@ -134,7 +134,7 @@ candidate for a mutex or a queue. Then continue with [notifications and timers](
 ## Further reading
 
 - `portable/oWatcom/16BitDOS/PC/portmacro.h` of the kernel.
-- The data sheets of the 8259A interrupt controller and the 8250 or 16550 serial chips.†
+- The data sheets of the 8259A interrupt controller and the 8250 or 16550 serial chips.[!]
 - In this repository: [serial-cables.md](../../../retro-reference/serial-cables.md) and
   [dos-hardware-notes.md](../../../dos-hardware-notes.md).
 

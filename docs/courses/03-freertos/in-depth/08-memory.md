@@ -7,12 +7,12 @@ Here you can see where everything lives, how the heaps work, how big a stack nee
 can and cannot notice.
 
 The kernel behaviour was read from the FreeRTOS source V11.3.1, and the sizes were measured with the course's build
-(Open Watcom, 16-bit, large model) in DOSBox 0.74. A dagger (†) marks what comes from general knowledge and was not
+(Open Watcom, 16-bit, large model) in DOSBox 0.74. The mark [!] shows what comes from general knowledge and was not
 checked against a source here.
 
 ## The map of a course program
 
-Real mode addresses memory as segment times 16 plus offset†. One segment reaches 64 KB. In the large model, code and
+Real mode addresses memory as segment times 16 plus offset[!]. One segment reaches 64 KB. In the large model, code and
 data may use several segments, and pointers are 4 bytes.
 
 The course's build keeps its static data in one segment, the *data group*. The heap of `heap_4` is a static array of
@@ -100,7 +100,7 @@ moment, all of these at once:
 3. the context saved at a switch, 15 words in this port;
 4. an interrupt that arrives on top, with what it calls: the tick runs `xTaskIncrementTick` and, when it chains, the
    old timer handler of the BIOS and DOS, on **your** stack;
-5. DOS and BIOS services that you call, at least until they change to stacks of their own†.
+5. DOS and BIOS services that you call, at least until they change to stacks of their own[!].
 
 Items 4 and 5 depend on the machine and on resident programs, and a high water mark taken in DOSBox may not have seen
 them. Keep a margin. A new task in this port already holds 20 words before it runs.
@@ -128,13 +128,13 @@ write that jumps over the last 16 bytes, for instance to one end of a large arra
 neighbouring memory, often another task's TCB or a heap header, may already be damaged. That is why the Panels hook
 refuses to continue.
 
-The processor itself offers no help: the 8086 has no memory protection†.
+The processor itself offers no help: the 8086 has no memory protection[!].
 
 ## Beyond 640 KB
 
-If 640 KB is not enough, these are the usual routes†:
+If 640 KB is not enough, these are the usual routes[!]:
 
-| Kind† | How it is reached | Available from |
+| Kind[!] | How it is reached | Available from |
 |---|---|---|
 | Expanded memory (EMS) | pages switched into a 64 KB window, by a driver on interrupt 67h | 8088, with a card |
 | Extended memory (XMS) | copied to and from below 1 MB by a driver | 80286 |
@@ -152,7 +152,7 @@ margin and write down why. After that, continue with [DOS and re-entrancy](09-do
 ## Further reading
 
 - `portable/MemMang/heap_4.c`, `include/stack_macros.h`.
-- Paul R. Wilson and others, "Dynamic storage allocation: a survey and critical review" (1995).†
+- Paul R. Wilson and others, "Dynamic storage allocation: a survey and critical review" (1995).[!]
 - In this repository: [pc-memory.md](../../../retro-reference/pc-memory.md).
 
 [Previous in depth](07-notifications-and-timers.md) | [Back to chapter 8](../08-memory.md) |

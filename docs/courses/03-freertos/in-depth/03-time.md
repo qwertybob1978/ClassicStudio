@@ -7,16 +7,16 @@ see where the tick comes from, what the kernel does at each one, why a delay is 
 and how to compare times safely.
 
 The kernel and port behaviour was read from the FreeRTOS source V11.3.1; the figures were measured or computed for this
-course. A dagger (†) marks what comes from general knowledge and was not checked against a source here.
+course. The mark [!] shows what comes from general knowledge and was not checked against a source here.
 
 ## The hardware behind the tick
 
-The PC's interval timer (an Intel 8253 or 8254, or a copy of it†) counts down from a 16-bit divisor at about
-1.193182 MHz†. Channel 0 is connected to interrupt 8. The BIOS programs it with a divisor of 65536 (written as 0),
-which gives about 18.2065 interrupts per second†.
+The PC's interval timer (an Intel 8253 or 8254, or a copy of it[!]) counts down from a 16-bit divisor at about
+1.193182 MHz[!]. Channel 0 is connected to interrupt 8. The BIOS programs it with a divisor of 65536 (written as 0),
+which gives about 18.2065 interrupts per second[!].
 
 The DOS port reprograms channel 0 as `1193180 / configTICK_RATE_HZ`. It remembers the original handler on
-interrupt 81h and calls it on every *n*th tick, so that the DOS clock and the floppy motor time-out keep working†.
+interrupt 81h and calls it on every *n*th tick, so that the DOS clock and the floppy motor time-out keep working[!].
 The table shows why the choice of rate matters to the hardware, not only to your program:
 
 | `configTICK_RATE_HZ` | divisor wanted | divisor written | real rate | DOS tick called every |
@@ -115,7 +115,7 @@ more than the range of the counter, the schedule is meaningless.
 long as the true elapsed time is less than 65536 ticks. `now >= start + period` is wrong: the sum can wrap to a small
 number.
 
-The cast matters. In C, operands narrower than `int` are promoted†. Here `int` is 16 bits and the problem does not
+The cast matters. In C, operands narrower than `int` are promoted[!]. Here `int` is 16 bits and the problem does not
 show, but the same source on a 32-bit compiler with a 16-bit tick type can give a negative `int`. Keep the cast: it
 costs nothing and your code stays correct when it moves.
 
@@ -136,13 +136,13 @@ In `vTaskDelay(portMAX_DELAY)` it is simply a delay of 65535 ticks.
 
 A faster tick gives finer delays and shorter time slices, and costs an interrupt each time. The handler of this port
 saves twelve words of registers, calls `xTaskIncrementTick` and often switches. On a 4.77 MHz 8088 that is a noticeable
-part of a millisecond†; measure it on the machine you care about. Most designs need the tick only as a time-out. Work
+part of a millisecond[!]; measure it on the machine you care about. Most designs need the tick only as a time-out. Work
 that needs precise timing belongs to a hardware timer and its interrupt.
 
 ## Keeping the time of day
 
 The tick count is the kernel's own ruler. It does not know the date, and it falls behind if interrupts are held off for
-longer than one period, because the interrupt controller remembers only one pending timer interrupt†. The Panels Clock
+longer than one period, because the interrupt controller remembers only one pending timer interrupt[!]. The Panels Clock
 asks the BIOS for its count instead. For real calendar time, ask the real-time clock or DOS.
 
 ## Pitfalls

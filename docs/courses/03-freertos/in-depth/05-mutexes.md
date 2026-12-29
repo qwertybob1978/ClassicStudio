@@ -6,10 +6,10 @@ Welcome. You have watched priority inversion happen and seen a mutex put it righ
 come from, exactly how far FreeRTOS's help goes, and which mistakes it will not catch for you. That last part is well
 worth your time.
 
-The behaviour was read from `queue.c` and `tasks.c` of FreeRTOS V11.3.1. A dagger (†) marks general knowledge or history
+The behaviour was read from `queue.c` and `tasks.c` of FreeRTOS V11.3.1. The mark [!] shows general knowledge or history
 that was not checked against a source here.
 
-## Where the semaphore comes from†
+## Where the semaphore comes from[!]
 
 Edsger Dijkstra introduced the semaphore in the 1960s, with two operations that he named P and V. A semaphore is a
 counter that never falls below zero: P waits until it can subtract one, V adds one. Later work, among it the monitor
@@ -57,11 +57,11 @@ sequenceDiagram
 The diagram shows inheritance at work: for the short time between the request and the release, the low priority task
 counts as high priority, so the middle one cannot come between.
 
-The best-known case is the Mars Pathfinder lander of 1997†. Its computer reset itself repeatedly on the surface. The
+The best-known case is the Mars Pathfinder lander of 1997[!]. Its computer reset itself repeatedly on the surface. The
 cause was an inversion around a mutex in the VxWorks system that had been created without inheritance: a medium
 priority task kept the holder from running until a watchdog noticed that an important task had not finished in time.
 The engineers reproduced the fault on Earth and switched inheritance on by sending the spacecraft a patch that
-changed a setting in the flight software†. The lesson for you: the protection existed all along, and was not switched
+changed a setting in the flight software[!]. The lesson for you: the protection existed all along, and was not switched
 on.
 
 ## What FreeRTOS does, precisely
@@ -78,14 +78,14 @@ more than this:
   holder of that second mutex is not raised with it.
 
 The theory offers stronger protocols. Under **priority ceiling**, each lock has a fixed priority equal to that of its
-most important user, and the taker rises to it at once; this also prevents deadlock†. FreeRTOS does not implement it,
+most important user, and the taker rises to it at once; this also prevents deadlock[!]. FreeRTOS does not implement it,
 but you can get the effect by calling `vTaskPrioritySet` yourself, provided that you never forget to set the priority
 back.
 
 ## Deadlock
 
 In a deadlock, tasks wait for each other and none can move. The useful news is that four conditions must all hold, so
-if you break any one of them you are safe. Coffman, Elphick and Shoshani (1971)† named them:
+if you break any one of them you are safe. Coffman, Elphick and Shoshani (1971)[!] named them:
 
 | Condition | Meaning | How to break it |
 |---|---|---|
@@ -105,7 +105,7 @@ back what you hold, or the other task still cannot proceed.
 the mutex is free when they are equal. Use `xSemaphoreTakeRecursive` and `xSemaphoreGiveRecursive` on a recursive
 mutex and only on it: the two families are not interchangeable.
 
-Many engineers regard the need for recursion as a sign that it is unclear who holds the lock†. A common alternative is
+Many engineers regard the need for recursion as a sign that it is unclear who holds the lock[!]. A common alternative is
 a pair of functions: the public one takes the lock and calls the private one, which assumes it.
 
 ## Rules that the kernel does not enforce
@@ -135,9 +135,9 @@ minutes and can save you days. Then go on to [critical sections and interrupts](
 ## Further reading
 
 - L. Sha, R. Rajkumar and J. P. Lehoczky, "Priority inheritance protocols: an approach to real-time
-  synchronization", *IEEE Transactions on Computers*, 1990.†
-- E. G. Coffman, M. J. Elphick and A. Shoshani, "System deadlocks", *Computing Surveys*, 1971.†
-- Allen Downey, *The Little Book of Semaphores*.†
+  synchronization", *IEEE Transactions on Computers*, 1990.[!]
+- E. G. Coffman, M. J. Elphick and A. Shoshani, "System deadlocks", *Computing Surveys*, 1971.[!]
+- Allen Downey, *The Little Book of Semaphores*.[!]
 - `tasks.c`: `xTaskPriorityInherit`, `xTaskPriorityDisinherit`.
 
 [Previous in depth](04-queues.md) | [Back to chapter 5](../05-mutexes.md) | [Next in depth](06-critical-sections.md)

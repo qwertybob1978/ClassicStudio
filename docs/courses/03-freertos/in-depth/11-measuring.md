@@ -6,7 +6,7 @@ Welcome. "It feels fast enough" is where many projects stop, and you can do bett
 how to get a finer clock than the tick, what the kernel's statistics really tell you, and how measuring can change the
 thing you measure.
 
-The statements about the kernel and Panels were checked in the sources. A dagger (†) marks what comes from general
+The statements about the kernel and Panels were checked in the sources. The mark [!] shows what comes from general
 knowledge and was not checked against a source here.
 
 ## What to measure
@@ -15,7 +15,7 @@ Name the quantity before you reach for a tool, because each answers a different 
 
 | Quantity | Definition | Usual tool |
 |---|---|---|
-| Interrupt latency | from the hardware event to the first instruction of the handler | oscilloscope or logic analyser† |
+| Interrupt latency | from the hardware event to the first instruction of the handler | oscilloscope or logic analyser[!] |
 | Scheduling latency | from "task made ready" to "task running" | time stamps |
 | Response time | from event to completed reaction | time stamps at both ends |
 | Jitter | how much a period or latency varies | many samples |
@@ -37,10 +37,10 @@ count = inp(0x40);
 count |= inp(0x40) << 8;
 ```
 
-One count is about 0.838 microseconds†. Two complications, both handled by `dwm_run_time_counter` in the Panels shell:
+One count is about 0.838 microseconds[!]. Two complications, both handled by `dwm_run_time_counter` in the Panels shell:
 
 - The DOS port programs the timer in mode 3 (square wave), in which the count steps by two and runs through its
-  range twice per period†. Panels reprograms it to mode 2, a plain countdown.
+  range twice per period[!]. Panels reprograms it to mode 2, a plain countdown.
 - A tick may be due but not yet counted while you read with interrupts off. The function never lets its result go
   backwards.
 
@@ -76,8 +76,8 @@ off. They must be very short and must not call kernel functions that block.
 ## Signals you can see
 
 The classic embedded technique is to set an output pin on entry and clear it on exit, and to watch it with an
-oscilloscope†. On a PC, one bit of the parallel port's data register, or a byte written to the diagnostic port 80h with
-a card that displays it, does the same†. A port write costs about a microsecond or more on old hardware†, far less than
+oscilloscope[!]. On a PC, one bit of the parallel port's data register, or a byte written to the diagnostic port 80h with
+a card that displays it, does the same[!]. A port write costs about a microsecond or more on old hardware[!], far less than
 a `printf`. In text mode, changing a character in the corner of video memory shows at a glance that a task is alive.
 
 ## The observer effect
@@ -88,11 +88,11 @@ instrumentation in the delivered build if removing it would change the timing.
 
 ## Emulators and real machines
 
-DOSBox executes a set number of instructions per emulated millisecond, controlled by its `cycles` setting†. It does not
+DOSBox executes a set number of instructions per emulated millisecond, controlled by its `cycles` setting[!]. It does not
 model the different duration of instructions, the 8088's small instruction queue, wait states, or the refresh of
-memory†. Orders of execution and tick counts usually match real hardware; durations do not. State the emulator, its
+memory[!]. Orders of execution and tick counts usually match real hardware; durations do not. State the emulator, its
 version and its settings with every figure, and repeat important measurements on the target machine or a cycle-exact
-emulator†.
+emulator[!].
 
 Check the ruler too. A build of this course once asked for 18 Hz and really ran at about 1589 Hz (see the page for
 [chapter 1](01-why-a-kernel.md)), so a latency of "6 ticks" was about 4 milliseconds, not a third of a second.
@@ -118,7 +118,7 @@ it passes, keep the script; if it fails, you have learned something early. Then 
 
 - `dwm_shell.c` (`dwm_run_time_counter`) and `dwm_support.c` (the `stats` command) in `platforms/dos/desktop`.
 - Michael Abrash, *Graphics Programming Black Book*, on timing code with the PC's timer.
-- Percepio Tracealyzer and SEGGER SystemView, two tools built on the trace macros of microcontroller ports.†
+- Percepio Tracealyzer and SEGGER SystemView, two tools built on the trace macros of microcontroller ports.[!]
 
 [Previous in depth](10-design.md) | [Back to chapter 11](../11-measuring.md) | [Next in depth](12-porting.md)
 
