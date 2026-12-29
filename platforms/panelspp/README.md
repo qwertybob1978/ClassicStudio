@@ -1,7 +1,6 @@
 # PanelsPP
 
-A C++98 window library, the C++ counterpart of the Panels desktop. The plan is in
-[the C++ track plan](../../docs/cpp-track-plan.md). Panels 1 (C) is unchanged.
+A C++98 window library, the C++ counterpart of the Panels desktop. Panels 1 (C) is unchanged.
 
 ## What is here
 

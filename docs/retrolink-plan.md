@@ -147,9 +147,8 @@ from Apple's hardware reference, never use a PC cable.
 
 No pinout is given until it has been taken from the machine's service manual (Apple II Super Serial Card jumper block and
 IIc DIN-5, Atari SIO, Spectrum Interface 1, BBC and Acorn RS423 connectors, MSX and CPC interfaces, the CP/M machines,
-Lynx, Mega Drive and Game Gear). Editable KiCad drawings under `docs/platforms/<platform>/serial/`, as section 15 of the
-platform master plan asks, are still to be made, and each needs an independent review before it is called anything but a
-draft.
+Lynx, Mega Drive and Game Gear). Editable KiCad drawings under `docs/platforms/<platform>/serial/` are still to be made, and each needs an independent
+review before it is called anything but a draft.
 
 ## Phases and gates
 
@@ -170,7 +169,7 @@ draft.
    execute, breakpoint, send a file to drive 8.
 3. Macintosh with the Serial Agent: connect from the RetroLink window (protocol 1) as well as from the Serial Agent window.
 
-## Open items against section 15 of the master plan
+## Open items
 
 Flow control and cable profile settings in the IDE, a diagnostic log file, a bootstrap tutorial per machine, KiCad
 schematics, and the per-platform status fields (`serial-interface-audit` and the others) for every platform.

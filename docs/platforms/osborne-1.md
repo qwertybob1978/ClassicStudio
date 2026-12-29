@@ -40,7 +40,7 @@ of the screen depends on the Osborne BIOS.
   Rules, Scene, Hex map, Generator, Options, character Tiles and Tests editors apply, as on the other text machines.
 - **Game timing**: CP/M has no frame timer; a frame is a delay loop of about 1/60 s at 4 MHz.
 - **Serial (RetroLink and Agent)**: the Osborne 1 has an RS-232 port, but no agent or wiring schematic exists yet.
-- **Kaypro**: the plan lists it with the Osborne. It has another screen and disk format and is not supported.
+- **Kaypro**: it has another screen and disk format and is not supported.
 
 ## Tutorial: build and run the spreadsheet
 
