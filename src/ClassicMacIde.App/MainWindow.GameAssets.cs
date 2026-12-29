@@ -56,7 +56,7 @@ public partial class MainWindow : IEditorHost
         InitializeConfigEditor();
         AddPane(new TerrainPane(this));
         AddPane(new SplitScreenPane(this));
-        InitializeManualEditor();
+        AddPane(new ManualPane(this));
     }
 
     private void ApplyGameEditorTabs(EditorLayout layout)
@@ -71,7 +71,6 @@ public partial class MainWindow : IEditorHost
         if (_levelTab is not null) _levelTab.Visibility = Show(layout.Level);
         if (_techTab is not null) _techTab.Visibility = Show(layout.Tech);
         if (_unitTab is not null) _unitTab.Visibility = Show(layout.Unit);
-        if (_manualTab is not null) _manualTab.Visibility = Show(layout.Manual);
         if (_meshTab is not null) _meshTab.Visibility = layout.Mesh ? Visibility.Visible : Visibility.Collapsed;
         if (_generatorTab is not null) _generatorTab.Visibility = layout.Generator ? Visibility.Visible : Visibility.Collapsed;
         if (_configTab is not null) _configTab.Visibility = layout.Config ? Visibility.Visible : Visibility.Collapsed;
@@ -128,7 +127,6 @@ public partial class MainWindow : IEditorHost
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case TechDocument.FileExtension: OpenTech(path); return true;
                 case UnitDocument.FileExtension: OpenUnit(path); return true;
-                case ManualDocument.FileExtension: OpenManual(path); return true;
                 case MeshDocument.FileExtension: OpenMesh(path); return true;
                 case GeneratorDocument.FileExtension: OpenGenerator(path); return true;
                 case ConfigDocument.FileExtension: OpenConfig(path); return true;
