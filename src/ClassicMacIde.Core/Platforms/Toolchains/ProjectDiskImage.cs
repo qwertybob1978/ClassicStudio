@@ -1,4 +1,5 @@
 using System.Text;
+using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms.Dos;
 
 namespace ClassicMacIde.Core.Platforms.Toolchains;

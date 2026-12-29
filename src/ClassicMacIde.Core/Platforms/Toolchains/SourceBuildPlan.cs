@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Platforms.Toolchains;
 
 /// <summary>A file copy to do before the build steps run (for example the ProDOS template disk).</summary>

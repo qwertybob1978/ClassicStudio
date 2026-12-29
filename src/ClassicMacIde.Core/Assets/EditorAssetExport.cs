@@ -1,3 +1,6 @@
+using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Assets;
 
 public static class EditorAssetExport

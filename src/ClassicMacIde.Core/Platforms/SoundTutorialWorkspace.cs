@@ -1,3 +1,4 @@
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 
 namespace ClassicMacIde.Core.Platforms;

@@ -49,7 +49,7 @@ The default local layout uses Git-ignored paths.
 | Mini vMac, SE build | `.local-tools/emulators/MiniVmac-SE/Mini vMac.exe` |
 | System 7 disk | `images/OS_755_2GB.dsk` (partitioned), or `images/System7_0_1.img` (raw HFS) |
 
-`Core/MacBootDisks.cs` holds the model/disk compatibility table (`Catalog`: file name, description, compatible profile
+`Core/Platforms/Toolchains/MacBootDisks.cs` holds the model/disk compatibility table (`Catalog`: file name, description, compatible profile
 ids, best first; `DefaultRomRelativePath` per profile). `MacBootDisks.Select(profileId, imagesRoot)` returns a
 `MacBootSetup` (disk, ROM or an error that names the missing file and the Tools > Options folder);
 `ResolveImagesRoot` honours the `mac-roms` tool directory. `MainWindow.Build.cs` and `MacGuestTestRunner` call it

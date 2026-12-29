@@ -1,5 +1,6 @@
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Tests.Dos;
 

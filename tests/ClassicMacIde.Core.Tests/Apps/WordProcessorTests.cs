@@ -1,7 +1,9 @@
 using System.Diagnostics;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Tests.Apps;
 

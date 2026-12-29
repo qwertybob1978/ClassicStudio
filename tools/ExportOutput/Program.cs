@@ -5,11 +5,11 @@
 //   export-output <repository> --index          rewrites the index pages only
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Basic;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 using ExportOutput;
 
 if (args.Length < 2) { Console.Error.WriteLine("export-output <repository> <work folder>|--index [platforms] [examples]"); return 2; }

@@ -1,4 +1,5 @@
 ﻿using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Dos;
 

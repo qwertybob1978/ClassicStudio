@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using Microsoft.Win32;
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Agent;
 
 namespace ClassicMacIde.App;
 

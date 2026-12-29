@@ -2,6 +2,7 @@ using System.Text.Json;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Data;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 
 namespace ClassicMacIde.Core.Platforms;

@@ -3,8 +3,10 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Dos;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.App;
 

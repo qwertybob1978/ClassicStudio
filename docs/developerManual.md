@@ -69,6 +69,8 @@ Two test classes under `tests/ClassicMacIde.Core.Tests/Snapshots` guard a restru
   `CMS_SNAPSHOT_DETAILS=<folder>` writes the digest of every file, to find the one that differs.
 - `ArchitectureTests` holds limits that only go down: the number of `MainWindow` partial files and the number of places
   that compare a platform id with a string. Lower a limit in the commit that lowers the count.
+- The same class rejects new two-way dependencies between Core namespaces and any `.cs` file in the root of
+  `src/ClassicMacIde.Core`: new code goes into a folder (see [Architecture](#architecture)).
 
 `BuildPlanSnapshotTests` checks build commands before and after a change. Set `CMS_PLAN_SNAPSHOT` to a folder (for
 example under `build/`), run it once before the change to record this machine's plans, and again after. The record
@@ -167,6 +169,35 @@ the inputs for its compiler. `SourceBuildPlan` serves the cc65, Z88DK and Amiga 
 DOS have their own integration paths. Platform guides document the generator and runtime details. The
 [portable LVGL and FreeRTOS workflow](platforms/dos-pc.md#portable-lvgl-and-freertos-workflow) describes
 the shared widget generator and links to the Macintosh and Amiga drivers.
+
+### Core folders
+
+`src/ClassicMacIde.Core` has no source files in its root. A folder's namespace is `ClassicMacIde.Core.<folder path>`.
+
+| Folder | Contents |
+|---|---|
+| `Agent/` | Macintosh serial agent protocol, session and package; XMODEM sender |
+| `Ai/` | AI providers, agent loop and prompts |
+| `Assets/` | Editable asset documents and their exporters |
+| `Basic/` | RetroBASIC front end, back ends, runtime and templates |
+| `Building/` | Build plan execution, process runner, diagnostic parser |
+| `CodeAssist/` | Completion, folding, symbol index, AI code helpers |
+| `Common/` | Small helpers with no platform knowledge (CRC, color, C identifiers, license header) |
+| `Data/` | Data tables and level packs |
+| `Debug/` | GDB/MI parser and session |
+| `Designer/` | Form designer model, widget registry, node graph |
+| `Feedback/` | Feedback and crash report text |
+| `Help/` | Help index and Markdown model |
+| `Ide/` | IDE settings (with the code assistance and floppy settings), command line, themes, IDE bridge |
+| `Mac/` | Macintosh widget catalogues, form code generators, guest tests, advisor |
+| `Platforms/` | Platform registry, project model (`StudioProject`), tool directories; `Source/`, `Toolchains/`, `Emulators/`, `Dos/` |
+| `Profiles/` | Target and graphics profiles, display geometry, platform defaults |
+| `Projects/` | Project editing and the recent projects list |
+| `RetroLink/` | IDE side of RetroLink |
+| `Sound/` | Music model, synthesis, exporters and players |
+| `Testing/` | Game test scripts and code review |
+| `Tooling/` | Git and static analysis |
+| `Video/` | Recording of games and tracker videos |
 
 ### Build plan execution
 

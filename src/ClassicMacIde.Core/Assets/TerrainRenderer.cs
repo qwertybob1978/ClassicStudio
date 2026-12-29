@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Common;
+
 namespace ClassicMacIde.Core.Assets;
 
 /// <summary>A camera on a terrain: position in cells (8.8 fixed point), angle in 1024ths, eye height and horizon row.</summary>

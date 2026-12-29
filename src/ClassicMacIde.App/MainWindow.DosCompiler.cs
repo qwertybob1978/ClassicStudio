@@ -1,8 +1,8 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Platforms.Dos;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.App;
 

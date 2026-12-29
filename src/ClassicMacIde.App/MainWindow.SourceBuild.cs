@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.IO;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 using Path = System.IO.Path;
 
 namespace ClassicMacIde.App;

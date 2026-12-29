@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Ai;
+using ClassicMacIde.Core.Ide;
 
 namespace ClassicMacIde.Core.CodeAssist;
 

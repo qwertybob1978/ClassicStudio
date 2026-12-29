@@ -1,4 +1,7 @@
+using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Dos;
+using ClassicMacIde.Core.Profiles;
 using Xunit;
 
 namespace ClassicMacIde.Core.Tests.Dos;

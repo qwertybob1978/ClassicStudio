@@ -1,9 +1,11 @@
 using System.Diagnostics;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms.Source.Petwin;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 using Xunit;
 
 namespace ClassicMacIde.Core.Tests.Petwin;

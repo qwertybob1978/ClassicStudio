@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 
 namespace ClassicMacIde.Core.Platforms.Source;

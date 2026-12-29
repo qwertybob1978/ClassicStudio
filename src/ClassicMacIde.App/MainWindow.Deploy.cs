@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Mac;
+using ClassicMacIde.Core.Platforms.Toolchains;
 using Microsoft.Win32;
 
 namespace ClassicMacIde.App;

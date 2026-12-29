@@ -1,4 +1,6 @@
-﻿namespace ClassicMacIde.Core.Platforms;
+﻿using ClassicMacIde.Core.Profiles;
+
+namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>
 /// A platform module that describes a machine for the wizard and the asset editors but has no

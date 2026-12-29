@@ -1,7 +1,7 @@
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 using Xunit;
 
 namespace ClassicMacIde.Core.Tests.Dos;

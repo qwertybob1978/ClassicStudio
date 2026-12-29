@@ -1,5 +1,7 @@
+using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Profiles;
 using Xunit;
 
 namespace ClassicMacIde.Core.Tests;

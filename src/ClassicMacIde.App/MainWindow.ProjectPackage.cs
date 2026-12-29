@@ -1,6 +1,6 @@
 using System.IO;
 using System.Windows;
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms;
 using Microsoft.Win32;
 

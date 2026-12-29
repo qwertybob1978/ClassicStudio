@@ -1,3 +1,6 @@
+using ClassicMacIde.Core.Building;
+using ClassicMacIde.Core.Tooling;
+
 namespace ClassicMacIde.Core.Tests;
 
 public sealed class CodeAnalysisTests : IDisposable

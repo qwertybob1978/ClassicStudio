@@ -1,3 +1,4 @@
+using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Testing;
 
 namespace ClassicMacIde.Core.Platforms.Source;

@@ -1,4 +1,5 @@
-﻿using ClassicMacIde.Core.Sound;
+﻿using ClassicMacIde.Core.Ide;
+using ClassicMacIde.Core.Sound;
 
 namespace ClassicMacIde.Core.Tests;
 

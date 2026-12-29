@@ -1,3 +1,6 @@
+using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Assets;
 
 /// <summary>A palette of RGB colors, limited by what the platform's display can show.</summary>

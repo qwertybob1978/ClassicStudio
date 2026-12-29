@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Profiles;
+
 namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>The kind of software a project builds; chosen in the New Project wizard.</summary>

@@ -6,9 +6,11 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using ClassicMacIde.Core;
 using ClassicMacIde.Core.Ai;
+using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.CodeAssist;
+using ClassicMacIde.Core.Ide;
+using ClassicMacIde.Core.Platforms.Toolchains;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 

@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Text;
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Testing;
 
 namespace ClassicMacIde.Core.Platforms.Source;

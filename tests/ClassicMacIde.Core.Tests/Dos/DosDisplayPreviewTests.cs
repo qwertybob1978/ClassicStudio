@@ -1,5 +1,6 @@
-using ClassicMacIde.Core;
+using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms.Dos;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Tests;
 

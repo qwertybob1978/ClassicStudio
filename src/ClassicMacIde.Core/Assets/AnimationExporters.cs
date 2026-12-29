@@ -7,10 +7,10 @@ public static class AnimationEditorAvailability
 {
     private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "c64", "apple2", "atari8", "zx-spectrum", "atari-st", "msx", "archimedes", "nes", "sms", "gamegear", "lynx", "megadrive"];
 
-    public static bool IsAvailable(string platformId) => Platforms.Contains(Core.PlatformFamily.Base(platformId));
+    public static bool IsAvailable(string platformId) => Platforms.Contains(ClassicMacIde.Core.Profiles.PlatformFamily.Base(platformId));
 
     /// <summary>50 Hz PAL for the Amiga and C64, 60 Hz for the others; both rates are selectable.</summary>
-    public static int DefaultHz(string platformId) => Core.PlatformFamily.Base(platformId) is "amiga" or "c64" or "atari-st" or "msx" or "archimedes" ? 50 : 60;
+    public static int DefaultHz(string platformId) => ClassicMacIde.Core.Profiles.PlatformFamily.Base(platformId) is "amiga" or "c64" or "atari-st" or "msx" or "archimedes" ? 50 : 60;
 }
 
 /// <summary>
@@ -32,7 +32,7 @@ public static class AnimationExporters
         }
 
         set.Validate();
-        var eight = Core.PlatformFamily.Base(platformId) is "c64" or "apple2" or "msx" or "atari8" or "zx-spectrum" or "nes" or "sms" or "gamegear" or "lynx";
+        var eight = ClassicMacIde.Core.Profiles.PlatformFamily.Base(platformId) is "c64" or "apple2" or "msx" or "atari8" or "zx-spectrum" or "nes" or "sms" or "gamegear" or "lynx";
         var coord = eight ? "signed char" : "short";
         var ticks = eight ? "unsigned char" : "unsigned short";
         var prefix = Ident(character.Name).ToLowerInvariant();

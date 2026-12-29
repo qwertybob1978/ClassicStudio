@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Source;
 
 namespace ClassicMacIde.Core.Platforms;

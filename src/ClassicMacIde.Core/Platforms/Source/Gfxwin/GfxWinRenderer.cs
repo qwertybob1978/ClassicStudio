@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Designer;
+
 namespace ClassicMacIde.Core.Platforms.Source.Gfxwin;
 
 /// <summary>A rendered widget: one byte per pixel (1 = ink, 0 = paper) plus the ink and paper colours (0xRRGGBB).</summary>
