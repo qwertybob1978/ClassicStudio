@@ -50,6 +50,13 @@ public class ProjectSnapshotTests
                 items = items.Where(item => sample.Contains((item.Template, item.Profile))).ToList();
         }
 
+        var raw = Environment.GetEnvironmentVariable("CMS_RAW_SNAPSHOT");
+        if (!update && raw is { Length: > 0 })
+        {
+            CompareRaw(platformId, items, raw);
+            return;
+        }
+
         var digests = new ConcurrentDictionary<(string Template, string Profile), string>();
         var details = Environment.GetEnvironmentVariable("CMS_SNAPSHOT_DETAILS");
         Parallel.ForEach(items, item => digests[(item.Template, item.Profile)] = Digest(item, details));
@@ -70,7 +77,30 @@ public class ProjectSnapshotTests
             $"New Project output of {platformId} changed in {changed.Count} cases:\n{string.Join('\n', changed.Take(20))}");
     }
 
-    private static string Digest(ProjectMatrixTests.Item item, string? details)
+    /// <summary>
+    /// The byte-for-byte check for changes to generators: line endings, byte order marks and profile ids count. It depends on
+    /// the machine, so the record is local: <c>CMS_RAW_SNAPSHOT</c> names a folder, where a platform without a record is
+    /// written and one with a record is compared.
+    /// </summary>
+    private static void CompareRaw(string platformId, List<ProjectMatrixTests.Item> items, string folder)
+    {
+        var digests = new ConcurrentDictionary<string, string>();
+        Parallel.ForEach(items, item => digests[$"{item.Template} {item.Profile}"] = Digest(item, null, raw: true));
+        var actual = digests.Select(entry => $"{entry.Key} {entry.Value}").Order(StringComparer.Ordinal).ToList();
+        var record = Path.Combine(folder, platformId + ".raw.txt");
+        if (!File.Exists(record))
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllLines(record, actual);
+            return;
+        }
+
+        var changed = actual.Except(File.ReadAllLines(record)).ToList();
+        Assert.True(changed.Count == 0,
+            $"the bytes of {platformId} changed in {changed.Count} cases:\n{string.Join('\n', changed.Take(20))}");
+    }
+
+    private static string Digest(ProjectMatrixTests.Item item, string? details, bool raw = false)
     {
         var platform = (IDesignerPlatform)item.Platform;
         var profile = platform.TargetProfiles.FirstOrDefault(p => p.Id == item.Profile) ?? TargetProfileCatalog.Find(item.Profile);
@@ -98,7 +128,7 @@ public class ProjectSnapshotTests
                          .Select(path => (Full: path, Name: Path.GetRelativePath(directory, path).Replace('\\', '/')))
                          .OrderBy(path => path.Name, StringComparer.Ordinal))
             {
-                lines.Append(path.Name).Append(' ').Append(Hash(Comparable(File.ReadAllBytes(path.Full), profile.Id))).Append('\n');
+                lines.Append(path.Name).Append(' ').Append(Hash(raw ? File.ReadAllBytes(path.Full) : Comparable(File.ReadAllBytes(path.Full), profile.Id))).Append('\n');
             }
 
             if (details is { Length: > 0 })
