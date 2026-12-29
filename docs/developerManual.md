@@ -78,6 +78,30 @@ names local tool paths, so it is not committed.
 
 None of these cover the Macintosh and DOS C builds or the WPF application.
 
+The Core `Generation` namespace supplies shared text-emission primitives. `CodeWriter` uses an explicit line
+ending and provides separate invariant formatting methods. `StrictTemplate` fills ordinal `/*@NAME@*/` slots
+and rejects missing, unused, or malformed names. `EmbeddedSource` opens the original manifest stream. Each
+generator owns its resource names, encoding, escaping, and licence header handling.
+
+`MacFormRawSnapshotTests` checks Macintosh form file bytes. Set `CMS_MAC_RAW` to a local record directory and run
+the test before changing a generator. Reuse that directory on the same host after each change. The test records the
+relative path, byte count and SHA-256 for C, header, Rez and CMake files, plus the editable starter files. It checks
+fresh generation and regeneration with edits to the starter files. Use separate record directories for different
+checkout or host newline conventions.
+
+The Macintosh form protocol body lives in `src/ClassicMacIde.Core/Mac/Runtime/mac_form_protocol.c`.
+`.gitattributes` pins the resource to LF. The C# emitter restores the legacy checkout line ending inside
+the two former raw string blocks and the host line ending at their boundaries. The production writer
+continues to apply the generated file licence headers and encoding.
+
+`mac_form_file.c` holds the Standard File runtime. It uses the host line ending on emission for the legacy
+`AppendLine` layout. C# still generates Pascal string arrays and component lookup cases, and supplies the
+error event number to both callbacks.
+
+`mac_form_serial.c` holds the Serial Manager operations and baud lookup. The emitter applies the host line
+ending, fills per-port configuration and switch cases, and inserts the registered error event number.
+The surrounding form emitter still controls runtime declarations, polling, and cleanup.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers
