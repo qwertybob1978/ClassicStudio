@@ -69,7 +69,11 @@ Two test classes under `tests/ClassicMacIde.Core.Tests/Snapshots` guard a restru
 - `ArchitectureTests` holds limits that only go down: the number of `MainWindow` partial files and the number of places
   that compare a platform id with a string. Lower a limit in the commit that lowers the count.
 
-The snapshots cover project creation only, not build plans and not the WPF application.
+`BuildPlanSnapshotTests` checks build commands before and after a change. Set `CMS_PLAN_SNAPSHOT` to a folder (for
+example under `build/`), run it once before the change to record this machine's plans, and again after. The record
+names local tool paths, so it is not committed.
+
+None of these cover the Macintosh and DOS C builds or the WPF application.
 
 ## Build the Windows installer
 
