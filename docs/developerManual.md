@@ -583,6 +583,33 @@ or 1. On failure the reason is written to `smoke-test.log` in the newest
 `%TEMP%\cms-smoke-*` directory. Setting `CLASSICSTUDIO_SMOKE_SHOT=<file.png>`
 also saves a screenshot of the main window.
 
+**Editor records.** A plain `--smoke-test` run from a checkout also runs
+`EditorSafetyNet`, the safety net for changes to the asset editors. For every
+asset type the IDE opens (and for the flow graph) it copies the sample from
+`tests/fixtures/editors/<case>/input/` into a temporary project, opens it, saves
+the workspace without an edit, clicks the editor's export button, makes one edit
+with one of the editor's buttons and saves the workspace. Editors with their own
+**Save** button then make a second edit and use it; a case with no file opens what
+the editor starts with. It records which tabs were marked
+changed, which files each step wrote, and their content; the runtime libraries
+(`retro_*`) are listed by name only. `tests/fixtures/editors/layout/` holds the
+editor tab order and dock ids of an application, a source application, a game
+and a sound project. Any difference fails the smoke test and names the files;
+the new ones are kept in `%TEMP%\cms-smoke-*\editor-net\actual`.
+
+The records describe what the IDE does today, including normalisations (Sound
+rewrites a default song when it is saved, Sprites adds default tile properties)
+and edits that no tab marks (`.cmmap`). When a change
+is intended, set `CMS_UPDATE_EDITOR_RECORDS=1`, run the smoke test and review
+the diff of `tests/fixtures/editors`. `CLASSICSTUDIO_SMOKE_EDITORS_ONLY=1` skips
+the other checks. The records are compared byte for byte (`-text` in
+`.gitattributes`). The check does not run when a project is passed on the command
+line or in an installed IDE, which has no records.
+
+A new asset type gets a case in `EditorSafetyNet.Cases`; its sample is created by
+the first update run. The check finds buttons by their text or accessible name,
+so an editor can move out of `MainWindow` without changing the records.
+
 **Source layout.** The main window is a partial class split by topic:
 `MainWindow.xaml.cs` (state, constructor, window title), `.Project`, `.Editor`,
 `.Surface` (placing, selecting, moving, resizing), `.Preview` (widget rendering),

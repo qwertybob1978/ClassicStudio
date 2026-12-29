@@ -1,0 +1,13 @@
+after open, tabs marked changed: none
+the editor's text of the unedited asset equals the file: yes
+unedited save: no file
+after unedited save, tabs marked changed: none
+export:
+  new src/level_level.h
+edit "New", tabs marked by the edit itself: level
+after a refresh, tabs marked changed: level
+written by the edit: no file
+written by saving the edit:
+  new assets/levels/level_2.cmlevel
+  new src/level_2_level.h
+after saving, tabs marked changed: none

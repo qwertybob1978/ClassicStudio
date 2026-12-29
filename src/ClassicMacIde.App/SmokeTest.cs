@@ -77,6 +77,15 @@ internal static class SmokeTest
                 throw new InvalidOperationException("The project's game data did not load.");
             }
 
+            // Optional: CLASSICSTUDIO_SMOKE_EDITORS_ONLY=1 runs only the editor records (to update them).
+            if (Environment.GetEnvironmentVariable("CLASSICSTUDIO_SMOKE_EDITORS_ONLY") == "1")
+            {
+                EditorSafetyNet.Run(dataDirectory, Checkpoint);
+                main.CloseAfterSmokeTest();
+                TryDelete(dataDirectory);
+                return 0;
+            }
+
             // Optional: CLASSICSTUDIO_SMOKE_TAB=<tab header> selects an editor tab before the screenshot.
             // Optional: CLASSICSTUDIO_SMOKE_SHOT=<file.png> saves the main window.
             var themeId = Environment.GetEnvironmentVariable("CLASSICSTUDIO_SMOKE_THEME");
@@ -356,6 +365,9 @@ internal static class SmokeTest
                 Pump();
                 if (!string.IsNullOrWhiteSpace(assetShots)) SaveScreenshot(main, Path.Combine(assetShots, EditorIds.Terrain + ".png"));
             }
+
+            // Once per smoke run, not once per opened project: it takes a while and does not depend on the project.
+            if (commandLine.ProjectPath is null) EditorSafetyNet.Run(dataDirectory, Checkpoint);
 
             Checkpoint("window shutdown");
             foreach (var window in windows.AsEnumerable().Reverse())

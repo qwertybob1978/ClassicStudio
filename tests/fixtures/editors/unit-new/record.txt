@@ -1,0 +1,11 @@
+after open, tabs marked changed: none
+the project has no file for this editor
+unedited save: no file
+after unedited save, tabs marked changed: none
+edit "Add unit", tabs marked by the edit itself: none
+after a refresh, tabs marked changed: unit
+written by the edit: no file
+asset recovery copies: assets/units/mars.cmunit
+written by saving the edit:
+  new assets/units/mars.cmunit
+after saving, tabs marked changed: none

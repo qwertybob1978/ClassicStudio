@@ -1,0 +1,66 @@
+{
+  "Version": 1,
+  "Name": "depot",
+  "Kind": "Sokoban",
+  "Width": 9,
+  "Height": 7,
+  "Rules": {
+    "move_limit": 200
+  },
+  "Levels": [
+    {
+      "Name": "First push",
+      "Rows": [
+        "#########",
+        "#       #",
+        "#  $ .  #",
+        "#   @   #",
+        "#       #",
+        "#       #",
+        "#########"
+      ],
+      "ParMoves": 0
+    },
+    {
+      "Name": "Two crates",
+      "Rows": [
+        "#########",
+        "# .   . #",
+        "#  $ $  #",
+        "#   @   #",
+        "#       #",
+        "#       #",
+        "#########"
+      ],
+      "ParMoves": 0
+    }
+  ],
+  "Pieces": [],
+  "Cards": {
+    "Suits": [
+      "Clubs",
+      "Diamonds",
+      "Hearts",
+      "Spades"
+    ],
+    "Ranks": [
+      "A",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "J",
+      "Q",
+      "K"
+    ],
+    "Jokers": 0,
+    "Players": 2,
+    "HandSize": 5,
+    "DeckSize": 52
+  }
+}

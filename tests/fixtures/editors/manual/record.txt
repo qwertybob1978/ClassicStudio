@@ -1,0 +1,10 @@
+after open, tabs marked changed: none
+the editor's text of the unedited asset equals the file: yes
+unedited save: no file
+after unedited save, tabs marked changed: none
+edit "Add page", tabs marked by the edit itself: manual
+after a refresh, tabs marked changed: manual
+written by the edit: no file
+written by saving the edit:
+  changed assets/manual/manual.cmmanual
+after saving, tabs marked changed: none

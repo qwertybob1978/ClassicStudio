@@ -1,0 +1,10 @@
+after open, tabs marked changed: none
+the workspace does not track this asset
+unedited save: no file
+after unedited save, tabs marked changed: none
+edit "Add Room node", tabs marked by the edit itself: none
+after a refresh, tabs marked changed: none
+written by the edit:
+  changed flow.graph.json
+written by saving the edit: no file
+after saving, tabs marked changed: none

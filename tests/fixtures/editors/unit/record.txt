@@ -1,0 +1,14 @@
+after open, tabs marked changed: none
+the editor's text of the unedited asset equals the file: yes
+unedited save: no file
+after unedited save, tabs marked changed: none
+edit "Add unit", tabs marked by the edit itself: none
+after a refresh, tabs marked changed: unit
+written by the edit: no file
+asset recovery copies: assets/units/mars.cmunit
+written by saving the edit:
+  changed assets/units/mars.cmunit
+after saving, tabs marked changed: none
+written by the editor's "Save" after a second edit:
+  changed assets/units/mars.cmunit
+after that, tabs marked changed: none

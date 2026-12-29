@@ -10,6 +10,19 @@ namespace ClassicMacIde.App;
 
 public partial class MainWindow
 {
+    // Hooks of the editor safety net (EditorSafetyNet).
+    internal DockWorkspace DockForSmoke => WorkspaceTabs;
+    internal string StatusForSmoke => StatusText.Text;
+    internal bool SaveProjectForSmoke() => SaveCurrentProject();
+    internal void RefreshDirtyForSmoke() => RefreshWorkspaceDirty();
+    internal void WriteRecoveryForSmoke() => WriteAssetRecovery();
+
+    /// <summary>What the workspace would save for an asset it tracks, or null.</summary>
+    internal string? AssetTextForSmoke(string path) =>
+        _workspaceAssets.TryGetValue(path, out var asset) ? asset.Read()
+        : _workspaceSprites.TryGetValue(path, out var sprites) ? sprites.ToJson()
+        : _levelFiles.FirstOrDefault(level => string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase))?.Document.ToJson();
+
     private sealed record ArtState(string Dataset, string Map, string? LegacyTiles, object? Levels);
     private sealed record WorkspaceAsset(string Editor, string Saved, Func<string> Read);
     private readonly Dictionary<string, SpriteDataset> _workspaceSprites = new(StringComparer.OrdinalIgnoreCase);
@@ -163,6 +176,10 @@ public partial class MainWindow
             _readingWorkspace = false;
             WorkspaceTabs.SelectedItem = front;
         }
+
+        TrackNewAsset("mars", TechDocument.FileExtension, EditorIds.Tech, () => _tech.ToJson());
+        TrackNewAsset("mars", UnitDocument.FileExtension, EditorIds.Unit, () => _unit.ToJson());
+        TrackNewHexMap();
         if (errors.Count != 0) StatusText.Text = string.Join(" | ", errors);
         RefreshWorkspaceDirty();
         _assetRecovery ??= new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background,
@@ -197,6 +214,43 @@ public partial class MainWindow
         var saved = _workspaceAssets.TryGetValue(path, out var previous) ? previous.Saved : read();
         _workspaceAssets[path] = new(editor, saved, read);
         _activeAsset[editor] = path;
+    }
+
+    /// <summary>Keeps the unsaved contents of an editor's open asset before the editor shows another document.</summary>
+    private void DetachWorkspaceAsset(string editor)
+    {
+        if (!_activeAsset.Remove(editor, out var path) || !_workspaceAssets.TryGetValue(path, out var asset)) return;
+        var contents = asset.Read();
+        _workspaceAssets[path] = asset with { Read = () => contents };
+    }
+
+    /// <summary>
+    /// Tracks a document that has no file yet, so that editing it marks the tab and the workspace save writes it. An
+    /// existing file is never taken over: the document gets a numbered name instead.
+    /// </summary>
+    private void TrackNewAsset(string stem, string extension, string editor, Func<string> read)
+    {
+        if (_readingWorkspace || _activeAsset.ContainsKey(editor) || AssetsDirectory is not { } directory) return;
+        var path = GameWorkspace.AssetPathFor(directory, stem + extension);
+        for (var number = 2; File.Exists(path) || _workspaceAssets.ContainsKey(path); number++)
+            path = GameWorkspace.AssetPathFor(directory, stem + number + extension);
+        _workspaceAssets[path] = new(editor, read(), read);
+        _activeAsset[editor] = path;
+    }
+
+    /// <summary>After an editor's own Save button: the file now holds the document, and the editor works on it.</summary>
+    private void MarkAssetSaved(string path, string editor, Func<string> read)
+    {
+        if (_activeAsset.TryGetValue(editor, out var active) && !string.Equals(active, path, StringComparison.OrdinalIgnoreCase))
+        {
+            // A document that never had a file is this one under its new name.
+            if (File.Exists(active)) DetachWorkspaceAsset(editor);
+            else _workspaceAssets.Remove(active);
+        }
+
+        _workspaceAssets[path] = new(editor, read(), read);
+        _activeAsset[editor] = path;
+        RefreshWorkspaceDirty();
     }
 
     private Dictionary<string, string> WorkspaceWrites()

@@ -1,0 +1,63 @@
+{
+  "Version": 1,
+  "Name": "cabin",
+  "ScreenWidth": 320,
+  "ScreenHeight": 200,
+  "Start": "porch",
+  "Items": [
+    {
+      "Name": "key",
+      "Description": "A small brass key."
+    }
+  ],
+  "Scenes": [
+    {
+      "Name": "porch",
+      "Background": "",
+      "Hotspots": [
+        {
+          "Name": "door",
+          "X": 120,
+          "Y": 40,
+          "Width": 80,
+          "Height": 120,
+          "Look": "A locked oak door.",
+          "Use": "",
+          "Take": "",
+          "Needs": "key",
+          "Goto": "hall"
+        },
+        {
+          "Name": "mat",
+          "X": 20,
+          "Y": 150,
+          "Width": 70,
+          "Height": 30,
+          "Look": "A worn welcome mat.",
+          "Use": "You lift the mat and find a key.",
+          "Take": "key",
+          "Needs": "",
+          "Goto": ""
+        }
+      ]
+    },
+    {
+      "Name": "hall",
+      "Background": "",
+      "Hotspots": [
+        {
+          "Name": "exit",
+          "X": 0,
+          "Y": 40,
+          "Width": 40,
+          "Height": 120,
+          "Look": "Back outside.",
+          "Use": "",
+          "Take": "",
+          "Needs": "",
+          "Goto": "porch"
+        }
+      ]
+    }
+  ]
+}

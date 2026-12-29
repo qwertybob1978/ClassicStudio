@@ -1,0 +1,282 @@
+{
+  "Version": 1,
+  "Name": "river_war",
+  "Grid": 0,
+  "Columns": 20,
+  "Rows": 15,
+  "Rules": {
+    "ZonesOfControl": false,
+    "StackingLimits": true,
+    "TerrainPerClass": true
+  },
+  "Sides": [
+    "Blue",
+    "Red"
+  ],
+  "UnitClasses": [
+    "Foot",
+    "Wheeled"
+  ],
+  "Terrain": [
+    {
+      "Name": "Clear",
+      "Glyph": ".",
+      "Defence": 0,
+      "MoveCosts": [
+        1,
+        1
+      ]
+    },
+    {
+      "Name": "Forest",
+      "Glyph": "f",
+      "Defence": 25,
+      "MoveCosts": [
+        2,
+        3
+      ]
+    },
+    {
+      "Name": "Hills",
+      "Glyph": "h",
+      "Defence": 40,
+      "MoveCosts": [
+        2,
+        4
+      ]
+    },
+    {
+      "Name": "Mountain",
+      "Glyph": "M",
+      "Defence": 60,
+      "MoveCosts": [
+        4,
+        255
+      ]
+    },
+    {
+      "Name": "Water",
+      "Glyph": "~",
+      "Defence": 0,
+      "MoveCosts": [
+        255,
+        255
+      ]
+    },
+    {
+      "Name": "Town",
+      "Glyph": "T",
+      "Defence": 30,
+      "MoveCosts": [
+        1,
+        1
+      ]
+    }
+  ],
+  "UnitTypes": [
+    {
+      "Name": "Infantry",
+      "Glyph": "I",
+      "UnitClass": 0,
+      "Move": 4,
+      "Attack": 4,
+      "Defence": 5
+    },
+    {
+      "Name": "Armour",
+      "Glyph": "A",
+      "UnitClass": 1,
+      "Move": 8,
+      "Attack": 8,
+      "Defence": 6
+    },
+    {
+      "Name": "Artillery",
+      "Glyph": "G",
+      "UnitClass": 1,
+      "Move": 4,
+      "Attack": 10,
+      "Defence": 2
+    }
+  ],
+  "Cells": "AAAAAAAAAAAABAQAAAAAAAADAwAAAAICAAAAAAAEBAAAAAAAAAMDAAAAAgICAAAAAAQEAAAAAAAAAAAAAAAAAgAAAAAABAQAAAAAAAEAAAAAAAAAAAABAQAEBAAAAAAAAAAAAAAAAAAAAAABAAQEAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAFAAAAAAAFAAAAAAAABQAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAABAQAAAEBAAAAAAAAAAAAAAAAAAAEBAAAAAEAAAAAAAAAAAAAAQEAAAQEAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAA",
+  "Overlay": "AAAAAAAAAAAAAgIAAAAAAAAAAAAAAAAAAAAAAAACAgAAAAAAAAAAAAAAAAAAAAAAAAICAAAAAAAAAAAAAAAAAAAAAAAAAgIAAAAAAAAAAAAAAAAAAAAAAAACAgAAAAAAAAAAAAAAAAAAAAAAAAICAAAAAAAAAAAAAAAAAAAAAAAAAgIAAAAAAAAAAAAAAQEBAQEBAQEDAwEBAQEBAQEBAAAAAAAAAAAAAAICAAAAAAAAAAAAAAAAAAAAAAAAAgIAAAAAAAAAAAAAAAAAAAAAAAACAgAAAAAAAAAAAAAAAAAAAAAAAAICAAAAAAAAAAAAAAAAAAAAAAAAAgIAAAAAAAAAAAAAAAAAAAAAAAACAgAAAAAAAAAAAAAAAAAAAAAAAAICAAAAAAAAAAAA",
+  "Owner": "AQEBAQEBAQEBAAACAgICAgICAgIBAQEBAQEBAQEAAAICAgICAgICAgEBAQEBAQEBAQAAAgICAgICAgICAQEBAQEBAQEBAAACAgICAgICAgIBAQEBAQEBAQEAAAICAgICAgICAgEBAQEBAQEBAQAAAgICAgICAgICAQEBAQEBAQEBAAACAgICAgICAgIBAQEBAQEBAQEAAAICAgICAgICAgEBAQEBAQEBAQAAAgICAgICAgICAQEBAQEBAQEBAAACAgICAgICAgIBAQEBAQEBAQEAAAICAgICAgICAgEBAQEBAQEBAQAAAgICAgICAgICAQEBAQEBAQEBAAACAgICAgICAgIBAQEBAQEBAQEAAAICAgICAgICAgEBAQEBAQEBAQAAAgICAgICAgIC",
+  "Scenarios": [
+    {
+      "Name": "Battle at the ford",
+      "TurnLimit": 12,
+      "MaxStack": 2,
+      "FogOfWar": false,
+      "Units": [
+        {
+          "Type": 0,
+          "Side": 0,
+          "Strength": 10,
+          "Col": 2,
+          "Row": 6,
+          "ArrivalTurn": 0,
+          "Hidden": false
+        },
+        {
+          "Type": 0,
+          "Side": 0,
+          "Strength": 10,
+          "Col": 2,
+          "Row": 8,
+          "ArrivalTurn": 0,
+          "Hidden": false
+        },
+        {
+          "Type": 1,
+          "Side": 0,
+          "Strength": 8,
+          "Col": 3,
+          "Row": 7,
+          "ArrivalTurn": 0,
+          "Hidden": false
+        },
+        {
+          "Type": 2,
+          "Side": 0,
+          "Strength": 6,
+          "Col": 1,
+          "Row": 7,
+          "ArrivalTurn": 0,
+          "Hidden": false
+        },
+        {
+          "Type": 0,
+          "Side": 1,
+          "Strength": 10,
+          "Col": 17,
+          "Row": 6,
+          "ArrivalTurn": 0,
+          "Hidden": false
+        },
+        {
+          "Type": 0,
+          "Side": 1,
+          "Strength": 10,
+          "Col": 17,
+          "Row": 8,
+          "ArrivalTurn": 0,
+          "Hidden": false
+        },
+        {
+          "Type": 1,
+          "Side": 1,
+          "Strength": 8,
+          "Col": 16,
+          "Row": 7,
+          "ArrivalTurn": 0,
+          "Hidden": true
+        },
+        {
+          "Type": 1,
+          "Side": 1,
+          "Strength": 8,
+          "Col": 18,
+          "Row": 7,
+          "ArrivalTurn": 5,
+          "Hidden": false
+        }
+      ],
+      "Objectives": [
+        {
+          "Side": 0,
+          "Col": 16,
+          "Row": 7,
+          "Points": 2
+        },
+        {
+          "Side": 0,
+          "Col": 9,
+          "Row": 7,
+          "Points": 1
+        },
+        {
+          "Side": 1,
+          "Col": 3,
+          "Row": 7,
+          "Points": 2
+        },
+        {
+          "Side": 1,
+          "Col": 9,
+          "Row": 7,
+          "Points": 1
+        }
+      ],
+      "Victory": [
+        {
+          "Kind": 0,
+          "Side": 0,
+          "Value": 3
+        },
+        {
+          "Kind": 0,
+          "Side": 1,
+          "Value": 3
+        }
+      ]
+    },
+    {
+      "Name": "Fog of war",
+      "TurnLimit": 15,
+      "MaxStack": 3,
+      "FogOfWar": true,
+      "Units": [
+        {
+          "Type": 0,
+          "Side": 0,
+          "Strength": 10,
+          "Col": 1,
+          "Row": 7,
+          "ArrivalTurn": 0,
+          "Hidden": false
+        },
+        {
+          "Type": 0,
+          "Side": 1,
+          "Strength": 10,
+          "Col": 18,
+          "Row": 7,
+          "ArrivalTurn": 0,
+          "Hidden": true
+        }
+      ],
+      "Objectives": [
+        {
+          "Side": 0,
+          "Col": 16,
+          "Row": 7,
+          "Points": 1
+        },
+        {
+          "Side": 1,
+          "Col": 3,
+          "Row": 7,
+          "Points": 1
+        }
+      ],
+      "Victory": [
+        {
+          "Kind": 1,
+          "Side": 0,
+          "Value": 0
+        }
+      ]
+    },
+    {
+      "Name": "From the file",
+      "TurnLimit": 20,
+      "MaxStack": 3,
+      "FogOfWar": false,
+      "Units": [],
+      "Objectives": [],
+      "Victory": []
+    }
+  ],
+  "Provinces": []
+}

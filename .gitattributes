@@ -4,5 +4,7 @@
 # Downloadable disk, cartridge and tape images must reach the visitor byte for byte.
 output/** -text
 output/**/*.md text
+# Editor samples and records are compared byte for byte.
+tests/fixtures/editors/** -text
 # Old sources kept byte for byte.
 platforms/dos/reference/** -text

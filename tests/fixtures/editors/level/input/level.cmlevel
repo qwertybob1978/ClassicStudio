@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "level",
+  "order": 0,
+  "arrayName": "level_rows",
+  "width": 16,
+  "height": 12,
+  "tileWidth": 8,
+  "tileHeight": 8,
+  "tileSet": "",
+  "music": "",
+  "encoding": "StringRows",
+  "gridValidation": false,
+  "tiles": [
+    {
+      "name": "floor",
+      "value": 32,
+      "art": 0,
+      "solid": false,
+      "collectible": false
+    }
+  ],
+  "cells": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "foreground": "",
+  "collision": "",
+  "objects": []
+}
