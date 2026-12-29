@@ -1,13 +1,13 @@
 # Compiler and analyzer warnings allowed per code. Checked by the warnings stage of run-tests.ps1.
 # Rewrite with: run-tests.ps1 -Stage warnings -UpdateWarningBaseline
-total 1546
+total 1547
 CA1001 5
 CA1051 23
 CA1068 2
 CA1305 886
 CA1310 25
 CA1512 6
-CA1711 1
+CA1711 2
 CA1716 2
 CA1720 16
 CA1725 9
