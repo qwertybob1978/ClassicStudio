@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "mode": "build",
+  "resources": [
+    "credits",
+    "power"
+  ],
+  "nodes": [
+    {
+      "id": "castrum",
+      "name": "Headquarters",
+      "kind": "structure",
+      "dataRef": "structures.castrum",
+      "producer": "",
+      "x": 0,
+      "y": 0,
+      "requires": {
+        "all": [],
+        "any": []
+      },
+      "availableIn": [
+        1
+      ]
+    },
+    {
+      "id": "technology1",
+      "name": "Technology",
+      "kind": "structure",
+      "dataRef": "",
+      "producer": "",
+      "x": 1,
+      "y": 1,
+      "requires": {
+        "all": [],
+        "any": []
+      },
+      "availableIn": [
+        1,
+        2
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "start1",
+      "kindId": "start",
+      "title": "Start",
+      "x": 40,
+      "y": 40,
+      "properties": {}
+    }
+  ],
+  "edges": []
+}

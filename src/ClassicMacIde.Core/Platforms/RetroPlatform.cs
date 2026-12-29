@@ -68,6 +68,9 @@ public interface IRetroPlatform
 
     /// <summary>Gets the IDs of the asset editors this platform supports (see <see cref="RetroEditorIds"/>).</summary>
     IReadOnlyList<string> SupportedEditors { get; }
+
+    /// <summary>Gets the module's sound hardware and export capabilities, if supplied.</summary>
+    PlatformSoundProfile? SoundProfile => null;
 }
 
 /// <summary>Well-known asset editor IDs a platform can list in <see cref="IRetroPlatform.SupportedEditors"/>.</summary>

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Assets;
 
 namespace ClassicMacIde.App;
@@ -14,12 +15,7 @@ namespace ClassicMacIde.App;
 /// </summary>
 public partial class MainWindow
 {
-    private sealed record SpriteFormat(string PlatformId, string Name, int Width, int Height, int Colors, RetroPalette Palette)
-    {
-        public override string ToString() => Name;
-    }
-
-    private static readonly SpriteFormat[] SpriteFormats =
+    private static readonly SpriteEditorFormat[] SpriteFormats =
     [
         new("c64", "C64 sprite, hires 24x21", 24, 21, 2, RetroPalette.Commodore64),
         new("c64", "C64 sprite, multicolor 12x21", 12, 21, 4, RetroPalette.Commodore64),
@@ -53,8 +49,6 @@ public partial class MainWindow
         new("msx", "MSX2 sprite 16x16 (colour per line)", 16, 16, 16, RetroPalette.Msx2Game),
         new("msx", "MSX1 tile 8x8 (screen 2, 2 colours per row)", 8, 8, 16, RetroPalette.Tms9918),
         new("msx", "MSX2 tile 8x8 (screen 5)", 8, 8, 16, RetroPalette.Msx2Game),
-        new("gameboy", "Game Boy tile 8x8 (4 shades)", 8, 8, 4, RetroPalette.GameBoy),
-        new("gameboy", "Game Boy 16x16 (four tiles)", 16, 16, 4, RetroPalette.GameBoy),
         new("portable", "Portable game tile 8x8 (16 colors)", 8, 8, 16, RetroPalette.Commodore64),
     ];
 
@@ -134,7 +128,7 @@ public partial class MainWindow
         ApplySpriteFormat();
     }
 
-    private SpriteFormat CurrentSpriteFormat => (SpriteFormat)_spriteFormatBox!.SelectedItem;
+    private SpriteEditorFormat CurrentSpriteFormat => (SpriteEditorFormat)_spriteFormatBox!.SelectedItem;
 
     private void ApplySpriteFormat()
     {
@@ -306,7 +300,7 @@ public partial class MainWindow
         }
         _editingSprite = sprite;
         _editingFrame = Math.Max(0, _datasetFrameBox!.SelectedIndex);
-        var format = _spriteFormatBox!.Items.OfType<SpriteFormat>()
+        var format = _spriteFormatBox!.Items.OfType<SpriteEditorFormat>()
             .FirstOrDefault(option => option.Width == sprite.Width && option.Height == sprite.Height && option.Colors == sprite.ColorCount);
         if (format is not null) _spriteFormatBox.SelectedItem = format;
         _pixelEditor!.Bitmap = sprite.Frames[_editingFrame];
@@ -323,7 +317,7 @@ public partial class MainWindow
             sprite.Frames[_editingFrame] = _pixelEditor!.Bitmap;
             BindDatasetTiles();
         }
-        else if (AssetsDirectory is not null && _spriteFormatBox?.SelectedItem is SpriteFormat)
+        else if (AssetsDirectory is not null && _spriteFormatBox?.SelectedItem is SpriteEditorFormat)
         {
             var added = UpsertDatasetSprite();
             if (added.Frames.Count == 0) added.Frames.Add(_pixelEditor!.Bitmap);
@@ -410,9 +404,9 @@ public partial class MainWindow
             {
                 text = SegaTileExporters.TilesC(name, [bitmap]);
             }
-            else if (CurrentSpriteFormat.PlatformId == "gameboy")
+            else if ((RetroPlatformCatalog.FindBuiltIn(CurrentSpriteFormat.PlatformId) as SourceRetroPlatform)?.ExportTileArt is { } export)
             {
-                text = GameBoyArtExporter.TilesC(name, [bitmap]);
+                text = export(name, [bitmap]);
             }
             else if (CurrentSpriteFormat.PlatformId == "lynx")
             {

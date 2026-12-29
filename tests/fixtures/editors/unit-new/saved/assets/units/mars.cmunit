@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "spriteSet": "mars.cmsprites",
+  "cellSize": 8,
+  "units": [
+    {
+      "id": "unit1",
+      "dataRef": "",
+      "width": 1,
+      "height": 1,
+      "members": 1,
+      "layers": []
+    }
+  ]
+}

@@ -36,10 +36,8 @@ public interface IDesignerPlatform : IRetroPlatform
 /// <summary>Finds the designer platform of a project.</summary>
 public static class DesignerPlatforms
 {
-    private static readonly RetroPlatformCatalog Catalog = RetroPlatformCatalog.CreateDefault();
-
     public static IDesignerPlatform For(string platformId) =>
-        Catalog.Get(platformId) as IDesignerPlatform ??
+        RetroPlatformCatalog.BuiltIn.Get(platformId) as IDesignerPlatform ??
         throw new ArgumentException($"Platform '{platformId}' has no visual designer.", nameof(platformId));
 
     public static IDesignerPlatform For(StudioProject project)

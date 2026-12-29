@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Assets;
 
 namespace ClassicMacIde.App;
@@ -99,21 +100,25 @@ public partial class MainWindow
         }
 
         _paletteTab.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        var modes = AssetPlatformId switch
-        {
-            // An ST has 3 bits per gun; the STE modes are offered for the STE profiles only, and first.
-            "atari-st" => PaletteCapabilities.All.Where(c => c.ModeId == "atari-st" ||
-                (c.ModeId == "atari-ste" && ClassicMacIde.Core.Platforms.Source.AtariSt.IsSte(AssetHardwareId))).OrderByDescending(c => c.ModeId),
-            "amiga" => PaletteCapabilities.All.Where(c => c.ModeId.StartsWith("amiga", StringComparison.Ordinal)),
-            "dos-x86" => PaletteCapabilities.All.Where(c => c.ModeId is "ega" or "vga"),
-            "mac" => PaletteCapabilities.All.Where(c => c.ModeId == "mac"),
-            "sms" or "gamegear" => PaletteCapabilities.All.Where(c => c.ModeId == AssetPlatformId),
-            "gameboy" => PaletteCapabilities.All.Where(c => c.ModeId == "gbc" && ClassicMacIde.Core.Platforms.Source.GameBoy.IsColor(AssetHardwareId)),
-            _ => [],
-        };
+        var module = RetroPlatformCatalog.FindBuiltIn(AssetPlatformId) as SourceRetroPlatform;
+        var modes = module is { PaletteModes.Count: > 0 }
+            ? module.PaletteModes.Where(mode => mode.HardwareId == AssetHardwareId).Select(mode => mode.Capabilities)
+            : LegacyPaletteModes();
         _paletteModeBox!.ItemsSource = modes.ToArray();
         _paletteModeBox.SelectedIndex = _paletteModeBox.Items.Count > 0 ? (AssetPlatformId == "dos-x86" ? 1 : 0) : -1;
     }
+
+    private IEnumerable<PaletteCapabilities> LegacyPaletteModes() => AssetPlatformId switch
+    {
+        // An ST has 3 bits per gun; the STE modes are offered for the STE profiles only, and first.
+        "atari-st" => PaletteCapabilities.All.Where(c => c.ModeId == "atari-st" ||
+            (c.ModeId == "atari-ste" && ClassicMacIde.Core.Platforms.Source.AtariSt.IsSte(AssetHardwareId))).OrderByDescending(c => c.ModeId),
+        "amiga" => PaletteCapabilities.All.Where(c => c.ModeId.StartsWith("amiga", StringComparison.Ordinal)),
+        "dos-x86" => PaletteCapabilities.All.Where(c => c.ModeId is "ega" or "vga"),
+        "mac" => PaletteCapabilities.All.Where(c => c.ModeId == "mac"),
+        "sms" or "gamegear" => PaletteCapabilities.All.Where(c => c.ModeId == AssetPlatformId),
+        _ => [],
+    };
 
     private void ApplyPaletteMode()
     {
@@ -248,7 +253,9 @@ public partial class MainWindow
                 _paletteModeBox.SelectedIndex = index;
             }
 
-            SetImportedPalette(document.Colors, overrideLegacy: !_readingWorkspace);
+            // Opening the colours the artwork already has changes nothing.
+            if (!document.Colors.SequenceEqual(_spriteDataset.Palette))
+                SetImportedPalette(document.Colors, overrideLegacy: !_readingWorkspace);
             SelectPaletteEntry(0);
             WorkspaceTabs.SelectedItem = _paletteTab;
             _paletteStatus!.Text = "Loaded " + Path.GetFileName(path);
@@ -260,7 +267,10 @@ public partial class MainWindow
         }
     }
 
-    private string PaletteNativeExtension => CurrentPaletteMode?.ModeId switch
+    private string PaletteNativeExtension =>
+        PaletteCapabilities.NativeMode(CurrentPaletteMode?.ModeId)?.Extension ?? LegacyPaletteExtension(CurrentPaletteMode?.ModeId);
+
+    private static string LegacyPaletteExtension(string? modeId) => modeId switch
     {
         "vga" or "ega" => ".dac",
         "mac" => ".clut",
@@ -275,14 +285,13 @@ public partial class MainWindow
             return;
         }
 
-        var bytes = mode.ModeId switch
+        var bytes = PaletteCapabilities.NativeMode(mode.ModeId)?.Encode(_paletteColors) ?? (mode.ModeId switch
         {
             "vga" or "ega" => PaletteCapabilities.ToVgaDacBytes(_paletteColors),
             "mac" => PaletteCapabilities.ToMacClut(_paletteColors),
             "sms" or "gamegear" => PaletteCapabilities.ToSegaCramBytes(_paletteColors, mode.ModeId),
-            "gbc" => PaletteCapabilities.ToGbcColorBytes(_paletteColors),
             _ => PaletteCapabilities.ToAmigaColorBytes(_paletteColors),
-        };
+        });
         File.WriteAllBytes(path, bytes);
         _paletteStatus!.Text = "Exported " + Path.GetFileName(path);
         RefreshProjectTree();
@@ -304,14 +313,13 @@ public partial class MainWindow
         try
         {
             var bytes = File.ReadAllBytes(path);
-            var colors = mode.ModeId switch
+            var colors = PaletteCapabilities.NativeMode(mode.ModeId)?.Decode(bytes) ?? (mode.ModeId switch
             {
                 "vga" or "ega" => PaletteCapabilities.FromVgaDacBytes(bytes),
                 "mac" => PaletteCapabilities.FromMacClut(bytes),
                 "sms" or "gamegear" => PaletteCapabilities.FromSegaCramBytes(bytes, mode.ModeId),
-                "gbc" => PaletteCapabilities.FromGbcColorBytes(bytes),
                 _ => PaletteCapabilities.FromAmigaColorBytes(bytes),
-            };
+            });
             SetImportedPalette(colors.Take(mode.EntryCount));
             SelectPaletteEntry(0);
             _paletteStatus!.Text = $"Imported {_paletteColors.Count} entries from {Path.GetFileName(path)}";

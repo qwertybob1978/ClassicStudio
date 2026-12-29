@@ -77,6 +77,8 @@ public static class TemplatePreviews
         "mars-conquest", "lantern-reach", "thistle-raid", "crater-duel",
     };
 
+    internal static bool HasGameCapture(string slug) => Games.Contains(slug);
+
     // Captures that exist only outside docs/images/overview (older screenshots in docs/images/games).
     private static readonly Dictionary<(string Game, string Suffix), string> OtherCaptures = new()
     {
@@ -103,10 +105,9 @@ public static class TemplatePreviews
         if (platformId == "c64" && Source.LinkEditions.BaseTemplate(slug) == Source.FordProjectAssets.Id)
             return Source.PortableGameTemplate.IsGraphics(templateId)
                 ? "overview/ford-and-ridge-c64.png" : "overview/ford-and-ridge-c64-text.png";
-        if (platformId == "gameboy")
+        if (Source.SourceRetroPlatform.Find(platformId)?.TemplatePreview is { } preview)
         {
-            // Game Boy captures are the handheld's own screens in docs/images/platforms.
-            return Games.Contains(slug) ? $"platforms/gameboy-{slug}-{(slug == "lucky-reels" ? "title" : "play")}.png" : null;
+            return preview(slug);
         }
         if (slug == "mars-conquest" && platformId == PlatformFamily.UltimateId)
             return "overview/mars-conquest-ultimate-title.png";

@@ -8,7 +8,8 @@ public sealed record PlatformEditorSet(bool Sprites, bool Tiles, bool Flow, bool
 /// <summary>Each platform has its own set of editors (an Amiga project never shows a C64 editor).</summary>
 public static class PlatformEditors
 {
-    public static PlatformEditorSet For(string platformId) => WithPalette(platformId, Base(PlatformFamily.Base(platformId)));
+    public static PlatformEditorSet For(string platformId) =>
+        WithPalette(platformId, Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.EditorSet ?? Base(PlatformFamily.Base(platformId)));
 
     private static PlatformEditorSet WithPalette(string platformId, PlatformEditorSet set) =>
         set with { Palette = Assets.PaletteCapabilities.For(platformId).CanEditColors };
@@ -30,7 +31,6 @@ public static class PlatformEditors
         "msx" => new(Sprites: true, Tiles: true, Flow: true),
         "nes" or "megadrive" => new(Sprites: true, Tiles: true, Flow: false),
         "sms" or "gamegear" => new(Sprites: true, Tiles: true, Flow: false),
-        "gameboy" => new(Sprites: true, Tiles: true, Flow: false),
         "lynx" => new(Sprites: true, Tiles: true, Flow: false),
         _ => new(Sprites: false, Tiles: false, Flow: true),
     };

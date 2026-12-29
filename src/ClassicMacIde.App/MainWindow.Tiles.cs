@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Testing;
 
 namespace ClassicMacIde.App;
@@ -15,12 +16,7 @@ namespace ClassicMacIde.App;
 /// </summary>
 public partial class MainWindow
 {
-    private sealed record TileFormat(string PlatformId, string Name, int TileWidth, int TileHeight, int Colors, int Columns, int Rows, RetroPalette Palette)
-    {
-        public override string ToString() => Name;
-    }
-
-    private static readonly TileFormat[] TileFormats =
+    private static readonly TileEditorFormat[] TileFormats =
     [
         new("c64", "C64 characters 8x8 (hires)", 8, 8, 2, 40, 25, RetroPalette.Commodore64),
         new("c64", "C64 characters 4x8 (multicolor)", 4, 8, 4, 40, 25, RetroPalette.Commodore64),
@@ -33,7 +29,6 @@ public partial class MainWindow
         new("nes", "NES pattern tiles 8x8 (3 colours and background)", 8, 8, 16, 32, 30, RetroPalette.NesGame),
         new("sms", "Master System tiles 8x8 (16 colours)", 8, 8, 16, 32, 24, RetroPalette.MasterSystemGame),
         new("gamegear", "Game Gear tiles 8x8 (16 colours)", 8, 8, 16, 20, 18, RetroPalette.GameGearGame),
-        new("gameboy", "Game Boy tiles 8x8 (4 shades)", 8, 8, 4, 20, 18, RetroPalette.GameBoy),
         new("lynx", "Lynx tiles 8x8 (15 colours and clear)", 8, 8, 16, 32, 24, RetroPalette.LynxGame),
         new("portable", ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat, 8, 8, 16, 12, 8, RetroPalette.Commodore64),
     ];
@@ -151,7 +146,7 @@ public partial class MainWindow
         ApplyPlatformEditors();
     }
 
-    private TileFormat CurrentTileFormat => (TileFormat)_tileFormatBox!.SelectedItem;
+    private TileEditorFormat CurrentTileFormat => (TileEditorFormat)_tileFormatBox!.SelectedItem;
 
     private string TileName => System.Text.RegularExpressions.Regex.IsMatch(_tileNameBox!.Text, "^[A-Za-z_][A-Za-z0-9_]*$") ? _tileNameBox.Text : "tiles1";
 
@@ -174,6 +169,7 @@ public partial class MainWindow
 
         if (_legacyTileSet is not null || DatasetTiles.Items(_spriteDataset).Length != 0) return;
         var format = CurrentTileFormat;
+        DetachWorkspaceAsset(TileMapAsset);
         _tileSet = new TileSet(format.TileWidth, format.TileHeight, format.Colors, 64);
         _tileMap = new TileMap(format.Columns * (_tileLevelBox!.IsChecked == true ? 3 : 1), format.Rows);
         BindTileModel();
@@ -199,7 +195,7 @@ public partial class MainWindow
 
     private void BindTileModel()
     {
-        var palette = _editingLegacyTiles && _tileFormatBox?.SelectedItem is TileFormat format ? format.Palette : WorkspaceArtPalette;
+        var palette = _editingLegacyTiles && _tileFormatBox?.SelectedItem is TileEditorFormat format ? format.Palette : WorkspaceArtPalette;
         _tileStrip!.Palette = palette;
         _tileStrip.Columns = Math.Max(4, 280 / (int)(TileDrawing.TileDrawWidth(_tileSet, _tileStrip.Scale) + 2));
         _tileStrip.Tiles = _tileSet;
@@ -248,7 +244,7 @@ public partial class MainWindow
         {
             using var document = System.Text.Json.JsonDocument.Parse(ReadWorkspaceAsset(path, EditorIds.Tiles));
             var formatName = document.RootElement.GetProperty("Format").GetString();
-            var format = _tileFormatBox!.Items.OfType<TileFormat>().FirstOrDefault(item => item.Name == formatName);
+            var format = _tileFormatBox!.Items.OfType<TileEditorFormat>().FirstOrDefault(item => item.Name == formatName);
             if (format is null)
             {
                 throw new InvalidDataException("This tile format is unavailable on the active platform.");
@@ -267,11 +263,12 @@ public partial class MainWindow
             _tileFormatBox.SelectedItem = format;
             _legacyTileSet = tiles;
             _editingLegacyTiles = !_readingWorkspace;
+            DetachWorkspaceAsset(TileMapAsset);
             _tileSet = tiles;
             _tileMap = map;
             BindTileModel();
             TrackWorkspaceAsset(path, EditorIds.Tiles, () => System.Text.Json.JsonSerializer.Serialize(
-                new { Format = format.Name, Tiles = (_legacyTileSet ?? tiles).ToJson(), Map = _tileMap.ToJson() }));
+                new { Format = format.Name, Tiles = (_legacyTileSet ?? tiles).ToJson(), Map = OpenMapPath is null ? _tileMap.ToJson() : _heldTilesMap }));
             _tileStatus!.Text = "Loaded " + Path.GetFileName(path);
         }
         catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or FormatException or KeyNotFoundException or InvalidOperationException or ArgumentException or OverflowException)
@@ -295,10 +292,10 @@ public partial class MainWindow
             var msx = CurrentTileFormat.PlatformId == "msx";
             var nes = CurrentTileFormat.PlatformId == "nes";
             var sega = Core.Platforms.Source.Sega.Includes(CurrentTileFormat.PlatformId);
-            var gameBoy = CurrentTileFormat.PlatformId == "gameboy";
+            var export = (RetroPlatformCatalog.FindBuiltIn(CurrentTileFormat.PlatformId) as SourceRetroPlatform)?.ExportTileArt;
             var lynx = CurrentTileFormat.PlatformId == "lynx";
             var megaDrive = CurrentTileFormat.PlatformId == "megadrive";
-            var characters = msx || nes || sega || gameBoy || lynx || megaDrive ? [] : format == ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat
+            var characters = msx || nes || sega || export is not null || lynx || megaDrive ? [] : format == ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat
                 ? Enumerable.Range(0, _tileSet.Count).SelectMany(i => AssetExporters.ToChunky(_tileSet[i])).ToArray()
                 : format.StartsWith("C64", StringComparison.Ordinal) ? TileExporters.ToCommodore64Charset(_tileSet)
                 : format.StartsWith("Apple", StringComparison.Ordinal) ? TileExporters.ToAppleHiResShapes(_tileSet)
@@ -316,8 +313,8 @@ public partial class MainWindow
                 ? MegaDriveArtExporter.TilesC(name, [.. Enumerable.Range(0, _tileSet.Count).Select(i => _tileSet[i])])
                 : nes
                 ? NesSpriteExporters.TilesC(name, [.. Enumerable.Range(0, _tileSet.Count).Select(i => _tileSet[i])])
-                : gameBoy
-                ? GameBoyArtExporter.TilesC(name, [.. Enumerable.Range(0, _tileSet.Count).Select(i => _tileSet[i])])
+                : export is not null
+                ? export(name, [.. Enumerable.Range(0, _tileSet.Count).Select(i => _tileSet[i])])
                 : msx
                 ? MsxSpriteExporters.TilesC(name, [.. Enumerable.Range(0, _tileSet.Count).Select(i => _tileSet[i])], format.StartsWith("MSX2", StringComparison.Ordinal))
                 : AssetExporters.ToCArray(name + "_chars", characters, 8));
@@ -380,12 +377,13 @@ public partial class MainWindow
         var layout = ComputeEditorLayout();
         _editorLayout = layout;
         _changingDatasetFrame = true;
-        _spriteFormatBox!.ItemsSource = SpriteFormats.Where(format => format.PlatformId == platformId ||
-            (format.PlatformId == "portable" && layout.Sprites)).ToArray();
+        var module = RetroPlatformCatalog.FindBuiltIn(platformId) as SourceRetroPlatform;
+        _spriteFormatBox!.ItemsSource = (module?.SpriteFormats ?? []).Concat(SpriteFormats.Where(format => format.PlatformId == platformId ||
+            (format.PlatformId == "portable" && layout.Sprites))).ToArray();
         _spriteFormatBox.SelectedIndex = _spriteFormatBox.Items.Count > 0 ? 0 : -1;
         _changingDatasetFrame = false;
-        _tileFormatBox!.ItemsSource = TileFormats.Where(format => format.PlatformId == platformId ||
-            (format.PlatformId == "portable" && layout.Tiles)).ToArray();
+        _tileFormatBox!.ItemsSource = (module?.TileFormats ?? []).Concat(TileFormats.Where(format => format.PlatformId == platformId ||
+            (format.PlatformId == "portable" && layout.Tiles))).ToArray();
         _tileFormatBox.SelectedIndex = _tileFormatBox.Items.Count > 0 ? 0 : -1;
         ApplyPaletteEditor(layout.Palette);
         ApplyDataEditor();
@@ -466,8 +464,8 @@ public partial class MainWindow
                     return $"{id}: wrong editor tabs visible.";
                 }
 
-                if (_spriteFormatBox!.Items.Cast<SpriteFormat>().Any(format => format.PlatformId != AssetPlatformId && format.PlatformId != "portable")
-                    || _tileFormatBox!.Items.Cast<TileFormat>().Any(format => format.PlatformId != AssetPlatformId && format.PlatformId != "portable"))
+                if (_spriteFormatBox!.Items.Cast<SpriteEditorFormat>().Any(format => format.PlatformId != AssetPlatformId && format.PlatformId != "portable")
+                    || _tileFormatBox!.Items.Cast<TileEditorFormat>().Any(format => format.PlatformId != AssetPlatformId && format.PlatformId != "portable"))
                 {
                     return $"{id}: formats of another platform are offered.";
                 }

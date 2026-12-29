@@ -58,9 +58,13 @@ public sealed record PaletteCapabilities(
         new("amiga-aga", "Amiga AGA", PaletteKind.CustomClut, 8, 256, 16777216, true, "24-bit palette, 256 entries; per-scanline changes via the Copper. HAM8 reaches 262144 colours."),
         new("atari-st", "Atari ST", PaletteKind.CustomClut, 3, 16, 512, true, "16 of 512 colours (3 bits per gun) in low resolution; the registers can be reloaded per scanline."),
         new("atari-ste", "Atari STE", PaletteKind.CustomClut, 4, 16, 4096, true, "16 of 4096 colours (4 bits per gun) in low resolution."),
-        new("gbc", "Game Boy Color", PaletteKind.CustomClut, 5, 32, 32768, false, "15-bit palettes of four colours: the build groups each tile's colours into up to 7 background and 8 sprite palettes."),
+        .. Platforms.Source.SourceRetroPlatform.RegisteredPaletteModes.Select(mode => mode.Capabilities),
         new("mac", "Macintosh Color QuickDraw", PaletteKind.CustomClut, 8, 256, 16777216, false, "CLUT with 8-bit-per-channel entries (stored as 16-bit in a clut resource)."),
     ];
+
+    /// <summary>Finds the module's binary codec for a palette document's mode.</summary>
+    public static PlatformPaletteMode? NativeMode(string? modeId) =>
+        Platforms.Source.SourceRetroPlatform.RegisteredPaletteModes.FirstOrDefault(mode => mode.Capabilities.ModeId == modeId);
 
     /// <summary>Capabilities for a project platform id, optionally refined by a mode id.</summary>
     public static PaletteCapabilities For(string platformId, string? modeId = null)

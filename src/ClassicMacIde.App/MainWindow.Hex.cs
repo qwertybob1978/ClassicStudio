@@ -416,7 +416,7 @@ public partial class MainWindow
         {
             _hexNameBox, _hexGridBox, _hexColumnsBox, _hexRowsBox,
             Make("New map", (_, _) => NewHexMap()),
-            Make("Sample", (_, _) => LoadHexMap(HexMapSamples.Wargame20x15())),
+            Make("Sample", (_, _) => { LoadHexMap(HexMapSamples.Wargame20x15()); TrackNewHexMap(); }),
             Make("Save", SaveHex_Click), Make("Load", LoadHex_Click), Make("Export C", ExportHex_Click), Make("Check", CheckHex_Click),
             Label("Tool"), _hexToolBox, Label("Terrain"), _hexTerrainBox, Label("Unit"), _hexUnitBox, Label("Side"), _hexSideBox,
             Label("Scenario"), _hexScenarioBox, Make("Add scenario", (_, _) => AddHexScenario()),
@@ -488,6 +488,8 @@ public partial class MainWindow
         try
         {
             _openStrategyMapPath = null;
+            DetachWorkspaceAsset(EditorIds.Hex);
+            _hexMap = map;
             if (_hexMap.Scenarios.Count == 0)
             {
                 _hexMap.Scenarios.Add(new Scenario { Name = "Scenario 1" });
@@ -536,7 +538,11 @@ public partial class MainWindow
         map.Terrain.Add(new TerrainType { Name = "Forest", Glyph = "f", Defence = 25, MoveCosts = [2] });
         map.UnitTypes.Add(new UnitType { Name = "Infantry", Glyph = "I" });
         LoadHexMap(map);
+        TrackNewHexMap();
     }
+
+    /// <summary>A map that came from no file is saved under its own name.</summary>
+    private void TrackNewHexMap() => TrackNewAsset(_hexMap.Name, HexMap.FileExtension, EditorIds.Hex, () => _hexMap.ToJson());
 
     private void AddHexScenario()
     {
@@ -591,7 +597,7 @@ public partial class MainWindow
         WorkspaceTabs.SelectedItem = _hexTab;
         try
         {
-            var map = HexMap.Load(path);
+            var map = HexMap.FromJson(ReadWorkspaceAsset(path, EditorIds.Hex));
             var problems = map.Validate();
             if (problems.Count != 0)
             {
@@ -599,6 +605,7 @@ public partial class MainWindow
             }
             LoadHexMap(map);
             _openStrategyMapPath = path;
+            TrackWorkspaceAsset(path, EditorIds.Hex, () => _hexMap.ToJson());
             _hexStatus!.Text = "Loaded " + Path.GetFileName(path);
         }
         catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException)
@@ -624,6 +631,7 @@ public partial class MainWindow
         if ((_openStrategyMapPath ?? HexPath(HexMap.FileExtension)) is { } path)
         {
             _hexMap.Save(path);
+            MarkAssetSaved(path, EditorIds.Hex, () => _hexMap.ToJson());
             _hexStatus!.Text = "Saved " + Path.GetFileName(path);
             RefreshProjectTree();
         }

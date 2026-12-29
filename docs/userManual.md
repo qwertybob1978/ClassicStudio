@@ -1117,6 +1117,9 @@ Tiles shows the tiles from the workspace's sprite dataset. **Game tiles** return
 legacy map. **Legacy map** opens the working map from an imported `*.tiles.json` file. Expedition games still
 read those legacy maps. Use **Import .tiles.json** or **Export .tiles.json** to exchange them.
 
+Double-click a `.cmmap` file (the Level Generator writes them) to open that map. Painting or **Clear map** marks the
+Tiles tab with an asterisk, and saving the project writes the map back to its file.
+
 ### Tile matrix and test view
 
 1. Open a game with sprite art and select **Tiles**. Use the zoom slider to browse the matrix from 1? to 8?.
@@ -1131,6 +1134,9 @@ read those legacy maps. Use **Import .tiles.json** or **Export .tiles.json** to 
    area. The grid is optional. The test matrix is a scratch view.
 5. Save the project. An asterisk on an art tab indicates unsaved changes in the shared dataset. **Undo art** and
    **Redo art** remain available after saving. Recovery copies of modified assets are written to `build/asset-recovery`.
+
+Every asset editor marks its tab with an asterisk as soon as an edit is done (on releasing the mouse button or the
+key), and the mark goes away when the project is saved.
 
 ### Editing a level
 
@@ -1159,6 +1165,8 @@ read those legacy maps. Use **Import .tiles.json** or **Export .tiles.json** to 
 On machines with programmable colours, select an entry and edit its RGB channels. Sprites and Tiles preview the
 same palette immediately. Save the project to store it in the sprite dataset. Use palette import and export commands
 to exchange `.cmspal` and native palette files.
+Opening a palette whose colours the artwork already has changes nothing. One with other colours replaces the
+artwork's palette and marks the art tabs with an asterisk until the project is saved.
 
 ### Animation
 
@@ -1173,7 +1181,10 @@ points, scrub or play the simulation on the timeline, and export the tables (`as
 
 ### Map strategy
 
-Hex or province maps for the strategy game.
+Hex or province maps for the strategy game. Opening a `.cmhex` file, choosing **New** or **Sample** makes that map
+the one you edit, export and save. A change marks the tab with an asterisk; saving the project writes it, as does the
+editor's own **Save** button. A new or sample map is saved under its name in `assets/data`, with a number added when a
+file of that name exists.
 
 ### Rules
 
@@ -1799,12 +1810,14 @@ for display limits and controls.
 1. Open **Tech tree** or double-click the project's **mars.cmtech** file. Select a node to see its cost, build time and mission availability.
 2. Drag **Unlocks** from a prerequisite to the receiving node's **AND** or **OR** port. Use **Produces** to connect a unit to its factory or barracks.
 3. Drag nodes to rearrange the diagram or choose **Auto-layout**. Use **Validate** to check for cycles, missing producers and unreachable entries, then **Save** and build.
+Changes to the tree mark its tab with an asterisk, and saving the project writes them like **Save** does.
 
 ### Assembling a unit
 
 1. Open **Units** or double-click **mars.cmunit**. Select a blueprint and set its tile footprint and squad size.
 2. Choose **Add layer**, pick a sprite from the artwork, and enter its X and Y offset. Use the preview frame slider to check how the layers line up.
 3. Choose **Validate** and **Save**. Open a mission in **Level** and choose the unit in the object dialog. Set **side** to **0** for the Aurelian force or **1** for the Syndicate.
+Changes to blueprints mark the tab with an asterisk, and saving the project writes them like **Save** does.
 
 Each real-time game opens the editors that fit it (Window > Editors changes that):
 

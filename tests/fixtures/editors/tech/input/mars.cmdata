@@ -1,0 +1,30 @@
+{
+  "Format": "cmdata",
+  "Version": 1,
+  "Enums": [],
+  "Tables": [
+    {
+      "Name": "structures",
+      "KeyColumn": null,
+      "Columns": [
+        {
+          "Name": "id",
+          "Type": "String",
+          "Min": null,
+          "Max": null,
+          "StringLength": 16,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        }
+      ],
+      "Rows": [
+        [
+          "castrum"
+        ]
+      ]
+    }
+  ]
+}

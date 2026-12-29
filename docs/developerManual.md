@@ -199,6 +199,23 @@ the shared widget generator and links to the Macintosh and Amiga drivers.
 | `Tooling/` | Git and static analysis |
 | `Video/` | Recording of games and tracker videos |
 
+### Add a platform module
+
+Use [Game Boy](../src/ClassicMacIde.Core/Platforms/Source/GameBoy.cs) as the example for a source platform.
+Keep its metadata and project behavior together and register one module in `RetroPlatformCatalog.CreateDefault`.
+The wizard reads its versions, hardware and templates. Runtime callers use `RetroPlatformCatalog.FindBuiltIn`
+with the stored platform ID. Keep IDs stable for project and asset files.
+
+1. Extend `SourceRetroPlatform` with the platform's hardware and target profiles. Override the template and
+   source refresh hooks for platform-specific files. The shared project wrapper still handles the common template processing.
+2. Attach an `ISourceBuildPlanner` for the toolchain. The shared planner discovers sources and reports missing
+   source files. The toolchain strategy supplies its program path, commands, tool diagnostics and post-build actions.
+3. Declare the module's editor layout and its asset formats, palette modes, sound profile and tool definitions as
+   data. Supply a workspace detector or a format encoder where those capabilities need behavior. The shell reads
+   the same module data when it sets up the editors and export commands.
+4. Verify the wizard, editor and toolchain paths for each hardware profile. Compare the project and build-plan
+   snapshots, and lower the architecture comparison limit when the migration removes platform ID comparisons.
+
 ### Build plan execution
 
 `ClassicMacIde.Core.Building` executes the `SourceBuildPlan` used by the IDE and the project matrix. Callers check
@@ -565,6 +582,34 @@ redo, copy/delete/reorder, profile and emulator availability, zoom), and exits 0
 or 1. On failure the reason is written to `smoke-test.log` in the newest
 `%TEMP%\cms-smoke-*` directory. Setting `CLASSICSTUDIO_SMOKE_SHOT=<file.png>`
 also saves a screenshot of the main window.
+
+**Editor records.** A plain `--smoke-test` run from a checkout also runs
+`EditorSafetyNet`, the safety net for changes to the asset editors. For every
+asset type the IDE opens (and for the flow graph) it copies the sample from
+`tests/fixtures/editors/<case>/input/` into a temporary project, opens it, saves
+the workspace without an edit, clicks the editor's export button, makes one edit
+with one of the editor's buttons and saves the workspace. Editors with their own
+**Save** button then make a second edit and use it; a case with no file opens what
+the editor starts with. It records which tabs were marked
+changed, which files each step wrote, and their content; the runtime libraries
+(`retro_*`) are listed by name only. `tests/fixtures/editors/layout/` holds the
+editor tab order and dock ids of an application, a source application, a game
+and a sound project. Any difference fails the smoke test and names the files;
+the new ones are kept in `%TEMP%\cms-smoke-*\editor-net\actual`.
+
+The records describe what the IDE does today, including normalisations (Sound
+fills in the chip, the card and each instrument's chip settings, which are written
+only with a real change; Sprites adds default tile properties).
+When a change
+is intended, set `CMS_UPDATE_EDITOR_RECORDS=1`, run the smoke test and review
+the diff of `tests/fixtures/editors`. `CLASSICSTUDIO_SMOKE_EDITORS_ONLY=1` skips
+the other checks. The records are compared byte for byte (`-text` in
+`.gitattributes`). The check does not run when a project is passed on the command
+line or in an installed IDE, which has no records.
+
+A new asset type gets a case in `EditorSafetyNet.Cases`; its sample is created by
+the first update run. The check finds buttons by their text or accessible name,
+so an editor can move out of `MainWindow` without changing the records.
 
 **Source layout.** The main window is a partial class split by topic:
 `MainWindow.xaml.cs` (state, constructor, window title), `.Project`, `.Editor`,
@@ -1095,7 +1140,9 @@ and flags. Sprite names remain stable keys for engine exports and animation refe
 set from frames of common dimensions and colour count. The editor remaps the art indices in loaded levels on tile
 reorder or removal. Legacy expedition maps continue to keep their engine-specific map and tile IDs in `*.tiles.json`.
 Project save writes changed documents and refreshes the generated headers used by the workspace. The recovery timer
-copies modified assets into the project's ignored `build/asset-recovery` folder.
+copies modified assets into the project's ignored `build/asset-recovery` folder. Editors do not report their edits:
+after each mouse release, key release (outside the code editor) or drop, the window compares the tracked documents
+with their saved text once, when idle, and marks the changed tabs. A new editor only needs to track its document.
 
 ### Rules, Scene, Track and Charset editors
 

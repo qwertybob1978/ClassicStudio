@@ -193,12 +193,22 @@ public static class GameWorkspace
     /// </summary>
     public static string EnsureAssetPath(string assetsDirectory, string fileName)
     {
-        if (AssetFolderFor(fileName) is { } folder && Directory.Exists(Path.Combine(assetsDirectory, DataFolder[(AssetsFolder.Length + 1)..])))
+        var path = AssetPathFor(assetsDirectory, fileName);
+        if (Path.GetDirectoryName(path) is { } folder && !Directory.Exists(folder)) Directory.CreateDirectory(folder);
+        return path;
+    }
+
+    /// <summary>Where <see cref="EnsureAssetPath"/> puts a file, without creating any folder.</summary>
+    public static string AssetPathFor(string assetsDirectory, string fileName)
+    {
+        if (AssetFolderFor(fileName) is not { } folder || !Directory.Exists(Path.Combine(assetsDirectory, DataFolder[(AssetsFolder.Length + 1)..])))
         {
-            Directory.CreateDirectory(Path.Combine(assetsDirectory, folder[(AssetsFolder.Length + 1)..]));
+            return ResolveAssetPath(assetsDirectory, fileName);
         }
 
-        return ResolveAssetPath(assetsDirectory, fileName);
+        var inside = Path.Combine(assetsDirectory, folder[(AssetsFolder.Length + 1)..], fileName);
+        var flat = Path.Combine(assetsDirectory, fileName);
+        return !File.Exists(inside) && File.Exists(flat) ? flat : inside;
     }
 
     /// <summary>Finds an asset file by name: its assets folder first, then the source folder (older projects).</summary>

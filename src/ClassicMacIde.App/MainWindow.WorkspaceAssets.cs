@@ -1,16 +1,31 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
+using ICSharpCode.AvalonEdit.Editing;
 
 namespace ClassicMacIde.App;
 
 public partial class MainWindow
 {
-    private sealed record ArtState(string Dataset, string Map, string? LegacyTiles, object? Levels);
+    // Hooks of the editor safety net (EditorSafetyNet).
+    internal DockWorkspace DockForSmoke => WorkspaceTabs;
+    internal string StatusForSmoke => StatusText.Text;
+    internal bool SaveProjectForSmoke() => SaveCurrentProject();
+    internal void RefreshDirtyForSmoke() => RefreshWorkspaceDirty();
+    internal void WriteRecoveryForSmoke() => WriteAssetRecovery();
+
+    /// <summary>What the workspace would save for an asset it tracks, or null.</summary>
+    internal string? AssetTextForSmoke(string path) =>
+        _workspaceAssets.TryGetValue(path, out var asset) ? asset.Read()
+        : _workspaceSprites.TryGetValue(path, out var sprites) ? sprites.ToJson()
+        : _levelFiles.FirstOrDefault(level => string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase))?.Document.ToJson();
+
+    private sealed record ArtState(string Dataset, string Map, string? MapPath, string? LegacyTiles, object? Levels);
     private sealed record WorkspaceAsset(string Editor, string Saved, Func<string> Read);
     private readonly Dictionary<string, SpriteDataset> _workspaceSprites = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _savedArt = new(StringComparer.OrdinalIgnoreCase);
@@ -23,6 +38,14 @@ public partial class MainWindow
     private string? _emptyArtBaseline;
     private (string Editor, string Path, string Contents)? _previousAsset;
 
+    // The Tiles editor works on two documents at once: its tile set and, when a .cmmap is open, that map.
+    private const string TileMapAsset = EditorIds.Tiles + ".map";
+
+    /// <summary>The map of a .tiles.json set aside while the Tiles editor shows a .cmmap.</summary>
+    private string _heldTilesMap = "";
+
+    private string? OpenMapPath => _activeAsset.GetValueOrDefault(TileMapAsset);
+
     partial void CaptureLevelArtState(ref object? snapshot);
     partial void RestoreLevelArtState(object? snapshot);
     partial void LoadWorkspaceLevels(IEnumerable<string> paths, List<string> errors);
@@ -33,7 +56,7 @@ public partial class MainWindow
     {
         object? snapshot = null;
         CaptureLevelArtState(ref snapshot);
-        return new(_spriteDataset.ToJson(), _tileMap.ToJson(), _legacyTileSet?.ToJson(), snapshot);
+        return new(_spriteDataset.ToJson(), _tileMap.ToJson(), OpenMapPath, _legacyTileSet?.ToJson(), snapshot);
     }
 
     private void RecordArt()
@@ -60,7 +83,8 @@ public partial class MainWindow
         var state = from.Pop();
         _spriteDataset = SpriteDataset.FromJson(state.Dataset);
         if (_loadedSpritesPath is { } path) _workspaceSprites[path] = _spriteDataset;
-        _tileMap = TileMap.FromJson(state.Map);
+        // A step taken while another map was open must not put that map into this one's file.
+        if (string.Equals(state.MapPath, OpenMapPath, StringComparison.OrdinalIgnoreCase)) _tileMap = TileMap.FromJson(state.Map);
         _legacyTileSet = state.LegacyTiles is { } legacy ? TileSet.FromJson(legacy) : null;
         _editingSprite = null;
         RestoreLevelArtState(state.Levels);
@@ -163,10 +187,15 @@ public partial class MainWindow
             _readingWorkspace = false;
             WorkspaceTabs.SelectedItem = front;
         }
+
+        TrackNewAsset("mars", TechDocument.FileExtension, EditorIds.Tech, () => _tech.ToJson());
+        TrackNewAsset("mars", UnitDocument.FileExtension, EditorIds.Unit, () => _unit.ToJson());
+        TrackNewHexMap();
         if (errors.Count != 0) StatusText.Text = string.Join(" | ", errors);
         RefreshWorkspaceDirty();
         _assetRecovery ??= new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background,
             (_, _) => WriteAssetRecovery(), Dispatcher);
+        WatchForEdits();
 
         void Load(string path, Action action)
         {
@@ -199,6 +228,43 @@ public partial class MainWindow
         _activeAsset[editor] = path;
     }
 
+    /// <summary>Keeps the unsaved contents of an editor's open asset before the editor shows another document.</summary>
+    private void DetachWorkspaceAsset(string editor)
+    {
+        if (!_activeAsset.Remove(editor, out var path) || !_workspaceAssets.TryGetValue(path, out var asset)) return;
+        var contents = asset.Read();
+        _workspaceAssets[path] = asset with { Read = () => contents };
+    }
+
+    /// <summary>
+    /// Tracks a document that has no file yet, so that editing it marks the tab and the workspace save writes it. An
+    /// existing file is never taken over: the document gets a numbered name instead.
+    /// </summary>
+    private void TrackNewAsset(string stem, string extension, string editor, Func<string> read)
+    {
+        if (_readingWorkspace || _activeAsset.ContainsKey(editor) || AssetsDirectory is not { } directory) return;
+        var path = GameWorkspace.AssetPathFor(directory, stem + extension);
+        for (var number = 2; File.Exists(path) || _workspaceAssets.ContainsKey(path); number++)
+            path = GameWorkspace.AssetPathFor(directory, stem + number + extension);
+        _workspaceAssets[path] = new(editor, read(), read);
+        _activeAsset[editor] = path;
+    }
+
+    /// <summary>After an editor's own Save button: the file now holds the document, and the editor works on it.</summary>
+    private void MarkAssetSaved(string path, string editor, Func<string> read)
+    {
+        if (_activeAsset.TryGetValue(editor, out var active) && !string.Equals(active, path, StringComparison.OrdinalIgnoreCase))
+        {
+            // A document that never had a file is this one under its new name.
+            if (File.Exists(active)) DetachWorkspaceAsset(editor);
+            else _workspaceAssets.Remove(active);
+        }
+
+        _workspaceAssets[path] = new(editor, read(), read);
+        _activeAsset[editor] = path;
+        RefreshWorkspaceDirty();
+    }
+
     private Dictionary<string, string> WorkspaceWrites()
     {
         var writes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -228,6 +294,39 @@ public partial class MainWindow
         catch (Exception error) when (AssetFileError(error)) { return true; }
     }
 
+    private bool _watchingForEdits;
+    private bool _dirtyRefreshPending;
+
+    /// <summary>
+    /// Marks a changed tab as soon as the input that changed it is over, so no editor has to ask for it. The input
+    /// manager also sees floating panes and dialogs. Typing in the code editor is left out: it edits no asset.
+    /// </summary>
+    private void WatchForEdits()
+    {
+        if (_watchingForEdits) return;
+        _watchingForEdits = true;
+        ProcessInputEventHandler watch = (_, e) =>
+        {
+            var routed = e.StagingItem.Input.RoutedEvent;
+            if (routed == Mouse.MouseUpEvent || routed == Keyboard.KeyUpEvent && Keyboard.FocusedElement is not TextArea)
+                ScheduleDirtyRefresh();
+        };
+        InputManager.Current.PostProcessInput += watch;
+        AddHandler(DragDrop.DropEvent, new DragEventHandler((_, _) => ScheduleDirtyRefresh()), handledEventsToo: true);
+        Closed += (_, _) => InputManager.Current.PostProcessInput -= watch;
+    }
+
+    private void ScheduleDirtyRefresh()
+    {
+        if (_dirtyRefreshPending || ProjectFolder is null) return;
+        _dirtyRefreshPending = true;
+        Dispatcher.BeginInvoke(() =>
+        {
+            _dirtyRefreshPending = false;
+            RefreshWorkspaceDirty();
+        }, DispatcherPriority.ContextIdle);
+    }
+
     private void RefreshWorkspaceDirty()
     {
         if (_readingWorkspace) return;
@@ -237,10 +336,11 @@ public partial class MainWindow
             var art = writes.Keys.Any(path => path.EndsWith(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase));
             WorkspaceTabs.SetDirty(EditorIds.Sprites, art);
             WorkspaceTabs.SetDirty(EditorIds.Palette, art);
-            WorkspaceTabs.SetDirty(EditorIds.Tiles, art || writes.Keys.Any(path => path.EndsWith(".tiles.json", StringComparison.OrdinalIgnoreCase)));
+            WorkspaceTabs.SetDirty(EditorIds.Tiles, art || writes.Keys.Any(path => path.EndsWith(".tiles.json", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".cmmap", StringComparison.OrdinalIgnoreCase)));
             WorkspaceTabs.SetDirty(EditorIds.Level, _deletedLevels.Count != 0 || writes.Keys.Any(path => path.EndsWith(".cmlevel", StringComparison.OrdinalIgnoreCase)));
             foreach (var group in _workspaceAssets.GroupBy(asset => asset.Value.Editor))
-                if (group.Key != EditorIds.Tiles) WorkspaceTabs.SetDirty(group.Key, group.Any(asset => writes.ContainsKey(asset.Key)));
+                if (group.Key is not (EditorIds.Tiles or TileMapAsset)) WorkspaceTabs.SetDirty(group.Key, group.Any(asset => writes.ContainsKey(asset.Key)));
         }
         catch (Exception error) when (AssetFileError(error))
         {

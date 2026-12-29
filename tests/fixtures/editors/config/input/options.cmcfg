@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "name": "options",
+  "players": {
+    "min": 1,
+    "max": 2,
+    "mode": "shared"
+  },
+  "actions": [
+    {
+      "id": "up"
+    },
+    {
+      "id": "down"
+    },
+    {
+      "id": "fire"
+    }
+  ],
+  "bindings": [
+    {
+      "player": 1,
+      "device": "keyboard",
+      "action": "up",
+      "key": "W"
+    },
+    {
+      "player": 1,
+      "device": "keyboard",
+      "action": "down",
+      "key": "S"
+    },
+    {
+      "player": 1,
+      "device": "keyboard",
+      "action": "fire",
+      "key": "SPACE"
+    },
+    {
+      "player": 2,
+      "device": "keyboard",
+      "action": "up",
+      "key": "UP"
+    },
+    {
+      "player": 2,
+      "device": "keyboard",
+      "action": "down",
+      "key": "DOWN"
+    },
+    {
+      "player": 2,
+      "device": "keyboard",
+      "action": "fire",
+      "key": "ENTER"
+    },
+    {
+      "player": 1,
+      "device": "joystick1",
+      "action": "up",
+      "button": 5
+    },
+    {
+      "player": 1,
+      "device": "joystick1",
+      "action": "down",
+      "button": 6
+    },
+    {
+      "player": 1,
+      "device": "joystick1",
+      "action": "fire",
+      "button": 1
+    },
+    {
+      "player": 2,
+      "device": "joystick2",
+      "action": "up",
+      "button": 5
+    },
+    {
+      "player": 2,
+      "device": "joystick2",
+      "action": "down",
+      "button": 6
+    },
+    {
+      "player": 2,
+      "device": "joystick2",
+      "action": "fire",
+      "button": 1
+    }
+  ],
+  "settings": [
+    {
+      "id": "speed",
+      "label": "Speed",
+      "type": "choice",
+      "values": [
+        "Slow",
+        "Normal",
+        "Fast"
+      ],
+      "min": 0,
+      "max": 9,
+      "default": 1
+    },
+    {
+      "id": "points",
+      "label": "Points to win",
+      "type": "number",
+      "values": [
+        "Easy",
+        "Normal",
+        "Hard"
+      ],
+      "min": 1,
+      "max": 9,
+      "default": 5
+    },
+    {
+      "id": "two_players",
+      "label": "Two players",
+      "type": "bool",
+      "values": [
+        "Easy",
+        "Normal",
+        "Hard"
+      ],
+      "min": 0,
+      "max": 9,
+      "default": false
+    }
+  ],
+  "serial": {
+    "enabled": false,
+    "port": 1,
+    "baud": 9600
+  }
+}

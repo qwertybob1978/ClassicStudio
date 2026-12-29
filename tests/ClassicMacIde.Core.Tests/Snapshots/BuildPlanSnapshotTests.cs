@@ -99,7 +99,9 @@ public class BuildPlanSnapshotTests
                 .Append($"missing {string.Join(" | ", plan.Missing)}\n");
 
             // The project folder is new on every run; in a WSL script it appears with forward slashes.
-            return text.ToString().Replace('\\', '/').Replace(work.Name, "{work}");
+            // The inherited search path differs from one shell to the next; only what a plan puts before it counts.
+            var inherited = Environment.GetEnvironmentVariable("PATH")!.Replace('\\', '/');
+            return text.ToString().Replace('\\', '/').Replace(inherited, "{PATH}").Replace(work.Name, "{work}");
         }
         catch (Exception error)
         {

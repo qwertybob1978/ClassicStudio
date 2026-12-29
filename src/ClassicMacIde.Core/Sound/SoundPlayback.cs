@@ -1,4 +1,5 @@
-﻿using ClassicMacIde.Core.Profiles;
+﻿using ClassicMacIde.Core.Platforms.Audio;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Sound;
 
@@ -27,7 +28,10 @@ public sealed record SoundPlaybackAssessment(string IntendedDevice, string Previ
 /// <summary>Decides whether the preview matches the sound hardware a project's platform and sound card are made for.</summary>
 public static class SoundPlaybackAdvisor
 {
-    private static string PlatformName(string platformId) => PlatformFamily.Base(platformId) switch
+    private static string PlatformName(string platformId) =>
+        PlatformAudio.Find(PlatformFamily.Base(platformId))?.DisplayName ?? LegacyPlatformName(platformId);
+
+    private static string LegacyPlatformName(string platformId) => PlatformFamily.Base(platformId) switch
     {
         "c64" or "c128" => "Commodore 64/128",
         "amiga" => "Amiga",
@@ -42,7 +46,6 @@ public static class SoundPlaybackAdvisor
         "sms" => "Sega Master System",
         "gamegear" => "Sega Game Gear",
         "megadrive" => "Sega Mega Drive",
-        "gameboy" => "Game Boy",
         "lynx" => "Atari Lynx",
         _ => platformId,
     };

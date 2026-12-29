@@ -194,7 +194,7 @@ public partial class MainWindow
             File.WriteAllText(path, _trackDocument.ToC(_platform.Id));
             _trackStatus!.Text = "Exported " + Path.GetFileName(path);
             if (_projectFilePath is { } project &&
-                Path.Combine(Path.GetDirectoryName(project)!, _platform.SourceFolderName) is var source &&
+                Path.Combine(Path.GetDirectoryName(project)!, ProjectSourceFolder) is var source &&
                 File.Exists(Path.Combine(source, "race_engine.h")))
             {
                 // A racing game reads its road from src/race_track.h (generic names, limits checked).

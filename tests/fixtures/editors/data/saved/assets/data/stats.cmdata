@@ -1,0 +1,345 @@
+{
+  "Format": "cmdata",
+  "Version": 1,
+  "Enums": [
+    {
+      "Name": "Element",
+      "Members": [
+        "ELEM_NONE",
+        "ELEM_FIRE",
+        "ELEM_ICE",
+        "ELEM_POISON"
+      ]
+    },
+    {
+      "Name": "Answer",
+      "Members": [
+        "ANS_A",
+        "ANS_B",
+        "ANS_C",
+        "ANS_D"
+      ]
+    }
+  ],
+  "Tables": [
+    {
+      "Name": "monsters",
+      "KeyColumn": "id",
+      "Columns": [
+        {
+          "Name": "id",
+          "Type": "String",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "name",
+          "Type": "String",
+          "Min": null,
+          "Max": null,
+          "StringLength": 12,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "hp",
+          "Type": "UInt16",
+          "Min": 1,
+          "Max": 999,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": true,
+          "TypeRange": {}
+        },
+        {
+          "Name": "attack",
+          "Type": "UInt8",
+          "Min": null,
+          "Max": 99,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": true,
+          "TypeRange": {}
+        },
+        {
+          "Name": "element",
+          "Type": "Enum",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": "Element",
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "traits",
+          "Type": "Flags",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [
+            "FLIES",
+            "UNDEAD",
+            "BOSS"
+          ],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "xp",
+          "Type": "Int32",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": true,
+          "TypeRange": {}
+        }
+      ],
+      "Rows": [
+        [
+          "MON_RAT",
+          "Giant Rat",
+          "8",
+          "3",
+          "ELEM_NONE",
+          "",
+          "5"
+        ],
+        [
+          "MON_BAT",
+          "Cave Bat",
+          "6",
+          "4",
+          "ELEM_NONE",
+          "FLIES",
+          "7"
+        ],
+        [
+          "MON_WISP",
+          "Fire Wisp",
+          "14",
+          "7",
+          "ELEM_FIRE",
+          "FLIES",
+          "20"
+        ],
+        [
+          "MON_LICH",
+          "Lich King",
+          "240",
+          "30",
+          "ELEM_ICE",
+          "UNDEAD|BOSS",
+          "500"
+        ],
+        [
+          "",
+          "",
+          "0",
+          "0",
+          "ELEM_NONE",
+          "",
+          "0"
+        ]
+      ]
+    },
+    {
+      "Name": "loot",
+      "KeyColumn": null,
+      "Columns": [
+        {
+          "Name": "monster",
+          "Type": "Reference",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": "monsters",
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "item",
+          "Type": "String",
+          "Min": null,
+          "Max": null,
+          "StringLength": 16,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "gold",
+          "Type": "UInt16",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": true,
+          "TypeRange": {}
+        },
+        {
+          "Name": "rare",
+          "Type": "Bool",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        }
+      ],
+      "Rows": [
+        [
+          "MON_RAT",
+          "Rat Tail",
+          "1",
+          "false"
+        ],
+        [
+          "MON_LICH",
+          "Crown of Frost",
+          "400",
+          "true"
+        ]
+      ]
+    },
+    {
+      "Name": "quiz",
+      "KeyColumn": null,
+      "Columns": [
+        {
+          "Name": "question",
+          "Type": "String",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "a",
+          "Type": "String",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "b",
+          "Type": "String",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "c",
+          "Type": "String",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "d",
+          "Type": "String",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "correct",
+          "Type": "Enum",
+          "Min": null,
+          "Max": null,
+          "StringLength": 0,
+          "EnumName": "Answer",
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": false,
+          "TypeRange": {}
+        },
+        {
+          "Name": "points",
+          "Type": "UInt8",
+          "Min": 1,
+          "Max": 10,
+          "StringLength": 0,
+          "EnumName": null,
+          "TargetTable": null,
+          "FlagNames": [],
+          "IsInteger": true,
+          "TypeRange": {}
+        }
+      ],
+      "Rows": [
+        [
+          "Which CPU powers the C64?",
+          "6502",
+          "6510",
+          "Z80",
+          "68000",
+          "ANS_B",
+          "2"
+        ],
+        [
+          "Which chip is in the Amiga 500?",
+          "Denise",
+          "VIC-II",
+          "Paula",
+          "SID",
+          "ANS_A",
+          "3"
+        ]
+      ]
+    }
+  ]
+}

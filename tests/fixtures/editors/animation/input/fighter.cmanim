@@ -1,0 +1,599 @@
+{
+  "version": 1,
+  "spriteDataset": "fighter.cmsprites",
+  "authoringHz": 60,
+  "characters": [
+    {
+      "name": "fighter",
+      "sprite": "fighter",
+      "initialState": "idle",
+      "states": [
+        {
+          "name": "idle",
+          "loop": true,
+          "frames": [
+            {
+              "spriteFrame": 0,
+              "durationTicks": 8,
+              "offsetX": 0,
+              "offsetY": 0,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                },
+                {
+                  "kind": "ground",
+                  "x": 8,
+                  "y": 46,
+                  "width": 16,
+                  "height": 2
+                }
+              ],
+              "attack": null
+            },
+            {
+              "spriteFrame": 1,
+              "durationTicks": 8,
+              "offsetX": 0,
+              "offsetY": 0,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                },
+                {
+                  "kind": "ground",
+                  "x": 8,
+                  "y": 46,
+                  "width": 16,
+                  "height": 2
+                }
+              ],
+              "attack": null
+            }
+          ],
+          "transitions": [
+            {
+              "trigger": "input:left",
+              "target": "walk",
+              "windowStart": 0,
+              "windowEnd": -1
+            },
+            {
+              "trigger": "input:right",
+              "target": "walk",
+              "windowStart": 0,
+              "windowEnd": -1
+            },
+            {
+              "trigger": "input:up",
+              "target": "jump",
+              "windowStart": 0,
+              "windowEnd": -1
+            },
+            {
+              "trigger": "input:punch",
+              "target": "attack1",
+              "windowStart": 0,
+              "windowEnd": -1
+            },
+            {
+              "trigger": "input:guard",
+              "target": "block",
+              "windowStart": 0,
+              "windowEnd": -1
+            },
+            {
+              "trigger": "cond:hit",
+              "target": "hurt",
+              "windowStart": 0,
+              "windowEnd": -1
+            }
+          ],
+          "lengthTicks": 16
+        },
+        {
+          "name": "walk",
+          "loop": true,
+          "frames": [
+            {
+              "spriteFrame": 2,
+              "durationTicks": 5,
+              "offsetX": 1,
+              "offsetY": 0,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                },
+                {
+                  "kind": "ground",
+                  "x": 8,
+                  "y": 46,
+                  "width": 16,
+                  "height": 2
+                }
+              ],
+              "attack": null
+            },
+            {
+              "spriteFrame": 3,
+              "durationTicks": 5,
+              "offsetX": 1,
+              "offsetY": 0,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                },
+                {
+                  "kind": "ground",
+                  "x": 8,
+                  "y": 46,
+                  "width": 16,
+                  "height": 2
+                }
+              ],
+              "attack": null
+            },
+            {
+              "spriteFrame": 4,
+              "durationTicks": 5,
+              "offsetX": 1,
+              "offsetY": 0,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                },
+                {
+                  "kind": "ground",
+                  "x": 8,
+                  "y": 46,
+                  "width": 16,
+                  "height": 2
+                }
+              ],
+              "attack": null
+            },
+            {
+              "spriteFrame": 5,
+              "durationTicks": 5,
+              "offsetX": 1,
+              "offsetY": 0,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                },
+                {
+                  "kind": "ground",
+                  "x": 8,
+                  "y": 46,
+                  "width": 16,
+                  "height": 2
+                }
+              ],
+              "attack": null
+            }
+          ],
+          "transitions": [
+            {
+              "trigger": "cond:stopped",
+              "target": "idle",
+              "windowStart": 0,
+              "windowEnd": -1
+            },
+            {
+              "trigger": "input:up",
+              "target": "jump",
+              "windowStart": 0,
+              "windowEnd": -1
+            },
+            {
+              "trigger": "input:punch",
+              "target": "attack1",
+              "windowStart": 0,
+              "windowEnd": -1
+            },
+            {
+              "trigger": "cond:hit",
+              "target": "hurt",
+              "windowStart": 0,
+              "windowEnd": -1
+            }
+          ],
+          "lengthTicks": 20
+        },
+        {
+          "name": "jump",
+          "loop": false,
+          "frames": [
+            {
+              "spriteFrame": 6,
+              "durationTicks": 6,
+              "offsetX": 0,
+              "offsetY": -6,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                }
+              ],
+              "attack": null
+            },
+            {
+              "spriteFrame": 7,
+              "durationTicks": 12,
+              "offsetX": 0,
+              "offsetY": -14,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                }
+              ],
+              "attack": null
+            },
+            {
+              "spriteFrame": 6,
+              "durationTicks": 6,
+              "offsetX": 0,
+              "offsetY": -6,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                }
+              ],
+              "attack": null
+            }
+          ],
+          "transitions": [
+            {
+              "trigger": "end",
+              "target": "idle",
+              "windowStart": 0,
+              "windowEnd": -1
+            },
+            {
+              "trigger": "cond:hit",
+              "target": "hurt",
+              "windowStart": 0,
+              "windowEnd": -1
+            }
+          ],
+          "lengthTicks": 24
+        },
+        {
+          "name": "attack1",
+          "loop": false,
+          "frames": [
+            {
+              "spriteFrame": 8,
+              "durationTicks": 4,
+              "offsetX": 0,
+              "offsetY": 0,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                },
+                {
+                  "kind": "ground",
+                  "x": 8,
+                  "y": 46,
+                  "width": 16,
+                  "height": 2
+                }
+              ],
+              "attack": null
+            },
+            {
+              "spriteFrame": 9,
+              "durationTicks": 4,
+              "offsetX": 0,
+              "offsetY": 0,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                },
+                {
+                  "kind": "attack",
+                  "x": 24,
+                  "y": 14,
+                  "width": 8,
+                  "height": 8
+                }
+              ],
+              "attack": {
+                "damage": 8,
+                "knockbackX": 3,
+                "knockbackY": 0,
+                "hitStunTicks": 14
+              }
+            },
+            {
+              "spriteFrame": 10,
+              "durationTicks": 8,
+              "offsetX": 0,
+              "offsetY": 0,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 4,
+                  "width": 16,
+                  "height": 42
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                },
+                {
+                  "kind": "ground",
+                  "x": 8,
+                  "y": 46,
+                  "width": 16,
+                  "height": 2
+                }
+              ],
+              "attack": null
+            }
+          ],
+          "transitions": [
+            {
+              "trigger": "end",
+              "target": "idle",
+              "windowStart": 0,
+              "windowEnd": -1
+            },
+            {
+              "trigger": "input:punch",
+              "target": "attack1",
+              "windowStart": 8,
+              "windowEnd": 16
+            },
+            {
+              "trigger": "cond:hit",
+              "target": "hurt",
+              "windowStart": 0,
+              "windowEnd": -1
+            }
+          ],
+          "lengthTicks": 16
+        },
+        {
+          "name": "hurt",
+          "loop": false,
+          "frames": [
+            {
+              "spriteFrame": 11,
+              "durationTicks": 14,
+              "offsetX": -2,
+              "offsetY": 0,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 8,
+                  "y": 6,
+                  "width": 16,
+                  "height": 40
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                },
+                {
+                  "kind": "ground",
+                  "x": 8,
+                  "y": 46,
+                  "width": 16,
+                  "height": 2
+                }
+              ],
+              "attack": null
+            }
+          ],
+          "transitions": [
+            {
+              "trigger": "end",
+              "target": "idle",
+              "windowStart": 0,
+              "windowEnd": -1
+            }
+          ],
+          "lengthTicks": 14
+        },
+        {
+          "name": "block",
+          "loop": true,
+          "frames": [
+            {
+              "spriteFrame": 12,
+              "durationTicks": 6,
+              "offsetX": 0,
+              "offsetY": 0,
+              "boxes": [
+                {
+                  "kind": "hurt",
+                  "x": 6,
+                  "y": 6,
+                  "width": 20,
+                  "height": 40
+                },
+                {
+                  "kind": "push",
+                  "x": 10,
+                  "y": 12,
+                  "width": 12,
+                  "height": 36
+                },
+                {
+                  "kind": "ground",
+                  "x": 8,
+                  "y": 46,
+                  "width": 16,
+                  "height": 2
+                }
+              ],
+              "attack": null
+            }
+          ],
+          "transitions": [
+            {
+              "trigger": "cond:released",
+              "target": "idle",
+              "windowStart": 0,
+              "windowEnd": -1
+            }
+          ],
+          "lengthTicks": 6
+        }
+      ],
+      "moves": [
+        {
+          "name": "Punch",
+          "inputs": [
+            "punch"
+          ],
+          "state": "attack1"
+        },
+        {
+          "name": "Jump",
+          "inputs": [
+            "up"
+          ],
+          "state": "jump"
+        },
+        {
+          "name": "Dash punch",
+          "inputs": [
+            "right",
+            "right",
+            "punch"
+          ],
+          "state": "attack1"
+        }
+      ]
+    }
+  ]
+}

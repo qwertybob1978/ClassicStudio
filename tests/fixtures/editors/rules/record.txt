@@ -1,0 +1,12 @@
+after open, tabs marked changed: none
+the editor's text of the unedited asset equals the file: yes
+unedited save: no file
+after unedited save, tabs marked changed: none
+export:
+  new assets/depot.rules.h
+edit "Add level", tabs marked by the edit itself: rules
+after a refresh, tabs marked changed: rules
+written by the edit: no file
+written by saving the edit:
+  changed assets/rules/puzzle1.cmrules
+after saving, tabs marked changed: none

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
@@ -196,17 +197,18 @@ public sealed class AtariStTests : IDisposable
             return; // the compiler is not installed on this machine
         }
 
-        var failures = new List<string>();
+        var failures = new ConcurrentBag<string>();
         // CMS_ST_ONLY narrows the run: template ids, or "*+win" for every id with that ending.
         var only = Environment.GetEnvironmentVariable("CMS_ST_ONLY")?.Split(',');
-        foreach (var template in Templates(profileId))
+        // Side by side: compiled one after another, these four cases took longer than the rest of the suite together.
+        Parallel.ForEach(Templates(profileId), new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount / 2 }, template =>
         {
             // Each LVGL project compiles the whole library; the examples differ only in the form and one C file, so
             // the first one stands for all of them.
-            if (LvglExamples.Handles(template.Id) && template.Id != LvglExamples.Ids[0]) continue;
-            if (only is not null && !only.Any(o => o.StartsWith('*') ? template.Id.EndsWith(o[1..], StringComparison.Ordinal) : o == template.Id)) continue;
+            if (LvglExamples.Handles(template.Id) && template.Id != LvglExamples.Ids[0]) return;
+            if (only is not null && !only.Any(o => o.StartsWith('*') ? template.Id.EndsWith(o[1..], StringComparison.Ordinal) : o == template.Id)) return;
             // BASIC projects are translated first; TargetBuildTests builds them.
-            if (Core.Basic.BasicTemplates.Handles(template.Id) && template.Id != Core.Basic.BasicTemplates.CConsoleId) continue;
+            if (Core.Basic.BasicTemplates.Handles(template.Id) && template.Id != Core.Basic.BasicTemplates.CConsoleId) return;
             var folder = _root.CreateSubdirectory(profileId + "-" + template.Id.Replace('+', '-'));
             try
             {
@@ -247,8 +249,8 @@ public sealed class AtariStTests : IDisposable
             {
                 failures.Add($"{template.Id}: {error}");
             }
-        }
+        });
 
-        Assert.True(failures.Count == 0, string.Join("\n\n", failures.Select(f => f.Length > 1500 ? f[..1500] : f)));
+        Assert.True(failures.IsEmpty, string.Join("\n\n", failures.Order(StringComparer.Ordinal).Select(f => f.Length > 1500 ? f[..1500] : f)));
     }
 }
