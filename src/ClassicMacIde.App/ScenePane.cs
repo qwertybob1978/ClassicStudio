@@ -11,36 +11,26 @@ namespace ClassicMacIde.App;
 /// The Scene tab: graphic adventure rooms with hotspots (drag on the screen to draw one), the inventory, the exits between
 /// rooms, a playthrough check that every room and item can be reached, and C table export.
 /// </summary>
-internal sealed class ScenePane : IEditorPane
+internal sealed class ScenePane : DocumentPane
 {
-    private readonly IEditorHost _host;
-
-    public string Id => EditorIds.Scene;
-
-    public IReadOnlyList<string> Extensions { get; } = [SceneDocument.FileExtension];
-
-    public TabItem Tab { get; }
-
-    public bool Shows(EditorLayout layout) => layout.Scene;
+    public override bool Shows(EditorLayout layout) => layout.Scene;
 
     private SceneDocument _document = SceneDocument.Sample();
     private readonly SceneCanvasControl _canvas;
     private readonly ComboBox _box;
     private readonly TextBox _name;
     private readonly TextBox _json;
-    private readonly TextBlock _status;
     private readonly ListBox _playthrough;
     private readonly Dictionary<string, TextBox> _fields = [];
     private bool _updating;
 
     public ScenePane(IEditorHost host)
+        : base(host, EditorIds.Scene, "Scenes", SceneDocument.FileExtension)
     {
-        _host = host;
         _canvas = new SceneCanvasControl();
         _box = new ComboBox { MinWidth = 120, Margin = new Thickness(4) };
         _name = new TextBox { Text = _document.Name, Width = 100, Margin = new Thickness(4) };
         _json = GameJsonBox();
-        _status = GameStatus();
         _playthrough = new ListBox { Height = 80, Margin = new Thickness(4) };
 
         var toolbar = new WrapPanel { Margin = new Thickness(4) };
@@ -78,7 +68,7 @@ internal sealed class ScenePane : IEditorPane
             GameButton("Save", (_, _) => Save()),
             GameButton("Load", (_, _) => LoadNamed()),
             GameButton("Export C", (_, _) => Export()),
-            _status,
+            Status,
         })
         {
             toolbar.Children.Add(element);
@@ -112,8 +102,8 @@ internal sealed class ScenePane : IEditorPane
 
         var apply = GameButton("Apply JSON", (_, _) =>
         {
-            try { Load(SceneDocument.FromJson(_json.Text)); _status.Text = "Applied."; }
-            catch (InvalidDataException error) { _status.Text = error.Message; }
+            try { Load(SceneDocument.FromJson(_json.Text)); Status.Text = "Applied."; }
+            catch (InvalidDataException error) { Status.Text = error.Message; }
         });
         var jsonSide = GameSidePanel("Items, screen size and all scenes (JSON)", _json, apply);
         var side = new DockPanel { Width = 360 };
@@ -135,7 +125,7 @@ internal sealed class ScenePane : IEditorPane
             Content = new Border { Margin = new Thickness(8), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Child = _canvas },
         });
 
-        Tab = new TabItem { Header = "Scenes", Content = layout };
+        Tab.Content = layout;
         Load(_document);
     }
 
@@ -214,7 +204,7 @@ internal sealed class ScenePane : IEditorPane
     {
         _json.Text = _document.ToJson();
         var problems = _document.Validate();
-        _status.Text = problems.Count == 0 ? "Valid." : problems[0] + (problems.Count > 1 ? $" (+{problems.Count - 1} more)" : string.Empty);
+        Status.Text = problems.Count == 0 ? "Valid." : problems[0] + (problems.Count > 1 ? $" (+{problems.Count - 1} more)" : string.Empty);
         _canvas.InvalidateVisual();
     }
 
@@ -225,7 +215,7 @@ internal sealed class ScenePane : IEditorPane
         if (problems.Count > 0)
         {
             _playthrough.ItemsSource = problems;
-            _status.Text = "Fix the problems first.";
+            Status.Text = "Fix the problems first.";
             return;
         }
 
@@ -235,40 +225,16 @@ internal sealed class ScenePane : IEditorPane
             .Concat(report.DeadHotspots.Select(name => "Hotspot can never be used: " + name)).ToList();
         if (lines.Count == 0) lines.Add("Every scene can be entered, every item obtained and every action used.");
         _playthrough.ItemsSource = lines;
-        _status.Text = report.IsPlayable ? "Playable." : "Not fully playable.";
+        Status.Text = report.IsPlayable ? "Playable." : "Not fully playable.";
     }
 
-    private string? NamedPath(string extension)
-    {
-        _document.Name = GameAssetName(_name.Text, "adventure1");
-        return _host.AssetPath(_document.Name + extension, _status);
-    }
+    protected override string DocumentName() => _document.Name = GameAssetName(_name.Text, "adventure1");
 
-    private void Save()
-    {
-        if (NamedPath(SceneDocument.FileExtension) is { } path)
-        {
-            _document.Save(path);
-            _status.Text = "Saved " + Path.GetFileName(path);
-            _host.RefreshProjectTree();
-        }
-    }
+    protected override string DocumentText() => _document.ToJson();
 
-    private void LoadNamed()
-    {
-        if (NamedPath(SceneDocument.FileExtension) is { } path)
-        {
-            Open(path);
-        }
-    }
+    protected override void Write(string path) => _document.Save(path);
 
-    public void Open(string path)
-    {
-        Load(SceneDocument.FromJson(_host.ReadAsset(path, Id)));
-        _host.TrackAsset(path, Id, () => _document.ToJson());
-        _host.Show(Id);
-        _status.Text = "Loaded " + Path.GetFileName(path);
-    }
+    protected override void Read(string text, string path) => Load(SceneDocument.FromJson(text));
 
     private void Export()
     {
@@ -279,18 +245,18 @@ internal sealed class ScenePane : IEditorPane
 
         try
         {
-            if (_document.Name == "hcm_rooms" && _host.ProjectFolder is { } project)
+            if (_document.Name == "hcm_rooms" && Host.ProjectFolder is { } project)
             {
-                var source = Path.Combine(project, _host.SourceFolder);
+                var source = Path.Combine(project, Host.SourceFolder);
                 if (File.Exists(Path.Combine(source, "hcm_engine.h"))) path = Path.Combine(source, "hcm_rooms.scene.h");
             }
-            File.WriteAllText(path, _document.ToC(_host.AssetPlatformId));
-            _status.Text = "Exported " + Path.GetFileName(path);
-            _host.RefreshProjectTree();
+            File.WriteAllText(path, _document.ToC(Host.AssetPlatformId));
+            Status.Text = "Exported " + Path.GetFileName(path);
+            Host.RefreshProjectTree();
         }
         catch (ArgumentException error)
         {
-            _status.Text = error.Message;
+            Status.Text = error.Message;
         }
     }
 }

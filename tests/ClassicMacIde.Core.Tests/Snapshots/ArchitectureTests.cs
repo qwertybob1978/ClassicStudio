@@ -29,26 +29,30 @@ public class ArchitectureTests
     [Fact]
     public void EditorPanesDoNotReferenceTheMainWindow()
     {
-        var panes = 0;
-        var unexpected = new List<string>();
-        foreach (var path in Directory.EnumerateFiles(Source("ClassicMacIde.App"), "*.cs", SearchOption.AllDirectories)
-                     .Where(path => !IsBuildOutput(path)))
+        var types = Directory.EnumerateFiles(Source("ClassicMacIde.App"), "*.cs", SearchOption.AllDirectories)
+            .Where(path => !IsBuildOutput(path))
+            .SelectMany(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path).GetRoot()
+                .DescendantNodes().OfType<TypeDeclarationSyntax>())
+            .ToList();
+        // IEditorPane and everything that implements it, directly or through a base class or another interface.
+        var panes = new HashSet<string>(StringComparer.Ordinal) { "IEditorPane" };
+        bool added;
+        do
         {
-            var types = CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path).GetRoot()
-                .DescendantNodes().OfType<TypeDeclarationSyntax>()
-                .Where(type => type.BaseList?.Types.Any(parent => parent.Type.ToString() == "IEditorPane") == true);
-            foreach (var type in types)
+            added = false;
+            foreach (var type in types.Where(type => type.BaseList?.Types.Any(parent => panes.Contains(parent.Type.ToString())) == true))
             {
-                panes++;
-                if (type.Identifier.ValueText == "MainWindow" ||
-                    type.DescendantTokens().Any(token => token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == "MainWindow"))
-                {
-                    unexpected.Add(type.Identifier.ValueText);
-                }
+                added |= panes.Add(type.Identifier.ValueText);
             }
         }
+        while (added);
 
-        Assert.NotEqual(0, panes);
+        Assert.True(panes.Count > 1, "No editor pane was found.");
+        var unexpected = types
+            .Where(type => panes.Contains(type.Identifier.ValueText) &&
+                (type.Identifier.ValueText == "MainWindow" ||
+                    type.DescendantTokens().Any(token => token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == "MainWindow")))
+            .Select(type => type.Identifier.ValueText);
         Assert.Empty(unexpected);
     }
 
