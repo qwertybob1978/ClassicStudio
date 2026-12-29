@@ -15,6 +15,9 @@ internal static class PaneControls
     internal static bool AssetFileError(Exception error) => error is IOException or UnauthorizedAccessException or
         InvalidDataException or ArgumentException or FormatException or System.Text.Json.JsonException or InvalidOperationException or OverflowException;
 
+    /// <summary>A label beside a control.</summary>
+    internal static TextBlock PaneLabel(string text) => new() { Text = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 0) };
+
     internal static Button GameButton(string text, RoutedEventHandler handler)
     {
         var button = new Button { Content = text, Margin = new Thickness(2), Padding = new Thickness(8, 2, 8, 2) };

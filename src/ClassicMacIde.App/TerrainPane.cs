@@ -56,7 +56,7 @@ internal sealed class TerrainPane : DocumentPane
             GameButton("Export C", (_, _) => TerrainExport()),
             GameButton("Undo", (_, _) => TerrainHistory(_undo, _redo)),
             GameButton("Redo", (_, _) => TerrainHistory(_redo, _undo)),
-            TerrainLabel("View"), mode,
+            PaneLabel("View"), mode,
             GameButton("Zoom -", (_, _) => _map.SetZoom(_map.Zoom - 1)),
             GameButton("Zoom +", (_, _) => _map.SetZoom(_map.Zoom + 1)),
             Status,
@@ -69,7 +69,7 @@ internal sealed class TerrainPane : DocumentPane
         void Row(string label, UIElement element)
         {
             var row = new DockPanel();
-            var text = TerrainLabel(label);
+            var text = PaneLabel(label);
             text.Width = 80;
             row.Children.Add(text);
             row.Children.Add(element);
@@ -173,8 +173,6 @@ internal sealed class TerrainPane : DocumentPane
         Tab.Visibility = Visibility.Collapsed;
         TerrainRefresh();
     }
-
-    private static TextBlock TerrainLabel(string text) => new() { Text = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 0) };
 
     private void TerrainInput(int x, int y, bool first, bool eyedropper)
     {

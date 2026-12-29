@@ -58,7 +58,7 @@ public partial class MainWindow
             GameButton("Delete page", (_, _) => ManualEdit(at => { if (_manual.Pages.Count > 1) _manual.Pages.RemoveAt(at); return at; })),
             GameButton("Move up", (_, _) => ManualEdit(at => ManualMove(at, at - 1))),
             GameButton("Move down", (_, _) => ManualEdit(at => ManualMove(at, at + 1))),
-            SplitLabel("Columns"), _manualColumns,
+            PaneLabel("Columns"), _manualColumns,
             _manualBitmap,
             _manualStatus,
         })
@@ -125,7 +125,7 @@ public partial class MainWindow
 
         var editor = new DockPanel();
         var footer = new DockPanel();
-        footer.Children.Add(SplitLabel("Footer"));
+        footer.Children.Add(PaneLabel("Footer"));
         footer.Children.Add(_manualFooter);
         DockPanel.SetDock(footer, Dock.Bottom);
         editor.Children.Add(footer);
