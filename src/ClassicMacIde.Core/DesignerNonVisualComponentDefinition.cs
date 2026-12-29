@@ -111,7 +111,7 @@ public abstract class MacNonVisualComponentCodeGenerator :
 
 /// <summary>Provides resolved project context to a component generator.</summary>
 public sealed record MacNonVisualComponentCodeGenerationContext(
-    MacTargetProfile Profile,
+    TargetProfile Profile,
     DesignerNonVisualComponent Component,
     int ComponentIndex,
     string FormTypeName,

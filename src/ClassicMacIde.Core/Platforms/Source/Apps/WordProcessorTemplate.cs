@@ -95,7 +95,7 @@ public static class WordProcessorTemplate
     };
 
     /// <summary>Creates the project model and its source files for a platform.</summary>
-    public static MacTemplateOutput Create(string platformId, string templateId, string projectName, MacTargetProfile profile)
+    public static TemplateOutput Create(string platformId, string templateId, string projectName, TargetProfile profile)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(projectName);
         ArgumentNullException.ThrowIfNull(profile);
@@ -243,8 +243,8 @@ public static class WordProcessorTemplate
                 throw new ArgumentException($"Platform '{platformId}' has no word processor example for '{profile.Id}'.", nameof(platformId));
         }
 
-        var project = new ClassicMacProject(projectName, profile.Id, formTitle, controls, "MainForm", null, form, null, platformId);
-        return new MacTemplateOutput(project, files);
+        var project = new StudioProject(projectName, profile.Id, formTitle, controls, "MainForm", null, form, null, platformId);
+        return new TemplateOutput(project, files);
     }
 
     /// <summary>The target profile the tests and the live runs use for a platform.</summary>
@@ -324,7 +324,7 @@ public static class WordProcessorTemplate
         new("FindButton", "Find", "OnFindClick"), new("ReplButton", "Repl", "OnReplClick"), new("CountButton", "Count", "OnCountClick"),
     ];
 
-    private static IReadOnlyList<DesignerControl> DosControls(MacTargetProfile profile)
+    private static IReadOnlyList<DesignerControl> DosControls(TargetProfile profile)
     {
         var registry = FreeRTOSx86WidgetCatalog.CreateRegistry();
         var small = profile.ScreenHeight < 300;
@@ -349,7 +349,7 @@ public static class WordProcessorTemplate
         return list;
     }
 
-    private static IReadOnlyList<DesignerControl> AmigaControls(MacTargetProfile profile)
+    private static IReadOnlyList<DesignerControl> AmigaControls(TargetProfile profile)
     {
         var registry = AmigaLvglForm.CreateRegistry();
         var list = new List<DesignerControl>();
@@ -394,7 +394,7 @@ public static class WordProcessorTemplate
         return list;
     }
 
-    private static IReadOnlyList<DesignerControl> C64Controls(MacTargetProfile profile)
+    private static IReadOnlyList<DesignerControl> C64Controls(TargetProfile profile)
     {
         var registry = PetwinWidgetCatalog.CreateRegistry();
         var columns = PetwinCodeGenerator.ColumnsOf(profile);

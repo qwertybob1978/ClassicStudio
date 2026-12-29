@@ -6,14 +6,14 @@ namespace ClassicMacIde.Core.Platforms.Dos;
 public static class FreeRTOSx86TargetProfiles
 {
     /// <summary>The FreeRTOS profiles plus every graphics card PCem emulates (design-only until a runtime exists).</summary>
-    public static IReadOnlyList<MacTargetProfile> Hardware => _hardware ??=
+    public static IReadOnlyList<TargetProfile> Hardware => _hardware ??=
         Array.AsReadOnly(All.Concat(PcemVideoCards.CreateTargetProfiles(All)).ToArray());
 
-    private static IReadOnlyList<MacTargetProfile>? _hardware;
+    private static IReadOnlyList<TargetProfile>? _hardware;
 
-    public static IReadOnlyList<MacTargetProfile> All { get; } =
+    public static IReadOnlyList<TargetProfile> All { get; } =
         Array.AsReadOnly(
-        new MacTargetProfile[]
+        new TargetProfile[]
         {
             new(
                 "dos-8088-hercules",

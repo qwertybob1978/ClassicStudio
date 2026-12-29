@@ -86,7 +86,7 @@ public sealed class LicenseHeaderTests
             {
                 foreach (var template in new[] { "blank", "hello", "counter" })
                 {
-                    MacTemplateOutput output;
+                    TemplateOutput output;
                     try { output = platform.CreateProject(template, "demo", profile); }
                     catch (ArgumentException) { continue; }
                     foreach (var (name, content) in output.SourceFiles)

@@ -83,7 +83,7 @@ public static class AtariSt
         ],
         Main);
 
-    private static MacTargetProfile Profile(string id, string name, bool mono) =>
+    private static TargetProfile Profile(string id, string name, bool mono) =>
         new(id, name, MacArchitecture.M68k, mono ? 640 : 320, mono ? 400 : 200,
             mono ? DisplayColorMode.Monochrome : DisplayColorMode.Color, mono ? 1 : 4, TargetVerificationState.Candidate,
             graphicsBackendId: "atarist", isFullScreen: true)

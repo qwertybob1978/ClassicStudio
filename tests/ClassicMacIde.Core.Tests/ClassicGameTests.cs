@@ -14,7 +14,7 @@ public sealed class ClassicGameTests : IDisposable
 
     public void Dispose() => _root.Delete(recursive: true);
 
-    private static MacTargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
+    private static TargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
 
     private static SourceRetroPlatform Platform(string profileId) =>
         (SourceRetroPlatform)DesignerPlatforms.For(Profile(profileId).PlatformId);

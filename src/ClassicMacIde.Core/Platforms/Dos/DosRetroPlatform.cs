@@ -27,7 +27,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
 
     public IReadOnlyList<string> SupportedEditors { get; } = [RetroEditorIds.Designer];
 
-    public IReadOnlyList<MacTargetProfile> TargetProfiles => FreeRTOSx86TargetProfiles.Hardware;
+    public IReadOnlyList<TargetProfile> TargetProfiles => FreeRTOSx86TargetProfiles.Hardware;
 
     public IReadOnlyList<RetroPlatformVersion> Versions { get; } = CreateVersions();
 
@@ -110,7 +110,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
             : [];
     }
 
-    public MacTemplateOutput CreateProject(string templateId, string projectName, MacTargetProfile profile)
+    public TemplateOutput CreateProject(string templateId, string projectName, TargetProfile profile)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(projectName);
         ArgumentNullException.ThrowIfNull(profile);
@@ -143,23 +143,23 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                 throw new ArgumentException($"The spreadsheet needs a VGA display or the Compaq panel, not '{profile.Id}'.", nameof(profile));
             }
 
-            var sheet = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null,
+            var sheet = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null,
                 new MacFormProperties { ShowTitleBar = false }, null, PlatformId);
-            return new MacTemplateOutput(sheet, Source.Apps.SpreadsheetApp.SourceFiles(PlatformId, profile));
+            return new TemplateOutput(sheet, Source.Apps.SpreadsheetApp.SourceFiles(PlatformId, profile));
         }
 
         if (templateId == Source.RidgefallProject.TemplateId)
         {
-            var shooter = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null,
+            var shooter = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null,
                 new MacFormProperties { ShowTitleBar = false }, null, PlatformId);
-            return new MacTemplateOutput(shooter, Source.RidgefallProject.SourceFiles());
+            return new TemplateOutput(shooter, Source.RidgefallProject.SourceFiles());
         }
 
         if (templateId == Sound.DosTrackerProject.TemplateId)
         {
-            var player = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null,
+            var player = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null,
                 new MacFormProperties { ShowTitleBar = false }, null, PlatformId);
-            return new MacTemplateOutput(player, Sound.DosTrackerProject.SourceFiles());
+            return new TemplateOutput(player, Sound.DosTrackerProject.SourceFiles());
         }
 
         if (Source.Apps.WordProcessorTemplate.Handles(templateId))
@@ -181,10 +181,10 @@ public sealed class DosRetroPlatform : IDesignerPlatform
         var widgets = CreateWidgetRegistry();
         if (Source.LvglExamples.Handles(templateId))
         {
-            var example = new ClassicMacProject(projectName, profile.Id, projectName,
+            var example = new StudioProject(projectName, profile.Id, projectName,
                 Source.LvglExamples.Controls(templateId, widgets).ToList(), "MainForm", null, form, null, PlatformId);
             // On DOS the generated task calls user_app_init() and user_app_poll() instead of form_ready().
-            return new MacTemplateOutput(example, new Dictionary<string, string>
+            return new TemplateOutput(example, new Dictionary<string, string>
             {
                 ["user_events.c"] = "#include \"user_events.h\"\n" + Source.LvglExamples.Source(templateId) +
                     "\nvoid user_app_init(void) { form_ready(); }\nvoid user_app_poll(void) {}\n",
@@ -204,7 +204,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
             throw new ArgumentException($"Unknown template '{templateId}'.", nameof(templateId));
         }
 
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             projectName, profile.Id, projectName, controls, "MainForm", null, form, null, PlatformId);
         var files = Source.PortableGameTemplate.IsGame(templateId)
             ? Source.PortableGameTemplate.ReadSourceFiles(
@@ -229,7 +229,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
             throw new ArgumentException($"'{templateId}' has no 640 x 400 one-bit edition.", nameof(templateId));
         }
 
-        return new MacTemplateOutput(project, files);
+        return new TemplateOutput(project, files);
     }
 
     /// <summary>The spreadsheet is a native application: 640x480 on the 386 VGA display, 640x400 on the Compaq panel.</summary>
@@ -238,13 +238,13 @@ public sealed class DosRetroPlatform : IDesignerPlatform
     /// <summary>The 386 VGA profiles: mode 13h and 640 x 480.</summary>
     private static bool IsVga(string profileId) => profileId is "dos-80386-vga" or Source.HiResEditions.DosVga;
 
-    public IReadOnlyList<string> WriteGeneratedSources(ClassicMacProject project, string projectDirectory)
+    public IReadOnlyList<string> WriteGeneratedSources(StudioProject project, string projectDirectory)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentException.ThrowIfNullOrWhiteSpace(projectDirectory);
         var sourceFolder = GameWorkspace.ResolveSourceFolder(projectDirectory, SourceFolderName);
         var directory = Path.Combine(projectDirectory, sourceFolder);
-        if (project.Language == ClassicMacProject.BasicLanguage)
+        if (project.Language == StudioProject.BasicLanguage)
         {
             return [];
         }
@@ -310,7 +310,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
 
     private static IReadOnlyList<RetroPlatformVersion> CreateVersions()
     {
-        RetroHardwareSpec Spec(MacTargetProfile profile, string cpu, int memoryKilobytes, bool sprites) => new(
+        RetroHardwareSpec Spec(TargetProfile profile, string cpu, int memoryKilobytes, bool sprites) => new(
             profile.Id,
             profile.DisplayName,
             cpu,

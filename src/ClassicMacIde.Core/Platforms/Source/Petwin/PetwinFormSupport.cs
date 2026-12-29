@@ -8,16 +8,16 @@ public interface ISourceFormSupport
     DesignerWidgetRegistry CreateRegistry();
 
     /// <summary>Controls of a new project's form for a template id (empty for templates without a form).</summary>
-    IReadOnlyList<DesignerControl> CreateTemplateControls(string templateId, MacTargetProfile profile);
+    IReadOnlyList<DesignerControl> CreateTemplateControls(string templateId, TargetProfile profile);
 
     /// <summary>Extra source files a template starts with (for example a <c>user_events.c</c> with working handlers).</summary>
     IReadOnlyDictionary<string, string> CreateTemplateFiles(string templateId);
 
     /// <summary>Writes the generated form sources into <paramref name="directory"/>; returns the changed file names.</summary>
-    IReadOnlyList<string> WriteSources(ClassicMacProject project, MacTargetProfile profile, string directory);
+    IReadOnlyList<string> WriteSources(StudioProject project, TargetProfile profile, string directory);
 
     /// <summary>Whether the project should get generated form sources (it has controls, or already has a generated form).</summary>
-    bool AppliesTo(ClassicMacProject project, string directory);
+    bool AppliesTo(StudioProject project, string directory);
 
     /// <summary>Whether a template is offered for a hardware profile (a text form is not offered on a bitmap profile).</summary>
     bool OffersTemplate(string templateId, string profileId) => true;
@@ -49,7 +49,7 @@ public sealed class PetwinFormSupport : ISourceFormSupport
 
     public DesignerWidgetRegistry CreateRegistry() => PetwinWidgetCatalog.CreateRegistry();
 
-    public IReadOnlyList<DesignerControl> CreateTemplateControls(string templateId, MacTargetProfile profile)
+    public IReadOnlyList<DesignerControl> CreateTemplateControls(string templateId, TargetProfile profile)
     {
         if (templateId != FormTemplateId)
         {
@@ -145,10 +145,10 @@ public sealed class PetwinFormSupport : ISourceFormSupport
         }
         """;
 
-    public bool AppliesTo(ClassicMacProject project, string directory) =>
+    public bool AppliesTo(StudioProject project, string directory) =>
         project.Controls.Count > 0 || File.Exists(Path.Combine(directory, "petwin_form.c"));
 
-    public IReadOnlyList<string> WriteSources(ClassicMacProject project, MacTargetProfile profile, string directory)
+    public IReadOnlyList<string> WriteSources(StudioProject project, TargetProfile profile, string directory)
     {
         if (!PetwinCodeGenerator.SupportsProfile(profile))
         {
@@ -223,15 +223,15 @@ public static class C128Native
 
     public static bool IsNative(string profileId) => profileId.StartsWith("c128-native-", StringComparison.Ordinal);
 
-    public static IReadOnlyList<MacTargetProfile> CreateTargetProfiles() =>
+    public static IReadOnlyList<TargetProfile> CreateTargetProfiles() =>
     [
-        new MacTargetProfile(Vdc80, "Commodore 128 (native) — VDC 80-column text 80 x 25", MacArchitecture.Mos6502, 640, 200,
+        new TargetProfile(Vdc80, "Commodore 128 (native) — VDC 80-column text 80 x 25", MacArchitecture.Mos6502, 640, 200,
             DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
-        new MacTargetProfile(DualScreenEditions.ProfileD, "Commodore 128D — dual screen (VIC-II 40 and VDC 80 columns, 16 KB VDC, 16 MB REU)",
+        new TargetProfile(DualScreenEditions.ProfileD, "Commodore 128D — dual screen (VIC-II 40 and VDC 80 columns, 16 KB VDC, 16 MB REU)",
             MacArchitecture.Mos6502, 640, 200, DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
-        new MacTargetProfile(DualScreenEditions.ProfileDcr, "Commodore 128DCR — dual screen (VIC-II 40 and VDC 80 columns, 64 KB VDC, 16 MB REU)",
+        new TargetProfile(DualScreenEditions.ProfileDcr, "Commodore 128DCR — dual screen (VIC-II 40 and VDC 80 columns, 64 KB VDC, 16 MB REU)",
             MacArchitecture.Mos6502, 640, 200, DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
-        new MacTargetProfile(Vic40, "Commodore 128 (native) — VIC-IIe 40-column text 40 x 25", MacArchitecture.Mos6502, 320, 200,
+        new TargetProfile(Vic40, "Commodore 128 (native) — VIC-IIe 40-column text 40 x 25", MacArchitecture.Mos6502, 320, 200,
             DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
     ];
 

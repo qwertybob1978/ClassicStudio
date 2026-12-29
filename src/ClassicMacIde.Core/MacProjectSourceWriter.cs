@@ -151,7 +151,7 @@ public static class MacProjectSourceWriter
     /// <c>main.c</c> and <c>user_events.c</c> (only when absent).
     /// </summary>
     public static GeneratedMacForm Write(
-        ClassicMacProject project,
+        StudioProject project,
         string sourceDirectory,
         string appName,
         DesignerWidgetRegistry widgetRegistry,

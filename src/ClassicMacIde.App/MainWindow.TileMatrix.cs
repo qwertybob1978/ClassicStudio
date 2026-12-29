@@ -275,7 +275,7 @@ public partial class MainWindow
     }
 
     private bool IsMacMonoArt => _platform.Id == "mac" &&
-        TargetProfileSelector.SelectedItem is MacTargetProfile { IsColor: false };
+        TargetProfileSelector.SelectedItem is TargetProfile { IsColor: false };
 
     private Func<byte, int, int, bool>? TileDither(RetroPalette palette)
     {

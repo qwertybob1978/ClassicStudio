@@ -134,11 +134,11 @@ public static class McpTools
         return File.Exists(path) ? path : throw new McpToolException($"File not found: {path}");
     }
 
-    internal static ClassicMacProject Load(string path)
+    internal static StudioProject Load(string path)
     {
         try
         {
-            return ClassicMacProjectSerializer.Load(
+            return StudioProjectSerializer.Load(
                 path, ClassicMacIde.Core.Platforms.Source.MacLvglForm.RegistryForProjectJson(File.ReadAllText(path)));
         }
         catch (Exception error) when (

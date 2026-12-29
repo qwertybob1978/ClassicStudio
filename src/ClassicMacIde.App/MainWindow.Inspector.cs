@@ -83,7 +83,7 @@ public partial class MainWindow
         ControlWidthEditor.Text = model.Width.ToString("0.##", CultureInfo.InvariantCulture);
         ControlHeightEditor.Text = model.Height.ToString("0.##", CultureInfo.InvariantCulture);
         var showColorProperties =
-            TargetProfileSelector.SelectedItem is MacTargetProfile { IsColor: true };
+            TargetProfileSelector.SelectedItem is TargetProfile { IsColor: true };
         foreach (var property in definition.Properties)
         {
             if (property.EditorKind == DesignerWidgetPropertyEditorKind.Color &&

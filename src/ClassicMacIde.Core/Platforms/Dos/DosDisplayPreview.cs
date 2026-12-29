@@ -12,7 +12,7 @@ public readonly record struct DosDisplayPreviewMetrics(
     public const double DefaultWidth = 960d;
 
     public static DosDisplayPreviewMetrics Create(
-        MacTargetProfile profile,
+        TargetProfile profile,
         double previewWidth = DefaultWidth)
     {
         ArgumentNullException.ThrowIfNull(profile);

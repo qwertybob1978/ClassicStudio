@@ -88,7 +88,7 @@ public partial class MainWindow
     {
         ["project"] = _projectFilePath,
         ["platform"] = _platform.Id,
-        ["profile"] = (TargetProfileSelector.SelectedItem as MacTargetProfile)?.Id,
+        ["profile"] = (TargetProfileSelector.SelectedItem as TargetProfile)?.Id,
         ["status"] = StatusText.Text,
         ["building"] = _bridgeBuilding,
         ["canBuildAndRun"] = BuildRunButton.IsEnabled,

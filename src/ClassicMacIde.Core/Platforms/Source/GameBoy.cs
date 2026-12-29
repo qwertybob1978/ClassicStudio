@@ -64,7 +64,7 @@ public static class GameBoy
                 .. Games.Select(game => game.Template),
             ],
             []);
-        var profiles = version.Hardware.Select(hardware => new MacTargetProfile(
+        var profiles = version.Hardware.Select(hardware => new TargetProfile(
             hardware.Id, hardware.DisplayName, MacArchitecture.Sm83, 160, 144, IsColor(hardware.Id) ? DisplayColorMode.Color : DisplayColorMode.Grayscale, IsColor(hardware.Id) ? 15 : 2,
             TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true)
         { PlatformId = Id }).ToArray();

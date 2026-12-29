@@ -8,7 +8,7 @@ public class MacStandardMenusTests
     private readonly DesignerNonVisualComponentRegistry _components =
         ClassicMacNonVisualComponentCatalog.CreateRegistry();
 
-    private static MacTargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
+    private static TargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
 
     private DesignerNonVisualComponent Standard(bool file = true, bool edit = true) =>
         _components.CreateComponent("Menus", "standard-menus")
@@ -123,7 +123,7 @@ public class MacStandardMenusTests
     [RetroFact]
     public void StandardMenusCompileWithRetro68()
     {
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             "Menus", "mac-se-68k", "Menus",
             [_widgets.CreateControl("button-1", "button", 10, 10)],
             "MainForm", [Standard()]);

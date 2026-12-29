@@ -24,7 +24,7 @@ public sealed class LynxPlatformTests : IDisposable
         }
     }
 
-    private static MacTargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
+    private static TargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
 
     private string CreateProject(string template)
     {

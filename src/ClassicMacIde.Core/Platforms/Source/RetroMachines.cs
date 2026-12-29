@@ -279,7 +279,7 @@ public static class RetroMachines
         templates.AddRange(TextGames.Where(game => !IsAppended(game.Id)));
         var meta = new DescribedRetroPlatform(machine.PlatformId, machine.DisplayName, machine.Description,
             [new RetroPlatformVersion(machine.PlatformId + "-os", machine.OsName, hardware)], templates, []);
-        var profiles = machine.Profiles.Select(profile => new MacTargetProfile(
+        var profiles = machine.Profiles.Select(profile => new TargetProfile(
             profile.Id, profile.Name, machine.Architecture, profile.Width, profile.Height, DisplayColorMode.Color, 4,
             TargetVerificationState.Candidate, graphicsBackendId: "text", isFullScreen: true)
         { PlatformId = machine.PlatformId }).ToArray();

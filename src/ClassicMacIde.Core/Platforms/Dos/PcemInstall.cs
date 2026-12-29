@@ -118,7 +118,7 @@ public sealed class PcemInstall
     };
 
     /// <summary>The <c>FREERTOSX86_DISPLAY</c> backend of <c>build.bat</c> that draws a profile's screen.</summary>
-    public static string DisplayBackendFor(MacTargetProfile profile) =>
+    public static string DisplayBackendFor(TargetProfile profile) =>
         (profile.ScreenWidth, profile.ScreenHeight, profile.ColorDepthBits, profile.GraphicsBackendId) switch
         {
             (_, _, _, "compaq") => "compaq",
@@ -133,7 +133,7 @@ public sealed class PcemInstall
         CardRoms.TryGetValue(cardId, out var files) ? [.. files.Where(file => !HasRom(file))] : [];
 
     /// <summary>The machines that can carry a profile's CPU and graphics card, best first, whether or not their ROMs exist.</summary>
-    public static IReadOnlyList<PcemMachine> CandidatesFor(MacTargetProfile profile, DosCompilerOptions? compiler = null)
+    public static IReadOnlyList<PcemMachine> CandidatesFor(TargetProfile profile, DosCompilerOptions? compiler = null)
     {
         compiler ??= DosCompilerOptions.DefaultsFor(DisplayBackendFor(profile));
         var card = PcemVideoCards.Find(profile.GraphicsBackendId);
@@ -154,7 +154,7 @@ public sealed class PcemInstall
     }
 
     /// <summary>The machine this install can run for a profile; throws <see cref="InvalidOperationException"/> naming what is missing.</summary>
-    public PcemMachine SelectMachine(MacTargetProfile profile, DosCompilerOptions? compiler = null)
+    public PcemMachine SelectMachine(TargetProfile profile, DosCompilerOptions? compiler = null)
     {
         var missingCard = MissingCardRoms(profile.GraphicsBackendId);
         if (missingCard.Count > 0)

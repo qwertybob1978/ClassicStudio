@@ -151,7 +151,7 @@ public sealed class WordProcessorTests : IDisposable
             Assert.True(Directory.Exists(Path.Combine(directory, folder)));
         }
 
-        var loaded = ClassicMacProjectSerializer.Load(project, DesignerPlatforms.For(platformId).CreateWidgetRegistry());
+        var loaded = StudioProjectSerializer.Load(project, DesignerPlatforms.For(platformId).CreateWidgetRegistry());
         Assert.Equal(platformId == "c64" || platformId == "dos-x86" || platformId == "amiga", loaded.Controls.Count > 0);
     }
 
@@ -210,7 +210,7 @@ public sealed class WordProcessorTests : IDisposable
             Path.Combine(_work, "fit-" + profileId), profileId);
         var platform = DesignerPlatforms.For(platformId);
         var profile = platform.TargetProfiles.First(item => item.Id == profileId);
-        var loaded = ClassicMacProjectSerializer.Load(project, platform.CreateWidgetRegistry());
+        var loaded = StudioProjectSerializer.Load(project, platform.CreateWidgetRegistry());
         var buttons = loaded.Controls.Where(control => control.WidgetTypeId is "button" or "pw-button").ToList();
         Assert.True(buttons.Count >= 9, string.Join(",", loaded.Controls.Select(c => c.Id + ":" + c.WidgetTypeId)));
         foreach (var button in buttons)
@@ -254,7 +254,7 @@ public sealed class WordProcessorTests : IDisposable
         if (Directory.Exists(directory)) Directory.Delete(directory, true);
         var project = WordProcessorTemplate.CreateWorkspace("mac", WordProcessorTemplate.TemplateId, directory);
         DesignerPlatforms.For("mac").WriteGeneratedSources(
-            ClassicMacProjectSerializer.Load(project, DesignerPlatforms.For("mac").CreateWidgetRegistry()), directory);
+            StudioProjectSerializer.Load(project, DesignerPlatforms.For("mac").CreateWidgetRegistry()), directory);
         var source = Path.Combine(directory, "src");
         var build = Path.Combine(directory, "build");
         Assert.True(File.Exists(Path.Combine(source, "CMakeLists.txt")));

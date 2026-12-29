@@ -12,7 +12,7 @@ public sealed class AcornTests : IDisposable
 
     public void Dispose() => _root.Delete(recursive: true);
 
-    private static MacTargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
+    private static TargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
 
     public static IEnumerable<string> Templates(string platformId, string profileId)
     {

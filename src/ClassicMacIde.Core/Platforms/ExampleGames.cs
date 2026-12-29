@@ -40,9 +40,9 @@ public static class ExampleGames
     }
 
     /// <summary>The target profile the examples of a platform are created for.</summary>
-    public static MacTargetProfile ProfileOf(string platformId) => ProfileFor(DesignerPlatforms.For(platformId));
+    public static TargetProfile ProfileOf(string platformId) => ProfileFor(DesignerPlatforms.For(platformId));
 
-    private static MacTargetProfile ProfileFor(IDesignerPlatform platform, string? profileId = null) =>
+    private static TargetProfile ProfileFor(IDesignerPlatform platform, string? profileId = null) =>
         platform.TargetProfiles.FirstOrDefault(item => item.Id == profileId) ??
         platform.TargetProfiles.FirstOrDefault(item => PortableGameTemplate.GraphicsAvailable(platform.Id, item.Id))
         ?? platform.TargetProfiles[0];

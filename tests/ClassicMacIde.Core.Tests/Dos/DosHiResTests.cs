@@ -12,7 +12,7 @@ public sealed class DosHiResTests
     private const string Profile = "dos-80386-vga-hires";
     private static readonly DosRetroPlatform Platform = new();
 
-    private static MacTargetProfile Target => Platform.TargetProfiles.Single(item => item.Id == Profile);
+    private static TargetProfile Target => Platform.TargetProfiles.Single(item => item.Id == Profile);
 
     private static string[] Offered()
     {
@@ -78,7 +78,7 @@ public sealed class DosHiResTests
             var frame = set.Sprites[0].Frames[0];
             frame.Set(0, 0, frame.Get(0, 0) == 2 ? 3 : 2);
             File.WriteAllText(art, set.ToJson());
-            Platform.WriteGeneratedSources(Core.ClassicMacProjectSerializer.Load(project, Platform.CreateWidgetRegistry()), directory);
+            Platform.WriteGeneratedSources(Core.StudioProjectSerializer.Load(project, Platform.CreateWidgetRegistry()), directory);
             Assert.NotEqual(before, File.ReadAllText(header));
         }
         finally

@@ -52,7 +52,7 @@ public static class LvglForms
         registry.CreateControl("Load", "lvgl-bar", 160, 136, "60"),
     ];
 
-    internal static MacTemplateOutput CreateProject(string platformId, string templateId, string projectName, MacTargetProfile profile)
+    internal static TemplateOutput CreateProject(string platformId, string templateId, string projectName, TargetProfile profile)
     {
         var registry = CreateRegistry();
         // The profiles are full-screen ones: no window decorations in the form's own properties (the window edition's
@@ -68,7 +68,7 @@ public static class LvglForms
             Width = profile.ScreenWidth,
             Height = profile.ScreenHeight,
         };
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             projectName, profile.Id, projectName,
             (LvglExamples.Handles(templateId) ? LvglExamples.Controls(templateId, registry) : CreateSampleControls(registry)).ToList(),
             MacLvglForm.FormTypeName, null, form, null, platformId);
@@ -96,14 +96,14 @@ public static class LvglForms
             foreach (var (name, content) in AcornComputers.RuntimeFiles(screen: true)) files[name] = content;
         }
 
-        return new MacTemplateOutput(project, files);
+        return new TemplateOutput(project, files);
     }
 
     /// <summary>
     /// Writes <c>src/form.c</c>. The Acorn compiler has no weak symbols, so there the default click handlers go into
     /// <c>src/form_stubs.c</c>, which holds only those no other source defines.
     /// </summary>
-    internal static IReadOnlyList<string> WriteSources(ClassicMacProject project, MacTargetProfile profile, string sourceDirectory)
+    internal static IReadOnlyList<string> WriteSources(StudioProject project, TargetProfile profile, string sourceDirectory)
     {
         var registry = CreateRegistry();
         var weak = !AcornComputers.Includes(project.PlatformId);

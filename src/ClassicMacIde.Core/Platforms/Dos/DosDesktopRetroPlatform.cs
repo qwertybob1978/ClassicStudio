@@ -41,24 +41,24 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
 
     public IReadOnlyList<string> SupportedEditors { get; } = [];
 
-    public IReadOnlyList<MacTargetProfile> TargetProfiles => Profiles;
+    public IReadOnlyList<TargetProfile> TargetProfiles => Profiles;
 
-    public static IReadOnlyList<MacTargetProfile> Profiles { get; } = Array.AsReadOnly(new[]
+    public static IReadOnlyList<TargetProfile> Profiles { get; } = Array.AsReadOnly(new[]
     {
-        new MacTargetProfile(HerculesProfileId, "DOS Panels: 8088/V20, Hercules 720 x 348", MacArchitecture.Intel8088, 720, 348,
+        new TargetProfile(HerculesProfileId, "DOS Panels: 8088/V20, Hercules 720 x 348", MacArchitecture.Intel8088, 720, 348,
             DisplayColorMode.Monochrome, 1, TargetVerificationState.Candidate, graphicsBackendId: "hercules", isFullScreen: true)
         { PlatformId = PlatformId },
-        new MacTargetProfile(CgaProfileId, "DOS Panels: 8088/V20, CGA 640 x 200", MacArchitecture.Intel8088, 640, 200,
+        new TargetProfile(CgaProfileId, "DOS Panels: 8088/V20, CGA 640 x 200", MacArchitecture.Intel8088, 640, 200,
             DisplayColorMode.Monochrome, 1, TargetVerificationState.Candidate, graphicsBackendId: "cga", isFullScreen: true)
         { PlatformId = PlatformId },
-        new MacTargetProfile(ProtectedProfileId, "DOS Panels: 386 protected mode, VGA 640 x 480", MacArchitecture.Intel80386, 640, 480,
+        new TargetProfile(ProtectedProfileId, "DOS Panels: 386 protected mode, VGA 640 x 480", MacArchitecture.Intel80386, 640, 480,
             DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "vga", isFullScreen: true)
         { PlatformId = PlatformId },
         // Last, so that the positions of the other profiles stay as they were.
-        new MacTargetProfile(Vga8088ProfileId, "DOS Panels: 8088/V20/286, VGA 640 x 480", MacArchitecture.Intel8088, 640, 480,
+        new TargetProfile(Vga8088ProfileId, "DOS Panels: 8088/V20/286, VGA 640 x 480", MacArchitecture.Intel8088, 640, 480,
             DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "vga", isFullScreen: true)
         { PlatformId = PlatformId },
-        new MacTargetProfile(CompaqProfileId, "DOS Panels: Compaq Portable III / 386, amber plasma 640 x 400", MacArchitecture.Intel80386, 640, 400,
+        new TargetProfile(CompaqProfileId, "DOS Panels: Compaq Portable III / 386, amber plasma 640 x 400", MacArchitecture.Intel80386, 640, 400,
             DisplayColorMode.Monochrome, 1, TargetVerificationState.Candidate, graphicsBackendId: "compaq", isFullScreen: true)
         { PlatformId = PlatformId },
     });
@@ -79,7 +79,7 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
         ]),
     ];
 
-    private static RetroHardwareSpec Hardware(MacTargetProfile profile, string screen) =>
+    private static RetroHardwareSpec Hardware(TargetProfile profile, string screen) =>
         new(profile.Id, profile.DisplayName, "Intel 8088 or NEC V20", 640, screen,
             new GraphicsProfile(profile.ScreenWidth, profile.ScreenHeight, 1, PaletteModel.Fixed, HardwareSprites: false),
             CanBuildAndRun: true);
@@ -175,7 +175,7 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
         ("words", "Word Processor", Source.Apps.WordProcessorTemplate.TemplateId),
     ];
 
-    public MacTemplateOutput CreateProject(string templateId, string projectName, MacTargetProfile profile)
+    public TemplateOutput CreateProject(string templateId, string projectName, TargetProfile profile)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(projectName);
         ArgumentNullException.ThrowIfNull(profile);
@@ -285,9 +285,9 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
         }
 
         files[AppsFile] = apps.ToString();
-        var project = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null,
+        var project = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null,
             new MacFormProperties { ShowTitleBar = false }, null, PlatformId);
-        return new MacTemplateOutput(project, files);
+        return new TemplateOutput(project, files);
     }
 
     /// <summary>
@@ -311,7 +311,7 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
 
     private const string CppExamplePrefix = "PanelsPPExamples/";
 
-    private MacTemplateOutput CreateCppProject(string projectName, MacTargetProfile profile)
+    private TemplateOutput CreateCppProject(string projectName, TargetProfile profile)
     {
         var assembly = typeof(DosDesktopRetroPlatform).Assembly;
         var resources = assembly.GetManifestResourceNames()
@@ -346,9 +346,9 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
         }
 
         files[AppsFile] = apps.ToString();
-        var project = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null,
+        var project = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null,
             new MacFormProperties { ShowTitleBar = false }, null, PlatformId);
-        return new MacTemplateOutput(project, files);
+        return new TemplateOutput(project, files);
     }
 
     /// <summary>
@@ -376,7 +376,7 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
     /// The desktop's sources are the runtime's and the programs' are in the project; only the song files of a project with
     /// the Tracker and Tune Deck are made from its sound documents.
     /// </summary>
-    public IReadOnlyList<string> WriteGeneratedSources(ClassicMacProject project, string projectDirectory)
+    public IReadOnlyList<string> WriteGeneratedSources(StudioProject project, string projectDirectory)
     {
         ArgumentNullException.ThrowIfNull(project);
         return Sound.DosPanelsMusic.Refresh(projectDirectory, SourceFolderName);

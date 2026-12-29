@@ -159,7 +159,7 @@ software types and templates, and `IDesignerPlatform` supplies form capabilities
 selected platform and profile to the workspace. `PlatformRelevance` controls command visibility,
 `PlatformEditors` supplies editor capabilities and `EditorLayout` chooses the defaults for a project.
 
-`ClassicMacProject` stores the shared project model. The selected backend writes a workspace and produces
+`StudioProject` stores the shared project model. The selected backend writes a workspace and produces
 the inputs for its compiler. `SourceBuildPlan` serves the cc65, Z88DK and Amiga targets, while Macintosh and
 DOS have their own integration paths. Platform guides document the generator and runtime details. The
 [portable LVGL and FreeRTOS workflow](platforms/dos-pc.md#portable-lvgl-and-freertos-workflow) describes
@@ -214,7 +214,7 @@ settings and `CLASSICSTUDIO_NO_START_WIZARD` is unset; `--smoke-test` returns be
 list lives in `settings.json`: `RecentProjects` (full paths, newest first, case-insensitively de-duplicated, capped at
 `ClassicMacIdeSettings.MaxRecentProjects` = 20), `RecentProjectOpened` (path to UTC time), `ShowStartWizard` and
 `LastProjectLocation`. `RecentProjectCatalog.Entries` (Core) turns them into rows (name, platform read with
-`ClassicMacProjectSerializer.PeekPlatformId`, last opened, `Exists`); missing files stay visible as *(missing)* until
+`StudioProjectSerializer.PeekPlatformId`, last opened, `Exists`); missing files stay visible as *(missing)* until
 removed. *Create* reuses `NewProjectWindow`, whose last page collects name and location
 (`location\name\name.cmideproj`) and then `MainWindow.RunNewProjectWizard` writes the project and scaffolds
 the `GameWorkspace`. Tests: `StartWizardTests`.
@@ -488,7 +488,7 @@ reading its licence on the source page, and add it to both places.
 recording the saving version. Version 1 files open unchanged and are migrated in
 memory. The first save over an older file keeps a one-time copy as
 `<project>.cmideproj.v1.bak`. Files from a newer IDE are rejected with a message.
-Add one migration step in `ClassicMacProjectSerializer` for each future schema
+Add one migration step in `StudioProjectSerializer` for each future schema
 change.
 
 **Target profiles.** Add hardware profiles and capabilities in the platform module.
@@ -531,7 +531,7 @@ hides them.
 | `set_form_title` | Change the window title |
 | `generate_sources` | Write `designer_form.c/.h/.r` and `CMakeLists.txt` into `src` (user files only when missing) |
 
-Edits go through `ClassicMacProjectEditor`, which runs the loader's own validation on the result, so an
+Edits go through `StudioProjectEditor`, which runs the loader's own validation on the result, so an
 invalid edit (control outside the form, unknown property or event, bad handler name) is refused and the file
 stays as it was. A project file at an older schema is backed up once as `<file>.v<n>.bak` by the serializer.
 The IDE watches the open project file: after an outside edit it reloads when there are no unsaved changes,
@@ -1317,7 +1317,7 @@ frames on the title screen plus the rules `seed`; tests fix it by sending a scri
 header on top of a source file in the syntax of its extension (`/* */` for `.c .h .cpp .r`, `;` for `.s .asm .inc`, `#` for
 `CMakeLists.txt .cmake .mk`); data and JSON assets (`.cmdata`, `.cmsprites`, ...) are left alone. It keeps a leading BOM and
 a `#!` line first, follows the file's line endings and does nothing when the marker text is already near the top, so it is
-idempotent. It is applied at the funnels, so a new template cannot forget it: the `MacTemplateOutput` constructor (every
+idempotent. It is applied at the funnels, so a new template cannot forget it: the `TemplateOutput` constructor (every
 platform's `CreateProject`, including the portable game sources and their generated data headers),
 `MacProjectSourceWriter.WriteIfChanged` and `EnsureUserSourceFiles` (all generated form code, runtimes, CMake files, which
 stay unchanged on rewrite), and the platform writers of `user_events.c` and `main.c`. `GameWorkspace.Scaffold`,
@@ -1775,7 +1775,7 @@ See the [Macintosh generator](platforms/macintosh.md#adding-a-widget) for a nati
 ## Testing
 
 See [Development and validation](development.md) for host, cross-build and guest test scopes.
-`ClassicMacProjectTests` checks the project model and round trips. `EditorLayoutTests` and
+`StudioProjectTests` checks the project model and round trips. `EditorLayoutTests` and
 `PlatformMenuTests` check capabilities and commands. The app smoke test exercises the WPF shell
 using a temporary data directory and writes a report on failure.
 

@@ -47,7 +47,7 @@ public sealed class SorcererTests : IDisposable
         document.SetGlyph(6, [0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5]);
         document.Save(charset);
 
-        var written = platform.WriteGeneratedSources(ClassicMacProjectSerializer.Load(path, platform.CreateWidgetRegistry()), directory);
+        var written = platform.WriteGeneratedSources(StudioProjectSerializer.Load(path, platform.CreateWidgetRegistry()), directory);
 
         Assert.Contains("sorcerer_glyphs.h", written);
         var header = File.ReadAllText(Path.Combine(directory, "src", "sorcerer_glyphs.h"));

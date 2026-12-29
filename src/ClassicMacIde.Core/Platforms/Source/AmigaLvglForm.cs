@@ -25,7 +25,7 @@ public static class AmigaLvglForm
 
     /// <summary>The generated <c>src/form.c</c>: <c>form_create()</c> builds every control; click handlers are weak stubs.</summary>
     public static string GenerateForm(
-        MacTargetProfile profile, IReadOnlyList<DesignerControl> controls, DesignerWidgetRegistry registry, bool weakHandlers = true)
+        TargetProfile profile, IReadOnlyList<DesignerControl> controls, DesignerWidgetRegistry registry, bool weakHandlers = true)
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(controls);

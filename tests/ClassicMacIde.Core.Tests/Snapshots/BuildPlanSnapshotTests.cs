@@ -67,7 +67,7 @@ public class BuildPlanSnapshotTests
             var directory = Path.GetDirectoryName(file)!;
             var basic = JsonDocument.Parse(File.ReadAllText(file)).RootElement.EnumerateObject().Any(property =>
                 property.Name.Equals("language", StringComparison.OrdinalIgnoreCase) &&
-                property.Value.GetString() == ClassicMacProject.BasicLanguage);
+                property.Value.GetString() == StudioProject.BasicLanguage);
             if (!basic && platformId is "mac" or "dos-x86") return "(another build path)\n";
 
             SourceBuildPlan plan;

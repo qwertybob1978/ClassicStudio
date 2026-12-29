@@ -15,7 +15,7 @@ public sealed class AtariStTests : IDisposable
 
     public static TheoryData<string> Profiles => new() { AtariSt.StColor, AtariSt.StMono, AtariSt.SteColor, AtariSt.SteMono };
 
-    private static MacTargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
+    private static TargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
 
     private static IReadOnlyList<RetroProjectTemplate> Templates(string profileId)
     {

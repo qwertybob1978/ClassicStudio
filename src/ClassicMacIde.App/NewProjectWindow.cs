@@ -150,7 +150,7 @@ public sealed class NewProjectWindow : Window
             : null;
 
     /// <summary>Gets the chosen Mac target profile (null for other platforms).</summary>
-    public MacTargetProfile? SelectedProfile =>
+    public TargetProfile? SelectedProfile =>
         _model.Platform?.Id == "mac" && _model.Hardware is { } hardware
             ? MacTargetProfiles.All.FirstOrDefault(item => item.Id == hardware.Id)
             : null;
@@ -163,7 +163,7 @@ public sealed class NewProjectWindow : Window
     public string? SelectedTemplateId => _model.Template?.Id;
 
     /// <summary>Gets the chosen target profile of any designer platform.</summary>
-    public MacTargetProfile? SelectedTargetProfile =>
+    public TargetProfile? SelectedTargetProfile =>
         SelectedDesignerPlatform is { } platform && _model.Hardware is { } hardware
             ? platform.TargetProfiles.FirstOrDefault(item => item.Id == hardware.Id)
             : null;

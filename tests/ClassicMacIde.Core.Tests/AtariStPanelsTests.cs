@@ -17,7 +17,7 @@ public sealed class AtariStPanelsTests : IDisposable
         if (Environment.GetEnvironmentVariable("CMS_ST_PANELS_OUT") is null) _root.Delete(recursive: true);
     }
 
-    private static MacTargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
+    private static TargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
 
     private string Create(string profileId)
     {

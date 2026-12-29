@@ -101,7 +101,7 @@ public static class ClassicComputers
         Func<string, string, string> mainSource)
     {
         var meta = new DescribedRetroPlatform(id, name, description, [version], [TextScreen, TextForm, .. Games], []);
-        var profiles = version.Hardware.Select(hardware => new MacTargetProfile(
+        var profiles = version.Hardware.Select(hardware => new TargetProfile(
             hardware.Id, hardware.DisplayName, architecture, hardware.Graphics.Width, hardware.Graphics.Height,
             DisplayColorMode.Color, hardware.Graphics.ColorDepthBits, TargetVerificationState.Candidate,
             graphicsBackendId: "text", isFullScreen: true)
@@ -321,7 +321,7 @@ public sealed class ClassicComputerForms(int columns, int rows) : Petwin.ISource
 
     public DesignerWidgetRegistry CreateRegistry() => Petwin.PetwinWidgetCatalog.CreateRegistry(columns, rows);
 
-    public IReadOnlyList<DesignerControl> CreateTemplateControls(string templateId, MacTargetProfile profile) =>
+    public IReadOnlyList<DesignerControl> CreateTemplateControls(string templateId, TargetProfile profile) =>
         _petwin.CreateTemplateControls(templateId, profile);
 
     /// <summary>The sample event handlers, with this machine's menu key and texts that fit its width.</summary>
@@ -347,9 +347,9 @@ public sealed class ClassicComputerForms(int columns, int rows) : Petwin.ISource
             });
     }
 
-    public bool AppliesTo(ClassicMacProject project, string directory) => _petwin.AppliesTo(project, directory);
+    public bool AppliesTo(StudioProject project, string directory) => _petwin.AppliesTo(project, directory);
 
-    public IReadOnlyList<string> WriteSources(ClassicMacProject project, MacTargetProfile profile, string directory) =>
+    public IReadOnlyList<string> WriteSources(StudioProject project, TargetProfile profile, string directory) =>
         _petwin.WriteSources(project, profile, directory);
 
     public bool OffersTemplate(string templateId, string profileId) =>

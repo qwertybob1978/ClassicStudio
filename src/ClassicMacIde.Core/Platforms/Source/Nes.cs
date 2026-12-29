@@ -42,7 +42,7 @@ public static class Nes
             [new RetroPlatformVersion("nes-cartridge", "Cartridge (mapper 1, no operating system)", [ntsc, pal])],
             [new RetroProjectTemplate(TextTemplateId, "Text screen program", "A program in C that writes text on the background layer.", RetroSoftwareType.Desktop)],
             []);
-        var profiles = new[] { ntsc, pal }.Select(hardware => new MacTargetProfile(
+        var profiles = new[] { ntsc, pal }.Select(hardware => new TargetProfile(
             hardware.Id, hardware.DisplayName, MacArchitecture.Mos6502, 256, 240, DisplayColorMode.Color, 2,
             TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true)
         { PlatformId = Id }).ToArray();

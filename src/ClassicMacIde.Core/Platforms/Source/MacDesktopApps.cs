@@ -42,7 +42,7 @@ public static class MacDesktopApps
     public static bool IsMusicProject(string sourceDirectory) =>
         File.Exists(Path.Combine(sourceDirectory, TuneDeckBackend));
 
-    public static MacTemplateOutput Create(string templateId, string projectName, MacTargetProfile profile)
+    public static TemplateOutput Create(string templateId, string projectName, TargetProfile profile)
     {
         var files = new Dictionary<string, string>();
         if (templateId == RetroLinkId)
@@ -51,7 +51,7 @@ public static class MacDesktopApps
             files["rl_mac.r"] = Read("rl_mac.r");
             files["retrolink.c"] = Read("retrolink.c");
             files["retrolink.h"] = Read("retrolink.h");
-            return new(new ClassicMacProject(projectName, profile.Id, "RetroLink", []), files);
+            return new(new StudioProject(projectName, profile.Id, "RetroLink", []), files);
         }
 
         foreach (var name in TuneDeckSources) { files[name] = Read(name); }
@@ -61,7 +61,7 @@ public static class MacDesktopApps
         files["md_songfile.c"] = SoundTrackerExporters.Resource("dossongs.c");
         files["song_data.c"] = Read("song_data.c");
         files["song_data.h"] = Read("song_data.h");
-        return new(new ClassicMacProject(projectName, profile.Id, "Tune Deck", []), files);
+        return new(new StudioProject(projectName, profile.Id, "Tune Deck", []), files);
     }
 
     /// <summary>

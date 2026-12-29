@@ -29,7 +29,7 @@ public sealed class WizardProjectTests : IDisposable
 
         GameWorkspace.CreateProject(platform, templateId, profile, file);
 
-        var project = ClassicMacProjectSerializer.Load(file, platform.CreateWidgetRegistry(), platform.CreateComponentRegistry());
+        var project = StudioProjectSerializer.Load(file, platform.CreateWidgetRegistry(), platform.CreateComponentRegistry());
         Assert.Equal(profileId, project.TargetProfileId);
     }
 

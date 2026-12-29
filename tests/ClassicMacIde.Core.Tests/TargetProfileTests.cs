@@ -71,7 +71,7 @@ public class MacTargetProfileTests
     [Fact]
     public void MonochromeProfileRejectsNonOneBitDepth()
     {
-        Assert.Throws<ArgumentException>(() => new MacTargetProfile(
+        Assert.Throws<ArgumentException>(() => new TargetProfile(
             "invalid",
             "Invalid monochrome",
             MacArchitecture.M68k,
@@ -370,7 +370,7 @@ public class MacTargetProfileTests
 
     [Fact]
     public void BuildAndTestRequiresTheMailboxEmulator() =>
-        Assert.Throws<ArgumentException>(() => new MacTargetProfile(
+        Assert.Throws<ArgumentException>(() => new TargetProfile(
             "x", "X", MacArchitecture.M68k, 512, 342,
             DisplayColorMode.Monochrome, 1, TargetVerificationState.Candidate,
             [MacEmulator.BasiliskII], supportsBuildAndTest: true));

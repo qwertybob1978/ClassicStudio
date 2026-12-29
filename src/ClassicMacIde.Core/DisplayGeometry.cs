@@ -18,6 +18,6 @@ public sealed record DisplayGeometry(double DisplayAspect, double PixelAspect)
         return new DisplayGeometry(display, display / native);
     }
 
-    public static DisplayGeometry For(MacTargetProfile profile) =>
+    public static DisplayGeometry For(TargetProfile profile) =>
         For(profile.PlatformId, profile.ScreenWidth, profile.ScreenHeight);
 }

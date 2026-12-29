@@ -15,7 +15,7 @@ public partial class MainWindow
     /// <summary>The platform whose asset editors, exporters and sound chips the project uses (the Commodore 64 Ultimate uses the C64 ones).</summary>
     private string AssetPlatformId => PlatformFamily.Base(_platform.Id);
 
-    private string? AssetHardwareId => (TargetProfileSelector.SelectedItem as MacTargetProfile)?.Id;
+    private string? AssetHardwareId => (TargetProfileSelector.SelectedItem as TargetProfile)?.Id;
 
     private static DockPanel AssetEditorLayout(FrameworkElement content, TextBlock status, params UIElement[] commands)
     {

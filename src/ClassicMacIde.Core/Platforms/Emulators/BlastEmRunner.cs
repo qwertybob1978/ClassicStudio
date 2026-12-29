@@ -18,7 +18,7 @@ public sealed class BlastEmRunner : IEmulatorRunner
             .FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(candidate) && File.Exists(candidate));
     }
 
-    public bool Supports(MacTargetProfile profile) => profile.PlatformId == PlatformId;
+    public bool Supports(TargetProfile profile) => profile.PlatformId == PlatformId;
 
     // The window size in the arguments keeps the window small; -r picks the console's video standard (U or E).
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request) =>

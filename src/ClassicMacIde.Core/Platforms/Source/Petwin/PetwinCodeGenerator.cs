@@ -23,7 +23,7 @@ public static class PetwinCodeGenerator
     /// Gets the text columns of a profile: 40 (VIC-II, VIC-IIe, Atari), 80 (the C128 VDC), 32 (ZX Spectrum) or 22
     /// (VIC-20).
     /// </summary>
-    public static int ColumnsOf(MacTargetProfile profile)
+    public static int ColumnsOf(TargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
         return profile.PlatformId switch
@@ -36,7 +36,7 @@ public static class PetwinCodeGenerator
     }
 
     /// <summary>Gets the text rows of a profile: 25 (Commodore 64 and 128), 24 (Atari, Spectrum) or 23 (VIC-20).</summary>
-    public static int RowsOf(MacTargetProfile profile)
+    public static int RowsOf(TargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
         return profile.PlatformId switch
@@ -48,7 +48,7 @@ public static class PetwinCodeGenerator
     }
 
     /// <summary>Whether a profile is a text-mode display petwin can run on.</summary>
-    public static bool SupportsProfile(MacTargetProfile profile) =>
+    public static bool SupportsProfile(TargetProfile profile) =>
         ClassicComputers.Includes(profile.PlatformId)
             ? ClassicComputers.SupportsForms(profile.Id)
             : PlatformFamily.Base(profile.PlatformId) == "c64" &&
@@ -58,7 +58,7 @@ public static class PetwinCodeGenerator
         !profile.Id.EndsWith("ecmtext", StringComparison.Ordinal);
 
     public static PetwinGeneratedForm Generate(
-        MacTargetProfile profile,
+        TargetProfile profile,
         IReadOnlyList<DesignerControl> controls,
         DesignerWidgetRegistry registry)
     {

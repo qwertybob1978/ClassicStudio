@@ -8,7 +8,7 @@ public class MacTimerComponentTests
     private readonly DesignerNonVisualComponentRegistry _components =
         ClassicMacNonVisualComponentCatalog.CreateRegistry();
 
-    private static MacTargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
+    private static TargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
 
     private DesignerNonVisualComponent Timer(string id, int ms = 500, bool enabled = true, string? handler = "Tick") =>
         (handler is null
@@ -98,7 +98,7 @@ public class MacTimerComponentTests
                     (void)dialog; (void)controlId; (void)item;
                 }
                 """);
-            var project = new ClassicMacProject(
+            var project = new StudioProject(
                 "TimerApp", "mac-se-68k", "Window",
                 [_widgets.CreateControl("button-1", "button", 10, 10)],
                 components: [Timer("Blink", 500)]);

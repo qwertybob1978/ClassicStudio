@@ -82,7 +82,7 @@ public static class GameWorkspace
 
     /// <summary>Creates a template workspace and publishes its project file after the sources are ready.</summary>
     public static string CreateProject(
-        IDesignerPlatform platform, string templateId, MacTargetProfile profile, string projectFilePath)
+        IDesignerPlatform platform, string templateId, TargetProfile profile, string projectFilePath)
     {
         var path = Path.GetFullPath(projectFilePath);
         var directory = Path.GetDirectoryName(path)!;
@@ -99,7 +99,7 @@ public static class GameWorkspace
 
         Scaffold(directory, platform.Id, SourceFolder, name);
         platform.WriteGeneratedSources(output.Project, directory);
-        ClassicMacProjectSerializer.Save(path, output.Project);
+        StudioProjectSerializer.Save(path, output.Project);
         return path;
     }
 

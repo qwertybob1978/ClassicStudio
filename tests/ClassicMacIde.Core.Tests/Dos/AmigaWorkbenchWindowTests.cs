@@ -11,7 +11,7 @@ public sealed class AmigaWorkbenchWindowTests
 {
     private static readonly SourceRetroPlatform Platform = SourceRetroPlatform.CreateAmiga();
 
-    private static MacTargetProfile Profile(string id) => Platform.TargetProfiles.Single(item => item.Id == id);
+    private static TargetProfile Profile(string id) => Platform.TargetProfiles.Single(item => item.Id == id);
 
     private static IReadOnlyList<string> Offered(string hardwareId)
     {
@@ -58,7 +58,7 @@ public sealed class AmigaWorkbenchWindowTests
         {
             var file = GameWorkspace.CreateProject(Platform, AmigaWorkbench.TrackerTemplateId, Profile(AmigaWorkbench.A500),
                 Path.Combine(directory, "tune.cmideproj"));
-            var project = ClassicMacProjectSerializer.Load(Path.Combine(directory, "tune.cmideproj"), Platform.CreateWidgetRegistry());
+            var project = StudioProjectSerializer.Load(Path.Combine(directory, "tune.cmideproj"), Platform.CreateWidgetRegistry());
             Platform.WriteGeneratedSources(project, directory);
 
             var source = Path.Combine(directory, "src");
@@ -104,7 +104,7 @@ public sealed class AmigaWorkbenchWindowTests
         {
             var file = Path.Combine(directory, "program.cmideproj");
             GameWorkspace.CreateProject(Platform, templateId, Profile(profileId), file);
-            Platform.WriteGeneratedSources(ClassicMacProjectSerializer.Load(file, Platform.CreateWidgetRegistry()), directory);
+            Platform.WriteGeneratedSources(StudioProjectSerializer.Load(file, Platform.CreateWidgetRegistry()), directory);
             var plan = SourceBuildPlan.Create("amiga", profileId, "program", directory, Repository());
             Assert.Empty(plan.Missing);
             Directory.CreateDirectory(Path.Combine(directory, "build"));

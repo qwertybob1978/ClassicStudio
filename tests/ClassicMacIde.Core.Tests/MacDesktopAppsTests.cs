@@ -16,7 +16,7 @@ public sealed class MacDesktopAppsTests
         return directory?.FullName ?? throw new DirectoryNotFoundException("Repository root not found.");
     }
 
-    private static MacTargetProfile Profile(string id) => MacTargetProfiles.All.Single(profile => profile.Id == id);
+    private static TargetProfile Profile(string id) => MacTargetProfiles.All.Single(profile => profile.Id == id);
 
     private static string Create(string directory, string templateId, string profileId) =>
         GameWorkspace.CreateProject(Mac, templateId, Profile(profileId), Path.Combine(directory, "Deck.cmideproj"));

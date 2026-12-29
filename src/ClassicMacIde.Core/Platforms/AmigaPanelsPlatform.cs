@@ -34,14 +34,14 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
 
     public IReadOnlyList<string> SupportedEditors { get; } = [];
 
-    public IReadOnlyList<MacTargetProfile> TargetProfiles => Profiles;
+    public IReadOnlyList<TargetProfile> TargetProfiles => Profiles;
 
-    public static IReadOnlyList<MacTargetProfile> Profiles { get; } = Array.AsReadOnly(new[]
+    public static IReadOnlyList<TargetProfile> Profiles { get; } = Array.AsReadOnly(new[]
     {
-        new MacTargetProfile(A500ProfileId, "Amiga Panels: A500, Kickstart 1.3, 1 MB", MacArchitecture.M68k, 640, 256,
+        new TargetProfile(A500ProfileId, "Amiga Panels: A500, Kickstart 1.3, 1 MB", MacArchitecture.M68k, 640, 256,
             DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "ocs", isFullScreen: true)
         { PlatformId = PlatformId },
-        new MacTargetProfile(A1200ProfileId, "Amiga Panels: A1200, Kickstart 3.1, AGA", MacArchitecture.M68k, 640, 256,
+        new TargetProfile(A1200ProfileId, "Amiga Panels: A1200, Kickstart 3.1, AGA", MacArchitecture.M68k, 640, 256,
             DisplayColorMode.Color, 8, TargetVerificationState.Candidate, graphicsBackendId: "aga", isFullScreen: true)
         { PlatformId = PlatformId },
     });
@@ -55,7 +55,7 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
         ]),
     ];
 
-    private static RetroHardwareSpec Hardware(MacTargetProfile profile, int memory, string cpu, string screen, int depth) =>
+    private static RetroHardwareSpec Hardware(TargetProfile profile, int memory, string cpu, string screen, int depth) =>
         new(profile.Id, profile.DisplayName, cpu, memory, screen,
             new GraphicsProfile(profile.ScreenWidth, profile.ScreenHeight, depth, PaletteModel.Clut, HardwareSprites: false),
             CanBuildAndRun: true);
@@ -82,7 +82,7 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
 
     public DesignerNonVisualComponentRegistry CreateComponentRegistry() => new([]);
 
-    public MacTemplateOutput CreateProject(string templateId, string projectName, MacTargetProfile profile)
+    public TemplateOutput CreateProject(string templateId, string projectName, TargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
         if (templateId is not (DesktopTemplateId or MusicTemplateId))
@@ -105,16 +105,16 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
             }
         }
 
-        var project = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null,
+        var project = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null,
             new MacFormProperties { ShowTitleBar = false }, null, PlatformId);
-        return new MacTemplateOutput(project, files);
+        return new TemplateOutput(project, files);
     }
 
     /// <summary>The known-good settings: 24 hour clock, sound on, dotted background, non-interlaced.</summary>
     public const string DefaultSettings = "clock12=0\nsound=1\npattern=1\nscheme=0\nvideo=hires\n";
 
     /// <summary>A project with songs exports each sound document to <c>build/*.CTS</c>, which go on the floppy.</summary>
-    public IReadOnlyList<string> WriteGeneratedSources(ClassicMacProject project, string projectDirectory) =>
+    public IReadOnlyList<string> WriteGeneratedSources(StudioProject project, string projectDirectory) =>
         Sound.DosPanelsMusic.Refresh(projectDirectory, SourceFolderName);
 
     /// <summary>The bootable floppy: the program, a startup script that runs it, and the project's settings.</summary>

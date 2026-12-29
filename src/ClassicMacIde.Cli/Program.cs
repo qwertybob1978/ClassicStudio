@@ -42,7 +42,7 @@ internal static class Program
             }
 
             var widgets = ClassicMacIde.Core.Platforms.Source.MacLvglForm.RegistryForProjectJson(File.ReadAllText(projectPath));
-            var project = ClassicMacProjectSerializer.Load(projectPath, widgets);
+            var project = StudioProjectSerializer.Load(projectPath, widgets);
             var projectDirectory = Path.GetDirectoryName(projectPath)!;
             var scenarioDirectory = Path.Combine(projectDirectory, "scenarios");
             if (args[0] == "init")
@@ -155,8 +155,8 @@ internal static class Program
             return 2;
         }
 
-        var project = ClassicMacProjectSerializer.Load(projectPath, new DesignerWidgetRegistry([]));
-        if (project.Language != ClassicMacProject.BasicLanguage)
+        var project = StudioProjectSerializer.Load(projectPath, new DesignerWidgetRegistry([]));
+        if (project.Language != StudioProject.BasicLanguage)
         {
             Console.Error.WriteLine("This is not a RetroBASIC project.");
             return 2;

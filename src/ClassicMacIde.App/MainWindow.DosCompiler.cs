@@ -13,7 +13,7 @@ public partial class MainWindow
     {
         // MS-DOS Panels takes the processor only (its 386 build is a target profile of its own, not a processor choice).
         var panels = platformId == Core.Platforms.Dos.DosDesktopRetroPlatform.PlatformId
-            && TargetProfileSelector.SelectedItem is MacTargetProfile { Architecture: MacArchitecture.Intel8088 };
+            && TargetProfileSelector.SelectedItem is TargetProfile { Architecture: MacArchitecture.Intel8088 };
         var shown = (platformId == DosRetroPlatform.PlatformId || panels) && _projectFilePath is not null;
         DosProcessorMenuItem.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
         DosCoprocessorMenuItem.Visibility = shown && !panels ? Visibility.Visible : Visibility.Collapsed;
@@ -31,7 +31,7 @@ public partial class MainWindow
     }
 
     private string? DosDisplayBackend() =>
-        TargetProfileSelector.SelectedItem is MacTargetProfile profile ? PcemInstall.DisplayBackendFor(profile) : null;
+        TargetProfileSelector.SelectedItem is TargetProfile profile ? PcemInstall.DisplayBackendFor(profile) : null;
 
     private void DosProcessor_Click(object sender, RoutedEventArgs e) =>
         SaveDosCompiler(options => options with { Processor = Enum.Parse<DosProcessor>((string)((MenuItem)sender).Tag) });

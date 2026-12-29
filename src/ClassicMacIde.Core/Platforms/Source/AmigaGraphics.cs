@@ -180,9 +180,9 @@ public static class AmigaGraphics
     };
 
     /// <summary>Target profiles for every machine and native mode, and every RTG board and mode (hand-made profiles are skipped).</summary>
-    public static IReadOnlyList<MacTargetProfile> CreateTargetProfiles()
+    public static IReadOnlyList<TargetProfile> CreateTargetProfiles()
     {
-        var profiles = new List<MacTargetProfile>();
+        var profiles = new List<TargetProfile>();
         foreach (var machine in Machines)
         {
             foreach (var mode in NativeModes.Where(mode => mode.MinimumChipset <= machine.Chipset))
@@ -192,7 +192,7 @@ public static class AmigaGraphics
                     continue;   // covered by the hand-made amiga-500 and amiga-1200 profiles
                 }
 
-                profiles.Add(new MacTargetProfile(
+                profiles.Add(new TargetProfile(
                     $"amiga-{machine.Id}-{mode.Id}",
                     $"{machine.Name} ({machine.Chipset.ToString().ToUpperInvariant()}) — {mode.Width} × {mode.Height}, {mode.Label}",
                     MacArchitecture.M68k, mode.Width, mode.Height, DisplayColorMode.Color, mode.Bits,
@@ -205,7 +205,7 @@ public static class AmigaGraphics
         {
             foreach (var (width, height, bits) in RtgModes(board))
             {
-                profiles.Add(new MacTargetProfile(
+                profiles.Add(new TargetProfile(
                     string.Create(CultureInfo.InvariantCulture, $"amiga-rtg-{ProfileKey(board)}-{width}x{height}x{bits}"),
                     $"{board.Vendor} {board.Name} ({BusName(board.Bus)}) RTG — {width} × {height}, {bits}-bit",
                     MacArchitecture.M68k, width, height, DisplayColorMode.Color, bits,
@@ -231,9 +231,9 @@ public static class AmigaGraphics
     };
 
     /// <summary>Wizard versions: one per machine (native chipset modes) and one per RTG bus.</summary>
-    public static IReadOnlyList<RetroPlatformVersion> CreateVersions(IReadOnlyList<MacTargetProfile> profiles)
+    public static IReadOnlyList<RetroPlatformVersion> CreateVersions(IReadOnlyList<TargetProfile> profiles)
     {
-        RetroHardwareSpec Spec(MacTargetProfile profile, string cpu, int memoryKilobytes, bool native) => new(
+        RetroHardwareSpec Spec(TargetProfile profile, string cpu, int memoryKilobytes, bool native) => new(
             profile.Id,
             profile.DisplayName,
             cpu,

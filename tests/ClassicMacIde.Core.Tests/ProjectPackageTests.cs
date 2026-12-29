@@ -43,7 +43,7 @@ public sealed class ProjectPackageTests : IDisposable
         var workspace = Path.Combine(_root.FullName, "FromTemplate");
         var restored = ProjectPackage.CreateProject(package, Path.Combine(workspace, "FromTemplate.cmideproj"));
         var widgets = templateId == MacLvglForm.TemplateId ? MacLvglForm.CreateRegistry() : platform.CreateWidgetRegistry();
-        var reopened = ClassicMacProjectSerializer.Load(restored, widgets, platform.CreateComponentRegistry());
+        var reopened = StudioProjectSerializer.Load(restored, widgets, platform.CreateComponentRegistry());
         Assert.Equal("FromTemplate", reopened.Name);
         Assert.Equal(platformId, reopened.PlatformId);
         Assert.Equal(profileId, reopened.TargetProfileId);

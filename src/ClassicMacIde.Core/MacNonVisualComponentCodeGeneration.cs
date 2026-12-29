@@ -158,7 +158,7 @@ public static partial class MacFormCodeGenerator
 
     private static MacNonVisualComponentCodeGenerationContext
         CreateComponentCodeGenerationContext(
-            MacTargetProfile profile,
+            TargetProfile profile,
             IReadOnlyList<DesignerNonVisualComponent> components,
             int componentIndex,
             string formTypeName)

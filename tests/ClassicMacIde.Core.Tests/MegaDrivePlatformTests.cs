@@ -12,7 +12,7 @@ public sealed class MegaDrivePlatformTests
 {
     private static IDesignerPlatform Platform => DesignerPlatforms.For(MegaDrive.Id);
 
-    private static MacTargetProfile Profile(string id) => Platform.TargetProfiles.Single(profile => profile.Id == id);
+    private static TargetProfile Profile(string id) => Platform.TargetProfiles.Single(profile => profile.Id == id);
 
     public static TheoryData<string> Games()
     {

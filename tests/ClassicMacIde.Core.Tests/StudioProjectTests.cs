@@ -2,7 +2,7 @@ using ClassicMacIde.Core;
 
 namespace ClassicMacIde.Core.Tests;
 
-public class ClassicMacProjectTests
+public class StudioProjectTests
 {
     private readonly DesignerWidgetRegistry _registry =
         ClassicMacWidgetCatalog.CreateRegistry();
@@ -12,7 +12,7 @@ public class ClassicMacProjectTests
     [Fact]
     public void SerialTerminalSampleProjectLoadsWithBoundSerialEvents()
     {
-        var project = ClassicMacProjectSerializer.Load(
+        var project = StudioProjectSerializer.Load(
             Path.Combine(
                 AppContext.BaseDirectory,
                 "Samples",
@@ -43,7 +43,7 @@ public class ClassicMacProjectTests
     [Fact]
     public void RetroTermProjectLoadsWithNativePortBaudAndEchoControls()
     {
-        var project = ClassicMacProjectSerializer.Load(
+        var project = StudioProjectSerializer.Load(
             Path.Combine(
                 AppContext.BaseDirectory,
                 "Samples",
@@ -95,7 +95,7 @@ public class ClassicMacProjectTests
             _registry.CreateControl("checkbox-enabled", "checkbox", 24, 64, "Enabled")
                 .WithProperty("checked", "true"),
         };
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             "Sample",
             "mac-se-68k",
             "Sample Window",
@@ -114,8 +114,8 @@ public class ClassicMacProjectTests
                 Height = 200,
             });
 
-        var restored = ClassicMacProjectSerializer.Deserialize(
-            ClassicMacProjectSerializer.Serialize(project),
+        var restored = StudioProjectSerializer.Deserialize(
+            StudioProjectSerializer.Serialize(project),
             _registry);
 
         Assert.Equal(project.Name, restored.Name);
@@ -136,7 +136,7 @@ public class ClassicMacProjectTests
         var path = Path.Combine(
             Path.GetTempPath(),
             $"classic-mac-{Guid.NewGuid():N}.cmideproj");
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             "Saved",
             "mac-se-68k",
             "Saved Window",
@@ -144,9 +144,9 @@ public class ClassicMacProjectTests
 
         try
         {
-            ClassicMacProjectSerializer.Save(path, project);
+            StudioProjectSerializer.Save(path, project);
 
-            var restored = ClassicMacProjectSerializer.Load(path, _registry);
+            var restored = StudioProjectSerializer.Load(path, _registry);
 
             Assert.Equal(project.Name, restored.Name);
             Assert.Equal(project.FormTitle, restored.FormTitle);
@@ -166,7 +166,7 @@ public class ClassicMacProjectTests
     public void DeserializeRejectsUnsupportedSchemaVersion()
     {
         var error = Assert.Throws<NotSupportedException>(() =>
-            ClassicMacProjectSerializer.Deserialize(
+            StudioProjectSerializer.Deserialize(
                 """{"schemaVersion":99}""",
                 _registry));
 
@@ -176,7 +176,7 @@ public class ClassicMacProjectTests
     [Fact]
     public void DeserializeDefaultsFormTypeForExistingSchemaOneProjects()
     {
-        var restored = ClassicMacProjectSerializer.Deserialize(
+        var restored = StudioProjectSerializer.Deserialize(
             """
             {
               "schemaVersion": 1,
@@ -196,7 +196,7 @@ public class ClassicMacProjectTests
     public void DeserializeRejectsFormBoundsOutsideTheTargetScreen()
     {
         var error = Assert.Throws<InvalidDataException>(() =>
-            ClassicMacProjectSerializer.Deserialize(
+            StudioProjectSerializer.Deserialize(
                 """
                 {
                   "schemaVersion": 1,
@@ -215,7 +215,7 @@ public class ClassicMacProjectTests
     [Fact]
     public void DeserializeDefaultsEventMappingsForLegacyControls()
     {
-        var restored = ClassicMacProjectSerializer.Deserialize(
+        var restored = StudioProjectSerializer.Deserialize(
             """
             {
               "schemaVersion": 1,
@@ -257,15 +257,15 @@ public class ClassicMacProjectTests
                 .WithProperty("protocol", "Zmodem")
                 .WithEvent("OnComplete", "TransferComplete"),
         };
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             "Components",
             "mac-se-68k",
             "Component Form",
             [],
             components: components);
 
-        var restored = ClassicMacProjectSerializer.Deserialize(
-            ClassicMacProjectSerializer.Serialize(project),
+        var restored = StudioProjectSerializer.Deserialize(
+            StudioProjectSerializer.Serialize(project),
             _registry,
             _componentRegistry);
 
@@ -279,7 +279,7 @@ public class ClassicMacProjectTests
     [Fact]
     public void DeserializeDefaultsMissingComponentsForExistingProjects()
     {
-        var restored = ClassicMacProjectSerializer.Deserialize(
+        var restored = StudioProjectSerializer.Deserialize(
             """
             {
               "schemaVersion": 1,
@@ -298,7 +298,7 @@ public class ClassicMacProjectTests
     [Fact]
     public void DeserializeRejectsUnknownProtocolSerialComponent()
     {
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             "Components",
             "mac-se-68k",
             "Component Form",
@@ -310,8 +310,8 @@ public class ClassicMacProjectTests
             ]);
 
         Assert.Throws<InvalidDataException>(() =>
-            ClassicMacProjectSerializer.Deserialize(
-                ClassicMacProjectSerializer.Serialize(project),
+            StudioProjectSerializer.Deserialize(
+                StudioProjectSerializer.Serialize(project),
                 _registry,
                 _componentRegistry));
     }
@@ -319,7 +319,7 @@ public class ClassicMacProjectTests
     [Fact]
     public void DeserializeRejectsMultipleComponentsAssignedToOnePhysicalSerialPort()
     {
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             "Components",
             "mac-se-68k",
             "Component Form",
@@ -331,8 +331,8 @@ public class ClassicMacProjectTests
             ]);
 
         Assert.Throws<InvalidDataException>(() =>
-            ClassicMacProjectSerializer.Deserialize(
-                ClassicMacProjectSerializer.Serialize(project),
+            StudioProjectSerializer.Deserialize(
+                StudioProjectSerializer.Serialize(project),
                 _registry,
                 _componentRegistry));
     }
@@ -341,7 +341,7 @@ public class ClassicMacProjectTests
     public void ProjectRejectsInvalidFormTypeNames()
     {
         Assert.Throws<ArgumentException>(() =>
-            new ClassicMacProject("Sample", "mac-se-68k", "Window", [], "not a type"));
+            new StudioProject("Sample", "mac-se-68k", "Window", [], "not a type"));
     }
 
     [Fact]
@@ -371,12 +371,12 @@ public class ClassicMacProjectTests
     [Fact]
     public void DeserializeRejectsUnknownTargetProfile()
     {
-        var json = ClassicMacProjectSerializer.Serialize(
-            new ClassicMacProject("Sample", "mac-se-68k", "Window", []))
+        var json = StudioProjectSerializer.Serialize(
+            new StudioProject("Sample", "mac-se-68k", "Window", []))
             .Replace("mac-se-68k", "unknown-profile", StringComparison.Ordinal);
 
         Assert.Throws<InvalidDataException>(() =>
-            ClassicMacProjectSerializer.Deserialize(json, _registry));
+            StudioProjectSerializer.Deserialize(json, _registry));
     }
 
     [Fact]
@@ -404,22 +404,22 @@ public class ClassicMacProjectTests
             """;
 
         Assert.Throws<InvalidDataException>(() =>
-            ClassicMacProjectSerializer.Deserialize(json, _registry));
+            StudioProjectSerializer.Deserialize(json, _registry));
     }
 
     [Fact]
     public void DeserializeRejectsDuplicateControlIds()
     {
         var control = _registry.CreateControl("button-run", "button", 8, 8);
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             "Sample",
             "mac-se-68k",
             "Window",
             [control, control.WithGeometry(100, 8, control.Width, control.Height)]);
 
         Assert.Throws<InvalidDataException>(() =>
-            ClassicMacProjectSerializer.Deserialize(
-                ClassicMacProjectSerializer.Serialize(project),
+            StudioProjectSerializer.Deserialize(
+                StudioProjectSerializer.Serialize(project),
                 _registry));
     }
 

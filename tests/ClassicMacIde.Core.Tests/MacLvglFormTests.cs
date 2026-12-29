@@ -6,7 +6,7 @@ namespace ClassicMacIde.Core.Tests;
 
 public sealed class MacLvglFormTests
 {
-    private static MacTargetProfile Profile(string id) => MacTargetProfiles.All.Single(item => item.Id == id);
+    private static TargetProfile Profile(string id) => MacTargetProfiles.All.Single(item => item.Id == id);
 
     [Fact]
     public void TheMacPlatformOffersTheLvglFormAsADesktopTemplate()
@@ -42,7 +42,7 @@ public sealed class MacLvglFormTests
 
         var json = File.ReadAllText(file);
         Assert.True(MacLvglForm.IsLvglProjectJson(json));
-        var loaded = ClassicMacProjectSerializer.Load(file, MacLvglForm.RegistryForProjectJson(json));
+        var loaded = StudioProjectSerializer.Load(file, MacLvglForm.RegistryForProjectJson(json));
         Assert.Equal(output.Project.Controls.Count, loaded.Controls.Count);
         Assert.Contains(loaded.Controls, control => control.WidgetTypeId == "lvgl-slider");
         Assert.Empty(MacLvglForm.WriteSources(loaded, source));   // regenerating writes nothing new

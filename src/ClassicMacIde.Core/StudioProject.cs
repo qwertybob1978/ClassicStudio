@@ -4,10 +4,10 @@ using System.Text.Json.Nodes;
 namespace ClassicMacIde.Core;
 
 /// <summary>Defines the persisted, target-aware contents of a designer project.</summary>
-public sealed record ClassicMacProject
+public sealed record StudioProject
 {
     /// <summary>Creates a project snapshot with stable widget IDs and properties.</summary>
-    public ClassicMacProject(
+    public StudioProject(
         string name,
         string targetProfileId,
         string formTitle,
@@ -92,7 +92,7 @@ public sealed record ClassicMacProject
 }
 
 /// <summary>Reads and writes versioned JSON project definition files.</summary>
-public static class ClassicMacProjectSerializer
+public static class StudioProjectSerializer
 {
     /// <summary>
     /// The schema version written by this IDE. History: 1 = original format;
@@ -111,7 +111,7 @@ public static class ClassicMacProjectSerializer
     };
 
     /// <summary>Serializes a project as a readable, versioned JSON document.</summary>
-    public static string Serialize(ClassicMacProject project)
+    public static string Serialize(StudioProject project)
     {
         ArgumentNullException.ThrowIfNull(project);
         return JsonSerializer.Serialize(
@@ -122,13 +122,13 @@ public static class ClassicMacProjectSerializer
     /// <summary>
     /// Deserializes and validates a project against the available profiles and widgets.
     /// </summary>
-    public static ClassicMacProject Deserialize(
+    public static StudioProject Deserialize(
         string json,
         DesignerWidgetRegistry widgetRegistry,
         DesignerNonVisualComponentRegistry? componentRegistry = null) =>
         Deserialize(json, widgetRegistry, componentRegistry, dosSpreadsheet: false);
 
-    private static ClassicMacProject Deserialize(
+    private static StudioProject Deserialize(
         string json,
         DesignerWidgetRegistry widgetRegistry,
         DesignerNonVisualComponentRegistry? componentRegistry,
@@ -293,7 +293,7 @@ public static class ClassicMacProjectSerializer
                 $"Target profile '{profile.Id}' belongs to platform '{profile.PlatformId}', not '{platformId}'.");
         }
 
-        return new ClassicMacProject(
+        return new StudioProject(
             document.Name,
             profile.Id,
             document.FormTitle,
@@ -306,8 +306,8 @@ public static class ClassicMacProjectSerializer
         {
             Language = document.Language switch
             {
-                null or "" or ClassicMacProject.CLanguage => ClassicMacProject.CLanguage,
-                ClassicMacProject.BasicLanguage => ClassicMacProject.BasicLanguage,
+                null or "" or StudioProject.CLanguage => StudioProject.CLanguage,
+                StudioProject.BasicLanguage => StudioProject.BasicLanguage,
                 _ => throw new InvalidDataException($"The project language '{document.Language}' is not supported."),
             },
         };
@@ -318,7 +318,7 @@ public static class ClassicMacProjectSerializer
     /// file uses an older schema, it is first copied to
     /// <c>&lt;path&gt;.v&lt;n&gt;.bak</c> (once) so migration is never destructive.
     /// </summary>
-    public static void Save(string path, ClassicMacProject project)
+    public static void Save(string path, StudioProject project)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(project);
@@ -438,7 +438,7 @@ public static class ClassicMacProjectSerializer
 
     private static string IdeStamp() =>
         "ClassicStudio " +
-        (typeof(ClassicMacProjectSerializer).Assembly.GetName().Version?.ToString(3) ?? "0");
+        (typeof(StudioProjectSerializer).Assembly.GetName().Version?.ToString(3) ?? "0");
 
     /// <summary>
     /// Reads which platform a project file belongs to without loading it (the file's
@@ -471,11 +471,11 @@ public static class ClassicMacProjectSerializer
 
         var profile = Read("targetProfileId");
         return (profile is null ? null : TargetProfileCatalog.Find(profile)?.PlatformId)
-            ?? ClassicMacProject.DefaultPlatformId;
+            ?? StudioProject.DefaultPlatformId;
     }
 
     /// <summary>Loads and validates a project definition from a JSON file.</summary>
-    public static ClassicMacProject Load(
+    public static StudioProject Load(
         string path,
         DesignerWidgetRegistry widgetRegistry,
         DesignerNonVisualComponentRegistry? componentRegistry = null)
@@ -516,14 +516,14 @@ public static class ClassicMacProjectSerializer
 
         public List<ComponentFileDocument?>? Components { get; set; }
 
-        public static ProjectFileDocument FromProject(ClassicMacProject project) =>
+        public static ProjectFileDocument FromProject(StudioProject project) =>
             new()
             {
                 SchemaVersion = CurrentSchemaVersion,
                 Ide = IdeStamp(),
                 Name = project.Name,
                 PlatformId = project.PlatformId,
-                Language = project.Language == ClassicMacProject.CLanguage ? null : project.Language,
+                Language = project.Language == StudioProject.CLanguage ? null : project.Language,
                 TargetProfileId = project.TargetProfileId,
                 FormTitle = project.FormTitle,
                 FormTypeName = project.FormTypeName,

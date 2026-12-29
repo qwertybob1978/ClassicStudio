@@ -38,7 +38,7 @@ public static class Lynx
             [new RetroPlatformVersion("lynx-cartridge", "Cartridge (no operating system)", [hardware])],
             [new RetroProjectTemplate(TextTemplateId, "Text screen program", "A program in C that writes text on the LCD.", RetroSoftwareType.Desktop)],
             []);
-        var profile = new MacTargetProfile(
+        var profile = new TargetProfile(
             hardware.Id, hardware.DisplayName, MacArchitecture.Mos6502, 160, 102, DisplayColorMode.Color, 4,
             TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true)
         { PlatformId = Id };

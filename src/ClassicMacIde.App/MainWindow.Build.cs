@@ -57,7 +57,7 @@ public partial class MainWindow
     }
 
     /// <summary>Starts the freshly built DOS program in PCem, or in <paramref name="other"/>.</summary>
-    private void RunInPcem(string projectDirectory, MacTargetProfile profile, IEmulatorRunner? other = null)
+    private void RunInPcem(string projectDirectory, TargetProfile profile, IEmulatorRunner? other = null)
     {
         var runner = other ?? new PcemRunner();
         var executable = runner.Locate(FindRepositoryRoot() ?? projectDirectory);
@@ -101,7 +101,7 @@ public partial class MainWindow
             return;
         }
 
-        if (TargetProfileSelector.SelectedItem is not MacTargetProfile profile ||
+        if (TargetProfileSelector.SelectedItem is not TargetProfile profile ||
             !MacBuildRunCommand.IsSupportedCombination(profile, _selectedEmulator))
         {
             StatusText.Text = _selectedEmulator == MacEmulator.MiniVmac
@@ -210,7 +210,7 @@ public partial class MainWindow
 
             var rewritten = lvglForm
                 ? ClassicMacIde.Core.Platforms.Source.MacLvglForm.WriteSources(
-                    new ClassicMacProject(
+                    new StudioProject(
                         "DesignerForm", profile.Id, FormTitle.Text, _controls.Select(control => control.Model),
                         _formTypeName, null, _formProperties, null),
                     sourceDirectory)
@@ -514,13 +514,13 @@ public partial class MainWindow
     private bool GenerateNonMacSources(bool quiet = false)
     {
         if (_projectFilePath is null ||
-            TargetProfileSelector.SelectedItem is not MacTargetProfile profile)
+            TargetProfileSelector.SelectedItem is not TargetProfile profile)
         {
             StatusText.Text = "Save the project first; generated sources are written next to it.";
             return false;
         }
 
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             Path.GetFileNameWithoutExtension(_projectFilePath),
             profile.Id,
             FormTitle.Text,
@@ -576,14 +576,14 @@ public partial class MainWindow
         }
 
         if (_platform.Id != "dos-x86" ||
-            TargetProfileSelector.SelectedItem is not MacTargetProfile dosProfile ||
+            TargetProfileSelector.SelectedItem is not TargetProfile dosProfile ||
             !(dosProfile.BuildSupported || CurrentProjectIsStandaloneGame("retro_game_dos.c")))
         {
             StatusText.Text = "Sources generated. This target has no build toolchain yet.";
             return;
         }
 
-        var buildProfile = (MacTargetProfile)TargetProfileSelector.SelectedItem;
+        var buildProfile = (TargetProfile)TargetProfileSelector.SelectedItem;
         var tools = Core.Platforms.Dos.DosToolchain.Locate([AppContext.BaseDirectory, Environment.CurrentDirectory]);
         var missingTools = tools.GetMissing(requiresKernel: !CurrentProjectIsStandaloneGame("retro_game_dos.c"));
         if (missingTools.Count != 0)
@@ -718,7 +718,7 @@ public partial class MainWindow
         if (_platform.Id != "mac")
         {
             BuildRunButton.IsEnabled = _projectFilePath is not null &&
-                (IsSourcePlatform || IsBasicProject || TargetProfileSelector.SelectedItem is MacTargetProfile { BuildSupported: true } ||
+                (IsSourcePlatform || IsBasicProject || TargetProfileSelector.SelectedItem is TargetProfile { BuildSupported: true } ||
                 CurrentProjectIsStandaloneGame("retro_game_dos.c"));
             BuildTestButton.IsEnabled = false; // DOS smoke test is not reliable yet (see platforms/dos/README.md)
             return;
@@ -727,12 +727,12 @@ public partial class MainWindow
         var standaloneGame = CurrentProjectIsStandaloneGame(MacProjectSourceWriter.StandaloneGameBackend);
         var isAvailable =
             (_projectFilePath is not null || _controls.Count > 0) &&
-            TargetProfileSelector.SelectedItem is MacTargetProfile selected &&
+            TargetProfileSelector.SelectedItem is TargetProfile selected &&
             MacBuildRunCommand.IsSupportedCombination(selected, _selectedEmulator);
         BuildRunButton.IsEnabled = isAvailable;
         BuildTestButton.IsEnabled =
             !standaloneGame && !CurrentProjectIsLvglForm && _controls.Count > 0 &&
             _selectedEmulator == MacEmulator.MiniVmac &&
-            TargetProfileSelector.SelectedItem is MacTargetProfile { SupportsBuildAndTest: true };
+            TargetProfileSelector.SelectedItem is TargetProfile { SupportsBuildAndTest: true };
     }
 }

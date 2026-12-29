@@ -107,7 +107,7 @@ public partial class MainWindow
         try
         {
             var json = File.ReadAllText(fileName);
-            var platform = DesignerPlatforms.For(ClassicMacProjectSerializer.PeekPlatformId(json));
+            var platform = DesignerPlatforms.For(StudioProjectSerializer.PeekPlatformId(json));
             var lvglForm = ClassicMacIde.Core.Platforms.Source.MacLvglForm.IsLvglProjectJson(json);
             var gfxForm = ClassicMacIde.Core.Platforms.Source.Gfxwin.GfxWinForm.IsGfxWinProjectJson(json);
             var widgets = lvglForm
@@ -115,7 +115,7 @@ public partial class MainWindow
                 : gfxForm ? ClassicMacIde.Core.Platforms.Source.Gfxwin.GfxWinForm.CreateRegistry()
                 : platform.CreateWidgetRegistry();
             var components = platform.CreateComponentRegistry();
-            var project = ClassicMacProjectSerializer.Load(fileName, widgets, components);
+            var project = StudioProjectSerializer.Load(fileName, widgets, components);
             if (platform.Id != _platform.Id || lvglForm != CurrentProjectIsLvglForm || gfxForm != CurrentProjectIsGfxWinForm)
             {
                 ApplyPlatform(platform, lvglForm || gfxForm ? widgets : null);
@@ -176,7 +176,7 @@ public partial class MainWindow
     private bool SaveCurrentProject()
     {
         if (_projectFilePath is null ||
-            TargetProfileSelector.SelectedItem is not MacTargetProfile profile)
+            TargetProfileSelector.SelectedItem is not TargetProfile profile)
         {
             StatusText.Text = "Create or open a project before saving.";
             return false;
@@ -184,7 +184,7 @@ public partial class MainWindow
 
         try
         {
-            var project = new ClassicMacProject(
+            var project = new StudioProject(
                 Path.GetFileNameWithoutExtension(_projectFilePath),
                 profile.Id,
                 FormTitle.Text,
@@ -205,7 +205,7 @@ public partial class MainWindow
             }
 
             var assetWarning = SaveWorkspaceAssets();
-            ClassicMacProjectSerializer.Save(_projectFilePath, project);
+            StudioProjectSerializer.Save(_projectFilePath, project);
             _projectDirty = false;
             NoteProjectSaved();
             SaveProjectMenuItem.IsEnabled = true;
@@ -265,7 +265,7 @@ public partial class MainWindow
         return (!_projectDirty && !HasWorkspaceChanges()) || SaveCurrentProject();
     }
 
-    private void ApplyProject(string path, ClassicMacProject project)
+    private void ApplyProject(string path, StudioProject project)
     {
         var fullPath = Path.GetFullPath(path);
         var projectDirectory = Path.GetDirectoryName(fullPath)!;
@@ -309,7 +309,7 @@ public partial class MainWindow
             _projectLanguage = project.Language;
             TargetProfileSelector.SelectedItem = _platform.TargetProfiles.Single(
                 profile => profile.Id == project.TargetProfileId);
-            if (_platform.Id == "mac" && TargetProfileSelector.SelectedItem is MacTargetProfile target &&
+            if (_platform.Id == "mac" && TargetProfileSelector.SelectedItem is TargetProfile target &&
                 !MacBuildRunCommand.IsSupportedCombination(target, _selectedEmulator))
             {
                 var compatible = _selectedEmulator == MacEmulator.MiniVmac ? MacEmulator.BasiliskII : MacEmulator.MiniVmac;
@@ -333,7 +333,7 @@ public partial class MainWindow
             }
             _nonVisualComponents.AddRange(project.Components);
             RefreshNonVisualComponentTray();
-            if (TargetProfileSelector.SelectedItem is MacTargetProfile profile)
+            if (TargetProfileSelector.SelectedItem is TargetProfile profile)
             {
                 UpdateFormPreview(profile);
             }

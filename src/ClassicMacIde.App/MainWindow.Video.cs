@@ -55,7 +55,7 @@ public partial class MainWindow
     {
         if (_platform.Id == "dos-x86") return null;
         var platformId = _platform.Id;
-        var profileId = (TargetProfileSelector.SelectedItem as MacTargetProfile)?.Id ?? "";
+        var profileId = (TargetProfileSelector.SelectedItem as TargetProfile)?.Id ?? "";
         var root = FindRepositoryRoot() ?? directory;
         var songPath = Path.Combine(directory, "assets", "sound", SidTrackerProject.SongFile);
         if (TrackerRecording.UsesVice(platformId))

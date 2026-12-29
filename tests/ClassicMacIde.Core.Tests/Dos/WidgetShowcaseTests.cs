@@ -45,7 +45,7 @@ public sealed class WidgetShowcaseTests
             var registry = FreeRTOSx86WidgetCatalog.CreateRegistry();
             foreach (var file in files)
             {
-                var project = ClassicMacProjectSerializer.Deserialize(File.ReadAllText(file), registry);
+                var project = StudioProjectSerializer.Deserialize(File.ReadAllText(file), registry);
                 Assert.Equal(DosRetroPlatform.PlatformId, project.PlatformId);
                 Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(file)!, "generated", "gui_task.c")));
             }

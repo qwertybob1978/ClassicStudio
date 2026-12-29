@@ -37,15 +37,15 @@ public sealed record MacFormProperties
     public int? Height { get; init; }
 
     /// <summary>Gets the client width for a target profile.</summary>
-    public int GetClientWidth(MacTargetProfile profile) =>
+    public int GetClientWidth(TargetProfile profile) =>
         Width ?? (profile.IsFullScreen ? profile.ScreenWidth : profile.ScreenWidth - 50);
 
     /// <summary>Gets the client height for a target profile.</summary>
-    public int GetClientHeight(MacTargetProfile profile) =>
+    public int GetClientHeight(TargetProfile profile) =>
         Height ?? (profile.IsFullScreen ? profile.ScreenHeight : profile.ScreenHeight - 80);
 
     /// <summary>Validates the form's bounds and supported window-attribute combinations.</summary>
-    public void ValidateFor(MacTargetProfile profile)
+    public void ValidateFor(TargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
         var clientWidth = GetClientWidth(profile);

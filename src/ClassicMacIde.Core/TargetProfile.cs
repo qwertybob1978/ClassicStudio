@@ -34,9 +34,9 @@ public enum TargetVerificationState
     ApplicationLaunchVerified,
 }
 
-public sealed record MacTargetProfile
+public sealed record TargetProfile
 {
-    public MacTargetProfile(
+    public TargetProfile(
         string id,
         string displayName,
         MacArchitecture architecture,
@@ -111,7 +111,7 @@ public sealed record MacTargetProfile
     public string DisplayName { get; }
 
     /// <summary>The platform module this profile belongs to (see <c>RetroPlatformCatalog</c>).</summary>
-    public string PlatformId { get; init; } = ClassicMacProject.DefaultPlatformId;
+    public string PlatformId { get; init; } = StudioProject.DefaultPlatformId;
     public MacArchitecture Architecture { get; }
     public int ScreenWidth { get; }
     public int ScreenHeight { get; }
@@ -161,9 +161,9 @@ public sealed record MacTargetProfile
 
 public static class MacTargetProfiles
 {
-    public static IReadOnlyList<MacTargetProfile> All { get; } =
+    public static IReadOnlyList<TargetProfile> All { get; } =
         Array.AsReadOnly(
-        new MacTargetProfile[]
+        new TargetProfile[]
         {
             new(
                 "mac-se-68k",

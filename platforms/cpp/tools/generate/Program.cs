@@ -27,7 +27,7 @@ if (args[1] == "sources")
 {
     // generate <repository> sources <project.cmideproj> <out>: what the designer writes for a saved Macintosh project.
     var mac = DesignerPlatforms.For("mac");
-    var saved = ClassicMacProjectSerializer.Load(Path.GetFullPath(args[2]), mac.CreateWidgetRegistry(), mac.CreateComponentRegistry());
+    var saved = StudioProjectSerializer.Load(Path.GetFullPath(args[2]), mac.CreateWidgetRegistry(), mac.CreateComponentRegistry());
     mac.WriteGeneratedSources(saved, Path.GetFullPath(args[3]));
     return 0;
 }

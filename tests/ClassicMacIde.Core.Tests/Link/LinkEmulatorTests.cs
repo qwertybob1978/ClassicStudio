@@ -447,7 +447,7 @@ public sealed class LinkEmulatorTests(ITestOutputHelper log)
         return results;
     }
 
-    private static System.Diagnostics.Process StartWinUae(WinUaeRunner winuae, string emulator, MacTargetProfile profile,
+    private static System.Diagnostics.Process StartWinUae(WinUaeRunner winuae, string emulator, TargetProfile profile,
         string folder, string program, int port)
     {
         var launch = winuae.CreateLaunch(emulator, new EmulatorRunRequest(folder, program, profile));

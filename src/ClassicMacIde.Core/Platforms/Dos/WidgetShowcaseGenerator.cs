@@ -20,7 +20,7 @@ public static class WidgetShowcaseGenerator
     private const int HeaderHeight = 16;
 
     /// <summary>Lays the whole catalog out as pages sized for <paramref name="profile"/>.</summary>
-    public static IReadOnlyList<ShowcasePage> CreatePages(MacTargetProfile profile)
+    public static IReadOnlyList<ShowcasePage> CreatePages(TargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
         var registry = FreeRTOSx86WidgetCatalog.CreateRegistry();
@@ -77,7 +77,7 @@ public static class WidgetShowcaseGenerator
     }
 
     /// <summary>The project for one showcase page.</summary>
-    public static ClassicMacProject CreatePageProject(MacTargetProfile profile, ShowcasePage page)
+    public static StudioProject CreatePageProject(TargetProfile profile, ShowcasePage page)
     {
         var form = new MacFormProperties
         {
@@ -91,7 +91,7 @@ public static class WidgetShowcaseGenerator
             Height = profile.ScreenHeight,
         };
         var name = string.Create(CultureInfo.InvariantCulture, $"Showcase{page.Index + 1:00}");
-        return new ClassicMacProject(
+        return new StudioProject(
             name, profile.Id, name, page.AllControls, "MainForm", null, form, null, DosRetroPlatform.PlatformId);
     }
 
@@ -113,7 +113,7 @@ public static class WidgetShowcaseGenerator
             Directory.CreateDirectory(pageDirectory);
             platform.WriteGeneratedSources(project, pageDirectory);
             var file = Path.Combine(pageDirectory, project.Name + ".cmideproj");
-            ClassicMacProjectSerializer.Save(file, project);
+            StudioProjectSerializer.Save(file, project);
             files.Add(file);
         }
 

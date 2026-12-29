@@ -19,7 +19,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
 
     public SourceRetroPlatform(
         DescribedRetroPlatform meta,
-        IReadOnlyList<MacTargetProfile> profiles,
+        IReadOnlyList<TargetProfile> profiles,
         Func<string, string, string> mainSource,
         ISourceFormSupport? form = null,
         bool lvgl = false)
@@ -43,7 +43,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
 
     public IReadOnlyList<string> SupportedEditors => _meta.SupportedEditors;
 
-    public IReadOnlyList<MacTargetProfile> TargetProfiles { get; }
+    public IReadOnlyList<TargetProfile> TargetProfiles { get; }
 
     public string SourceFolderName => "src";
 
@@ -146,7 +146,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
 
     public DesignerNonVisualComponentRegistry CreateComponentRegistry() => new([]);
 
-    public MacTemplateOutput CreateProject(string templateId, string projectName, MacTargetProfile profile)
+    public TemplateOutput CreateProject(string templateId, string projectName, TargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
         if (CppEditions.Handles(templateId))
@@ -186,7 +186,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         return output with { SourceFiles = files };
     }
 
-    private MacTemplateOutput CreateEdition(string templateId, string projectName, MacTargetProfile profile)
+    private TemplateOutput CreateEdition(string templateId, string projectName, TargetProfile profile)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(projectName);
         ArgumentNullException.ThrowIfNull(profile);
@@ -208,8 +208,8 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         if (RiscOsWimpApps.Handles(templateId) && AcornComputers.Includes(Id))
         {
             var window = new MacFormProperties { Width = profile.ScreenWidth, Height = profile.ScreenHeight, ShowTitleBar = !profile.IsFullScreen };
-            return new MacTemplateOutput(
-                new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, window, null, Id),
+            return new TemplateOutput(
+                new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, window, null, Id),
                 RiscOsWimpApps.SourceFiles(Id, templateId));
         }
 
@@ -246,53 +246,53 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         };
         if (Apps.SpreadsheetApp.IsSpreadsheet(templateId))
         {
-            var sheet = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            var sheet = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
             var sheetFiles = Apps.SpreadsheetApp.SourceFiles(Id, profile);
             foreach (var (fileName, content) in RetroMachines.Runtime(Id))
             {
                 sheetFiles[fileName] = content;
             }
 
-            return new MacTemplateOutput(sheet, sheetFiles);
+            return new TemplateOutput(sheet, sheetFiles);
         }
 
         if (Sound.SidTrackerProject.Supports(Id) && templateId == Sound.SidTrackerProject.TemplateId)
         {
             // A sound project: the tracker and its player only. The song data is generated with the other sources.
-            var tracker = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new MacTemplateOutput(tracker, Sound.SidTrackerProject.SourceFiles());
+            var tracker = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(tracker, Sound.SidTrackerProject.SourceFiles());
         }
 
         if (Sound.ModTrackerProject.Supports(Id) && templateId == Sound.ModTrackerProject.TemplateId)
         {
-            var player = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new MacTemplateOutput(player, Sound.ModTrackerProject.SourceFiles());
+            var player = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(player, Sound.ModTrackerProject.SourceFiles());
         }
 
         if (Id == GameBoy.Id)
         {
-            var cartridge = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new MacTemplateOutput(cartridge, templateId == GameBoy.TextTemplateId
+            var cartridge = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(cartridge, templateId == GameBoy.TextTemplateId
                 ? new Dictionary<string, string> { ["main.c"] = GameBoy.Main(templateId, projectName) }
                 : GameBoy.GameFiles(templateId, profile.Id));
         }
 
         if (Id == MegaDrive.Id && templateId == MegaDriveSgdk.TemplateId)
         {
-            var sgdk = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new MacTemplateOutput(sgdk, MegaDriveSgdk.Files());
+            var sgdk = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(sgdk, MegaDriveSgdk.Files());
         }
 
         if (PlatformFamily.Base(Id) == "c64" && templateId == SplitScreenProject.TemplateId)
         {
-            var split = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new MacTemplateOutput(split, SplitScreenProject.Files());
+            var split = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(split, SplitScreenProject.Files());
         }
 
         if (AmigaWorkbench.IsWorkbench(profile.Id) && AmigaWorkbench.IsWindowTemplate(templateId))
         {
-            var window = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new MacTemplateOutput(window, AmigaWorkbench.WindowSources(templateId, profile.Id));
+            var window = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(window, AmigaWorkbench.WindowSources(templateId, profile.Id));
         }
 
         var controls = _form?.CreateTemplateControls(templateId, profile) ?? [];
@@ -300,7 +300,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         {
             // The form is generated into src/form.c and the runtime supplies main(): no main.c.
             var registry = AmigaLvglForm.CreateRegistry();
-            var formProject = new ClassicMacProject(
+            var formProject = new StudioProject(
                 projectName, profile.Id, projectName,
                 (LvglExamples.Handles(templateId) ? LvglExamples.Controls(templateId, registry) : AmigaLvglForm.CreateSampleControls(registry)).ToList(),
                 "MainForm", null, form, null, Id);
@@ -308,10 +308,10 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
                 ? AmigaWorkbench.Library().ToDictionary(file => file.Name, file => file.Content)
                 : new Dictionary<string, string>();
             if (LvglExamples.Handles(templateId)) formFiles[LvglExamples.SourceFile] = LvglExamples.Source(templateId);
-            return new MacTemplateOutput(formProject, formFiles);
+            return new TemplateOutput(formProject, formFiles);
         }
 
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             projectName, profile.Id, projectName, controls,
             templateId == GfxWinForm.TemplateId ? GfxWinForm.FormTypeName : "MainForm", null, form, null, Id);
         var gameBackend = PortableGameTemplate.IsGraphics(templateId)
@@ -418,16 +418,16 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
             }
         }
 
-        return new MacTemplateOutput(project, sourceFiles);
+        return new TemplateOutput(project, sourceFiles);
     }
 
     /// <summary>Source projects have no generated code; only a missing <c>main.c</c> is created.</summary>
-    public IReadOnlyList<string> WriteGeneratedSources(ClassicMacProject project, string projectDirectory)
+    public IReadOnlyList<string> WriteGeneratedSources(StudioProject project, string projectDirectory)
     {
         ArgumentNullException.ThrowIfNull(project);
         var directory = Path.Combine(projectDirectory, SourceFolderName);
         Directory.CreateDirectory(directory);
-        if (project.Language == ClassicMacProject.BasicLanguage)
+        if (project.Language == StudioProject.BasicLanguage)
         {
             // The BASIC sources are the user's; the C they become is made in build/ when the project is built.
             return [];
@@ -503,7 +503,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         return written;
     }
 
-    private static MacTargetProfile Profile(
+    private static TargetProfile Profile(
         string id, string name, MacArchitecture architecture, int width, int height,
         DisplayColorMode color, int depth, string platformId) =>
         new(id, name, architecture, width, height, color, depth, TargetVerificationState.Candidate,
@@ -511,7 +511,7 @@ public sealed class SourceRetroPlatform : IDesignerPlatform
         { PlatformId = platformId };
 
     /// <summary>The target profiles of every source platform (used by the profile catalog).</summary>
-    public static IReadOnlyList<MacTargetProfile> AllProfiles { get; } =
+    public static IReadOnlyList<TargetProfile> AllProfiles { get; } =
         Array.AsReadOnly(
             new[] { CreateCommodore64(), CreateCommodore64Ultimate(), CreateAppleII(), CreateAmiga(), CreateCpmZ80(),
                     ClassicComputers.CreateAtari8(), ClassicComputers.CreateSpectrum(), ClassicComputers.CreateVic20(), AtariSt.CreatePlatform(),

@@ -30,8 +30,8 @@ public sealed class ClassicMacProjectMigrationTests : IDisposable
     public void ShippedSampleProjectsAreSavedInTheCurrentSchema(string name)
     {
         var shipped = File.ReadAllText(SamplePath(name)).ReplaceLineEndings("\n").TrimEnd();
-        Assert.Equal(ClassicMacProjectSerializer.CurrentSchemaVersion, ClassicMacProjectSerializer.DetectSchemaVersion(shipped));
-        var saved = ClassicMacProjectSerializer.Serialize(ClassicMacProjectSerializer.Deserialize(shipped, _registry));
+        Assert.Equal(StudioProjectSerializer.CurrentSchemaVersion, StudioProjectSerializer.DetectSchemaVersion(shipped));
+        var saved = StudioProjectSerializer.Serialize(StudioProjectSerializer.Deserialize(shipped, _registry));
         Assert.Equal(shipped, saved.ReplaceLineEndings("\n").TrimEnd());
     }
 
@@ -40,22 +40,22 @@ public sealed class ClassicMacProjectMigrationTests : IDisposable
     public void OlderProjectsMigrateAndRoundTripAsCurrentSchema(string name)
     {
         var original = File.ReadAllText(OldPath(name));
-        Assert.Equal(1, ClassicMacProjectSerializer.DetectSchemaVersion(original));
-        Assert.Equal(4, ClassicMacProjectSerializer.CurrentSchemaVersion);
+        Assert.Equal(1, StudioProjectSerializer.DetectSchemaVersion(original));
+        Assert.Equal(4, StudioProjectSerializer.CurrentSchemaVersion);
 
-        var project = ClassicMacProjectSerializer.Deserialize(original, _registry);
-        var saved = ClassicMacProjectSerializer.Serialize(project);
-        var reloaded = ClassicMacProjectSerializer.Deserialize(saved, _registry);
+        var project = StudioProjectSerializer.Deserialize(original, _registry);
+        var saved = StudioProjectSerializer.Serialize(project);
+        var reloaded = StudioProjectSerializer.Deserialize(saved, _registry);
 
         Assert.Equal(
-            ClassicMacProjectSerializer.CurrentSchemaVersion,
-            ClassicMacProjectSerializer.DetectSchemaVersion(saved));
+            StudioProjectSerializer.CurrentSchemaVersion,
+            StudioProjectSerializer.DetectSchemaVersion(saved));
         Assert.Equal(project.Controls.Count, reloaded.Controls.Count);
         Assert.Equal(project.Components.Count, reloaded.Components.Count);
         Assert.Equal(project.FormTitle, reloaded.FormTitle);
         Assert.Equal(project.FormProperties, reloaded.FormProperties);
         // A second save is byte-identical: the format is stable.
-        Assert.Equal(saved, ClassicMacProjectSerializer.Serialize(reloaded));
+        Assert.Equal(saved, StudioProjectSerializer.Serialize(reloaded));
     }
 
     [Fact]
@@ -63,27 +63,27 @@ public sealed class ClassicMacProjectMigrationTests : IDisposable
     {
         var original = File.ReadAllText(OldPath("Notepad"));
 
-        var migrated = ClassicMacProjectSerializer.Deserialize(original, _registry);
+        var migrated = StudioProjectSerializer.Deserialize(original, _registry);
         Assert.Equal("mac", migrated.PlatformId);
         Assert.Contains(
             "\"platformId\": \"mac\"",
-            ClassicMacProjectSerializer.Serialize(migrated),
+            StudioProjectSerializer.Serialize(migrated),
             StringComparison.Ordinal);
 
-        var other = new ClassicMacProject("P", "dos-8088-hercules", "T", [], formProperties:
+        var other = new StudioProject("P", "dos-8088-hercules", "T", [], formProperties:
             new MacFormProperties { ShowTitleBar = false, Movable = false });
         Assert.Equal("dos-x86", other.PlatformId);
-        var reloaded = ClassicMacProjectSerializer.Deserialize(
-            ClassicMacProjectSerializer.Serialize(other), _registry);
+        var reloaded = StudioProjectSerializer.Deserialize(
+            StudioProjectSerializer.Serialize(other), _registry);
         Assert.Equal("dos-x86", reloaded.PlatformId);
     }
 
     [Fact]
     public void SavedFileCarriesTheIdeStamp()
     {
-        var project = new ClassicMacProject("P", "mac-se-68k", "T", []);
+        var project = new StudioProject("P", "mac-se-68k", "T", []);
 
-        var json = ClassicMacProjectSerializer.Serialize(project);
+        var json = StudioProjectSerializer.Serialize(project);
 
         Assert.Contains("\"ide\": \"ClassicStudio ", json, StringComparison.Ordinal);
     }
@@ -92,7 +92,7 @@ public sealed class ClassicMacProjectMigrationTests : IDisposable
     public void NewerSchemaIsRejectedWithAClearMessage()
     {
         var error = Assert.Throws<NotSupportedException>(() =>
-            ClassicMacProjectSerializer.Deserialize(
+            StudioProjectSerializer.Deserialize(
                 """{"schemaVersion":99}""", _registry));
 
         Assert.Contains("newer ClassicStudio", error.Message, StringComparison.Ordinal);
@@ -104,14 +104,14 @@ public sealed class ClassicMacProjectMigrationTests : IDisposable
     public void MissingOrZeroSchemaIsRejected(string json)
     {
         Assert.Throws<NotSupportedException>(() =>
-            ClassicMacProjectSerializer.Deserialize(json, _registry));
+            StudioProjectSerializer.Deserialize(json, _registry));
     }
 
     [Fact]
     public void InvalidJsonIsReportedAsInvalidData()
     {
         Assert.Throws<InvalidDataException>(() =>
-            ClassicMacProjectSerializer.Deserialize("{ nope", _registry));
+            StudioProjectSerializer.Deserialize("{ nope", _registry));
     }
 
     [Fact]
@@ -120,27 +120,27 @@ public sealed class ClassicMacProjectMigrationTests : IDisposable
         var path = Path.Combine(_directory, "Old.cmideproj");
         File.Copy(OldPath("Notepad"), path);
         var original = File.ReadAllText(path);
-        var project = ClassicMacProjectSerializer.Load(path, _registry);
+        var project = StudioProjectSerializer.Load(path, _registry);
 
-        ClassicMacProjectSerializer.Save(path, project);
-        ClassicMacProjectSerializer.Save(path, project);
+        StudioProjectSerializer.Save(path, project);
+        StudioProjectSerializer.Save(path, project);
 
         var backup = path + ".v1.bak";
         Assert.True(File.Exists(backup));
         Assert.Equal(original, File.ReadAllText(backup));
         Assert.Equal(
-            ClassicMacProjectSerializer.CurrentSchemaVersion,
-            ClassicMacProjectSerializer.DetectSchemaVersion(File.ReadAllText(path)));
+            StudioProjectSerializer.CurrentSchemaVersion,
+            StudioProjectSerializer.DetectSchemaVersion(File.ReadAllText(path)));
     }
 
     [Fact]
     public void SavingOverACurrentFileMakesNoBackup()
     {
         var path = Path.Combine(_directory, "New.cmideproj");
-        var project = new ClassicMacProject("P", "mac-se-68k", "T", []);
+        var project = new StudioProject("P", "mac-se-68k", "T", []);
 
-        ClassicMacProjectSerializer.Save(path, project);
-        ClassicMacProjectSerializer.Save(path, project);
+        StudioProjectSerializer.Save(path, project);
+        StudioProjectSerializer.Save(path, project);
 
         Assert.Empty(Directory.GetFiles(_directory, "*.bak"));
     }

@@ -173,7 +173,7 @@ public abstract class MacWidgetCodeGenerator : IMacWidgetCodeGenerator
 
 /// <summary>Provides resolved geometry and model data to a widget code generator.</summary>
 public sealed record MacWidgetCodeGenerationContext(
-    MacTargetProfile Profile,
+    TargetProfile Profile,
     DesignerControl Control,
     int ItemNumber,
     int X,

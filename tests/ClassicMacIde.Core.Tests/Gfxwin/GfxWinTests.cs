@@ -13,7 +13,7 @@ public sealed class GfxWinTests
 {
     private static readonly SourceRetroPlatform Platform = SourceRetroPlatform.CreateCommodore64();
 
-    private static MacTargetProfile Profile(string id) => Platform.TargetProfiles.Single(item => item.Id == id);
+    private static TargetProfile Profile(string id) => Platform.TargetProfiles.Single(item => item.Id == id);
 
     private static DesignerControl Box(DesignerWidgetRegistry registry, string id, string type, int x, int y, int w, int h, string? text = null) =>
         registry.CreateControl(id, type, x, y, text).WithGeometry(x, y, w, h);
@@ -245,13 +245,13 @@ public sealed class GfxWinTests
     public void AGraphicalFormProjectRoundTripsAndPicksTheGraphicalRegistry()
     {
         var output = Platform.CreateProject(GfxWinForm.TemplateId, "Demo", Profile("c64-pal"));
-        var json = ClassicMacProjectSerializer.Serialize(output.Project);
+        var json = StudioProjectSerializer.Serialize(output.Project);
         Assert.True(GfxWinForm.IsGfxWinProjectJson(json));
         var registry = MacLvglForm.RegistryForProjectJson(json);
         Assert.Contains(registry.Definitions, definition => definition.Id == "gw-button");
-        var loaded = ClassicMacProjectSerializer.Deserialize(json, registry);
+        var loaded = StudioProjectSerializer.Deserialize(json, registry);
         Assert.Equal(output.Project.Controls.Count, loaded.Controls.Count);
-        Assert.False(GfxWinForm.IsGfxWinProjectJson(ClassicMacProjectSerializer.Serialize(
+        Assert.False(GfxWinForm.IsGfxWinProjectJson(StudioProjectSerializer.Serialize(
             Platform.CreateProject("petwin-form", "Demo", Profile("c64-pal")).Project)));
     }
 

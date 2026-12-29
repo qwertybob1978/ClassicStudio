@@ -21,7 +21,7 @@ public sealed class SameBoyRunner : IEmulatorRunner
             .FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(candidate) && File.Exists(candidate));
     }
 
-    public bool Supports(MacTargetProfile profile) => profile.PlatformId == PlatformId;
+    public bool Supports(TargetProfile profile) => profile.PlatformId == PlatformId;
 
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request) =>
         new(executable, ["--model", GameBoy.IsColor(request.Profile.Id) ? "cgb" : "dmg", request.ProgramPath], request.ProjectDirectory);

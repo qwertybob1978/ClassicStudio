@@ -8,7 +8,7 @@ public class MacAlertComponentTests
     private readonly DesignerNonVisualComponentRegistry _components =
         ClassicMacNonVisualComponentCatalog.CreateRegistry();
 
-    private static MacTargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
+    private static TargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
 
     private DesignerNonVisualComponent Alert(string id, string kind, string buttons, string message) =>
         _components.CreateComponent(id, "alert")
@@ -94,7 +94,7 @@ public class MacAlertComponentTests
                     (void)dialog; (void)controlId; (void)item;
                 }
                 """);
-            var project = new ClassicMacProject(
+            var project = new StudioProject(
                 "AlertApp", "mac-se-68k", "Window",
                 [_widgets.CreateControl("button-1", "button", 10, 10)],
                 components:

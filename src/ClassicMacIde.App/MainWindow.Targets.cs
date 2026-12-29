@@ -8,12 +8,12 @@ namespace ClassicMacIde.App;
 
 /// <summary>
 /// Everything that depends on the selected target profile, in one place
-/// (W0 F1). Capabilities come from <see cref="MacTargetProfile"/>; this
+/// (W0 F1). Capabilities come from <see cref="TargetProfile"/>; this
 /// method only pushes them into the UI.
 /// </summary>
 public partial class MainWindow
 {
-    private void ApplyTargetProfile(MacTargetProfile profile)
+    private void ApplyTargetProfile(TargetProfile profile)
     {
         // Screen surface.
         PreviewCanvas.Width = profile.ScreenWidth;
@@ -135,7 +135,7 @@ public partial class MainWindow
         object sender,
         SelectionChangedEventArgs e)
     {
-        if (TargetProfileSelector.SelectedItem is not MacTargetProfile profile)
+        if (TargetProfileSelector.SelectedItem is not TargetProfile profile)
         {
             return;
         }

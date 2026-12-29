@@ -6,7 +6,7 @@ namespace ClassicMacIde.Core;
 public static class MacBuildRunCommand
 {
     public static IReadOnlyList<string> CreatePowerShellArguments(
-        MacTargetProfile profile,
+        TargetProfile profile,
         string scriptPath,
         string? sourceDirectory = null,
         string? buildDirectory = null,
@@ -138,7 +138,7 @@ public static class MacBuildRunCommand
     }
 
     public static bool IsSupportedCombination(
-        MacTargetProfile profile,
+        TargetProfile profile,
         MacEmulator emulator)
     {
         ArgumentNullException.ThrowIfNull(profile);

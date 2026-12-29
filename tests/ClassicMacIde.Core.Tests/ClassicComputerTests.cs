@@ -21,7 +21,7 @@ public sealed class ClassicComputerTests : IDisposable
         { "vic20", "vic20-unexpanded" }, { "vic20", "vic20-3k" }, { "vic20", "vic20-8k" }, { "vic20", "vic20-32k" },
     };
 
-    private static MacTargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
+    private static TargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
 
     private SourceBuildPlan CreateProject(string platformId, string profileId, Func<string, string?> environment)
     {

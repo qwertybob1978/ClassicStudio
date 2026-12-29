@@ -44,7 +44,7 @@ public sealed class SpreadsheetAppTests
         {
             var file = GameWorkspace.CreateProject(platform, SpreadsheetApp.TemplateId, profile,
                 Path.Combine(directory.FullName, "Sheet.cmideproj"));
-            var project = ClassicMacProjectSerializer.Load(file, platform.CreateWidgetRegistry(), platform.CreateComponentRegistry());
+            var project = StudioProjectSerializer.Load(file, platform.CreateWidgetRegistry(), platform.CreateComponentRegistry());
             Assert.Equal(platformId, project.PlatformId);
             Assert.Equal(profileId, project.TargetProfileId);
             var source = Path.Combine(directory.FullName, "src");
@@ -108,9 +108,9 @@ public sealed class SpreadsheetAppTests
             var source = Directory.CreateDirectory(Path.Combine(directory.FullName, "generated"));
             File.WriteAllText(Path.Combine(source.FullName, "ss_dos.c"), "int main(void) { return 0; }");
             var file = Path.Combine(directory.FullName, "Sheet.cmideproj");
-            ClassicMacProjectSerializer.Save(file, new ClassicMacProject("Sheet", "dos-80386-vga", "Sheet", [], platformId: platform.Id));
+            StudioProjectSerializer.Save(file, new StudioProject("Sheet", "dos-80386-vga", "Sheet", [], platformId: platform.Id));
 
-            var project = ClassicMacProjectSerializer.Load(file, platform.CreateWidgetRegistry(), platform.CreateComponentRegistry());
+            var project = StudioProjectSerializer.Load(file, platform.CreateWidgetRegistry(), platform.CreateComponentRegistry());
             Assert.False(project.FormProperties.ShowTitleBar);
             Assert.Empty(platform.WriteGeneratedSources(project, directory.FullName));
             Assert.False(File.Exists(Path.Combine(source.FullName, "gui_task.c")));

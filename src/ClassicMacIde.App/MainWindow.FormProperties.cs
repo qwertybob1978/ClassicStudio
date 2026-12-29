@@ -22,7 +22,7 @@ public partial class MainWindow
 {
     private void RefreshFormPropertiesInspector()
     {
-        if (TargetProfileSelector.SelectedItem is not MacTargetProfile profile)
+        if (TargetProfileSelector.SelectedItem is not TargetProfile profile)
         {
             return;
         }
@@ -115,7 +115,7 @@ public partial class MainWindow
 
     private void ApplyFormProperties(MacFormProperties updated)
     {
-        if (TargetProfileSelector.SelectedItem is not MacTargetProfile profile)
+        if (TargetProfileSelector.SelectedItem is not TargetProfile profile)
         {
             return;
         }
@@ -152,9 +152,9 @@ public partial class MainWindow
         MarkProjectDirty();
     }
 
-    private void UpdateFormPreview(MacTargetProfile? profile = null)
+    private void UpdateFormPreview(TargetProfile? profile = null)
     {
-        profile ??= TargetProfileSelector.SelectedItem as MacTargetProfile;
+        profile ??= TargetProfileSelector.SelectedItem as TargetProfile;
         if (profile is null)
         {
             return;

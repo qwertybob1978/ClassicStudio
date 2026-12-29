@@ -7,7 +7,7 @@ public sealed class CppEditionTests
 {
     private static readonly string[] Platforms = ["dos-x86", "amiga", "atari-st", "mac", "archimedes", "riscpc"];
 
-    private static IEnumerable<(IDesignerPlatform Platform, MacTargetProfile Profile, RetroProjectTemplate Template)> Offered(string platformId)
+    private static IEnumerable<(IDesignerPlatform Platform, TargetProfile Profile, RetroProjectTemplate Template)> Offered(string platformId)
     {
         var platform = DesignerPlatforms.For(platformId);
         foreach (var version in platform.Versions)
@@ -58,7 +58,7 @@ public sealed class CppEditionTests
             var platform = DesignerPlatforms.For(platformId);
             var profile = platform.TargetProfiles.Single(item => item.Id == profileId);
             var path = GameWorkspace.CreateProject(platform, "cpp-cellar-chase+gfx", profile, Path.Combine(directory, "Game.cmideproj"));
-            platform.WriteGeneratedSources(ClassicMacProjectSerializer.Load(path, platform.CreateWidgetRegistry(), platform.CreateComponentRegistry()), directory);
+            platform.WriteGeneratedSources(StudioProjectSerializer.Load(path, platform.CreateWidgetRegistry(), platform.CreateComponentRegistry()), directory);
             var source = Path.Combine(directory, GameWorkspace.SourceFolder);
             Assert.True(File.Exists(Path.Combine(source, "main.cpp")));
             Assert.False(File.Exists(Path.Combine(source, "main.c")));

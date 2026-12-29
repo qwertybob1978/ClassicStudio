@@ -107,7 +107,7 @@ public sealed class MachineRunner : IEmulatorRunner
         return candidates.FirstOrDefault(File.Exists);
     }
 
-    public bool Supports(MacTargetProfile profile) => profile.PlatformId == PlatformId;
+    public bool Supports(TargetProfile profile) => profile.PlatformId == PlatformId;
 
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request)
     {

@@ -16,7 +16,7 @@ public sealed class MsxPlatformTests : IDisposable
 
     public static TheoryData<string> Profiles => new() { "msx1", "msx1-disk", "msx2", "msx2-disk" };
 
-    private static MacTargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
+    private static TargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
 
     private SourceBuildPlan CreateProject(string profileId, Func<string, string?> environment, string template = "text-screen")
     {

@@ -72,7 +72,7 @@ public sealed class McpServerTests : IDisposable
         var path = Path.Combine(_dir, "Edit.cmideproj");
         File.Copy(SamplePath("Notepad"), path);
         var server = NewServer();
-        var before = ClassicMacProjectSerializer.Load(path, ClassicMacWidgetCatalog.CreateRegistry());
+        var before = StudioProjectSerializer.Load(path, ClassicMacWidgetCatalog.CreateRegistry());
 
         var added = Call(server, 1, "add_control", new JsonObject
         {
@@ -93,7 +93,7 @@ public sealed class McpServerTests : IDisposable
         });
         Assert.Null(updated["result"]!["isError"]);
 
-        var after = ClassicMacProjectSerializer.Load(path, ClassicMacWidgetCatalog.CreateRegistry());
+        var after = StudioProjectSerializer.Load(path, ClassicMacWidgetCatalog.CreateRegistry());
         Assert.Equal(before.Controls.Count + 1, after.Controls.Count);
         var control = after.Controls.Single(item => item.Id == "hiButton");
         Assert.Equal("Hello", control.Text);
@@ -106,9 +106,9 @@ public sealed class McpServerTests : IDisposable
             ["x"] = 99999,
         });
         Assert.True(bad["result"]!["isError"]!.GetValue<bool>());
-        Assert.Equal(after.Controls.Count, ClassicMacProjectSerializer.Load(
+        Assert.Equal(after.Controls.Count, StudioProjectSerializer.Load(
             path, ClassicMacWidgetCatalog.CreateRegistry()).Controls.Count);
-        Assert.Equal(20, ClassicMacProjectSerializer.Load(
+        Assert.Equal(20, StudioProjectSerializer.Load(
             path, ClassicMacWidgetCatalog.CreateRegistry()).Controls.Single(item => item.Id == "hiButton").X);
     }
 

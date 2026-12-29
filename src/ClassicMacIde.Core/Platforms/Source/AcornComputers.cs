@@ -81,7 +81,7 @@ public static class AcornComputers
             PortableGameTemplate.Hcm,
             .. PortableGameTemplate.TableGames,
         ], [RetroEditorIds.Palette, RetroEditorIds.Sprite, RetroEditorIds.Tile, RetroEditorIds.Level, RetroEditorIds.Map, RetroEditorIds.TextGameGraph]);
-        var profiles = version.Hardware.Select(hardware => new MacTargetProfile(
+        var profiles = version.Hardware.Select(hardware => new TargetProfile(
             hardware.Id, hardware.DisplayName, architecture, hardware.Graphics.Width, hardware.Graphics.Height,
             DisplayColorMode.Color, hardware.Graphics.ColorDepthBits, TargetVerificationState.Candidate,
             graphicsBackendId: "text", isFullScreen: true)

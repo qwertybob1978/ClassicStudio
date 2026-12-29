@@ -11,7 +11,7 @@ internal static class Pages
 {
     private const string NoPicture = "<!-- no capture -->";
 
-    public static void WriteExample(string repository, string folder, Job job, MacTargetProfile profile, List<string> files)
+    public static void WriteExample(string repository, string folder, Job job, TargetProfile profile, List<string> files)
     {
         var picture = FindPicture(repository, job.Platform.Id, job.Template.Id, job.Slug);
         var title = job.Template.DisplayName;

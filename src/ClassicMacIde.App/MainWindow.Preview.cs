@@ -468,7 +468,7 @@ public partial class MainWindow
                 "-filled",
                 StringComparison.Ordinal) || isDithered;
         var isColorTarget =
-            TargetProfileSelector.SelectedItem is MacTargetProfile { IsColor: true };
+            TargetProfileSelector.SelectedItem is TargetProfile { IsColor: true };
         var color = isColorTarget
             ? CreateGraphicColorBrush(model, "color", Colors.Black)
             : Brushes.Black;
