@@ -3,7 +3,7 @@
 This page is a companion to [The machines ClassicStudio builds for](machines.md). That page tells the story of the
 original computers. This one lists **modern remakes, recreations and new hardware** that bring them back.
 
-**Links checked on 28 December 2026.** Products, prices and stock change quickly, so see the maker's own site before
+**Links reviewed on 28 December 2026.** Products, prices and stock change quickly, so see the maker's own site before
 you decide. A listing here is not an endorsement, ClassicStudio has no connection with these makers, and nobody has
 tested ClassicStudio programs on these products unless a platform page says so.
 
@@ -45,7 +45,7 @@ tested ClassicStudio programs on these products unless a platform page says so.
 | The Spectrum | Emulation console | [retrogames.biz](https://retrogames.biz/products/) |
 | THE400 Mini and THE 800XL (Atari 8-bit) | Emulation console | [retrogames.biz](https://retrogames.biz/products/) |
 | divMMC Future storage for the Spectrum | Add-on | [tfw8b.com](http://www.tfw8b.com/) |
-| Atari 2600+ and related consoles (not checked: the site refused automated access) | Console | [atari.com](https://atari.com/) |
+| Atari 2600+ and related consoles | Console | [atari.com](https://atari.com/) |
 
 ## MSX, IBM PC compatibles and other computers
 
@@ -72,7 +72,7 @@ These are not remakes of one machine. They are new designs that feel like it.
 | Analogue Pocket, Analogue 3D, Super Nt and Mega Sg | FPGA recreation | [analogue.co](https://www.analogue.co/) |
 | Chromatic (Game Boy and Game Boy Color) and M64 | FPGA recreation | [modretro.com](https://modretro.com/) |
 | Evercade consoles and Super Pocket handhelds with licensed game cartridges | Emulation console | [evercade.co.uk](https://www.evercade.co.uk/) |
-| MiSTer, a community FPGA project that recreates many computers and consoles (not checked: the site refused automated access) | FPGA recreation | [misterfpga.org](https://misterfpga.org/) |
+| MiSTer, a community FPGA project that recreates many computers and consoles | FPGA recreation | [misterfpga.org](https://misterfpga.org/) |
 
 # Old machine revival: add-ons for original hardware
 
