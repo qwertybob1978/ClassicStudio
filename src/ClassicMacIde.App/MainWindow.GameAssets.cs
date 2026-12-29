@@ -52,6 +52,20 @@ public sealed partial class MainWindow : IEditorHost
     void IEditorHost.RefreshProjectTree() => RefreshProjectTree();
     void IEditorHost.Show(string paneId) => WorkspaceTabs.SelectedItem = _panes.First(pane => pane.Id == paneId).Tab;
 
+    private FlowPane? _flow;
+
+    private void WireFlowEditor()
+    {
+        _flow = new FlowPane(this, FlowEditor, FlowStatusText);
+        WorkspaceTabs.SelectionChanged += (_, _) =>
+        {
+            if (ReferenceEquals(WorkspaceTabs.SelectedItem, FlowTab))
+            {
+                _flow.Load();
+            }
+        };
+    }
+
     private void InitializeGameEditors()
     {
         AddPane(new RulesPane(this));

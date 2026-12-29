@@ -13,7 +13,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 /// </summary>
 public class ArchitectureTests
 {
-    private const int MainWindowFiles = 74;
+    private const int MainWindowFiles = 73;
     private const int PlatformIdComparisons = 361;
 
     [Fact]
@@ -34,7 +34,8 @@ public class ArchitectureTests
             .SelectMany(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path).GetRoot()
                 .DescendantNodes().OfType<TypeDeclarationSyntax>())
             .ToList();
-        // IEditorPane and everything that implements it, directly or through a base class or another interface.
+        // IEditorPane and everything that implements it, directly or through a base class or another interface, and
+        // every class that is given the host.
         var panes = new HashSet<string>(StringComparer.Ordinal) { "IEditorPane" };
         bool added;
         do
@@ -48,6 +49,9 @@ public class ArchitectureTests
         while (added);
 
         Assert.True(panes.Count > 1, "No editor pane was found.");
+        panes.UnionWith(types.Where(type => type.Identifier.ValueText != "MainWindow" &&
+                type.DescendantNodes().OfType<ParameterSyntax>().Any(parameter => parameter.Type?.ToString() == "IEditorHost"))
+            .Select(type => type.Identifier.ValueText));
         var unexpected = types
             .Where(type => panes.Contains(type.Identifier.ValueText) &&
                 (type.Identifier.ValueText == "MainWindow" ||
