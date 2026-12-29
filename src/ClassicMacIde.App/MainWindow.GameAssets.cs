@@ -12,6 +12,9 @@ public partial class MainWindow : IEditorHost
     /// <summary>The editors that are classes of their own, in tab order.</summary>
     private readonly List<IEditorPane> _panes = [];
 
+    /// <summary>Kept for the Level editor.</summary>
+    private EntitiesPane? _entitiesPane;
+
     /// <summary>Kept for the Config preview.</summary>
     private CharsetPane? _charsetPane;
 
@@ -22,6 +25,8 @@ public partial class MainWindow : IEditorHost
     }
 
     string? IEditorHost.ProjectFolder => ProjectFolder;
+    string? IEditorHost.AssetsDirectory => AssetsDirectory;
+    bool IEditorHost.ReadingWorkspace => _readingWorkspace;
     string IEditorHost.SourceFolder => ProjectSourceFolder;
     string IEditorHost.PlatformId => _platform.Id;
     string IEditorHost.AssetPlatformId => AssetPlatformId;
@@ -117,7 +122,6 @@ public partial class MainWindow : IEditorHost
                 case ".cmsprites": OpenSpriteDataset(path); return true;
                 case ".cmspal": OpenPaletteAsset(path); return true;
                 case ".cmanim": OpenAnimationAsset(path); return true;
-                case ".cments": OpenEntityAsset(path); return true;
                 case ".cmsound": OpenSoundAsset(path); return true;
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case TechDocument.FileExtension: OpenTech(path); return true;

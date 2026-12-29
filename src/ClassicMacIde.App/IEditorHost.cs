@@ -17,6 +17,12 @@ internal interface IEditorHost
     /// <summary>The platform whose asset formats the project uses (see <c>PlatformFamily.Base</c>).</summary>
     string AssetPlatformId { get; }
 
+    /// <summary>The workspace's assets folder, or null without a project.</summary>
+    string? AssetsDirectory { get; }
+
+    /// <summary>True while a project's assets are loading: an opening editor then does not ask to be shown.</summary>
+    bool ReadingWorkspace { get; }
+
     /// <summary>The path of an asset file in the workspace; without a project, says so in <paramref name="status"/> and returns null.</summary>
     string? AssetPath(string fileName, TextBlock status);
 

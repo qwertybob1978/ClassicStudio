@@ -68,7 +68,6 @@ public partial class MainWindow
         ApplyPaletteEditor(layout.Palette);
         ApplyDataEditor();
         ApplyAnimationEditorVisibility();
-        ApplyEntityEditor();
         ApplySoundEditor();
         ApplyHexEditor(platformId);
         // The per-editor Apply methods set up platform formats; visibility comes from the layout alone.
@@ -77,13 +76,11 @@ public partial class MainWindow
         if (_paletteTab is not null) _paletteTab.Visibility = Show(layout.Palette);
         if (_dataTab is not null) _dataTab.Visibility = Show(layout.Data);
         if (_animTab is not null) _animTab.Visibility = Show(layout.Animation);
-        if (_entitiesTab is not null) _entitiesTab.Visibility = Show(layout.Entities);
         if (_soundTab is not null) _soundTab.Visibility = Show(layout.Sound);
         if (_hexTab is not null) _hexTab.Visibility = Show(layout.Hex);
         ApplyGameEditorTabs(layout);
         ApplyGameTests(layout);
         if (!layout.Animation) _animTimer?.Stop();
-        if (!layout.Entities && _entityPlay is not null) _entityPlay.IsChecked = false;
 
         // Widgets and forms are the application surface; a game can opt in for its menus and dialogs.
         DesignerToolGroup.Visibility = Show(layout.Designer);

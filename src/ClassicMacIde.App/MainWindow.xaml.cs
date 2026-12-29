@@ -145,7 +145,7 @@ public partial class MainWindow : Window
         InitializeTileEditor();
         InitializeDataEditor();
         InitializeAnimationEditor();
-        InitializeEntityEditor();
+        AddPane(_entitiesPane = new EntitiesPane(this));
         InitializeSoundEditor();
         InitializeHexEditor();
         InitializeGameEditors();
