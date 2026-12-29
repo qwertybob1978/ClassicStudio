@@ -1,4 +1,4 @@
-using ClassicMacIde.Core.Platforms;
+﻿using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms.Source.Petwin;
 
@@ -86,7 +86,6 @@ public static class BasicTargets
         ["sms"] = "RetroBASIC has no Master System console yet, and the Master System has no keyboard.",
         ["gamegear"] = "RetroBASIC has no Game Gear console yet, and the Game Gear has no keyboard.",
         ["megadrive"] = "RetroBASIC has no Mega Drive console yet, and the Mega Drive has no keyboard.",
-        ["lynx"] = "RetroBASIC has no Atari Lynx console yet, and the Lynx has no keyboard.",
     };
 
     public static IReadOnlySet<string> KnownPlatformNames { get; } = new HashSet<string>(

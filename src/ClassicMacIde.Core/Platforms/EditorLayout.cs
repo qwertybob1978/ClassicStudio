@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Data;
 using ClassicMacIde.Core.Platforms.Source;
@@ -532,7 +532,8 @@ public static class EditorLayouts
 
         var standalone = Has("ss_config.h") || Has(MacProjectSourceWriter.SpreadsheetBackend) || Has("ss_dos.c") ||
             Has(MacProjectSourceWriter.WordProcessorBackend) || Has("wp_dos_text.c");
-        var plainSource = (platformId is "amiga" or "c64" or "c64u" or "apple2" or "cpm-z80" or "atari-st" or "msx" or "nes" or "sms" or "gamegear" or "lynx" or "megadrive" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
+        var plainSource = (Source.SourceRetroPlatform.Find(platformId)?.UsesPortableGameTemplates == true ||
+            platformId is "amiga" or "c64" or "c64u" or "apple2" or "cpm-z80" or "atari-st" or "msx" or "nes" or "sms" or "gamegear" or "megadrive" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
             (Has("main.c") || Has("main.cpp")) && !Has("form.c") && !Has("petwin_form.c") && !Has("gfxwin_form.c");
         return standalone || plainSource ? ProjectKind.SourceApplication : ProjectKind.Application;
     }

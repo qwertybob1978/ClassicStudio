@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using ClassicMacIde.Core.Profiles;
 
@@ -125,7 +125,9 @@ public sealed class ConfigDocument
     public static bool SupportsDevice(string platformId, string device) => device switch
     {
         "keyboard" => EditorAssetExport.IsSupported(platformId),
-        "joystick1" or "joystick2" => PlatformFamily.Base(platformId) is "dos-x86" or "amiga" or "c64" or "c128" or "msx" or "atari8" or "zx-spectrum" or "atari-st" or "nes" or "sms" or "gamegear" or "lynx" or "megadrive",
+        "joystick1" or "joystick2" =>
+            Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.JoystickBindings == true ||
+            PlatformFamily.Base(platformId) is "dos-x86" or "amiga" or "c64" or "c128" or "msx" or "atari8" or "zx-spectrum" or "atari-st" or "nes" or "sms" or "gamegear" or "megadrive",
         "mouse" => platformId is "dos-x86" or "amiga",
         "paddle" => platformId == "apple2",
         _ => false,

@@ -56,6 +56,19 @@ public class SourceRetroPlatform : IDesignerPlatform
 
     public virtual PlatformSoundProfile? SoundProfile => null;
 
+    public virtual bool UsesCartridgeImage => false;
+
+    internal virtual SourceAssetOptions AssetOptions => SourceAssetOptions.Default;
+
+    internal virtual (PaletteCapabilities Value, string? Before)? DefaultPalette => null;
+
+    internal virtual PortableGameSupport? PortableGame => null;
+
+    /// <summary>Gets whether the module uses the shared portable game templates.</summary>
+    public bool UsesPortableGameTemplates => PortableGame is not null;
+
+    internal virtual (RetroArchCore Value, string? Before)? RetroArch => null;
+
     public virtual IReadOnlyList<SpriteEditorFormat> SpriteFormats => [];
 
     public virtual IReadOnlyList<TileEditorFormat> TileFormats => [];
@@ -70,6 +83,34 @@ public class SourceRetroPlatform : IDesignerPlatform
         .OfType<SourceRetroPlatform>().SelectMany(platform => platform.PaletteModes);
 
     internal static SourceRetroPlatform? Find(string? platformId) => RetroPlatformCatalog.FindBuiltIn(platformId) as SourceRetroPlatform;
+
+    internal static IEnumerable<SourceRetroPlatform> Registered => RetroPlatformCatalog.BuiltIn.All.OfType<SourceRetroPlatform>();
+
+    internal static IEnumerable<(T Value, string? Before)> RegisteredEntries<T>(
+        Func<SourceRetroPlatform, (T Value, string? Before)?> select)
+    {
+        foreach (var platform in Registered)
+        {
+            if (select(platform) is { } entry)
+            {
+                yield return entry;
+            }
+        }
+    }
+
+    // Preserve established list positions while built-in data moves out of shared tables.
+    internal static IReadOnlyList<T> IncludeModuleEntries<T>(
+        IReadOnlyList<T> entries, IEnumerable<(T Value, string? Before)> contributions, Func<T, string> key)
+    {
+        var result = entries.ToList();
+        foreach (var (value, before) in contributions)
+        {
+            var index = before is null ? -1 : result.FindIndex(entry => key(entry) == before);
+            result.Insert(index < 0 ? result.Count : index, value);
+        }
+
+        return result.AsReadOnly();
+    }
 
     internal virtual Func<string, string, GameProfile?>? GameDetector => null;
 
@@ -86,7 +127,11 @@ public class SourceRetroPlatform : IDesignerPlatform
 
     internal virtual IReadOnlyList<ToolDirectoryDefinition> ToolDefinitions => [];
 
-    protected virtual bool OffersTemplate(string templateId) => true;
+    internal virtual string? ToolDefinitionsBefore => null;
+
+    protected virtual void AddProgramRuntime(Dictionary<string, string> files) { }
+
+    protected virtual bool OffersTemplate(string templateId) => PortableGame?.Offers(templateId) ?? true;
 
     protected virtual IReadOnlyDictionary<string, string>? CreatePlatformSources(
         string templateId, string projectName, TargetProfile profile) => null;
@@ -97,7 +142,7 @@ public class SourceRetroPlatform : IDesignerPlatform
     {
         var types = _meta.GetSoftwareTypes(hardware);
         // The games are appended by the described platform, not listed in it: a platform whose own list holds only
-        // programs (NES, Master System, Game Gear, Lynx) must still offer the Game type.
+        // programs must still offer the Game type.
         return !types.Contains(RetroSoftwareType.Game) && PortableGameTemplate.GraphicsTemplatesFor(Id, hardware.Id).Count > 0
             ? [.. types, RetroSoftwareType.Game]
             : types;
@@ -114,7 +159,6 @@ public class SourceRetroPlatform : IDesignerPlatform
             .Where(template => !Sega.Includes(Id) || Sega.Offers(Id, template.Id))
             .Where(template => Id != MegaDrive.Id || MegaDrive.Offers(template.Id))
             .Where(template => OffersTemplate(template.Id))
-            .Where(template => Id != Lynx.Id || Lynx.Offers(template.Id))
             // The MOD tracker draws its own 640-wide hires screen: offered for the two machines, not for single display modes.
             .Where(template => template.Id != Sound.ModTrackerProject.TemplateId || hardware.Id is "amiga-500" or "amiga-1200")
             // The Atari, Spectrum and VIC-20 offer only the games that work on the selected machine.
@@ -411,9 +455,9 @@ public class SourceRetroPlatform : IDesignerPlatform
             SegaProject.AddRuntime(sourceFiles, Id);
         }
 
-        if (Id == Lynx.Id && !PortableGameTemplate.IsGame(templateId))
+        if (!PortableGameTemplate.IsGame(templateId))
         {
-            LynxProject.AddRuntime(sourceFiles);
+            AddProgramRuntime(sourceFiles);
         }
 
         if (Id == MegaDrive.Id && !PortableGameTemplate.IsGame(templateId))

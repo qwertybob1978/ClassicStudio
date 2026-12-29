@@ -170,7 +170,10 @@ internal static class PortableGameTemplate
     /// The graphics backend source of a platform, or null when the platform is text only. DOS picks it from the
     /// selected hardware profile (VGA mode 13h, CGA 320 or 640, Hercules); the other platforms have one.
     /// </summary>
-    internal static string? GraphicsBackend(string platformId, string? hardwareId = null) => PlatformFamily.Base(platformId) switch
+    internal static string? GraphicsBackend(string platformId, string? hardwareId = null) =>
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.PortableGame?.Backend ?? LegacyGraphicsBackend(platformId, hardwareId);
+
+    private static string? LegacyGraphicsBackend(string platformId, string? hardwareId) => PlatformFamily.Base(platformId) switch
     {
         "mac" => "retro_gfx_mac.c",
         "amiga" => "retro_gfx_amiga.c",
@@ -183,7 +186,6 @@ internal static class PortableGameTemplate
         "msx" => "retro_gfx_msx.c",
         Nes.Id => "retro_gfx_nes.c",
         Sega.SmsId or Sega.GameGearId => "retro_gfx_sega.c",
-        Lynx.Id => "retro_gfx_lynx.c",
         MegaDrive.Id => MegaDrive.Backend,
         "dos-x86" => hardwareId switch
         {
@@ -232,7 +234,7 @@ internal static class PortableGameTemplate
         if (ClassicComputers.Includes(platformId)) return ClassicComputers.Offers(platformId, templateId, hardwareId);
         if (platformId == Nes.Id) return Nes.Offers(templateId);
         if (Sega.Includes(platformId)) return Sega.Offers(platformId, templateId);
-        if (platformId == Lynx.Id) return Lynx.Offers(templateId);
+        if (SourceRetroPlatform.Find(platformId)?.PortableGame is { } game) return game.Offers(templateId);
         if (platformId == MegaDrive.Id) return MegaDrive.Offers(templateId);
         if (BaseId(templateId) == MarsId)
             return IsGraphics(templateId) && PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "apple2" or "atari-st" &&
@@ -548,7 +550,7 @@ internal static class PortableGameTemplate
         var classic = PlatformOfBackend(backend, hardwareId);
         if (Sega.Includes(classic)) SegaProject.Add(sources, baseId, classic);
         if (classic == Nes.Id) NesProject.Add(sources, baseId);
-        if (classic == Lynx.Id) LynxProject.Add(sources, baseId);
+        SourceRetroPlatform.Find(classic)?.PortableGame?.AddFiles(sources, baseId);
         if (classic == MegaDrive.Id) MegaDriveProject.Add(sources, baseId);
         if (ClassicGameAssets.Handles(classic))
         {
@@ -570,7 +572,10 @@ internal static class PortableGameTemplate
         return sources;
     }
 
-    private static string PlatformOfBackend(string backend, string? hardwareId = null) => backend switch
+    private static string PlatformOfBackend(string backend, string? hardwareId = null) =>
+        PortableGameSupport.PlatformForBackend(backend)?.Id ?? LegacyPlatformOfBackend(backend, hardwareId);
+
+    private static string LegacyPlatformOfBackend(string backend, string? hardwareId) => backend switch
     {
         "retro_gfx_sega.c" => hardwareId == Sega.GameGearProfile ? Sega.GameGearId : Sega.SmsId,
         "retro_gfx_mac.c" => "mac",
@@ -580,7 +585,6 @@ internal static class PortableGameTemplate
         "retro_gfx_apple2.c" => "apple2",
         "retro_gfx_msx.c" => "msx",
         "retro_gfx_nes.c" => Nes.Id,
-        "retro_gfx_lynx.c" => Lynx.Id,
         MegaDrive.Backend => MegaDrive.Id,
         "retro_gfx_dos.c" => "dos-x86",
         "retro_gfx_atarist.c" => "atari-st",

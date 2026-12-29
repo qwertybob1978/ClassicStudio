@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core.Platforms;
+﻿namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>The catalogue of tool directories shown in Tools &gt; Options.</summary>
 public static class ToolDirectoryCatalog
@@ -44,7 +44,7 @@ public static class ToolDirectoryCatalog
         new(id, label, group, hint, variable, ToolDirectoryKind.Text,
             value => !string.IsNullOrWhiteSpace(value), value => value, value => value, _ => []);
 
-    private static IReadOnlyList<ToolDirectoryDefinition> Build() =>
+    private static IReadOnlyList<ToolDirectoryDefinition> Build() => Source.SourceRetroPlatform.IncludeModuleEntries<ToolDirectoryDefinition>(
     [
         Wsl("retro68", "Retro68 toolchain (inside WSL)", "Linux path of the Retro68 toolchain, for example $HOME/retro68-build/toolchain.", "RETRO68_TOOLCHAIN", "$HOME/retro68-build/toolchain"),
         Wsl("wsl-distro", "WSL distribution", "Name of the WSL distribution that holds Retro68 (default Ubuntu).", "WSL_DISTRO", "Ubuntu"),
@@ -136,8 +136,6 @@ public static class ToolDirectoryCatalog
             root => NonEmpty(Local(root, "openmsx"))),
         Exe("mesen", "Mesen", "Nintendo NES, Sega", "Folder with Mesen.exe (the NES, Master System and Game Gear emulator; cartridges need no ROMs).", "MESEN", ["Mesen.exe"],
             root => NonEmpty(Local(root, "mesen"))),
-        Exe("retroarch", "RetroArch with the Handy core", "Atari Lynx", "Folder with retroarch.exe and cores\\handy_libretro.dll (the Lynx emulator; no boot ROM needed).", "RETROARCH", ["retroarch.exe"],
-            root => NonEmpty(Local(root, "retroarch"))),
         Dir("sgdk", "SGDK (m68k GCC)", "Sega Mega Drive", "Folder of SGDK, with bin\\gcc.exe and lib\\libgcc.a (the Mega Drive compiler).", "SGDK_HOME",
             dir => File.Exists(System.IO.Path.Combine(dir, "bin", "gcc.exe")),
             root => NonEmpty(Local(root, "sgdk"))),
@@ -151,7 +149,6 @@ public static class ToolDirectoryCatalog
             dir => File.Exists(System.IO.Path.Combine(dir, "MSXDOS.SYS")),
             root => NonEmpty(Local(root, "msxdos"))),
         Name("openmsx-machine", "openMSX machine", "MSX", "Optional machine name, for example one with a disk drive whose firmware you own; needed to run MSX-DOS disk programs. Empty uses C-BIOS.", "OPENMSX_MACHINE"),
-        .. RetroPlatformCatalog.BuiltIn.All.OfType<Source.SourceRetroPlatform>().SelectMany(platform => platform.ToolDefinitions),
         Exe("b-em", "B-em", "Other 8-bit machines", "Folder with b-em.exe and its DLLs (the BBC Micro emulator).", "B_EM", ["b-em.exe"],
             root => NonEmpty(Local(root, "b-em"))),
         Exe("caprice32", "Caprice32", "Other 8-bit machines", "Folder with cap32.exe and its rom folder (the Amstrad CPC emulator).", "CAPRICE32", ["cap32.exe"],
@@ -186,7 +183,8 @@ public static class ToolDirectoryCatalog
         Exe("opencbm", "OpenCBM tools", "XUM1541", "Folder with cbmctrl.exe, d64copy.exe or imgcopy.exe, and optional cbmformat.exe.", "CLASSICSTUDIO_OPENCBM", ["cbmctrl.exe"],
             root => NonEmpty(Local(root, "opencbm", "amd64"), Local(root, "opencbm"),
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "opencbm"), FindOnPath("cbmctrl.exe") ?? "")),
-    ];
+    ], Source.SourceRetroPlatform.Registered.SelectMany(platform =>
+        platform.ToolDefinitions.Select(tool => (tool, (string?)(platform.ToolDefinitionsBefore ?? "b-em")))), tool => tool.Id);
 
     /// <summary>Where PCem is looked for: <c>.local-tools</c>, Program Files, then a <c>PCem</c> folder in the root of a fixed drive.</summary>
     public static IEnumerable<string> PcemDefaultFolders(string? repositoryRoot)

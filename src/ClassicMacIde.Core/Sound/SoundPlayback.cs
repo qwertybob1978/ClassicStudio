@@ -46,7 +46,6 @@ public static class SoundPlaybackAdvisor
         "sms" => "Sega Master System",
         "gamegear" => "Sega Game Gear",
         "megadrive" => "Sega Mega Drive",
-        "lynx" => "Atari Lynx",
         _ => platformId,
     };
 

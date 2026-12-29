@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -14,7 +14,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 85;
-    private const int PlatformIdComparisons = 381;
+    private const int PlatformIdComparisons = 361;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -85,6 +85,44 @@ public class ArchitectureTests
                 string.Equals(literal.Token.ValueText, GameBoy.Id, StringComparison.OrdinalIgnoreCase) ||
             expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: nameof(GameBoy.Id) } access &&
                 access.Expression.GetLastToken().ValueText == nameof(GameBoy);
+    }
+
+    [Fact]
+    public void TheLynxIdStaysInItsModule()
+    {
+        var root = RetroCompileTests.RepoRoot();
+        string[] moduleFiles =
+        [
+            "src/ClassicMacIde.Core/Platforms/Source/Lynx.cs",
+            "src/ClassicMacIde.Core/Platforms/Source/LynxArt.cs",
+        ];
+        string[] productionRoots = [Source(), Path.Combine(root, "tools"), Path.Combine(root, "platforms", "cpp", "tools", "generate")];
+        var unexpected = new List<string>();
+
+        foreach (var path in productionRoots.SelectMany(folder => Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories))
+                     .Where(path => !IsBuildOutput(path)))
+        {
+            var relative = Path.GetRelativePath(root, path).Replace('\\', '/');
+            if (moduleFiles.Contains(relative, StringComparer.Ordinal)) continue;
+
+            var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path);
+            foreach (var expression in tree.GetRoot().DescendantNodes().OfType<ExpressionSyntax>().Where(UsesLynxId))
+            {
+                var line = expression.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+                unexpected.Add($"{relative}:{line}");
+            }
+        }
+
+        Assert.Empty(unexpected);
+
+        static bool UsesLynxId(ExpressionSyntax expression) =>
+            expression is LiteralExpressionSyntax literal && literal.IsKind(SyntaxKind.StringLiteralExpression) &&
+                string.Equals(literal.Token.ValueText, Lynx.Id, StringComparison.OrdinalIgnoreCase) ||
+            expression is MemberAccessExpressionSyntax access &&
+                (access.Expression.GetLastToken().ValueText == nameof(Lynx) &&
+                    access.Name.Identifier.ValueText is nameof(Lynx.Id) or nameof(Lynx.Console) ||
+                 access.Expression.GetLastToken().ValueText == nameof(LynxArt) &&
+                    access.Name.Identifier.ValueText == nameof(LynxArt.ModeId));
     }
 
     // Remove a pair as soon as either direction goes away.

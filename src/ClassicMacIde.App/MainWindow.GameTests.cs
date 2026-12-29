@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using ClassicMacIde.Core.Platforms.Source;
@@ -45,10 +45,32 @@ public partial class MainWindow
         }
     }
 
+    private static List<string> WithPortableGameModules(IEnumerable<string> legacyIds)
+    {
+        var ids = legacyIds.ToList();
+        var before = ids.Count;
+        foreach (var id in PlatformRelevance.PlatformIds.Reverse())
+        {
+            var index = ids.IndexOf(id);
+            if (index >= 0)
+            {
+                before = index;
+            }
+            else if (RetroPlatformCatalog.FindBuiltIn(id) is SourceRetroPlatform { UsesPortableGameTemplates: true })
+            {
+                ids.Insert(before, id);
+            }
+        }
+
+        return ids;
+    }
+
     /// <summary>Smoke-test check: games show the Tests pane, applications do not, and the pane generates and passes every script of a real game.</summary>
     internal string? SelfTestGameTests(string dataDirectory, string? shot)
     {
-        foreach (var platform in new[] { "c64", "c64u", "mac", "dos-x86", "amiga", "apple2", "cpm-z80", "atari-st", "msx", "nes", "sms", "gamegear", "lynx", "megadrive", "archimedes" })
+        foreach (var platform in WithPortableGameModules(
+            ["c64", "c64u", "mac", "dos-x86", "amiga", "apple2", "cpm-z80", "atari-st", "msx", "nes",
+                "sms", "gamegear", "megadrive", "archimedes"]))
         {
             if (!EditorLayouts.Defaults(platform, ProjectKind.Game, GameProfile.Arcade).Tests) return $"{platform}: a game does not show the Tests pane.";
             if (EditorLayouts.Defaults(platform, ProjectKind.Application, null).Tests) return $"{platform}: an application shows the Tests pane.";

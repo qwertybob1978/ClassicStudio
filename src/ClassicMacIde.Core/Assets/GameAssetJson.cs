@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -117,5 +117,7 @@ internal static class GameAssetJson
         return text.Append("};\n").ToString();
     }
 
-    public static bool IsEightBit(string platformId) => PlatformFamily.Base(platformId) is "c64" or "c128" or "apple2" or "cpm-z80" or "msx" or "nes" or "sms" or "gamegear" or "lynx" or "atari8" or "zx-spectrum";
+    public static bool IsEightBit(string platformId) =>
+        Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.ByteSizedAssets == true ||
+        PlatformFamily.Base(platformId) is "c64" or "c128" or "apple2" or "cpm-z80" or "msx" or "nes" or "sms" or "gamegear" or "atari8" or "zx-spectrum";
 }

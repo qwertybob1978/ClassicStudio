@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -14,7 +14,7 @@ internal static class LynxProject
     /// <summary>The files of a program that is not one of the games: the backend and its headers.</summary>
     public static void AddRuntime(Dictionary<string, string> files)
     {
-        foreach (var (name, text) in PortableGameTemplate.Resources("retro_gfx.h", "retro_gfx_lynx.c"))
+        foreach (var (name, text) in PortableGameTemplate.Resources("retro_gfx.h", Lynx.Backend))
         {
             files[name] = text;
         }
@@ -35,7 +35,7 @@ internal static class LynxProject
         }
 
         var defines = string.Concat(Keys(game).Select(key => $"#define RETRO_LYNX_KEY_{key.Button} {key.Value}\n"));
-        files["retro_gfx_lynx.c"] = defines + files["retro_gfx_lynx.c"];
+        files[Lynx.Backend] = defines + files[Lynx.Backend];
         foreach (var (file, text, to) in Texts(game))
         {
             // Both sides need the same line endings: a CRLF checkout gives the multi-line literals CRLF.

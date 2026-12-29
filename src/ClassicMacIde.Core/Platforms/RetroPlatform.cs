@@ -1,4 +1,4 @@
-using ClassicMacIde.Core.Profiles;
+﻿using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms;
 
@@ -71,6 +71,9 @@ public interface IRetroPlatform
 
     /// <summary>Gets the module's sound hardware and export capabilities, if supplied.</summary>
     PlatformSoundProfile? SoundProfile => null;
+
+    /// <summary>Gets whether the module builds cartridge images.</summary>
+    bool UsesCartridgeImage => false;
 }
 
 /// <summary>Well-known asset editor IDs a platform can list in <see cref="IRetroPlatform.SupportedEditors"/>.</summary>

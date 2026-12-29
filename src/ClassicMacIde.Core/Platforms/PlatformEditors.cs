@@ -1,4 +1,4 @@
-using ClassicMacIde.Core.Profiles;
+﻿using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms;
 
@@ -31,7 +31,6 @@ public static class PlatformEditors
         "msx" => new(Sprites: true, Tiles: true, Flow: true),
         "nes" or "megadrive" => new(Sprites: true, Tiles: true, Flow: false),
         "sms" or "gamegear" => new(Sprites: true, Tiles: true, Flow: false),
-        "lynx" => new(Sprites: true, Tiles: true, Flow: false),
         _ => new(Sprites: false, Tiles: false, Flow: true),
     };
 }

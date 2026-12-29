@@ -12,7 +12,8 @@ public sealed class ProjectDiskImageTests : IDisposable
     public void EveryWizardPlatformHasAnImageFormat()
     {
         // Oric and the Sorcerer have tape only, the CPC build writes its own .dsk and has no physical writer; the NES, Mega Drive, Game Boy and Sega consoles and Lynx take cartridges.
-        Assert.All(RetroPlatformCatalog.CreateDefault().All.Where(platform => platform.Id is not ("oric" or "cpc" or "nes" or "megadrive" or "gameboy" or "sorcerer" or "sms" or "gamegear" or "lynx")), platform =>
+        Assert.All(RetroPlatformCatalog.CreateDefault().All.Where(platform => platform.Id is not ("oric" or "cpc" or "nes" or "megadrive" or "gameboy" or "sorcerer" or "sms" or "gamegear") &&
+            !platform.UsesCartridgeImage), platform =>
             Assert.NotNull(ProjectDiskImage.ForPlatform(platform.Id)));
     }
 
