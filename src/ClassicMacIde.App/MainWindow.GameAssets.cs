@@ -33,9 +33,9 @@ public partial class MainWindow : IEditorHost
 
     private void InitializeGameEditors()
     {
-        InitializeRulesEditor();
-        InitializeSceneEditor();
-        InitializeTrackEditor();
+        AddPane(new RulesPane(this));
+        AddPane(new ScenePane(this));
+        AddPane(new TrackPane(this));
         InitializeLevelEditor();
         InitializeMarsEditors();
         AddPane(_charsetPane = new CharsetPane(this));
@@ -56,15 +56,12 @@ public partial class MainWindow : IEditorHost
             pane.Tab.Visibility = Show(pane.Shows(layout));
         }
 
-        if (_rulesTab is not null) _rulesTab.Visibility = layout.Rules ? Visibility.Visible : Visibility.Collapsed;
-        if (_sceneTab is not null) _sceneTab.Visibility = layout.Scene ? Visibility.Visible : Visibility.Collapsed;
         if (_levelTab is not null) _levelTab.Visibility = Show(layout.Level);
         if (_techTab is not null) _techTab.Visibility = Show(layout.Tech);
         if (_unitTab is not null) _unitTab.Visibility = Show(layout.Unit);
         if (_terrainTab is not null) _terrainTab.Visibility = Show(layout.Terrain);
         if (_splitTab is not null) _splitTab.Visibility = Show(layout.Split);
         if (_manualTab is not null) _manualTab.Visibility = Show(layout.Manual);
-        if (_trackTab is not null) _trackTab.Visibility = layout.Track ? Visibility.Visible : Visibility.Collapsed;
         if (_meshTab is not null) _meshTab.Visibility = layout.Mesh ? Visibility.Visible : Visibility.Collapsed;
         if (_generatorTab is not null) _generatorTab.Visibility = layout.Generator ? Visibility.Visible : Visibility.Collapsed;
         if (_configTab is not null) _configTab.Visibility = layout.Config ? Visibility.Visible : Visibility.Collapsed;
@@ -119,12 +116,9 @@ public partial class MainWindow : IEditorHost
                 case ".cmanim": OpenAnimationAsset(path); return true;
                 case ".cments": OpenEntityAsset(path); return true;
                 case ".cmsound": OpenSoundAsset(path); return true;
-                case ".cmrules": OpenRulesPack(path); return true;
-                case ".cmscene": OpenSceneDocument(path); return true;
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case TechDocument.FileExtension: OpenTech(path); return true;
                 case UnitDocument.FileExtension: OpenUnit(path); return true;
-                case ".cmtrack": OpenTrackDocument(path); return true;
                 case TerrainDocument.FileExtension: OpenTerrain(path); return true;
                 case SplitScreenDocument.FileExtension: OpenSplitScreen(path); return true;
                 case ManualDocument.FileExtension: OpenManual(path); return true;

@@ -18,7 +18,9 @@ internal interface IEditorPane
     bool Shows(EditorLayout layout);
 
     /// <summary>Called each time the editor layout is applied: follow the project's platform.</summary>
-    void FollowProject();
+    void FollowProject()
+    {
+    }
 
     void Open(string path);
 }
