@@ -3,7 +3,8 @@
 This page is a companion to [The machines ClassicStudio builds for](machines.md). That page tells the story of the
 original computers. This one lists **modern remakes, recreations and new hardware** that bring them back.
 
-**Links checked on 28 December 2026.** Products, prices and stock change quickly, so see the maker's own site before
+**Links checked on 28 December 2026**, and those for the Apple II, Acorn, Amstrad CPC and TRS-80 on 29 December
+2026. Products, prices and stock change quickly, so see the maker's own site before
 you decide. A listing here is not an endorsement, ClassicStudio has no connection with these makers, and nobody has
 tested ClassicStudio programs on these products unless a platform page says so.
 
@@ -138,12 +139,72 @@ instructions. A wrong or wrongly fitted board can damage a machine that cannot b
 | TRS-80 and Sorcerer hardware projects by RetroStack | TRS-80, Exidy Sorcerer | Replacement parts and boards | [RetroStack](https://github.com/RetroStack) |
 
 Not yet on the list because no maker's page has been checked: modern video output for the VIC-20 and for the 80-column
-screen of the Commodore 128, and add-ons for MSX and Amstrad CPC.
+screen of the Commodore 128, and add-ons for MSX.
+
+## Apple II
+
+| Maker | What they make | Website |
+|---|---|---|
+| ReActiveMicro | Expansion cards, accelerators, sound cards and FPGA hardware | [reactivemicro.com](https://www.reactivemicro.com/) |
+| Big Mess o' Wires | Floppy Emu, the Yellowstone disk controller, USB adapters | [bigmessowires.com](https://www.bigmessowires.com/) |
+| a2heaven | FASTChip accelerator, VGA adapters, RAM expansions | [a2heaven.com](https://www.a2heaven.com/) |
+| Garrett's Workshop | RAM and ROM expansion | [garrettsworkshop.com](https://garrettsworkshop.com/) |
+| Joe's Computer Museum | HDMI, power supply and interface hardware (not checked: the site refused automated access) | [jcm-1.com](https://jcm-1.com/) |
+| A2FPGA | FPGA card with HDMI output, sound and emulated peripherals; the multicard was listed at US$149.99 | [a2fpga.com](https://a2fpga.com/multicard) |
+| AppleSqueezer | FPGA accelerator for the Apple IIgs | [applesqueezer.com](https://applesqueezer.com/) |
+| A2 Retro Systems | Uthernet network cards | [a2retrosystems.com](https://a2retrosystems.com/) |
+
+More hardware lists: [A2Central](https://a2central.com/resources/hardware/) and
+[What is the Apple IIGS?](https://www.whatisthe2gs.com/hardware/).
+
+## Acorn: BBC Micro, Master, Electron and Archimedes
+
+Check that a product fits your model.
+
+| Maker or project | What they make | Website |
+|---|---|---|
+| PiTubeDirect | A Raspberry Pi as second processor for the BBC Micro: 6502, Z80, ARM, 32016 and more | [PiTubeDirect on GitHub](https://github.com/hoglet67/PiTubeDirect), [article](https://magazine.raspberrypi.com/articles/pitubedirect) |
+| RetroClinic | Hardware upgrades for the BBC Micro and other Acorn machines (the site's certificate failed the check) | [retroclinic.com](https://www.retroclinic.com/) |
+| Stardot | A community with hardware projects and discussion | [stardot.org.uk](https://www.stardot.org.uk/) |
+| RISC OS Open | RISC OS itself; software rather than hardware | [riscosopen.org](https://www.riscosopen.org/) |
+
+## Amstrad CPC
+
+| Maker or project | What it does | Website |
+|---|---|---|
+| PicoCPC, by Stéphane Plantard | RP2350 board: memory expansion, floppy controller and ROM emulation, extra sound (the article refused automated access) | [raspberrypi.com](https://www.raspberrypi.com/news/picocpc-custom-board/) |
+| ULIfAC, by ikonsgr | USB storage and disk images, memory expansion, optional Wi-Fi; depends on the CPC model and adapter | [jungsi.de](https://www.jungsi.de/en/ulifac-schneider-cpc/) |
+| GALEX 8i1 | RP2350B multi-function expansion, announced in June 2026; check what is available | [amstradpower.es](https://amstradpower.es/galex-8i1-una-ambiciosa-expansion-todo-en-uno-para-amstrad-cpc-que-apuesta-por-almacenamiento-ram-rom-wifi-y-mucho-mas/) |
+| ÍBERO | FPGA expansion in development; HDMI, networking and more were still plans in November 2026 | [amstrad.com.es](https://amstrad.com.es/ibero-004-fpga-nuevo-camino-del-amstrad-cpc) |
+
+## TRS-80
+
+| Maker or project | What they make | Website |
+|---|---|---|
+| Bartlett Labs | M3SE for the Model III, 4, 4D and 4P: CompactFlash, Ethernet, SVGA, clock and joystick | [M3SE](https://bartlettlabs.com/M3SE/) |
+| Bartlett Labs | MIRE, a replacement expansion interface, and MISE, an expander with storage, Ethernet and video, both for the Model I | [MIRE](https://bartlettlabs.com/MIRE/), [MISE](https://bartlettlabs.com/MISE/) |
+| Ian Mavric and Frédéric Vecoven | FreHD: a hard disk emulator on an SD card for the Model I, III and 4 | [trs-80.com](https://www.trs-80.com/sub-repairs-parts-hard-drive.htm) |
+| Lo-tech | IDE and CompactFlash adapters for the Model III, 4 and 4P | [lo-tech.co.uk](https://www.lo-tech.co.uk/) |
+| RetroStack | Recreated circuit boards and expansion interfaces. The Model I Expansion Interface revision D (July 2026) was marked not yet verified on hardware (that post refused automated access) | [RetroStack](https://www.patreon.com/RetroStack), [revision D](https://www.patreon.com/RetroStack/posts/trs-80-model-1-d-162928605) |
+| TRS80MXS | Modular expansion system | [TRS80MXS on GitHub](https://github.com/calphool/TRS80MXS) |
+
+## For studying hardware design
+
+| Platform | Project | Why look at it |
+|---|---|---|
+| Apple II | A2FPGA | Open-source FPGA development |
+| Apple II | Garrett's Workshop | Memory and ROM hardware |
+| Acorn | PiTubeDirect | Processor and bus interfacing |
+| Amstrad CPC | PicoCPC and ÍBERO | Microcontroller expansion, and FPGA design in progress |
+| TRS-80 | Bartlett Labs and RetroStack | Multi-function expansion, and reconstructed boards with KiCad designs |
+| TRS-80 | FreHD | Storage and disk emulation |
+
+"Open source" means that some of the schematics, board files, firmware or code are published: check each project and its
+licence. Buying from the Netherlands (VAT, shipping, customs and EU stock) has not been checked for these products.
 
 ## What is missing
 
-This list cannot be complete, and machines such as the Apple II, the Acorn computers, the Amstrad CPC and the TRS-80
-have new hardware that is not listed yet. If you know a product that belongs here, add it with a link to its maker and
+This list cannot be complete. If you know a product that belongs here, add it with a link to its maker and
 the date you checked it.
 
 To see the originals, visit the [HomeComputerMuseum](https://www.homecomputermuseum.nl/en/) in Helmond.
