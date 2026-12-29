@@ -66,7 +66,6 @@ public partial class MainWindow
             (format.PlatformId == "portable" && layout.Tiles))).ToArray();
         _tileFormatBox.SelectedIndex = _tileFormatBox.Items.Count > 0 ? 0 : -1;
         ApplyPaletteEditor(layout.Palette);
-        ApplyDataEditor();
         ApplyAnimationEditorVisibility();
         ApplySoundEditor();
         ApplyHexEditor(platformId);
@@ -74,7 +73,6 @@ public partial class MainWindow
         _spritesTab.Visibility = Show(layout.Sprites);
         _tilesTab.Visibility = Show(layout.Tiles);
         if (_paletteTab is not null) _paletteTab.Visibility = Show(layout.Palette);
-        if (_dataTab is not null) _dataTab.Visibility = Show(layout.Data);
         if (_animTab is not null) _animTab.Visibility = Show(layout.Animation);
         if (_soundTab is not null) _soundTab.Visibility = Show(layout.Sound);
         if (_hexTab is not null) _hexTab.Visibility = Show(layout.Hex);

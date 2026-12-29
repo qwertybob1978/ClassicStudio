@@ -143,7 +143,7 @@ public partial class MainWindow : Window
         InitializeSpriteEditor();
         InitializePaletteEditor();
         InitializeTileEditor();
-        InitializeDataEditor();
+        AddPane(_dataPane = new DataPane(this));
         InitializeAnimationEditor();
         AddPane(_entitiesPane = new EntitiesPane(this));
         InitializeSoundEditor();

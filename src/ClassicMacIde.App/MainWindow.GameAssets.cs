@@ -9,10 +9,15 @@ using static ClassicMacIde.App.PaneControls;
 namespace ClassicMacIde.App;
 
 /// <summary>Setting up the game asset editors, their asset paths and opening asset files.</summary>
-public partial class MainWindow : IEditorHost
+public sealed partial class MainWindow : IEditorHost
 {
     /// <summary>The editors that are classes of their own, in tab order.</summary>
     private readonly List<IEditorPane> _panes = [];
+
+    /// <summary>Kept for the workspace, which loads the game data after the other assets.</summary>
+    private DataPane? _dataPane;
+
+    internal bool GameDataLoaded => _dataPane!.GameDataLoaded;
 
     /// <summary>Kept for the Level editor.</summary>
     private EntitiesPane? _entitiesPane;
@@ -119,7 +124,6 @@ public partial class MainWindow : IEditorHost
 
             switch (Path.GetExtension(path).ToLowerInvariant())
             {
-                case ".cmdata": OpenDataAsset(path); return true;
                 case ".cmsprites": OpenSpriteDataset(path); return true;
                 case ".cmspal": OpenPaletteAsset(path); return true;
                 case ".cmanim": OpenAnimationAsset(path); return true;

@@ -145,7 +145,7 @@ public partial class MainWindow
             _activeAsset.Clear();
             _previousAsset = null;
             _loadedSpritesPath = null;
-            _loadedGameDataPath = null;
+            _dataPane!.Forget();
             _legacyTileSet = null;
             _editingLegacyTiles = false;
             _editingSprite = null;
@@ -172,7 +172,7 @@ public partial class MainWindow
                 !p.EndsWith(".cmmap", StringComparison.OrdinalIgnoreCase)))
                 Load(path, () => OpenGameAsset(path));
 
-            if (GameDataPath is { } primaryData) Load(primaryData, () => OpenDataAsset(primaryData));
+            if (_dataPane.GameDataPath is { } primaryData) Load(primaryData, () => _dataPane.Open(primaryData));
             if ((_spriteDataset.Palette.Count == 0 ||
                 !_spriteDataset.PaletteOverridesLegacy && Path.GetFileName(_loadedSpritesPath) == "cast.cmsprites") &&
                 paths.FirstOrDefault(p => p.EndsWith(".cmspal", StringComparison.OrdinalIgnoreCase)) is { } palette)
