@@ -56,6 +56,21 @@
 - [Portable LVGL (cs_gui)](#portable-lvgl-cs_gui)
 - [Courses (`docs/courses/`)](#courses-docscourses)
 
+## Refactoring safety net
+
+Two test classes under `tests/ClassicMacIde.Core.Tests/Snapshots` guard a restructuring of the C# code.
+
+- `ProjectSnapshotTests` creates every template for every platform and profile and compares what New Project wrote
+  with the record in `Snapshots/projects`, ignoring line endings and the profile id inside files. A refactoring must
+  leave it green. A normal run creates one profile of every group that gets the same files; `CMS_SNAPSHOT_FULL=1`
+  creates all of them (about 45 minutes), which is worth doing before merging a restructuring. After an intended
+  change of the output, run it with `CMS_UPDATE_SNAPSHOTS=1` and review the record's difference in git;
+  `CMS_SNAPSHOT_DETAILS=<folder>` writes the digest of every file, to find the one that differs.
+- `ArchitectureTests` holds limits that only go down: the number of `MainWindow` partial files and the number of places
+  that compare a platform id with a string. Lower a limit in the commit that lowers the count.
+
+The snapshots cover project creation only, not build plans and not the WPF application.
+
 ## Build the Windows installer
 
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and

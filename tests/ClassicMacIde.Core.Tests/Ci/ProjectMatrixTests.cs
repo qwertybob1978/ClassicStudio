@@ -48,7 +48,7 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
 
     private sealed class Skip(string reason) : Exception(reason);
 
-    private sealed record Item(IRetroPlatform Platform, string Profile, string Template, RetroSoftwareType Type);
+    internal sealed record Item(IRetroPlatform Platform, string Profile, string Template, RetroSoftwareType Type);
 
     [Fact]
     public void EveryWizardTemplateCreatesAndBuilds()
@@ -168,7 +168,7 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         Assert.Equal(Items().Select(item => item.Platform.Id).Distinct().Order(), listed.Order());
     }
 
-    private static IEnumerable<Item> Items()
+    internal static IEnumerable<Item> Items()
     {
         var seen = new HashSet<string>();
         foreach (var platform in RetroPlatformCatalog.CreateDefault().All)

@@ -1,0 +1,15 @@
+bellroot-caravan 541830a08a4f88cf trs80-model4,trs80-model4p
+crypt-delve 8108406b3c30f773 trs80-model4,trs80-model4p
+depot-shift 366cf504869c5249 trs80-model4,trs80-model4p
+flip-fields 922a7e828bed8334 trs80-model4,trs80-model4p
+floodplain-signals 2e4df6056b5f9042 trs80-model4,trs80-model4p
+harbor-management f29e0bef07ca921b trs80-model4,trs80-model4p
+hcm 210e34c46ee27a6b trs80-model4,trs80-model4p
+lucky-reels 33c569b7529bfa39 trs80-model4,trs80-model4p
+pong-duel 3b74aab77c27a95d trs80-model4,trs80-model4p
+portable-puzzle e8abe5dfecfd2525 trs80-model4,trs80-model4p
+spreadsheet 4f0a2f8922988080 trs80-model4,trs80-model4p
+text-screen acd36478c22aedcc trs80-model4,trs80-model4p
+touchline-football 54e0b4a21d5df7a0 trs80-model4,trs80-model4p
+twentyone-table 7142a46ee5f1b899 trs80-model4,trs80-model4p
+watershed-strategy bffeb43fd7f34f64 trs80-model4,trs80-model4p
