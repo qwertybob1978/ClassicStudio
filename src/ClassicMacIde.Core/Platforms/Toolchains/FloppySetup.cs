@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Ide;
+
 namespace ClassicMacIde.Core.Platforms.Toolchains;
 
 /// <summary>The outcome of one setup check, with what to try when it fails.</summary>

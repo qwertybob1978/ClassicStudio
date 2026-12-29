@@ -1,3 +1,5 @@
+using ClassicMacIde.Core.Ide;
+
 namespace ClassicMacIde.Core;
 
 /// <summary>One row of the start wizard's recent-project list.</summary>

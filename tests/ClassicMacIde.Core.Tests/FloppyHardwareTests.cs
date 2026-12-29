@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Toolchains;
 

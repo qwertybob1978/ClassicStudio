@@ -4,7 +4,7 @@ using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Profiles;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Ide;
 
 /// <summary>
 /// Per-user IDE settings stored outside any project. Every property has a
@@ -63,7 +63,7 @@ public sealed record ClassicMacIdeSettings
     public bool AiShowPet { get; init; }
 
     /// <summary>Code completion, IntelliCode and the AI code helpers of the C editor (Tools &gt; Options &gt; Code assistance).</summary>
-    public CodeAssist.CodeAssistSettings CodeAssist { get; init; } = new();
+    public ClassicMacIde.Core.Ide.CodeAssistSettings CodeAssist { get; init; } = new();
 
     public FloppyHardwareSettings FloppyHardware { get; init; } = new();
 
@@ -280,7 +280,7 @@ public sealed class ClassicMacIdeSettingsStore
             AiConnections = settings.AiConnections ?? new Dictionary<string, AiConnectionSetting>(),
             AiPersonalities = Ai.AiPersonalityCatalog.Resolve(settings.AiPersonalities).Select(item => item.Id).ToArray(),
             FeedbackEmail = (settings.FeedbackEmail ?? string.Empty).Trim(),
-            CodeAssist = (settings.CodeAssist ?? new CodeAssist.CodeAssistSettings()).Normalized(),
+            CodeAssist = (settings.CodeAssist ?? new ClassicMacIde.Core.Ide.CodeAssistSettings()).Normalized(),
             FloppyHardware = (settings.FloppyHardware ?? new FloppyHardwareSettings()).Normalized(),
         };
     }

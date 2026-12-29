@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.CodeAssist;
+using ClassicMacIde.Core.Ide;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;

@@ -1,3 +1,4 @@
+using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms;
 
 namespace ClassicMacIde.Core;

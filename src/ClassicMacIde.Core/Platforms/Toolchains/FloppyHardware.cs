@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using ClassicMacIde.Core.Ide;
 
 namespace ClassicMacIde.Core.Platforms.Toolchains;
 

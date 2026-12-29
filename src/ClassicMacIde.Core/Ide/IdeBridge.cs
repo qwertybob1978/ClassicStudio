@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Ide;
 
 /// <summary>
 /// A local named-pipe bridge between the running IDE and tools such as the MCP server (plan item A0).

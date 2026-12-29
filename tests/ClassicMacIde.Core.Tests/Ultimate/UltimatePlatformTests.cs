@@ -1,3 +1,4 @@
+using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Source;

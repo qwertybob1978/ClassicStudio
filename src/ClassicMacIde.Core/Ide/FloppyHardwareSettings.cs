@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Ide;
 
 public enum FloppyDriveType
 {

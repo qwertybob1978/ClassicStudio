@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.CodeAssist;
 
 /// <summary>A foldable region of C/C++ source: <see cref="Start"/> to <see cref="End"/> (exclusive offsets).</summary>
 public sealed record CFoldRegion(int Start, int End, string Title);

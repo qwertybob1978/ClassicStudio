@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Ide;
 
 /// <summary>Parsed IDE command line: <c>[--smoke-test] [project.cmideproj]</c>.</summary>
 public sealed record ClassicMacCommandLine

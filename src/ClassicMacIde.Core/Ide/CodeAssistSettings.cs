@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core.CodeAssist;
+namespace ClassicMacIde.Core.Ide;
 
 /// <summary>How much of the project the AI helpers may put into a request.</summary>
 public enum AiContextLevel

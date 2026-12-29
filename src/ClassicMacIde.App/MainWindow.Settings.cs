@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using ClassicMacIde.Core;
+using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 

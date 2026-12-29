@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Common;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Ide;
 
 /// <summary>
 /// A named set of color tokens for the IDE chrome, editor and panes. The shell

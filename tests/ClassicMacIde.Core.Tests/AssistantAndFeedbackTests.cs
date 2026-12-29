@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Ai;
 using ClassicMacIde.Core.Feedback;
+using ClassicMacIde.Core.Ide;
 
 namespace ClassicMacIde.Core.Tests;
 

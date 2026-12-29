@@ -10,6 +10,7 @@ using ClassicMacIde.Core;
 using ClassicMacIde.Core.Ai;
 using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.CodeAssist;
+using ClassicMacIde.Core.Ide;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 
