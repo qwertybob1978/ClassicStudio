@@ -34,7 +34,9 @@ public sealed class DosBuildCommandsTests
         Assert.Equal("", command.WorkingDirectory);
         var expectedEnvironment = new Dictionary<string, string>
         {
-            ["WATCOM"] = Watcom, ["FREERTOS_KERNEL"] = Kernel, ["FREERTOSX86_DISPLAY"] = display,
+            ["WATCOM"] = Watcom,
+            ["FREERTOS_KERNEL"] = Kernel,
+            ["FREERTOSX86_DISPLAY"] = display,
         };
         if (hasDosbox)
         {
