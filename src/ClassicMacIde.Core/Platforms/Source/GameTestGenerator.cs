@@ -1,9 +1,9 @@
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Data;
 using ClassicMacIde.Core.Platforms;
-using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Testing;
 
-namespace ClassicMacIde.Core.Testing;
+namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>The scripts generated for one project, the sources the host driver builds and a note when they differ from the project's.</summary>
 public sealed record GameTestPlan(

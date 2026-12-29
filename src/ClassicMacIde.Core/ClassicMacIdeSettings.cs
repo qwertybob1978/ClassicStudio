@@ -62,7 +62,7 @@ public sealed record ClassicMacIdeSettings
     /// <summary>Code completion, IntelliCode and the AI code helpers of the C editor (Tools &gt; Options &gt; Code assistance).</summary>
     public CodeAssist.CodeAssistSettings CodeAssist { get; init; } = new();
 
-    public Platforms.Toolchains.FloppyHardwareSettings FloppyHardware { get; init; } = new();
+    public FloppyHardwareSettings FloppyHardware { get; init; } = new();
 
     /// <summary>Whether the assistant may read and edit the open project (every edit still needs approval).</summary>
     public bool AiProjectTools { get; init; } = true;
@@ -278,7 +278,7 @@ public sealed class ClassicMacIdeSettingsStore
             AiPersonalities = Ai.AiPersonalityCatalog.Resolve(settings.AiPersonalities).Select(item => item.Id).ToArray(),
             FeedbackEmail = (settings.FeedbackEmail ?? string.Empty).Trim(),
             CodeAssist = (settings.CodeAssist ?? new CodeAssist.CodeAssistSettings()).Normalized(),
-            FloppyHardware = (settings.FloppyHardware ?? new Platforms.Toolchains.FloppyHardwareSettings()).Normalized(),
+            FloppyHardware = (settings.FloppyHardware ?? new FloppyHardwareSettings()).Normalized(),
         };
     }
 

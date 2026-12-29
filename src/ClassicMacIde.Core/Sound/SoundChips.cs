@@ -79,7 +79,7 @@ public static class SoundChips
     /// <summary>Chips a project of the given platform can target.</summary>
     public static IReadOnlyList<SoundChip> For(string platformId)
     {
-        string[] ids = Platforms.PlatformFamily.Base(platformId) switch
+        string[] ids = PlatformFamily.Base(platformId) switch
         {
             "c64" => ["sid6581", "sid8580"],
             "amiga" => ["paula"],

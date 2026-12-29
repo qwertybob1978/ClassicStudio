@@ -1,9 +1,9 @@
 
 using System.Text;
 using ClassicMacIde.Core.Assets;
-using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Testing;
 
-namespace ClassicMacIde.Core.Testing;
+namespace ClassicMacIde.Core.Platforms.Source;
 
 internal static class EditorGameScripts
 {

@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace ClassicMacIde.Core.Platforms.Source.Apps;
+namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>
 /// The "Spreadsheet" desktop-application template: one portable formula engine (sheet.c / sheet.h) plus a user

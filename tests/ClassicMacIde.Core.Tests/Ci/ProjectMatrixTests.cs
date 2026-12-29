@@ -191,7 +191,7 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         var file = Path.Combine(work, "Probe", "Probe.cmideproj");
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         file = SoundTutorialProject.IsTrackerTemplate(item.Template)
-            ? SoundTutorialProject.CreateAt(file, SoundTutorialProject.Songs[0].Id, profile.Id)
+            ? SoundTutorialWorkspace.CreateAt(file, SoundTutorialProject.Songs[0].Id, profile.Id)
             : GameWorkspace.CreateProject(platform, item.Template, profile, file);
         var directory = Path.GetDirectoryName(file)!;
         var source = Path.Combine(directory, GameWorkspace.SourceFolder);

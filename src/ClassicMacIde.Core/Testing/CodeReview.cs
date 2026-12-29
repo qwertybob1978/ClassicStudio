@@ -2,9 +2,8 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Platforms;
-using ClassicMacIde.Core.Testing;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Testing;
 
 /// <summary>How <see cref="CodeReview"/> made its preview.</summary>
 public enum ReviewMethod

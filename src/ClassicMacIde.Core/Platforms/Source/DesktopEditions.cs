@@ -1,4 +1,3 @@
-using ClassicMacIde.Core.Platforms.Source.Apps;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 

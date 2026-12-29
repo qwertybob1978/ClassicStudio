@@ -1,4 +1,5 @@
-﻿using ClassicMacIde.Core.Platforms.Toolchains;
+﻿using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Sound;
 using Xunit;
 
@@ -15,7 +16,7 @@ public sealed class SoundTutorialProjectTests
         var dir = Path.Combine(Path.GetTempPath(), "tutorial-" + Guid.NewGuid().ToString("N"));
         try
         {
-            var file = SoundTutorialProject.Create(dir, tune);
+            var file = SoundTutorialWorkspace.Create(dir, tune);
             Assert.True(File.Exists(file));
             var tuneFiles = Directory.GetFiles(Path.Combine(dir, "assets", "sound"), "*.cmsound");
             Assert.Equal("song.cmsound", Path.GetFileName(Assert.Single(tuneFiles)));
@@ -46,7 +47,7 @@ public sealed class SoundTutorialProjectTests
         var dir = Path.Combine(Path.GetTempPath(), "tutorial-" + Guid.NewGuid().ToString("N"));
         try
         {
-            SoundTutorialProject.Create(dir, tune);
+            SoundTutorialWorkspace.Create(dir, tune);
             var plan = SourceBuildPlan.Create("c64u", "c64u-u64", "Tune", dir, GuestEmulator.RepoRoot());
             if (!plan.CanBuild) { return; } // cc65 is not installed on this machine
             Directory.CreateDirectory(Path.Combine(dir, "build"));
@@ -80,7 +81,7 @@ public sealed class SoundTutorialProjectTests
         var dir = Path.Combine(Path.GetTempPath(), "tutorial-" + Guid.NewGuid().ToString("N"));
         try
         {
-            SoundTutorialProject.Create(dir, "neon-horizon", profile);
+            SoundTutorialWorkspace.Create(dir, "neon-horizon", profile);
             var songs = Directory.GetFiles(dir, "*.cmsound", SearchOption.AllDirectories);
             Assert.Equal(3, songs.Length);
             foreach (var path in songs)
@@ -101,7 +102,7 @@ public sealed class SoundTutorialProjectTests
         var dir = Path.Combine(Path.GetTempPath(), "tutorial-" + Guid.NewGuid().ToString("N"));
         try
         {
-            SoundTutorialProject.Create(dir, "neon-horizon", profile);
+            SoundTutorialWorkspace.Create(dir, "neon-horizon", profile);
             Assert.True(File.Exists(Path.Combine(dir, "src", "modplayer.c")));
             var songs = Directory.GetFiles(dir, "*.cmsound", SearchOption.AllDirectories);
             Assert.Equal(3, songs.Length);
@@ -116,7 +117,7 @@ public sealed class SoundTutorialProjectTests
         var dir = Path.Combine(Path.GetTempPath(), "tutorial-" + Guid.NewGuid().ToString("N"));
         try
         {
-            SoundTutorialProject.Create(dir, "neon-horizon", "dos-80386-vga");
+            SoundTutorialWorkspace.Create(dir, "neon-horizon", "dos-80386-vga");
             Assert.True(File.Exists(Path.Combine(dir, "src", "dosplayer.c")));
             var songs = Directory.GetFiles(dir, "*.cmsound", SearchOption.AllDirectories);
             Assert.Equal(3, songs.Length);

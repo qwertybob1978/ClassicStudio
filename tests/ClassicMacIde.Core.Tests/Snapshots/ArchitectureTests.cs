@@ -1,4 +1,7 @@
 using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using ClassicMacIde.Core.Platforms;
 
 namespace ClassicMacIde.Core.Tests.Snapshots;
@@ -33,6 +36,98 @@ public class ArchitectureTests
 
         Assert.True(count <= PlatformIdComparisons,
             $"{count} comparisons with a platform id, the limit is {PlatformIdComparisons}: ask the platform instead.");
+    }
+
+    // Remove a pair as soon as either direction goes away.
+    private static readonly (string From, string To)[] AllowedNamespaceCycles =
+    [
+        ("Core", "Core.CodeAssist"),
+        ("Core", "Core.Platforms"),
+        ("Core", "Core.Platforms.Source"),
+        ("Core.Assets", "Core.Platforms.Source"),
+        ("Core.Basic", "Core.Platforms.Dos"),
+        ("Core.Basic", "Core.Platforms.Source"),
+        ("Core.Platforms", "Core.Platforms.Dos"),
+        ("Core.Platforms", "Core.Platforms.Source"),
+        ("Core.Platforms", "Core.Platforms.Source.Petwin"),
+        ("Core.Platforms.Dos", "Core.Platforms.Source"),
+        ("Core.Platforms.Source", "Core.Platforms.Source.Petwin"),
+        ("Core.Platforms.Source", "Core.Platforms.Toolchains"),
+        ("Core.Sound", "Core.Sound.Songs"),
+    ];
+
+    [Fact]
+    public void CoreHasNoNewTwoWayNamespaceDependencies()
+    {
+        const string coreNamespace = "ClassicMacIde.Core";
+        var trees = Directory.EnumerateFiles(Source("ClassicMacIde.Core"), "*.cs", SearchOption.AllDirectories)
+            .Where(path => !IsBuildOutput(path))
+            .Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path));
+        // Core enables the Microsoft.NET.Sdk implicit usings.
+        var implicitUsings = CSharpSyntaxTree.ParseText("""
+            global using System;
+            global using System.Collections.Generic;
+            global using System.IO;
+            global using System.Linq;
+            global using System.Net.Http;
+            global using System.Threading;
+            global using System.Threading.Tasks;
+            """);
+        var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location);
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+            .Where(path => Path.GetDirectoryName(path) == runtime)
+            .Select(path => MetadataReference.CreateFromFile(path));
+        var compilation = CSharpCompilation.Create("CoreArchitecture", trees.Append(implicitUsings), references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+        // The build already ran the regex source generator. Here only handwritten references form edges.
+        Assert.Empty(compilation.GetDiagnostics().Where(diagnostic =>
+            diagnostic.Severity == DiagnosticSeverity.Error && diagnostic.Id != "CS8795"));
+
+        var edges = new Dictionary<(string From, string To), string>();
+        foreach (var tree in compilation.SyntaxTrees)
+        {
+            var model = compilation.GetSemanticModel(tree);
+            foreach (var node in tree.GetRoot().DescendantNodes())
+            {
+                if (node is not (SimpleNameSyntax or AttributeSyntax or ImplicitObjectCreationExpressionSyntax
+                    or ConstructorInitializerSyntax)
+                    || node.FirstAncestorOrSelf<BaseNamespaceDeclarationSyntax>() is not { } declaration
+                    || node.FirstAncestorOrSelf<UsingDirectiveSyntax>() is not null)
+                {
+                    continue;
+                }
+
+                var symbol = model.GetSymbolInfo(node).Symbol;
+                if (symbol is not (INamedTypeSymbol or IMethodSymbol or IFieldSymbol or IPropertySymbol or IEventSymbol)
+                    || !SymbolEqualityComparer.Default.Equals(symbol.ContainingAssembly, compilation.Assembly)
+                    || symbol.ContainingNamespace is not { } target
+                    || model.GetDeclaredSymbol(declaration) is not { } origin
+                    || SymbolEqualityComparer.Default.Equals(origin, target))
+                {
+                    continue;
+                }
+
+                var from = ShortName(origin.ToDisplayString());
+                var to = ShortName(target.ToDisplayString());
+                var line = node.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+                edges.TryAdd((from, to), $"{Path.GetFileName(tree.FilePath)}:{line}");
+            }
+        }
+
+        var cycles = edges.Keys.Where(edge =>
+            string.CompareOrdinal(edge.From, edge.To) < 0 && edges.ContainsKey((edge.To, edge.From))).ToHashSet();
+        var unexpected = cycles.Except(AllowedNamespaceCycles)
+            .Select(edge => $"{edge.From} ↔ {edge.To} ({edges[edge]}, {edges[(edge.To, edge.From)]})")
+            .Order(StringComparer.Ordinal);
+        Assert.True(cycles.IsSubsetOf(AllowedNamespaceCycles),
+            "New two-way Core namespace dependencies:\n" + string.Join('\n', unexpected));
+        Assert.Empty(AllowedNamespaceCycles.Except(cycles));
+
+        static string ShortName(string name) =>
+            name == coreNamespace ? "Core" : name.StartsWith(coreNamespace + ".", StringComparison.Ordinal)
+                ? name["ClassicMacIde.".Length..]
+                : name;
     }
 
     private static string Source(string project = "") => Path.Combine(RetroCompileTests.RepoRoot(), "src", project);

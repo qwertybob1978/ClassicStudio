@@ -31,7 +31,7 @@ public static class EntityExporters
     public static IReadOnlyList<EntityScreen> SupportedScreens => Screens;
 
     public static EntityScreen ScreenFor(string platformId) =>
-        Screens.FirstOrDefault(s => s.PlatformId == Platforms.PlatformFamily.Base(platformId))
+        Screens.FirstOrDefault(s => s.PlatformId == PlatformFamily.Base(platformId))
         ?? throw new ArgumentException($"The entity editor has no exporter for platform '{platformId}'.", nameof(platformId));
 
     /// <summary>

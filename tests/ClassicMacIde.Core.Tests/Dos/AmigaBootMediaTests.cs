@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
 using Xunit;
 

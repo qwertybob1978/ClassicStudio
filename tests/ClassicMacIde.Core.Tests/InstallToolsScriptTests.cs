@@ -1,6 +1,8 @@
 using System.Text.RegularExpressions;
 using Xunit;
 
+using ClassicMacIde.Core.Platforms;
+
 namespace ClassicMacIde.Core.Tests;
 
 public sealed class InstallToolsScriptTests

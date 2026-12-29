@@ -1,8 +1,7 @@
 using System.Text;
-using ClassicMacIde.Core.Platforms;
-using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Assets;
 
-namespace ClassicMacIde.Core.Assets;
+namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>Build-time level headers shared by the workspaces, game templates and game tests.</summary>
 public static class LevelProjectAssets

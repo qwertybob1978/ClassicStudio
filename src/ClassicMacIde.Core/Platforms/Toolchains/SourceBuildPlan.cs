@@ -107,7 +107,7 @@ public sealed record SourceBuildPlan(
                     if (AmigaGccToolchain.Locate(environment) is { } compiler)
                     {
                         var objects = Path.Combine(buildDirectory, "panels");
-                        steps.Add(AmigaPanelsPlatform.CreateBuild(compiler, repositoryRoot, objects, projectDirectory));
+                        steps.Add(AmigaPanelsBuild.CreateBuild(compiler, repositoryRoot, objects, projectDirectory));
                         var floppy = program;
                         post.Add(() => File.WriteAllBytes(floppy,
                             AmigaPanelsPlatform.CreateFloppy(File.ReadAllBytes(Path.Combine(objects, "Panels")), projectDirectory)));

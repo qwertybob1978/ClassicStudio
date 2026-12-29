@@ -1,7 +1,7 @@
 ﻿using System.Buffers.Binary;
 using System.Text;
 
-namespace ClassicMacIde.Core.Platforms.Emulators;
+namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>
 /// Original (no Commodore/Cloanto data) Amiga media generated for the Build &amp; Run of an Amiga project: a minimal
