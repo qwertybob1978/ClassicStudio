@@ -12,6 +12,9 @@ public partial class MainWindow : IEditorHost
     /// <summary>The editors that are classes of their own, in tab order.</summary>
     private readonly List<IEditorPane> _panes = [];
 
+    /// <summary>Kept for the Config preview.</summary>
+    private CharsetPane? _charsetPane;
+
     private void AddPane(IEditorPane pane)
     {
         WorkspaceTabs.Items.Add(pane.Tab);
@@ -35,7 +38,7 @@ public partial class MainWindow : IEditorHost
         InitializeTrackEditor();
         InitializeLevelEditor();
         InitializeMarsEditors();
-        InitializeCharsetEditor();
+        AddPane(_charsetPane = new CharsetPane(this));
         InitializeMeshEditor();
         InitializeGeneratorEditor();
         InitializeConfigEditor();
@@ -47,7 +50,6 @@ public partial class MainWindow : IEditorHost
     private void ApplyGameEditorTabs(EditorLayout layout)
     {
         RefreshAssetEditorProject();
-        ApplyCharsetEditor();
         foreach (var pane in _panes)
         {
             pane.FollowProject();
@@ -63,7 +65,6 @@ public partial class MainWindow : IEditorHost
         if (_splitTab is not null) _splitTab.Visibility = Show(layout.Split);
         if (_manualTab is not null) _manualTab.Visibility = Show(layout.Manual);
         if (_trackTab is not null) _trackTab.Visibility = layout.Track ? Visibility.Visible : Visibility.Collapsed;
-        if (_charsetTab is not null) _charsetTab.Visibility = layout.Charset ? Visibility.Visible : Visibility.Collapsed;
         if (_meshTab is not null) _meshTab.Visibility = layout.Mesh ? Visibility.Visible : Visibility.Collapsed;
         if (_generatorTab is not null) _generatorTab.Visibility = layout.Generator ? Visibility.Visible : Visibility.Collapsed;
         if (_configTab is not null) _configTab.Visibility = layout.Config ? Visibility.Visible : Visibility.Collapsed;
@@ -124,7 +125,6 @@ public partial class MainWindow : IEditorHost
                 case TechDocument.FileExtension: OpenTech(path); return true;
                 case UnitDocument.FileExtension: OpenUnit(path); return true;
                 case ".cmtrack": OpenTrackDocument(path); return true;
-                case ".cmchars": OpenCharset(path); return true;
                 case TerrainDocument.FileExtension: OpenTerrain(path); return true;
                 case SplitScreenDocument.FileExtension: OpenSplitScreen(path); return true;
                 case ManualDocument.FileExtension: OpenManual(path); return true;

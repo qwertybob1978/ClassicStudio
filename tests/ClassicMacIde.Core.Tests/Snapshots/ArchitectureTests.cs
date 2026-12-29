@@ -13,7 +13,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 /// </summary>
 public class ArchitectureTests
 {
-    private const int MainWindowFiles = 85;
+    private const int MainWindowFiles = 84;
     private const int PlatformIdComparisons = 381;
 
     [Fact]
@@ -24,6 +24,32 @@ public class ArchitectureTests
 
         Assert.True(count <= MainWindowFiles,
             $"{count} MainWindow files, the limit is {MainWindowFiles}: put the new feature in its own class.");
+    }
+
+    [Fact]
+    public void EditorPanesDoNotReferenceTheMainWindow()
+    {
+        var panes = 0;
+        var unexpected = new List<string>();
+        foreach (var path in Directory.EnumerateFiles(Source("ClassicMacIde.App"), "*.cs", SearchOption.AllDirectories)
+                     .Where(path => !IsBuildOutput(path)))
+        {
+            var types = CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path).GetRoot()
+                .DescendantNodes().OfType<TypeDeclarationSyntax>()
+                .Where(type => type.BaseList?.Types.Any(parent => parent.Type.ToString() == "IEditorPane") == true);
+            foreach (var type in types)
+            {
+                panes++;
+                if (type.Identifier.ValueText == "MainWindow" ||
+                    type.DescendantTokens().Any(token => token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == "MainWindow"))
+                {
+                    unexpected.Add(type.Identifier.ValueText);
+                }
+            }
+        }
+
+        Assert.NotEqual(0, panes);
+        Assert.Empty(unexpected);
     }
 
     [Fact]

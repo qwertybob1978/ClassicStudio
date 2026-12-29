@@ -188,7 +188,7 @@ public partial class MainWindow
         {
             BuildConfigMatrix();
             _configPreview.Settings = _config.Settings;
-            _configPreview.Charset = _charset;
+            _configPreview.Charset = _charsetPane!.Document;
             _configPreview.InvalidateVisual();
             var errors = _config.Validate(AssetPlatformId);
             var warnings = _config.PortabilityWarnings(AssetPlatformId);
