@@ -20,7 +20,7 @@ public partial class MainWindow
 
     private RetroPalette WorkspaceArtPalette => _spriteDataset.Palette.Count >= 2
         ? new RetroPalette(_spriteDataset.Palette, false)
-        : (_tileFormatBox?.SelectedItem as TileFormat)?.Palette ?? RetroPalette.Commodore64;
+        : (_tileFormatBox?.SelectedItem as TileEditorFormat)?.Palette ?? RetroPalette.Commodore64;
 
     private string TileDisplayName(int index) => !_editingLegacyTiles && index < _matrixTiles.Length
         ? _matrixTiles[index].Tile?.Name ?? _matrixTiles[index].Name : "";
@@ -50,7 +50,7 @@ public partial class MainWindow
         else
             ApplyTileFormat();
         BindTileModel();
-        var palette = _editingLegacyTiles && _tileFormatBox?.SelectedItem is TileFormat format ? format.Palette : WorkspaceArtPalette;
+        var palette = _editingLegacyTiles && _tileFormatBox?.SelectedItem is TileEditorFormat format ? format.Palette : WorkspaceArtPalette;
         _tileSwatches!.Children.Clear();
         for (var index = 0; index < Math.Min(palette.Colors.Count, _tileSet.ColorCount); index++)
         {
@@ -305,7 +305,7 @@ public partial class MainWindow
         _tileTest.SelectedTile = selected;
         _tileTest.Tiles = _tileSet;
         _tileTest.Dither = _editingLegacyTiles ? null : TileDither(WorkspaceArtPalette);
-        _tileTest.Palette = _editingLegacyTiles && _tileFormatBox?.SelectedItem is TileFormat format ? format.Palette : WorkspaceArtPalette;
+        _tileTest.Palette = _editingLegacyTiles && _tileFormatBox?.SelectedItem is TileEditorFormat format ? format.Palette : WorkspaceArtPalette;
         _tileTest.CanPaint = _testPattern.SelectedIndex == 5;
         var width = int.TryParse(_testWidth!.Text, out var w) ? Math.Clamp(w, 1, 64) : 8;
         var height = int.TryParse(_testHeight!.Text, out var h) ? Math.Clamp(h, 1, 64) : 6;

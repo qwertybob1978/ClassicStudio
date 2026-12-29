@@ -1,4 +1,5 @@
-﻿using ClassicMacIde.Core.Profiles;
+﻿using ClassicMacIde.Core.Platforms.Audio;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Sound;
 
@@ -81,27 +82,29 @@ public static class SoundChips
     /// <summary>Chips a project of the given platform can target.</summary>
     public static IReadOnlyList<SoundChip> For(string platformId)
     {
-        string[] ids = PlatformFamily.Base(platformId) switch
-        {
-            "c64" => ["sid6581", "sid8580"],
-            "amiga" => ["paula"],
-            "atari-st" => ["ay8910"],
-            "apple2" => ["applespk", "ay8910"],
-            "atari8" => ["pokey"],
-            "zx-spectrum" => ["ay8910"],
-            "dos-x86" or "dos-desktop" => ["pcspeaker", "opl2", "opl3", "sbpcm", "gus", "midi", "saa1099", "sn76496", "ay8910", "sid6581", "lptdac"],
-            "mac" => ["macsnd"],
-            "archimedes" => ["vidc"],
-            "msx" => ["msxpsg"],
-            "nes" => ["nesapu"],
-            "sms" or "gamegear" => ["sn76489"],
-            "megadrive" => ["sn76496"],
-            "gameboy" => ["gbapu"],
-            "lynx" => ["mikey"],
-            _ => [],
-        };
-        return ids.Select(i => ById(i)!).ToArray();
+        var baseId = PlatformFamily.Base(platformId);
+        var ids = PlatformAudio.Find(baseId)?.ChipIds ?? LegacyChipIds(baseId);
+        return ids.Select(id => ById(id)!).ToArray();
     }
+
+    private static IReadOnlyList<string> LegacyChipIds(string platformId) => platformId switch
+    {
+        "c64" => ["sid6581", "sid8580"],
+        "amiga" => ["paula"],
+        "atari-st" => ["ay8910"],
+        "apple2" => ["applespk", "ay8910"],
+        "atari8" => ["pokey"],
+        "zx-spectrum" => ["ay8910"],
+        "dos-x86" or "dos-desktop" => ["pcspeaker", "opl2", "opl3", "sbpcm", "gus", "midi", "saa1099", "sn76496", "ay8910", "sid6581", "lptdac"],
+        "mac" => ["macsnd"],
+        "archimedes" => ["vidc"],
+        "msx" => ["msxpsg"],
+        "nes" => ["nesapu"],
+        "sms" or "gamegear" => ["sn76489"],
+        "megadrive" => ["sn76496"],
+        "lynx" => ["mikey"],
+        _ => [],
+    };
 }
 
 public enum SoundCardCapability { Fm = 1, Pcm = 2, Midi = 4, Wavetable = 8, Psg = 16, Speaker = 32 }

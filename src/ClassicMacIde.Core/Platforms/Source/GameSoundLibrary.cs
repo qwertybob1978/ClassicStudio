@@ -11,7 +11,9 @@ namespace ClassicMacIde.Core.Platforms.Source;
 internal static class GameSoundLibrary
 {
     /// <summary>The chip the document is written for on a platform (the Music designer's chip list of that platform).</summary>
-    public static string ChipFor(string platformId) => platformId switch
+    public static string ChipFor(string platformId) => SourceRetroPlatform.Find(platformId)?.SoundProfile?.GameSoundChipId ?? LegacyChipFor(platformId);
+
+    private static string LegacyChipFor(string platformId) => platformId switch
     {
         "c64" => "sid6581",
         "amiga" => "paula",
@@ -26,7 +28,6 @@ internal static class GameSoundLibrary
         "nes" => "nesapu",
         "sms" or "gamegear" => "sn76489",
         "megadrive" => "sn76496",
-        "gameboy" => "gbapu",
         "lynx" => "mikey",
         _ => string.Empty,
     };

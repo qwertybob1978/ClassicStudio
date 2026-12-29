@@ -199,6 +199,23 @@ the shared widget generator and links to the Macintosh and Amiga drivers.
 | `Tooling/` | Git and static analysis |
 | `Video/` | Recording of games and tracker videos |
 
+### Add a platform module
+
+Use [Game Boy](../src/ClassicMacIde.Core/Platforms/Source/GameBoy.cs) as the example for a source platform.
+Keep its metadata and project behavior together and register one module in `RetroPlatformCatalog.CreateDefault`.
+The wizard reads its versions, hardware and templates. Runtime callers use `RetroPlatformCatalog.FindBuiltIn`
+with the stored platform ID. Keep IDs stable for project and asset files.
+
+1. Extend `SourceRetroPlatform` with the platform's hardware and target profiles. Override the template and
+   source refresh hooks for platform-specific files. The shared project wrapper still handles the common template processing.
+2. Attach an `ISourceBuildPlanner` for the toolchain. The shared planner discovers sources and reports missing
+   source files. The toolchain strategy supplies its program path, commands, tool diagnostics and post-build actions.
+3. Declare the module's editor layout and its asset formats, palette modes, sound profile and tool definitions as
+   data. Supply a workspace detector or a format encoder where those capabilities need behavior. The shell reads
+   the same module data when it sets up the editors and export commands.
+4. Verify the wizard, editor and toolchain paths for each hardware profile. Compare the project and build-plan
+   snapshots, and lower the architecture comparison limit when the migration removes platform ID comparisons.
+
 ### Build plan execution
 
 `ClassicMacIde.Core.Building` executes the `SourceBuildPlan` used by the IDE and the project matrix. Callers check

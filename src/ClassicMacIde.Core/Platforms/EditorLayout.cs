@@ -204,9 +204,12 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
             return null;
         }
 
-        if (Source.GameBoy.CompiledEditors(projectDirectory, sourceFolder) is { } cartridge)
+        foreach (var detect in RetroPlatformCatalog.BuiltIn.All.OfType<Source.SourceRetroPlatform>().Select(platform => platform.GameDetector))
         {
-            return new GameProfile("gameboy", "Game Boy game", cartridge);
+            if (detect?.Invoke(projectDirectory, sourceFolder) is { } game)
+            {
+                return game;
+            }
         }
 
         if (Source.MegaDriveSgdk.IsProject(projectDirectory, sourceFolder))
@@ -365,12 +368,9 @@ public static class EditorLayouts
                 : games);
         }
 
-        if (platformId == Source.GameBoy.Id)
+        if (Source.SourceRetroPlatform.Find(platformId)?.GetEditorLayout(hardwareId) is { } layout)
         {
-            // The editors whose documents the cartridge games compile (Source.GameBoy).
-            // The Color's sprite documents carry the palettes the cartridge loads; the original's four shades are fixed.
-            string[] shared = [EditorIds.Sprites, EditorIds.Tiles, EditorIds.Data, EditorIds.Rules, EditorIds.Level, EditorIds.Sound];
-            return EditorLayout.From(Source.GameBoy.IsColor(hardwareId) ? [.. shared, EditorIds.Palette] : shared);
+            return layout;
         }
 
         var platform = PlatformEditors.For(platformId);

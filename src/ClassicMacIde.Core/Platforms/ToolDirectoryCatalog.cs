@@ -11,16 +11,16 @@ public static class ToolDirectoryCatalog
     public static ToolDirectoryDefinition? FindByVariable(string variable) =>
         All.FirstOrDefault(d => string.Equals(d.EnvironmentVariable, variable, StringComparison.Ordinal));
 
-    private static string Local(string? root, params string[] parts) =>
+    internal static string Local(string? root, params string[] parts) =>
         string.IsNullOrEmpty(root) ? string.Empty : System.IO.Path.Combine([root, ".local-tools", .. parts]);
 
-    private static IEnumerable<string> NonEmpty(params string[] values) => values.Where(v => v.Length > 0);
+    internal static IEnumerable<string> NonEmpty(params string[] values) => values.Where(v => v.Length > 0);
 
     private static bool HasFile(string dir, params string[] names) =>
         Directory.Exists(dir) && names.Any(name => File.Exists(System.IO.Path.Combine(dir, name)));
 
     /// <summary>A tool whose environment variable names its executable.</summary>
-    private static ToolDirectoryDefinition Exe(
+    internal static ToolDirectoryDefinition Exe(
         string id, string label, string group, string hint, string variable, string[] exeNames,
         Func<string?, IEnumerable<string>> defaults) =>
         new(id, label, group, hint, variable, ToolDirectoryKind.Folder,
@@ -31,7 +31,7 @@ public static class ToolDirectoryCatalog
             defaults);
 
     /// <summary>A tool whose environment variable names its folder.</summary>
-    private static ToolDirectoryDefinition Dir(
+    internal static ToolDirectoryDefinition Dir(
         string id, string label, string group, string hint, string? variable, Func<string, bool> valid,
         Func<string?, IEnumerable<string>> defaults) =>
         new(id, label, group, hint, variable, ToolDirectoryKind.Folder, valid, dir => dir, value => value, defaults);
@@ -151,11 +151,7 @@ public static class ToolDirectoryCatalog
             dir => File.Exists(System.IO.Path.Combine(dir, "MSXDOS.SYS")),
             root => NonEmpty(Local(root, "msxdos"))),
         Name("openmsx-machine", "openMSX machine", "MSX", "Optional machine name, for example one with a disk drive whose firmware you own; needed to run MSX-DOS disk programs. Empty uses C-BIOS.", "OPENMSX_MACHINE"),
-        Dir("gbdk", "GBDK-2020", "Game Boy", "Folder with bin\\lcc.exe (the Game Boy compiler, assembler and linker).", "GBDK_HOME",
-            dir => File.Exists(System.IO.Path.Combine(dir, "bin", "lcc.exe")) || File.Exists(System.IO.Path.Combine(dir, "gbdk", "bin", "lcc.exe")),
-            root => NonEmpty(Local(root, "gbdk"))),
-        Exe("sameboy", "SameBoy", "Game Boy", "Folder with sameboy.exe (the Game Boy and Game Boy Color emulator; it brings its own boot ROMs).", "SAMEBOY", ["sameboy.exe"],
-            root => NonEmpty(Local(root, "sameboy"))),
+        .. RetroPlatformCatalog.BuiltIn.All.OfType<Source.SourceRetroPlatform>().SelectMany(platform => platform.ToolDefinitions),
         Exe("b-em", "B-em", "Other 8-bit machines", "Folder with b-em.exe and its DLLs (the BBC Micro emulator).", "B_EM", ["b-em.exe"],
             root => NonEmpty(Local(root, "b-em"))),
         Exe("caprice32", "Caprice32", "Other 8-bit machines", "Folder with cap32.exe and its rom folder (the Amstrad CPC emulator).", "CAPRICE32", ["cap32.exe"],

@@ -732,7 +732,10 @@ public partial class MainWindow
         _editorsShowAll = true;
         try
         {
-            foreach (var id in new[] { "c64", "c64u", "amiga", "apple2", "dos-x86", "cpm-z80", "mac", "atari-st", "msx", "nes", "sms", "gamegear", "lynx", "megadrive", "archimedes", "gameboy" })
+            string[] legacyPlatforms =
+                ["c64", "c64u", "amiga", "apple2", "dos-x86", "cpm-z80", "mac", "atari-st", "msx", "nes", "sms", "gamegear", "lynx", "megadrive", "archimedes"];
+            var modulePlatforms = RetroPlatformCatalog.BuiltInPlatforms.Where(platform => platform.SoundProfile is not null).Select(platform => platform.Id);
+            foreach (var id in legacyPlatforms.Concat(modulePlatforms))
             {
                 ApplyPlatform(DesignerPlatforms.For(id));
                 if ((_soundTab!.Visibility == Visibility.Visible) != SoundEditorAvailability.IsVisible(id))
