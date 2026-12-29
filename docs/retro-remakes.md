@@ -3,8 +3,8 @@
 This page is a companion to [The machines ClassicStudio builds for](machines.md). That page tells the story of the
 original computers. This one lists **modern remakes, recreations and new hardware** that bring them back.
 
-**Links checked on 28 December 2026**, and those for the Apple II, Acorn, Amstrad CPC and TRS-80 on 29 December
-2026. Products, prices and stock change quickly, so see the maker's own site before
+**Links checked on 28 December 2026**, and those for the Apple II, Acorn, Amstrad CPC, TRS-80 and MSX
+on 29 December 2026. Products, prices and stock change quickly, so see the maker's own site before
 you decide. A listing here is not an endorsement, ClassicStudio has no connection with these makers, and nobody has
 tested ClassicStudio programs on these products unless a platform page says so.
 
@@ -139,7 +139,7 @@ instructions. A wrong or wrongly fitted board can damage a machine that cannot b
 | TRS-80 and Sorcerer hardware projects by RetroStack | TRS-80, Exidy Sorcerer | Replacement parts and boards | [RetroStack](https://github.com/RetroStack) |
 
 Not yet on the list because no maker's page has been checked: modern video output for the VIC-20 and for the 80-column
-screen of the Commodore 128, and add-ons for MSX.
+screen of the Commodore 128.
 
 ## Apple II
 
@@ -188,6 +188,23 @@ Check that a product fits your model.
 | RetroStack | Recreated circuit boards and expansion interfaces. The Model I Expansion Interface revision D (July 2026) was marked not yet verified on hardware (that post refused automated access) | [RetroStack](https://www.patreon.com/RetroStack), [revision D](https://www.patreon.com/RetroStack/posts/trs-80-model-1-d-162928605) |
 | TRS80MXS | Modular expansion system | [TRS80MXS on GitHub](https://github.com/calphool/TRS80MXS) |
 
+## MSX: MSX, MSX2, MSX2+ and turbo R
+
+Check which MSX generations and slots a product supports.
+
+| Maker or project | What it is | Website |
+|---|---|---|
+| RBSC (Russian Bear Service Crew) | Carnivore2 and Carnivore2+ cartridges with storage, memory and sound; diagnostic and interface cartridges. Hardware files are published | [projects](https://rbsc.su/en/completed_projects/), [Carnivore2](https://github.com/RBSC/Carnivore2), [Carnivore2+](https://github.com/RBSC/Carnivore2Plus) |
+| RBSC OmniSCC (September 2026) | RP2040 cartridge: 16 MB flash, ROM loading, SCC sound, floppy images. Board files and firmware are published, with limits on commercial use | [OmniSCC](https://github.com/RBSC/OmniSCC), [news](https://www.msx.org/news/en/a-new-versatile-cartridge-from-rbsc-is-out-meet-the-omniscc) |
+| 8bits4ever | SuperSoundSD (October 2026): FPGA sound with SD storage, RAM mapper and ROM loading; a first batch was announced at about €150 without shipping | [SuperSoundSD](https://www.msx.org/news/en/supersoundsd) |
+| 8bits4ever | SX-2, an FPGA MSX2+ compatible computer with cartridge slots and microSD | [SX-2](https://www.msx.org/wiki/8bits4ever_SX-2) |
+| The Retro Hacker | PicoVerse 2040 and 2350 multi-function cartridges | [comparison by the maker](https://theretrohacker.com/comparing-the-current-multi-carts-for-the-msx/) |
+| Jeroen Taverne | MSX Pico+ cartridge | [same comparison](https://theretrohacker.com/comparing-the-current-multi-carts-for-the-msx/) |
+| F. Belavenuto | SDMapper storage and RAM cartridge | [same comparison](https://theretrohacker.com/comparing-the-current-multi-carts-for-the-msx/) |
+| Fabrice (Fabf) | MSX³ / MSX Cube: a small One-Chip MSX2+ with microSD and SCC and FM sound, without a cartridge slot | [forum thread](https://www.msx.org/forum/msx-talk/hardware/msx3) |
+
+More news: [MSX Resource Center, hardware](https://www.msx.org/topics/hardware).
+
 ## For studying hardware design
 
 | Platform | Project | Why look at it |
@@ -198,11 +215,14 @@ Check that a product fits your model.
 | Amstrad CPC | PicoCPC and ÍBERO | Microcontroller expansion, and FPGA design in progress |
 | TRS-80 | Bartlett Labs and RetroStack | Multi-function expansion, and reconstructed boards with KiCad designs |
 | TRS-80 | FreHD | Storage and disk emulation |
+| MSX | RBSC | Open hardware and multi-function cartridge design |
+| MSX | 8bits4ever | FPGA sound and complete MSX systems |
+| MSX | The Retro Hacker | RP2040 and RP2350 cartridges |
 
 "Open source" means that some of the schematics, board files, firmware or code are published: check each project and its
 licence. Buying from the Netherlands (VAT, shipping, customs and EU stock) has not been checked for these products.
 
-## What is missing
+## What is missing 
 
 This list cannot be complete. If you know a product that belongs here, add it with a link to its maker and
 the date you checked it.
