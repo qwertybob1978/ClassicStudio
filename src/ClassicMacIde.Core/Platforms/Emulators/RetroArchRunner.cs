@@ -26,7 +26,7 @@ public sealed class RetroArchRunner : IEmulatorRunner
             .FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(candidate) && File.Exists(candidate) && File.Exists(CorePath(candidate)));
     }
 
-    public bool Supports(MacTargetProfile profile) => profile.PlatformId == PlatformId;
+    public bool Supports(TargetProfile profile) => profile.PlatformId == PlatformId;
 
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request) =>
         new(executable, ["-L", CorePath(executable), request.ProgramPath], request.ProjectDirectory);

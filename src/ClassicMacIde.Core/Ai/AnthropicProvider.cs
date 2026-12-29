@@ -108,12 +108,17 @@ public sealed class AnthropicProvider : IStreamingAiProvider
             AiTextBlock text => (JsonNode)new JsonObject { ["type"] = "text", ["text"] = text.Text },
             AiToolUseBlock use => new JsonObject
             {
-                ["type"] = "tool_use", ["id"] = use.Id, ["name"] = use.Name, ["input"] = use.Input.DeepClone(),
+                ["type"] = "tool_use",
+                ["id"] = use.Id,
+                ["name"] = use.Name,
+                ["input"] = use.Input.DeepClone(),
             },
             AiToolResultBlock result => new JsonObject
             {
-                ["type"] = "tool_result", ["tool_use_id"] = result.ToolUseId,
-                ["content"] = result.Content, ["is_error"] = result.IsError,
+                ["type"] = "tool_result",
+                ["tool_use_id"] = result.ToolUseId,
+                ["content"] = result.Content,
+                ["is_error"] = result.IsError,
             },
             _ => throw new InvalidOperationException("Unknown block."),
         }).ToArray()),

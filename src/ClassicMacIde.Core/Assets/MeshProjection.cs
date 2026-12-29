@@ -61,44 +61,44 @@ public static class MeshProjection
         var attached = new HashSet<(int, int)>();
 
         if (mode != MeshRenderMode.Wireframe)
-        foreach (var face in mesh.Faces.Where(face => face.Visible).OrderByDescending(face => face.V.Sum(i => points[i].Z) / face.V.Count))
-        {
-            var boundary = face.V.Select(i => points[i]).ToList();
-            var polygon = ClipPolygon(ClipPolygon(boundary, camera.Near, true), camera.Far, false)
-                .Select(p => Project(p, width, height, focal)).ToArray();
-            long area = 0;
-            for (var i = 0; i < polygon.Length; i++)
+            foreach (var face in mesh.Faces.Where(face => face.Visible).OrderByDescending(face => face.V.Sum(i => points[i].Z) / face.V.Count))
             {
-                var a = polygon[i];
-                var b = polygon[(i + 1) % polygon.Length];
-                area += (long)a.X * b.Y - (long)b.X * a.Y;
-            }
-            for (var i = 0; i < face.V.Count; i++)
-            {
-                var key = Pair(face.V[i], face.V[(i + 1) % face.V.Count]);
-                attached.Add(key);
-                if (area > 0) front.Add(key);
-            }
-            if (area <= 0 || mode != MeshRenderMode.Flat) continue;
-            for (var y = Math.Max(0, polygon.Min(p => p.Y)); y < Math.Min(height, polygon.Max(p => p.Y)); y++)
-            {
-                var intersections = new List<int>(polygon.Length);
+                var boundary = face.V.Select(i => points[i]).ToList();
+                var polygon = ClipPolygon(ClipPolygon(boundary, camera.Near, true), camera.Far, false)
+                    .Select(p => Project(p, width, height, focal)).ToArray();
+                long area = 0;
                 for (var i = 0; i < polygon.Length; i++)
                 {
                     var a = polygon[i];
                     var b = polygon[(i + 1) % polygon.Length];
-                    if (a.Y > b.Y) (a, b) = (b, a);
-                    if (a.Y <= y && y < b.Y) intersections.Add(a.X + Interpolate(b.X - a.X, y - a.Y, b.Y - a.Y));
+                    area += (long)a.X * b.Y - (long)b.X * a.Y;
                 }
-                intersections.Sort();
-                for (var i = 0; i + 1 < intersections.Count; i += 2)
+                for (var i = 0; i < face.V.Count; i++)
                 {
-                    var left = Math.Max(0, intersections[i]);
-                    var right = Math.Min(width - 1, intersections[i + 1]);
-                    if (left <= right) spans.Add(new(new(left, y), new(right, y), face.Color));
+                    var key = Pair(face.V[i], face.V[(i + 1) % face.V.Count]);
+                    attached.Add(key);
+                    if (area > 0) front.Add(key);
+                }
+                if (area <= 0 || mode != MeshRenderMode.Flat) continue;
+                for (var y = Math.Max(0, polygon.Min(p => p.Y)); y < Math.Min(height, polygon.Max(p => p.Y)); y++)
+                {
+                    var intersections = new List<int>(polygon.Length);
+                    for (var i = 0; i < polygon.Length; i++)
+                    {
+                        var a = polygon[i];
+                        var b = polygon[(i + 1) % polygon.Length];
+                        if (a.Y > b.Y) (a, b) = (b, a);
+                        if (a.Y <= y && y < b.Y) intersections.Add(a.X + Interpolate(b.X - a.X, y - a.Y, b.Y - a.Y));
+                    }
+                    intersections.Sort();
+                    for (var i = 0; i + 1 < intersections.Count; i += 2)
+                    {
+                        var left = Math.Max(0, intersections[i]);
+                        var right = Math.Min(width - 1, intersections[i + 1]);
+                        if (left <= right) spans.Add(new(new(left, y), new(right, y), face.Color));
+                    }
                 }
             }
-        }
 
         foreach (var edge in mesh.Edges)
         {

@@ -36,7 +36,7 @@ public partial class MainWindow
     private async void NativePreviewButton_Click(object sender, RoutedEventArgs e)
     {
         if (_projectFilePath is null ||
-            TargetProfileSelector.SelectedItem is not MacTargetProfile profile ||
+            TargetProfileSelector.SelectedItem is not TargetProfile profile ||
             !GenerateNonMacSources())
         {
             return;
@@ -84,7 +84,7 @@ public partial class MainWindow
         }
     }
 
-    private void ShowNativePreview(NativePreviewImage image, MacTargetProfile profile)
+    private void ShowNativePreview(NativePreviewImage image, TargetProfile profile)
     {
         var bitmap = NativeBitmap(image);
         if (_nativePreviewWindow is null || !_nativePreviewWindow.IsLoaded)

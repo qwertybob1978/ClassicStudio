@@ -14,7 +14,7 @@ public sealed class LvglFormTests : IDisposable
 
     public void Dispose() => Directory.Delete(_project, recursive: true);
 
-    private static (IDesignerPlatform Platform, MacTargetProfile Profile) Target(string platformId, string profileId)
+    private static (IDesignerPlatform Platform, TargetProfile Profile) Target(string platformId, string profileId)
     {
         var platform = DesignerPlatforms.For(platformId);
         return (platform, platform.TargetProfiles.Single(item => item.Id == profileId));
@@ -52,7 +52,7 @@ public sealed class LvglFormTests : IDisposable
         Assert.True(MacLvglForm.IsLvglProjectJson(json));
         var registry = MacLvglForm.RegistryForProjectJson(json);
         Assert.Contains(registry.Definitions, item => item.Id == "lvgl-slider");
-        var project = ClassicMacProjectSerializer.Load(file, registry);
+        var project = StudioProjectSerializer.Load(file, registry);
         platform.WriteGeneratedSources(project, _project);
         var source = Path.Combine(_project, "src");
         var form = File.ReadAllText(Path.Combine(source, "form.c"));

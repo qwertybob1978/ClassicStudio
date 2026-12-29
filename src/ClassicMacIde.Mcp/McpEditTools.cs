@@ -5,13 +5,13 @@ namespace ClassicMacIde.Mcp;
 
 /// <summary>
 /// Tools that edit a .cmideproj file on disk. Every edit goes through
-/// <see cref="ClassicMacProjectEditor"/>, so it is validated like a normal project load,
+/// <see cref="StudioProjectEditor"/>, so it is validated like a normal project load,
 /// and a failed edit leaves the file untouched. An older-schema file is backed up once
 /// by the serializer. The IDE shows external edits after a reload.
 /// </summary>
 public static class McpEditTools
 {
-    private static readonly ClassicMacProjectEditor Editor = new();
+    private static readonly StudioProjectEditor Editor = new();
 
     public static IReadOnlyList<McpTool> Create() =>
     [
@@ -109,14 +109,14 @@ public static class McpEditTools
 
     private static string Edit(
         JsonObject args,
-        Func<ClassicMacProject, ClassicMacProjectEditor, (ClassicMacProject Project, string Message)> change)
+        Func<StudioProject, StudioProjectEditor, (StudioProject Project, string Message)> change)
     {
         var path = McpTools.ProjectPath(args);
         var project = McpTools.Load(path);
         try
         {
             var (changed, message) = change(project, Editor);
-            ClassicMacProjectSerializer.Save(path, changed);
+            StudioProjectSerializer.Save(path, changed);
             return $"{message} Project now has {changed.Controls.Count} control(s) and {changed.Components.Count} component(s).";
         }
         catch (Exception error) when (error is ArgumentException or KeyNotFoundException or InvalidOperationException)

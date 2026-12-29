@@ -290,36 +290,36 @@ public sealed class Parser
                     _index++;
                     return ParseCall(token.Pos, explicitCall: true);
                 case "SWAP":
-                {
-                    _index++;
-                    var left = ParseTarget();
-                    Expect(",");
-                    return new SwapStmt(token.Pos, left, ParseTarget());
-                }
+                    {
+                        _index++;
+                        var left = ParseTarget();
+                        Expect(",");
+                        return new SwapStmt(token.Pos, left, ParseTarget());
+                    }
 
                 case "ERASE":
-                {
-                    _index++;
-                    var arrays = new List<NameExpr>();
-                    do arrays.Add(ParseTarget()); while (TrySymbol(","));
-                    return new EraseStmt(token.Pos, arrays);
-                }
+                    {
+                        _index++;
+                        var arrays = new List<NameExpr>();
+                        do arrays.Add(ParseTarget()); while (TrySymbol(","));
+                        return new EraseStmt(token.Pos, arrays);
+                    }
 
                 case "READ":
-                {
-                    _index++;
-                    var targets = new List<NameExpr>();
-                    do targets.Add(ParseTarget()); while (TrySymbol(","));
-                    return new ReadStmt(token.Pos, targets);
-                }
+                    {
+                        _index++;
+                        var targets = new List<NameExpr>();
+                        do targets.Add(ParseTarget()); while (TrySymbol(","));
+                        return new ReadStmt(token.Pos, targets);
+                    }
 
                 case "DATA":
-                {
-                    _index++;
-                    var items = new List<string>();
-                    while (Current.Kind == TokenKind.DataItem) items.Add(Next().Text);
-                    return new DataStmt(token.Pos, items);
-                }
+                    {
+                        _index++;
+                        var items = new List<string>();
+                        while (Current.Kind == TokenKind.DataItem) items.Add(Next().Text);
+                        return new DataStmt(token.Pos, items);
+                    }
 
                 case "RESTORE":
                     _index++;
@@ -363,29 +363,29 @@ public sealed class Parser
                     _index += 2;
                     return new GuiStmt(token.Pos, "WAIT", []);
                 case "MSGBOX" when !assignment && !_procedures.Contains(token.Text):
-                {
-                    _index++;
-                    var args = new List<Expr> { ParseExpression() };
-                    if (TrySymbol(",")) args.Add(ParseExpression());
-                    return new GuiStmt(token.Pos, "MSGBOX", args);
-                }
+                    {
+                        _index++;
+                        var args = new List<Expr> { ParseExpression() };
+                        if (TrySymbol(",")) args.Add(ParseExpression());
+                        return new GuiStmt(token.Pos, "MSGBOX", args);
+                    }
 
                 case "OPEN" when !assignment && !next.IsSymbol("(") && !_procedures.Contains(token.Text):
                     _index++;
                     return ParseOpen(token.Pos);
                 case "CLOSE" when !assignment && !_procedures.Contains(token.Text):
-                {
-                    _index++;
-                    var channels = new List<Expr>();
-                    while (!AtEndOfStatement && !Current.Is("ELSE"))
                     {
-                        TrySymbol("#");
-                        channels.Add(ParseExpression());
-                        if (!TrySymbol(",")) break;
-                    }
+                        _index++;
+                        var channels = new List<Expr>();
+                        while (!AtEndOfStatement && !Current.Is("ELSE"))
+                        {
+                            TrySymbol("#");
+                            channels.Add(ParseExpression());
+                            if (!TrySymbol(",")) break;
+                        }
 
-                    return new FileStmt(token.Pos, "CLOSE", channels);
-                }
+                        return new FileStmt(token.Pos, "CLOSE", channels);
+                    }
 
                 case "KILL" when !assignment && !_procedures.Contains(token.Text):
                     _index++;
@@ -1380,12 +1380,12 @@ public sealed class Parser
                 _index++;
                 return new StringExpr(token.Pos, token.Text);
             case TokenKind.Symbol when token.Text == "(":
-            {
-                _index++;
-                var inner = ParseExpression();
-                Expect(")");
-                return new ParenExpr(token.Pos, inner);
-            }
+                {
+                    _index++;
+                    var inner = ParseExpression();
+                    Expect(")");
+                    return new ParenExpr(token.Pos, inner);
+                }
 
             case TokenKind.Identifier:
                 if (token.Suffix == '\0' && token.Upper == "NOT")

@@ -73,19 +73,25 @@ public static class TrackerRecording
     /// <summary>The PUAE recording of the tracker's disk image.</summary>
     public static LibretroRecordingRequest Amiga(string profileId, string corePath, string diskPath, string systemDirectory,
         string outputPath, double seconds, int height = 1080) => new()
-    {
-        CorePath = corePath,
-        ContentPath = diskPath,
-        SystemDirectory = systemDirectory,
-        OutputPath = outputPath,
-        Seconds = seconds,
-        Height = height,
-        Options = new Dictionary<string, string>
         {
-            ["puae_model"] = profileId.StartsWith("amiga-1200", StringComparison.Ordinal) ? "A1200" : "A500",
-            ["puae_kickstart"] = "auto", ["puae_video_standard"] = "PAL", ["puae_video_resolution"] = "hires",
-            ["puae_video_vresolution"] = "double", ["puae_video_allow_hz_change"] = "disabled", ["puae_floppy_sound"] = "100",
-            ["puae_floppy_speed"] = "800", ["puae_sound_stereo_separation"] = "70%", ["puae_statusbar_startup"] = "disabled",
-        },
-    };
+            CorePath = corePath,
+            ContentPath = diskPath,
+            SystemDirectory = systemDirectory,
+            OutputPath = outputPath,
+            Seconds = seconds,
+            Height = height,
+            Options = new Dictionary<string, string>
+            {
+                ["puae_model"] = profileId.StartsWith("amiga-1200", StringComparison.Ordinal) ? "A1200" : "A500",
+                ["puae_kickstart"] = "auto",
+                ["puae_video_standard"] = "PAL",
+                ["puae_video_resolution"] = "hires",
+                ["puae_video_vresolution"] = "double",
+                ["puae_video_allow_hz_change"] = "disabled",
+                ["puae_floppy_sound"] = "100",
+                ["puae_floppy_speed"] = "800",
+                ["puae_sound_stereo_separation"] = "70%",
+                ["puae_statusbar_startup"] = "disabled",
+            },
+        };
 }

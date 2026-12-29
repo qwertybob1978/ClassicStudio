@@ -29,7 +29,7 @@ public sealed class LvglExampleTests : IDisposable
         { "dos-x86", "dos-8088-hercules" },
     };
 
-    private static (IDesignerPlatform Platform, MacTargetProfile Profile) Target(string platformId, string profileId)
+    private static (IDesignerPlatform Platform, TargetProfile Profile) Target(string platformId, string profileId)
     {
         var platform = (IDesignerPlatform)RetroPlatformCatalog.CreateDefault().All.First(item => item.Id == platformId);
         var profile = platform.TargetProfiles.FirstOrDefault(item => item.Id == profileId);

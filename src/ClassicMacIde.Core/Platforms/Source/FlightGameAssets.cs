@@ -212,14 +212,14 @@ public static class FlightGameAssets
             var image = sprites[i].Frames[0];
             var first = runs.Count / 4;
             for (var y = 0; y < image.Height; y++)
-            for (var x = 0; x < image.Width;)
-            {
-                var color = image.Get(x, y);
-                var end = x + 1;
-                while (end < image.Width && image.Get(end, y) == color) end++;
-                if (color != 0) runs.AddRange([(byte)x, (byte)y, (byte)(end - x), remap[color]]);
-                x = end;
-            }
+                for (var x = 0; x < image.Width;)
+                {
+                    var color = image.Get(x, y);
+                    var end = x + 1;
+                    while (end < image.Width && image.Get(end, y) == color) end++;
+                    if (color != 0) runs.AddRange([(byte)x, (byte)y, (byte)(end - x), remap[color]]);
+                    x = end;
+                }
 
             table.Append(CultureInfo.InvariantCulture, $"    {{ {image.Width}, {image.Height}, {first}, {runs.Count / 4 - first} }},\n");
         }
@@ -242,19 +242,19 @@ public static class FlightGameAssets
             var wide = image.Width / 8;
             table.Append(CultureInfo.InvariantCulture, $"    {{ {wide}, {image.Height}, {images.Count}, {image.Width} }},\n");
             for (var y = 0; y < image.Height; y++)
-            for (var b = 0; b < wide; b++)
-            {
-                int bits = 0, mask = 0;
-                for (var i = 0; i < 8; i++)
+                for (var b = 0; b < wide; b++)
                 {
-                    var color = image.Get(b * 8 + i, y);
-                    if (color == 1) bits |= 128 >> i;
-                    if (color != 0) mask |= 128 >> i;
-                }
+                    int bits = 0, mask = 0;
+                    for (var i = 0; i < 8; i++)
+                    {
+                        var color = image.Get(b * 8 + i, y);
+                        if (color == 1) bits |= 128 >> i;
+                        if (color != 0) mask |= 128 >> i;
+                    }
 
-                images.Add((byte)bits);
-                masks.Add((byte)mask);
-            }
+                    images.Add((byte)bits);
+                    masks.Add((byte)mask);
+                }
         }
 
         return ArtHeader("typedef struct { unsigned char wbytes, h; unsigned short first; unsigned char w; } ArtPicture;\n" +

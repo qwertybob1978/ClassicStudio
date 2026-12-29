@@ -38,8 +38,12 @@ public partial class MainWindow
         _manualBitmap.Click += (_, _) => ManualPreview();
         _manualImage = new Image
         {
-            Width = 640, Height = 400, Stretch = Stretch.Fill, Margin = new Thickness(4),
-            HorizontalAlignment = HorizontalAlignment.Left, Visibility = Visibility.Collapsed,
+            Width = 640,
+            Height = 400,
+            Stretch = Stretch.Fill,
+            Margin = new Thickness(4),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Visibility = Visibility.Collapsed,
         };
         RenderOptions.SetBitmapScalingMode(_manualImage, BitmapScalingMode.NearestNeighbor);
 
@@ -73,7 +77,11 @@ public partial class MainWindow
         };
         _manualText = new TextBox
         {
-            AcceptsReturn = true, FontFamily = mono, Width = 420, Margin = new Thickness(4), TextWrapping = TextWrapping.Wrap,
+            AcceptsReturn = true,
+            FontFamily = mono,
+            Width = 420,
+            Margin = new Thickness(4),
+            TextWrapping = TextWrapping.Wrap,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         };
         _manualText.TextChanged += (_, _) =>
@@ -90,8 +98,16 @@ public partial class MainWindow
         };
         _manualPreview = new TextBox
         {
-            IsReadOnly = true, FontFamily = mono, FontSize = 12, Background = Brushes.Black, Foreground = Brushes.LightGray, Tag = "art",
-            Margin = new Thickness(4), Padding = new Thickness(6), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+            IsReadOnly = true,
+            FontFamily = mono,
+            FontSize = 12,
+            Background = Brushes.Black,
+            Foreground = Brushes.LightGray,
+            Tag = "art",
+            Margin = new Thickness(4),
+            Padding = new Thickness(6),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
         };
         _manualPreviewTitle = new TextBlock { Margin = new Thickness(4) };
         _manualProblems = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) };
@@ -229,12 +245,12 @@ public partial class MainWindow
 
         var pixels = new byte[ManualBitmap.Width * ManualBitmap.Height * 4];
         for (var y = 0; y < ManualBitmap.Height; y++)
-        for (var x = 0; x < ManualBitmap.Width; x++)
-        {
-            var (r, g, b) = ManualBitmap.Palette[pages[_manualPreviewPage].Color(x, y)];
-            var at = ((y * ManualBitmap.Width) + x) * 4;
-            (pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]) = (b, g, r, 255);
-        }
+            for (var x = 0; x < ManualBitmap.Width; x++)
+            {
+                var (r, g, b) = ManualBitmap.Palette[pages[_manualPreviewPage].Color(x, y)];
+                var at = ((y * ManualBitmap.Width) + x) * 4;
+                (pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]) = (b, g, r, 255);
+            }
 
         _manualImage!.Source = BitmapSource.Create(ManualBitmap.Width, ManualBitmap.Height, 96, 96, PixelFormats.Bgra32, null, pixels, ManualBitmap.Width * 4);
     }

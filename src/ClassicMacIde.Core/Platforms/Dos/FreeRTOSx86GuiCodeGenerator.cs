@@ -17,7 +17,7 @@ public sealed record FreeRTOSx86GeneratedGui(
 public static class FreeRTOSx86GuiCodeGenerator
 {
     public static FreeRTOSx86GeneratedGui Generate(
-        MacTargetProfile profile,
+        TargetProfile profile,
         IReadOnlyList<DesignerControl> controls,
         DesignerWidgetRegistry widgetRegistry)
     {

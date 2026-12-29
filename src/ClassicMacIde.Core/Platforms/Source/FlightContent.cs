@@ -15,7 +15,10 @@ internal static class FlightContent
 
     private static DataTable Table(string name, string? key, DataColumn[] columns, params string[] rows) => new()
     {
-        Name = name, KeyColumn = key, Columns = [.. columns], Rows = [.. rows.Select(row => row.Split('|').ToList())],
+        Name = name,
+        KeyColumn = key,
+        Columns = [.. columns],
+        Rows = [.. rows.Select(row => row.Split('|').ToList())],
     };
 
     private static DataTable Rules(params (string Id, int Value)[] values) => Table("rules", "id", [Text("id", 16), Number("value", 0, 30000)],
@@ -56,7 +59,11 @@ internal static class FlightContent
         const int width = 16, height = 10;
         var level = new LevelDocument
         {
-            Name = "chart", ArrayName = "chart_rows", Width = width, Height = height, Cells = new byte[width * height],
+            Name = "chart",
+            ArrayName = "chart_rows",
+            Width = width,
+            Height = height,
+            Cells = new byte[width * height],
             Tiles = [new("space", (byte)'.', 0)],
         };
         var places = new (int X, int Y)[] { (2, 7), (5, 3), (7, 8), (10, 2), (11, 7), (14, 4), (1, 1), (15, 9) };
@@ -171,8 +178,8 @@ internal static class FlightContent
         }
 
         for (var a = 0; a < height; a++)
-        for (var c = 0; c < width; c++)
-            map[a, c] = '.';
+            for (var c = 0; c < width; c++)
+                map[a, c] = '.';
 
         // The river wanders, the road runs beside it and crosses on bridges.
         for (var a = 0; a < height; a++)
@@ -191,8 +198,8 @@ internal static class FlightContent
         }
 
         for (var a = 1; a < 18; a++)
-        for (var c = 11; c < 13; c++)
-            Put(a, c, 'R');
+            for (var c = 11; c < 13; c++)
+                Put(a, c, 'R');
         Put(3, 9, 'H');
         Put(6, 9, 'H');
 
@@ -212,8 +219,8 @@ internal static class FlightContent
             var c = Roll(width - 2);
             var symbol = Roll(5) switch { 0 => 'F', 1 => 'H', 2 when mission == 3 => 'H', _ => 'T' };
             for (var da = 0; da < (symbol == 'H' ? 1 : 2); da++)
-            for (var dc = 0; dc < 2; dc++)
-                if (c + dc is < 10 or > 13 && map[a + da, c + dc] == '.') Put(a + da, c + dc, symbol);
+                for (var dc = 0; dc < 2; dc++)
+                    if (c + dc is < 10 or > 13 && map[a + da, c + dc] == '.') Put(a + da, c + dc, symbol);
         }
 
         (int, int, char)[] targets = mission switch
@@ -227,20 +234,23 @@ internal static class FlightContent
         {
             // A clearing before each target, so a low strafing run has room.
             for (var da = -3; da <= 1; da++)
-            for (var dc = -1; dc <= 1; dc++)
-                if (map[a + da, c + dc] is 'T' or 'H') Put(a + da, c + dc, '.');
+                for (var dc = -1; dc <= 1; dc++)
+                    if (map[a + da, c + dc] is 'T' or 'H') Put(a + da, c + dc, '.');
             Put(a, c, symbol);
         }
 
         var level = new LevelDocument
         {
-            Name = "mission" + (mission + 1), ArrayName = $"mission{mission + 1}_rows", Width = width, Height = height,
+            Name = "mission" + (mission + 1),
+            ArrayName = $"mission{mission + 1}_rows",
+            Width = width,
+            Height = height,
             Tiles = [.. ThistleTiles.Select((tile, i) => new LevelTile(tile.Name, (byte)tile.Symbol, i))],
             Cells = new byte[width * height],
         };
         for (var row = 0; row < height; row++)
-        for (var c = 0; c < width; c++)
-            level.Cells[row * width + c] = (byte)Array.FindIndex(ThistleTiles, tile => tile.Symbol == map[height - 1 - row, c]);
+            for (var c = 0; c < width; c++)
+                level.Cells[row * width + c] = (byte)Array.FindIndex(ThistleTiles, tile => tile.Symbol == map[height - 1 - row, c]);
         return level;
     }
 
@@ -287,7 +297,13 @@ internal static class FlightContent
         var project = new SoundProject { Tempo = tempo, RowsPerBeat = 4, ChannelCount = 1, FrameHz = 50 };
         project.Instruments.Add(new SoundInstrument
         {
-            Name = voice, Waveform = SoundWaveform.Pulse, AttackMs = 4, DecayMs = 120, Sustain = 10, ReleaseMs = 80, PulseWidth = 0.4,
+            Name = voice,
+            Waveform = SoundWaveform.Pulse,
+            AttackMs = 4,
+            DecayMs = 120,
+            Sustain = 10,
+            ReleaseMs = 80,
+            PulseWidth = 0.4,
         });
         for (var i = 0; i < phrases.Length; i++) project.Patterns.Add(GameSoundLibrary.Phrase("Phrase " + (char)('A' + i), phrases[i]));
         project.Order.AddRange([0, 1]);

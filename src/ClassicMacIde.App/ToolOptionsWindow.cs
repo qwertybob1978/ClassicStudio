@@ -165,8 +165,12 @@ public sealed class ToolOptionsWindow : Window
         var definition = ToolDirectoryCatalog.All.Single(tool => tool.Id == "greaseweazle");
         panel.Children.Add(CreateRow(definition, current.GetValueOrDefault(definition.Id, "")));
         _floppyPort.Text = settings.GreaseweazlePort;
-        var refresh = new Button { Content = "Refresh ports", Margin = new Thickness(8, 0, 0, 0),
-            ToolTip = "Refresh the COM ports reported by Windows." };
+        var refresh = new Button
+        {
+            Content = "Refresh ports",
+            Margin = new Thickness(8, 0, 0, 0),
+            ToolTip = "Refresh the COM ports reported by Windows."
+        };
         refresh.Click += (_, _) => RefreshSerialPorts();
         RefreshSerialPorts();
         var portRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { _floppyPort, refresh } };
@@ -266,8 +270,12 @@ public sealed class ToolOptionsWindow : Window
         var detect = new Button { Content = "Detect", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 4) };
         var output = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MinHeight = 60 };
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Children = { detect } };
-        var speed = new Button { Content = "Check speed", Margin = new Thickness(8, 12, 0, 4),
-            ToolTip = "Measure spindle speed with a disk inserted in the selected drive." };
+        var speed = new Button
+        {
+            Content = "Check speed",
+            Margin = new Thickness(8, 12, 0, 4),
+            ToolTip = "Measure spindle speed with a disk inserted in the selected drive."
+        };
         if (writer == FloppyWriter.Greaseweazle) actions.Children.Add(speed);
         panel.Children.Add(actions);
         panel.Children.Add(output);

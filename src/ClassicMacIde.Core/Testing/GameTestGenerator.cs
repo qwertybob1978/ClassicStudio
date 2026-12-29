@@ -69,22 +69,22 @@ public static class GameTestGenerator
         // HCM has one play-through per ending and per case (the case is the seed of the investigation).
         var variants = game.Id == "hcm" && sources.ContainsKey("hcm.cmdata") ? HcmScripts.CaseCount(sources) : 1;
         for (var variant = 0; variant < variants; variant++)
-        foreach (var ending in game.Endings)
-        {
-            var (steps, origin) = StepsFor(game, ending, sources, variant);
-            if (steps is null) continue;
-            var suffix = variant > 0 ? "-" + (variant + 1) : string.Empty;
-            scripts.Add(new GameTestScript
+            foreach (var ending in game.Endings)
             {
-                Name = $"{game.Id}-{ending.Id}{suffix}",
-                Game = game.Id,
-                Ending = ending,
-                Description = $"{game.Title}: play to the ending \"{ending.Name}\"." + (variants > 1 ? $" Case {variant + 1}." : string.Empty),
-                Source = origin,
-                Steps = steps,
-                Assertions = [GameTestAssertion.Ends(ending.Id), .. ExtraAssertions(game.Id, ending)],
-            });
-        }
+                var (steps, origin) = StepsFor(game, ending, sources, variant);
+                if (steps is null) continue;
+                var suffix = variant > 0 ? "-" + (variant + 1) : string.Empty;
+                scripts.Add(new GameTestScript
+                {
+                    Name = $"{game.Id}-{ending.Id}{suffix}",
+                    Game = game.Id,
+                    Ending = ending,
+                    Description = $"{game.Title}: play to the ending \"{ending.Name}\"." + (variants > 1 ? $" Case {variant + 1}." : string.Empty),
+                    Source = origin,
+                    Steps = steps,
+                    Assertions = [GameTestAssertion.Ends(ending.Id), .. ExtraAssertions(game.Id, ending)],
+                });
+            }
 
         return scripts;
     }

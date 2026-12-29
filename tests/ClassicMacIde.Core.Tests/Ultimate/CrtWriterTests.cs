@@ -136,7 +136,10 @@ public sealed class CrtWriterTests
             var shot = Path.Combine(directory, "shot.png");
             var start = new System.Diagnostics.ProcessStartInfo(vice, "-default -warp -limitcycles 3000000 -exitscreenshot \"" + shot + "\" -cartcrt \"" + crt + "\"")
             {
-                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
             };
             using var process = System.Diagnostics.Process.Start(start)!;
             process.StandardOutput.ReadToEnd();

@@ -144,16 +144,16 @@ public static class MusicArranger
                 case Role.Arpeggio:
                 case Role.Arpeggio2:
                 case Role.ArpeggioLow:
-                {
-                    var tones = new[] { third, fifth, root, fifth };
-                    var offset = role == Role.Arpeggio2 ? 1 : 0;
-                    var floor = role == Role.ArpeggioLow ? 48 : role == Role.Arpeggio2 ? 72 - 12 : 60;
-                    for (var step = 0; step < half / 2; step++)
                     {
-                        Put(pattern, channel, from + step * 2 + offset, Above(tones[step % 4], floor), ins.Pad, role == Role.Arpeggio ? 8 : 6, 2);
+                        var tones = new[] { third, fifth, root, fifth };
+                        var offset = role == Role.Arpeggio2 ? 1 : 0;
+                        var floor = role == Role.ArpeggioLow ? 48 : role == Role.Arpeggio2 ? 72 - 12 : 60;
+                        for (var step = 0; step < half / 2; step++)
+                        {
+                            Put(pattern, channel, from + step * 2 + offset, Above(tones[step % 4], floor), ins.Pad, role == Role.Arpeggio ? 8 : 6, 2);
+                        }
+                        break;
                     }
-                    break;
-                }
                 case Role.PadRoot: Put(pattern, channel, from, Above(root, 60), ins.Pad, 6, half - 1); break;
                 case Role.PadThird: Put(pattern, channel, from, Above(third, 60), ins.Pad, 6, half - 1); break;
                 case Role.PadFifth: Put(pattern, channel, from, Above(fifth, 60), ins.Pad, 6, half - 1); break;

@@ -1,0 +1,9 @@
+bellroot-caravan+gfx 4f017ad92cca48d9 gamegear
+comet-courier+gfx 261575ecdc1a4575 gamegear
+depot-shift+gfx 843ec5d257af6196 gamegear
+flip-fields+gfx ea83844a5a5cea20 gamegear
+floodplain-signals+gfx 64cc9fc4b6df4303 gamegear
+glass-archive+gfx 91a518925629811f gamegear
+lucky-reels+gfx 98a8859fb7178662 gamegear
+text-screen 32bd8b0393afbfcf gamegear
+twentyone-table+gfx 0db56d148671e11b gamegear

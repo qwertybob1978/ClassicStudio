@@ -149,8 +149,8 @@ public static class LevelGenerator
                 var y = 1 + Random(H - h - 1);
                 var clear = true;
                 for (var row = y - 1; row <= y + h && clear; row++)
-                for (var col = x - 1; col <= x + w; col++)
-                    if (Open(row * W + col)) { clear = false; break; }
+                    for (var col = x - 1; col <= x + w; col++)
+                        if (Open(row * W + col)) { clear = false; break; }
                 if (!clear) continue;
                 Rectangle(x, y, w, h);
                 placed++;
@@ -283,12 +283,12 @@ public static class LevelGenerator
                     var x = i % W;
                     var y = i / W;
                     for (var dy = -1; dy <= 1; dy++)
-                    for (var dx = -1; dx <= 1; dx++)
-                    {
-                        if (dx == 0 && dy == 0) continue;
-                        var outside = x + dx < 0 || x + dx >= W || y + dy < 0 || y + dy >= H;
-                        if (outside ? edgesAlive : (_cells[(y + dy) * W + x + dx] & TileMask) == alive) neighbors++;
-                    }
+                        for (var dx = -1; dx <= 1; dx++)
+                        {
+                            if (dx == 0 && dy == 0) continue;
+                            var outside = x + dx < 0 || x + dx >= W || y + dy < 0 || y + dy >= H;
+                            if (outside ? edgesAlive : (_cells[(y + dy) * W + x + dx] & TileMask) == alive) neighbors++;
+                        }
                     var mask = (_cells[i] & TileMask) == alive ? survive : birth;
                     if ((mask & (1 << neighbors)) != 0 || (edgesAlive && Border(i))) _cells[i] |= Mark;
                 }
@@ -341,19 +341,19 @@ public static class LevelGenerator
             }
             ClearMarks();
             for (var y = 1; y < H - 1; y += 2)
-            for (var x = 1; x < W - 1; x += 2)
-            {
-                var i = y * W + x;
-                var openings = 0;
-                for (var d = 0; d < 4; d++) if (Open(Neighbor(i, d))) openings++;
-                if (openings != 1 || Random(100) >= braid) continue;
-                for (var d = 0; d < 4; d++)
+                for (var x = 1; x < W - 1; x += 2)
                 {
-                    var far = Neighbor(i, d, 2);
-                    var near = Neighbor(i, d);
-                    if (Open(far) && !Open(near)) { _cells[near] = Floor; break; }
+                    var i = y * W + x;
+                    var openings = 0;
+                    for (var d = 0; d < 4; d++) if (Open(Neighbor(i, d))) openings++;
+                    if (openings != 1 || Random(100) >= braid) continue;
+                    for (var d = 0; d < 4; d++)
+                    {
+                        var far = Neighbor(i, d, 2);
+                        var near = Neighbor(i, d);
+                        if (Open(far) && !Open(near)) { _cells[near] = Floor; break; }
+                    }
                 }
-            }
 
             int Choices(int index, Span<int> result)
             {

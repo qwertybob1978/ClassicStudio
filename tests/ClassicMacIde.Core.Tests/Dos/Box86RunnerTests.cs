@@ -6,7 +6,7 @@ namespace ClassicMacIde.Core.Tests;
 
 public sealed class Box86RunnerTests
 {
-    private static MacTargetProfile Compaq => FreeRTOSx86TargetProfiles.All.Single(profile => profile.GraphicsBackendId == "compaq");
+    private static TargetProfile Compaq => FreeRTOSx86TargetProfiles.All.Single(profile => profile.GraphicsBackendId == "compaq");
 
     [Fact]
     public void OnlyTheCompaqRunsIn86Box()

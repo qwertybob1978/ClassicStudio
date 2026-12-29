@@ -1,8 +1,8 @@
 namespace ClassicMacIde.Core;
 
 /// <summary>A new project: its model plus the editable C files to create next to it.</summary>
-public sealed record MacTemplateOutput(
-    ClassicMacProject Project,
+public sealed record TemplateOutput(
+    StudioProject Project,
     IReadOnlyDictionary<string, string> SourceFiles)
 {
     /// <summary>The template's files, each with the licence header (<see cref="LicenseHeader"/>) on top.</summary>
@@ -14,7 +14,7 @@ public sealed record MacProjectTemplate(
     string Id,
     string DisplayName,
     string Description,
-    Func<string, MacTargetProfile, MacTemplateOutput> Create);
+    Func<string, TargetProfile, TemplateOutput> Create);
 
 /// <summary>Built-in project templates for the New Project wizard.</summary>
 public static class MacProjectTemplates
@@ -37,67 +37,67 @@ public static class MacProjectTemplates
                 if (Platforms.Source.HiResEditions.IsHiResMac(profile.Id) &&
                     Platforms.Source.HiResEditions.OffersGame(graphics.Id))
                     Platforms.Source.HiResEditions.ConvertMacGame(sources, graphics.Id);
-                return new MacTemplateOutput(new ClassicMacProject(name, profile.Id, name, []), sources);
+                return new TemplateOutput(new StudioProject(name, profile.Id, name, []), sources);
             })),
         .. new[] { Platforms.Source.PortableGameTemplate.CryptDelve, Platforms.Source.PortableGameTemplate.PongDuel }
             .Concat(Platforms.Source.WorkshopGameAssets.TextTemplates)
             .Select(game => new MacProjectTemplate(game.Id, game.DisplayName, game.Description, (name, profile) =>
-                new MacTemplateOutput(new ClassicMacProject(name, profile.Id, name, []),
+                new TemplateOutput(new StudioProject(name, profile.Id, name, []),
                     Platforms.Source.PortableGameTemplate.ReadSourceFiles(MacProjectSourceWriter.StandaloneGameBackend, game.Id)))),
         new(
             Platforms.Source.PortableGameTemplate.HcmId,
             Platforms.Source.PortableGameTemplate.Hcm.DisplayName,
             Platforms.Source.PortableGameTemplate.Hcm.Description,
-            (name, profile) => new MacTemplateOutput(
-                new ClassicMacProject(name, profile.Id, "HCM", []),
+            (name, profile) => new TemplateOutput(
+                new StudioProject(name, profile.Id, "HCM", []),
                 Platforms.Source.PortableGameTemplate.ReadSourceFiles(
                     MacProjectSourceWriter.StandaloneGameBackend, Platforms.Source.PortableGameTemplate.HcmId))),
         .. Platforms.Source.PortableGameTemplate.TableGames.Select(game => new MacProjectTemplate(
             game.Id,
             game.DisplayName,
             game.Description,
-            (name, profile) => new MacTemplateOutput(
-                new ClassicMacProject(name, profile.Id, game.DisplayName, []),
+            (name, profile) => new TemplateOutput(
+                new StudioProject(name, profile.Id, game.DisplayName, []),
                 Platforms.Source.PortableGameTemplate.ReadSourceFiles(
                     MacProjectSourceWriter.StandaloneGameBackend, game.Id)))),
         new(
             Platforms.Source.PortableGameTemplate.DepotId,
             "Depot Shift",
             "Push crates onto marked spaces in a warehouse puzzle.",
-            (name, profile) => new MacTemplateOutput(
-                new ClassicMacProject(name, profile.Id, "Depot Shift", []),
+            (name, profile) => new TemplateOutput(
+                new StudioProject(name, profile.Id, "Depot Shift", []),
                 Platforms.Source.PortableGameTemplate.ReadSourceFiles(
                     MacProjectSourceWriter.StandaloneGameBackend, Platforms.Source.PortableGameTemplate.DepotId))),
         new(
             Platforms.Source.PortableGameTemplate.TouchlineId,
             "Touchline Cup",
             "Play a short turn-based football match against a CPU club.",
-            (name, profile) => new MacTemplateOutput(
-                new ClassicMacProject(name, profile.Id, "Touchline Cup", []),
+            (name, profile) => new TemplateOutput(
+                new StudioProject(name, profile.Id, "Touchline Cup", []),
                 Platforms.Source.PortableGameTemplate.ReadSourceFiles(
                     MacProjectSourceWriter.StandaloneGameBackend, Platforms.Source.PortableGameTemplate.TouchlineId))),
         new(
             Platforms.Source.PortableGameTemplate.WatershedId,
             "Watershed Councils",
             "Explore a river basin and build a realm in a turn-based strategy game.",
-            (name, profile) => new MacTemplateOutput(
-                new ClassicMacProject(name, profile.Id, "Watershed Councils", []),
+            (name, profile) => new TemplateOutput(
+                new StudioProject(name, profile.Id, "Watershed Councils", []),
                 Platforms.Source.PortableGameTemplate.ReadSourceFiles(
                     MacProjectSourceWriter.StandaloneGameBackend, Platforms.Source.PortableGameTemplate.WatershedId))),
         new(
             Platforms.Source.PortableGameTemplate.HarborId,
             "Breakwater Ledger",
             "Trade cargo and run a coastal shipping business.",
-            (name, profile) => new MacTemplateOutput(
-                new ClassicMacProject(name, profile.Id, "Breakwater Ledger", []),
+            (name, profile) => new TemplateOutput(
+                new StudioProject(name, profile.Id, "Breakwater Ledger", []),
                 Platforms.Source.PortableGameTemplate.ReadSourceFiles(
                     MacProjectSourceWriter.StandaloneGameBackend, Platforms.Source.PortableGameTemplate.HarborId))),
         new(
             "portable-puzzle",
             "Switchboard puzzle",
             "A turn-based grid puzzle in a QuickDraw window.",
-            (name, profile) => new MacTemplateOutput(
-                new ClassicMacProject(name, profile.Id, "Switchboard", []),
+            (name, profile) => new TemplateOutput(
+                new StudioProject(name, profile.Id, "Switchboard", []),
                 Platforms.Source.PortableGameTemplate.ReadSourceFiles(MacProjectSourceWriter.StandaloneGameBackend))),
         new(
             "blank",
@@ -135,19 +135,19 @@ public static class MacProjectTemplates
         All.FirstOrDefault(template => template.Id == id) ??
         throw new ArgumentException($"Unknown template '{id}'.", nameof(id));
 
-    private static MacTemplateOutput Blank(string name, MacTargetProfile profile) =>
+    private static TemplateOutput Blank(string name, TargetProfile profile) =>
         new(
-            new ClassicMacProject(name, profile.Id, "Untitled Window", []),
+            new StudioProject(name, profile.Id, "Untitled Window", []),
             new Dictionary<string, string>());
 
-    private static MacTemplateOutput Counter(string name, MacTargetProfile profile)
+    private static TemplateOutput Counter(string name, TargetProfile profile)
     {
         var label = Widgets.CreateControl("CounterLabel", "static-text", 24, 24).WithText("Clicked 0 times");
         label = label.WithGeometry(label.X, label.Y, 220, 20);
         var button = Widgets.CreateControl("CounterButton", "button", 24, 64)
             .WithText("Click me")
             .WithEvent("OnClick", "CounterButtonClick");
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             name, profile.Id, "Click Counter", [label, button], "MainForm");
         return new(
             project,
@@ -183,7 +183,7 @@ public static class MacProjectTemplates
             });
     }
 
-    private static MacTemplateOutput AlertDemo(string name, MacTargetProfile profile)
+    private static TemplateOutput AlertDemo(string name, TargetProfile profile)
     {
         var intro = Widgets.CreateControl("Intro", "static-text", 24, 24).WithText("Press the button to see an alert.");
         intro = intro.WithGeometry(intro.X, intro.Y, 300, 20);
@@ -193,7 +193,7 @@ public static class MacProjectTemplates
         var alert = Components.CreateComponent("Greeting", "alert")
             .WithProperty("kind", "Note")
             .WithProperty("message", "Hello from a generated alert!");
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             name, profile.Id, "Alert Demo", [intro, button], "MainForm", [alert]);
         return new(
             project,
@@ -221,7 +221,7 @@ public static class MacProjectTemplates
             });
     }
 
-    private static MacTemplateOutput TimerDemo(string name, MacTargetProfile profile)
+    private static TemplateOutput TimerDemo(string name, TargetProfile profile)
     {
         var label = Widgets.CreateControl("SecondsLabel", "static-text", 24, 24).WithText("Seconds: 0");
         label = label.WithGeometry(label.X, label.Y, 220, 20);
@@ -232,7 +232,7 @@ public static class MacProjectTemplates
             .WithProperty("intervalMs", "1000")
             .WithProperty("enabled", "true")
             .WithEvent("OnTimer", "TickerTick");
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             name, profile.Id, "Stopwatch", [label, button], "MainForm", [timer]);
         return new(
             project,
@@ -285,7 +285,7 @@ public static class MacProjectTemplates
             });
     }
 
-    private static MacTemplateOutput PreferencesDemo(string name, MacTargetProfile profile)
+    private static TemplateOutput PreferencesDemo(string name, TargetProfile profile)
     {
         var label = Widgets.CreateControl("LaunchLabel", "static-text", 24, 24).WithText("Launches: 0");
         label = label.WithGeometry(label.X, label.Y, 260, 20);
@@ -295,7 +295,7 @@ public static class MacProjectTemplates
         var prefs = Components.CreateComponent("Settings", "preferences")
             .WithProperty("fileName", $"{name} Prefs")
             .WithProperty("settings", "launches:int:0;userName:string:Guest");
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             name, profile.Id, "Launch Counter", [label, button], "MainForm", [prefs]);
         return new(
             project,
@@ -363,7 +363,7 @@ public static class MacProjectTemplates
     /// the project file path. Existing editable sources are preserved.
     /// </summary>
     public static string WriteProject(
-        MacTemplateOutput output,
+        TemplateOutput output,
         string projectFilePath)
     {
         ArgumentNullException.ThrowIfNull(output);
@@ -393,7 +393,7 @@ public static class MacProjectTemplates
             MacProjectSourceWriter.EnsureUserSourceFiles(source);
         }
 
-        ClassicMacProjectSerializer.Save(projectFilePath, output.Project);
+        StudioProjectSerializer.Save(projectFilePath, output.Project);
         return projectFilePath;
     }
 }

@@ -1,0 +1,15 @@
+bellroot-caravan+gfx f6fdd150f75cf0f9 nes-ntsc,nes-pal
+canyon-strike+gfx 55045e03aeeb5605 nes-ntsc,nes-pal
+cellar-chase+gfx 326b0725c3e412dc nes-ntsc,nes-pal
+comet-courier+gfx ee57cfbfdb7ff84e nes-ntsc,nes-pal
+depot-shift+gfx e1bd7a72acc5e4e0 nes-ntsc,nes-pal
+ember-ledges+gfx 124310d4ad342dc1 nes-ntsc,nes-pal
+flip-fields+gfx 261232d33dfe3954 nes-ntsc,nes-pal
+floodplain-signals+gfx 0604b45e82cd4660 nes-ntsc,nes-pal
+glass-archive+gfx b2a942abe8a3e55f nes-ntsc,nes-pal
+kiln-circuit+gfx 6047e508773c87f9 nes-ntsc,nes-pal
+lucky-reels+gfx c194148e6131c869 nes-ntsc,nes-pal
+starfall-guard+gfx 65e91122f92b804a nes-ntsc,nes-pal
+text-screen 62c6b3cd8d324854 nes-ntsc,nes-pal
+torchlight-crypt+gfx cf0380dc46f1ea43 nes-ntsc,nes-pal
+twentyone-table+gfx d316a9b728b84886 nes-ntsc,nes-pal

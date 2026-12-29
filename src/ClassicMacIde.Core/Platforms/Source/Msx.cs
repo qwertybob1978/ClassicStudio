@@ -56,9 +56,10 @@ public static class Msx
                 .. PortableGameTemplate.TableGames,
             ],
             []);
-        var profiles = version.Hardware.Select(hardware => new MacTargetProfile(
+        var profiles = version.Hardware.Select(hardware => new TargetProfile(
             hardware.Id, hardware.DisplayName, MacArchitecture.Z80, 256, 192, DisplayColorMode.Color, 4,
-            TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true) { PlatformId = Id }).ToArray();
+            TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true)
+        { PlatformId = Id }).ToArray();
         return new SourceRetroPlatform(meta, profiles, Main);
     }
 

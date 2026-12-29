@@ -81,14 +81,14 @@ internal static partial class MonoGameArt
             var mask = new byte[height * rowBytes];
             var holes = false;
             for (var y = 0; y < height; y++)
-            for (var x = 0; x < width; x++)
-            {
-                var color = frame.Get(x, y);
-                var bit = (byte)(0x80 >> (x % 8));
-                if (color == 1) bits[y * rowBytes + x / 8] |= bit;
-                if (color == Transparent) holes = true;
-                else mask[y * rowBytes + x / 8] |= bit;
-            }
+                for (var x = 0; x < width; x++)
+                {
+                    var color = frame.Get(x, y);
+                    var bit = (byte)(0x80 >> (x % 8));
+                    if (color == 1) bits[y * rowBytes + x / 8] |= bit;
+                    if (color == Transparent) holes = true;
+                    else mask[y * rowBytes + x / 8] |= bit;
+                }
 
             text.Append("static const unsigned char mono_").Append(picture.Name).Append("[] = {").AppendJoin(',', bits).Append("};\r\n");
             if (holes) text.Append("static const unsigned char mono_").Append(picture.Name).Append("_mask[] = {").AppendJoin(',', mask).Append("};\r\n");
@@ -133,7 +133,7 @@ internal static partial class MonoGameArt
         var zoom = picture.Zoom; // the doubled squares use the 8 x 8 shapes, twice as large
         if (picture.Sprite)
             for (var y = 0; y < height; y++)
-            for (var x = 0; x < width; x++) image.Set(x, y, transparent);
+                for (var x = 0; x < width; x++) image.Set(x, y, transparent);
 
         var index = 0;
         var mirrored = picture.Shapes.StartsWith('~'); // the same figure facing the other way
@@ -155,14 +155,14 @@ internal static partial class MonoGameArt
             void Box(int x0, int y0, int x1, int y1)
             {
                 for (var y = y0; y < y1; y++)
-                for (var x = x0; x < x1; x++) Dot(x, y);
+                    for (var x = x0; x < x1; x++) Dot(x, y);
             }
 
             void Fill(Func<double, double, bool> inside)
             {
                 for (var y = 0; y < height; y++)
-                for (var x = 0; x < width; x++)
-                    if (inside(x + 0.5, y + 0.5)) Dot(x, y);
+                    for (var x = 0; x < width; x++)
+                        if (inside(x + 0.5, y + 0.5)) Dot(x, y);
             }
 
             switch (op)
@@ -172,8 +172,8 @@ internal static partial class MonoGameArt
                     break;
                 case 'h':
                     for (var y = Y(v[1]); y < Y(v[1] + v[3]); y++)
-                    for (var x = X(v[0]); x < X(v[0] + v[2]); x++)
-                        if (((x / thick + y) & 1) == 0) Dot(x, y);
+                        for (var x = X(v[0]); x < X(v[0] + v[2]); x++)
+                            if (((x / thick + y) & 1) == 0) Dot(x, y);
                     break;
                 case 'r':
                     int left = X(v[0]), top = Y(v[1]), right = X(v[0] + v[2]), bottom = Y(v[1] + v[3]);
@@ -218,22 +218,22 @@ internal static partial class MonoGameArt
 
         if (mirrored)
             for (var y = 0; y < height; y++)
-            for (var x = 0; x < width / 2; x++)
-            {
-                var (left, right) = (image.Get(x, y), image.Get(width - 1 - x, y));
-                image.Set(x, y, right);
-                image.Set(width - 1 - x, y, left);
-            }
+                for (var x = 0; x < width / 2; x++)
+                {
+                    var (left, right) = (image.Get(x, y), image.Get(width - 1 - x, y));
+                    image.Set(x, y, right);
+                    image.Set(width - 1 - x, y, left);
+                }
 
         if (!picture.Sprite) return;
         var lit = new List<(int X, int Y)>();
         bool Drawn(int x, int y) => image.Get(x, y) != transparent && image.Get(x, y) != 0;
         for (var y = 0; y < height; y++)
-        for (var x = 0; x < width; x++)
-            if (image.Get(x, y) == transparent &&
-                (x > 0 && Drawn(x - 1, y) || x + 1 < width && Drawn(x + 1, y) ||
-                 y > 0 && Drawn(x, y - 1) || y + 1 < height && Drawn(x, y + 1)))
-                lit.Add((x, y));
+            for (var x = 0; x < width; x++)
+                if (image.Get(x, y) == transparent &&
+                    (x > 0 && Drawn(x - 1, y) || x + 1 < width && Drawn(x + 1, y) ||
+                     y > 0 && Drawn(x, y - 1) || y + 1 < height && Drawn(x, y + 1)))
+                    lit.Add((x, y));
         foreach (var (x, y) in lit) image.Set(x, y, 0);
     }
 }

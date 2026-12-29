@@ -12,7 +12,7 @@ public sealed class MacHiResTests
         return directory?.FullName ?? throw new DirectoryNotFoundException("Repository root not found.");
     }
 
-    private static MacTargetProfile Profile(string id) => MacTargetProfiles.All.Single(profile => profile.Id == id);
+    private static TargetProfile Profile(string id) => MacTargetProfiles.All.Single(profile => profile.Id == id);
 
     private static IEnumerable<MacProjectTemplate> HiResGames() =>
         MacProjectTemplates.All.Where(template => HiResEditions.OffersGame(template.Id));

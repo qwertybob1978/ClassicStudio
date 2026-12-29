@@ -1,0 +1,8 @@
+basic-adventure 67e732fe35cc6426 vic20-32k,vic20-8k
+basic-program b3fb7562f8456cd6 vic20-32k,vic20-8k
+c-console 5808d606dc0db19c vic20-32k,vic20-8k
+depot-shift 125107bbc10bfb21 vic20-32k,vic20-8k
+petwin-form 1995968ac36629c4 vic20-32k
+portable-puzzle cfe37fe0cf5e7f5f vic20-32k,vic20-3k,vic20-8k,vic20-unexpanded
+text-screen 68992c5074d834d3 vic20-32k,vic20-3k,vic20-8k,vic20-unexpanded
+word-processor 2d7761b39336a263 vic20-32k

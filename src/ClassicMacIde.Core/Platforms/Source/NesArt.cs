@@ -168,16 +168,16 @@ public static class NesArt
 
         var problems = new List<string>();
         for (var top = 0; top < bitmap.Height; top += 8)
-        for (var left = 0; left < bitmap.Width; left += 8)
-        {
-            var shown = Pixels(bitmap).Where(p => p.X >= left && p.X < left + 8 && p.Y >= top && p.Y < top + 8)
-                .Select(p => (int)bitmap.Get(p.X, p.Y)).Where(c => c < key && colours[c] != Black).Select(c => colours[c]).Distinct().ToArray();
-            if (shown.Length > 0 && !palettes.Any(palette => shown.All(colour => palette.Any(c => colours[c] == colour))))
+            for (var left = 0; left < bitmap.Width; left += 8)
             {
-                problems.Add($"{name}: the tile at {left},{top} needs colours that are in no one palette of {PaletteFile} " +
-                    "(a NES tile has black and the three colours of one palette).");
+                var shown = Pixels(bitmap).Where(p => p.X >= left && p.X < left + 8 && p.Y >= top && p.Y < top + 8)
+                    .Select(p => (int)bitmap.Get(p.X, p.Y)).Where(c => c < key && colours[c] != Black).Select(c => colours[c]).Distinct().ToArray();
+                if (shown.Length > 0 && !palettes.Any(palette => shown.All(colour => palette.Any(c => colours[c] == colour))))
+                {
+                    problems.Add($"{name}: the tile at {left},{top} needs colours that are in no one palette of {PaletteFile} " +
+                        "(a NES tile has black and the three colours of one palette).");
+                }
             }
-        }
 
         return problems;
     }

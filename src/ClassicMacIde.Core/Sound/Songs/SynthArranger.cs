@@ -233,12 +233,12 @@ public static class SynthArranger
                         score.Add(Part.Blip, new Ev(row, 1, Above(chord.Root, 72), "Blip", 8, SoundFx.Arpeggio, chord.Arpeggio));
                         break;
                     case 2:
-                    {
-                        // A bleeping computer: a seeded pattern that repeats every two bars.
-                        if (i == 0 && bar % 2 == 0) { random = new Random(seed); }
-                        if (random.Next(100) < 38) { score.Add(Part.Blip, new Ev(row, 1, ChordTone(chord, random.Next(6), 72), "Blip", 7)); }
-                        break;
-                    }
+                        {
+                            // A bleeping computer: a seeded pattern that repeats every two bars.
+                            if (i == 0 && bar % 2 == 0) { random = new Random(seed); }
+                            if (random.Next(100) < 38) { score.Add(Part.Blip, new Ev(row, 1, ChordTone(chord, random.Next(6), 72), "Blip", 7)); }
+                            break;
+                        }
                     case 3 when i == 7 || i == 15 || (i == 13 && bar % 4 == 3):
                         score.Add(Part.Blip, new Ev(row, i == 15 ? 1 : 2, ChordTone(chord, i == 7 ? 2 : 3, 72), "Blip", 8, SoundFx.Retrigger, 2));
                         break;
@@ -432,15 +432,29 @@ public static class SynthArranger
         var sidWave = wave switch { SoundWaveform.Triangle or SoundWaveform.Sine => 1, SoundWaveform.Saw => 2, SoundWaveform.Noise => 8, _ => 4 };
         var sid = new SidInstrument
         {
-            Waveform = sidWave, Attack = a, Decay = d, Sustain = s, Release = r, PulseWidth = (int)(width * 4095),
-            FilterVoice = filtered, FilterMode = 1, Cutoff = cutoff << 3, Resonance = filtered ? 7 : 0,
+            Waveform = sidWave,
+            Attack = a,
+            Decay = d,
+            Sustain = s,
+            Release = r,
+            PulseWidth = (int)(width * 4095),
+            FilterVoice = filtered,
+            FilterMode = 1,
+            Cutoff = cutoff << 3,
+            Resonance = filtered ? 7 : 0,
         };
         if (then != 0) { sid.WaveTable = [new SidWaveStep { Waveform = sidWave }, new SidWaveStep { Waveform = then }]; }
         if (sweep != 0) { sid.PulseTable = [new SidPulseStep { Delta = sweep }]; }
         return new SoundInstrument
         {
-            Name = name, Waveform = wave, AttackMs = AttackMs[a], DecayMs = AttackMs[d] * 3, Sustain = s, ReleaseMs = AttackMs[r] * 3,
-            PulseWidth = width, Sid = sid,
+            Name = name,
+            Waveform = wave,
+            AttackMs = AttackMs[a],
+            DecayMs = AttackMs[d] * 3,
+            Sustain = s,
+            ReleaseMs = AttackMs[r] * 3,
+            PulseWidth = width,
+            Sid = sid,
         };
     }
 

@@ -69,13 +69,13 @@ public sealed class LevelDocument
             var resized = new byte[width * height];
             Array.Fill(resized, blank);
             for (var y = 0; y < Height; y++)
-            for (var x = 0; x < Width; x++)
-            {
-                var left = x + offsetX;
-                var top = y + offsetY;
-                if (left >= 0 && top >= 0 && left < width && top < height)
-                    resized[top * width + left] = layer[y * Width + x];
-            }
+                for (var x = 0; x < Width; x++)
+                {
+                    var left = x + offsetX;
+                    var top = y + offsetY;
+                    if (left >= 0 && top >= 0 && left < width && top < height)
+                        resized[top * width + left] = layer[y * Width + x];
+                }
             return resized;
         }
     }

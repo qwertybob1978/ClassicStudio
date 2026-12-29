@@ -45,7 +45,8 @@ public partial class MainWindow
         var video = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "ClassicStudio",
             Path.GetFileNameWithoutExtension(projectPath) + ".mp4");
         new RecordVideoWindow(program, video, RecordingSeconds(directory), DosDisplayBackend() == "hercules", FindRepositoryRoot(),
-            MachineRecordingFor(directory)) { Owner = this }.ShowDialog();
+            MachineRecordingFor(directory))
+        { Owner = this }.ShowDialog();
     }
 
     /// <summary>How the current project's machine records, or null for DOS.</summary>
@@ -54,7 +55,7 @@ public partial class MainWindow
     {
         if (_platform.Id == "dos-x86") return null;
         var platformId = _platform.Id;
-        var profileId = (TargetProfileSelector.SelectedItem as MacTargetProfile)?.Id ?? "";
+        var profileId = (TargetProfileSelector.SelectedItem as TargetProfile)?.Id ?? "";
         var root = FindRepositoryRoot() ?? directory;
         var songPath = Path.Combine(directory, "assets", "sound", SidTrackerProject.SongFile);
         if (TrackerRecording.UsesVice(platformId))

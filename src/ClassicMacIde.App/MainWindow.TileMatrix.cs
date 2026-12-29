@@ -28,8 +28,8 @@ public partial class MainWindow
     {
         var count = 0;
         for (var y = 0; y < _tileMap.Rows; y++)
-        for (var x = 0; x < _tileMap.Columns; x++)
-            if (_tileMap.Get(x, y) == index) count++;
+            for (var x = 0; x < _tileMap.Columns; x++)
+                if (_tileMap.Get(x, y) == index) count++;
         AddLevelTileUsage(index, ref count);
         return count == 0 ? "Unused in open maps" : $"{count} map cells";
     }
@@ -56,7 +56,11 @@ public partial class MainWindow
             var color = palette.Colors[index];
             var swatch = new Button
             {
-                Width = 24, Height = 24, Margin = new Thickness(2), Tag = index, ToolTip = $"Colour {index}",
+                Width = 24,
+                Height = 24,
+                Margin = new Thickness(2),
+                Tag = index,
+                ToolTip = $"Colour {index}",
                 Background = new SolidColorBrush(Color.FromRgb(color.Red, color.Green, color.Blue)),
             };
             swatch.Click += (_, _) => _tileEditor!.CurrentColor = (int)swatch.Tag;
@@ -150,11 +154,11 @@ public partial class MainWindow
         RemapLevelTiles(indexes);
         if (_legacyTileSet is not null) return;
         for (var y = 0; y < _tileMap.Rows; y++)
-        for (var x = 0; x < _tileMap.Columns; x++)
-        {
-            var old = _tileMap.Get(x, y);
-            if (old < indexes.Length) _tileMap.Set(x, y, indexes[old]);
-        }
+            for (var x = 0; x < _tileMap.Columns; x++)
+            {
+                var old = _tileMap.Get(x, y);
+                if (old < indexes.Length) _tileMap.Set(x, y, indexes[old]);
+            }
     }
 
     private void EditTileProperties()
@@ -186,8 +190,12 @@ public partial class MainWindow
     {
         var dialog = new Window
         {
-            Title = title, Owner = this, Content = body, SizeToContent = SizeToContent.WidthAndHeight,
-            MinWidth = 250, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Title = title,
+            Owner = this,
+            Content = body,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            MinWidth = 250,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
         var buttons = new WrapPanel();
         var apply = GameButton("Apply", (_, _) => dialog.DialogResult = true);
@@ -267,7 +275,7 @@ public partial class MainWindow
     }
 
     private bool IsMacMonoArt => _platform.Id == "mac" &&
-        TargetProfileSelector.SelectedItem is MacTargetProfile { IsColor: false };
+        TargetProfileSelector.SelectedItem is TargetProfile { IsColor: false };
 
     private Func<byte, int, int, bool>? TileDither(RetroPalette palette)
     {
@@ -308,18 +316,18 @@ public partial class MainWindow
         }
         var map = new TileMap(width, height);
         for (var y = 0; y < height; y++)
-        for (var x = 0; x < width; x++)
-        {
-            var tile = _testPattern.SelectedIndex switch
+            for (var x = 0; x < width; x++)
             {
-                1 => (x + y) % 2 == 0 ? selected : previous,
-                2 => x % 2 == 0 ? selected : previous,
-                3 => y % 2 == 0 ? selected : previous,
-                4 => (selected + x % 2 + 2 * (y % 2)) % _tileSet.Count,
-                _ => selected,
-            };
-            map.Set(x, y, tile);
-        }
+                var tile = _testPattern.SelectedIndex switch
+                {
+                    1 => (x + y) % 2 == 0 ? selected : previous,
+                    2 => x % 2 == 0 ? selected : previous,
+                    3 => y % 2 == 0 ? selected : previous,
+                    4 => (selected + x % 2 + 2 * (y % 2)) % _tileSet.Count,
+                    _ => selected,
+                };
+                map.Set(x, y, tile);
+            }
         _tileTest.Map = map;
     }
 }

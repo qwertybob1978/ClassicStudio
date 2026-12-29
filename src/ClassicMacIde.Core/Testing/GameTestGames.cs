@@ -173,7 +173,7 @@ public static class GameTestGames
                     (name.StartsWith("retro_gfx_", StringComparison.Ordinal) || name.StartsWith("retro_game_", StringComparison.Ordinal)))
                     ?? "";
                 var projectFile = Directory.EnumerateFiles(projectDirectory, "*.cmideproj").FirstOrDefault();
-                var hardware = projectFile is null ? null : ClassicMacProjectSerializer.Load(projectFile, ClassicMacWidgetCatalog.CreateRegistry()).TargetProfileId;
+                var hardware = projectFile is null ? null : StudioProjectSerializer.Load(projectFile, ClassicMacWidgetCatalog.CreateRegistry()).TargetProfileId;
                 foreach (var (name, code) in WorkshopGameAssets.ExportProject(game.Id, projectDirectory, Path.GetFileName(folder),
                              WorkshopGameAssets.PlatformFor(backend, hardware)))
                     files[name] = code;

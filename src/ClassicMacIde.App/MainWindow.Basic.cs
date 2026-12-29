@@ -27,7 +27,7 @@ public partial class MainWindow
     private int _basicCheckNumber;
     private static IHighlightingDefinition? s_basicHighlighting;
 
-    private bool IsBasicProject => _projectLanguage == ClassicMacProject.BasicLanguage;
+    private bool IsBasicProject => _projectLanguage == StudioProject.BasicLanguage;
 
     private bool IsOpenFileBasic => _openCodeFilePath is not null &&
         Path.GetExtension(_openCodeFilePath).Equals(".bas", StringComparison.OrdinalIgnoreCase);
@@ -66,7 +66,7 @@ public partial class MainWindow
     private async Task CheckBasicAsync()
     {
         if (!IsBasicProject || !IsOpenFileBasic || _projectFilePath is null ||
-            TargetProfileSelector.SelectedItem is not MacTargetProfile profile ||
+            TargetProfileSelector.SelectedItem is not TargetProfile profile ||
             BasicTargets.Unsupported(_platform.Id, profile.Id) is not null)
         {
             ClearBasicMarkers();

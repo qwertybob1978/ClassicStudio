@@ -46,7 +46,7 @@ public sealed class HfsImageDeployerTests : IDisposable
     [RetroFact]
     public async Task BuiltAppIsCopiedIntoAnHfsImageAndCanBeReplaced()
     {
-        var project = ClassicMacProjectSerializer.Load(
+        var project = StudioProjectSerializer.Load(
             Path.Combine(AppContext.BaseDirectory, "Samples", "Notepad.cmideproj"),
             ClassicMacWidgetCatalog.CreateRegistry());
         var root = new DirectoryInfo(AppContext.BaseDirectory);

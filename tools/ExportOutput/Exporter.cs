@@ -9,12 +9,12 @@ using ClassicMacIde.Core.Platforms.Toolchains;
 
 namespace ExportOutput;
 
-internal sealed record Job(IDesignerPlatform Platform, RetroProjectTemplate Template, string Slug, IReadOnlyList<MacTargetProfile> Profiles);
+internal sealed record Job(IDesignerPlatform Platform, RetroProjectTemplate Template, string Slug, IReadOnlyList<TargetProfile> Profiles);
 
 internal static class Profiles
 {
     /// <summary>The profile an example is built for, followed by the ones to try when it does not fit that machine.</summary>
-    public static IReadOnlyList<MacTargetProfile> For(IDesignerPlatform platform, string templateId)
+    public static IReadOnlyList<TargetProfile> For(IDesignerPlatform platform, string templateId)
     {
         var all = platform.TargetProfiles;
         var preferred = platform.Id == "dos-x86"
@@ -26,7 +26,7 @@ internal static class Profiles
 
 internal static class Exporter
 {
-    public static List<string> Build(string repository, string work, string target, Job job, MacTargetProfile profile)
+    public static List<string> Build(string repository, string work, string target, Job job, TargetProfile profile)
     {
         if (Directory.Exists(work)) Directory.Delete(work, recursive: true);
         Directory.CreateDirectory(work);
@@ -36,7 +36,7 @@ internal static class Exporter
         // Only the language is needed, so the form itself (with its platform's own widgets) is not loaded.
         using var json = JsonDocument.Parse(File.ReadAllText(projectFile));
         var basic = json.RootElement.EnumerateObject().Any(property =>
-            property.Name.Equals("language", StringComparison.OrdinalIgnoreCase) && property.Value.GetString() == ClassicMacProject.BasicLanguage);
+            property.Name.Equals("language", StringComparison.OrdinalIgnoreCase) && property.Value.GetString() == StudioProject.BasicLanguage);
         var platformId = job.Platform.Id;
 
         var built = new List<string>();

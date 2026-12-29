@@ -67,8 +67,12 @@ public static class SoundImporter
                 var loopLength = sample.LoopLength > 2 ? Math.Min(sample.LoopLength, sample.Data.Length - loopStart) : 0;
                 instrument.Paula = new PaulaInstrument
                 {
-                    Sample = sample.Data, LoopStart = loopStart, LoopLength = loopLength > 2 ? loopLength : 0,
-                    Volume = Math.Clamp(sample.Volume, 0, 64), Finetune = Math.Clamp(sample.Finetune, -8, 7), BaseNote = 48,
+                    Sample = sample.Data,
+                    LoopStart = loopStart,
+                    LoopLength = loopLength > 2 ? loopLength : 0,
+                    Volume = Math.Clamp(sample.Volume, 0, 64),
+                    Finetune = Math.Clamp(sample.Finetune, -8, 7),
+                    BaseNote = 48,
                 };
             }
             else

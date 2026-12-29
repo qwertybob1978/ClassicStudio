@@ -98,7 +98,7 @@ public sealed class SplitScreenDocument
         var part = PartAt(row);
         var count = new int[16];
         for (var y = row * 8; y < row * 8 + 8; y++)
-        for (var x = column * 8; x < column * 8 + 8; x++) count[Math.Max(0, Pixel(x, y))]++;
+            for (var x = column * 8; x < column * 8 + 8; x++) count[Math.Max(0, Pixel(x, y))]++;
         var limit = part.Mode == SplitMode.Multicolor ? 4 : 2;
         var order = Enumerable.Range(0, 16).Where(c => count[c] > 0)
             .OrderByDescending(c => c == keep).ThenByDescending(c => count[c]).ThenBy(c => c).ToList();
@@ -191,19 +191,19 @@ public sealed class SplitScreenDocument
                     var ink = colors[1];
                     matrix[cell] = (byte)(ink << 4 | paper);
                     for (var line = 0; line < 8; line++)
-                    for (var bit = 0; bit < 8; bit++)
-                        if (Pixel(column * 8 + bit, row * 8 + line) == ink && ink != paper) bitmap[cell * 8 + line] |= (byte)(0x80 >> bit);
+                        for (var bit = 0; bit < 8; bit++)
+                            if (Pixel(column * 8 + bit, row * 8 + line) == ink && ink != paper) bitmap[cell * 8 + line] |= (byte)(0x80 >> bit);
                 }
                 else
                 {
                     matrix[cell] = (byte)(colors[1] << 4 | colors[2]);
                     color[cell] = (byte)colors[3];
                     for (var line = 0; line < 8; line++)
-                    for (var pair = 0; pair < 4; pair++)
-                    {
-                        var index = Math.Max(0, colors.IndexOf(Pixel(column * 8 + pair * 2, row * 8 + line)));
-                        bitmap[cell * 8 + line] |= (byte)(index << (6 - pair * 2));
-                    }
+                        for (var pair = 0; pair < 4; pair++)
+                        {
+                            var index = Math.Max(0, colors.IndexOf(Pixel(column * 8 + pair * 2, row * 8 + line)));
+                            bitmap[cell * 8 + line] |= (byte)(index << (6 - pair * 2));
+                        }
                 }
             }
         }

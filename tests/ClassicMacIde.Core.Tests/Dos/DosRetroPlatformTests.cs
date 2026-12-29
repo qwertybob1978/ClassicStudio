@@ -37,20 +37,20 @@ public sealed class DosRetroPlatformTests : IDisposable
         var output = dos.CreateProject("hello", "HelloDos", dos.TargetProfiles[0]);
         Assert.Equal("dos-x86", output.Project.PlatformId);
 
-        var json = ClassicMacProjectSerializer.Serialize(output.Project);
-        var reloaded = ClassicMacProjectSerializer.Deserialize(json, dos.CreateWidgetRegistry());
+        var json = StudioProjectSerializer.Serialize(output.Project);
+        var reloaded = StudioProjectSerializer.Deserialize(json, dos.CreateWidgetRegistry());
         Assert.Equal("dos-x86", reloaded.PlatformId);
         Assert.Equal(2, reloaded.Controls.Count);
 
         // A file without platformId (the x86Studio format) takes its platform from the profile.
         var legacy = json.Replace("\"platformId\": \"dos-x86\",", string.Empty, StringComparison.Ordinal);
         Assert.DoesNotContain("platformId", legacy, StringComparison.Ordinal);
-        Assert.Equal("dos-x86", ClassicMacProjectSerializer.Deserialize(legacy, dos.CreateWidgetRegistry()).PlatformId);
+        Assert.Equal("dos-x86", StudioProjectSerializer.Deserialize(legacy, dos.CreateWidgetRegistry()).PlatformId);
 
         // A mismatch is refused.
         var wrong = json.Replace("\"platformId\": \"dos-x86\"", "\"platformId\": \"mac\"", StringComparison.Ordinal);
         Assert.Throws<InvalidDataException>(() =>
-            ClassicMacProjectSerializer.Deserialize(wrong, dos.CreateWidgetRegistry()));
+            StudioProjectSerializer.Deserialize(wrong, dos.CreateWidgetRegistry()));
     }
 
     [Fact]
@@ -97,10 +97,10 @@ public sealed class DosRetroPlatformTests : IDisposable
     [Fact]
     public void PeekPlatformIdReadsFileOrProfile()
     {
-        Assert.Equal("dos-x86", ClassicMacProjectSerializer.PeekPlatformId("{\"platformId\":\"dos-x86\"}"));
-        Assert.Equal("dos-x86", ClassicMacProjectSerializer.PeekPlatformId("{\"targetProfileId\":\"dos-8088-hercules\"}"));
-        Assert.Equal("mac", ClassicMacProjectSerializer.PeekPlatformId("{\"targetProfileId\":\"mac-se-68k\"}"));
-        Assert.Equal("mac", ClassicMacProjectSerializer.PeekPlatformId("{}"));
+        Assert.Equal("dos-x86", StudioProjectSerializer.PeekPlatformId("{\"platformId\":\"dos-x86\"}"));
+        Assert.Equal("dos-x86", StudioProjectSerializer.PeekPlatformId("{\"targetProfileId\":\"dos-8088-hercules\"}"));
+        Assert.Equal("mac", StudioProjectSerializer.PeekPlatformId("{\"targetProfileId\":\"mac-se-68k\"}"));
+        Assert.Equal("mac", StudioProjectSerializer.PeekPlatformId("{}"));
     }
 
     [Fact]

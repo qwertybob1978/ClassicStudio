@@ -58,7 +58,7 @@ foreach (var platform in catalog.All)
 Console.WriteLine($"{jobs.Count} examples to build.");
 var failures = new ConcurrentBag<string>();
 var done = 0;
-var results = new ConcurrentBag<(Job Job, MacTargetProfile Profile, List<string> Files)>();
+var results = new ConcurrentBag<(Job Job, TargetProfile Profile, List<string> Files)>();
 Parallel.ForEach(jobs, new ParallelOptions { MaxDegreeOfParallelism = 4 }, job =>
 {
     var target = Path.Combine(output, job.Platform.Id, job.Slug);

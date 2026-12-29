@@ -14,7 +14,7 @@ public sealed class MacProjectTemplatesTests : IDisposable
     public static IEnumerable<object[]> TemplateIds() =>
         MacProjectTemplates.All.Select(t => new object[] { t.Id });
 
-    private static MacTargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
+    private static TargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
 
     [Fact]
     public void TemplateIdsAreUnique() =>
@@ -31,8 +31,8 @@ public sealed class MacProjectTemplatesTests : IDisposable
         foreach (var profile in MacTargetProfiles.All)
         {
             var output = template.Create("Sample", profile);
-            var json = ClassicMacProjectSerializer.Serialize(output.Project);
-            var loaded = ClassicMacProjectSerializer.Deserialize(json, widgets);
+            var json = StudioProjectSerializer.Serialize(output.Project);
+            var loaded = StudioProjectSerializer.Deserialize(json, widgets);
 
             Assert.Equal(profile.Id, loaded.TargetProfileId);
             Assert.NotEmpty(template.Description);

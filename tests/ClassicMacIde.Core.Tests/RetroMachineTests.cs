@@ -20,8 +20,8 @@ public sealed class RetroMachineTests : IDisposable
         {
             var data = new TheoryData<string, string>();
             foreach (var machine in RetroMachines.All)
-            foreach (var profile in machine.Profiles)
-                data.Add(machine.PlatformId, profile.Id);
+                foreach (var profile in machine.Profiles)
+                    data.Add(machine.PlatformId, profile.Id);
             return data;
         }
     }
@@ -104,7 +104,7 @@ public sealed class RetroMachineTests : IDisposable
         table.Rows[0][column] = "ZANZIBAR";
         File.WriteAllText(document, data.ToJson());
 
-        var written = platform.WriteGeneratedSources(ClassicMacProjectSerializer.Load(path, platform.CreateWidgetRegistry()), directory);
+        var written = platform.WriteGeneratedSources(StudioProjectSerializer.Load(path, platform.CreateWidgetRegistry()), directory);
 
         Assert.Contains("harbor_data.h", written);
         Assert.Contains("ZANZIBAR", File.ReadAllText(header));

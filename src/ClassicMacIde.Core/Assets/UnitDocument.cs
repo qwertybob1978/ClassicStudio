@@ -66,14 +66,14 @@ public sealed class UnitDocument
             if (sprites.Sprites.FirstOrDefault(s => s.Name == layer.Sprite) is not { Frames.Count: > 0 } sprite) continue;
             var bitmap = sprite.Frames[frame % sprite.Frames.Count];
             for (var y = 0; y < bitmap.Height; y++)
-            for (var x = 0; x < bitmap.Width; x++)
-            {
-                var targetX = x + layer.X;
-                var targetY = y + layer.Y;
-                var ink = bitmap.Get(x, y);
-                if (ink is > 0 and < 16 && targetX >= 0 && targetY >= 0 && targetX < pixels.Width && targetY < pixels.Height)
-                    pixels.Set(targetX, targetY, ink);
-            }
+                for (var x = 0; x < bitmap.Width; x++)
+                {
+                    var targetX = x + layer.X;
+                    var targetY = y + layer.Y;
+                    var ink = bitmap.Get(x, y);
+                    if (ink is > 0 and < 16 && targetX >= 0 && targetY >= 0 && targetX < pixels.Width && targetY < pixels.Height)
+                        pixels.Set(targetX, targetY, ink);
+                }
         }
         return pixels;
     }

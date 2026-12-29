@@ -58,7 +58,7 @@ public partial class MainWindow
 
         var name = Path.GetFileNameWithoutExtension(_projectFilePath);
         ProjectNameText.Text = name;
-        var profile = (TargetProfileSelector.SelectedItem as MacTargetProfile)?.DisplayName;
+        var profile = (TargetProfileSelector.SelectedItem as TargetProfile)?.DisplayName;
         var root = ProjectNode(profile is null ? name : $"{name} ({profile})", "root");
         root.Tag = new ProjectTreeTarget("project", _projectFilePath);
 

@@ -154,9 +154,9 @@ public partial class MainWindow
             var rect = CellRectangle(_strokeStart, end);
             var value = PaintValue();
             for (var y = (int)rect.Top; y < rect.Bottom; y++)
-            for (var x = (int)rect.Left; x < rect.Right; x++)
-                if (_strokeTool == LevelTool.FilledRectangle || x == rect.Left || x + 1 == rect.Right || y == rect.Top || y + 1 == rect.Bottom)
-                    target[y * Level.Width + x] = value;
+                for (var x = (int)rect.Left; x < rect.Right; x++)
+                    if (_strokeTool == LevelTool.FilledRectangle || x == rect.Left || x + 1 == rect.Right || y == rect.Top || y + 1 == rect.Bottom)
+                        target[y * Level.Width + x] = value;
         }
         if (_strokeTool == LevelTool.Move && LevelView.Selection is Rect selected && LevelLayer(false).Length != 0)
         {
@@ -273,8 +273,8 @@ public partial class MainWindow
         _levelClipboard = new byte[original.Length];
         _clipboardWidth = rotate ? h : w;
         for (var y = 0; y < h; y++)
-        for (var x = 0; x < w; x++)
-            _levelClipboard[rotate ? x * h + h - 1 - y : y * w + w - 1 - x] = original[y * w + x];
+            for (var x = 0; x < w; x++)
+                _levelClipboard[rotate ? x * h + h - 1 - y : y * w + w - 1 - x] = original[y * w + x];
         if (rotate) LevelView.Selection = new Rect(selection.X, selection.Y, h, w);
         PasteLevelCells(selection.TopLeft, commit: false);
         CommitLevelEdit(before);
@@ -288,12 +288,12 @@ public partial class MainWindow
         var layer = LevelLayer(true);
         var count = Math.Min(_clipboardWidth, Level.Width - (int)at.X);
         for (var y = 0; y < _levelClipboard.Length / _clipboardWidth && y + at.Y < Level.Height; y++)
-        for (var x = 0; x < count; x++)
-        {
-            var value = _levelClipboard[y * _clipboardWidth + x];
-            if (EditLayer == 2 || value < Level.Tiles.Count || EditLayer == 1 && value == 255)
-                layer[((int)at.Y + y) * Level.Width + (int)at.X + x] = value;
-        }
+            for (var x = 0; x < count; x++)
+            {
+                var value = _levelClipboard[y * _clipboardWidth + x];
+                if (EditLayer == 2 || value < Level.Tiles.Count || EditLayer == 1 && value == 255)
+                    layer[((int)at.Y + y) * Level.Width + (int)at.X + x] = value;
+            }
         if (before is not null) CommitLevelEdit(before);
     }
 

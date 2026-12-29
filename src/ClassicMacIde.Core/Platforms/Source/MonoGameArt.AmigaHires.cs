@@ -60,7 +60,7 @@ internal static partial class MonoGameArt
             var image = sprite.AddFrame();
             if (!picture.Sprite && background != 0)
                 for (var y = 0; y < image.Height; y++)
-                for (var x = 0; x < image.Width; x++) image.Set(x, y, background);
+                    for (var x = 0; x < image.Width; x++) image.Set(x, y, background);
             var last = 15;
             Draw(image, picture, HiresCell, HiresCell, (index, black) =>
             {

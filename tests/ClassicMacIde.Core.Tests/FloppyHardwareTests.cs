@@ -40,7 +40,8 @@ public sealed class FloppyHardwareTests : IDisposable
     {
         var options = new FloppyHardwareSettings
         {
-            GreaseweazleDrive = "B", GreaseweazleDensitySelect = "H",
+            GreaseweazleDrive = "B",
+            GreaseweazleDensitySelect = "H",
             GreaseweazleDriveTypes = new Dictionary<string, FloppyDriveType>
             {
                 ["A"] = FloppyDriveType.ThreeAndHalfHd,
@@ -134,7 +135,8 @@ public sealed class FloppyHardwareTests : IDisposable
         File.WriteAllText(Tool("d64copy.exe"), "");
         var resolver = new ToolDirectoryResolver(new Dictionary<string, string>
         {
-            ["greaseweazle"] = _root.FullName, ["opencbm"] = _root.FullName,
+            ["greaseweazle"] = _root.FullName,
+            ["opencbm"] = _root.FullName,
         }, _ => null);
         Assert.Equal(Tool("gw.exe"), FloppyHardware.Locate(FloppyWriter.Greaseweazle, ProjectDiskImage.Dos, resolver));
         Assert.Equal(Tool("d64copy.exe"), FloppyHardware.Locate(FloppyWriter.Xum1541, ProjectDiskImage.Commodore, resolver));
@@ -150,11 +152,15 @@ public sealed class FloppyHardwareTests : IDisposable
         {
             FloppyHardware = new()
             {
-                GreaseweazlePort = " COM8 ", GreaseweazleRetries = 20, CommodoreDevice = 7,
-                CommodoreVerify = false, CommodoreTransfer = "unknown",
+                GreaseweazlePort = " COM8 ",
+                GreaseweazleRetries = 20,
+                CommodoreDevice = 7,
+                CommodoreVerify = false,
+                CommodoreTransfer = "unknown",
                 GreaseweazleDriveTypes = new Dictionary<string, FloppyDriveType>
                 {
-                    ["A"] = FloppyDriveType.ThreeAndHalfHd, ["F"] = FloppyDriveType.ThreeAndHalfDd,
+                    ["A"] = FloppyDriveType.ThreeAndHalfHd,
+                    ["F"] = FloppyDriveType.ThreeAndHalfDd,
                 },
             },
         });

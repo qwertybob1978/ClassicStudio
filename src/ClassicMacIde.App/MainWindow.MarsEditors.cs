@@ -34,7 +34,8 @@ public partial class MainWindow
         _techGraph.GraphChanged += (_, graph) => ApplyTechGraph(graph);
         _techTab = new TabItem
         {
-            Header = "Tech", Visibility = Visibility.Collapsed,
+            Header = "Tech",
+            Visibility = Visibility.Collapsed,
             Content = AssetEditorLayout(MarsEditorSplit(_techGraph, _techInspector), _techStatus,
                 GameButton("Load", (_, _) => AssetEditorAction(_techStatus, () => { if (PickAsset("Tech trees", TechDocument.FileExtension) is { } path) OpenTech(path); })),
                 GameButton("Save", (_, _) => AssetEditorAction(_techStatus, () => SaveEditorAsset("mars", TechDocument.FileExtension, ref _techPath, _tech.ToJson(), _techStatus))),
@@ -64,7 +65,8 @@ public partial class MainWindow
         center.Children.Add(art);
         _unitTab = new TabItem
         {
-            Header = "Unit", Visibility = Visibility.Collapsed,
+            Header = "Unit",
+            Visibility = Visibility.Collapsed,
             Content = AssetEditorLayout(MarsEditorSplit(center, _unitInspector), _unitStatus,
                 GameButton("Load", (_, _) => AssetEditorAction(_unitStatus, () => { if (PickAsset("Unit documents", UnitDocument.FileExtension) is { } path) OpenUnit(path); })),
                 GameButton("Save", (_, _) => AssetEditorAction(_unitStatus, () => SaveEditorAsset("mars", UnitDocument.FileExtension, ref _unitPath, _unit.ToJson(), _unitStatus))),
@@ -246,8 +248,13 @@ public partial class MainWindow
         AssetEditorAction(_unitStatus, () =>
         {
             var choices = MarsSpriteSource()?.Sprites.Where(s => s.Tile is null).Select(s => s.Name).ToArray() ?? [];
-            layers.Columns[0] = new DataGridComboBoxColumn { Header = "Sprite", ItemsSource = choices,
-                SelectedItemBinding = AssetBinding(nameof(UnitLayer.Sprite)), Width = new(3, DataGridLengthUnitType.Star) };
+            layers.Columns[0] = new DataGridComboBoxColumn
+            {
+                Header = "Sprite",
+                ItemsSource = choices,
+                SelectedItemBinding = AssetBinding(nameof(UnitLayer.Sprite)),
+                Width = new(3, DataGridLengthUnitType.Star)
+            };
             _unitInspector.Children.Add(GameButton("Add layer", (_, _) =>
             {
                 if (unit.Layers.Count >= 8 || choices.Length == 0) return;
@@ -279,17 +286,17 @@ public partial class MainWindow
         var stride = bitmap.Width * 4;
         var pixels = new byte[stride * bitmap.Height];
         for (var y = 0; y < bitmap.Height; y++)
-        for (var x = 0; x < bitmap.Width; x++)
-        {
-            var ink = bitmap.Get(x, y);
-            if (ink == 0 || ink >= sprites.Palette.Count) continue;
-            var color = sprites.Palette[ink];
-            var offset = y * stride + x * 4;
-            pixels[offset] = color.Blue;
-            pixels[offset + 1] = color.Green;
-            pixels[offset + 2] = color.Red;
-            pixels[offset + 3] = 255;
-        }
+            for (var x = 0; x < bitmap.Width; x++)
+            {
+                var ink = bitmap.Get(x, y);
+                if (ink == 0 || ink >= sprites.Palette.Count) continue;
+                var color = sprites.Palette[ink];
+                var offset = y * stride + x * 4;
+                pixels[offset] = color.Blue;
+                pixels[offset + 1] = color.Green;
+                pixels[offset + 2] = color.Red;
+                pixels[offset + 3] = 255;
+            }
         _unitImage.Source = BitmapSource.Create(bitmap.Width, bitmap.Height, 96, 96, PixelFormats.Bgra32, null, pixels, stride);
     });
 }

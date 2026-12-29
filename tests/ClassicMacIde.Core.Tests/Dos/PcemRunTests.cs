@@ -15,7 +15,7 @@ public sealed class PcemRunTests : IDisposable
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
-    private static MacTargetProfile Profile(string id) => FreeRTOSx86TargetProfiles.Hardware.First(profile => profile.Id == id);
+    private static TargetProfile Profile(string id) => FreeRTOSx86TargetProfiles.Hardware.First(profile => profile.Id == id);
 
     private string Write(string relative, byte[] data)
     {

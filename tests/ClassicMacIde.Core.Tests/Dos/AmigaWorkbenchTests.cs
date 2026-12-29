@@ -9,7 +9,7 @@ public sealed class AmigaWorkbenchTests
 {
     private static readonly SourceRetroPlatform Platform = SourceRetroPlatform.CreateAmiga();
 
-    private static MacTemplateOutput Create(string profileId, string templateId) =>
+    private static TemplateOutput Create(string profileId, string templateId) =>
         Platform.CreateProject(templateId, "Demo", Platform.TargetProfiles.Single(item => item.Id == profileId));
 
     private static IReadOnlyList<string> Offered(string hardwareId)
@@ -138,7 +138,7 @@ public sealed class AmigaWorkbenchTests
             var frame = set.Sprites[0].Frames[0];
             frame.Set(0, 0, frame.Get(0, 0) == 2 ? 3 : 2);
             File.WriteAllText(art, set.ToJson());
-            Platform.WriteGeneratedSources(Core.ClassicMacProjectSerializer.Load(project, Platform.CreateWidgetRegistry()), directory);
+            Platform.WriteGeneratedSources(Core.StudioProjectSerializer.Load(project, Platform.CreateWidgetRegistry()), directory);
             Assert.NotEqual(before, File.ReadAllText(header));
         }
         finally

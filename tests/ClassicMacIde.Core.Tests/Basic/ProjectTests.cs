@@ -28,7 +28,7 @@ public sealed class ProjectTests : IDisposable
         Assert.Equal(["main.bas"], Directory.GetFiles(Path.Combine(directory, "src")).Select(Path.GetFileName));
         Assert.All(["docs", "build"], folder => Assert.True(Directory.Exists(Path.Combine(directory, folder)), folder));
         Assert.Contains("\"language\": \"retrobasic\"", File.ReadAllText(path));
-        Assert.Equal(ClassicMacProject.BasicLanguage, ClassicMacProjectSerializer.Load(path, new DesignerWidgetRegistry([])).Language);
+        Assert.Equal(StudioProject.BasicLanguage, StudioProjectSerializer.Load(path, new DesignerWidgetRegistry([])).Language);
         Assert.StartsWith("' " + LicenseHeader.ProductLine, File.ReadAllText(Path.Combine(directory, "src", "main.bas")));
     }
 

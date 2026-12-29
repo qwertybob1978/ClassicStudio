@@ -24,13 +24,13 @@ public sealed class GameBoyPlatformTests : IDisposable
         {
             var data = new TheoryData<string, string>();
             foreach (var profile in new[] { "gb", "gbc" })
-            foreach (var template in Games.Prepend("text-screen"))
-                data.Add(profile, template);
+                foreach (var template in Games.Prepend("text-screen"))
+                    data.Add(profile, template);
             return data;
         }
     }
 
-    private static MacTargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
+    private static TargetProfile Profile(string id) => TargetProfileCatalog.Find(id)!;
 
     private string CreateProject(string profileId, string template) =>
         GameWorkspace.CreateProject(DesignerPlatforms.For("gameboy"), template, Profile(profileId), Path.Combine(_root.FullName, "My Game.cmideproj"));
@@ -83,7 +83,7 @@ public sealed class GameBoyPlatformTests : IDisposable
         set.Sprites[0].Frames[0].Set(0, 0, 3);
         File.WriteAllText(path, set.ToJson());
 
-        var written = DesignerPlatforms.For("gameboy").WriteGeneratedSources(ClassicMacProjectSerializer.Load(project, DesignerPlatforms.For("gameboy").CreateWidgetRegistry()), _root.FullName);
+        var written = DesignerPlatforms.For("gameboy").WriteGeneratedSources(StudioProjectSerializer.Load(project, DesignerPlatforms.For("gameboy").CreateWidgetRegistry()), _root.FullName);
 
         Assert.Contains("gb_art.c", written);
         Assert.NotEqual(before, File.ReadAllText(art));

@@ -56,7 +56,9 @@ public sealed class SoundTutorialProjectTests
             {
                 var info = new System.Diagnostics.ProcessStartInfo(step.FileName)
                 {
-                    WorkingDirectory = step.WorkingDirectory, RedirectStandardOutput = true, RedirectStandardError = true,
+                    WorkingDirectory = step.WorkingDirectory,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
                 };
                 foreach (var argument in step.Arguments) { info.ArgumentList.Add(argument); }
                 foreach (var (key, value) in step.Environment ?? new Dictionary<string, string>()) { info.Environment[key] = value; }

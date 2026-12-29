@@ -7,7 +7,9 @@ public sealed class VideoRecordingTests
 {
     private static VideoRecordingRequest Request(string program = @"C:\work\build\TRACKER.EXE") => new()
     {
-        ProgramPath = program, OutputPath = @"C:\videos\song.mp4", Seconds = 204,
+        ProgramPath = program,
+        OutputPath = @"C:\videos\song.mp4",
+        Seconds = 204,
     };
 
     [Fact]

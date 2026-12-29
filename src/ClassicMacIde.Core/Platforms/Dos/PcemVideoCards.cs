@@ -178,10 +178,10 @@ public static partial class PcemVideoCards
     }
 
     /// <summary>Target profiles for every card and mode that the hand-made FreeRTOS profiles do not already cover.</summary>
-    public static IReadOnlyList<MacTargetProfile> CreateTargetProfiles(IEnumerable<MacTargetProfile> existing)
+    public static IReadOnlyList<TargetProfile> CreateTargetProfiles(IEnumerable<TargetProfile> existing)
     {
         var known = existing.Select(profile => (profile.GraphicsBackendId, profile.ScreenWidth, profile.ScreenHeight, profile.ColorDepthBits)).ToHashSet();
-        var profiles = new List<MacTargetProfile>();
+        var profiles = new List<TargetProfile>();
         foreach (var card in All)
         {
             var palettes = card.Id is "compaq_cga" or "plantronics" ? 2 : 1;
@@ -200,7 +200,7 @@ public static partial class PcemVideoCards
                         ? MacArchitecture.Intel8088
                         : MacArchitecture.Intel80386;
                     var colors = mode.BitsPerPixel == 1 ? "1-bit" : $"{mode.BitsPerPixel}-bit";
-                    profiles.Add(new MacTargetProfile(
+                    profiles.Add(new TargetProfile(
                         $"dos-pcem-{card.Id}-{mode.Width}x{mode.Height}x{mode.BitsPerPixel}{suffix}",
                         $"DOS — {card.Name} ({(card.Bus == PcemBus.Isa ? "ISA" : "VLB/PCI")}) {mode.Width} × {mode.Height}, {colors} ({mode.Label})",
                         architecture,

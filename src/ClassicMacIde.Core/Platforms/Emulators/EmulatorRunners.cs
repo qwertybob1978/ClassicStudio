@@ -10,7 +10,7 @@ public sealed record EmulatorLaunch(
 public sealed record EmulatorRunRequest(
     string ProjectDirectory,
     string ProgramPath,
-    MacTargetProfile Profile,
+    TargetProfile Profile,
     string? SystemDiskPath = null,
     string? SoundCardId = null,
     Dos.DosMouseDriver? MouseDriver = null,
@@ -29,7 +29,7 @@ public interface IEmulatorRunner
     string? Locate(string repositoryRoot, Func<string, string?>? environment = null);
 
     /// <summary>Whether this emulator can run the given hardware profile.</summary>
-    bool Supports(MacTargetProfile profile);
+    bool Supports(TargetProfile profile);
 
     EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request);
 }
@@ -61,7 +61,7 @@ public sealed class DosboxXRunner : IEmulatorRunner
         return null;
     }
 
-    public bool Supports(MacTargetProfile profile) =>
+    public bool Supports(TargetProfile profile) =>
         (profile.PlatformId == PlatformId && profile.Architecture == MacArchitecture.Intel8088) ||
         profile.PlatformId == Dos.DosDesktopRetroPlatform.PlatformId;
 
@@ -78,7 +78,7 @@ public sealed class DosboxXRunner : IEmulatorRunner
     }
 
     /// <summary>The DOSBox-X configuration for a profile (machine type, slow XT-class CPU, program autostart).</summary>
-    public static string CreateConfig(MacTargetProfile profile, string programName, string? soundCardId = null, Dos.DosMouseDriver? mouseDriver = null,
+    public static string CreateConfig(TargetProfile profile, string programName, string? soundCardId = null, Dos.DosMouseDriver? mouseDriver = null,
         Dos.DosCompilerOptions? compiler = null)
     {
         compiler ??= Dos.DosCompilerOptions.DefaultsFor(Dos.PcemInstall.DisplayBackendFor(profile));
@@ -177,7 +177,7 @@ public sealed class PcemRunner : IEmulatorRunner
         return null;
     }
 
-    public bool Supports(MacTargetProfile profile) =>
+    public bool Supports(TargetProfile profile) =>
         profile.PlatformId == PlatformId || profile.PlatformId == Dos.DosDesktopRetroPlatform.PlatformId;
 
     /// <summary>
@@ -318,7 +318,7 @@ public sealed class Box86Runner : IEmulatorRunner
         return File.Exists(local) ? local : null;
     }
 
-    public bool Supports(MacTargetProfile profile) =>
+    public bool Supports(TargetProfile profile) =>
         (profile.PlatformId == PlatformId || profile.PlatformId == Dos.DosDesktopRetroPlatform.PlatformId) &&
         profile.GraphicsBackendId == "compaq";
 
@@ -415,7 +415,7 @@ public static class EmulatorRunners
         new ViceRunner(Source.ClassicComputers.Vic20Id), new AltirraRunner(), new FuseRunner(), new HatariRunner(), new ArcEmRunner(), new RpcEmuRunner(), new OpenMsxRunner(), new MesenRunner(), new MesenRunner(Source.Sega.SmsId), new MesenRunner(Source.Sega.GameGearId), new SameBoyRunner(), new RetroArchRunner(), new BlastEmRunner(),
         .. Source.RetroMachines.All.Select(machine => new MachineRunner(machine))];
 
-    public static IEmulatorRunner? For(MacTargetProfile profile) => All.FirstOrDefault(runner => runner.Supports(profile));
+    public static IEmulatorRunner? For(TargetProfile profile) => All.FirstOrDefault(runner => runner.Supports(profile));
 }
 
 /// <summary>VICE: Commodore 64 (x64sc), Commodore 128 (x128) and VIC-20 (xvic) emulation; programs start with autostart.</summary>
@@ -455,7 +455,7 @@ public sealed class ViceRunner : IEmulatorRunner
         return candidates.FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(candidate) && File.Exists(candidate));
     }
 
-    public bool Supports(MacTargetProfile profile)
+    public bool Supports(TargetProfile profile)
     {
         if (profile.PlatformId == "c64" && Source.Petwin.C128Native.IsNative(profile.Id))
         {
@@ -552,7 +552,7 @@ public sealed class AppleWinRunner : IEmulatorRunner
         return null;
     }
 
-    public bool Supports(MacTargetProfile profile) => profile.PlatformId == PlatformId;
+    public bool Supports(TargetProfile profile) => profile.PlatformId == PlatformId;
 
     /// <summary>Runs the disk image given as <see cref="EmulatorRunRequest.ProgramPath"/> in drive 1.</summary>
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request)
@@ -619,7 +619,7 @@ public sealed class WinUaeRunner : IEmulatorRunner
         return Directory.Exists(Path.Combine(system, "Libs")) && Directory.Exists(Path.Combine(system, "C")) ? system : null;
     }
 
-    public bool Supports(MacTargetProfile profile) =>
+    public bool Supports(TargetProfile profile) =>
         profile.PlatformId == PlatformId || profile.PlatformId == AmigaPanelsPlatform.PlatformId;
 
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request)

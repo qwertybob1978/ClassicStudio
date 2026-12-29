@@ -72,7 +72,7 @@ public static class DesktopEditions
     }
 
     /// <summary>Creates the windowed project of a platform: the normal project with its backend exchanged.</summary>
-    internal static MacTemplateOutput Create(SourceRetroPlatform platform, string templateId, string projectName, MacTargetProfile profile)
+    internal static TemplateOutput Create(SourceRetroPlatform platform, string templateId, string projectName, TargetProfile profile)
     {
         var baseId = BaseTemplate(templateId);
         if (baseId == WordProcessorTemplate.TemplateId || SpreadsheetApp.IsSpreadsheet(baseId))
@@ -80,11 +80,16 @@ public static class DesktopEditions
             var framed = !profile.IsFullScreen; // a full-screen profile's form has no title bar or boxes
             var form = new MacFormProperties
             {
-                Width = profile.ScreenWidth, Height = profile.ScreenHeight, ShowTitleBar = framed, Resizable = framed,
-                HasCloseBox = framed, HasZoomBox = framed, Movable = framed,
+                Width = profile.ScreenWidth,
+                Height = profile.ScreenHeight,
+                ShowTitleBar = framed,
+                Resizable = framed,
+                HasCloseBox = framed,
+                HasZoomBox = framed,
+                Movable = framed,
             };
-            var project = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, platform.Id);
-            return new MacTemplateOutput(project, Application(platform.Id, baseId));
+            var project = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, platform.Id);
+            return new TemplateOutput(project, Application(platform.Id, baseId));
         }
 
         var colour = platform.Id == AtariSt.Id ? ColourProfile(profile.Id) : profile.Id;
@@ -95,10 +100,10 @@ public static class DesktopEditions
         var windowed = output.Project;
         if (colour != profile.Id)
         {
-            windowed = new ClassicMacProject(projectName, profile.Id, windowed.FormTitle, [], "MainForm", null, windowed.FormProperties, null, platform.Id);
+            windowed = new StudioProject(projectName, profile.Id, windowed.FormTitle, [], "MainForm", null, windowed.FormProperties, null, platform.Id);
         }
 
-        return new MacTemplateOutput(windowed, files);
+        return new TemplateOutput(windowed, files);
     }
 
     private static void ExchangeBackend(string platformId, Dictionary<string, string> files)

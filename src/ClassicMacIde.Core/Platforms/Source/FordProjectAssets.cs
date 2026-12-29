@@ -111,11 +111,11 @@ internal static class FordProjectAssets
         {
             var rows = new int[8];
             for (var y = 0; y < 8; y++)
-            for (var x = 0; x < 8; x++)
-            {
-                if (frame.Get(tile % 3 * 8 + x, tile / 3 * 8 + y) != 0)
-                    rows[y] |= 128 >> x;
-            }
+                for (var x = 0; x < 8; x++)
+                {
+                    if (frame.Get(tile % 3 * 8 + x, tile / 3 * 8 + y) != 0)
+                        rows[y] |= 128 >> x;
+                }
             tiles.AppendLine($"    {{ {string.Join(", ", rows)} }},");
         }
         return tiles.AppendLine("};").ToString();

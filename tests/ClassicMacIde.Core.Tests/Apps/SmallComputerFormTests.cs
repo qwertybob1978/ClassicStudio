@@ -26,7 +26,7 @@ public sealed class SmallComputerFormTests : IDisposable
         var projectFile = GameWorkspace.CreateProject(platform, PetwinFormSupport.FormTemplateId, profile,
             Path.Combine(_root.FullName, "Form.cmideproj"));
         var source = Path.Combine(_root.FullName, "src");
-        var project = ClassicMacProjectSerializer.Load(projectFile, platform.CreateWidgetRegistry());
+        var project = StudioProjectSerializer.Load(projectFile, platform.CreateWidgetRegistry());
 
         Assert.NotEmpty(project.Controls);
         Assert.All(project.Controls, control =>

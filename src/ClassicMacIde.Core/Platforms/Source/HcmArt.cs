@@ -55,7 +55,7 @@ internal static class HcmArt
     {
         var image = new RgbImage(sprite.Width, sprite.Height);
         for (var y = 0; y < sprite.Height; y++)
-        for (var x = 0; x < sprite.Width; x++) image.Set(x, y, master.Palette[sprite.Frames[0].Get(x, y)]);
+            for (var x = 0; x < sprite.Width; x++) image.Set(x, y, master.Palette[sprite.Frames[0].Get(x, y)]);
         return image;
     }
 
@@ -130,7 +130,7 @@ internal static class HcmArt
             var half = PhotoArt.ToC64Multicolour(PhotoArt.Resize(masked, 24, 24), Logical);
             var pixels = new byte[48 * 24];
             for (var y = 0; y < 24; y++)
-            for (var x = 0; x < 48; x++) pixels[y * 48 + x] = half[y * 24 + x / 2];
+                for (var x = 0; x < 48; x++) pixels[y * 48 + x] = half[y * 24 + x / 2];
             pictures.Add((names[i], 48, 24, pixels));
         }
 
@@ -171,24 +171,24 @@ internal static class HcmArt
         {
             var packed = new List<byte>();
             for (var ty = 0; ty < height; ty += 8)
-            for (var tx = 0; tx < width; tx += 8)
-            for (var row = 0; row < 8; row++)
-            {
-                if (bits == 1)
-                {
-                    var value = 0;
-                    for (var col = 0; col < 8; col++) value = value << 1 | pixels[(ty + row) * width + tx + col];
-                    packed.Add((byte)value);
-                }
-                else if (bits == 4)
-                {
-                    for (var col = 0; col < 8; col += 2) packed.Add((byte)(pixels[(ty + row) * width + tx + col] << 4 | pixels[(ty + row) * width + tx + col + 1]));
-                }
-                else
-                {
-                    for (var col = 0; col < 8; col++) packed.Add(pixels[(ty + row) * width + tx + col]);
-                }
-            }
+                for (var tx = 0; tx < width; tx += 8)
+                    for (var row = 0; row < 8; row++)
+                    {
+                        if (bits == 1)
+                        {
+                            var value = 0;
+                            for (var col = 0; col < 8; col++) value = value << 1 | pixels[(ty + row) * width + tx + col];
+                            packed.Add((byte)value);
+                        }
+                        else if (bits == 4)
+                        {
+                            for (var col = 0; col < 8; col += 2) packed.Add((byte)(pixels[(ty + row) * width + tx + col] << 4 | pixels[(ty + row) * width + tx + col + 1]));
+                        }
+                        else
+                        {
+                            for (var col = 0; col < 8; col++) packed.Add(pixels[(ty + row) * width + tx + col]);
+                        }
+                    }
 
             text.Append("static ").Append(AssetExporters.ToCArray("hcm_art_" + name, packed)
                 .Replace("const unsigned char ", "const unsigned char HCM_ART_STORAGE ", StringComparison.Ordinal));

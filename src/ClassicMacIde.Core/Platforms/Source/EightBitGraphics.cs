@@ -33,9 +33,9 @@ public static class C64Graphics
     ];
 
     /// <summary>Profile ids for every model and mode, except the hand-made <c>c64-pal</c> (6569, standard text).</summary>
-    public static IReadOnlyList<MacTargetProfile> CreateTargetProfiles()
+    public static IReadOnlyList<TargetProfile> CreateTargetProfiles()
     {
-        var profiles = new List<MacTargetProfile>();
+        var profiles = new List<TargetProfile>();
         foreach (var model in VicModels)
         {
             foreach (var mode in Modes)
@@ -45,7 +45,7 @@ public static class C64Graphics
                     continue;
                 }
 
-                profiles.Add(new MacTargetProfile(
+                profiles.Add(new TargetProfile(
                     $"c64-vic{model.Id}-{mode.Id}",
                     $"{model.Machines} ({model.Chip}, {model.Region}) — {mode.Label}",
                     MacArchitecture.Mos6502, mode.Width, mode.Height, mode.Bits == 1 ? DisplayColorMode.Monochrome : DisplayColorMode.Color, mode.Bits,
@@ -71,7 +71,7 @@ public static class C64Graphics
             : null;
     }
 
-    public static IReadOnlyList<RetroPlatformVersion> CreateVersions(IReadOnlyList<MacTargetProfile> profiles) =>
+    public static IReadOnlyList<RetroPlatformVersion> CreateVersions(IReadOnlyList<TargetProfile> profiles) =>
         VicModels.Select(model => new RetroPlatformVersion(
             "c64-vic" + model.Id,
             $"{model.Machines}: {model.Chip} ({model.Region})",
@@ -135,9 +135,9 @@ public static class AppleGraphics
     };
 
     /// <summary>Profiles for every machine and mode except the hand-made <c>apple-iie</c> (enhanced //e, Hi-Res).</summary>
-    public static IReadOnlyList<MacTargetProfile> CreateTargetProfiles()
+    public static IReadOnlyList<TargetProfile> CreateTargetProfiles()
     {
-        var profiles = new List<MacTargetProfile>();
+        var profiles = new List<TargetProfile>();
         foreach (var machine in Machines)
         {
             foreach (var mode in Modes.Where(mode => Supports(machine, mode)))
@@ -147,7 +147,7 @@ public static class AppleGraphics
                     continue;
                 }
 
-                profiles.Add(new MacTargetProfile(
+                profiles.Add(new TargetProfile(
                     $"apple-{machine.Id}-{mode.Id}",
                     $"{machine.Name} — {mode.Label}",
                     MacArchitecture.Mos6502, mode.Width, mode.Height, mode.Bits == 1 ? DisplayColorMode.Monochrome : DisplayColorMode.Color, mode.Bits,
@@ -167,7 +167,7 @@ public static class AppleGraphics
                 .FirstOrDefault(machine => profileId.StartsWith("apple-" + machine.Id + "-", StringComparison.Ordinal))
               ?? Machines.Single(machine => machine.Id == "iiee");
 
-    public static IReadOnlyList<RetroPlatformVersion> CreateVersions(IReadOnlyList<MacTargetProfile> profiles) =>
+    public static IReadOnlyList<RetroPlatformVersion> CreateVersions(IReadOnlyList<TargetProfile> profiles) =>
         Machines.Select(machine => new RetroPlatformVersion(
             "apple-" + machine.Id,
             machine.Name,
@@ -215,9 +215,9 @@ public static class C128Graphics
         yield return new("vicetext", "VIC-IIe 40-column 320 x 200", 320, 200, 4, true);
     }
 
-    public static IReadOnlyList<MacTargetProfile> CreateTargetProfiles()
+    public static IReadOnlyList<TargetProfile> CreateTargetProfiles()
     {
-        var profiles = new List<MacTargetProfile>();
+        var profiles = new List<TargetProfile>();
         foreach (var hardware in Hardware)
         {
             foreach (var region in Regions)
@@ -229,7 +229,7 @@ public static class C128Graphics
                         continue;   // the hand-made c128-cpm profile
                     }
 
-                    profiles.Add(new MacTargetProfile(
+                    profiles.Add(new TargetProfile(
                         $"c128-{hardware.Id}-{region}-{mode.Id}",
                         $"{hardware.Name}, {region.ToUpperInvariant()} — {mode.Label}",
                         MacArchitecture.Z80, mode.Width, mode.Height,
@@ -263,7 +263,7 @@ public static class C128Graphics
         return options;
     }
 
-    public static IReadOnlyList<RetroPlatformVersion> CreateVersions(IReadOnlyList<MacTargetProfile> profiles) =>
+    public static IReadOnlyList<RetroPlatformVersion> CreateVersions(IReadOnlyList<TargetProfile> profiles) =>
         Hardware.Select(hardware =>
         {
             var key = "c128-" + hardware.Id + "-";

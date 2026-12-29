@@ -64,7 +64,9 @@ public sealed class AssistantSettingsWindow : Window
         Add("Base URL (OpenAI and compatible)", _baseUrl, new TextBlock
         {
             Text = "HTTPS, or HTTP to this machine or your own network (for example http://127.0.0.1:11434/v1 for Ollama).",
-            Opacity = 0.7, FontSize = 11, TextWrapping = TextWrapping.Wrap,
+            Opacity = 0.7,
+            FontSize = 11,
+            TextWrapping = TextWrapping.Wrap,
         });
         Add("API key", _key, _keyStatus);
         panel.Children.Add(_forget);

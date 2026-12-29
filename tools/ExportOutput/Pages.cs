@@ -11,7 +11,7 @@ internal static class Pages
 {
     private const string NoPicture = "<!-- no capture -->";
 
-    public static void WriteExample(string repository, string folder, Job job, MacTargetProfile profile, List<string> files)
+    public static void WriteExample(string repository, string folder, Job job, TargetProfile profile, List<string> files)
     {
         var picture = FindPicture(repository, job.Platform.Id, job.Template.Id, job.Slug);
         var title = job.Template.DisplayName;
@@ -122,7 +122,8 @@ internal static class Pages
     private static void Centre(DrawingContext drawing, string text, double size, double y, int width)
     {
         var formatted = new FormattedText(text, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface("Consolas"), size, Brushes.LimeGreen, 1.0) { MaxTextWidth = width - 20, TextAlignment = TextAlignment.Center };
+            new Typeface("Consolas"), size, Brushes.LimeGreen, 1.0)
+        { MaxTextWidth = width - 20, TextAlignment = TextAlignment.Center };
         drawing.DrawText(formatted, new Point(10, y));
     }
 

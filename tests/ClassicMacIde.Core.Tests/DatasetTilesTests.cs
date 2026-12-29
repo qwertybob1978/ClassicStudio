@@ -16,7 +16,9 @@ public sealed class DatasetTilesTests
         two.Tile = new("Water", Hazard: true);
         var level = new LevelDocument
         {
-            Width = 3, Height = 1, Cells = [0, 1, 2],
+            Width = 3,
+            Height = 1,
+            Cells = [0, 1, 2],
             Tiles = [new("floor", 32, 0), new("water", 87, 1), new("wall", 35, 2)],
         };
         var firstMove = DatasetTiles.Move(data, 2, 0);

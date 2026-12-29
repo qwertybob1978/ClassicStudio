@@ -161,7 +161,7 @@ public static partial class MacFormCodeGenerator
         """;
 
     public static GeneratedMacForm Generate(
-        MacTargetProfile profile,
+        TargetProfile profile,
         string appName,
         string formTitle,
         IReadOnlyList<DesignerControl> controls) =>
@@ -175,7 +175,7 @@ public static partial class MacFormCodeGenerator
 
     /// <summary>Generates a Macintosh application form using the supplied widget catalog.</summary>
     public static GeneratedMacForm Generate(
-        MacTargetProfile profile,
+        TargetProfile profile,
         string appName,
         string formTitle,
         IReadOnlyList<DesignerControl> controls,
@@ -184,7 +184,7 @@ public static partial class MacFormCodeGenerator
 
     /// <summary>Generates a form with the requested C type name for its main dialog handle.</summary>
     public static GeneratedMacForm Generate(
-        MacTargetProfile profile,
+        TargetProfile profile,
         string appName,
         string formTitle,
         string formTypeName,
@@ -411,7 +411,7 @@ public static partial class MacFormCodeGenerator
         """;
 
     private static string GenerateCSource(
-        MacTargetProfile profile,
+        TargetProfile profile,
         string formTitle,
         string formTypeName,
         IReadOnlyList<DesignerControl> controls,
@@ -1204,7 +1204,7 @@ public static partial class MacFormCodeGenerator
 
     private static void AppendCompletionMarkerFunction(
         StringBuilder source,
-        MacTargetProfile profile,
+        TargetProfile profile,
         MacFormProperties formProperties)
     {
         var dialogClientWidth = formProperties.GetClientWidth(profile) + 2;
@@ -1248,7 +1248,7 @@ public static partial class MacFormCodeGenerator
 
     private static void AppendFormWindowEventHandling(
         StringBuilder source,
-        MacTargetProfile profile,
+        TargetProfile profile,
         MacFormProperties formProperties)
     {
         if (!formProperties.ShowTitleBar)
@@ -1320,7 +1320,7 @@ public static partial class MacFormCodeGenerator
         string formTypeName,
         IReadOnlyList<DesignerControl> controls,
         DesignerWidgetRegistry widgetRegistry,
-        MacTargetProfile profile,
+        TargetProfile profile,
         IReadOnlyList<DesignerNonVisualComponent> components,
         DesignerNonVisualComponentRegistry componentRegistry)
     {
@@ -1469,7 +1469,7 @@ public static partial class MacFormCodeGenerator
 
     private static void AppendControlBoundsSetter(
         StringBuilder source,
-        MacTargetProfile profile,
+        TargetProfile profile,
         IReadOnlyList<DesignerControl> controls,
         DesignerWidgetRegistry widgetRegistry,
         int titleBarHeight)
@@ -1627,7 +1627,7 @@ public static partial class MacFormCodeGenerator
 
     private static void AppendPropertyAccessorFunctions(
         StringBuilder source,
-        MacTargetProfile profile,
+        TargetProfile profile,
         IReadOnlyList<DesignerControl> controls,
         DesignerWidgetRegistry widgetRegistry,
         int titleBarHeight)
@@ -1830,7 +1830,7 @@ public static partial class MacFormCodeGenerator
         string functionName,
         string valueParameter,
         IReadOnlyList<DesignerControl> controls,
-        MacTargetProfile profile,
+        TargetProfile profile,
         DesignerWidgetRegistry widgetRegistry,
         bool isSetter,
         int titleBarHeight)
@@ -1883,7 +1883,7 @@ public static partial class MacFormCodeGenerator
     }
 
     private static string GenerateResourceSource(
-        MacTargetProfile profile,
+        TargetProfile profile,
         string appName,
         string formTitle,
         string formTypeName,
@@ -2055,7 +2055,7 @@ public static partial class MacFormCodeGenerator
             .Replace("\"", "\\\"", StringComparison.Ordinal);
 
     private static MacWidgetCodeGenerationContext CreateCodeGenerationContext(
-        MacTargetProfile profile,
+        TargetProfile profile,
         DesignerControl control,
         int itemNumber,
         bool isLastItem,

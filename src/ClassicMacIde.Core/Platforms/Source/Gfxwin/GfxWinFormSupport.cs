@@ -12,7 +12,7 @@ public static class GfxWinForm
 
     public static DesignerWidgetRegistry CreateRegistry() => GfxWinWidgetCatalog.CreateRegistry();
 
-    public static bool IsGfxWinProject(ClassicMacProject project)
+    public static bool IsGfxWinProject(StudioProject project)
     {
         ArgumentNullException.ThrowIfNull(project);
         return PlatformFamily.Base(project.PlatformId) == "c64" && project.FormTypeName == FormTypeName;
@@ -20,11 +20,11 @@ public static class GfxWinForm
 
     /// <summary>True when the project file text describes a gfxwin form (used to choose the widget registry before loading).</summary>
     public static bool IsGfxWinProjectJson(string json) =>
-        PlatformFamily.Base(ClassicMacProjectSerializer.PeekPlatformId(json) ?? "") == "c64" &&
+        PlatformFamily.Base(StudioProjectSerializer.PeekPlatformId(json) ?? "") == "c64" &&
         json.Contains($"\"{FormTypeName}\"", StringComparison.Ordinal);
 
     /// <summary>The controls of the sample form: menu bar, status line, desktop icons and a Settings window using every common widget.</summary>
-    public static IReadOnlyList<DesignerControl> CreateSampleControls(MacTargetProfile profile)
+    public static IReadOnlyList<DesignerControl> CreateSampleControls(TargetProfile profile)
     {
         var registry = CreateRegistry();
         var screenWidth = GfxWinGeometry.ScreenWidthOf(profile);
@@ -133,7 +133,7 @@ public sealed class GfxWinFormSupport : ISourceFormSupport
 {
     public DesignerWidgetRegistry CreateRegistry() => GfxWinForm.CreateRegistry();
 
-    public IReadOnlyList<DesignerControl> CreateTemplateControls(string templateId, MacTargetProfile profile) =>
+    public IReadOnlyList<DesignerControl> CreateTemplateControls(string templateId, TargetProfile profile) =>
         templateId == GfxWinForm.TemplateId ? GfxWinForm.CreateSampleControls(profile) : [];
 
     public IReadOnlyDictionary<string, string> CreateTemplateFiles(string templateId) =>
@@ -141,10 +141,10 @@ public sealed class GfxWinFormSupport : ISourceFormSupport
             ? new Dictionary<string, string> { ["user_events.c"] = GfxWinForm.SampleUserEvents }
             : new Dictionary<string, string>();
 
-    public bool AppliesTo(ClassicMacProject project, string directory) =>
+    public bool AppliesTo(StudioProject project, string directory) =>
         project.FormTypeName == GfxWinForm.FormTypeName;
 
-    public IReadOnlyList<string> WriteSources(ClassicMacProject project, MacTargetProfile profile, string directory)
+    public IReadOnlyList<string> WriteSources(StudioProject project, TargetProfile profile, string directory)
     {
         var generated = GfxWinCodeGenerator.Generate(profile, project.Controls.ToArray(), CreateRegistry());
         Directory.CreateDirectory(directory);
@@ -220,16 +220,16 @@ public sealed class C64FormSupport : ISourceFormSupport
 
     public DesignerWidgetRegistry CreateRegistry() => _petwin.CreateRegistry();
 
-    public IReadOnlyList<DesignerControl> CreateTemplateControls(string templateId, MacTargetProfile profile) =>
+    public IReadOnlyList<DesignerControl> CreateTemplateControls(string templateId, TargetProfile profile) =>
         templateId == GfxWinForm.TemplateId ? _gfxwin.CreateTemplateControls(templateId, profile) : _petwin.CreateTemplateControls(templateId, profile);
 
     public IReadOnlyDictionary<string, string> CreateTemplateFiles(string templateId) =>
         templateId == GfxWinForm.TemplateId ? _gfxwin.CreateTemplateFiles(templateId) : _petwin.CreateTemplateFiles(templateId);
 
-    public bool AppliesTo(ClassicMacProject project, string directory) =>
+    public bool AppliesTo(StudioProject project, string directory) =>
         project.FormTypeName == GfxWinForm.FormTypeName ? _gfxwin.AppliesTo(project, directory) : _petwin.AppliesTo(project, directory);
 
-    public IReadOnlyList<string> WriteSources(ClassicMacProject project, MacTargetProfile profile, string directory) =>
+    public IReadOnlyList<string> WriteSources(StudioProject project, TargetProfile profile, string directory) =>
         project.FormTypeName == GfxWinForm.FormTypeName
             ? _gfxwin.WriteSources(project, profile, directory)
             : _petwin.WriteSources(project, profile, directory);

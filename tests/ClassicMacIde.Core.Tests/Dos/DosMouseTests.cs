@@ -66,7 +66,11 @@ public sealed class DosMouseTests : IDisposable
         var bin = Directory.Exists(Path.Combine(watcom, "binnt64")) ? "binnt64" : "binnt";
         var compile = new ProcessStartInfo(Path.Combine(watcom, bin, "wcl386.exe"))
         {
-            WorkingDirectory = work, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
+            WorkingDirectory = work,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
         };
         foreach (var argument in new[] { "-q", "-bt=nt", "-l=nt", "-we", "-DDOSMOUSE_NO_HW", "-fe=t.exe", "t.c" })
         {
@@ -130,7 +134,11 @@ public sealed class DosMouseTests : IDisposable
         var bin = Directory.Exists(Path.Combine(watcom, "binnt64")) ? "binnt64" : "binnt";
         var info = new ProcessStartInfo(Path.Combine(watcom, bin, "wcl.exe"))
         {
-            WorkingDirectory = work, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
+            WorkingDirectory = work,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
         };
         foreach (var argument in new[] { "-q", "-za99", "-bt=dos", "-0", "-ml", "-os", "-dRETRO_GRAPHICS=1", "-d" + mode, "-fe=GAME.EXE", "main.c", "retro_gfx_dos.c" })
         {

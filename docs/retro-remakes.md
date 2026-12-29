@@ -3,9 +3,22 @@
 This page is a companion to [The machines ClassicStudio builds for](machines.md). That page tells the story of the
 original computers. This one lists **modern remakes, recreations and new hardware** that bring them back.
 
-**Links reviewed on 28 December 2026.** Products, prices and stock change quickly, so see the maker's own site before
+**Links reviewed on 28 December 2026**, and those for the Apple II, Acorn, Amstrad CPC, TRS-80 and MSX
+on 29 December 2026. Products, prices and stock change quickly, so see the maker's own site before
 you decide. A listing here is not an endorsement, ClassicStudio has no connection with these makers, and nobody has
 tested ClassicStudio programs on these products unless a platform page says so.
+
+## Makers: have your product tested
+
+Do you make one of these products, or something like it, and would you like it tested with ClassicStudio? You are
+welcome to contact me about sending it in: open an issue on the
+[ClassicStudio issue page](https://github.com/qwertybob1978/ClassicStudio/issues). Please do not put a postal address or
+other private details in the issue.
+
+- I add the product to my testing environment (CI/CD), and once testing passes I mark it here as **supported and tested**.
+- ClassicStudio is a hobby project, so this can take a few weeks.
+- Hardware that is sent in is **not returned**.
+- I prefer to receive **two** of each, one as a spare: things will break.
 
 ## Kinds of remake
 
@@ -138,12 +151,92 @@ instructions. A wrong or wrongly fitted board can damage a machine that cannot b
 | TRS-80 and Sorcerer hardware projects by RetroStack | TRS-80, Exidy Sorcerer | Replacement parts and boards | [RetroStack](https://github.com/RetroStack) |
 
 Not yet on the list because no maker's page has been checked: modern video output for the VIC-20 and for the 80-column
-screen of the Commodore 128, and add-ons for MSX and Amstrad CPC.
+screen of the Commodore 128.
 
-## What is missing
+## Apple II
 
-This list cannot be complete, and machines such as the Apple II, the Acorn computers, the Amstrad CPC and the TRS-80
-have new hardware that is not listed yet. If you know a product that belongs here, add it with a link to its maker and
+| Maker | What they make | Website |
+|---|---|---|
+| ReActiveMicro | Expansion cards, accelerators, sound cards and FPGA hardware | [reactivemicro.com](https://www.reactivemicro.com/) |
+| Big Mess o' Wires | Floppy Emu, the Yellowstone disk controller, USB adapters | [bigmessowires.com](https://www.bigmessowires.com/) |
+| a2heaven | FASTChip accelerator, VGA adapters, RAM expansions | [a2heaven.com](https://www.a2heaven.com/) |
+| Garrett's Workshop | RAM and ROM expansion | [garrettsworkshop.com](https://garrettsworkshop.com/) |
+| Joe's Computer Museum | HDMI, power supply and interface hardware | [jcm-1.com](https://jcm-1.com/) |
+| A2FPGA | FPGA card with HDMI output, sound and emulated peripherals; the multicard was listed at US$149.99 | [a2fpga.com](https://a2fpga.com/multicard) |
+| AppleSqueezer | FPGA accelerator for the Apple IIgs | [applesqueezer.com](https://applesqueezer.com/) |
+| A2 Retro Systems | Uthernet network cards | [a2retrosystems.com](https://a2retrosystems.com/) |
+
+More hardware lists: [A2Central](https://a2central.com/resources/hardware/) and
+[What is the Apple IIGS?](https://www.whatisthe2gs.com/hardware/).
+
+## Acorn: BBC Micro, Master, Electron and Archimedes
+
+Check that a product fits your model.
+
+| Maker or project | What they make | Website |
+|---|---|---|
+| PiTubeDirect | A Raspberry Pi as second processor for the BBC Micro: 6502, Z80, ARM, 32016 and more | [PiTubeDirect on GitHub](https://github.com/hoglet67/PiTubeDirect), [article](https://magazine.raspberrypi.com/articles/pitubedirect) |
+| RetroClinic | Hardware upgrades for the BBC Micro and other Acorn machines | [retroclinic.com](https://www.retroclinic.com/) |
+| Stardot | A community with hardware projects and discussion | [stardot.org.uk](https://www.stardot.org.uk/) |
+| RISC OS Open | RISC OS itself; software rather than hardware | [riscosopen.org](https://www.riscosopen.org/) |
+
+## Amstrad CPC
+
+| Maker or project | What it does | Website |
+|---|---|---|
+| PicoCPC, by Stéphane Plantard | RP2350 board: memory expansion, floppy controller and ROM emulation, extra sound | [raspberrypi.com](https://www.raspberrypi.com/news/picocpc-custom-board/) |
+| ULIfAC, by ikonsgr | USB storage and disk images, memory expansion, optional Wi-Fi; depends on the CPC model and adapter | [jungsi.de](https://www.jungsi.de/en/ulifac-schneider-cpc/) |
+| GALEX 8i1 | RP2350B multi-function expansion, announced in June 2026; check what is available | [amstradpower.es](https://amstradpower.es/galex-8i1-una-ambiciosa-expansion-todo-en-uno-para-amstrad-cpc-que-apuesta-por-almacenamiento-ram-rom-wifi-y-mucho-mas/) |
+| ÍBERO | FPGA expansion in development; HDMI, networking and more were still plans in November 2026 | [amstrad.com.es](https://amstrad.com.es/ibero-004-fpga-nuevo-camino-del-amstrad-cpc) |
+
+## TRS-80
+
+| Maker or project | What they make | Website |
+|---|---|---|
+| Bartlett Labs | M3SE for the Model III, 4, 4D and 4P: CompactFlash, Ethernet, SVGA, clock and joystick | [M3SE](https://bartlettlabs.com/M3SE/) |
+| Bartlett Labs | MIRE, a replacement expansion interface, and MISE, an expander with storage, Ethernet and video, both for the Model I | [MIRE](https://bartlettlabs.com/MIRE/), [MISE](https://bartlettlabs.com/MISE/) |
+| Ian Mavric and Frédéric Vecoven | FreHD: a hard disk emulator on an SD card for the Model I, III and 4 | [trs-80.com](https://www.trs-80.com/sub-repairs-parts-hard-drive.htm) |
+| Lo-tech | IDE and CompactFlash adapters for the Model III, 4 and 4P | [lo-tech.co.uk](https://www.lo-tech.co.uk/) |
+| RetroStack | Recreated circuit boards and expansion interfaces. The Model I Expansion Interface revision D (July 2026) was marked not yet verified on hardware | [RetroStack](https://www.patreon.com/RetroStack), [revision D](https://www.patreon.com/RetroStack/posts/trs-80-model-1-d-162928605) |
+| TRS80MXS | Modular expansion system | [TRS80MXS on GitHub](https://github.com/calphool/TRS80MXS) |
+
+## MSX: MSX, MSX2, MSX2+ and turbo R
+
+Check which MSX generations and slots a product supports.
+
+| Maker or project | What it is | Website |
+|---|---|---|
+| RBSC (Russian Bear Service Crew) | Carnivore2 and Carnivore2+ cartridges with storage, memory and sound; diagnostic and interface cartridges. Hardware files are published | [projects](https://rbsc.su/en/completed_projects/), [Carnivore2](https://github.com/RBSC/Carnivore2), [Carnivore2+](https://github.com/RBSC/Carnivore2Plus) |
+| RBSC OmniSCC (September 2026) | RP2040 cartridge: 16 MB flash, ROM loading, SCC sound, floppy images. Board files and firmware are published, with limits on commercial use | [OmniSCC](https://github.com/RBSC/OmniSCC), [news](https://www.msx.org/news/en/a-new-versatile-cartridge-from-rbsc-is-out-meet-the-omniscc) |
+| 8bits4ever | SuperSoundSD (October 2026): FPGA sound with SD storage, RAM mapper and ROM loading; a first batch was announced at about €150 without shipping | [SuperSoundSD](https://www.msx.org/news/en/supersoundsd) |
+| 8bits4ever | SX-2, an FPGA MSX2+ compatible computer with cartridge slots and microSD | [SX-2](https://www.msx.org/wiki/8bits4ever_SX-2) |
+| The Retro Hacker | PicoVerse 2040 and 2350 multi-function cartridges | [comparison by the maker](https://theretrohacker.com/comparing-the-current-multi-carts-for-the-msx/) |
+| Jeroen Taverne | MSX Pico+ cartridge | [same comparison](https://theretrohacker.com/comparing-the-current-multi-carts-for-the-msx/) |
+| F. Belavenuto | SDMapper storage and RAM cartridge | [same comparison](https://theretrohacker.com/comparing-the-current-multi-carts-for-the-msx/) |
+| Fabrice (Fabf) | MSX³ / MSX Cube: a small One-Chip MSX2+ with microSD and SCC and FM sound, without a cartridge slot | [forum thread](https://www.msx.org/forum/msx-talk/hardware/msx3) |
+
+More news: [MSX Resource Center, hardware](https://www.msx.org/topics/hardware).
+
+## For studying hardware design
+
+| Platform | Project | Why look at it |
+|---|---|---|
+| Apple II | A2FPGA | Open-source FPGA development |
+| Apple II | Garrett's Workshop | Memory and ROM hardware |
+| Acorn | PiTubeDirect | Processor and bus interfacing |
+| Amstrad CPC | PicoCPC and ÍBERO | Microcontroller expansion, and FPGA design in progress |
+| TRS-80 | Bartlett Labs and RetroStack | Multi-function expansion, and reconstructed boards with KiCad designs |
+| TRS-80 | FreHD | Storage and disk emulation |
+| MSX | RBSC | Open hardware and multi-function cartridge design |
+| MSX | 8bits4ever | FPGA sound and complete MSX systems |
+| MSX | The Retro Hacker | RP2040 and RP2350 cartridges |
+
+"Open source" means that some of the schematics, board files, firmware or code are published: check each project and its
+licence. Buying from the Netherlands (VAT, shipping, customs and EU stock) has not been checked for these products.
+
+## What is missing 
+
+This list cannot be complete. If you know a product that belongs here, add it with a link to its maker and
 the date you checked it.
 
 To see the originals, visit the [HomeComputerMuseum](https://www.homecomputermuseum.nl/en/) in Helmond.

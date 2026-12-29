@@ -87,7 +87,9 @@ public sealed class AssistantAndFeedbackTests : IDisposable
     {
         var prompt = AssistantPrompts.Build(new AssistantPromptOptions
         {
-            ProjectPath = "x.cmideproj", ProjectTools = false, ToolGuidelines = "GUIDE-TEXT",
+            ProjectPath = "x.cmideproj",
+            ProjectTools = false,
+            ToolGuidelines = "GUIDE-TEXT",
         });
         Assert.DoesNotContain("GUIDE-TEXT", prompt);
         Assert.Contains("Project tools are off", prompt);

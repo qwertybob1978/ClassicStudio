@@ -24,8 +24,10 @@ internal sealed class FloppyFormatWindow : Window
 
         _formats = new ComboBox
         {
-            ItemsSource = formats, DisplayMemberPath = nameof(FloppyMedium.Name),
-            SelectedIndex = 0, Margin = new Thickness(0, 5, 0, 0),
+            ItemsSource = formats,
+            DisplayMemberPath = nameof(FloppyMedium.Name),
+            SelectedIndex = 0,
+            Margin = new Thickness(0, 5, 0, 0),
         };
         AutomationProperties.SetName(_formats, "Floppy format");
         var select = new Button { Content = "Continue", IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 0, 8, 0) };
@@ -56,8 +58,10 @@ internal sealed class FloppyFormatWindow : Window
         select.Click += (_, _) => DialogResult = true;
         var buttons = new StackPanel
         {
-            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, 16, 0, 0), Children = { select, cancel },
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 16, 0, 0),
+            Children = { select, cancel },
         };
         fields.Children.Add(buttons);
         Content = fields;

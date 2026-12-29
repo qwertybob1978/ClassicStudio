@@ -52,29 +52,29 @@ public static class GameWorkspace
     public static string? AssetFolderFor(string fileName) => fileName.EndsWith(".tiles.json", StringComparison.OrdinalIgnoreCase)
         ? "assets/tiles"
         : Path.GetExtension(fileName).ToLowerInvariant() switch
-    {
-        ".cmdata" or ".cmhex" or TechDocument.FileExtension => DataFolder,
-        UnitDocument.FileExtension => "assets/units",
-        ".cmsprites" => "assets/sprites",
-        ".cmanim" => "assets/animations",
-        ".cments" => "assets/entities",
-        ".cmsound" => "assets/sound",
-        ".cmspal" => "assets/palettes",
-        ".cmrules" => "assets/rules",
-        ".cmscene" => "assets/scenes",
-        LevelDocument.FileExtension => "assets/levels",
-        ".cmtrack" => "assets/tracks",
-        ".cmmesh" => "assets/meshes",
-        ".cmgen" => "assets/generators",
-        ".cmcfg" => "assets/config",
-        TerrainDocument.FileExtension => "assets/terrain",
-        SplitScreenDocument.FileExtension => "assets/split",
-        ManualDocument.FileExtension => "assets/manual",
-        ".cmmap" => "assets/tiles",
-        ".cmchars" => "assets/charsets",
-        ".cmtest" => TestsFolder,
-        _ => null,
-    };
+        {
+            ".cmdata" or ".cmhex" or TechDocument.FileExtension => DataFolder,
+            UnitDocument.FileExtension => "assets/units",
+            ".cmsprites" => "assets/sprites",
+            ".cmanim" => "assets/animations",
+            ".cments" => "assets/entities",
+            ".cmsound" => "assets/sound",
+            ".cmspal" => "assets/palettes",
+            ".cmrules" => "assets/rules",
+            ".cmscene" => "assets/scenes",
+            LevelDocument.FileExtension => "assets/levels",
+            ".cmtrack" => "assets/tracks",
+            ".cmmesh" => "assets/meshes",
+            ".cmgen" => "assets/generators",
+            ".cmcfg" => "assets/config",
+            TerrainDocument.FileExtension => "assets/terrain",
+            SplitScreenDocument.FileExtension => "assets/split",
+            ManualDocument.FileExtension => "assets/manual",
+            ".cmmap" => "assets/tiles",
+            ".cmchars" => "assets/charsets",
+            ".cmtest" => TestsFolder,
+            _ => null,
+        };
 
     public static bool IsDataFile(string fileName) => AssetFolderFor(fileName) is not null;
 
@@ -82,7 +82,7 @@ public static class GameWorkspace
 
     /// <summary>Creates a template workspace and publishes its project file after the sources are ready.</summary>
     public static string CreateProject(
-        IDesignerPlatform platform, string templateId, MacTargetProfile profile, string projectFilePath)
+        IDesignerPlatform platform, string templateId, TargetProfile profile, string projectFilePath)
     {
         var path = Path.GetFullPath(projectFilePath);
         var directory = Path.GetDirectoryName(path)!;
@@ -99,7 +99,7 @@ public static class GameWorkspace
 
         Scaffold(directory, platform.Id, SourceFolder, name);
         platform.WriteGeneratedSources(output.Project, directory);
-        ClassicMacProjectSerializer.Save(path, output.Project);
+        StudioProjectSerializer.Save(path, output.Project);
         return path;
     }
 

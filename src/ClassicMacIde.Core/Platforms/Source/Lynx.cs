@@ -38,9 +38,10 @@ public static class Lynx
             [new RetroPlatformVersion("lynx-cartridge", "Cartridge (no operating system)", [hardware])],
             [new RetroProjectTemplate(TextTemplateId, "Text screen program", "A program in C that writes text on the LCD.", RetroSoftwareType.Desktop)],
             []);
-        var profile = new MacTargetProfile(
+        var profile = new TargetProfile(
             hardware.Id, hardware.DisplayName, MacArchitecture.Mos6502, 160, 102, DisplayColorMode.Color, 4,
-            TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true) { PlatformId = Id };
+            TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true)
+        { PlatformId = Id };
         return new SourceRetroPlatform(meta, [profile], Main);
     }
 
@@ -88,9 +89,12 @@ public static class Lynx
         var graphics = sources.Any(path => Path.GetFileName(path) == "retro_gfx_lynx.c");
         var build = cc65.CreateBuild("lynx", sources, program, projectDirectory);
         // Optimised for speed, without inlining (-Oi): cc65 2.19 then emits a branch that is out of range.
-        steps.Add(build with { Arguments = [.. build.Arguments.Take(2), "-m", Path.ChangeExtension(program, ".map"),
+        steps.Add(build with
+        {
+            Arguments = [.. build.Arguments.Take(2), "-m", Path.ChangeExtension(program, ".map"),
             .. graphics ? new[] { "-DRETRO_GRAPHICS=1" } : [],
-            .. build.Arguments.Skip(2).Select(argument => argument == "-O" ? "-Ors" : argument)] });
+            .. build.Arguments.Skip(2).Select(argument => argument == "-O" ? "-Ors" : argument)]
+        });
         post.Add(() => LynxCartridge.WriteRom(program, Path.Combine(buildDirectory, "eprom")));
         return program;
     }

@@ -43,7 +43,7 @@ public static class SpreadsheetApp
         PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "apple2" or "cpm-z80" or "atari8" or "zx-spectrum" or "atari-st" or "msx" or "archimedes";
 
     /// <summary>The editable source files of the template for a platform, by project-relative name inside the source folder.</summary>
-    public static Dictionary<string, string> SourceFiles(string platformId, MacTargetProfile? profile = null)
+    public static Dictionary<string, string> SourceFiles(string platformId, TargetProfile? profile = null)
     {
         (string Resource, string Name)[] files = PlatformFamily.Base(platformId) switch
         {
@@ -140,7 +140,7 @@ public static class SpreadsheetApp
     /// productivity modes of the OCS, ECS and AGA machines). Those get the larger spreadsheet and word processor;
     /// the 320 x 256 and 640 x 256 profiles (A500, A600, A2000, Kickstart 1.3) keep the compact one.
     /// </summary>
-    public static bool IsAmigaHighResolution(MacTargetProfile? profile) =>
+    public static bool IsAmigaHighResolution(TargetProfile? profile) =>
         profile is { ScreenWidth: >= 640, ScreenHeight: >= 480 };
 
     /// <summary>The settings header of the character-cell spreadsheet (ss_config.h): only the self-test switch.</summary>
@@ -150,7 +150,7 @@ public static class SpreadsheetApp
         "/* #define SS_SELFTEST */\r\n#endif\r\n";
 
     /// <summary>The per-profile settings header of the Amiga spreadsheet (ss_config.h).</summary>
-    public static string AmigaConfig(MacTargetProfile? profile)
+    public static string AmigaConfig(TargetProfile? profile)
     {
         var text = "/* Per-profile settings of the Amiga spreadsheet, written by the New Project wizard. */\r\n" +
                    "#ifndef SS_CONFIG_H\r\n#define SS_CONFIG_H\r\n";

@@ -98,27 +98,27 @@ internal sealed class LevelCanvas : FrameworkElement
         var thin = new Pen(Brushes.DimGray, 0.45);
         var guide = new Pen(Brushes.SlateGray, 1);
         for (var y = startY; y < endY; y++)
-        for (var x = startX; x < endX; x++)
-        {
-            var index = y * _level.Width + x;
-            var cell = Bounds(x, y);
-            if (VisibleLayers[0]) DrawTile(_level.Cells[index], cell, 0);
-            if (VisibleLayers[1] && _level.Foreground.Length > 0 && _level.Foreground[index] != 255)
-                DrawTile(_level.Foreground[index], cell, 1);
-            if (VisibleLayers[2] && _level.Collision.Length > 0 && _level.Collision[index] != 0)
+            for (var x = startX; x < endX; x++)
             {
-                dc.PushOpacity(OpacityByLayer[2]);
-                var ink = (_level.Collision[index] & (byte)LevelCollision.Hazard) != 0 ? Brushes.OrangeRed : Brushes.DeepSkyBlue;
-                dc.DrawRectangle(ink, null, cell);
-                dc.Pop();
+                var index = y * _level.Width + x;
+                var cell = Bounds(x, y);
+                if (VisibleLayers[0]) DrawTile(_level.Cells[index], cell, 0);
+                if (VisibleLayers[1] && _level.Foreground.Length > 0 && _level.Foreground[index] != 255)
+                    DrawTile(_level.Foreground[index], cell, 1);
+                if (VisibleLayers[2] && _level.Collision.Length > 0 && _level.Collision[index] != 0)
+                {
+                    dc.PushOpacity(OpacityByLayer[2]);
+                    var ink = (_level.Collision[index] & (byte)LevelCollision.Hazard) != 0 ? Brushes.OrangeRed : Brushes.DeepSkyBlue;
+                    dc.DrawRectangle(ink, null, cell);
+                    dc.Pop();
+                }
+                if (!MiniMap && Grid && Math.Min(width, height) >= 5)
+                {
+                    dc.DrawRectangle(null, thin, cell);
+                    if (x != 0 && x * _level.TileWidth % 256 == 0) dc.DrawLine(guide, cell.TopLeft, cell.BottomLeft);
+                    if (y != 0 && y * _level.TileHeight % 192 == 0) dc.DrawLine(guide, cell.TopLeft, cell.TopRight);
+                }
             }
-            if (!MiniMap && Grid && Math.Min(width, height) >= 5)
-            {
-                dc.DrawRectangle(null, thin, cell);
-                if (x != 0 && x * _level.TileWidth % 256 == 0) dc.DrawLine(guide, cell.TopLeft, cell.BottomLeft);
-                if (y != 0 && y * _level.TileHeight % 192 == 0) dc.DrawLine(guide, cell.TopLeft, cell.TopRight);
-            }
-        }
 
         if (VisibleLayers[3])
         {

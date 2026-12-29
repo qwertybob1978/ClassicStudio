@@ -13,13 +13,13 @@ internal sealed record MarsLayout((int X, int Y) Home, (int X, int Y) Enemy,
     {
         var grid = new char[32, 32];
         for (var y = 0; y < 32; y++)
-        for (var x = 0; x < 32; x++)
-            grid[y, x] = '.';
+            for (var x = 0; x < 32; x++)
+                grid[y, x] = '.';
         void Fill(char kind, int left, int top, int width, int height)
         {
             for (var y = Math.Max(0, top); y < Math.Min(32, top + height); y++)
-            for (var x = Math.Max(0, left); x < Math.Min(32, left + width); x++)
-                grid[y, x] = kind;
+                for (var x = Math.Max(0, left); x < Math.Min(32, left + width); x++)
+                    grid[y, x] = kind;
         }
 
         Fill('r', Home.X - 3, Home.Y - 4, 10, 9);

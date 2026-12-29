@@ -8,18 +8,18 @@ public sealed class MacRetroPlatform : IDesignerPlatform
 {
     private static readonly string[] MonochromeFamily = ["mac-plus-68k", "mac-se-68k"];
 
-    public string Id => ClassicMacProject.DefaultPlatformId;
+    public string Id => StudioProject.DefaultPlatformId;
 
     public string SourceFolderName => "src";
 
-    public IReadOnlyList<MacTargetProfile> TargetProfiles => MacTargetProfiles.All;
+    public IReadOnlyList<TargetProfile> TargetProfiles => MacTargetProfiles.All;
 
     public DesignerWidgetRegistry CreateWidgetRegistry() => ClassicMacWidgetCatalog.CreateRegistry();
 
     public DesignerNonVisualComponentRegistry CreateComponentRegistry() =>
         ClassicMacNonVisualComponentCatalog.CreateRegistry();
 
-    public MacTemplateOutput CreateProject(string templateId, string projectName, MacTargetProfile profile)
+    public TemplateOutput CreateProject(string templateId, string projectName, TargetProfile profile)
     {
         if (Source.CppEditions.Handles(templateId))
         {
@@ -32,9 +32,9 @@ public sealed class MacRetroPlatform : IDesignerPlatform
         return game with { SourceFiles = Source.LinkEditions.Apply(game.SourceFiles, templateId) };
     }
 
-    private MacTemplateOutput CreateEdition(string templateId, string projectName, MacTargetProfile profile) =>
+    private TemplateOutput CreateEdition(string templateId, string projectName, TargetProfile profile) =>
         Source.Apps.SpreadsheetApp.IsSpreadsheet(templateId)
-            ? new(new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null, new MacFormProperties(), null, Id),
+            ? new(new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, new MacFormProperties(), null, Id),
                 Source.Apps.SpreadsheetApp.SourceFiles(Id))
             : Source.Apps.WordProcessorTemplate.Handles(templateId)
             ? Source.Apps.WordProcessorTemplate.Create(Id, templateId, projectName, profile)
@@ -46,7 +46,7 @@ public sealed class MacRetroPlatform : IDesignerPlatform
             ? Source.MacLvglForm.CreateProject(projectName, profile, templateId == Source.MacLvglForm.FullScreenTemplateId)
             : MacProjectTemplates.Get(templateId).Create(projectName, profile);
 
-    public IReadOnlyList<string> WriteGeneratedSources(ClassicMacProject project, string projectDirectory)
+    public IReadOnlyList<string> WriteGeneratedSources(StudioProject project, string projectDirectory)
     {
         ArgumentNullException.ThrowIfNull(project);
         var sourceDirectory = Path.Combine(projectDirectory, SourceFolderName);
@@ -147,7 +147,7 @@ public sealed class MacRetroPlatform : IDesignerPlatform
         ];
     }
 
-    private static RetroHardwareSpec ToHardware(MacTargetProfile profile) =>
+    private static RetroHardwareSpec ToHardware(TargetProfile profile) =>
         new(
             profile.Id,
             profile.DisplayName,

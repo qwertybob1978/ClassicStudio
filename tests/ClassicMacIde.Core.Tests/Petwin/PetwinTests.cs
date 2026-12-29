@@ -10,7 +10,7 @@ namespace ClassicMacIde.Core.Tests.Petwin;
 
 public sealed class PetwinTests
 {
-    private static MacTargetProfile Profile(string id) =>
+    private static TargetProfile Profile(string id) =>
         SourceRetroPlatform.CreateCommodore64().TargetProfiles.Single(item => item.Id == id);
 
     private static DesignerControl Cell(DesignerWidgetRegistry registry, string id, string type, int x, int y, int w, int h, string? text = null) =>

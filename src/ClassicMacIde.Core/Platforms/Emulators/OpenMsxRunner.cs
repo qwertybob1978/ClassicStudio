@@ -21,7 +21,7 @@ public sealed class OpenMsxRunner : IEmulatorRunner
             .FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(candidate) && File.Exists(candidate));
     }
 
-    public bool Supports(MacTargetProfile profile) => profile.PlatformId == PlatformId;
+    public bool Supports(TargetProfile profile) => profile.PlatformId == PlatformId;
 
     /// <summary>The machine an MSX profile runs on: the owner's choice, else the C-BIOS machine of its generation.</summary>
     public static string MachineFor(string profileId, string? configured) =>

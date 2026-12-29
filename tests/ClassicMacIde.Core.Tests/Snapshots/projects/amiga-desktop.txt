@@ -1,0 +1,2 @@
+amiga-desktop ea599e36dfa929e4 amiga-panels-a1200,amiga-panels-a500
+desktop-music a4c3d0af9b68ce22 amiga-panels-a1200,amiga-panels-a500

@@ -48,15 +48,15 @@ public static class BasicTemplates
         return templates;
     }
 
-    public static MacTemplateOutput Create(string platformId, string templateId, string projectName, MacTargetProfile profile)
+    public static TemplateOutput Create(string platformId, string templateId, string projectName, TargetProfile profile)
     {
         if (BasicTargets.Unsupported(platformId, profile.Id) is { } reason) throw new ArgumentException(reason, nameof(profile));
         var target = BasicTargets.For(platformId, profile.Id);
         var basic = templateId != CConsoleId;
-        var project = new ClassicMacProject(projectName, profile.Id, projectName, [], "MainForm", null,
+        var project = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null,
             new MacFormProperties { ShowTitleBar = false }, null, platformId)
         {
-            Language = basic ? ClassicMacProject.BasicLanguage : ClassicMacProject.CLanguage,
+            Language = basic ? StudioProject.BasicLanguage : StudioProject.CLanguage,
         };
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
         if (basic)
@@ -77,7 +77,7 @@ public static class BasicTemplates
             foreach (var (name, content) in BasicBuild.DesktopFiles(target.Backend)) files[name] = content;
         }
 
-        return new MacTemplateOutput(project, files);
+        return new TemplateOutput(project, files);
     }
 
     private static string Printable(string name) =>

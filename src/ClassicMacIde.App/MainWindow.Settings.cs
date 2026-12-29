@@ -51,7 +51,8 @@ public partial class MainWindow
     private void ShowToolOptions(Window owner, FloppyWriter? openHardwareTab = null)
     {
         var dialog = new ToolOptionsWindow(_settings.ToolPaths, FindRepositoryRoot(), _settings.FeedbackEmail,
-            _settings.CodeAssist, ResetIntelliCode, _settings.FloppyHardware, openHardwareTab) { Owner = owner };
+            _settings.CodeAssist, ResetIntelliCode, _settings.FloppyHardware, openHardwareTab)
+        { Owner = owner };
         if (dialog.ShowDialog() != true)
         {
             return;

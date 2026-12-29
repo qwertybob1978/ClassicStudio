@@ -66,8 +66,8 @@ internal static class FlightArt
         public void Box(int x, int y, int w, int h, int color)
         {
             for (var j = y; j < y + h; j++)
-            for (var i = x; i < x + w; i++)
-                Dot(i, j, color);
+                for (var i = x; i < x + w; i++)
+                    Dot(i, j, color);
         }
 
         public void Line(int x0, int y0, int x1, int y1, int color, int thick = 1)
@@ -333,8 +333,8 @@ internal static class FlightArt
             case "flak":
                 foreach (var (x, y, r) in new[] { (16, 16, 8), (8, 11, 4), (24, 12, 4), (11, 23, 4), (23, 22, 5) })
                     for (var j = -r; j <= r; j++)
-                    for (var i = -r; i <= r; i++)
-                        if (i * i + j * j <= r * r) p.Dot(x + i, y + j, (i + j & 1) == 0 ? Light : Dark);
+                        for (var i = -r; i <= r; i++)
+                            if (i * i + j * j <= r * r) p.Dot(x + i, y + j, (i + j & 1) == 0 ? Light : Dark);
                 break;
             case "boom":
                 for (var k = 0; k < 8; k++)

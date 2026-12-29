@@ -1,0 +1,15 @@
+bellroot-caravan+gfx f720db379418b51b sms-ntsc,sms-pal
+canyon-strike+gfx 21c6e674c8dcf5f4 sms-ntsc,sms-pal
+cellar-chase+gfx a6d0871c302f7712 sms-ntsc,sms-pal
+comet-courier+gfx aa544381723c5fab sms-ntsc,sms-pal
+depot-shift+gfx 898605e25d95dd59 sms-ntsc,sms-pal
+ember-ledges+gfx a2fc661a8d8d7f56 sms-ntsc,sms-pal
+flip-fields+gfx 60c97309ee765b7d sms-ntsc,sms-pal
+floodplain-signals+gfx 4b2a81943a3eb0cf sms-ntsc,sms-pal
+glass-archive+gfx 076eb8f3379df9e8 sms-ntsc,sms-pal
+kiln-circuit+gfx 387707a578c64737 sms-ntsc,sms-pal
+lucky-reels+gfx b2047dedf356ccca sms-ntsc,sms-pal
+starfall-guard+gfx 29abb6e4a24dc358 sms-ntsc,sms-pal
+text-screen 13ad386513e7c3fe sms-ntsc,sms-pal
+torchlight-crypt+gfx 90ccb22f833848f2 sms-ntsc,sms-pal
+twentyone-table+gfx ea8df6dc86f71393 sms-ntsc,sms-pal

@@ -15,17 +15,17 @@ public static class SegaTileExporters
         ArgumentNullException.ThrowIfNull(bitmap);
         var pattern = new byte[32];
         for (var y = 0; y < 8; y++)
-        for (var x = 0; x < 8; x++)
-        {
-            int colour = bitmap.Get(left + x, top + y);
-            if (colour > 15)
+            for (var x = 0; x < 8; x++)
             {
-                throw new ArgumentException($"A Sega tile uses palette entries 0 to 15; {left + x},{top + y} is {colour}.");
-            }
+                int colour = bitmap.Get(left + x, top + y);
+                if (colour > 15)
+                {
+                    throw new ArgumentException($"A Sega tile uses palette entries 0 to 15; {left + x},{top + y} is {colour}.");
+                }
 
-            for (var plane = 0; plane < 4; plane++)
-                if ((colour & (1 << plane)) != 0) pattern[(4 * y) + plane] |= (byte)(0x80 >> x);
-        }
+                for (var plane = 0; plane < 4; plane++)
+                    if ((colour & (1 << plane)) != 0) pattern[(4 * y) + plane] |= (byte)(0x80 >> x);
+            }
 
         return pattern;
     }
@@ -43,8 +43,8 @@ public static class SegaTileExporters
             }
 
             for (var top = 0; top < bitmap.Height; top += 8)
-            for (var left = 0; left < bitmap.Width; left += 8)
-                patterns.AddRange(Tile(bitmap, left, top));
+                for (var left = 0; left < bitmap.Width; left += 8)
+                    patterns.AddRange(Tile(bitmap, left, top));
         }
 
         return new StringBuilder(AssetExporters.ToCArray(name + "_tiles", [.. patterns], 32)).ToString();

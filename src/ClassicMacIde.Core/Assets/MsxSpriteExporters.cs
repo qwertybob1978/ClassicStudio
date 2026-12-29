@@ -17,13 +17,13 @@ public static class MsxSpriteExporters
         Require(bitmap, 16, 16);
         var data = new byte[32];
         for (var y = 0; y < 16; y++)
-        for (var x = 0; x < 16; x++)
-        {
-            if (bitmap.Get(x, y) != 0)
+            for (var x = 0; x < 16; x++)
             {
-                data[(x < 8 ? 0 : 16) + y] |= (byte)(0x80 >> (x & 7));
+                if (bitmap.Get(x, y) != 0)
+                {
+                    data[(x < 8 ? 0 : 16) + y] |= (byte)(0x80 >> (x & 7));
+                }
             }
-        }
 
         return data;
     }
@@ -95,10 +95,10 @@ public static class MsxSpriteExporters
         Require(bitmap, 8, 8);
         var data = new byte[32];
         for (var y = 0; y < 8; y++)
-        for (var x = 0; x < 8; x += 2)
-        {
-            data[y * 4 + x / 2] = (byte)(bitmap.Get(x, y) << 4 | bitmap.Get(x + 1, y));
-        }
+            for (var x = 0; x < 8; x += 2)
+            {
+                data[y * 4 + x / 2] = (byte)(bitmap.Get(x, y) << 4 | bitmap.Get(x + 1, y));
+            }
 
         return data;
     }

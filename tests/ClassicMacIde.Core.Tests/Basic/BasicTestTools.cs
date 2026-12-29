@@ -134,38 +134,38 @@ public static class BasicTestTools
         switch (host)
         {
             case BasicHost.Gcc:
-            {
-                var program = Path.Combine(output, "program.exe");
-                var path = Path.GetDirectoryName(Gcc) + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH");
-                var environment = new Dictionary<string, string> { ["PATH"] = path };
-                compile = new ToolCommand(
-                    Gcc!,
-                    ["-std=c89", "-pedantic", "-Wall", "-Wextra", "-Werror", "-fwrapv", "-Wno-unused-label", "-Wno-unused-variable",
+                {
+                    var program = Path.Combine(output, "program.exe");
+                    var path = Path.GetDirectoryName(Gcc) + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH");
+                    var environment = new Dictionary<string, string> { ["PATH"] = path };
+                    compile = new ToolCommand(
+                        Gcc!,
+                        ["-std=c89", "-pedantic", "-Wall", "-Wextra", "-Werror", "-fwrapv", "-Wno-unused-label", "-Wno-unused-variable",
                         "-Wno-unused-but-set-variable", "-Wno-unused-but-set-parameter", "-Wno-unused-function", "-Wno-unused-parameter", "-Wno-overlength-strings",
                         "-Wno-type-limits", "-O1", .. defines, "-o", program, .. sources],
-                    output, environment);
-                run = new ToolCommand(program, [], output, environment);
-                break;
-            }
+                        output, environment);
+                    run = new ToolCommand(program, [], output, environment);
+                    break;
+                }
 
             case BasicHost.Sim65:
-            {
-                var program = Path.Combine(output, "program.sim");
-                var build = Cc65!.CreateBuild("sim6502", sources, program, projectDirectory, defines: defines);
-                compile = build;
-                run = new ToolCommand(Path.Combine(Cc65!.Home, "bin", "sim65.exe"), [program], output);
-                break;
-            }
+                {
+                    var program = Path.Combine(output, "program.sim");
+                    var build = Cc65!.CreateBuild("sim6502", sources, program, projectDirectory, defines: defines);
+                    compile = build;
+                    run = new ToolCommand(Path.Combine(Cc65!.Home, "bin", "sim65.exe"), [program], output);
+                    break;
+                }
 
             default:
-            {
-                var program = Path.Combine(output, "program.com");
-                var build = Z88dk!.CreateBuild("cpm", sources, program, output);
-                compile = build with { Arguments = [.. build.Arguments.Take(2), .. defines, .. build.Arguments.Skip(2)] };
-                // The name without its folder: ticks looks for the extension after the first dot of the path.
-                run = Z88dk!.CreateHeadlessRun(Path.GetFileName(program), output);
-                break;
-            }
+                {
+                    var program = Path.Combine(output, "program.com");
+                    var build = Z88dk!.CreateBuild("cpm", sources, program, output);
+                    compile = build with { Arguments = [.. build.Arguments.Take(2), .. defines, .. build.Arguments.Skip(2)] };
+                    // The name without its folder: ticks looks for the extension after the first dot of the path.
+                    run = Z88dk!.CreateHeadlessRun(Path.GetFileName(program), output);
+                    break;
+                }
         }
 
         var (code, text) = BasicBuildRunner.Run(compile, TimeSpan.FromMinutes(3));

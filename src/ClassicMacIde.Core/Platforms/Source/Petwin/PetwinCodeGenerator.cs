@@ -23,7 +23,7 @@ public static class PetwinCodeGenerator
     /// Gets the text columns of a profile: 40 (VIC-II, VIC-IIe, Atari), 80 (the C128 VDC), 32 (ZX Spectrum) or 22
     /// (VIC-20).
     /// </summary>
-    public static int ColumnsOf(MacTargetProfile profile)
+    public static int ColumnsOf(TargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
         return profile.PlatformId switch
@@ -36,7 +36,7 @@ public static class PetwinCodeGenerator
     }
 
     /// <summary>Gets the text rows of a profile: 25 (Commodore 64 and 128), 24 (Atari, Spectrum) or 23 (VIC-20).</summary>
-    public static int RowsOf(MacTargetProfile profile)
+    public static int RowsOf(TargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
         return profile.PlatformId switch
@@ -48,7 +48,7 @@ public static class PetwinCodeGenerator
     }
 
     /// <summary>Whether a profile is a text-mode display petwin can run on.</summary>
-    public static bool SupportsProfile(MacTargetProfile profile) =>
+    public static bool SupportsProfile(TargetProfile profile) =>
         ClassicComputers.Includes(profile.PlatformId)
             ? ClassicComputers.SupportsForms(profile.Id)
             : PlatformFamily.Base(profile.PlatformId) == "c64" &&
@@ -58,7 +58,7 @@ public static class PetwinCodeGenerator
         !profile.Id.EndsWith("ecmtext", StringComparison.Ordinal);
 
     public static PetwinGeneratedForm Generate(
-        MacTargetProfile profile,
+        TargetProfile profile,
         IReadOnlyList<DesignerControl> controls,
         DesignerWidgetRegistry registry)
     {
@@ -281,38 +281,38 @@ public static class PetwinCodeGenerator
             case PetwinWidgetCatalog.List:
             case PetwinWidgetCatalog.Dropdown:
             case PetwinWidgetCatalog.Tabs:
-            {
-                var lines = Lines(control, "items");
-                count = lines.Count;
-                sel = Math.Clamp(Int(control, "selected", 0), 0, Math.Max(count - 1, 0));
-                AppendStringTable(tables, $"pwf_items_{id}", lines);
-                items = $"pwf_items_{id}";
-                break;
-            }
-
-            case PetwinWidgetCatalog.MenuBar:
-            {
-                var lines = Lines(control, "items");
-                var titles = new List<string>();
-                var menuRefs = new List<string>();
-                for (var index = 0; index < lines.Count; index++)
                 {
-                    var split = lines[index].Split('=', 2);
-                    titles.Add(split[0].Trim());
-                    var entries = split.Length > 1
-                        ? split[1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList()
-                        : [];
-                    AppendStringTable(tables, $"pwf_mi_{id}_{index}", entries);
-                    menuRefs.Add($"{{ pwf_mi_{id}_{index}, {entries.Count} }}");
+                    var lines = Lines(control, "items");
+                    count = lines.Count;
+                    sel = Math.Clamp(Int(control, "selected", 0), 0, Math.Max(count - 1, 0));
+                    AppendStringTable(tables, $"pwf_items_{id}", lines);
+                    items = $"pwf_items_{id}";
+                    break;
                 }
 
-                AppendStringTable(tables, $"pwf_items_{id}", titles);
-                tables.AppendLine($"static const pw_menu pwf_menus_{id}[] = {{ {string.Join(", ", menuRefs)} }};");
-                items = $"pwf_items_{id}";
-                menus = $"pwf_menus_{id}";
-                count = titles.Count;
-                break;
-            }
+            case PetwinWidgetCatalog.MenuBar:
+                {
+                    var lines = Lines(control, "items");
+                    var titles = new List<string>();
+                    var menuRefs = new List<string>();
+                    for (var index = 0; index < lines.Count; index++)
+                    {
+                        var split = lines[index].Split('=', 2);
+                        titles.Add(split[0].Trim());
+                        var entries = split.Length > 1
+                            ? split[1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList()
+                            : [];
+                        AppendStringTable(tables, $"pwf_mi_{id}_{index}", entries);
+                        menuRefs.Add($"{{ pwf_mi_{id}_{index}, {entries.Count} }}");
+                    }
+
+                    AppendStringTable(tables, $"pwf_items_{id}", titles);
+                    tables.AppendLine($"static const pw_menu pwf_menus_{id}[] = {{ {string.Join(", ", menuRefs)} }};");
+                    items = $"pwf_items_{id}";
+                    menus = $"pwf_menus_{id}";
+                    count = titles.Count;
+                    break;
+                }
         }
 
         return $"PW_W({descriptor.CKind}, {c.X}, {c.Y}, {c.W}, {c.H}, {flagText}, {pageText}, {a}, {b}, {text}, {value}, {min}, {max}, {items}, {count}, {sel}, {buf}, {maxLen}, {menus}, {onText})";

@@ -8,7 +8,7 @@ public static class GfxWinGeometry
     public const int ScreenHeight = 200;
 
     /// <summary>Screen width a form is generated for: 640 on the C128 80-column VDC, 320 on every VIC-II display.</summary>
-    public static int ScreenWidthOf(MacTargetProfile profile) =>
+    public static int ScreenWidthOf(TargetProfile profile) =>
         profile.Id == Petwin.C128Native.Vdc80 ? 640 : 320;
 
     public static int Snap(double pixels) => (int)Math.Round(pixels / Cell, MidpointRounding.AwayFromZero) * Cell;

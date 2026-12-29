@@ -242,7 +242,7 @@ public sealed class FreeRTOSx86GuiCodeGeneratorTests
     {
         var profile = FreeRTOSx86TargetProfiles.All[0];
         var control = _widgets.CreateControl("caption", "static-text", 12, 14, "READY");
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             "TestGui",
             profile.Id,
             "Test GUI",
@@ -258,8 +258,8 @@ public sealed class FreeRTOSx86GuiCodeGeneratorTests
                 Height = profile.ScreenHeight,
             });
 
-        var restored = ClassicMacProjectSerializer.Deserialize(
-            ClassicMacProjectSerializer.Serialize(project),
+        var restored = StudioProjectSerializer.Deserialize(
+            StudioProjectSerializer.Serialize(project),
             _widgets);
 
         Assert.Equal(profile.Id, restored.TargetProfileId);

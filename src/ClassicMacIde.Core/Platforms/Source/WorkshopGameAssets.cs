@@ -69,11 +69,13 @@ public static class WorkshopGameAssets
         {
             var map = new TileMap(rows[0].Length, rows.Length);
             for (var y = 0; y < map.Rows; ++y)
-            for (var x = 0; x < map.Columns; ++x)
-                map.Set(x, y, rows[y][x] == '#' ? 1 : rows[y][x] == '.' ? 0 : rows[y][x] - '0');
+                for (var x = 0; x < map.Columns; ++x)
+                    map.Set(x, y, rows[y][x] == '#' ? 1 : rows[y][x] == '.' ? 0 : rows[y][x] - '0');
             files[name + ".tiles.json"] = JsonSerializer.Serialize(new
             {
-                Format = TileFormat, Tiles = WorkshopGameArt.Tiles(game).ToJson(), Map = map.ToJson(),
+                Format = TileFormat,
+                Tiles = WorkshopGameArt.Tiles(game).ToJson(),
+                Map = map.ToJson(),
             });
         }
         if (platform != "cpm-z80") files["cast.cmsprites"] = WorkshopGameArt.Cast(game).ToJson();
@@ -116,14 +118,14 @@ public static class WorkshopGameAssets
                     !table.Rows.Select(row => row[0]).SequenceEqual(expected.Rows.Select(row => row[0]))))
                 throw new InvalidDataException($"Keep the game schema and row IDs of {expected.Name}.");
             for (var row = 0; row < table.Rows.Count; ++row)
-            for (var col = 0; col < expected.Columns.Count; ++col)
-            {
-                var cell = table.Rows[row].ElementAtOrDefault(col);
-                var rule = expected.Columns[col];
-                if (cell is null || (rule.IsInteger && (!DataSet.TryParseInteger(cell, out var value) || value < rule.Min || value > rule.Max)) ||
-                    (!rule.IsInteger && (cell.Length > 29 || cell.Any(ch => ch is < ' ' or > '~'))))
-                    throw new InvalidDataException($"{table.Name} row {row + 1}: invalid {rule.Name}.");
-            }
+                for (var col = 0; col < expected.Columns.Count; ++col)
+                {
+                    var cell = table.Rows[row].ElementAtOrDefault(col);
+                    var rule = expected.Columns[col];
+                    if (cell is null || (rule.IsInteger && (!DataSet.TryParseInteger(cell, out var value) || value < rule.Min || value > rule.Max)) ||
+                        (!rule.IsInteger && (cell.Length > 29 || cell.Any(ch => ch is < ' ' or > '~'))))
+                        throw new InvalidDataException($"{table.Name} row {row + 1}: invalid {rule.Name}.");
+                }
         }
         var config = ConfigDocument.FromJson(Read("controls.cmcfg"));
         var defaults = WorkshopGameContent.Controls(game, platform);

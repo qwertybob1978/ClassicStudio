@@ -68,7 +68,7 @@ public static class RecentProjectCatalog
     {
         try
         {
-            return ClassicMacProjectSerializer.PeekPlatformId(File.ReadAllText(path));
+            return StudioProjectSerializer.PeekPlatformId(File.ReadAllText(path));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException)
         {

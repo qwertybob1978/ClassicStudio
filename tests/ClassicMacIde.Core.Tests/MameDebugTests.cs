@@ -50,7 +50,7 @@ public class MameDebugTests
         var root = GuestEmulator.RepoRoot();
         var projectPath = Path.Combine(root, "tutorial", "samples", "notepad", "Notepad.cmideproj");
         var widgets = ClassicMacWidgetCatalog.CreateRegistry();
-        var project = ClassicMacProjectSerializer.Load(projectPath, widgets);
+        var project = StudioProjectSerializer.Load(projectPath, widgets);
         var (built, buildOutput) = RetroCompileTests.Compile(
             project, Path.Combine(Path.GetDirectoryName(projectPath)!, "src"), "mame-debug");
         Assert.True(built, buildOutput);

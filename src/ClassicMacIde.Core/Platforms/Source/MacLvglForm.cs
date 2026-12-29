@@ -24,16 +24,16 @@ public static class MacLvglForm
 
     public static DesignerWidgetRegistry CreateRegistry() => AmigaLvglForm.CreateRegistry();
 
-    public static bool IsLvglProject(ClassicMacProject project)
+    public static bool IsLvglProject(StudioProject project)
     {
         ArgumentNullException.ThrowIfNull(project);
-        return project.PlatformId == ClassicMacProject.DefaultPlatformId && project.FormTypeName == FormTypeName;
+        return project.PlatformId == StudioProject.DefaultPlatformId && project.FormTypeName == FormTypeName;
     }
 
     /// <summary>True when the project file text describes an LVGL form (used to choose the widget registry before loading).</summary>
     public static bool IsLvglProjectJson(string json) =>
-        ClassicMacProjectSerializer.PeekPlatformId(json) is var platform &&
-        (platform == ClassicMacProject.DefaultPlatformId || LvglForms.Includes(platform)) &&
+        StudioProjectSerializer.PeekPlatformId(json) is var platform &&
+        (platform == StudioProject.DefaultPlatformId || LvglForms.Includes(platform)) &&
         json.Contains($"\"{FormTypeName}\"", StringComparison.Ordinal);
 
     /// <summary>The widget registry of a Mac project file: LVGL for LVGL forms, the System 7 controls otherwise.</summary>
@@ -54,33 +54,33 @@ public static class MacLvglForm
         registry.CreateControl("Choice", "lvgl-dropdown", 200, 44, "One"),
     ];
 
-    public static MacTemplateOutput CreateProject(string projectName, MacTargetProfile profile, bool fullScreen = false)
+    public static TemplateOutput CreateProject(string projectName, TargetProfile profile, bool fullScreen = false)
     {
         var registry = CreateRegistry();
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             projectName, profile.Id, projectName,
             CreateSampleControls(registry).ToList(),
             FormTypeName, null, new MacFormProperties { ShowTitleBar = !fullScreen, HasCloseBox = !fullScreen },
-            null, ClassicMacProject.DefaultPlatformId);
-        return new MacTemplateOutput(project, new Dictionary<string, string>());
+            null, StudioProject.DefaultPlatformId);
+        return new TemplateOutput(project, new Dictionary<string, string>());
     }
 
     /// <summary>One of the <see cref="LvglExamples"/>, in a window.</summary>
-    public static MacTemplateOutput CreateExample(string templateId, string projectName, MacTargetProfile profile)
+    public static TemplateOutput CreateExample(string templateId, string projectName, TargetProfile profile)
     {
         var output = CreateProject(projectName, profile);
         var controls = LvglExamples.Controls(templateId, CreateRegistry()).ToList();
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             projectName, profile.Id, projectName, controls, FormTypeName, null, output.Project.FormProperties,
-            null, ClassicMacProject.DefaultPlatformId);
-        return new MacTemplateOutput(project, new Dictionary<string, string>
+            null, StudioProject.DefaultPlatformId);
+        return new TemplateOutput(project, new Dictionary<string, string>
         {
             [LvglExamples.SourceFile] = LvglExamples.Source(templateId),
         });
     }
 
     /// <summary>Writes <c>form.c</c> and the Retro68 <c>CMakeLists.txt</c>; returns the names of the files that changed.</summary>
-    public static IReadOnlyList<string> WriteSources(ClassicMacProject project, string sourceDirectory)
+    public static IReadOnlyList<string> WriteSources(StudioProject project, string sourceDirectory)
     {
         ArgumentNullException.ThrowIfNull(project);
         Directory.CreateDirectory(sourceDirectory);
@@ -103,7 +103,7 @@ public static class MacLvglForm
     }
 
     /// <summary>The Retro68 build: every .c file of the project, LVGL itself and the QuickDraw driver.</summary>
-    public static string CreateCMakeLists(MacTargetProfile profile, string appName, bool fullScreen = false)
+    public static string CreateCMakeLists(TargetProfile profile, string appName, bool fullScreen = false)
     {
         var depth = profile.ColorDepthBits == 1 ? 1 : 8;
         return $$"""

@@ -50,7 +50,7 @@ public static class MacGuestTestRunner
     /// <param name="timeout">The longest the run may take.</param>
     public static MacGuestTestResult Run(
         string workspaceRoot,
-        ClassicMacProject project,
+        StudioProject project,
         string userSourceDirectory,
         string workDirectory,
         MacGuestScenario scenario,
@@ -66,7 +66,7 @@ public static class MacGuestTestRunner
     /// <summary>Runs explicit bridge commands against a project.</summary>
     public static MacGuestTestResult Run(
         string workspaceRoot,
-        ClassicMacProject project,
+        StudioProject project,
         string userSourceDirectory,
         string workDirectory,
         string name,

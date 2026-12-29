@@ -2,11 +2,11 @@ using ClassicMacIde.Core;
 
 namespace ClassicMacIde.Core.Tests;
 
-public sealed class ClassicMacProjectEditorTests
+public sealed class StudioProjectEditorTests
 {
-    private readonly ClassicMacProjectEditor _editor = new();
+    private readonly StudioProjectEditor _editor = new();
 
-    private static ClassicMacProject Empty() => new("P", "mac-se-68k", "T", []);
+    private static StudioProject Empty() => new("P", "mac-se-68k", "T", []);
 
     [Fact]
     public void AddsControlsWithGeneratedUniqueIds()
@@ -63,7 +63,7 @@ public sealed class ClassicMacProjectEditorTests
     [Fact]
     public void FormTitleChangesAndPlatformIsKept()
     {
-        var project = new ClassicMacProject("P", "mac-se-68k", "T", [], platformId: "mac");
+        var project = new StudioProject("P", "mac-se-68k", "T", [], platformId: "mac");
 
         var changed = _editor.SetFormTitle(project, "New title");
 

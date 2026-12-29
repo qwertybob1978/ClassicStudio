@@ -38,7 +38,7 @@ public partial class MainWindow
     /// <summary>Builds the project; returns the plan when the build succeeded, otherwise null. <paramref name="startEmulator"/> is false for "Run on hardware".</summary>
     private async Task<SourceBuildPlan?> BuildSourcePlatformAsync(bool startEmulator = true)
     {
-        if (_projectFilePath is null || TargetProfileSelector.SelectedItem is not MacTargetProfile profile)
+        if (_projectFilePath is null || TargetProfileSelector.SelectedItem is not TargetProfile profile)
         {
             return null;
         }

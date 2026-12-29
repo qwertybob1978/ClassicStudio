@@ -73,7 +73,10 @@ public static class ViceRecorder
     {
         var start = new ProcessStartInfo(vice)
         {
-            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
             WorkingDirectory = Path.GetDirectoryName(Path.GetFullPath(vice))!,
         };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);

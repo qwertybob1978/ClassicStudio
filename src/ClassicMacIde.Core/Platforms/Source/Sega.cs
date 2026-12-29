@@ -72,9 +72,10 @@ public static partial class Sega
             [new RetroPlatformVersion(id + "-cartridge", "Cartridge (no operating system)", hardware)],
             [new RetroProjectTemplate(TextTemplateId, "Text screen program", "A program in C that writes text and reads data from a ROM bank.", RetroSoftwareType.Desktop)],
             []);
-        var profiles = hardware.Select(item => new MacTargetProfile(
+        var profiles = hardware.Select(item => new TargetProfile(
             item.Id, item.DisplayName, MacArchitecture.Z80, item.Graphics!.Width, item.Graphics.Height, DisplayColorMode.Color, 4,
-            TargetVerificationState.Candidate, graphicsBackendId: id, isFullScreen: true) { PlatformId = id }).ToArray();
+            TargetVerificationState.Candidate, graphicsBackendId: id, isFullScreen: true)
+        { PlatformId = id }).ToArray();
         return new SourceRetroPlatform(meta, profiles, Main);
     }
 

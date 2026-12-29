@@ -69,7 +69,7 @@ public class MemoryReportTests
     [RetroFact]
     public async Task MeasuresARealRetro68BuildAndMatchesTheLinkedProgram()
     {
-        var project = ClassicMacProjectSerializer.Load(
+        var project = StudioProjectSerializer.Load(
             Path.Combine(AppContext.BaseDirectory, "Samples", "Notepad.cmideproj"),
             ClassicMacWidgetCatalog.CreateRegistry());
         var root = RetroCompileTests.RepoRoot();

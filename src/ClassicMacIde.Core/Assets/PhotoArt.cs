@@ -64,26 +64,26 @@ public static class PhotoArt
             var left = (source.Width - cw) * cropX;
             var top = (source.Height - ch) * cropY;
             for (var y = 0; y < height; y++)
-            for (var x = 0; x < width; x++)
-                canvas.Set(x, y, Average(source, left + x / scale, top + y / scale, 1 / scale, 1 / scale));
+                for (var x = 0; x < width; x++)
+                    canvas.Set(x, y, Average(source, left + x / scale, top + y / scale, 1 / scale, 1 / scale));
             return canvas;
         }
 
         var mask = BackgroundMask(source);
         int minX = source.Width, minY = source.Height, maxX = -1, maxY = -1;
         for (var y = 0; y < source.Height; y++)
-        for (var x = 0; x < source.Width; x++)
-            if (!mask[y * source.Width + x]) { minX = Math.Min(minX, x); maxX = Math.Max(maxX, x); minY = Math.Min(minY, y); maxY = Math.Max(maxY, y); }
+            for (var x = 0; x < source.Width; x++)
+                if (!mask[y * source.Width + x]) { minX = Math.Min(minX, x); maxX = Math.Max(maxX, x); minY = Math.Min(minY, y); maxY = Math.Max(maxY, y); }
         if (maxX >= minX && (minX > 0 || minY > 0 || maxX < source.Width - 1 || maxY < source.Height - 1))
         {
             var cropped = new RgbImage(maxX - minX + 1, maxY - minY + 1);
             var croppedMask = new bool[cropped.Width * cropped.Height];
             for (var y = 0; y < cropped.Height; y++)
-            for (var x = 0; x < cropped.Width; x++)
-            {
-                cropped.Set(x, y, source.Get(minX + x, minY + y));
-                croppedMask[y * cropped.Width + x] = mask[(minY + y) * source.Width + minX + x];
-            }
+                for (var x = 0; x < cropped.Width; x++)
+                {
+                    cropped.Set(x, y, source.Get(minX + x, minY + y));
+                    croppedMask[y * cropped.Width + x] = mask[(minY + y) * source.Width + minX + x];
+                }
 
             source = cropped;
             mask = croppedMask;
@@ -95,13 +95,13 @@ public static class PhotoArt
         var x0 = (width - w) / 2;
         var y0 = (height - h) / 2;
         for (var y = 0; y < h; y++)
-        for (var x = 0; x < w; x++)
-        {
-            var sx = x / fitScale;
-            var sy = y / fitScale;
-            var (color, background) = AverageMasked(source, mask, sx, sy, 1 / fitScale);
-            if (!background) canvas.Set(x0 + x, y0 + y, color);
-        }
+            for (var x = 0; x < w; x++)
+            {
+                var sx = x / fitScale;
+                var sy = y / fitScale;
+                var (color, background) = AverageMasked(source, mask, sx, sy, 1 / fitScale);
+                if (!background) canvas.Set(x0 + x, y0 + y, color);
+            }
 
         return canvas;
     }
@@ -140,12 +140,12 @@ public static class PhotoArt
         int x1 = Math.Clamp((int)Math.Ceiling(x + size), x0 + 1, image.Width), y1 = Math.Clamp((int)Math.Ceiling(y + size), y0 + 1, image.Height);
         long r = 0, g = 0, b = 0, count = 0, back = 0;
         for (var yy = y0; yy < y1; yy++)
-        for (var xx = x0; xx < x1; xx++)
-        {
-            var index = yy * image.Width + xx;
-            if (mask[index]) { back++; continue; }
-            r += image.Rgb[index * 3]; g += image.Rgb[index * 3 + 1]; b += image.Rgb[index * 3 + 2]; count++;
-        }
+            for (var xx = x0; xx < x1; xx++)
+            {
+                var index = yy * image.Width + xx;
+                if (mask[index]) { back++; continue; }
+                r += image.Rgb[index * 3]; g += image.Rgb[index * 3 + 1]; b += image.Rgb[index * 3 + 2]; count++;
+            }
 
         if (count == 0 || back * 2 > count + back) return (default, true);
         return (new((byte)(r / count), (byte)(g / count), (byte)(b / count)), false);
@@ -156,8 +156,8 @@ public static class PhotoArt
     {
         var image = new RgbImage(width, height);
         for (var y = 0; y < height; y++)
-        for (var x = 0; x < width; x++)
-            image.Set(x, y, Average(source, x * source.Width / (double)width, y * source.Height / (double)height, source.Width / (double)width, source.Height / (double)height));
+            for (var x = 0; x < width; x++)
+                image.Set(x, y, Average(source, x * source.Width / (double)width, y * source.Height / (double)height, source.Width / (double)width, source.Height / (double)height));
         return image;
     }
 
@@ -167,11 +167,11 @@ public static class PhotoArt
         int x1 = Math.Clamp((int)Math.Ceiling(x + w), x0 + 1, image.Width), y1 = Math.Clamp((int)Math.Ceiling(y + h), y0 + 1, image.Height);
         long r = 0, g = 0, b = 0, count = 0;
         for (var yy = y0; yy < y1; yy++)
-        for (var xx = x0; xx < x1; xx++)
-        {
-            var at = (yy * image.Width + xx) * 3;
-            r += image.Rgb[at]; g += image.Rgb[at + 1]; b += image.Rgb[at + 2]; count++;
-        }
+            for (var xx = x0; xx < x1; xx++)
+            {
+                var at = (yy * image.Width + xx) * 3;
+                r += image.Rgb[at]; g += image.Rgb[at + 1]; b += image.Rgb[at + 2]; count++;
+            }
 
         return new((byte)(r / count), (byte)(g / count), (byte)(b / count));
     }
@@ -264,28 +264,28 @@ public static class PhotoArt
         var result = new byte[image.Width * image.Height];
         var error = new double[image.Width * image.Height * 3];
         for (var y = 0; y < image.Height; y++)
-        for (var x = 0; x < image.Width; x++)
-        {
-            var i = y * image.Width + x;
-            var c = image.Get(x, y);
-            var r = Math.Clamp((int)Math.Round(c.Red + error[i * 3]), 0, 255);
-            var g = Math.Clamp((int)Math.Round(c.Green + error[i * 3 + 1]), 0, 255);
-            var b = Math.Clamp((int)Math.Round(c.Blue + error[i * 3 + 2]), 0, 255);
-            var n = Nearest(palette, r, g, b, from);
-            result[i] = (byte)n;
-            if (!dither) continue;
-            double er = (r - palette[n].Red) * 0.85, eg = (g - palette[n].Green) * 0.85, eb = (b - palette[n].Blue) * 0.85;
-            void Spread(int dx, int dy, double weight)
+            for (var x = 0; x < image.Width; x++)
             {
-                var sx = x + dx;
-                var sy = y + dy;
-                if (sx < 0 || sx >= image.Width || sy >= image.Height) return;
-                var at = (sy * image.Width + sx) * 3;
-                error[at] += er * weight; error[at + 1] += eg * weight; error[at + 2] += eb * weight;
-            }
+                var i = y * image.Width + x;
+                var c = image.Get(x, y);
+                var r = Math.Clamp((int)Math.Round(c.Red + error[i * 3]), 0, 255);
+                var g = Math.Clamp((int)Math.Round(c.Green + error[i * 3 + 1]), 0, 255);
+                var b = Math.Clamp((int)Math.Round(c.Blue + error[i * 3 + 2]), 0, 255);
+                var n = Nearest(palette, r, g, b, from);
+                result[i] = (byte)n;
+                if (!dither) continue;
+                double er = (r - palette[n].Red) * 0.85, eg = (g - palette[n].Green) * 0.85, eb = (b - palette[n].Blue) * 0.85;
+                void Spread(int dx, int dy, double weight)
+                {
+                    var sx = x + dx;
+                    var sy = y + dy;
+                    if (sx < 0 || sx >= image.Width || sy >= image.Height) return;
+                    var at = (sy * image.Width + sx) * 3;
+                    error[at] += er * weight; error[at + 1] += eg * weight; error[at + 2] += eb * weight;
+                }
 
-            Spread(1, 0, 7 / 16d); Spread(-1, 1, 3 / 16d); Spread(0, 1, 5 / 16d); Spread(1, 1, 1 / 16d);
-        }
+                Spread(1, 0, 7 / 16d); Spread(-1, 1, 3 / 16d); Spread(0, 1, 5 / 16d); Spread(1, 1, 1 / 16d);
+            }
 
         return result;
     }
@@ -303,13 +303,13 @@ public static class PhotoArt
         int low = sorted[sorted.Length / 50], high = Math.Max(low + 1, sorted[sorted.Length - 1 - sorted.Length / 50]);
         var result = new byte[luma.Length];
         for (var y = 0; y < image.Height; y++)
-        for (var x = 0; x < image.Width; x++)
-        {
-            var value = Math.Clamp((luma[y * image.Width + x] - low) * 255 / (high - low), 0, 255);
-            var threshold = (Bayer4[(y & 3) * 4 + (x & 3)] * 16) + 8;
-            var on = value > threshold;
-            result[y * image.Width + x] = (byte)(on != invert ? 1 : 0);
-        }
+            for (var x = 0; x < image.Width; x++)
+            {
+                var value = Math.Clamp((luma[y * image.Width + x] - low) * 255 / (high - low), 0, 255);
+                var threshold = (Bayer4[(y & 3) * 4 + (x & 3)] * 16) + 8;
+                var on = value > threshold;
+                result[y * image.Width + x] = (byte)(on != invert ? 1 : 0);
+            }
 
         return result;
     }
@@ -322,31 +322,31 @@ public static class PhotoArt
     {
         var indexes = Remap(image, c64, true);
         for (var cy = 0; cy < image.Height; cy += 8)
-        for (var cx = 0; cx < image.Width; cx += 4)
-        {
-            var counts = new Dictionary<int, int>();
-            for (var y = cy; y < Math.Min(cy + 8, image.Height); y++)
-            for (var x = cx; x < Math.Min(cx + 4, image.Width); x++)
-                counts[indexes[y * image.Width + x]] = counts.GetValueOrDefault(indexes[y * image.Width + x]) + 1;
-            var allowed = counts.Where(pair => pair.Key != background).OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key).Take(3).Select(pair => pair.Key).Append(background).ToArray();
-            for (var y = cy; y < Math.Min(cy + 8, image.Height); y++)
-            for (var x = cx; x < Math.Min(cx + 4, image.Width); x++)
+            for (var cx = 0; cx < image.Width; cx += 4)
             {
-                var current = indexes[y * image.Width + x];
-                if (allowed.Contains(current)) continue;
-                var source = image.Get(x, y);
-                var best = allowed[0];
-                var bestDistance = int.MaxValue;
-                foreach (var candidate in allowed)
-                {
-                    int dr = c64[candidate].Red - source.Red, dg = c64[candidate].Green - source.Green, db = c64[candidate].Blue - source.Blue;
-                    var distance = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
-                    if (distance < bestDistance) { bestDistance = distance; best = candidate; }
-                }
+                var counts = new Dictionary<int, int>();
+                for (var y = cy; y < Math.Min(cy + 8, image.Height); y++)
+                    for (var x = cx; x < Math.Min(cx + 4, image.Width); x++)
+                        counts[indexes[y * image.Width + x]] = counts.GetValueOrDefault(indexes[y * image.Width + x]) + 1;
+                var allowed = counts.Where(pair => pair.Key != background).OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key).Take(3).Select(pair => pair.Key).Append(background).ToArray();
+                for (var y = cy; y < Math.Min(cy + 8, image.Height); y++)
+                    for (var x = cx; x < Math.Min(cx + 4, image.Width); x++)
+                    {
+                        var current = indexes[y * image.Width + x];
+                        if (allowed.Contains(current)) continue;
+                        var source = image.Get(x, y);
+                        var best = allowed[0];
+                        var bestDistance = int.MaxValue;
+                        foreach (var candidate in allowed)
+                        {
+                            int dr = c64[candidate].Red - source.Red, dg = c64[candidate].Green - source.Green, db = c64[candidate].Blue - source.Blue;
+                            var distance = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
+                            if (distance < bestDistance) { bestDistance = distance; best = candidate; }
+                        }
 
-                indexes[y * image.Width + x] = (byte)best;
+                        indexes[y * image.Width + x] = (byte)best;
+                    }
             }
-        }
 
         return indexes;
     }

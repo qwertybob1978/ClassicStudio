@@ -18,7 +18,7 @@ public sealed class MesenRunner(string platformId = Nes.Id) : IEmulatorRunner
             .FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(candidate) && File.Exists(candidate));
     }
 
-    public bool Supports(MacTargetProfile profile) => profile.PlatformId == PlatformId;
+    public bool Supports(TargetProfile profile) => profile.PlatformId == PlatformId;
 
     // Mesen takes the cartridge as its only argument; window size and controllers are its own settings.
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request) =>

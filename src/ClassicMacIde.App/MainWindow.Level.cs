@@ -75,7 +75,9 @@ public partial class MainWindow
         _levelTools = new ComboBox { ItemsSource = Enum.GetValues<LevelTool>(), SelectedIndex = 0, Margin = new Thickness(3) };
         _levelLayer = new ComboBox
         {
-            ItemsSource = new[] { "Tiles", "Foreground", "Collision", "Objects" }, SelectedIndex = 0, Margin = new Thickness(3),
+            ItemsSource = new[] { "Tiles", "Foreground", "Collision", "Objects" },
+            SelectedIndex = 0,
+            Margin = new Thickness(3),
         };
         _levelLayer.SelectionChanged += (_, _) => LevelView.Selection = null;
 
@@ -167,8 +169,12 @@ public partial class MainWindow
             if (path is not null) OpenGameAsset(path);
             else _levelStatus!.Text = "No entity document with the level's name.";
         }));
-        inspector.Children.Add(new TextBlock { Text = "Select an object, then click the map to move it. Right-click removes it.",
-            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2) });
+        inspector.Children.Add(new TextBlock
+        {
+            Text = "Select an object, then click the map to move it. Right-click removes it.",
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(2)
+        });
         RegisterAssetPane(DockIds.LevelInspector, inspector);
     }
 
@@ -388,8 +394,13 @@ public partial class MainWindow
         body.Children.Add(collectible);
         if (!TileDialog("Level tile mapping", body) || string.IsNullOrWhiteSpace(name.Text)) return;
         var before = Level.ToJson();
-        Level.Tiles[index] = tile with { Name = name.Text.Trim(), Art = art.SelectedIndex - 1,
-            Solid = solid.IsChecked == true, Collectible = collectible.IsChecked == true };
+        Level.Tiles[index] = tile with
+        {
+            Name = name.Text.Trim(),
+            Art = art.SelectedIndex - 1,
+            Solid = solid.IsChecked == true,
+            Collectible = collectible.IsChecked == true
+        };
         CommitLevelEdit(before);
         RefreshLevelArt();
     }
@@ -405,8 +416,12 @@ public partial class MainWindow
         var symbol = new TextBox { Text = item?.Symbol is byte value ? ((char)value).ToString() : "", IsReadOnly = IsPilot(Level) };
         var player = new CheckBox { Content = "Player start", IsChecked = item?.PlayerStart ?? !mars, IsEnabled = !IsPilot(Level) };
         var start = new CheckBox { Content = "Actor start", IsChecked = item?.Start == true, IsEnabled = !IsPilot(Level) };
-        var properties = new TextBox { Text = System.Text.Json.JsonSerializer.Serialize(item?.Properties ??
-            (mars ? new Dictionary<string, string> { ["side"] = "0" } : [])), Width = 225 };
+        var properties = new TextBox
+        {
+            Text = System.Text.Json.JsonSerializer.Serialize(item?.Properties ??
+            (mars ? new Dictionary<string, string> { ["side"] = "0" } : [])),
+            Width = 225
+        };
         FrameworkElement kindField = kind;
         if (mars && EditorAssetFiles(UnitDocument.FileExtension).FirstOrDefault() is { } unitPath)
         {

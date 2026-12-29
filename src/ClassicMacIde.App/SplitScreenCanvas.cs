@@ -79,23 +79,23 @@ public sealed class SplitScreenCanvas : FrameworkElement
             {
                 var cell = row * SplitScreenDocument.Columns + column;
                 for (var line = 0; line < 8; line++)
-                for (var x = 0; x < 8; x++)
-                {
-                    int shown;
-                    if (part.Mode == SplitMode.Text) shown = part.Background;
-                    else if (part.Mode == SplitMode.Hires)
-                        shown = (bitmap[cell * 8 + line] & (0x80 >> x)) != 0 ? matrix[cell] >> 4 : matrix[cell] & 15;
-                    else
-                        shown = ((bitmap[cell * 8 + line] >> (6 - (x & 6))) & 3) switch
-                        {
-                            0 => part.Background,
-                            1 => matrix[cell] >> 4,
-                            2 => matrix[cell] & 15,
-                            _ => color[cell] & 15,
-                        };
-                    var c = Vic(shown);
-                    pixels[(row * 8 + line) * SplitScreenDocument.Width + column * 8 + x] = c.R << 16 | c.G << 8 | c.B;
-                }
+                    for (var x = 0; x < 8; x++)
+                    {
+                        int shown;
+                        if (part.Mode == SplitMode.Text) shown = part.Background;
+                        else if (part.Mode == SplitMode.Hires)
+                            shown = (bitmap[cell * 8 + line] & (0x80 >> x)) != 0 ? matrix[cell] >> 4 : matrix[cell] & 15;
+                        else
+                            shown = ((bitmap[cell * 8 + line] >> (6 - (x & 6))) & 3) switch
+                            {
+                                0 => part.Background,
+                                1 => matrix[cell] >> 4,
+                                2 => matrix[cell] & 15,
+                                _ => color[cell] & 15,
+                            };
+                        var c = Vic(shown);
+                        pixels[(row * 8 + line) * SplitScreenDocument.Width + column * 8 + x] = c.R << 16 | c.G << 8 | c.B;
+                    }
             }
         }
 

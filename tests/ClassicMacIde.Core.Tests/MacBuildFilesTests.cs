@@ -90,7 +90,7 @@ public sealed class MacBuildFilesTests : IDisposable
 
         var work = Path.Combine(root.FullName, ".local-tools", "compile-tests", "incremental " + Guid.NewGuid().ToString("N"));
 
-        var project = ClassicMacProjectSerializer.Load(
+        var project = StudioProjectSerializer.Load(
             Path.Combine(root.FullName, "tutorial", "samples", "notepad", "Notepad.cmideproj"),
             ClassicMacWidgetCatalog.CreateRegistry());
         var source = Path.Combine(work, "src");

@@ -19,12 +19,12 @@ internal static class WorkshopGameArt
             var tile = set[i];
             tile.Fill(i == 0 ? 0 : colors[i]);
             for (var y = 0; y < 8; ++y)
-            for (var x = 0; x < 8; ++x)
-            {
-                if (i == 0 && (x + y * 3) % 17 == 0) tile.Set(x, y, colors[i]);
-                if (i == 1 && (y % 4 == 0 || (x + y / 4 * 3) % 6 == 0)) tile.Set(x, y, 11);
-                if (i >= 2 && (x == 0 || y == 0 || (x + y * i) % 11 == 0)) tile.Set(x, y, 0);
-            }
+                for (var x = 0; x < 8; ++x)
+                {
+                    if (i == 0 && (x + y * 3) % 17 == 0) tile.Set(x, y, colors[i]);
+                    if (i == 1 && (y % 4 == 0 || (x + y / 4 * 3) % 6 == 0)) tile.Set(x, y, 11);
+                    if (i >= 2 && (x == 0 || y == 0 || (x + y * i) % 11 == 0)) tile.Set(x, y, 0);
+                }
         }
         if (game == PortableGameTemplate.BellrootId)
         {
@@ -52,8 +52,8 @@ internal static class WorkshopGameArt
     {
         var rows = pattern.Split('|');
         for (var y = 0; y < rows.Length; ++y)
-        for (var x = 0; x < rows[y].Length; ++x)
-            if (rows[y][x] == '#') target.Set(x, y + 2, color);
+            for (var x = 0; x < rows[y].Length; ++x)
+                if (rows[y][x] == '#') target.Set(x, y + 2, color);
     }
 
     internal static SpriteDataset Cast(string game)
@@ -68,8 +68,8 @@ internal static class WorkshopGameArt
                 var frame = sprite.AddFrame();
                 var rows = mask.Split('/');
                 for (var y = 0; y < rows.Length; ++y)
-                for (var x = 0; x < rows[y].Length; ++x)
-                    frame.Set(x, y, Convert.ToInt32(rows[y][x].ToString(), 16));
+                    for (var x = 0; x < rows[y].Length; ++x)
+                        frame.Set(x, y, Convert.ToInt32(rows[y][x].ToString(), 16));
             }
             set.Sprites.Add(sprite);
         }

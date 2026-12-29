@@ -490,7 +490,11 @@ internal sealed class FloppySetupWindow : Window
 
     private static TextBox Output() => new()
     {
-        IsReadOnly = true, FontFamily = new("Consolas"), MinHeight = 90, MaxHeight = 160,
-        VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+        IsReadOnly = true,
+        FontFamily = new("Consolas"),
+        MinHeight = 90,
+        MaxHeight = 160,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
     };
 }

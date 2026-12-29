@@ -120,9 +120,9 @@ public partial class MainWindow
         }
     }
 
-    private (NativePreviewRequest? Request, MacTargetProfile? Profile, string? Error) PrepareLiveNativeRequest()
+    private (NativePreviewRequest? Request, TargetProfile? Profile, string? Error) PrepareLiveNativeRequest()
     {
-        if (_projectFilePath is null || TargetProfileSelector.SelectedItem is not MacTargetProfile profile)
+        if (_projectFilePath is null || TargetProfileSelector.SelectedItem is not TargetProfile profile)
         {
             return (null, null, "Save the project to see the native view.");
         }

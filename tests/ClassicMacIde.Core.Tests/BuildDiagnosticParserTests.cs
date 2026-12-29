@@ -121,7 +121,7 @@ public class BuildDiagnosticParserTests
             File.WriteAllText(
                 Path.Combine(broken, "user_events.c"),
                 "#include \"designer_form.h\"\n\nvoid Oops(void) { undefined_thing(3); }\n");
-            var project = ClassicMacProjectSerializer.Load(
+            var project = StudioProjectSerializer.Load(
                 Path.Combine(AppContext.BaseDirectory, "Samples", "Notepad.cmideproj"),
                 ClassicMacWidgetCatalog.CreateRegistry());
 

@@ -48,7 +48,7 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
 
     private sealed class Skip(string reason) : Exception(reason);
 
-    private sealed record Item(IRetroPlatform Platform, string Profile, string Template, RetroSoftwareType Type);
+    internal sealed record Item(IRetroPlatform Platform, string Profile, string Template, RetroSoftwareType Type);
 
     [Fact]
     public void EveryWizardTemplateCreatesAndBuilds()
@@ -168,18 +168,18 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         Assert.Equal(Items().Select(item => item.Platform.Id).Distinct().Order(), listed.Order());
     }
 
-    private static IEnumerable<Item> Items()
+    internal static IEnumerable<Item> Items()
     {
         var seen = new HashSet<string>();
         foreach (var platform in RetroPlatformCatalog.CreateDefault().All)
-        foreach (var version in platform.Versions)
-        foreach (var hardware in version.Hardware)
-        foreach (var type in platform.GetSoftwareTypes(hardware))
-        foreach (var template in platform.GetTemplates(version, hardware, type))
-        {
-            if (seen.Add($"{platform.Id}|{hardware.Id}|{template.Id}"))
-                yield return new(platform, hardware.Id, template.Id, type);
-        }
+            foreach (var version in platform.Versions)
+                foreach (var hardware in version.Hardware)
+                    foreach (var type in platform.GetSoftwareTypes(hardware))
+                        foreach (var template in platform.GetTemplates(version, hardware, type))
+                        {
+                            if (seen.Add($"{platform.Id}|{hardware.Id}|{template.Id}"))
+                                yield return new(platform, hardware.Id, template.Id, type);
+                        }
     }
 
     /// <summary>Creates and builds one combination; returns a note for the report.</summary>
@@ -198,7 +198,7 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         var language = JsonDocument.Parse(File.ReadAllText(file)).RootElement.EnumerateObject()
             .FirstOrDefault(p => p.Name.Equals("language", StringComparison.OrdinalIgnoreCase));
         var basic = language.Value.ValueKind == JsonValueKind.String &&
-                    language.Value.GetString() == ClassicMacProject.BasicLanguage;
+                    language.Value.GetString() == StudioProject.BasicLanguage;
 
         if (!basic && platform.Id is ("mac" or "dos-x86"))
         {
@@ -252,7 +252,7 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         return Launch(plan, profile, directory, root, item.Template, linker, evidence);
     }
 
-    private static int? VicMemoryStart(MacTargetProfile profile, string source, string template)
+    private static int? VicMemoryStart(TargetProfile profile, string source, string template)
     {
         if (!File.Exists(Path.Combine(source, "retro_gfx_c64.c"))) return null;
         if (template == MarsProjectAssets.LargeTemplateId) return 0xc800;
@@ -266,7 +266,7 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         return 0x8800;
     }
 
-    private static string Launch(SourceBuildPlan plan, MacTargetProfile profile, string directory, string root,
+    private static string Launch(SourceBuildPlan plan, TargetProfile profile, string directory, string root,
         string template, Cc65GameEvidence? linker, Evidence evidence)
     {
         var runner = EmulatorRunners.All.FirstOrDefault(r => r.PlatformId == plan.RunnerPlatformId && r.Supports(profile));
@@ -314,7 +314,7 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         }
     }
 
-    private static string BuildDos(string directory, MacTargetProfile profile)
+    private static string BuildDos(string directory, TargetProfile profile)
     {
         var tools = DosToolchain.Locate([AppContext.BaseDirectory]);
         var standalone = File.Exists(Path.Combine(directory, "src", "retro_game_dos.c"));

@@ -270,65 +270,65 @@ public sealed class EntitySimulator
                 e.Y += Math.Sin(e.Heading * Math.PI / 180) * speed;
                 break;
             case EntityBehaviour.Sine:
-            {
-                var direction = e.Type.Direction * Math.PI / 180;
-                e.BaseX += Math.Cos(direction) * speed;
-                e.BaseY += Math.Sin(direction) * speed;
-                var offset = e.Type.Amplitude * Math.Sin(2 * Math.PI * e.Age / Math.Max(1, e.Type.Period));
-                e.X = e.BaseX - (Math.Sin(direction) * offset);
-                e.Y = e.BaseY + (Math.Cos(direction) * offset);
-                break;
-            }
+                {
+                    var direction = e.Type.Direction * Math.PI / 180;
+                    e.BaseX += Math.Cos(direction) * speed;
+                    e.BaseY += Math.Sin(direction) * speed;
+                    var offset = e.Type.Amplitude * Math.Sin(2 * Math.PI * e.Age / Math.Max(1, e.Type.Period));
+                    e.X = e.BaseX - (Math.Sin(direction) * offset);
+                    e.Y = e.BaseY + (Math.Cos(direction) * offset);
+                    break;
+                }
 
             case EntityBehaviour.Chase:
             case EntityBehaviour.Flee:
-            {
-                var dx = TargetX - e.X;
-                var dy = TargetY - e.Y;
-                var length = Math.Sqrt((dx * dx) + (dy * dy));
-                if (length > 0.0001)
                 {
-                    var sign = e.Behaviour == EntityBehaviour.Chase ? 1 : -1;
-                    var step = Math.Min(speed, e.Behaviour == EntityBehaviour.Chase ? length : speed);
-                    e.X += sign * dx / length * step;
-                    e.Y += sign * dy / length * step;
-                    e.Heading = Math.Atan2(sign * dy, sign * dx) * 180 / Math.PI;
-                }
+                    var dx = TargetX - e.X;
+                    var dy = TargetY - e.Y;
+                    var length = Math.Sqrt((dx * dx) + (dy * dy));
+                    if (length > 0.0001)
+                    {
+                        var sign = e.Behaviour == EntityBehaviour.Chase ? 1 : -1;
+                        var step = Math.Min(speed, e.Behaviour == EntityBehaviour.Chase ? length : speed);
+                        e.X += sign * dx / length * step;
+                        e.Y += sign * dy / length * step;
+                        e.Heading = Math.Atan2(sign * dy, sign * dx) * 180 / Math.PI;
+                    }
 
-                break;
-            }
+                    break;
+                }
 
             case EntityBehaviour.Bounce:
-            {
-                var vx = Math.Cos(radians) * speed;
-                var vy = Math.Sin(radians) * speed;
-                e.X += vx;
-                e.Y += vy;
-                if (e.X < 0 || e.X > _document.LevelWidth)
                 {
-                    e.X = Math.Clamp(e.X, 0, _document.LevelWidth);
-                    e.Heading = 180 - e.Heading;
-                }
+                    var vx = Math.Cos(radians) * speed;
+                    var vy = Math.Sin(radians) * speed;
+                    e.X += vx;
+                    e.Y += vy;
+                    if (e.X < 0 || e.X > _document.LevelWidth)
+                    {
+                        e.X = Math.Clamp(e.X, 0, _document.LevelWidth);
+                        e.Heading = 180 - e.Heading;
+                    }
 
-                if (e.Y < 0 || e.Y > _document.LevelHeight)
-                {
-                    e.Y = Math.Clamp(e.Y, 0, _document.LevelHeight);
-                    e.Heading = -e.Heading;
-                }
+                    if (e.Y < 0 || e.Y > _document.LevelHeight)
+                    {
+                        e.Y = Math.Clamp(e.Y, 0, _document.LevelHeight);
+                        e.Heading = -e.Heading;
+                    }
 
-                e.Heading = ((e.Heading % 360) + 360) % 360;
-                break;
-            }
+                    e.Heading = ((e.Heading % 360) + 360) % 360;
+                    break;
+                }
 
             case EntityBehaviour.Homing:
-            {
-                var want = Math.Atan2(TargetY - e.Y, TargetX - e.X) * 180 / Math.PI;
-                var diff = ((want - e.Heading + 540) % 360) - 180;
-                e.Heading += Math.Clamp(diff, -HomingTurnRate, HomingTurnRate);
-                e.X += Math.Cos(e.Heading * Math.PI / 180) * speed;
-                e.Y += Math.Sin(e.Heading * Math.PI / 180) * speed;
-                break;
-            }
+                {
+                    var want = Math.Atan2(TargetY - e.Y, TargetX - e.X) * 180 / Math.PI;
+                    var diff = ((want - e.Heading + 540) % 360) - 180;
+                    e.Heading += Math.Clamp(diff, -HomingTurnRate, HomingTurnRate);
+                    e.X += Math.Cos(e.Heading * Math.PI / 180) * speed;
+                    e.Y += Math.Sin(e.Heading * Math.PI / 180) * speed;
+                    break;
+                }
 
             case EntityBehaviour.PatrolPath:
                 break;

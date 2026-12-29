@@ -1,0 +1,15 @@
+bellroot-caravan c87e9ce815bf6b6e sorcerer-32k,sorcerer-48k
+crypt-delve a1dac5b0961c4bd5 sorcerer-32k,sorcerer-48k
+depot-shift 12802da7e54354c3 sorcerer-32k,sorcerer-48k
+flip-fields 97c1f0fe67e6152b sorcerer-32k,sorcerer-48k
+floodplain-signals 6a904e7ff3791ab1 sorcerer-32k,sorcerer-48k
+harbor-management 0f3dc61dc38c10be sorcerer-32k,sorcerer-48k
+hcm 0a1ce60b58efc006 sorcerer-32k,sorcerer-48k
+lucky-reels 952d27358ace106f sorcerer-32k,sorcerer-48k
+pong-duel 92721a6307678848 sorcerer-32k,sorcerer-48k
+portable-puzzle e2e009da10c95208 sorcerer-32k,sorcerer-48k
+spreadsheet b7d985b8671681d3 sorcerer-48k
+text-screen 1c3d7361b17edacd sorcerer-32k,sorcerer-48k
+touchline-football 500e948ca79d93cc sorcerer-32k,sorcerer-48k
+twentyone-table 0fca0b9d7dbeab0e sorcerer-32k,sorcerer-48k
+watershed-strategy 47be9e1aaa44fa44 sorcerer-32k,sorcerer-48k

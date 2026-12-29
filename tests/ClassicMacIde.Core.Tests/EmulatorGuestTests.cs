@@ -54,7 +54,7 @@ public static class GuestEmulator
 
     /// <summary>Generates, builds, runs and tests a project in Mini vMac; returns the verification errors and the guest screenshot path.</summary>
     public static (IReadOnlyList<string> Errors, string Screenshot, string Log) Run(
-        ClassicMacProject project,
+        StudioProject project,
         string sampleSourceDirectory,
         string label,
         IReadOnlyList<MacTestCommand>? commands = null,
@@ -185,7 +185,7 @@ public class EmulatorGuestTests
     {
         var root = GuestEmulator.RepoRoot();
         var projectPath = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
-        var project = ClassicMacProjectSerializer.Load(
+        var project = StudioProjectSerializer.Load(
             projectPath, ClassicMacWidgetCatalog.CreateRegistry());
 
         var (errors, screenshot, log) = GuestEmulator.Run(
@@ -299,12 +299,12 @@ public class EmulatorGuestTests
     {
         var root = GuestEmulator.RepoRoot();
         var projectPath = Path.Combine(root, "tutorial", "samples", "notepad", "Notepad.cmideproj");
-        var original = ClassicMacProjectSerializer.Load(projectPath, ClassicMacWidgetCatalog.CreateRegistry());
+        var original = StudioProjectSerializer.Load(projectPath, ClassicMacWidgetCatalog.CreateRegistry());
         var menus = ClassicMacNonVisualComponentCatalog.CreateRegistry()
             .CreateComponent("Menus", "standard-menus")
             .WithProperty("aboutName", "Tiny Notepad")
             .WithProperty("aboutMessage", "Tiny Notepad 1.0");
-        var project = new ClassicMacProject(
+        var project = new StudioProject(
             original.Name, original.TargetProfileId, original.FormTitle, original.Controls,
             original.FormTypeName, [menus], original.FormProperties, original.ApplicationInfo);
         var commands = new List<MacTestCommand>(MacGuestTestVerifier.CreateCommands(

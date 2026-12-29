@@ -23,8 +23,8 @@ public sealed class LevelContentTests
             Assert.All(rows, row => Assert.Equal(rows[0].Length, row.Length));
             var open = new HashSet<(int X, int Y)>();
             for (var y = 0; y < rows.Length; y++)
-            for (var x = 0; x < rows[y].Length; x++)
-                if (rows[y][x] != '#') open.Add((x, y));
+                for (var x = 0; x < rows[y].Length; x++)
+                    if (rows[y][x] != '#') open.Add((x, y));
             var queue = new Queue<(int X, int Y)>([open.First()]);
             var seen = new HashSet<(int, int)> { queue.Peek() };
             while (queue.TryDequeue(out var at))
@@ -139,13 +139,13 @@ public sealed class LevelContentTests
             var keeper = level.Objects.Single(item => item.Symbol == (byte)'P');
             var reached = Flood(map, (keeper.X, keeper.Y), "#");
             for (var y = 0; y < map.Length; y++)
-            for (var x = 0; x < map[y].Length; x++)
-            {
-                Assert.True(map[y][x] == '#' || reached.Contains((x, y)), $"{name}: ({x}, {y}) is cut off");
-                if (map[y][x] == '#') continue;
-                var ways = new[] { (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) }.Count(at => map[at.Item2][at.Item1] != '#');
-                Assert.True(ways >= 2, $"{name}: ({x}, {y}) is a dead end");
-            }
+                for (var x = 0; x < map[y].Length; x++)
+                {
+                    Assert.True(map[y][x] == '#' || reached.Contains((x, y)), $"{name}: ({x}, {y}) is cut off");
+                    if (map[y][x] == '#') continue;
+                    var ways = new[] { (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1) }.Count(at => map[at.Item2][at.Item1] != '#');
+                    Assert.True(ways >= 2, $"{name}: ({x}, {y}) is a dead end");
+                }
         }
     }
 
@@ -177,12 +177,12 @@ public sealed class LevelContentTests
         var left = new HashSet<(int X, int Y)>();
         (int X, int Y) door = default, start = default;
         for (var y = 0; y < 21; y++)
-        for (var x = 0; x < 32; x++)
-        {
-            if (screen[y][x] == '$') left.Add((x, y));
-            if (screen[y][x] == 'D') door = (x, y);
-            if (screen[y][x] == 'P') start = (x, y);
-        }
+            for (var x = 0; x < 32; x++)
+            {
+                if (screen[y][x] == '$') left.Add((x, y));
+                if (screen[y][x] == 'D') door = (x, y);
+                if (screen[y][x] == 'P') start = (x, y);
+            }
 
         (int X, int Y, int Vy, int Sub, bool Ground) Step((int X, int Y, int Vy, int Sub, bool Ground) state, int move, bool jumps)
         {
@@ -227,22 +227,22 @@ public sealed class LevelContentTests
             while (!found && queue.TryDequeue(out var state))
             {
                 for (var move = -1; move <= 1 && !found; move++)
-                foreach (var jumps in new[] { false, true })
-                {
-                    if (jumps && !state.Ground) continue;
-                    var next = Step(state, move, jumps);
-                    if (Cell(next.X + 4, next.Y + 7) == '^') continue;
-                    var cell = ((next.X + 4) >> 3, (next.Y + 4) >> 3);
-                    if (left.Remove(cell) || (left.Count == 0 && cell == door))
+                    foreach (var jumps in new[] { false, true })
                     {
-                        if (cell == door) return [];
-                        from = next;
-                        found = true;
-                        break;
-                    }
+                        if (jumps && !state.Ground) continue;
+                        var next = Step(state, move, jumps);
+                        if (Cell(next.X + 4, next.Y + 7) == '^') continue;
+                        var cell = ((next.X + 4) >> 3, (next.Y + 4) >> 3);
+                        if (left.Remove(cell) || (left.Count == 0 && cell == door))
+                        {
+                            if (cell == door) return [];
+                            from = next;
+                            found = true;
+                            break;
+                        }
 
-                    if (seen.Add(next)) queue.Enqueue(next);
-                }
+                        if (seen.Add(next)) queue.Enqueue(next);
+                    }
             }
 
             if (!found) return left.Count > 0 ? [.. left] : [door];

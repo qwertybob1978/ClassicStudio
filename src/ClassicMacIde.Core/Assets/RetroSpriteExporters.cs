@@ -322,8 +322,8 @@ public static class RetroSpriteExporters
         var stride = (bitmap.Width + 7) / 8;
         var rows = new byte[stride * bitmap.Height];
         for (var y = 0; y < bitmap.Height; y++)
-        for (var x = 0; x < bitmap.Width; x++)
-            if (bitmap.Get(x, y) != 0) rows[y * stride + x / 8] |= (byte)(0x80 >> (x % 8));
+            for (var x = 0; x < bitmap.Width; x++)
+                if (bitmap.Get(x, y) != 0) rows[y * stride + x / 8] |= (byte)(0x80 >> (x % 8));
         return AssetExporters.ToCArray(name, rows, stride);
     }
 

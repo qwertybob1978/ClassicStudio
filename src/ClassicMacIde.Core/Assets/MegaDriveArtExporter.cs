@@ -11,12 +11,12 @@ public static class MegaDriveArtExporter
     {
         var pattern = new byte[32];
         for (var y = 0; y < 8; y++)
-        for (var x = 0; x < 8; x++)
-        {
-            var colour = bitmap.Get(left + x, top + y);
-            if (colour > 15) throw new ArgumentException($"A Mega Drive pattern has the colours 0 to 15, not {colour}.");
-            pattern[y * 4 + x / 2] |= (byte)(x % 2 == 0 ? colour << 4 : colour);
-        }
+            for (var x = 0; x < 8; x++)
+            {
+                var colour = bitmap.Get(left + x, top + y);
+                if (colour > 15) throw new ArgumentException($"A Mega Drive pattern has the colours 0 to 15, not {colour}.");
+                pattern[y * 4 + x / 2] |= (byte)(x % 2 == 0 ? colour << 4 : colour);
+            }
 
         return pattern;
     }
@@ -33,10 +33,10 @@ public static class MegaDriveArtExporter
             }
 
             for (var left = 0; left < bitmap.Width; left += 8)
-            for (var top = 0; top < bitmap.Height; top += 8)
-            {
-                patterns.AddRange(Tile(bitmap, left, top));
-            }
+                for (var top = 0; top < bitmap.Height; top += 8)
+                {
+                    patterns.AddRange(Tile(bitmap, left, top));
+                }
         }
 
         return AssetExporters.ToCArray(name + "_patterns", [.. patterns], 16);

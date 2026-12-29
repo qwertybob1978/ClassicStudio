@@ -6,7 +6,7 @@ public class MacApplicationInfoTests
 {
     private readonly DesignerWidgetRegistry _registry = ClassicMacWidgetCatalog.CreateRegistry();
 
-    private ClassicMacProject Project(MacApplicationInfo? info) =>
+    private StudioProject Project(MacApplicationInfo? info) =>
         new(
             "App",
             "mac-se-68k",
@@ -14,7 +14,7 @@ public class MacApplicationInfoTests
             [_registry.CreateControl("button-1", "button", 10, 10)],
             applicationInfo: info);
 
-    private static MacTargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
+    private static TargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
 
     private string Rez(MacApplicationInfo? info) =>
         MacFormCodeGenerator.Generate(
@@ -161,22 +161,22 @@ public class MacApplicationInfoTests
             IncludeFinderIcon = true,
         };
 
-        var json = ClassicMacProjectSerializer.Serialize(Project(info));
-        var loaded = ClassicMacProjectSerializer.Deserialize(json, _registry);
+        var json = StudioProjectSerializer.Serialize(Project(info));
+        var loaded = StudioProjectSerializer.Deserialize(json, _registry);
 
         Assert.Equal(info, loaded.ApplicationInfo);
-        Assert.Null(ClassicMacProjectSerializer.Deserialize(
-            ClassicMacProjectSerializer.Serialize(Project(null)), _registry).ApplicationInfo);
+        Assert.Null(StudioProjectSerializer.Deserialize(
+            StudioProjectSerializer.Serialize(Project(null)), _registry).ApplicationInfo);
     }
 
     [Fact]
     public void InvalidApplicationInfoInAFileIsRejectedOnLoad()
     {
-        var json = ClassicMacProjectSerializer.Serialize(Project(new MacApplicationInfo()))
+        var json = StudioProjectSerializer.Serialize(Project(new MacApplicationInfo()))
             .Replace("\"creatorCode\": \"????\"", "\"creatorCode\": \"ab\"", StringComparison.Ordinal);
 
         Assert.Throws<ArgumentException>(() =>
-            ClassicMacProjectSerializer.Deserialize(json, _registry));
+            StudioProjectSerializer.Deserialize(json, _registry));
     }
 
     [RetroFact]

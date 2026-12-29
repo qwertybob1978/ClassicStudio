@@ -30,7 +30,7 @@ public class RetroCompileTests
 
     /// <summary>Compiles a project's generated and user sources; returns the build output.</summary>
     internal static (bool Success, string Output) Compile(
-        ClassicMacProject project, string sampleSourceDirectory, string label)
+        StudioProject project, string sampleSourceDirectory, string label)
     {
         var root = RepoRoot();
         var work = Path.Combine(root, ".local-tools", "compile-tests", label);
@@ -91,7 +91,7 @@ public class RetroCompileTests
     {
         var root = RepoRoot();
         var projectPath = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
-        var project = ClassicMacProjectSerializer.Load(
+        var project = StudioProjectSerializer.Load(
             projectPath, ClassicMacWidgetCatalog.CreateRegistry());
 
         var (success, output) = Compile(
@@ -111,7 +111,7 @@ public class RetroCompileTests
         File.WriteAllText(
             Path.Combine(broken, "user_events.c"),
             "#include \"designer_form.h\"\nthis is not C;\n");
-        var project = ClassicMacProjectSerializer.Load(
+        var project = StudioProjectSerializer.Load(
             Path.Combine(root, "tutorial", "samples", "notepad", "Notepad.cmideproj"),
             ClassicMacWidgetCatalog.CreateRegistry());
 

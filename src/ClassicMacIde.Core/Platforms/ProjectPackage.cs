@@ -87,17 +87,17 @@ public static class ProjectPackage
             }
 
             var json = File.ReadAllText(stagedProject);
-            var platform = DesignerPlatforms.For(ClassicMacProjectSerializer.PeekPlatformId(json));
+            var platform = DesignerPlatforms.For(StudioProjectSerializer.PeekPlatformId(json));
             var widgets = MacLvglForm.IsLvglProjectJson(json) ? MacLvglForm.CreateRegistry()
                 : GfxWinForm.IsGfxWinProjectJson(json) ? GfxWinForm.CreateRegistry() : platform.CreateWidgetRegistry();
-            var project = ClassicMacProjectSerializer.Load(stagedProject, widgets, platform.CreateComponentRegistry());
+            var project = StudioProjectSerializer.Load(stagedProject, widgets, platform.CreateComponentRegistry());
             var name = Path.GetFileNameWithoutExtension(destination);
-            var renamed = new ClassicMacProject(name, project.TargetProfileId, project.FormTitle, project.Controls,
+            var renamed = new StudioProject(name, project.TargetProfileId, project.FormTitle, project.Controls,
                 project.FormTypeName, project.Components, project.FormProperties, project.ApplicationInfo, project.PlatformId);
             var sourceFolder = GameWorkspace.ResolveSourceFolder(staging, platform.SourceFolderName);
             GameWorkspace.Scaffold(staging, platform.Id, sourceFolder, name);
             platform.WriteGeneratedSources(renamed, staging);
-            ClassicMacProjectSerializer.Save(stagedProject, renamed);
+            StudioProjectSerializer.Save(stagedProject, renamed);
             Directory.Move(staging, workspace);
             return destination;
         }
