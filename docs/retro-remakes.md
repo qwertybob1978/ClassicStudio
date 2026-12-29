@@ -8,6 +8,18 @@ on 29 December 2026. Products, prices and stock change quickly, so see the maker
 you decide. A listing here is not an endorsement, ClassicStudio has no connection with these makers, and nobody has
 tested ClassicStudio programs on these products unless a platform page says so.
 
+## Makers: have your product tested
+
+Do you make one of these products, or something like it, and would you like it tested with ClassicStudio? You are
+welcome to contact me about sending it in: open an issue on the
+[ClassicStudio issue page](https://github.com/qwertybob1978/ClassicStudio/issues). Please do not put a postal address or
+other private details in the issue.
+
+- I add the product to my testing environment (CI/CD), and once testing passes I mark it here as **supported and tested**.
+- ClassicStudio is a hobby project, so this can take a few weeks.
+- Hardware that is sent in is **not returned**.
+- I prefer to receive **two** of each, one as a spare: things will break.
+
 ## Kinds of remake
 
 | Kind | What it is |
