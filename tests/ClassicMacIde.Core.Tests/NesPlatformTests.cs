@@ -181,6 +181,13 @@ public sealed class NesPlatformTests : IDisposable
 
         Assert.Equal(["a.nes"], launch.Arguments);
         Assert.Equal("Nintendo NES, Sega", ToolDirectoryCatalog.Find("mesen")!.Group);
+        Assert.Same(runner, Assert.Single(EmulatorRunners.All, candidate => candidate.Id == runner.Id));
+        foreach (var id in new[] { Nes.Id, Sega.SmsId, Sega.GameGearId })
+        {
+            Assert.True(runner.ServesPlatform(id));
+            var platform = Assert.IsAssignableFrom<IDesignerPlatform>(RetroPlatformCatalog.FindBuiltIn(id));
+            Assert.All(platform.TargetProfiles, profile => Assert.Same(runner, EmulatorRunners.For(profile)));
+        }
     }
 
     [Fact]

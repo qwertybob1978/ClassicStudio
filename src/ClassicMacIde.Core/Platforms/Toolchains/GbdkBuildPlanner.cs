@@ -10,7 +10,8 @@ internal sealed class GbdkBuildPlanner : ISourceBuildPlanner
     /// </summary>
     public string Plan(
         string profileId, string name, IReadOnlyList<string> sources, string projectDirectory, string repositoryRoot,
-        Func<string, string?>? environment, List<string> missing, List<ToolCommand> steps, List<Action> post)
+        Func<string, string?>? environment, List<string> missing,
+        List<BuildFile> files, List<ToolCommand> steps, List<Action> post)
     {
         var program = Path.Combine(projectDirectory, "build", name.ToLowerInvariant() + (GameBoy.IsColor(profileId) ? ".gbc" : ".gb"));
         if (GbdkToolchain.Locate(repositoryRoot, environment) is not { } gbdk)

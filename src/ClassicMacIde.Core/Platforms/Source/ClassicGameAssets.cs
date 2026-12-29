@@ -42,7 +42,7 @@ public static partial class ClassicGameAssets
 
     /// <summary>How the machine shows each of the 16 logical colours.</summary>
     public static IReadOnlyList<ClassicMacRgbColor> Palette(string platformId) =>
-        SourceRetroPlatform.Find(platformId)?.PortableGame?.Art is { } art ? art.LogicalColors.ToArray() : LegacyPalette(platformId);
+        SourceRetroPlatform.Find(platformId)?.PortableGame?.Art is { } art ? art.DefaultPalette.Colors.ToArray() : LegacyPalette(platformId);
 
     private static IReadOnlyList<ClassicMacRgbColor> LegacyPalette(string platformId) => [.. Enumerable.Range(0, 16).Select(colour =>
     {
@@ -75,7 +75,7 @@ public static partial class ClassicGameAssets
     {
         if (SourceRetroPlatform.Find(platformId)?.PortableGame?.Art is { } art)
         {
-            art.Reduce(bitmap, scale);
+            art.DefaultPalette.Reduce(bitmap, scale);
             return;
         }
 
@@ -117,7 +117,7 @@ public static partial class ClassicGameAssets
     /// <summary>What of the picture the machine cannot show; empty when it can.</summary>
     public static IReadOnlyList<string> Problems(string platformId, string name, IndexedBitmap bitmap, int scale = 1)
     {
-        if (SourceRetroPlatform.Find(platformId)?.PortableGame?.Art is { } art) return art.Problems(name, bitmap, scale);
+        if (SourceRetroPlatform.Find(platformId)?.PortableGame?.Art is { } art) return art.DefaultPalette.Problems(name, bitmap, scale);
         if (platformId == ClassicComputers.SpectrumId)
         {
             var size = 8 / scale;
@@ -150,6 +150,7 @@ public static partial class ClassicGameAssets
     /// <summary>Reduces the art of a new game project to the machine and writes the headers from it.</summary>
     internal static void Convert(Dictionary<string, string> files, string platformId)
     {
+        var workspace = SourceRetroPlatform.Find(platformId)?.PortableGame?.Art?.PaletteForWorkspace(files.GetValueOrDefault);
         var nes = platformId == Nes.Id ? DataSet.FromJson(files[NesArt.PaletteFile]) : null;
         // A Sega tile has all 16 colours, so the art is kept and only shown in the project's palette.
         var sega = Sega.Includes(platformId) ? PaletteDocument.FromJson(files[SegaArt.PaletteFile]).Colors : null;
@@ -159,9 +160,21 @@ public static partial class ClassicGameAssets
             var set = SpriteDataset.FromJson(files[name]);
             for (var i = 0; i < set.Sprites.Count; i++)
                 foreach (var frame in set.Sprites[i].Frames)
-                    if (nes is not null) NesArt.Reduce(nes, frame);
-                    else if (sega is null) Reduce(platformId, frame, ScaleOf(stem, i));
-            var palette = sega ?? (nes is null ? Palette(platformId) : NesArt.Shown(NesArt.Parse(nes).Colours));
+                {
+                    if (workspace is not null)
+                    {
+                        workspace.Reduce(frame, ScaleOf(stem, i));
+                    }
+                    else if (nes is not null)
+                    {
+                        NesArt.Reduce(nes, frame);
+                    }
+                    else if (sega is null)
+                    {
+                        Reduce(platformId, frame, ScaleOf(stem, i));
+                    }
+                }
+            var palette = workspace?.Colors ?? sega ?? (nes is null ? Palette(platformId) : NesArt.Shown(NesArt.Parse(nes).Colours));
             for (var i = 0; i < Math.Min(palette.Count, set.Palette.Count); i++) set.Palette[i] = palette[i];
             set.PlatformId = platformId;
             files[name] = set.ToJson();
@@ -173,27 +186,40 @@ public static partial class ClassicGameAssets
             var document = System.Text.Json.Nodes.JsonNode.Parse(files[name])!;
             var tiles = TileSet.FromJson(document["Tiles"]!.GetValue<string>());
             for (var i = 0; i < tiles.Count; i++)
-                if (nes is not null) NesArt.Reduce(nes, tiles[i]);
-                else if (sega is null) Reduce(platformId, tiles[i]);
+            {
+                if (workspace is not null)
+                {
+                    workspace.Reduce(tiles[i], 1);
+                }
+                else if (nes is not null)
+                {
+                    NesArt.Reduce(nes, tiles[i]);
+                }
+                else if (sega is null)
+                {
+                    Reduce(platformId, tiles[i]);
+                }
+            }
             document["Tiles"] = tiles.ToJson();
             files[name] = document.ToJsonString();
         }
     }
 
     /// <summary>The same limits for the cast and the map tiles of the workshop games.</summary>
-    private static IReadOnlyList<string> WorkshopProblems(string platformId, string projectDirectory, string sourceFolder)
+    private static IReadOnlyList<string> WorkshopProblems(string projectDirectory, string sourceFolder,
+        Func<string, IndexedBitmap, int, IReadOnlyList<string>> validate)
     {
         var problems = new List<string>();
         if (GameWorkspace.FindData(projectDirectory, sourceFolder, "cast.cmsprites") is { } cast)
             foreach (var sprite in SpriteDataset.FromJson(File.ReadAllText(cast)).Sprites)
-                problems.AddRange(sprite.Frames.SelectMany(frame => Problems(platformId, sprite.Name, frame)));
+                problems.AddRange(sprite.Frames.SelectMany(frame => validate(sprite.Name, frame, 1)));
         var assets = Path.Combine(projectDirectory, GameWorkspace.AssetsFolder);
         if (!Directory.Exists(assets)) return problems;
         foreach (var path in Directory.EnumerateFiles(assets, "*.tiles.json", SearchOption.AllDirectories))
         {
             var tiles = TileSet.FromJson(System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!["Tiles"]!.GetValue<string>());
             for (var i = 0; i < tiles.Count; i++)
-                problems.AddRange(Problems(platformId, Path.GetFileName(path) + " tile " + i, tiles[i]));
+                problems.AddRange(validate(Path.GetFileName(path) + " tile " + i, tiles[i], 1));
         }
 
         return problems;
@@ -251,11 +277,14 @@ public static partial class ClassicGameAssets
             if (when) editors.Add(editor);
         }
 
+        var paletteEditors = SourceRetroPlatform.Registered.Select(platform => platform.PortableGame?.Art)
+            .OfType<ClassicGameArt>().Where(palette => Has(palette.PaletteHeader) && Asset(palette.PaletteFile))
+            .Select(palette => palette.PaletteEditor).ToHashSet(StringComparer.Ordinal);
         Add(EditorIds.Sprites, graphics && (art.Any(stem => Asset(stem + SpriteDataset.FileExtension)) || Has("expedition_art.h")));
         Add(EditorIds.Tiles, graphics && Has("expedition_maps.h"));
         Add(EditorIds.Data, Has("expedition_data.h") || art.Any(stem => Has(stem + "_data.h") && Asset(stem + ".cmdata")) ||
             Has("nes_palette.h") && Asset("nes.cmdata") ||
-            Has(MegaDrivePalette.HeaderFile) && Asset(MegaDrivePalette.PaletteFile));
+            Has(MegaDrivePalette.HeaderFile) && Asset(MegaDrivePalette.PaletteFile) || paletteEditors.Contains(EditorIds.Data));
         Add(EditorIds.Palette, Has(SegaArt.HeaderFile) && Asset(SegaArt.PaletteFile));
         Add(EditorIds.Level, Has("maze_level.h") && Any(LevelDocument.FileExtension));
         Add(EditorIds.Rules, Has("flip_rules.h") || Has("twentyone_rules.h"));
@@ -268,8 +297,7 @@ public static partial class ClassicGameAssets
         Add(EditorIds.Config, Has("cfg_controls.c") || Has("cfg_options.c"));
         Add(EditorIds.Mesh, Has("retro_mesh_tables.c"));
         Add(EditorIds.Generator, Has("gen_crypt.c"));
-        Add(EditorIds.Palette, SourceRetroPlatform.Registered.Any(platform =>
-            platform.PortableGame?.Art is { } art && Has(art.PaletteHeader) && Asset(art.PaletteFile)));
+        Add(EditorIds.Palette, paletteEditors.Contains(EditorIds.Palette));
         return editors;
     }
 
@@ -289,6 +317,12 @@ public static partial class ClassicGameAssets
             if (MacProjectSourceWriter.WriteIfChanged(Path.Combine(source, name), text)) written.Add(name);
         }
 
+        var moduleArt = SourceRetroPlatform.Find(platformId)?.PortableGame?.Art;
+        ClassicGamePalette? workspacePalette = null;
+        IReadOnlyList<string> ValidateArt(string name, IndexedBitmap bitmap, int scale) =>
+            moduleArt is null ? Problems(platformId, name, bitmap, scale) :
+            (workspacePalette ??= moduleArt.PaletteForWorkspace(Asset)).Problems(name, bitmap, scale);
+
         foreach (var stem in new[] { "depot", "touchline", "harbor", "watershed", "maze", "arcade", "ledge", "canyon", "crypt", "comet", "race", "pinball", "flip", "twentyone", "reels" })
         {
             if ((Handles(platformId) || platformId == MegaDrive.Id) && Has("retro_gfx.h") && Asset(stem + SpriteDataset.FileExtension) is { } art)
@@ -296,7 +330,7 @@ public static partial class ClassicGameAssets
                 var set = SpriteDataset.FromJson(art);
                 var problems = Sega.Includes(platformId) ? [] : platformId == MegaDrive.Id ? [] : set.Sprites.SelectMany((sprite, i) => sprite.Frames.SelectMany(frame => platformId == Nes.Id
                     ? NesArt.Problems(DataSet.FromJson(Asset(NesArt.PaletteFile) ?? throw new InvalidDataException($"Missing {NesArt.PaletteFile}.")), sprite.Name, frame)
-                    : Problems(platformId, sprite.Name, frame, ScaleOf(stem, i)))).ToArray();
+                    : ValidateArt(sprite.Name, frame, ScaleOf(stem, i)))).ToArray();
                 if (platformId != MegaDrive.Id) EditorAssetExport.RequireValid(problems); // the Mega Drive shows all 16 colours
                 WriteArtHeader(stem, set, name => Has(name) ? File.ReadAllText(Path.Combine(source, name)) : null, Write);
             }
@@ -314,11 +348,16 @@ public static partial class ClassicGameAssets
         if (Sega.Includes(platformId) && Asset(SegaArt.PaletteFile) is { } segaColours)
             Write(SegaArt.HeaderFile, SegaArt.Header(platformId, PaletteDocument.FromJson(segaColours)));
 
-        if (Handles(platformId) && platformId != Nes.Id && !Sega.Includes(platformId) && Has("retro_gfx.h") && Has("expedition_data.h"))
-            EditorAssetExport.RequireValid(WorkshopProblems(platformId, projectDirectory, sourceFolder));
+        if (Handles(platformId) && platformId != Nes.Id && !Sega.Includes(platformId) && moduleArt?.ValidateWorkshop != false &&
+            Has("retro_gfx.h") && Has("expedition_data.h"))
+        {
+            EditorAssetExport.RequireValid(WorkshopProblems(projectDirectory, sourceFolder, ValidateArt));
+        }
 
-        if (SourceRetroPlatform.Find(platformId)?.PortableGame?.Art is { } palette && Asset(palette.PaletteFile) is { } colours)
-            Write(palette.PaletteHeader, palette.ExportPalette(colours));
+        if (moduleArt is not null && Asset(moduleArt.PaletteFile) is { } colours)
+        {
+            Write(moduleArt.PaletteHeader, moduleArt.ExportPalette(colours));
+        }
 
         foreach (var stem in new[] { "flip", "twentyone" })
             if (Has(stem + "_rules.h") && Asset(stem + ".cmrules") is { } rules)

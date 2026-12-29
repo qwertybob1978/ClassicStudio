@@ -8,13 +8,44 @@ internal sealed record PortableGameSupport(
     string Backend, Func<string, bool> Offers, Action<Dictionary<string, string>, string> AddFiles,
     ClassicGameArt? Art = null)
 {
-    internal static SourceRetroPlatform? PlatformForBackend(string backend) =>
-        SourceRetroPlatform.Registered.FirstOrDefault(platform => platform.PortableGame?.Backend == backend);
+    internal static SourceRetroPlatform? PlatformForBackend(string backend, string? hardwareId)
+    {
+        SourceRetroPlatform? firstMatch = null;
+        foreach (var platform in SourceRetroPlatform.Registered)
+        {
+            if (platform.PortableGame?.Backend == backend)
+            {
+                if (hardwareId is not null && platform.TargetProfiles.Any(profile => profile.Id == hardwareId))
+                {
+                    return platform;
+                }
+
+                firstMatch ??= platform;
+            }
+        }
+
+        return firstMatch;
+    }
 }
 
 /// <summary>Art data and generated palette assets for the classic game pipeline.</summary>
 internal sealed record ClassicGameArt(
-    IReadOnlyList<ClassicMacRgbColor> LogicalColors,
+    ClassicGamePalette DefaultPalette,
+    string PaletteFile,
+    string PaletteHeader,
+    Func<string, string> ExportPalette,
+    Func<string, ClassicGamePalette>? ReadWorkspacePalette = null,
+    string PaletteEditor = EditorIds.Palette,
+    bool ValidateWorkshop = true)
+{
+    internal ClassicGamePalette PaletteForWorkspace(Func<string, string?> readAsset) =>
+        ReadWorkspacePalette is { } read
+            ? read(readAsset(PaletteFile) ?? throw new InvalidDataException($"Missing {PaletteFile}."))
+            : DefaultPalette;
+}
+
+/// <summary>Logical colours and the conversion and validation that use them.</summary>
+internal sealed record ClassicGamePalette(
+    IReadOnlyList<ClassicMacRgbColor> Colors,
     Action<IndexedBitmap, int> Reduce,
-    Func<string, IndexedBitmap, int, IReadOnlyList<string>> Problems,
-    string PaletteFile, string PaletteHeader, Func<string, string> ExportPalette);
+    Func<string, IndexedBitmap, int, IReadOnlyList<string>> Problems);

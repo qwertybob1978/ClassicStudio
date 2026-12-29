@@ -31,6 +31,7 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
     public const string AppsFile = "apps.cfg";
 
     public string Id => PlatformId;
+    public bool UsesSourceBuildPlan => true;
 
     public string DisplayName => "MS-DOS Panels (FreeRTOS multitasking)";
 

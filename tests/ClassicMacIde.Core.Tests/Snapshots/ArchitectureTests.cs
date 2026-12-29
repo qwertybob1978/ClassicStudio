@@ -14,7 +14,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 81;
-    private const int PlatformIdComparisons = 361;
+    private const int PlatformIdComparisons = 354;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()

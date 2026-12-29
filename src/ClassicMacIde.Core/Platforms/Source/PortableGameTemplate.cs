@@ -572,8 +572,8 @@ internal static class PortableGameTemplate
         return sources;
     }
 
-    private static string PlatformOfBackend(string backend, string? hardwareId = null) =>
-        PortableGameSupport.PlatformForBackend(backend)?.Id ?? LegacyPlatformOfBackend(backend, hardwareId);
+    internal static string PlatformOfBackend(string backend, string? hardwareId = null) =>
+        PortableGameSupport.PlatformForBackend(backend, hardwareId)?.Id ?? LegacyPlatformOfBackend(backend, hardwareId);
 
     private static string LegacyPlatformOfBackend(string backend, string? hardwareId) => backend switch
     {

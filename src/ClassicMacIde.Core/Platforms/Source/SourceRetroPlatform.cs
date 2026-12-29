@@ -51,6 +51,7 @@ public class SourceRetroPlatform : IDesignerPlatform
     public IReadOnlyList<TargetProfile> TargetProfiles { get; }
 
     public string SourceFolderName => "src";
+    public bool UsesSourceBuildPlan => true;
 
     public virtual ISourceBuildPlanner? BuildPlanner => null;
 
@@ -68,6 +69,8 @@ public class SourceRetroPlatform : IDesignerPlatform
     public bool UsesPortableGameTemplates => PortableGame is not null;
 
     internal virtual (RetroArchCore Value, string? Before)? RetroArch => null;
+
+    internal virtual IReadOnlyList<string> SharedEmulatorIds => [];
 
     public virtual IReadOnlyList<SpriteEditorFormat> SpriteFormats => [];
 

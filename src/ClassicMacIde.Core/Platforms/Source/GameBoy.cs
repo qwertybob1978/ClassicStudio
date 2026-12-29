@@ -78,6 +78,8 @@ public static class GameBoy
     {
         public override ISourceBuildPlanner BuildPlanner { get; } = new GbdkBuildPlanner();
 
+        public override bool UsesCartridgeImage => true;
+
         internal override int? StaticAssetBudget => 8 * 1024;
 
         public override PlatformSoundProfile SoundProfile { get; } = new("Game Boy", ["gbapu"], "gbapu", ExportsGameSound: true);

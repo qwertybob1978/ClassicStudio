@@ -212,12 +212,17 @@ with the stored platform ID. Keep IDs stable for project and asset files.
    for a standalone generator. For shared portable games, supply the backend, template filter and game file
    contributions through `PortableGameSupport`. Supply the text runtime through `AddProgramRuntime`.
    The shared template and refresh paths assemble the project and apply any classic game art contribution.
+   `ClassicGameArt` can read colours and art rules from a workspace asset. Its compiled header can activate
+   the Palette or Data editor. Use `SourceAssetOptions.WorkshopInput` to declare the workshop controller rules.
 2. Attach an `ISourceBuildPlanner` for the toolchain. The shared planner discovers sources and reports missing
-   source files. The toolchain strategy supplies its program path, commands, tool diagnostics and post-build actions.
+   source files. The strategy supplies the program path, generated files, ordered commands, tool diagnostics and
+   post-build actions. Use the generated files list for inputs the commands need, such as a linker configuration.
 3. Declare the editor layout, asset formats and limits, sound profile and tool definitions in the module.
    Use `DefaultPalette` for a platform-wide palette and `PaletteModes` for hardware-specific modes with native
    codecs. Supply a workspace detector or a format encoder where the editor needs behavior. Register a RetroArch
-   core through the module when it runs the cartridge. Use catalog capabilities for shell commands and exports.
+   core through the module when it runs the cartridge. For a shared runner such as Mesen, declare its ID in
+   `SharedEmulatorIds`. The shared entry owns executable discovery and the tool settings row.
+   The shell and ExportOutput use the source build and cartridge capabilities.
 4. Verify the wizard, editor and toolchain paths for each hardware profile. Compare the project and build-plan
    snapshots, and lower the architecture comparison limit when the migration removes platform ID comparisons.
    Extend the architecture guard to keep the new module's platform ID out of production callers.
@@ -2384,7 +2389,7 @@ and the build plan (`zcc +sms [-subtype=gamegear] --smslib -compiler=sdcc -SO3 -
 | `Source/SegaProject.cs`, `SegaGameGear.cs` | What a Sega project changes in the shared sources: key defines, on-screen legends and the 20 x 18 layouts. A replacement whose source line is gone throws. |
 | `Source/SegaCartridge.cs` | Header check, region byte and EPROM export. |
 | `Assets/SegaTileExporters.cs` | Four-plane export of the Sprites and Tiles editors. |
-| `Emulators/MesenRunner.cs` | Starts Mesen (one runner per Sega platform). |
+| `Emulators/MesenRunner.cs` | Starts the shared Mesen runner for Master System, Game Gear and NES. |
 
 The build checks that code, constants and initial values fit in 32 KB and that the variables end 768 bytes below the top
 of the 8 KB of RAM. appmake writes the cartridge as `<name>.sms` or `<name>.gg`; the `<name>.bin` beside it is only the

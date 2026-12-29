@@ -22,6 +22,7 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
     public const string SettingsFile = "assets/config/panels.cfg";
 
     public string Id => PlatformId;
+    public bool UsesSourceBuildPlan => true;
 
     public string DisplayName => "Amiga Panels";
 

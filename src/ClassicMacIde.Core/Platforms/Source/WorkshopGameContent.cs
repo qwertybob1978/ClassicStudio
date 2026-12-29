@@ -248,15 +248,18 @@ internal static class WorkshopGameContent
             cfg.Settings.Add(new() { Id = "difficulty", Label = "Difficulty", Default = 0 });
             cfg.Settings.Add(new() { Id = "opponent", Label = "Opponent", Values = ["CPU", "Player 2"], Default = 0 });
         }
-        // The NES turn-based games read the controller as keys (one step per press); only the fighter reads held buttons.
+        var input = SourceRetroPlatform.Find(platform)?.AssetOptions.WorkshopInput;
+        var legacyPad = platform == Nes.Id || Sega.Includes(platform);
+        var extraFighterButtons = input?.ExtraFighterButtons ?? (legacyPad || platform == MegaDrive.Id);
+        var bindNonFighterController = input?.BindNonFighterController ?? legacyPad;
         var device = platform == "apple2" ? "paddle" : "joystick1";
-        if (platform is "nes" or "sms" or "gamegear" or "megadrive" && fighting)
+        if (extraFighterButtons && fighting)
         {
             cfg.Bindings.Add(new() { Device = device, Action = "kick", Button = 2 });
             cfg.Bindings.Add(new() { Device = device, Action = "special", Button = 5 });
             cfg.Bindings.Add(new() { Device = device, Action = "block", Button = 6 });
         }
-        if (ConfigDocument.SupportsDevice(platform, device) && (platform is not (not ("nes" or "sms" or "gamegear") or "megadrive") || fighting))
+        if (ConfigDocument.SupportsDevice(platform, device) && (bindNonFighterController || fighting))
         {
             cfg.Bindings.Add(new() { Device = device, Action = "left", Button = 7 });
             cfg.Bindings.Add(new() { Device = device, Action = "right", Button = 8 });
