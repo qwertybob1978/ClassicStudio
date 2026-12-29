@@ -53,6 +53,7 @@ public sealed partial class MainWindow : IEditorHost
     void IEditorHost.Show(string paneId) => WorkspaceTabs.SelectedItem = _panes.First(pane => pane.Id == paneId).Tab;
 
     private FlowPane? _flow;
+    private ReviewView? _review;
 
     private void WireFlowEditor()
     {

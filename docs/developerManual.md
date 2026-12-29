@@ -26,7 +26,7 @@
 - [Two-machine games (`platforms/link`)](#two-machine-games-platformslink)
 - [RetroLink (serial transfer and debugging)](#retrolink-serial-transfer-and-debugging)
 - [MS-DOS Panels (`platforms/dos/desktop`)](#ms-dos-panels-platformsdosdesktop)
-- [Review pane (`CodeReview.cs`, `MainWindow.Review.cs`)](#review-pane-codereviewcs-mainwindowreviewcs)
+- [Review pane (`CodeReview.cs`, `ReviewView.cs`)](#review-pane-codereviewcs-reviewviewcs)
 - [Amiga Panels (`platforms/amiga/panels`)](#amiga-panels-platformsamigapanels)
 - [Macintosh desktop applications (`platforms/mac/apps`)](#macintosh-desktop-applications-platformsmacapps)
 - [Adding a widget](#adding-a-widget)
@@ -1830,12 +1830,13 @@ widgets but the grid layout) is linked as a library.
 [dos-multitasking.md](dos-multitasking.md#built-in-programs-and-icons). `DosDesktopTests` covers the platform, the generated files and the
 build plan; set `CMS_DESKTOP_OUT` to have it write the suite project to a folder.
 
-## Review pane (`CodeReview.cs`, `MainWindow.Review.cs`)
+## Review pane (`CodeReview.cs`, `ReviewView.cs`)
 
 `CodeReview.Applies` shows the pane where the layout has no designer. `Render` picks, in order: a frame (sources with
 `main.c` and `retro_gfx.h`, built by `HostGameTestDriver` against `retro_gfx_host.c`), the printed output of a portable
 program, or `Sketch`, which reads calls and string literals. Programs run with a five second limit. The pane takes the
-Designer tab's place (`DockWorkspace.SetTitle`), so saved dock layouts keep the id `designer`.
+Designer tab's place (`DockWorkspace.SetTitle`), so saved dock layouts keep the id `designer`. `ReviewView` holds the
+designer surface and the preview; the window only sets the tab title and tells it which sources to show.
 
 ## Amiga Panels (`platforms/amiga/panels`)
 

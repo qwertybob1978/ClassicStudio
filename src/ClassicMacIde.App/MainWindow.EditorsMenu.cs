@@ -86,7 +86,12 @@ public partial class MainWindow
         DesignerAddGroup.Visibility = Show(layout.Designer);
         var review = ProjectFolder is not null && CodeReview.Applies(layout, CurrentProjectKind);
         DesignerTab.Visibility = Show(layout.Designer || review);
-        ApplyReview(review);
+        if (_review is not null)
+        {
+            WorkspaceTabs.SetTitle(EditorIds.Designer, review ? "Review" : "Designer");
+            _review.Apply(review, ProjectFolder is { } project ? Path.Combine(project, ProjectSourceFolder) : null);
+        }
+
         ComponentsRibbonTab.Visibility = Show(layout.Designer);
         DesignRibbonTab.Visibility = Show(layout.Designer);
         if (_widgetsRibbonTab is not null)
