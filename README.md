@@ -12,7 +12,7 @@ Note: scroll all the way down to see part of my collection 😉
 
 **[Take the courses](docs/courses/README.md)**: six free courses built on ClassicStudio: C, RetroBASIC, FreeRTOS, game design, requirements and testing, and C++ with object-oriented design.
 
-**[Watch the videos](https://www.youtube.com/@qwertybob1978)**: ClassicStudio on YouTube - not much, I am no YouTuber.
+**[Watch the videos](https://www.youtube.com/@qwertybob1978)**: ClassicStudio on YouTube - not much, I am no YouTuber. **[Other retro computing channels](docs/youtube-channels.md)** worth your time.
 
 **[Download ready-to-run images](output/README.md)**: disks, cartridges and tapes of the examples.
 
