@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using ClassicMacIde.Core.Basic;
+using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Emulators;
@@ -220,36 +221,63 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
         }
 
         if (!plan.CanBuild) throw new Skip("toolchain missing: " + string.Join("; ", plan.Missing));
-        Directory.CreateDirectory(Path.Combine(directory, "build"));
-        foreach (var copy in plan.Copies) File.Copy(copy.Source, copy.Destination, overwrite: true);
-        foreach (var content in plan.Files) File.WriteAllText(content.Path, content.Content);
-        Cc65GameEvidence? linker = null;
-        var vicMemoryStart = VicMemoryStart(profile, source, item.Template);
-        foreach (var original in plan.Steps)
+        var runner = new MatrixProcessRunner(item.Type == RetroSoftwareType.Game, VicMemoryStart(profile, source, item.Template), evidence);
+        var build = new BuildPlanExecutor(runner).ExecuteAsync(plan, directory).GetAwaiter().GetResult();
+        if (build.FailedStep is { } failedStep)
         {
-            var (step, map) = item.Type == RetroSoftwareType.Game ? Cc65GameEvidence.AddTo(original) : (original, null);
-            var start = new ProcessStartInfo(step.FileName) { WorkingDirectory = step.WorkingDirectory };
-            foreach (var argument in step.Arguments) start.ArgumentList.Add(argument);
-            if (step.Environment is not null)
-            {
-                foreach (var (key, value) in step.Environment) start.Environment[key] = value;
-            }
-
-            Run(start, step.StdinFile);
-            if (map is not null)
-            {
-                evidence.Size = "no";
-                evidence.Size = map.CheckSize(vicMemoryStart);
-                linker = map;
-            }
+            throw BuildFailure(failedStep.FileName, build.ExitCode, runner.Output);
         }
 
-        foreach (var action in plan.PostSteps ?? []) action();
         if (!File.Exists(plan.ProgramPath)) throw new InvalidOperationException("no program was produced");
         evidence.Build = "yes";
         if (!launch) return "built";
         if (plan.RunnerPlatformId is null) return "built (the IDE has no emulator for it)";
-        return Launch(plan, profile, directory, root, item.Template, linker, evidence);
+        return Launch(plan, profile, directory, root, item.Template, runner.Linker, evidence);
+    }
+
+    private sealed class MatrixProcessRunner(bool measureGame, int? vicMemoryStart, Evidence evidence) : IProcessRunner
+    {
+        private readonly ProcessRunner _runner = new();
+        private readonly List<string> _output = [];
+        private readonly List<string> _errors = [];
+
+        public Cc65GameEvidence? Linker { get; private set; }
+
+        public IEnumerable<string> Output => _output.Concat(_errors);
+
+        public async Task<int> RunAsync(
+            ToolCommand command,
+            Action<string, ProcessOutputStream>? reportOutput,
+            CancellationToken cancellationToken)
+        {
+            _output.Clear();
+            _errors.Clear();
+            var (step, map) = measureGame ? Cc65GameEvidence.AddTo(command) : (command, null);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(BuildLimit);
+            int exitCode;
+            try
+            {
+                exitCode = await _runner.RunAsync(step, (line, stream) =>
+                {
+                    (stream == ProcessOutputStream.StandardOutput ? _output : _errors).Add(line);
+                    reportOutput?.Invoke(line, stream);
+                }, timeout.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && timeout.IsCancellationRequested)
+            {
+                throw BuildTimeout(step.FileName);
+            }
+
+            if (exitCode == 0 && map is not null)
+            {
+                evidence.Size = "no";
+                evidence.Size = map.CheckSize(vicMemoryStart);
+                Linker = map;
+            }
+
+            return exitCode;
+        }
     }
 
     private static int? VicMemoryStart(TargetProfile profile, string source, string template)
@@ -364,39 +392,36 @@ public sealed class ProjectMatrixTests(ITestOutputHelper console)
     }
 
     /// <summary>Runs a build step; a non-zero exit or a hang fails with the lines that name an error.</summary>
-    private static void Run(ProcessStartInfo start, string? stdinFile = null)
+    private static void Run(ProcessStartInfo start)
     {
         start.UseShellExecute = false;
         start.CreateNoWindow = true;
         start.RedirectStandardOutput = true;
         start.RedirectStandardError = true;
-        start.RedirectStandardInput = stdinFile is not null;
         using var process = Process.Start(start) ?? throw new InvalidOperationException("could not start " + start.FileName);
         var output = process.StandardOutput.ReadToEndAsync();
         var errors = process.StandardError.ReadToEndAsync();
-        var input = stdinFile is null ? Task.CompletedTask : CopyInput(stdinFile, process);
         if (!process.WaitForExit(BuildLimit))
         {
             process.Kill(entireProcessTree: true);
-            throw new TimeoutException($"{Path.GetFileName(start.FileName)} did not finish in {BuildLimit.TotalMinutes} minutes");
+            throw BuildTimeout(start.FileName);
         }
 
-        if (process.ExitCode == 0)
+        if (process.ExitCode != 0)
         {
-            input.GetAwaiter().GetResult();
-            return;
+            throw BuildFailure(start.FileName, process.ExitCode, (output.Result + "\n" + errors.Result).Split('\n'));
         }
-        var lines = (output.Result + "\n" + errors.Result).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    private static TimeoutException BuildTimeout(string fileName) =>
+        new($"{Path.GetFileName(fileName)} did not finish in {BuildLimit.TotalMinutes} minutes");
+
+    private static InvalidOperationException BuildFailure(string fileName, int exitCode, IEnumerable<string> output)
+    {
+        var lines = output.Select(line => line.Trim()).Where(line => line.Length != 0).ToArray();
         var telling = lines.Where(l => Regex.IsMatch(l, "error|overflow|not found|missing", RegexOptions.IgnoreCase)).Take(5).ToArray();
-        throw new InvalidOperationException($"{Path.GetFileName(start.FileName)} exit {process.ExitCode}: " +
+        return new InvalidOperationException($"{Path.GetFileName(fileName)} exit {exitCode}: " +
             string.Join(" | ", telling.Length > 0 ? telling : lines.TakeLast(5)));
-
-        static async Task CopyInput(string path, Process process)
-        {
-            await using var file = File.OpenRead(path);
-            await using var input = process.StandardInput.BaseStream;
-            await file.CopyToAsync(input);
-        }
     }
 
     private static void Write(string folder, IReadOnlyList<Result> results)

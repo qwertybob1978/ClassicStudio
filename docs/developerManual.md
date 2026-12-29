@@ -5,6 +5,7 @@
 - [Build the Windows installer](#build-the-windows-installer)
 - [Scope and compatibility](#scope-and-compatibility)
 - [Architecture](#architecture)
+- [Build plan execution](#build-plan-execution)
 - [Projects, files, and code](#projects-files-and-code)
 - [Editing, settings, and startup](#editing-settings-and-startup)
 - [MCP server for AI assistants](#mcp-server-for-ai-assistants)
@@ -164,6 +165,17 @@ the inputs for its compiler. `SourceBuildPlan` serves the cc65, Z88DK and Amiga 
 DOS have their own integration paths. Platform guides document the generator and runtime details. The
 [portable LVGL and FreeRTOS workflow](platforms/dos-pc.md#portable-lvgl-and-freertos-workflow) describes
 the shared widget generator and links to the Macintosh and Amiga drivers.
+
+### Build plan execution
+
+`ClassicMacIde.Core.Building` executes the `SourceBuildPlan` used by the IDE and the project matrix. Callers check
+`CanBuild` and report missing tools. `BuildPlanExecutor` creates the project's `build/` folder, applies copies and
+generated files, and runs commands in order. It returns the first failed command and its exit code. Post-build
+actions run after all commands succeed. Callers handle emulator launch.
+
+`IProcessRunner` runs one `ToolCommand` and reports stdout and stderr lines. `ProcessRunner` applies the command's
+arguments, working directory, environment overrides and optional stdin file. It kills the process tree on
+cancellation. Executor tests supply a fake runner to verify the build sequence without invoking a toolchain.
 
 ## Projects, files, and code
 
