@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;

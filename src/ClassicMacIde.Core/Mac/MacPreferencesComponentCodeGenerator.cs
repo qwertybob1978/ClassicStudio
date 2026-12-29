@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Designer;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Mac;
 
 /// <summary>
 /// The Preferences component: a struct of typed settings that is loaded from and

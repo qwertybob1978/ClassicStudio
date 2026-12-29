@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Profiles;
 

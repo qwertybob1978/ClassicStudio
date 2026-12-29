@@ -1,7 +1,7 @@
 using System.Text;
 using ClassicMacIde.Core.Designer;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Mac;
 
 public static partial class MacFormCodeGenerator
 {

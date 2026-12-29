@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Security;
 using System.Text;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
 

@@ -2,7 +2,7 @@ using System.Text;
 using System.Globalization;
 using ClassicMacIde.Core.Designer;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Mac;
 
 /// <summary>Creates the built-in System 7 widget catalog.</summary>
 public static class ClassicMacWidgetCatalog

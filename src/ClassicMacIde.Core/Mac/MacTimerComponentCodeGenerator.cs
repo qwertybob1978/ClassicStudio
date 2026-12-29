@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using ClassicMacIde.Core.Designer;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Mac;
 
 /// <summary>
 /// Generates the Timer component: an <c>OnTimer</c> event driven by

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Mac;
 
 public enum MacTestCommandKind
 {

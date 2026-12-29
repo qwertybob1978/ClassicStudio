@@ -1,6 +1,6 @@
 using ClassicMacIde.Core.Designer;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Mac;
 
 /// <summary>
 /// Compares the telemetry a running Mac application reported (Build &amp; Test)

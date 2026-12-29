@@ -1,6 +1,7 @@
 using System.Text;
 using ClassicMacIde.Core;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Mac;
 using Xunit.Sdk;
 
 namespace ClassicMacIde.Core.Tests;

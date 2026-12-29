@@ -5,7 +5,7 @@ using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Profiles;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Mac;
 
 public static partial class MacFormCodeGenerator
 {

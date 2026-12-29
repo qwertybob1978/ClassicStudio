@@ -1,7 +1,7 @@
 using System.Text;
 using ClassicMacIde.Core.Designer;
 
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Mac;
 
 /// <summary>
 /// The Standard Menus component: an Apple menu (About plus desk accessories),

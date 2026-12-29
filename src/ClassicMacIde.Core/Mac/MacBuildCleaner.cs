@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core;
+namespace ClassicMacIde.Core.Mac;
 
 /// <summary>Removes a project's build output.</summary>
 public static class MacBuildCleaner
