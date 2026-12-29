@@ -45,6 +45,19 @@ internal static class ToolLookup
 /// <summary>cc65 (https://cc65.github.io): the C compiler for the 6502 family, used for the Commodore 64/128 and the Apple II.</summary>
 public sealed record Cc65Toolchain(string Home)
 {
+    /// <summary>The cc65 bin directory: CC65_HOME\bin, or .local-tools\cc65\bin found by walking up from <paramref name="start"/>.</summary>
+    public static string? LocateCc65(string? start = null)
+    {
+        if (ToolDirectories.Environment("CC65_HOME") is { Length: > 0 } home && File.Exists(Path.Combine(home, "bin", "ca65.exe"))) { return Path.Combine(home, "bin"); }
+        for (var dir = new DirectoryInfo(start ?? AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var candidate = Path.Combine(dir.FullName, ".local-tools", "cc65", "bin");
+            if (File.Exists(Path.Combine(candidate, "ca65.exe"))) { return candidate; }
+        }
+
+        return null;
+    }
+
     public static Cc65Toolchain? Locate(string repositoryRoot, Func<string, string?>? environment = null)
     {
         environment ??= ToolDirectories.Environment;

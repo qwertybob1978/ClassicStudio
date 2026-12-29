@@ -1,4 +1,6 @@
-﻿namespace ClassicMacIde.Core;
+﻿using ClassicMacIde.Core.Profiles;
+
+namespace ClassicMacIde.Core;
 
 public enum MacArchitecture
 {
@@ -111,7 +113,7 @@ public sealed record TargetProfile
     public string DisplayName { get; }
 
     /// <summary>The platform module this profile belongs to (see <c>RetroPlatformCatalog</c>).</summary>
-    public string PlatformId { get; init; } = StudioProject.DefaultPlatformId;
+    public string PlatformId { get; init; } = PlatformDefaults.PlatformId;
     public MacArchitecture Architecture { get; }
     public int ScreenWidth { get; }
     public int ScreenHeight { get; }

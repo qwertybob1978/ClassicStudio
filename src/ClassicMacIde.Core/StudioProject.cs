@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Nodes;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core;
 
@@ -56,7 +57,7 @@ public sealed record StudioProject
     public string Language { get; init; } = CLanguage;
 
     /// <summary>The platform used by projects that predate the platform id.</summary>
-    public const string DefaultPlatformId = "mac";
+    public const string DefaultPlatformId = PlatformDefaults.PlatformId;
 
     /// <summary>Gets the display name of the project.</summary>
     public string Name { get; }
