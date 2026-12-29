@@ -210,15 +210,24 @@ actions run after all commands succeed. Callers handle emulator launch.
 arguments, working directory, environment overrides and optional stdin file. It kills the process tree on
 cancellation. Executor tests supply a fake runner to verify the build sequence without invoking a toolchain.
 
+The project matrix uses a 15-minute cancellation token for each build command. For Macintosh and DOS, the
+runner captures stdout and stderr as text on failure so the matrix can apply its original diagnostic line selection.
+ExportOutput also uses this capture to report the last 300 characters of the combined output on failure.
+It redirects and closes stdin, after copying any input file, before starting its 10-minute exit wait.
+
 ### Macintosh and DOS build commands
 
 `MacBuildCommands` creates the IDE PowerShell command, the Exporter PowerShell build-only command, and
 the project matrix WSL command. The matrix reads the application name from CMake and converts its Windows
 paths to WSL mount paths. The PowerShell variants use `DesignerForm`.
 
-`DosBuildCommands` creates the IDE and matrix PowerShell commands and the Exporter batch command. The matrix
-recognizes `retro_game_dos.c` as standalone. The IDE check also recognizes the other standalone source backends.
-The DOS program name helper uses the tracker, Ridgefall or standard FreeRTOS executable name.
+`DosBuildCommands` creates the IDE and matrix PowerShell commands and the Exporter batch command. The IDE
+DOS build inherits its working directory. The matrix recognizes `retro_game_dos.c` as standalone.
+The IDE check also recognizes the other standalone source backends. For PCem and 86Box, the IDE uses the
+command helper to select the tracker, Ridgefall or standard FreeRTOS executable name.
+
+The IDE runs the Macintosh and DOS commands with its existing output handlers. The Macintosh handler prefixes
+stderr with `ERROR:` and tracks the emulator process reported by the script.
 
 ## Projects, files, and code
 
