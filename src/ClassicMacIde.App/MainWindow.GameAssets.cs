@@ -126,7 +126,6 @@ public sealed partial class MainWindow : IEditorHost
             {
                 case ".cmsprites": OpenSpriteDataset(path); return true;
                 case ".cmspal": OpenPaletteAsset(path); return true;
-                case ".cmanim": OpenAnimationAsset(path); return true;
                 case ".cmsound": OpenSoundAsset(path); return true;
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case TechDocument.FileExtension: OpenTech(path); return true;

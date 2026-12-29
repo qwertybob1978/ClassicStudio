@@ -66,19 +66,16 @@ public partial class MainWindow
             (format.PlatformId == "portable" && layout.Tiles))).ToArray();
         _tileFormatBox.SelectedIndex = _tileFormatBox.Items.Count > 0 ? 0 : -1;
         ApplyPaletteEditor(layout.Palette);
-        ApplyAnimationEditorVisibility();
         ApplySoundEditor();
         ApplyHexEditor(platformId);
         // The per-editor Apply methods set up platform formats; visibility comes from the layout alone.
         _spritesTab.Visibility = Show(layout.Sprites);
         _tilesTab.Visibility = Show(layout.Tiles);
         if (_paletteTab is not null) _paletteTab.Visibility = Show(layout.Palette);
-        if (_animTab is not null) _animTab.Visibility = Show(layout.Animation);
         if (_soundTab is not null) _soundTab.Visibility = Show(layout.Sound);
         if (_hexTab is not null) _hexTab.Visibility = Show(layout.Hex);
         ApplyGameEditorTabs(layout);
         ApplyGameTests(layout);
-        if (!layout.Animation) _animTimer?.Stop();
 
         // Widgets and forms are the application surface; a game can opt in for its menus and dialogs.
         DesignerToolGroup.Visibility = Show(layout.Designer);
