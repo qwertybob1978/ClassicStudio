@@ -347,6 +347,13 @@ public class SourceRetroPlatform : IDesignerPlatform
             {
                 ["main.c"] = _mainSource(templateId, projectName),
             };
+        AddRuntimeFiles(sourceFiles, templateId, profile);
+
+        return new TemplateOutput(project, sourceFiles);
+    }
+
+    private void AddRuntimeFiles(Dictionary<string, string> sourceFiles, string templateId, TargetProfile profile)
+    {
         if (AmigaWorkbench.IsWorkbench(profile.Id))
         {
             AmigaWorkbench.ConvertGame(sourceFiles, profile.Id, templateId);
@@ -424,8 +431,6 @@ public class SourceRetroPlatform : IDesignerPlatform
                 sourceFiles[fileName] = content;
             }
         }
-
-        return new TemplateOutput(project, sourceFiles);
     }
 
     private TemplateOutput? CreateSpecialEdition(string templateId, string projectName, TargetProfile profile)
