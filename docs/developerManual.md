@@ -2566,7 +2566,8 @@ calls are needed. `Toolchains/MsxDisk.cs` writes the FAT12 image, `Emulators/Ope
 project title through `SourceTemplate` and writes the result to `src/main.c`.
 `Source/GameBoy/` has the runtime (`retro_gb.c`: tiles, sprites, window status line, pad, sound registers, save RAM),
 one `gb_<game>_main.c` per game on the portable `*_engine.h` rules, and the pictures. `Assets/GameBoyArtExporter.cs`
-turns `.cmsprites` into 2bpp tile data in a switched bank (`gb_art.h`, `gb_art.c`), `Toolchains/GbdkToolchain.cs` calls
+uses `CodeWriter` with LF to export `.cmsprites` as 2bpp tile and palette data in a switched bank (`gb_art.h`,
+`gb_art.c`). It also writes the Sprites and Tiles editors' C exports. `Toolchains/GbdkToolchain.cs` calls
 `lcc` (it clears `INCLUDE`, which other compilers set and SDCC would read), `Toolchains/GameBoyCartridge.cs` reads the
 header and writes the EPROM files, and `Emulators/SameBoyRunner.cs` starts SameBoy. Tests: `GameBoyPlatformTests`
 (the build theory is skipped when GBDK is not installed).
