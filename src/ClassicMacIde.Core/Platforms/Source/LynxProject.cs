@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+﻿using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -70,18 +70,18 @@ internal static class LynxProject
         var viewHeight = (102 - areaTop) * 256 / zoom;
         var width = (x1 - x0) * zoom / 256;
         var offset = width < 160 ? (160 - width) / 2 : 0;
-        return Define(zoom, camera: true) + $"""
-            #define LYNX_X0 {x0}
-            #define LYNX_X1 {x1}
-            #define LYNX_Y0 {y0}
-            #define LYNX_Y1 {y1}
-            #define LYNX_VIEW_W {viewWidth}
-            #define LYNX_VIEW_H {viewHeight}
-            #define LYNX_FOLLOW {(follow ? 1 : 0)}
-            #define LYNX_AREA_TOP {areaTop}
-            #define LYNX_OFFX {offset}
-
-            """.ReplaceLineEndings("\n") + Lines(hud);
+        return Define(zoom, camera: true)
+            .AppendInvariantLine($"#define LYNX_X0 {x0}")
+            .AppendInvariantLine($"#define LYNX_X1 {x1}")
+            .AppendInvariantLine($"#define LYNX_Y0 {y0}")
+            .AppendInvariantLine($"#define LYNX_Y1 {y1}")
+            .AppendInvariantLine($"#define LYNX_VIEW_W {viewWidth}")
+            .AppendInvariantLine($"#define LYNX_VIEW_H {viewHeight}")
+            .AppendInvariantLine($"#define LYNX_FOLLOW {(follow ? 1 : 0)}")
+            .AppendInvariantLine($"#define LYNX_AREA_TOP {areaTop}")
+            .AppendInvariantLine($"#define LYNX_OFFX {offset}")
+            .Append(Lines(hud))
+            .ToString();
     }
 
     /// <summary>Every logical row has its own screen line (rows not listed are not shown).</summary>
@@ -93,19 +93,21 @@ internal static class LynxProject
             table[row] = y;
         }
 
-        return Define(zoom, camera: false) + $"""
-            #define LYNX_X0 0
-            #define LYNX_Y0 0
-            #define LYNX_OFFX ({offsetX})
-            #define LYNX_LABEL_ROWS 0x{labelRows:X}UL
-            static const unsigned char lynx_row_y[24] = @TABLE@;
-
-            """.ReplaceLineEndings("\n").Replace("@TABLE@", "{" + string.Join(", ", table) + "}") + Lines(hud);
+        return Define(zoom, camera: false)
+            .AppendLine("#define LYNX_X0 0")
+            .AppendLine("#define LYNX_Y0 0")
+            .AppendLine($"#define LYNX_OFFX ({offsetX})")
+            .AppendInvariantLine($"#define LYNX_LABEL_ROWS 0x{labelRows:X}UL")
+            .AppendLine($"static const unsigned char lynx_row_y[24] = {{{string.Join(", ", table)}}};")
+            .Append(Lines(hud))
+            .ToString();
     }
 
-    private static string Define(int zoom, bool camera) =>
-        $"/* How this program's 256 x 192 playfield maps onto the 160 x 102 LCD (see retro_gfx_lynx.c). */\n" +
-        $"#define LYNX_ZOOM {zoom.ToString(CultureInfo.InvariantCulture)}\n#define LYNX_CAMERA {(camera ? 1 : 0)}\n";
+    private static CodeWriter Define(int zoom, bool camera) =>
+        new CodeWriter("\n")
+            .AppendLine("/* How this program's 256 x 192 playfield maps onto the 160 x 102 LCD (see retro_gfx_lynx.c). */")
+            .AppendInvariantLine($"#define LYNX_ZOOM {zoom}")
+            .AppendInvariantLine($"#define LYNX_CAMERA {(camera ? 1 : 0)}");
 
     private static string Lines(Hud[] hud) =>
         "static const struct { unsigned char row, column, y; } lynx_hud[] = {" +
