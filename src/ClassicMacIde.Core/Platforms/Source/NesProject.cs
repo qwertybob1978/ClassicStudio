@@ -85,36 +85,6 @@ internal static class NesProject
     /// </summary>
     internal static (string File, string From, string To)[] Drawing(string game) => game switch
     {
-        PortableGameTemplate.LedgeBaseId =>
-        [
-            ("ledge_gfx.h", "static void draw_level(void)\n{", """
-                static unsigned char nes_row, nes_full = 1;
-
-                static void draw_level(void)
-                {
-                    static unsigned char x, y, rows, id;
-                    static unsigned char *cell, *shown;
-                    rows = nes_full ? LEDGE_H : 1;
-                    nes_full = 0;
-                    while (rows--) {
-                        y = nes_row;
-                        if (++nes_row == LEDGE_H) nes_row = 0;
-                        cell = ledge_cells + y * LEDGE_W;
-                        shown = ledge_shown + y * LEDGE_W;
-                        for (x = 0; x < LEDGE_W; ++x, ++cell, ++shown) {
-                            id = ledge_tile(*cell);
-                            if (*shown == (unsigned char)(id + 1)) continue;
-                            *shown = (unsigned char)(id + 1);
-                            retro_gfx_tile(x, (unsigned char)(LEDGE_ROW + y), id);
-                        }
-                    }
-                }
-
-                static void nes_unused_draw_level(void)
-                {
-                """),
-            ("ledge_gfx.h", "memset(ledge_shown, 0, sizeof ledge_shown);", "memset(ledge_shown, 0, sizeof ledge_shown);\n    nes_full = 1;"),
-        ],
         _ => [],
     };
 
@@ -126,12 +96,6 @@ internal static class NesProject
             ("arcade_gfx.h", "A D MOVE S STOP SPACE FIRE P R Q", "PAD MOVE  A FIRE  START  SELECT"),
             ("arcade_gfx.h", "R FOR ANOTHER", "SELECT: AGAIN"),
             ("arcade_gfx.h", "R TO RETRY", "PRESS SELECT"),
-        ],
-        PortableGameTemplate.LedgeBaseId =>
-        [
-            ("ledge_gfx.h", "A D WALK S STOP W JUMP P R Q", "PAD WALK  A JUMP  START  SELECT"),
-            ("ledge_gfx.h", "ALL LEVELS DONE! R", "ALL LEVELS DONE!"),
-            ("ledge_gfx.h", "OUT OF LIVES. R", "OUT OF LIVES"),
         ],
         PortableGameTemplate.CryptBaseId =>
         [

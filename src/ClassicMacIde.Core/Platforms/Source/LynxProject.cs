@@ -161,31 +161,6 @@ internal static class LynxProject
             ("arcade_gfx.h", "R FOR ANOTHER", "OPT 2: AGAIN"),
             ("arcade_gfx.h", "R TO RETRY", "OPT 2: AGAIN"),
         ],
-        PortableGameTemplate.LedgeBaseId =>
-        [
-            ("ledge_gfx.h", "ALL LEVELS DONE! R", "ALL LEVELS DONE!"),
-            ("ledge_gfx.h", "OUT OF LIVES. R", "OUT OF LIVES"),
-            ("ledge_gfx.h", """
-                    for (y = 0; y < LEDGE_H; ++y) {
-                        for (x = 0; x < LEDGE_W; ++x) {
-                            id = ledge_tile(ledge_cells[y * LEDGE_W + x]);
-                            if (ledge_shown[y * LEDGE_W + x] == id + 1) continue;
-                            ledge_shown[y * LEDGE_W + x] = (unsigned char)(id + 1);
-                            retro_gfx_tile(x, (unsigned char)(LEDGE_ROW + y), id);
-                        }
-                    }
-                """, """
-                    unsigned char *cell = ledge_cells, *shown = ledge_shown;
-                    for (y = 0; y < LEDGE_H; ++y) {
-                        for (x = 0; x < LEDGE_W; ++x, ++cell, ++shown) {
-                            id = ledge_tile(*cell);
-                            if (*shown == (unsigned char)(id + 1)) continue;
-                            *shown = (unsigned char)(id + 1);
-                            retro_gfx_tile(x, (unsigned char)(LEDGE_ROW + y), id);
-                        }
-                    }
-                """),
-        ],
         PortableGameTemplate.CryptBaseId =>
         [
             ("crypt_gfx.h", "TREASURE FOUND! R", "TREASURE FOUND!"),

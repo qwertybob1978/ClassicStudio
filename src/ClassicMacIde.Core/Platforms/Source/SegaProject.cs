@@ -94,12 +94,6 @@ internal static partial class SegaProject
             ("arcade_gfx.h", "R FOR ANOTHER", "1+PAUSE: AGAIN"),
             ("arcade_gfx.h", "R TO RETRY", "PRESS 1+PAUSE"),
         ],
-        PortableGameTemplate.LedgeBaseId =>
-        [
-            ("ledge_gfx.h", "A D WALK S STOP W JUMP P R Q", "PAD WALK  1 JUMP  PAUSE"),
-            ("ledge_gfx.h", "ALL LEVELS DONE! R", "ALL LEVELS DONE!"),
-            ("ledge_gfx.h", "OUT OF LIVES. R", "OUT OF LIVES"),
-        ],
         PortableGameTemplate.CryptBaseId =>
         [
             ("crypt_gfx.h", "WASD WALK X STOP SPACE SWORD PRQ", "PAD WALK  1 SWORD  PAUSE"),
