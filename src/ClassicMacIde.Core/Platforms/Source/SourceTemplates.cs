@@ -10,7 +10,7 @@ public static class SourceTemplates
             "(VIC-II hires; C128 VDC 640 x 200).", RetroSoftwareType.Desktop);
 
     public static string Commodore64(string templateId, string projectName) => templateId == Gfxwin.GfxWinForm.TemplateId
-        ? Gfxwin.GfxWinForm.MainSource.Replace("{0}", projectName, StringComparison.Ordinal)
+        ? Gfxwin.GfxWinForm.CreateMainSource(projectName)
         : templateId == "petwin-form"
         ? $$"""
             /* {{projectName}} - a petwin text-mode form. The form is drawn by the designer (petwin_form.c);

@@ -1,6 +1,8 @@
 using System.Reflection;
+using System.Text;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source.Petwin;
@@ -103,49 +105,31 @@ public sealed class PetwinFormSupport : ISourceFormSupport
     }
 
     public IReadOnlyDictionary<string, string> CreateTemplateFiles(string templateId) =>
-        templateId == FormTemplateId
-            ? new Dictionary<string, string> { ["user_events.c"] = SampleUserEvents }
-            : new Dictionary<string, string>();
+        CreateTemplateFiles(templateId, "F1 menu, cursors, RETURN", "petwin text-mode form\\nbuilt in the designer");
 
-    private const string SampleUserEvents = """
-        #include "petwin_form.h"
-        #include "user_events.h"
-
-        /* Your code for the form. The designer binds widget events to the handlers below. */
-
-        void user_app_init(void)
+    internal static IReadOnlyDictionary<string, string> CreateTemplateFiles(string templateId, string status, string about)
+    {
+        if (templateId != FormTemplateId)
         {
-            pw_set_text(&pwf_Status, "F1 menu, cursors, RETURN");
+            return new Dictionary<string, string>();
         }
 
-        void user_app_poll(void)
-        {
-        }
+        const string name = "ClassicMacIde.Platforms.Source.Petwin.Templates.petwin_sample_events.c";
+        using var stream = EmbeddedSource.Open(typeof(PetwinFormSupport).Assembly, name);
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
+        var text = reader.ReadToEnd();
+        var body = StrictTemplate.Render(name, text[..^1].ReplaceLineEndings(SampleLineEnding),
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["STATUS"] = status,
+                ["ABOUT"] = about,
+            });
+        return new Dictionary<string, string> { ["user_events.c"] = body };
+    }
 
-        void user_app_shutdown(void)
-        {
-        }
+    private const string SampleLineEnding = """
 
-        void OnMenuSelect(void)
-        {
-            if (pw_menu_index == 0 && pw_item_index == 2) {
-                pw_quit();
-            } else if (pw_menu_index == 1) {
-                pw_msgbox("About", "petwin text-mode form\nbuilt in the designer");
-            }
-        }
 
-        void OnOkClick(void)
-        {
-            pw_msgbox("Settings", "Settings saved.");
-        }
-
-        void OnQuitClick(void)
-        {
-            if (pw_confirm("Quit", "Leave the form?")) {
-                pw_quit();
-            }
-        }
         """;
 
     public bool AppliesTo(StudioProject project, string directory) =>

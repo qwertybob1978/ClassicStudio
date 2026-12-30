@@ -177,6 +177,18 @@ line ending and receives the same sanitized, truncated title for all four cartri
 former checkout line ending. `HostGameDriverRawSnapshotTests` records the exact default staged bytes
 without compiling or launching a game.
 
+`Platforms/Source/Petwin/Templates/petwin_sample_events.c` contains the form sample handlers. The small
+computer form support supplies the existing status and About text for its display width directly to the template.
+
+The Petwin assembly uses `petwin_form_shell.c` and event templates for the fixed source.
+C# emits tables, widgets, window activation and generated handler declarations at their existing slots.
+
+`Platforms/Source/Gfxwin/Templates` contains the GfxWin starter and sample event file. The starter binds
+the project name in place of the old positional substitution and retains the former checkout line ending.
+
+The GfxWin assembly uses `gfxwin_form_shell.c` and event templates for the fixed source.
+C# emits tables, widgets, window activation and generated handler declarations at their existing slots.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers

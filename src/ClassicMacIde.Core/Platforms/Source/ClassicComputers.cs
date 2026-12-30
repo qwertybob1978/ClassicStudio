@@ -336,17 +336,8 @@ public sealed class ClassicComputerForms(int columns, int rows) : Petwin.ISource
             status = key + " menu, cursors, ENTER";
         }
 
-        return _petwin.CreateTemplateFiles(templateId).ToDictionary(
-            file => file.Key,
-            file =>
-            {
-                var source = file.Value.Replace("F1 menu, cursors, RETURN", status, StringComparison.Ordinal);
-                return columns == 22
-                    ? source.Replace(
-                        "petwin text-mode form\\nbuilt in the designer", "petwin form, made\\nin the designer",
-                        StringComparison.Ordinal)
-                    : source;
-            });
+        var about = columns == 22 ? "petwin form, made\\nin the designer" : "petwin text-mode form\\nbuilt in the designer";
+        return Petwin.PetwinFormSupport.CreateTemplateFiles(templateId, status, about);
     }
 
     public bool AppliesTo(StudioProject project, string directory) => _petwin.AppliesTo(project, directory);
