@@ -285,7 +285,6 @@ internal static class PortableGameTemplate
         string backend, string templateId = PuzzleId, string? hardwareId = null, bool dosHighResolution = false)
     {
         var assembly = typeof(PortableGameTemplate).Assembly;
-        var sources = new Dictionary<string, string>();
         var graphics = IsGraphics(templateId);
         if (graphics && !backend.StartsWith("retro_gfx_", StringComparison.Ordinal))
         {
@@ -305,88 +304,7 @@ internal static class PortableGameTemplate
             !Fits(templateId, WorkshopGameAssets.PlatformFor(backend, hardwareId), hardwareId))
             throw new ArgumentException($"'{templateId}' is unavailable on this target.", nameof(templateId));
 
-        string[] gameFiles = WorkshopGameAssets.Stem(baseId) is { } workshopStem
-            ? [workshopStem + "_main.c", workshopStem + "_engine.h", "expedition_view.h", "expedition_loop.h", "retro_input.h", "retro_input.c",
-                .. baseId == KilnId ? [] : new[] { "expedition_grid.h" },
-                .. baseId is BellrootId or KilnId ? new[] { "expedition_rng.h" } : []]
-            : baseId switch
-            {
-                HarborId => ["harbor_main.c", "management_engine.h", "harbor.cmdata"],
-                WatershedId => ["watershed_main.c", "strategy_engine.h", "watershed.cmhex"],
-                TouchlineId => ["touchline_main.c", "football_engine.h", "touchline.cmdata"],
-                DepotId => ["depot_main.c", "depot_engine.h", "depot.cmdata"],
-                "cellar-chase" => ["maze_main.c", "maze_engine.h"],
-                ArcadeBaseId => ["arcade_main.c", "arcade_engine.h", "arcade.cmdata", "arcade.cments"],
-                LedgeBaseId => ["ledge_main.c", "ledge_engine.h", "ledge.cmdata"],
-                CanyonBaseId => ["canyon_main.c", "canyon_engine.h", "canyon.cmdata", "canyon.cments"],
-                CryptBaseId => ["crypt_main.c", "crypt_engine.h", "crypt.cmdata", "crypt.cments"],
-                CometBaseId => ["comet_main.c", "comet_engine.h", "comet.cmdata", "comet.cments"],
-                RaceBaseId => ["race_main.c", "race_engine.h", "race.cmdata", "race.cmtrack"],
-                FlipId => ["flip_main.c", "flip_engine.h", "flip.cmrules", "table_ui.h", "table_rng.h"],
-                TwentyOneId => ["twentyone_main.c", "twentyone_engine.h", "twentyone.cmrules", "table_ui.h", "table_rng.h"],
-                ReelsId => ["reels_main.c", "reels_engine.h", "reels.cmdata", "table_ui.h", "table_rng.h"],
-                VectorArenaId => ["vector_arena_main.c", "vector_arena_engine.h", "arena.cmdata", "retro_mesh.h", "retro_mesh.c"],
-                CryptDelveId => ["crypt_delve_main.c", "crypt_delve_engine.h", "retro_gen.h", "retro_gen.c"],
-                PongDuelId => ["pong_duel_main.c", "pong_duel_engine.h", "retro_input.h", "retro_input.c", "retro_options.c"],
-                MarsId => ["mars_main.c", "mars_engine.h", "mars_ai.h", "mars_flow.h", "mars_view.h", "mars_save.h", "retro_input.h", "retro_input.c"],
-                CraterProjectAssets.Id => ["crater_main.c", "crater_engine.c", CraterProjectAssets.EngineFile,
-                CraterProjectAssets.LevelFile, CraterProjectAssets.DataFile, CraterProjectAssets.ArtFile],
-                FordProjectAssets.Id => ["ford_main.c", "ford_engine.c", FordProjectAssets.EngineFile,
-                FordProjectAssets.DataFile, .. FordProjectAssets.Maps],
-                MetroId => ["metro_main.c", "metro_engine.h", "metro_gfx.h"],
-                PinballBaseId => ["pinball_main.c", "pinball_engine.h", "pinball.cmdata"],
-                HcmId => ["hcm_main.c", "hcm_engine.h", "hcm.cmdata", "hcm_rooms.cmscene",
-                .. graphics ? [] : new[] { "hcm_terminal.h", "hcm_art.cmsprites" }],
-                LanternId => ["lantern_main.c", "lantern_engine.h", "flight_common.h", "retro_mesh.h", "retro_mesh.c", "retro_input.h", "retro_input.c"],
-                ThistleId => ["thistle_main.c", "thistle_engine.h", "flight_common.h", "retro_input.h", "retro_input.c"],
-                _ => ["main.c", "puzzle_level.h"],
-            };
-        // The graphical variant swaps the character backend for retro_gfx_<platform>.c and adds the shared art,
-        // the game's presentation header and its sprite dataset (opens in the Sprites editor).
-        string[] common = graphics
-            ? ["retro_game.h", "retro_gfx.h", "retro_gfx_game.h", "retro_sound.h", backend, .. baseId == HcmId || FlightGameAssets.Handles(baseId) || WorkshopGameAssets.Stem(baseId) is not null ? [] : new[] { "retro_art.h" }, .. GraphicsFiles(baseId)]
-            : ["retro_game.h", backend, .. drawing is null ? Array.Empty<string>() : [drawing], .. baseId == HcmId ? new[] { "retro_gfx_game.h" } : []];
-        if (backend is "retro_gfx_mac.c" or "retro_gfx_dos.c" or "retro_gfx_amiga.c" or "retro_gfx_apple2.c" or "retro_gfx_atarist.c")
-            common = [.. common, "retro_gfx_dirty.h"];
-        if (graphics && backend != "retro_gfx_host.c")
-            common = [.. common, "retro_gfx_fps.h"];
-        if (backend is "retro_gfx_mac.c" or "retro_gfx_dos.c" or "retro_gfx_host.c" ||
-            backend == "retro_gfx_atarist.c" && AtariSt.IsMono(hardwareId))
-            common = [.. common, "retro_mono_canvas.h"];
-        if (backend == "retro_gfx_apple2.c")
-            common = [.. common, "retro_hgr_font.h", "retro_lcx.h"];
-        if (backend is "retro_game_msx.c" or "retro_gfx_msx.c")
-        {
-            // The MSX hardware headers shared by the text and graphics backends.
-            common = [.. common, "retro_msx.h", "retro_msx_keys.h", "retro_hgr_font.h", .. graphics ? [] : new[] { "retro_msx_text.h" }];
-        }
-
-        if (backend == "retro_game_sorcerer.c")
-        {
-            common = [.. common, "sorcerer_screen.h", RetroMachines.SorcererCharset + CharsetDocument.FileExtension];
-        }
-
-        if (backend is "retro_game_dos.c" or "retro_gfx_dos.c")
-        {
-            // The DOS backends read the mouse through the shared INT 33h module.
-            common = [.. common, "dos_mouse.h"];
-        }
-
-        var classic = PlatformOfBackend(backend, hardwareId);
-        foreach (var fileName in gameFiles.Concat(common))
-        {
-            if (fileName == DosGraphicsSource.FileName)
-            {
-                sources.Add(fileName, DosGraphicsSource.Read(dosHighResolution));
-                continue;
-            }
-
-            using var stream = assembly.GetManifestResourceStream($"ClassicMacIde.Games.{fileName}")
-                ?? throw new InvalidOperationException($"Missing game template resource '{fileName}'.");
-            using var reader = new StreamReader(stream);
-            var content = ConsoleGameSource.Render(baseId, classic, fileName, reader.ReadToEnd());
-            sources.Add(fileName.EndsWith("_main.c", StringComparison.Ordinal) ? "main.c" : fileName, content);
-        }
+        var (sources, classic) = LoadGameSources(backend, baseId, hardwareId, drawing, graphics, dosHighResolution);
         if (baseId == CraterProjectAssets.Id)
         {
             CraterProjectAssets.AddHeaders(sources);
@@ -576,6 +494,96 @@ internal static class PortableGameTemplate
         }
 
         return sources;
+    }
+
+    private static (Dictionary<string, string> Files, string Platform) LoadGameSources(
+        string backend, string baseId, string? hardwareId, string? drawing, bool graphics, bool dosHighResolution)
+    {
+        var assembly = typeof(PortableGameTemplate).Assembly;
+        var sources = new Dictionary<string, string>();
+        string[] gameFiles = WorkshopGameAssets.Stem(baseId) is { } workshopStem
+            ? [workshopStem + "_main.c", workshopStem + "_engine.h", "expedition_view.h", "expedition_loop.h", "retro_input.h", "retro_input.c",
+                .. baseId == KilnId ? [] : new[] { "expedition_grid.h" },
+                .. baseId is BellrootId or KilnId ? new[] { "expedition_rng.h" } : []]
+            : baseId switch
+            {
+                HarborId => ["harbor_main.c", "management_engine.h", "harbor.cmdata"],
+                WatershedId => ["watershed_main.c", "strategy_engine.h", "watershed.cmhex"],
+                TouchlineId => ["touchline_main.c", "football_engine.h", "touchline.cmdata"],
+                DepotId => ["depot_main.c", "depot_engine.h", "depot.cmdata"],
+                "cellar-chase" => ["maze_main.c", "maze_engine.h"],
+                ArcadeBaseId => ["arcade_main.c", "arcade_engine.h", "arcade.cmdata", "arcade.cments"],
+                LedgeBaseId => ["ledge_main.c", "ledge_engine.h", "ledge.cmdata"],
+                CanyonBaseId => ["canyon_main.c", "canyon_engine.h", "canyon.cmdata", "canyon.cments"],
+                CryptBaseId => ["crypt_main.c", "crypt_engine.h", "crypt.cmdata", "crypt.cments"],
+                CometBaseId => ["comet_main.c", "comet_engine.h", "comet.cmdata", "comet.cments"],
+                RaceBaseId => ["race_main.c", "race_engine.h", "race.cmdata", "race.cmtrack"],
+                FlipId => ["flip_main.c", "flip_engine.h", "flip.cmrules", "table_ui.h", "table_rng.h"],
+                TwentyOneId => ["twentyone_main.c", "twentyone_engine.h", "twentyone.cmrules", "table_ui.h", "table_rng.h"],
+                ReelsId => ["reels_main.c", "reels_engine.h", "reels.cmdata", "table_ui.h", "table_rng.h"],
+                VectorArenaId => ["vector_arena_main.c", "vector_arena_engine.h", "arena.cmdata", "retro_mesh.h", "retro_mesh.c"],
+                CryptDelveId => ["crypt_delve_main.c", "crypt_delve_engine.h", "retro_gen.h", "retro_gen.c"],
+                PongDuelId => ["pong_duel_main.c", "pong_duel_engine.h", "retro_input.h", "retro_input.c", "retro_options.c"],
+                MarsId => ["mars_main.c", "mars_engine.h", "mars_ai.h", "mars_flow.h", "mars_view.h", "mars_save.h", "retro_input.h", "retro_input.c"],
+                CraterProjectAssets.Id => ["crater_main.c", "crater_engine.c", CraterProjectAssets.EngineFile,
+                CraterProjectAssets.LevelFile, CraterProjectAssets.DataFile, CraterProjectAssets.ArtFile],
+                FordProjectAssets.Id => ["ford_main.c", "ford_engine.c", FordProjectAssets.EngineFile,
+                FordProjectAssets.DataFile, .. FordProjectAssets.Maps],
+                MetroId => ["metro_main.c", "metro_engine.h", "metro_gfx.h"],
+                PinballBaseId => ["pinball_main.c", "pinball_engine.h", "pinball.cmdata"],
+                HcmId => ["hcm_main.c", "hcm_engine.h", "hcm.cmdata", "hcm_rooms.cmscene",
+                .. graphics ? [] : new[] { "hcm_terminal.h", "hcm_art.cmsprites" }],
+                LanternId => ["lantern_main.c", "lantern_engine.h", "flight_common.h", "retro_mesh.h", "retro_mesh.c", "retro_input.h", "retro_input.c"],
+                ThistleId => ["thistle_main.c", "thistle_engine.h", "flight_common.h", "retro_input.h", "retro_input.c"],
+                _ => ["main.c", "puzzle_level.h"],
+            };
+        // The graphical variant swaps the character backend for retro_gfx_<platform>.c and adds the shared art,
+        // the game's presentation header and its sprite dataset (opens in the Sprites editor).
+        string[] common = graphics
+            ? ["retro_game.h", "retro_gfx.h", "retro_gfx_game.h", "retro_sound.h", backend, .. baseId == HcmId || FlightGameAssets.Handles(baseId) || WorkshopGameAssets.Stem(baseId) is not null ? [] : new[] { "retro_art.h" }, .. GraphicsFiles(baseId)]
+            : ["retro_game.h", backend, .. drawing is null ? Array.Empty<string>() : [drawing], .. baseId == HcmId ? new[] { "retro_gfx_game.h" } : []];
+        if (backend is "retro_gfx_mac.c" or "retro_gfx_dos.c" or "retro_gfx_amiga.c" or "retro_gfx_apple2.c" or "retro_gfx_atarist.c")
+            common = [.. common, "retro_gfx_dirty.h"];
+        if (graphics && backend != "retro_gfx_host.c")
+            common = [.. common, "retro_gfx_fps.h"];
+        if (backend is "retro_gfx_mac.c" or "retro_gfx_dos.c" or "retro_gfx_host.c" ||
+            backend == "retro_gfx_atarist.c" && AtariSt.IsMono(hardwareId))
+            common = [.. common, "retro_mono_canvas.h"];
+        if (backend == "retro_gfx_apple2.c")
+            common = [.. common, "retro_hgr_font.h", "retro_lcx.h"];
+        if (backend is "retro_game_msx.c" or "retro_gfx_msx.c")
+        {
+            // The MSX hardware headers shared by the text and graphics backends.
+            common = [.. common, "retro_msx.h", "retro_msx_keys.h", "retro_hgr_font.h", .. graphics ? [] : new[] { "retro_msx_text.h" }];
+        }
+
+        if (backend == "retro_game_sorcerer.c")
+        {
+            common = [.. common, "sorcerer_screen.h", RetroMachines.SorcererCharset + CharsetDocument.FileExtension];
+        }
+
+        if (backend is "retro_game_dos.c" or "retro_gfx_dos.c")
+        {
+            // The DOS backends read the mouse through the shared INT 33h module.
+            common = [.. common, "dos_mouse.h"];
+        }
+
+        var classic = PlatformOfBackend(backend, hardwareId);
+        foreach (var fileName in gameFiles.Concat(common))
+        {
+            if (fileName == DosGraphicsSource.FileName)
+            {
+                sources.Add(fileName, DosGraphicsSource.Read(dosHighResolution));
+                continue;
+            }
+
+            using var stream = assembly.GetManifestResourceStream($"ClassicMacIde.Games.{fileName}")
+                ?? throw new InvalidOperationException($"Missing game template resource '{fileName}'.");
+            using var reader = new StreamReader(stream);
+            var content = ConsoleGameSource.Render(baseId, classic, fileName, reader.ReadToEnd());
+            sources.Add(fileName.EndsWith("_main.c", StringComparison.Ordinal) ? "main.c" : fileName, content);
+        }
+        return (sources, classic);
     }
 
     internal static string PlatformOfBackend(string backend, string? hardwareId = null) =>
