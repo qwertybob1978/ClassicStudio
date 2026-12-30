@@ -1,6 +1,7 @@
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Data;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
@@ -179,29 +180,10 @@ public static class GameBoy
         var title = new string(projectName.ToUpperInvariant().Where(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-').ToArray());
         if (title.Length > 20) title = title[..20];
 
-        return $$"""
-            /* {{title}} - a text screen program for the Game Boy (GBDK-2020). */
-            #include <gb/gb.h>
-            #include <gb/cgb.h>
-            #include <gbdk/console.h>
-            #include <stdio.h>
-
-            void main(void)
-            {
-                /* A colour-only cartridge starts with all-white palettes: load the four shades. */
-                if (_cpu == CGB_TYPE) cgb_compatibility();
-                gotoxy(0, 1);
-                printf("{{title}}");
-                gotoxy(0, 4);
-                printf("HELLO FROM A\nGAME BOY.");
-                gotoxy(0, 8);
-                printf("PRESS A");
-                while (!(joypad() & J_A)) vsync();
-                gotoxy(0, 10);
-                printf("GOODBYE.");
-                for (;;) vsync();
-            }
-            """;
+        return SourceTemplate.Render("gb_text_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["TITLE"] = title,
+        }, "ClassicMacIde.GameBoy.");
     }
 
     private static string Resource(string name)

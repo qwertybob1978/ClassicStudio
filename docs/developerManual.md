@@ -2562,6 +2562,8 @@ calls are needed. `Toolchains/MsxDisk.cs` writes the FAT12 image, `Emulators/Ope
 ## Game Boy
 
 `Platforms/Source/GameBoy.cs` holds the platform `gameboy` (profiles `gb` and `gbc`; the Color build adds `-Wm-yC -DGB_COLOR` and reads the `gbc_` pictures), its templates and the build plan.
+`Source/GameBoy/gb_text_main.c` is the text-screen starter for both profiles. The module supplies the sanitized
+project title through `SourceTemplate` and writes the result to `src/main.c`.
 `Source/GameBoy/` has the runtime (`retro_gb.c`: tiles, sprites, window status line, pad, sound registers, save RAM),
 one `gb_<game>_main.c` per game on the portable `*_engine.h` rules, and the pictures. `Assets/GameBoyArtExporter.cs`
 turns `.cmsprites` into 2bpp tile data in a switched bank (`gb_art.h`, `gb_art.c`), `Toolchains/GbdkToolchain.cs` calls
