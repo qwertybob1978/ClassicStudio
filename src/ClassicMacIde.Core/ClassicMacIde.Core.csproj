@@ -35,6 +35,7 @@
     <EmbeddedResource Include="Platforms/Source/Templates/MacProjectTemplates/mac_preferences_events.c" LogicalName="ClassicMacIde.SourceTemplates.mac_preferences_events.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/MacProjectTemplates/mac_preferences_main.c" LogicalName="ClassicMacIde.SourceTemplates.mac_preferences_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/MacProjectTemplates/mac_timer_events.c" LogicalName="ClassicMacIde.SourceTemplates.mac_timer_events.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MegaDrive/md_text_main.c" LogicalName="ClassicMacIde.SourceTemplates.md_text_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/Nes/nes_text_main.c" LogicalName="ClassicMacIde.SourceTemplates.nes_text_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/RetroMachines/osborne_main.c" LogicalName="ClassicMacIde.SourceTemplates.osborne_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/RetroMachines/retro_cc65_main.c" LogicalName="ClassicMacIde.SourceTemplates.retro_cc65_main.c" />

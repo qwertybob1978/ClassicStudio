@@ -1,6 +1,7 @@
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
@@ -71,21 +72,10 @@ public static class MegaDrive
             title = title[..28];
         }
 
-        return $$"""
-            /* {{title}} - a text program for the Sega Mega Drive. The screen is a 32 x 24 text screen. */
-            #include "retro_gfx.h"
-
-            int main(void)
-            {
-                retro_gfx_open("{{title}}");
-                retro_gfx_text(2, 2, RETRO_YELLOW, "HELLO FROM");
-                retro_gfx_text(2, 4, RETRO_WHITE, "{{title}}");
-                retro_gfx_text(2, 7, RETRO_WHITE, "PRESS A");
-                while (retro_gfx_poll_key() != ' ') retro_gfx_present();
-                retro_gfx_text(2, 9, RETRO_WHITE, "THANK YOU");
-                for (;;) retro_gfx_present();
-            }
-            """;
+        return SourceTemplate.Render("md_text_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["TITLE"] = title,
+        });
     }
 
     /// <summary>An embedded Mega Drive build file (start-up code, linker script or a piece of the C library).</summary>
