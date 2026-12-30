@@ -210,11 +210,6 @@ internal static class LynxProject
                     }
                 """),
         ],
-        PortableGameTemplate.CanyonBaseId =>
-        [
-            ("canyon_gfx.h", "CANYON CLEARED! R", "CANYON CLEARED!"),
-            ("canyon_gfx.h", "SHOT DOWN. R", "SHOT DOWN"),
-        ],
         PortableGameTemplate.CryptBaseId =>
         [
             ("crypt_gfx.h", "TREASURE FOUND! R", "TREASURE FOUND!"),

@@ -106,12 +106,6 @@ internal static partial class SegaProject
             ("ledge_gfx.h", "ALL LEVELS DONE! R", "ALL LEVELS DONE!"),
             ("ledge_gfx.h", "OUT OF LIVES. R", "OUT OF LIVES"),
         ],
-        PortableGameTemplate.CanyonBaseId =>
-        [
-            ("canyon_gfx.h", "WASD FLY X STOP SPACE FIRE P R Q", "PAD FLY  1 FIRE  PAUSE"),
-            ("canyon_gfx.h", "CANYON CLEARED! R", "CANYON CLEARED!"),
-            ("canyon_gfx.h", "SHOT DOWN. R", "SHOT DOWN"),
-        ],
         PortableGameTemplate.CryptBaseId =>
         [
             ("crypt_gfx.h", "WASD WALK X STOP SPACE SWORD PRQ", "PAD WALK  1 SWORD  PAUSE"),

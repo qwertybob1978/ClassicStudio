@@ -23,6 +23,8 @@ static int retro_open(const char *title)
 static unsigned char can_shown[CAN_ROWS * 32];
 
 static void can_draw_map(void)
+/* CMS_VARIANT CAN_DRAW_MAP */
+/* CMS_END_VARIANT */
 {
     unsigned char col, row, id;
     int ceil_rows, ground_rows, world;
@@ -51,7 +53,9 @@ static void draw_all(void)
     memset(can_shown, 0, sizeof can_shown);
     can_dirty = 1;
     gfx_line(0, 0, 32, RETRO_YELLOW, "CANYON STRIKE");
+/* CMS_VARIANT DRAW_ALL */
     gfx_line(0, 23, 32, RETRO_LIGHT_GREY, "WASD FLY X STOP SPACE FIRE P R Q");
+/* CMS_END_VARIANT */
 }
 
 static void draw_frame(int paused)
@@ -61,7 +65,9 @@ static void draw_frame(int paused)
     if (can_dirty) { can_draw_map(); can_dirty = 0; }
     sprintf(text, "SCORE %06lu LIVES %u", can_score, (unsigned)can_lives);
     gfx_line(0, 1, 32, RETRO_WHITE, text);
+/* CMS_VARIANT DRAW_FRAME */
     gfx_line(16, 0, 16, RETRO_YELLOW, can_outcome > 0 ? "CANYON CLEARED! R" : can_outcome < 0 ? "SHOT DOWN. R" :
+/* CMS_END_VARIANT */
              paused ? "PAUSED" : can_ready ? "GET READY" : can_boss_on ? "BOSS!" : "");
     shown_ship = (unsigned char)(can_outcome >= 0 && (!can_invuln || (can_frame & 4)));
     retro_gfx_sprite_ex(0, can_ship_x, (short)(CAN_TOP * 8 + can_ship_y), shown_ship ? CAN_SHIP_L : 255, 2, 1);

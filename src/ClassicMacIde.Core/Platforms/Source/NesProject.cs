@@ -144,38 +144,6 @@ internal static class NesProject
                 """),
             ("ledge_gfx.h", "memset(ledge_shown, 0, sizeof ledge_shown);", "memset(ledge_shown, 0, sizeof ledge_shown);\n    nes_full = 1;"),
         ],
-        PortableGameTemplate.CanyonBaseId =>
-        [
-            ("canyon_gfx.h", "static void can_draw_map(void)\n{", """
-                static void can_draw_map(void)
-                {
-                    static unsigned char col, row, id, star, ceil, ground;
-                    static unsigned world;
-                    static unsigned char *shown;
-                    for (col = 0; col < 32; ++col) {
-                        world = can_scroll + col;
-                        ceil = (unsigned char)can_ceiling((int)world);
-                        ground = (unsigned char)can_ground((int)world);
-                        star = (unsigned char)((world * 5u) % 23u);
-                        shown = can_shown + col;
-                        for (row = 0; row < CAN_ROWS; ++row, shown += 32) {
-                            /* row + 1 against ceil: a column without a ceiling has ceil 0 */
-                            if ((unsigned char)(row + 1) < ceil || row > ground) id = CAN_ROCK;
-                            else if ((unsigned char)(row + 1) == ceil) id = CAN_CEIL_EDGE;
-                            else if (row == ground) id = CAN_FLOOR_EDGE;
-                            else id = star ? CAN_SKY : CAN_STAR;
-                            star = (unsigned char)(star < 12 ? star + 11 : star - 12);
-                            if (*shown == (unsigned char)(id + 1)) continue;
-                            *shown = (unsigned char)(id + 1);
-                            retro_gfx_tile(col, (unsigned char)(CAN_TOP + row), id);
-                        }
-                    }
-                }
-
-                static void nes_unused_draw_map(void)
-                {
-                """),
-        ],
         _ => [],
     };
 
@@ -199,12 +167,6 @@ internal static class NesProject
             ("ledge_gfx.h", "A D WALK S STOP W JUMP P R Q", "PAD WALK  A JUMP  START  SELECT"),
             ("ledge_gfx.h", "ALL LEVELS DONE! R", "ALL LEVELS DONE!"),
             ("ledge_gfx.h", "OUT OF LIVES. R", "OUT OF LIVES"),
-        ],
-        PortableGameTemplate.CanyonBaseId =>
-        [
-            ("canyon_gfx.h", "WASD FLY X STOP SPACE FIRE P R Q", "PAD FLY  A FIRE  START  SELECT"),
-            ("canyon_gfx.h", "CANYON CLEARED! R", "CANYON CLEARED!"),
-            ("canyon_gfx.h", "SHOT DOWN. R", "SHOT DOWN"),
         ],
         PortableGameTemplate.CryptBaseId =>
         [
