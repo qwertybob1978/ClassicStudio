@@ -17,6 +17,12 @@ internal interface IEditorHost
     /// <summary>The platform whose asset formats the project uses (see <c>PlatformFamily.Base</c>).</summary>
     string AssetPlatformId { get; }
 
+    /// <summary>The workspace's assets folder, or null without a project.</summary>
+    string? AssetsDirectory { get; }
+
+    /// <summary>True while a project's assets are loading: an opening editor then does not ask to be shown.</summary>
+    bool ReadingWorkspace { get; }
+
     /// <summary>The path of an asset file in the workspace; without a project, says so in <paramref name="status"/> and returns null.</summary>
     string? AssetPath(string fileName, TextBlock status);
 
@@ -26,8 +32,27 @@ internal interface IEditorHost
     /// <summary>Makes the document just read the editor's asset, so that it is marked, saved and recovered.</summary>
     void TrackAsset(string path, string paneId, Func<string> read);
 
+    /// <summary>After the editor's own save: the file now holds the document, and the editor works on it.</summary>
+    void MarkAssetSaved(string path, string paneId, Func<string> read);
+
+    /// <summary>
+    /// Tracks a document that has no file yet, under <paramref name="stem"/> or a numbered name that is free, so that
+    /// editing it marks the tab and the workspace save writes it. Does nothing while the workspace is read or when the
+    /// editor already has an asset.
+    /// </summary>
+    void TrackNewAsset(string stem, string extension, string paneId, Func<string> read);
+
+    /// <summary>Keeps the unsaved contents of the editor's open asset before it shows another document.</summary>
+    void DetachAsset(string paneId);
+
     void RefreshProjectTree();
 
     /// <summary>Brings the pane's tab to the front.</summary>
     void Show(string paneId);
+
+    /// <summary>Shows the pane's window, turning the editor on when the project hides it.</summary>
+    void ShowWindow(string paneId);
+
+    /// <summary>Marks changed tabs now, for an edit no mouse or key release follows.</summary>
+    void RefreshDirty();
 }

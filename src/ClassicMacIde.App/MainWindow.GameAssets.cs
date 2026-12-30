@@ -4,13 +4,26 @@ using System.Windows.Controls;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
 
+using static ClassicMacIde.App.PaneControls;
+
 namespace ClassicMacIde.App;
 
 /// <summary>Setting up the game asset editors, their asset paths and opening asset files.</summary>
-public partial class MainWindow : IEditorHost
+public sealed partial class MainWindow : IEditorHost
 {
     /// <summary>The editors that are classes of their own, in tab order.</summary>
     private readonly List<IEditorPane> _panes = [];
+
+    /// <summary>Kept for the workspace, which loads the game data after the other assets.</summary>
+    private readonly DataPane? _dataPane;
+
+    internal bool GameDataLoaded => _dataPane!.GameDataLoaded;
+
+    /// <summary>Kept for the project, which opens its strategy map.</summary>
+    private readonly HexPane? _hexPane;
+
+    /// <summary>Kept for the Level editor.</summary>
+    private readonly EntitiesPane? _entitiesPane;
 
     /// <summary>Kept for the Config preview.</summary>
     private CharsetPane? _charsetPane;
@@ -22,14 +35,37 @@ public partial class MainWindow : IEditorHost
     }
 
     string? IEditorHost.ProjectFolder => ProjectFolder;
+    string? IEditorHost.AssetsDirectory => AssetsDirectory;
+    bool IEditorHost.ReadingWorkspace => _readingWorkspace;
     string IEditorHost.SourceFolder => ProjectSourceFolder;
     string IEditorHost.PlatformId => _platform.Id;
     string IEditorHost.AssetPlatformId => AssetPlatformId;
     string? IEditorHost.AssetPath(string fileName, TextBlock status) => GameAssetPath(fileName, status);
     string IEditorHost.ReadAsset(string path, string paneId) => ReadWorkspaceAsset(path, paneId);
     void IEditorHost.TrackAsset(string path, string paneId, Func<string> read) => TrackWorkspaceAsset(path, paneId, read);
+    void IEditorHost.MarkAssetSaved(string path, string paneId, Func<string> read) => MarkAssetSaved(path, paneId, read);
+    void IEditorHost.TrackNewAsset(string stem, string extension, string paneId, Func<string> read) =>
+        TrackNewAsset(stem, extension, paneId, read);
+    void IEditorHost.ShowWindow(string paneId) => ShowIdeWindow(paneId);
+    void IEditorHost.RefreshDirty() => RefreshWorkspaceDirty();
+    void IEditorHost.DetachAsset(string paneId) => DetachWorkspaceAsset(paneId);
     void IEditorHost.RefreshProjectTree() => RefreshProjectTree();
     void IEditorHost.Show(string paneId) => WorkspaceTabs.SelectedItem = _panes.First(pane => pane.Id == paneId).Tab;
+
+    private FlowPane? _flow;
+    private ReviewView? _review;
+
+    private void WireFlowEditor()
+    {
+        _flow = new FlowPane(this, FlowEditor, FlowStatusText);
+        WorkspaceTabs.SelectionChanged += (_, _) =>
+        {
+            if (ReferenceEquals(WorkspaceTabs.SelectedItem, FlowTab))
+            {
+                _flow.Load();
+            }
+        };
+    }
 
     private void InitializeGameEditors()
     {
@@ -42,9 +78,9 @@ public partial class MainWindow : IEditorHost
         InitializeMeshEditor();
         InitializeGeneratorEditor();
         InitializeConfigEditor();
-        InitializeTerrainEditor();
-        InitializeSplitScreenEditor();
-        InitializeManualEditor();
+        AddPane(new TerrainPane(this));
+        AddPane(new SplitScreenPane(this));
+        AddPane(new ManualPane(this));
     }
 
     private void ApplyGameEditorTabs(EditorLayout layout)
@@ -52,16 +88,13 @@ public partial class MainWindow : IEditorHost
         RefreshAssetEditorProject();
         foreach (var pane in _panes)
         {
-            pane.FollowProject();
+            pane.LayoutApplied(layout);
             pane.Tab.Visibility = Show(pane.Shows(layout));
         }
 
         if (_levelTab is not null) _levelTab.Visibility = Show(layout.Level);
         if (_techTab is not null) _techTab.Visibility = Show(layout.Tech);
         if (_unitTab is not null) _unitTab.Visibility = Show(layout.Unit);
-        if (_terrainTab is not null) _terrainTab.Visibility = Show(layout.Terrain);
-        if (_splitTab is not null) _splitTab.Visibility = Show(layout.Split);
-        if (_manualTab is not null) _manualTab.Visibility = Show(layout.Manual);
         if (_meshTab is not null) _meshTab.Visibility = layout.Mesh ? Visibility.Visible : Visibility.Collapsed;
         if (_generatorTab is not null) _generatorTab.Visibility = layout.Generator ? Visibility.Visible : Visibility.Collapsed;
         if (_configTab is not null) _configTab.Visibility = layout.Config ? Visibility.Visible : Visibility.Collapsed;
@@ -110,18 +143,12 @@ public partial class MainWindow : IEditorHost
 
             switch (Path.GetExtension(path).ToLowerInvariant())
             {
-                case ".cmdata": OpenDataAsset(path); return true;
                 case ".cmsprites": OpenSpriteDataset(path); return true;
                 case ".cmspal": OpenPaletteAsset(path); return true;
-                case ".cmanim": OpenAnimationAsset(path); return true;
-                case ".cments": OpenEntityAsset(path); return true;
                 case ".cmsound": OpenSoundAsset(path); return true;
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case TechDocument.FileExtension: OpenTech(path); return true;
                 case UnitDocument.FileExtension: OpenUnit(path); return true;
-                case TerrainDocument.FileExtension: OpenTerrain(path); return true;
-                case SplitScreenDocument.FileExtension: OpenSplitScreen(path); return true;
-                case ManualDocument.FileExtension: OpenManual(path); return true;
                 case MeshDocument.FileExtension: OpenMesh(path); return true;
                 case GeneratorDocument.FileExtension: OpenGenerator(path); return true;
                 case ConfigDocument.FileExtension: OpenConfig(path); return true;

@@ -21,7 +21,11 @@ public partial class MainWindow
     private void InitializeDock()
     {
         WorkspaceTabs.Attach(DockHost);
-        InitializeReview();
+        // The review shares the Designer's place; made before the dock takes the tab's content.
+        var designerSurface = (UIElement)DesignerTab.Content;
+        DesignerTab.Content = null;
+        DesignerTab.Content = _review = new ReviewView(designerSurface);
+        Closed += (_, _) => _review.Dispose();
         foreach (var tab in new[] { DesignerTab, CodeTab, FlowTab })
         {
             DockStaging.Children.Remove(tab);

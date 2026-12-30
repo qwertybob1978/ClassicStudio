@@ -11,39 +11,29 @@ namespace ClassicMacIde.App;
 /// The Charset tab (Commodore 64/128, Apple II, Amiga): an 8x8 character set sheet with a pixel editor, flip, roll,
 /// invert and copy tools, and C table and raw binary export in the platform's own bit order.
 /// </summary>
-internal sealed class CharsetPane : IEditorPane
+internal sealed class CharsetPane : DocumentPane
 {
-    private readonly IEditorHost _host;
-
-    public string Id => EditorIds.Charset;
-
-    public IReadOnlyList<string> Extensions { get; } = [CharsetDocument.FileExtension];
-
-    public TabItem Tab { get; }
-
-    public bool Shows(EditorLayout layout) => layout.Charset;
+    public override bool Shows(EditorLayout layout) => layout.Charset;
 
     private CharsetDocument _document = CharsetDocument.Sample("c64");
     private readonly CharsetCanvasControl _canvas;
     private readonly TextBox _name;
     private readonly ComboBox _mode;
-    private readonly TextBlock _status;
     private byte[]? _clipboard;
     private bool _updating;
 
     public CharsetPane(IEditorHost host)
+        : base(host, EditorIds.Charset, "Charset", CharsetDocument.FileExtension)
     {
-        _host = host;
         _canvas = new CharsetCanvasControl { Document = _document };
         _name = new TextBox { Text = _document.Name, Width = 100, Margin = new Thickness(4) };
         _mode = new ComboBox { ItemsSource = Enum.GetValues<CharsetMode>(), SelectedItem = CharsetMode.Hires, Margin = new Thickness(4), MinWidth = 100 };
-        _status = GameStatus();
 
         void Change(Action<CharsetDocument, int> action, string label)
         {
             action(_document, _canvas.Glyph);
             _canvas.InvalidateVisual();
-            _status.Text = $"{label} character {_document.First + _canvas.Glyph}.";
+            Status.Text = $"{label} character {_document.First + _canvas.Glyph}.";
         }
 
         var ink = new ComboBox { ItemsSource = new[] { 1, 2, 3 }, SelectedIndex = 0, Width = 44, Margin = new Thickness(4) };
@@ -60,13 +50,13 @@ internal sealed class CharsetPane : IEditorPane
             GameButton("Right", (_, _) => Change((c, g) => c.Roll(g, 1, 0), "Rolled")),
             GameButton("Up", (_, _) => Change((c, g) => c.Roll(g, 0, -1), "Rolled")),
             GameButton("Down", (_, _) => Change((c, g) => c.Roll(g, 0, 1), "Rolled")),
-            GameButton("Copy", (_, _) => { _clipboard = _document.GetGlyph(_canvas.Glyph); _status.Text = "Copied."; }),
+            GameButton("Copy", (_, _) => { _clipboard = _document.GetGlyph(_canvas.Glyph); Status.Text = "Copied."; }),
             GameButton("Paste", (_, _) => { if (_clipboard is { } glyph) Change((c, g) => c.SetGlyph(g, glyph), "Pasted into"); }),
-            GameButton("Sample set", (_, _) => Load(CharsetDocument.Sample(_host.AssetPlatformId))),
+            GameButton("Sample set", (_, _) => Load(CharsetDocument.Sample(Host.AssetPlatformId))),
             GameButton("Save", (_, _) => Save()),
             GameButton("Load", (_, _) => LoadNamed()),
             GameButton("Export C", (_, _) => Export()),
-            _status,
+            Status,
         })
         {
             toolbar.Children.Add(element);
@@ -77,7 +67,7 @@ internal sealed class CharsetPane : IEditorPane
             if (_updating || _mode.SelectedItem is not CharsetMode mode) return;
             if (mode == CharsetMode.Multicolor && !CharsetPlatforms.SupportsMulticolor(_document.Platform))
             {
-                _status.Text = "Multicolour characters exist only on the Commodore platforms.";
+                Status.Text = "Multicolour characters exist only on the Commodore platforms.";
                 _updating = true;
                 _mode.SelectedItem = CharsetMode.Hires;
                 _updating = false;
@@ -88,7 +78,7 @@ internal sealed class CharsetPane : IEditorPane
             _canvas.InvalidateMeasure();
             _canvas.InvalidateVisual();
         };
-        _canvas.SelectionChanged += (_, _) => _status.Text = $"Character {_document.First + _canvas.Glyph}";
+        _canvas.SelectionChanged += (_, _) => Status.Text = $"Character {_document.First + _canvas.Glyph}";
 
         var layout = new DockPanel();
         DockPanel.SetDock(toolbar, Dock.Top);
@@ -100,7 +90,7 @@ internal sealed class CharsetPane : IEditorPane
             Content = new Border { Margin = new Thickness(8), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Child = _canvas },
         });
 
-        Tab = new TabItem { Header = "Charset", Content = layout };
+        Tab.Content = layout;
     }
 
     private void Load(CharsetDocument document)
@@ -117,52 +107,31 @@ internal sealed class CharsetPane : IEditorPane
     public CharsetDocument Document => _document;
 
     /// <summary>Follows the project's platform: the charset's range, cell width and bit order are the platform's.</summary>
-    public void FollowProject()
+    public override void LayoutApplied(EditorLayout layout)
     {
-        if (!CharsetPlatforms.Supports(_host.AssetPlatformId) || _document.Platform == _host.AssetPlatformId)
+        if (!CharsetPlatforms.Supports(Host.AssetPlatformId) || _document.Platform == Host.AssetPlatformId)
         {
             return;
         }
 
-        Load(CharsetDocument.Sample(_host.AssetPlatformId));
+        Load(CharsetDocument.Sample(Host.AssetPlatformId));
     }
 
-    private string? NamedPath(string extension)
-    {
-        _document.Name = GameAssetName(_name.Text, "font1");
-        return _host.AssetPath(_document.Name + extension, _status);
-    }
+    protected override string DocumentName() => _document.Name = GameAssetName(_name.Text, "font1");
 
-    private void Save()
-    {
-        if (NamedPath(CharsetDocument.FileExtension) is { } path)
-        {
-            _document.Save(path);
-            _status.Text = "Saved " + Path.GetFileName(path);
-            _host.RefreshProjectTree();
-        }
-    }
+    protected override string DocumentText() => _document.ToJson();
 
-    private void LoadNamed()
-    {
-        if (NamedPath(CharsetDocument.FileExtension) is { } path)
-        {
-            Open(path);
-        }
-    }
+    protected override void Write(string path) => _document.Save(path);
 
-    public void Open(string path)
+    protected override void Read(string text, string path)
     {
-        var document = CharsetDocument.FromJson(_host.ReadAsset(path, Id));
+        var document = CharsetDocument.FromJson(text);
         if (!CharsetPlatforms.Supports(document.Platform))
         {
             throw new InvalidDataException($"The charset is for '{document.Platform}', which has no charset editor.");
         }
 
         Load(document);
-        _host.TrackAsset(path, Id, () => _document.ToJson());
-        _host.Show(Id);
-        _status.Text = "Loaded " + Path.GetFileName(path);
     }
 
     private void Export()
@@ -174,15 +143,15 @@ internal sealed class CharsetPane : IEditorPane
 
         try
         {
-            _document.Platform = CharsetPlatforms.Supports(_host.AssetPlatformId) ? _host.AssetPlatformId : _document.Platform;
+            _document.Platform = CharsetPlatforms.Supports(Host.AssetPlatformId) ? Host.AssetPlatformId : _document.Platform;
             File.WriteAllText(path, _document.ToC());
             File.WriteAllBytes(Path.ChangeExtension(path, ".chr").Replace(".charset.chr", ".chr"), _document.ToBinary());
-            _status.Text = "Exported " + Path.GetFileName(path) + " and the raw .chr file.";
-            _host.RefreshProjectTree();
+            Status.Text = "Exported " + Path.GetFileName(path) + " and the raw .chr file.";
+            Host.RefreshProjectTree();
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException)
         {
-            _status.Text = error.Message;
+            Status.Text = error.Message;
         }
     }
 }

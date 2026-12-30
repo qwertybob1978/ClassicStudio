@@ -11,17 +11,9 @@ namespace ClassicMacIde.App;
 /// The Rules tab: puzzle, board and card rule packs. Edit the levels as text, run the solver to prove each puzzle level
 /// can be won (and fill in its par move count), then export the pack as C tables.
 /// </summary>
-internal sealed class RulesPane : IEditorPane
+internal sealed class RulesPane : DocumentPane
 {
-    private readonly IEditorHost _host;
-
-    public string Id => EditorIds.Rules;
-
-    public IReadOnlyList<string> Extensions { get; } = [RulesPack.FileExtension];
-
-    public TabItem Tab { get; }
-
-    public bool Shows(EditorLayout layout) => layout.Rules;
+    public override bool Shows(EditorLayout layout) => layout.Rules;
 
     private RulesPack _pack = RulesPack.SampleSokoban();
     private readonly ListBox _levels;
@@ -31,13 +23,12 @@ internal sealed class RulesPane : IEditorPane
     private readonly TextBox _width;
     private readonly TextBox _height;
     private readonly ComboBox _kind;
-    private readonly TextBlock _status;
     private readonly ListBox _results;
     private bool _updating;
 
     public RulesPane(IEditorHost host)
+        : base(host, EditorIds.Rules, "Rules", RulesPack.FileExtension)
     {
-        _host = host;
         _levels = new ListBox { Width = 170, Margin = new Thickness(4) };
         _rows = new TextBox { AcceptsReturn = true, FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 18, Margin = new Thickness(4), VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         _json = GameJsonBox();
@@ -45,7 +36,6 @@ internal sealed class RulesPane : IEditorPane
         _width = new TextBox { Width = 36, Margin = new Thickness(2) };
         _height = new TextBox { Width = 36, Margin = new Thickness(2) };
         _kind = new ComboBox { ItemsSource = Enum.GetValues<RulesKind>(), Margin = new Thickness(4), MinWidth = 110 };
-        _status = GameStatus();
         _results = new ListBox { Height = 110, Margin = new Thickness(4) };
 
         var toolbar = new WrapPanel { Margin = new Thickness(4) };
@@ -60,7 +50,7 @@ internal sealed class RulesPane : IEditorPane
             GameButton("Save", (_, _) => Save()),
             GameButton("Load", (_, _) => LoadNamed()),
             GameButton("Export C", (_, _) => Export()),
-            _status,
+            Status,
         })
         {
             toolbar.Children.Add(element);
@@ -73,8 +63,8 @@ internal sealed class RulesPane : IEditorPane
 
         var apply = GameButton("Apply JSON", (_, _) =>
         {
-            try { Load(RulesPack.FromJson(_json.Text)); _status.Text = "Applied."; }
-            catch (InvalidDataException error) { _status.Text = error.Message; }
+            try { Load(RulesPack.FromJson(_json.Text)); Status.Text = "Applied."; }
+            catch (InvalidDataException error) { Status.Text = error.Message; }
         });
         var centre = new DockPanel();
         var legend = new TextBlock { Margin = new Thickness(6), TextWrapping = TextWrapping.Wrap, Text = "Sokoban: # wall, space floor, . goal, $ crate, * crate on goal, @ worker, + worker on goal.  Sliding: 1-9 a-f tiles, space is the blank.  Board: pieces from the JSON piece list, . is empty.  Card packs use the JSON deck settings." };
@@ -94,7 +84,7 @@ internal sealed class RulesPane : IEditorPane
         layout.Children.Add(side);
         layout.Children.Add(centre);
 
-        Tab = new TabItem { Header = "Rules", Content = layout };
+        Tab.Content = layout;
         Load(_pack);
     }
 
@@ -147,7 +137,7 @@ internal sealed class RulesPane : IEditorPane
         _pack.Levels[_levels.SelectedIndex].Rows = _rows.Text.Replace("\r", string.Empty).Split('\n').ToList();
         _json.Text = _pack.ToJson();
         var problems = _pack.Validate();
-        _status.Text = problems.Count == 0 ? "Valid." : problems[0];
+        Status.Text = problems.Count == 0 ? "Valid." : problems[0];
     }
 
     private void ApplyHeader()
@@ -163,7 +153,7 @@ internal sealed class RulesPane : IEditorPane
         if (int.TryParse(_height.Text, out var height)) _pack.Height = height;
         _json.Text = _pack.ToJson();
         var problems = _pack.Validate();
-        _status.Text = problems.Count == 0 ? "Valid." : problems[0];
+        Status.Text = problems.Count == 0 ? "Valid." : problems[0];
         ShowLevel();
     }
 
@@ -188,7 +178,7 @@ internal sealed class RulesPane : IEditorPane
         var problems = _pack.Validate();
         if (problems.Count > 0)
         {
-            _status.Text = problems[0];
+            Status.Text = problems[0];
             _results.ItemsSource = problems;
             return;
         }
@@ -203,42 +193,18 @@ internal sealed class RulesPane : IEditorPane
             _ => $"{check.Name}: valid (no solver for {_pack.Kind})",
         }).ToArray();
         var bad = checks.Count(check => check.Status == LevelStatus.Unsolvable);
-        _status.Text = bad == 0 ? "All levels check out." : $"{bad} level(s) cannot be solved.";
+        Status.Text = bad == 0 ? "All levels check out." : $"{bad} level(s) cannot be solved.";
         var selected = _levels.SelectedIndex;
         Refresh(selected);
     }
 
-    private string? NamedPath(string extension)
-    {
-        _pack.Name = GameAssetName(_name.Text, "puzzle1");
-        return _host.AssetPath(_pack.Name + extension, _status);
-    }
+    protected override string DocumentName() => _pack.Name = GameAssetName(_name.Text, "puzzle1");
 
-    private void Save()
-    {
-        if (NamedPath(RulesPack.FileExtension) is { } path)
-        {
-            _pack.Save(path);
-            _status.Text = "Saved " + Path.GetFileName(path);
-            _host.RefreshProjectTree();
-        }
-    }
+    protected override string DocumentText() => _pack.ToJson();
 
-    private void LoadNamed()
-    {
-        if (NamedPath(RulesPack.FileExtension) is { } path)
-        {
-            Open(path);
-        }
-    }
+    protected override void Write(string path) => _pack.Save(path);
 
-    public void Open(string path)
-    {
-        Load(RulesPack.FromJson(_host.ReadAsset(path, Id)));
-        _host.TrackAsset(path, Id, () => _pack.ToJson());
-        _host.Show(Id);
-        _status.Text = "Loaded " + Path.GetFileName(path);
-    }
+    protected override void Read(string text, string path) => Load(RulesPack.FromJson(text));
 
     private void Export()
     {
@@ -249,18 +215,18 @@ internal sealed class RulesPane : IEditorPane
 
         try
         {
-            if (_pack.Name == "hcm_rules" && _host.ProjectFolder is { } project)
+            if (_pack.Name == "hcm_rules" && Host.ProjectFolder is { } project)
             {
-                var source = Path.Combine(project, _host.SourceFolder);
+                var source = Path.Combine(project, Host.SourceFolder);
                 if (File.Exists(Path.Combine(source, "hcm_engine.h"))) path = Path.Combine(source, "hcm_rules.rules.h");
             }
-            File.WriteAllText(path, _pack.ToC(_host.AssetPlatformId));
-            _status.Text = "Exported " + Path.GetFileName(path);
-            _host.RefreshProjectTree();
+            File.WriteAllText(path, _pack.ToC(Host.AssetPlatformId));
+            Status.Text = "Exported " + Path.GetFileName(path);
+            Host.RefreshProjectTree();
         }
         catch (ArgumentException error)
         {
-            _status.Text = error.Message;
+            Status.Text = error.Message;
         }
     }
 }

@@ -5,6 +5,8 @@ using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms;
 
+using static ClassicMacIde.App.PaneControls;
+
 namespace ClassicMacIde.App;
 
 public partial class MainWindow

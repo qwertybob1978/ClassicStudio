@@ -143,11 +143,11 @@ public partial class MainWindow : Window
         InitializeSpriteEditor();
         InitializePaletteEditor();
         InitializeTileEditor();
-        InitializeDataEditor();
-        InitializeAnimationEditor();
-        InitializeEntityEditor();
+        AddPane(_dataPane = new DataPane(this));
+        AddPane(new AnimationPane(this));
+        AddPane(_entitiesPane = new EntitiesPane(this));
         InitializeSoundEditor();
-        InitializeHexEditor();
+        AddPane(_hexPane = new HexPane(this));
         InitializeGameEditors();
         InitializeGameTests();
         LoadSettings();

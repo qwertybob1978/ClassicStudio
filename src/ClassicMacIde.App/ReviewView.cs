@@ -10,12 +10,13 @@ namespace ClassicMacIde.App;
 
 /// <summary>
 /// The Review pane: where a project has no form designer, the Designer's place shows a read-only preview of what the
-/// coded program looks like (<see cref="CodeReview"/>), refreshed on request or when the sources are saved.
+/// coded program looks like (<see cref="CodeReview"/>), refreshed on request or when the sources are saved. The view
+/// holds the designer surface and the preview in the same place.
 /// </summary>
-public partial class MainWindow
+internal sealed class ReviewView : Grid, IDisposable
 {
-    private UIElement? _designerSurface;
-    private DockPanel? _reviewPanel;
+    private readonly UIElement _designerSurface;
+    private readonly DockPanel _reviewPanel;
     private readonly TextBox _reviewKeys = new() { Width = 140, Margin = new Thickness(4, 0, 8, 0), VerticalContentAlignment = VerticalAlignment.Center };
     private readonly CheckBox _reviewAuto = new() { Content = "Update on save", IsChecked = true, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
     private readonly TextBlock _reviewNotes = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 4, 8, 4) };
@@ -27,11 +28,9 @@ public partial class MainWindow
     // A project's code is run on this computer only after its owner asked for it with Refresh.
     private bool _reviewMayRun;
 
-    /// <summary>Puts the review panel beside the designer surface; called before the dock takes the tab's content.</summary>
-    private void InitializeReview()
+    public ReviewView(UIElement designerSurface)
     {
-        _designerSurface = (UIElement)DesignerTab.Content;
-        DesignerTab.Content = null;
+        _designerSurface = designerSurface;
         var refresh = new Button { Content = "Refresh", Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(8, 0, 8, 0) };
         refresh.Click += (_, _) => { _reviewMayRun = true; RefreshReview(); };
         _reviewContent.Tag = "art";     // the program's own colours, not the theme's
@@ -54,11 +53,9 @@ public partial class MainWindow
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         });
-        var both = new Grid();
-        both.Children.Add(_designerSurface);
-        both.Children.Add(_reviewPanel);
-        both.IsVisibleChanged += (_, _) => { if (both.IsVisible && _reviewOn && _reviewStale) RefreshReview(); };
-        DesignerTab.Content = both;
+        Children.Add(_designerSurface);
+        Children.Add(_reviewPanel);
+        IsVisibleChanged += (_, _) => { if (IsVisible && _reviewOn && _reviewStale) RefreshReview(); };
         _reviewTimer.Tick += (_, _) =>
         {
             _reviewTimer.Stop();
@@ -66,16 +63,14 @@ public partial class MainWindow
         };
     }
 
-    /// <summary>Switches the Designer's place between the designer and the review of the open project.</summary>
-    private void ApplyReview(bool review)
+    /// <summary>Switches between the designer and the review of the sources in <paramref name="sourceFolder"/>.</summary>
+    public void Apply(bool review, string? sourceFolder)
     {
         _reviewOn = review;
-        if (_reviewPanel is null || _designerSurface is null) return;
         _reviewPanel.Visibility = review ? Visibility.Visible : Visibility.Collapsed;
         _designerSurface.Visibility = review ? Visibility.Collapsed : Visibility.Visible;
-        WorkspaceTabs.SetTitle(Core.Platforms.EditorIds.Designer, review ? "Review" : "Designer");
 
-        var folder = review && ProjectFolder is { } project ? Path.Combine(project, ProjectSourceFolder) : null;
+        var folder = review ? sourceFolder : null;
         if (string.Equals(folder, _reviewFolder, StringComparison.OrdinalIgnoreCase)) return;
         _reviewFolder = folder;
         _reviewMayRun = false;
@@ -91,6 +86,15 @@ public partial class MainWindow
         _reviewWatcher.Renamed += (_, e) => ReviewSourceChanged(this, e);
         _reviewWatcher.EnableRaisingEvents = true;
         if (_reviewPanel.IsVisible) RefreshReview();
+    }
+
+    public void Dispose()
+    {
+        _reviewOn = false;
+        _reviewFolder = null;
+        _reviewTimer.Stop();
+        _reviewWatcher?.Dispose();
+        _reviewWatcher = null;
     }
 
     private void ReviewSourceChanged(object sender, FileSystemEventArgs e) => Dispatcher.BeginInvoke(() =>

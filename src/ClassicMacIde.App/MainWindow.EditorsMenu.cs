@@ -66,31 +66,32 @@ public partial class MainWindow
             (format.PlatformId == "portable" && layout.Tiles))).ToArray();
         _tileFormatBox.SelectedIndex = _tileFormatBox.Items.Count > 0 ? 0 : -1;
         ApplyPaletteEditor(layout.Palette);
-        ApplyDataEditor();
-        ApplyAnimationEditorVisibility();
-        ApplyEntityEditor();
         ApplySoundEditor();
-        ApplyHexEditor(platformId);
+        if (_hexPane is not null)
+        {
+            _hexPane.ApplyPlatform(platformId);
+            if (WorkspaceTabs.SelectedItem is TabItem { Visibility: Visibility.Collapsed }) WorkspaceTabs.SelectedIndex = 0;
+        }
+
         // The per-editor Apply methods set up platform formats; visibility comes from the layout alone.
         _spritesTab.Visibility = Show(layout.Sprites);
         _tilesTab.Visibility = Show(layout.Tiles);
         if (_paletteTab is not null) _paletteTab.Visibility = Show(layout.Palette);
-        if (_dataTab is not null) _dataTab.Visibility = Show(layout.Data);
-        if (_animTab is not null) _animTab.Visibility = Show(layout.Animation);
-        if (_entitiesTab is not null) _entitiesTab.Visibility = Show(layout.Entities);
         if (_soundTab is not null) _soundTab.Visibility = Show(layout.Sound);
-        if (_hexTab is not null) _hexTab.Visibility = Show(layout.Hex);
         ApplyGameEditorTabs(layout);
         ApplyGameTests(layout);
-        if (!layout.Animation) _animTimer?.Stop();
-        if (!layout.Entities && _entityPlay is not null) _entityPlay.IsChecked = false;
 
         // Widgets and forms are the application surface; a game can opt in for its menus and dialogs.
         DesignerToolGroup.Visibility = Show(layout.Designer);
         DesignerAddGroup.Visibility = Show(layout.Designer);
         var review = ProjectFolder is not null && CodeReview.Applies(layout, CurrentProjectKind);
         DesignerTab.Visibility = Show(layout.Designer || review);
-        ApplyReview(review);
+        if (_review is not null)
+        {
+            WorkspaceTabs.SetTitle(EditorIds.Designer, review ? "Review" : "Designer");
+            _review.Apply(review, ProjectFolder is { } project ? Path.Combine(project, ProjectSourceFolder) : null);
+        }
+
         ComponentsRibbonTab.Visibility = Show(layout.Designer);
         DesignRibbonTab.Visibility = Show(layout.Designer);
         if (_widgetsRibbonTab is not null)

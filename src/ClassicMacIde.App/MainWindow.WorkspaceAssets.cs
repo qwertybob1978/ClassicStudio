@@ -8,6 +8,8 @@ using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
 using ICSharpCode.AvalonEdit.Editing;
 
+using static ClassicMacIde.App.PaneControls;
+
 namespace ClassicMacIde.App;
 
 public partial class MainWindow
@@ -143,7 +145,7 @@ public partial class MainWindow
             _activeAsset.Clear();
             _previousAsset = null;
             _loadedSpritesPath = null;
-            _loadedGameDataPath = null;
+            _dataPane!.Forget();
             _legacyTileSet = null;
             _editingLegacyTiles = false;
             _editingSprite = null;
@@ -170,7 +172,7 @@ public partial class MainWindow
                 !p.EndsWith(".cmmap", StringComparison.OrdinalIgnoreCase)))
                 Load(path, () => OpenGameAsset(path));
 
-            if (GameDataPath is { } primaryData) Load(primaryData, () => OpenDataAsset(primaryData));
+            if (_dataPane.GameDataPath is { } primaryData) Load(primaryData, () => _dataPane.Open(primaryData));
             if ((_spriteDataset.Palette.Count == 0 ||
                 !_spriteDataset.PaletteOverridesLegacy && Path.GetFileName(_loadedSpritesPath) == "cast.cmsprites") &&
                 paths.FirstOrDefault(p => p.EndsWith(".cmspal", StringComparison.OrdinalIgnoreCase)) is { } palette)
@@ -190,7 +192,7 @@ public partial class MainWindow
 
         TrackNewAsset("mars", TechDocument.FileExtension, EditorIds.Tech, () => _tech.ToJson());
         TrackNewAsset("mars", UnitDocument.FileExtension, EditorIds.Unit, () => _unit.ToJson());
-        TrackNewHexMap();
+        foreach (var pane in _panes) pane.WorkspaceLoaded();
         if (errors.Count != 0) StatusText.Text = string.Join(" | ", errors);
         RefreshWorkspaceDirty();
         _assetRecovery ??= new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background,
@@ -206,9 +208,6 @@ public partial class MainWindow
             }
         }
     }
-
-    private static bool AssetFileError(Exception error) => error is IOException or UnauthorizedAccessException or
-        InvalidDataException or ArgumentException or FormatException or System.Text.Json.JsonException or InvalidOperationException or OverflowException;
 
     private string ReadWorkspaceAsset(string path, string editor)
     {

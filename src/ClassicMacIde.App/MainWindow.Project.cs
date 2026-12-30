@@ -19,6 +19,8 @@ using ICSharpCode.AvalonEdit.Highlighting;
 using Microsoft.Win32;
 using Path = System.IO.Path;
 
+using static ClassicMacIde.App.PaneControls;
+
 namespace ClassicMacIde.App;
 
 /// <summary>Project files: new, open, save, project tree.</summary>
@@ -379,11 +381,11 @@ public partial class MainWindow
             WorkspaceTabs.SelectedItem = DesignerTab;
         }
 
-        _openStrategyMapPath = null;
+        _hexPane!.ForgetOpenMap();
         var strategyMap = GameWorkspace.FindData(projectDirectory, sourceFolder, "watershed.cmhex") ?? Path.Combine(sourceDirectory, "watershed.cmhex");
         if (File.Exists(strategyMap))
         {
-            OpenStrategyMap(strategyMap);
+            _hexPane.Open(strategyMap);
         }
     }
 
@@ -408,7 +410,7 @@ public partial class MainWindow
 
         if (Path.GetExtension(path).Equals(".cmhex", StringComparison.OrdinalIgnoreCase))
         {
-            OpenStrategyMap(path);
+            _hexPane!.Open(path);
         }
         else if (!OpenGameAsset(path))
         {

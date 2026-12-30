@@ -17,10 +17,18 @@ internal interface IEditorPane
 
     bool Shows(EditorLayout layout);
 
-    /// <summary>Called each time the editor layout is applied: follow the project's platform.</summary>
-    void FollowProject()
+    /// <summary>
+    /// Called each time the editor layout is applied (a project, platform or editor choice changed), before the tab's
+    /// visibility is set: follow the project's platform, and stop what a hidden editor must not keep running.
+    /// </summary>
+    void LayoutApplied(EditorLayout layout)
     {
     }
 
     void Open(string path);
+
+    /// <summary>Called after a project's assets were loaded: track a document the project has no file for.</summary>
+    void WorkspaceLoaded()
+    {
+    }
 }

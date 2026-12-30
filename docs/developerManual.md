@@ -26,7 +26,7 @@
 - [Two-machine games (`platforms/link`)](#two-machine-games-platformslink)
 - [RetroLink (serial transfer and debugging)](#retrolink-serial-transfer-and-debugging)
 - [MS-DOS Panels (`platforms/dos/desktop`)](#ms-dos-panels-platformsdosdesktop)
-- [Review pane (`CodeReview.cs`, `MainWindow.Review.cs`)](#review-pane-codereviewcs-mainwindowreviewcs)
+- [Review pane (`CodeReview.cs`, `ReviewView.cs`)](#review-pane-codereviewcs-reviewviewcs)
 - [Amiga Panels (`platforms/amiga/panels`)](#amiga-panels-platformsamigapanels)
 - [Macintosh desktop applications (`platforms/mac/apps`)](#macintosh-desktop-applications-platformsmacapps)
 - [Adding a widget](#adding-a-widget)
@@ -650,17 +650,26 @@ Do not name a file `*.Designer.cs`; the compiler treats it as generated code.
 
 ### Editor panes
 
-Asset editors are moving out of `MainWindow` into classes of their own. A pane implements `IEditorPane` (its
-`EditorIds` value, file extensions, tab, `Shows(EditorLayout)`, `Open(path)` and, when it follows the project's
-platform, `FollowProject()`) and reaches the window only through `IEditorHost`: project and source folder, platform,
-asset paths, reading and tracking workspace assets, the project tree and bringing its tab forward. Controls come from
-the static `PaneControls`. A pane class must not reference `MainWindow` (`ArchitectureTests`).
+Asset editor panes implement `IEditorPane` with an `EditorIds` value, file extensions, a tab, `Shows(EditorLayout)`
+and `Open(path)`. `LayoutApplied(EditorLayout)` lets a pane respond to platform changes or stop playback while its
+tab is hidden. `IEditorHost` supplies project context, asset paths, workspace asset tracking, project tree updates
+and tab selection. Panes build common controls with `PaneControls`. `ArchitectureTests` checks that pane classes,
+including those that implement `IEditorPane` through a base class, reach the window through the host interface.
 
-`InitializeGameEditors` (`MainWindow.GameAssets.cs`) registers panes with `AddPane`; the order of the calls, among the
-editors that are still partial classes, is the tab order. `OpenGameAsset` asks the registered panes before its own
-extension switch, and `ApplyGameEditorTabs` calls `FollowProject` and sets each pane's visibility. A pane's tab header
-must be mapped to its id in `DockWorkspace.TabIds`. What another editor needs from a pane is a public member of the
-pane (the Config preview reads `CharsetPane.Document`).
+An editor of one named document derives from `DocumentPane`: it has the tab and status line, and its `Save`,
+`LoadNamed` and `Open` call the derived class for the name, the saved text and reading a file.
+
+Panes are registered with `AddPane`, from the window's constructor and from `InitializeGameEditors`
+(`MainWindow.GameAssets.cs`); the order of the calls, among the editors that are still partial classes, is the tab
+order. `OpenGameAsset` asks the registered panes before its own extension switch, and `ApplyGameEditorTabs` calls
+`LayoutApplied` and sets each pane's visibility. A pane that the workspace must not open by extension has none
+(`HexPane`: only the project opens a strategy map). `WorkspaceLoaded` runs after a project's assets are read, for a
+document that has no file yet. A pane's tab header must be mapped to its id in `DockWorkspace.TabIds`. What the window
+or another editor needs from a pane is a public member of the pane (the Level editor reads `EntitiesPane.Document`, the
+Config preview `CharsetPane.Document`, the workspace `DataPane.GameDataPath`).
+
+`FlowPane` drives the XAML-defined Flow tab. `ReviewView` shares the Designer tab. Both are wired directly by the
+window.
 
 To move an editor, add to `IEditorHost` only what it needs, implement it in `MainWindow.GameAssets.cs`, lower
 `MainWindowFiles` and run the editor records after each editor.
@@ -1850,12 +1859,14 @@ widgets but the grid layout) is linked as a library.
 [dos-multitasking.md](dos-multitasking.md#built-in-programs-and-icons). `DosDesktopTests` covers the platform, the generated files and the
 build plan; set `CMS_DESKTOP_OUT` to have it write the suite project to a folder.
 
-## Review pane (`CodeReview.cs`, `MainWindow.Review.cs`)
+## Review pane (`CodeReview.cs`, `ReviewView.cs`)
 
 `CodeReview.Applies` shows the pane where the layout has no designer. `Render` picks, in order: a frame (sources with
 `main.c` and `retro_gfx.h`, built by `HostGameTestDriver` against `retro_gfx_host.c`), the printed output of a portable
 program, or `Sketch`, which reads calls and string literals. Programs run with a five second limit. The pane takes the
-Designer tab's place (`DockWorkspace.SetTitle`), so saved dock layouts keep the id `designer`.
+Designer tab's place (`DockWorkspace.SetTitle`), so saved dock layouts keep the id `designer`. `ReviewView` holds the
+designer surface and preview. The window sets the tab title, supplies the source folder and disposes the view when
+it closes.
 
 ## Amiga Panels (`platforms/amiga/panels`)
 
@@ -1998,7 +2009,7 @@ Where assembler and platform tricks would speed up the games (backend primitives
 the library switches the KERNAL editor's interrupt use of the VIC off (`$D8`) and restores the memory configuration itself.
 The asset is `.cmsplit` (JSON, `SplitScreenDocument`: split row, two parts with mode and colours, 200 pixel lines, 25 text
 and colour lines); `ToHeader` writes `split_screen.h` and `SplitScreenProject.Refresh` rewrites it on save. The editor is
-`MainWindow.SplitScreen.cs` with `SplitScreenCanvas`.
+`SplitScreenPane.cs` with `SplitScreenCanvas`.
 
 **Bitmap graphics (`c64gfx`).** `platforms/c64/c64gfx/` (embedded as `c64gfx/*`, `C64BitmapLibrary`) is the C graphics
 layer of the C64, C64 Ultimate and C128 40 column screen: `c64gfx_open` (hi-res or multicolour), `c64gfx_plot`, `line`,
@@ -2090,7 +2101,7 @@ cells. `Assets/TerrainRenderer.cs` repeats the arithmetic exactly (for the futur
 `RidgefallTests` compares the two and a golden hash. On the 16-bit compiler the projection multiply and the span fill
 are inline assembler.
 
-**Terrain editor:** `MainWindow.Terrain.cs` (tab `EditorIds.Terrain`, capability on `dos-x86`, shown for
+**Terrain editor:** `TerrainPane.cs` (tab `EditorIds.Terrain`, capability on `dos-x86`, shown for
 `GameProfile.Terrain3D`) and `TerrainControls.cs` (map canvas and the 3D view, which calls `TerrainRenderer`). Brushes,
 generators (fractal, thermal erosion, terraces, island, river), resampling and the reachability check are in
 `TerrainMath`. Undo keeps whole documents. The specification's ramp, plateau, region copy, mirror, minimap, contour

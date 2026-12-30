@@ -222,7 +222,7 @@ public partial class MainWindow
         if (MatchingEntityPath() is { } path)
         {
             if (_activeAsset.TryGetValue(EditorIds.Entities, out var active) && active == path)
-                entities = _entityDocument;
+                entities = _entitiesPane!.Document;
             else if (_workspaceAssets.TryGetValue(path, out var cached))
                 entities = EntityDocument.FromJson(cached.Read());
         }

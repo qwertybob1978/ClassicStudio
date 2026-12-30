@@ -13,7 +13,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 /// </summary>
 public class ArchitectureTests
 {
-    private const int MainWindowFiles = 81;
+    private const int MainWindowFiles = 72;
     private const int PlatformIdComparisons = 361;
 
     [Fact]
@@ -29,26 +29,34 @@ public class ArchitectureTests
     [Fact]
     public void EditorPanesDoNotReferenceTheMainWindow()
     {
-        var panes = 0;
-        var unexpected = new List<string>();
-        foreach (var path in Directory.EnumerateFiles(Source("ClassicMacIde.App"), "*.cs", SearchOption.AllDirectories)
-                     .Where(path => !IsBuildOutput(path)))
+        var types = Directory.EnumerateFiles(Source("ClassicMacIde.App"), "*.cs", SearchOption.AllDirectories)
+            .Where(path => !IsBuildOutput(path))
+            .SelectMany(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path).GetRoot()
+                .DescendantNodes().OfType<TypeDeclarationSyntax>())
+            .ToList();
+        // IEditorPane and everything that implements it, directly or through a base class or another interface, and
+        // every class that is given the host.
+        var panes = new HashSet<string>(StringComparer.Ordinal) { "IEditorPane" };
+        bool added;
+        do
         {
-            var types = CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path).GetRoot()
-                .DescendantNodes().OfType<TypeDeclarationSyntax>()
-                .Where(type => type.BaseList?.Types.Any(parent => parent.Type.ToString() == "IEditorPane") == true);
-            foreach (var type in types)
+            added = false;
+            foreach (var type in types.Where(type => type.BaseList?.Types.Any(parent => panes.Contains(parent.Type.ToString())) == true))
             {
-                panes++;
-                if (type.Identifier.ValueText == "MainWindow" ||
-                    type.DescendantTokens().Any(token => token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == "MainWindow"))
-                {
-                    unexpected.Add(type.Identifier.ValueText);
-                }
+                added |= panes.Add(type.Identifier.ValueText);
             }
         }
+        while (added);
 
-        Assert.NotEqual(0, panes);
+        Assert.True(panes.Count > 1, "No editor pane was found.");
+        panes.UnionWith(types.Where(type => type.Identifier.ValueText != "MainWindow" &&
+                type.DescendantNodes().OfType<ParameterSyntax>().Any(parameter => parameter.Type?.ToString() == "IEditorHost"))
+            .Select(type => type.Identifier.ValueText));
+        var unexpected = types
+            .Where(type => panes.Contains(type.Identifier.ValueText) &&
+                (type.Identifier.ValueText == "MainWindow" ||
+                    type.DescendantTokens().Any(token => token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == "MainWindow")))
+            .Select(type => type.Identifier.ValueText);
         Assert.Empty(unexpected);
     }
 
