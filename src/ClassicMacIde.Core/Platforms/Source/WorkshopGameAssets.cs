@@ -1,9 +1,8 @@
-﻿using System.Globalization;
-using System.Text;
-using System.Text.Json;
+﻿using System.Text.Json;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Sound;
 using ClassicMacIde.Core.Testing;
 
@@ -153,9 +152,9 @@ public static class WorkshopGameAssets
             ? PaletteDocument.FromJson(ink).Colors : sprites.Palette;
         if (palette.Count != 16) throw new InvalidDataException("The game palette needs 16 entries.");
         var remap = WorkshopGameArt.Remap(palette);
-        var maps = new StringBuilder("typedef struct { unsigned char width, height; const unsigned char *cells;\n" +
+        var maps = new CodeWriter(Environment.NewLine).Append("typedef struct { unsigned char width, height; const unsigned char *cells;\n" +
             "#if RETRO_GRAPHICS\nconst unsigned char (*pixels)[64];\n#endif\n} ExpeditionMap;\n");
-        var mapRows = new StringBuilder();
+        var mapRows = new CodeWriter(Environment.NewLine);
         var pictures = new Dictionary<string, string>(StringComparer.Ordinal);     // pixel table text -> its name
         var bytes = config.StaticBytes() + GameSoundExporter.Song(sound).Length + effects.Sum(effect => effect.Data.Length + 2) +
             data.Tables.Sum(t => t.Rows.Count * DataTableExporters.RowSize(data, t) +
@@ -188,7 +187,7 @@ public static class WorkshopGameAssets
             mapRows.AppendLine($"#if RETRO_GRAPHICS\n        , {pixels}\n#endif\n    }},");
             bytes += map.Columns * map.Rows + (shared ? 0 : TileCount * 64);
         }
-        if (mapRows.Length > 0) Header("expedition_maps.h", maps.AppendLine("static const ExpeditionMap expedition_maps[] = {").Append(mapRows).AppendLine("};").ToString());
+        if (!mapRows.IsEmpty) Header("expedition_maps.h", maps.AppendLine("static const ExpeditionMap expedition_maps[] = {").Append(mapRows).AppendLine("};").ToString());
         var frames = WorkshopGameArt.Frames(sprites, game);
         var terrainSlots = game == PortableGameTemplate.KilnId ? 0 : TileCount;
         var allArt = Enumerable.Range(0, terrainSlots).Select(_ => new IndexedBitmap(8, 8, 16)).Concat(frames).ToArray();
@@ -234,8 +233,8 @@ public static class WorkshopGameAssets
         EditorAssetExport.RequireValid(entities.Validate());
         if (entities.Patrols.Count is < 3 or > 4)
             throw new InvalidDataException("Keep three to four guard routes for the floor masks.");
-        var text = new StringBuilder("typedef struct { const unsigned char *points; unsigned char count, loop, range, slope; } PatrolSpec;\n");
-        var specs = new StringBuilder();
+        var text = new CodeWriter(Environment.NewLine).Append("typedef struct { const unsigned char *points; unsigned char count, loop, range, slope; } PatrolSpec;\n");
+        var specs = new CodeWriter(Environment.NewLine);
         for (var i = 0; i < entities.Patrols.Count; ++i)
         {
             var patrol = entities.Patrols[i];
@@ -245,8 +244,7 @@ public static class WorkshopGameAssets
             var coords = path.Points.SelectMany(p => new[] { (byte)Math.Clamp((int)p.X / 8, 0, 11), (byte)Math.Clamp((int)p.Y / 8, 0, 7) });
             var slope = Math.Clamp((int)Math.Round(16 * Math.Tan(Math.PI * Math.Min(75, patrol.VisionHalfAngle) / 180)), 0, 60);
             text.AppendLine($"static const unsigned char waypoints_{i}[] = {{ {WorkshopGameContent.Digits(coords)} }};");
-            specs.Append(CultureInfo.InvariantCulture,
-                $"    {{ waypoints_{i}, {path.Points.Count}, {(path.Closed ? 1 : 0)}, {Math.Clamp((int)patrol.VisionRange / 8, 1, 12)}, {slope} }},\n");
+            specs.AppendInvariant($"    {{ waypoints_{i}, {path.Points.Count}, {(path.Closed ? 1 : 0)}, {Math.Clamp((int)patrol.VisionRange / 8, 1, 12)}, {slope} }},\n");
         }
         return text.AppendLine($"#define PATROL_COUNT {entities.Patrols.Count}").AppendLine("static const PatrolSpec patrols[] = {")
             .Append(specs).AppendLine("};").ToString();
