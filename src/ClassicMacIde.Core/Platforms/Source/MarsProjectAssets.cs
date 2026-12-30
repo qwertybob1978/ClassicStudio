@@ -3,6 +3,7 @@ using System.Text;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 using ClassicMacIde.Core.Testing;
@@ -196,52 +197,7 @@ public static class MarsProjectAssets
         result["cfg_mars.h"] = settings.Header;
         result["cfg_mars.c"] = settings.Source;
 
-        var tableText = new StringBuilder("#ifndef CMS_MARS_DATA_H\n#define CMS_MARS_DATA_H\n#include \"tech_table.h\"\n");
-        void Line(FormattableString text) => tableText.Append(text.ToString(CultureInfo.InvariantCulture)).Append('\n');
-        foreach (var id in MarsContent.EntryIds) Line($"#define MARS_{id.ToUpperInvariant()} {ids.GetValueOrDefault(id, 255)}");
-        for (var i = 0; i < MarsContent.Objectives.Length; i++) Line($"#define MARS_GOAL_{MarsContent.Objectives[i].ToUpperInvariant()} {i}");
-        Line($"typedef struct MarsStat {{ const char *name; unsigned short cost, time, hp; unsigned char damage, range, speed; signed char power; unsigned char w, h, members, structure; }} MarsStat;");
-        Line($"static const MarsStat mars_stats[TECH_COUNT] = {{");
-        foreach (var node in tech.Nodes)
-        {
-            if (node.DataRef != (node.Kind == "structure" ? "structures." : "units.") + node.Id)
-                throw new InvalidDataException($"{node.Id}: the data reference must point to the matching stats row.");
-            var row = refs[node.DataRef];
-            var bp = blueprints[node.Id];
-            if (bp.DataRef != node.DataRef) throw new InvalidDataException($"{node.Id}: the unit and tech data links must agree.");
-            Line($"    {{ {GameAssetJson.CString(row[1])}, {row[2]}, {Parse(row[3]) * 10}, {row[4]}, {row[5]}, {row[6]}, {row[7]}, {row[8]}, {bp.Width}, {bp.Height}, {bp.Members}, {(node.Kind == "structure" ? 1 : 0)} }},");
-        }
-        Line($"}};");
-        Line($"typedef struct MarsEconomy {{ unsigned char objective; unsigned short start, goal, trial; unsigned char load, harvest, unload, repair; unsigned short upgrade; }} MarsEconomy;");
-        Line($"static const MarsEconomy mars_economy[] = {{");
-        var objectives = new List<int>();
-        foreach (var row in data.FindTable("economy")!.Rows)
-        {
-            var objective = Array.IndexOf(MarsContent.Objectives, row[0]);
-            if (objective < 0) throw new InvalidDataException($"economy: the objective '{row[0]}' is not one of {string.Join(", ", MarsContent.Objectives)}.");
-            objectives.Add(objective);
-            Line($"    {{ {objective}, {Numbers(row.Skip(1).Select(Parse))} }},");
-        }
-        Line($"}};");
-        Line($"typedef struct MarsAi {{ unsigned short first, interval, start; unsigned char size, growth, retreat, harvesters, difficulty; unsigned char order[8], wave[8]; }} MarsAi;");
-        Line($"static const MarsAi mars_ai[] = {{");
-        foreach (var row in data.FindTable("ai")!.Rows)
-        {
-            var order = Sequence(row[8], "AI build order");
-            var wave = Sequence(row[9], "AI army");
-            Line($"    {{ {Parse(row[0]) * 10}, {Parse(row[1]) * 10}, {row[4]}, {row[2]}, {row[3]}, {row[5]}, {row[6]}, {row[7]}, {{ {order} }}, {{ {wave} }} }},");
-        }
-        Line($"}};");
-        foreach (var row in data.FindTable("story")!.Rows)
-        {
-            if (row[1].Length > 600 || row[1].Any(c => c is < ' ' or > '~'))
-                throw new InvalidDataException($"Story line '{row[0]}' needs up to 600 printable ASCII characters.");
-            tableText.Append(GameAssetJson.Strings("mars_story_" + row[0], Wrap(row[1], edition.Native ? (edition.Id is "mac" or "stmono" ? 56 : 76) : 29).Append("").ToArray()));
-        }
-        tableText.Append("static const char *const *const mars_story_briefs[] = { " +
-            string.Join(", ", Enumerable.Range(1, MarsContent.Missions).Select(i => "mars_story_brief" + i)) + " };\n");
-        Line($"#endif");
-        Header("mars_data.h", tableText.ToString());
+        var objectives = ExportData(edition, tech, data, refs, ids, blueprints, Header);
 
         var mapText = new StringBuilder("""
             typedef struct MarsSpawn { unsigned char type, team, x, y; } MarsSpawn;
@@ -442,6 +398,60 @@ public static class MarsProjectAssets
         DatasetSprite FindSprite(string name) => sprites.Sprites.FirstOrDefault(sprite => sprite.Name == name && sprite.Width == unitCell && sprite.Height == unitCell &&
             sprite.Frames.Count != 0) ?? throw new InvalidDataException($"Missing {unitCell} by {unitCell} sprite '{name}'.");
         byte[] Cell(IndexedBitmap image, int left, int top, bool enemy) => edition.Native ? Pixels1(image, left, top) : Pixels(image, left, top, enemy, remap);
+    }
+
+    private static List<int> ExportData(
+        MarsEdition edition, TechDocument tech, DataSet data, IReadOnlyDictionary<string, List<string>> refs,
+        IReadOnlyDictionary<string, int> ids, IReadOnlyDictionary<string, UnitBlueprint> blueprints, Action<string, string> header)
+    {
+        var tableText = new CodeWriter("\n").AppendLine("#ifndef CMS_MARS_DATA_H").AppendLine("#define CMS_MARS_DATA_H").AppendLine("#include \"tech_table.h\"");
+        void Line(FormattableString text) => tableText.AppendInvariantLine(text);
+        foreach (var id in MarsContent.EntryIds) Line($"#define MARS_{id.ToUpperInvariant()} {ids.GetValueOrDefault(id, 255)}");
+        for (var i = 0; i < MarsContent.Objectives.Length; i++) Line($"#define MARS_GOAL_{MarsContent.Objectives[i].ToUpperInvariant()} {i}");
+        Line($"typedef struct MarsStat {{ const char *name; unsigned short cost, time, hp; unsigned char damage, range, speed; signed char power; unsigned char w, h, members, structure; }} MarsStat;");
+        Line($"static const MarsStat mars_stats[TECH_COUNT] = {{");
+        foreach (var node in tech.Nodes)
+        {
+            if (node.DataRef != (node.Kind == "structure" ? "structures." : "units.") + node.Id)
+                throw new InvalidDataException($"{node.Id}: the data reference must point to the matching stats row.");
+            var row = refs[node.DataRef];
+            var bp = blueprints[node.Id];
+            if (bp.DataRef != node.DataRef) throw new InvalidDataException($"{node.Id}: the unit and tech data links must agree.");
+            Line($"    {{ {GameAssetJson.CString(row[1])}, {row[2]}, {Parse(row[3]) * 10}, {row[4]}, {row[5]}, {row[6]}, {row[7]}, {row[8]}, {bp.Width}, {bp.Height}, {bp.Members}, {(node.Kind == "structure" ? 1 : 0)} }},");
+        }
+        Line($"}};");
+        Line($"typedef struct MarsEconomy {{ unsigned char objective; unsigned short start, goal, trial; unsigned char load, harvest, unload, repair; unsigned short upgrade; }} MarsEconomy;");
+        Line($"static const MarsEconomy mars_economy[] = {{");
+        var objectives = new List<int>();
+        foreach (var row in data.FindTable("economy")!.Rows)
+        {
+            var objective = Array.IndexOf(MarsContent.Objectives, row[0]);
+            if (objective < 0) throw new InvalidDataException($"economy: the objective '{row[0]}' is not one of {string.Join(", ", MarsContent.Objectives)}.");
+            objectives.Add(objective);
+            Line($"    {{ {objective}, {Numbers(row.Skip(1).Select(Parse))} }},");
+        }
+        Line($"}};");
+        Line($"typedef struct MarsAi {{ unsigned short first, interval, start; unsigned char size, growth, retreat, harvesters, difficulty; unsigned char order[8], wave[8]; }} MarsAi;");
+        Line($"static const MarsAi mars_ai[] = {{");
+        foreach (var row in data.FindTable("ai")!.Rows)
+        {
+            var order = Sequence(row[8], "AI build order");
+            var wave = Sequence(row[9], "AI army");
+            Line($"    {{ {Parse(row[0]) * 10}, {Parse(row[1]) * 10}, {row[4]}, {row[2]}, {row[3]}, {row[5]}, {row[6]}, {row[7]}, {{ {order} }}, {{ {wave} }} }},");
+        }
+        Line($"}};");
+        foreach (var row in data.FindTable("story")!.Rows)
+        {
+            if (row[1].Length > 600 || row[1].Any(c => c is < ' ' or > '~'))
+                throw new InvalidDataException($"Story line '{row[0]}' needs up to 600 printable ASCII characters.");
+            tableText.Append(GameAssetJson.Strings("mars_story_" + row[0], Wrap(row[1], edition.Native ? (edition.Id is "mac" or "stmono" ? 56 : 76) : 29).Append("").ToArray()));
+        }
+        tableText.Append("static const char *const *const mars_story_briefs[] = { " +
+            string.Join(", ", Enumerable.Range(1, MarsContent.Missions).Select(i => "mars_story_brief" + i)) + " };\n");
+        Line($"#endif");
+        header("mars_data.h", tableText.ToString());
+        return objectives;
+
         string Sequence(string input, string name)
         {
             var actors = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
