@@ -1,4 +1,4 @@
-﻿using System.Text;
+﻿using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
 
@@ -37,8 +37,6 @@ public static class AnimationExporters
         set.Validate();
         var eight = SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.ByteSizedAssets == true ||
             PlatformFamily.Base(platformId) is "c64" or "apple2" or "msx" or "atari8" or "zx-spectrum" or "sms" or "gamegear";
-        var coord = eight ? "signed char" : "short";
-        var ticks = eight ? "unsigned char" : "unsigned short";
         var prefix = Ident(character.Name).ToLowerInvariant();
         var upper = prefix.ToUpperInvariant();
 
@@ -84,44 +82,7 @@ public static class AnimationExporters
             }
         }
 
-        var text = new StringBuilder();
-        text.AppendLine($"/* Animation tables for '{character.Name}' ({platformId}), generated - do not edit. */");
-        text.AppendLine("/* Durations are ticks of the rate below; sprite frame numbers index the sprite dataset frames. */");
-        text.AppendLine($"#define {upper}_TICK_HZ {targetHz}");
-        text.AppendLine($"#define {upper}_STATE_COUNT {states.Count}");
-        text.AppendLine($"#define {upper}_INITIAL_STATE {Math.Max(0, states.FindIndex(s => s.Name == character.InitialState))}");
-        text.AppendLine();
-        text.AppendLine("enum {");
-        for (var i = 0; i < states.Count; i++)
-        {
-            text.AppendLine($"    {upper}_STATE_{Ident(states[i].Name).ToUpperInvariant()} = {i},");
-        }
-
-        text.AppendLine($"    {upper}_STATE_END_MARKER = {states.Count}");
-        text.AppendLine("};");
-        text.AppendLine();
-        text.AppendLine("/* Trigger kinds: 0 = end of state, 1 = input, 2 = condition. Ids index the enums below. */");
-        text.AppendLine("enum {");
-        text.AppendLine($"    {upper}_TRIG_END = 0, {upper}_TRIG_INPUT = 1, {upper}_TRIG_COND = 2,");
-        foreach (var (name, index) in inputs.Select((n, i) => (n, i)))
-        {
-            text.AppendLine($"    {upper}_INPUT_{Ident(name).ToUpperInvariant()} = {index},");
-        }
-
-        foreach (var (name, index) in conds.Select((n, i) => (n, i)))
-        {
-            text.AppendLine($"    {upper}_COND_{Ident(name).ToUpperInvariant()} = {index},");
-        }
-
-        text.AppendLine($"    {upper}_TRIG_END_MARKER = 0");
-        text.AppendLine("};");
-        text.AppendLine();
-        text.AppendLine($"/* kind: 0 hurt, 1 attack, 2 push, 3 ground */");
-        text.AppendLine($"typedef struct {{ {coord} x, y, w, h; unsigned char kind; }} {upper}_Box;");
-        text.AppendLine($"typedef struct {{ {coord} damage; {coord} knock_x, knock_y; {ticks} hit_stun; }} {upper}_Attack;");
-        text.AppendLine($"typedef struct {{ unsigned short sprite_frame; {ticks} duration; {coord} off_x, off_y; unsigned short first_box; unsigned char box_count; unsigned char attack; }} {upper}_Frame;");
-        text.AppendLine($"typedef struct {{ unsigned char kind, id, target; {ticks} win_start, win_end; }} {upper}_Transition;");
-        text.AppendLine($"typedef struct {{ unsigned short first_frame; unsigned char frame_count, loop; unsigned short first_transition; unsigned char transition_count; }} {upper}_State;");
+        var text = Declarations(character, platformId, targetHz, upper, eight, inputs, conds);
 
         var boxes = new List<string>();
         var attacks = new List<string>();
@@ -198,7 +159,55 @@ public static class AnimationExporters
         return text.ToString();
     }
 
-    private static void Table(StringBuilder text, string type, string name, List<string> rows)
+    private static CodeWriter Declarations(
+        AnimCharacter character, string platformId, int targetHz, string upper, bool eight,
+        IReadOnlyList<string> inputs, IReadOnlyList<string> conds)
+    {
+        var coord = eight ? "signed char" : "short";
+        var ticks = eight ? "unsigned char" : "unsigned short";
+        var states = character.States;
+        var text = new CodeWriter(Environment.NewLine);
+        text.AppendLine($"/* Animation tables for '{character.Name}' ({platformId}), generated - do not edit. */");
+        text.AppendLine("/* Durations are ticks of the rate below; sprite frame numbers index the sprite dataset frames. */");
+        text.AppendLine($"#define {upper}_TICK_HZ {targetHz}");
+        text.AppendLine($"#define {upper}_STATE_COUNT {states.Count}");
+        text.AppendLine($"#define {upper}_INITIAL_STATE {Math.Max(0, states.FindIndex(s => s.Name == character.InitialState))}");
+        text.AppendLine();
+        text.AppendLine("enum {");
+        for (var i = 0; i < states.Count; i++)
+        {
+            text.AppendLine($"    {upper}_STATE_{Ident(states[i].Name).ToUpperInvariant()} = {i},");
+        }
+
+        text.AppendLine($"    {upper}_STATE_END_MARKER = {states.Count}");
+        text.AppendLine("};");
+        text.AppendLine();
+        text.AppendLine("/* Trigger kinds: 0 = end of state, 1 = input, 2 = condition. Ids index the enums below. */");
+        text.AppendLine("enum {");
+        text.AppendLine($"    {upper}_TRIG_END = 0, {upper}_TRIG_INPUT = 1, {upper}_TRIG_COND = 2,");
+        foreach (var (name, index) in inputs.Select((n, i) => (n, i)))
+        {
+            text.AppendLine($"    {upper}_INPUT_{Ident(name).ToUpperInvariant()} = {index},");
+        }
+
+        foreach (var (name, index) in conds.Select((n, i) => (n, i)))
+        {
+            text.AppendLine($"    {upper}_COND_{Ident(name).ToUpperInvariant()} = {index},");
+        }
+
+        text.AppendLine($"    {upper}_TRIG_END_MARKER = 0");
+        text.AppendLine("};");
+        text.AppendLine();
+        text.AppendLine($"/* kind: 0 hurt, 1 attack, 2 push, 3 ground */");
+        text.AppendLine($"typedef struct {{ {coord} x, y, w, h; unsigned char kind; }} {upper}_Box;");
+        text.AppendLine($"typedef struct {{ {coord} damage; {coord} knock_x, knock_y; {ticks} hit_stun; }} {upper}_Attack;");
+        text.AppendLine($"typedef struct {{ unsigned short sprite_frame; {ticks} duration; {coord} off_x, off_y; unsigned short first_box; unsigned char box_count; unsigned char attack; }} {upper}_Frame;");
+        text.AppendLine($"typedef struct {{ unsigned char kind, id, target; {ticks} win_start, win_end; }} {upper}_Transition;");
+        text.AppendLine($"typedef struct {{ unsigned short first_frame; unsigned char frame_count, loop; unsigned short first_transition; unsigned char transition_count; }} {upper}_State;");
+        return text;
+    }
+
+    private static void Table(CodeWriter text, string type, string name, List<string> rows)
     {
         text.AppendLine();
         if (rows.Count == 0)
