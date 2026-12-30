@@ -305,87 +305,7 @@ internal static class PortableGameTemplate
 
         var (sources, classic) = LoadGameSources(backend, baseId, hardwareId, drawing, graphics, dosHighResolution);
         AddGameData(sources, baseId, backend, hardwareId, graphics);
-        if (baseId != MarsId && (graphics || WorkshopGameAssets.IsTextGame(baseId)) && GameSoundLibrary.Games.Contains(baseId))
-        {
-            // The game's tune and effects: the sound document (opens in the Music designer) and the header exported from it.
-            var soundPlatform = WorkshopGameAssets.Stem(baseId) is not null
-                ? WorkshopGameAssets.PlatformFor(backend, hardwareId) : PlatformOfBackend(backend, hardwareId);
-            var silent = GameSoundLibrary.SilentBecause(baseId, backend);
-            // The full music edition (one tune track per voice, effects on reserved voices) for games with headroom.
-            var edition = silent is null ? GameSoundLibrary.FullEdition(baseId, backend, hardwareId) : default;
-            var sound = edition.Tracks > 1 ? GameSoundLibrary.CreateFull(baseId, soundPlatform, edition.Tracks, edition.Sids) : GameSoundLibrary.Create(baseId, soundPlatform);
-            sources[GameSoundLibrary.Stem(baseId) + ".cmsound"] = sound.ToJson();
-            sources[GameSoundExporter.FileName] = GameSoundExporter.Header(sound, silent);
-            // A silent edition also leaves the tone code out of the backend.
-            if (silent is not null) sources[backend] = "#define RETRO_NO_SOUND 1\n" + sources[backend];
-        }
-        if (baseId == DepotId)
-        {
-            sources["depot_data.h"] = DepotLevelPack.Export(DataSet.FromJson(sources["depot.cmdata"]));
-        }
-        if (baseId == WatershedId)
-        {
-            sources["watershed_map.h"] = HexMapExporters.ToC(HexMap.FromJson(sources["watershed.cmhex"]), "mac");
-        }
-        if (baseId == CometBaseId && backend == "retro_gfx_c64.c")
-        {
-            // The C64 backend reserves 51 bytes of BSS per tile it may hold (128 by default); the courier uses 37, and the
-            // program, its BSS and the tile tables must all end below the VIC data at $8800.
-            sources[backend] = "#define RETRO_C64_MAX_TILES 40\n" + sources[backend];
-        }
-        if (baseId is LedgeBaseId or CryptBaseId && backend == "retro_gfx_c64.c")
-        {
-            // Ember Ledges uses 15 tiles and Torchlight Crypt 23. With room for 128 both programs end above $8800,
-            // where the screen starts, and retro_gfx_open then refuses to start the game.
-            sources[backend] = $"#define RETRO_C64_MAX_TILES {(baseId == LedgeBaseId ? 20 : 28)}\n" + sources[backend];
-        }
-        if (templateId == MazeId && backend == "retro_gfx_c64.c")
-        {
-            // Cellar Chase uses 12 tiles. With the default of 128 its three levels and their buffers reach past $8800, and
-            // retro_gfx_open then refuses to start the game.
-            sources[backend] = "#define RETRO_C64_MAX_TILES 16\n" + sources[backend];
-        }
-        if (baseId == HcmId)
-        {
-            HcmTemplateAssets.Add(sources, backend, graphics, hardwareId);
-        }
-        if (baseId == MetroId) MetroTemplateAssets.Add(sources, backend);
-        if (baseId == MarsId) MarsProjectAssets.Add(sources, backend, hardwareId);
-        if (backend == "retro_game_sorcerer.c") RetroMachines.AddSorcererGlyphs(sources);
-        EditorGameAssets.Add(sources, baseId, backend, hardwareId);
-        MonoGameArt.Add(sources, baseId, backend, hardwareId);
-        WorkshopGameAssets.Add(sources, baseId, backend, hardwareId);
-        FlightGameAssets.Add(sources, baseId, backend, hardwareId);
-        // The full music edition switches the platform backend to its multi-voice tone code (see retro_gfx.h).
-        if (graphics && sources.TryGetValue(GameSoundExporter.FileName, out var soundHeader) && GameSoundExporter.MultiSids(soundHeader) is { } sids)
-            sources[backend] = GameSoundExporter.BackendPrefix(sids) + sources[backend];
-        foreach (var (name, content) in GameStarterAssets.For(templateId))
-        {
-            // The Atari and Spectrum games keep the sound document their header was made from (with all the effects).
-            if (name.EndsWith(".cmsound", StringComparison.Ordinal) && (ClassicGameAssets.Handles(PlatformOfBackend(backend, hardwareId)) || PlatformOfBackend(backend) == MegaDrive.Id)) continue;
-            sources[name] = content;
-        }
-
-        if (Sega.Includes(classic)) SegaProject.Add(sources, baseId, classic);
-        SourceRetroPlatform.Find(classic)?.PortableGame?.AddFiles(sources, baseId);
-        if (classic == MegaDrive.Id) MegaDriveProject.Add(sources, baseId);
-        if (ClassicGameAssets.Handles(classic))
-        {
-            // The Atari and Spectrum art is reduced to what the screen shows, then the headers made from it are rewritten.
-            ClassicGameAssets.Convert(sources, classic);
-            if (baseId == "cellar-chase")
-                sources["maze_art.h"] = LevelProjectAssets.MazeArtHeader(LevelDocument.FromJson(sources["maze.cmlevel"]), SpriteDataset.FromJson(sources["maze.cmsprites"]));
-            if (WorkshopGameAssets.Stem(baseId) is not null)
-                foreach (var (name, code) in WorkshopGameAssets.Export(baseId, classic, sources.GetValueOrDefault)) sources[name] = code;
-        }
-        if (backend.EndsWith("_riscos.c", StringComparison.Ordinal))
-        {
-            foreach (var (name, content) in AcornComputers.RuntimeFiles(screen: true))
-            {
-                sources[name] = content;
-            }
-        }
-
+        AddEditionAssets(sources, templateId, baseId, classic, backend, hardwareId, graphics);
         return sources;
     }
 
@@ -589,6 +509,92 @@ internal static class PortableGameTemplate
         {
             // The table (tile map, segments, bumpers, lanes, flippers, tuning, scores, bonus) is one data set.
             sources["pinball_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources["pinball.cmdata"]));
+        }
+    }
+
+    private static void AddEditionAssets(
+        Dictionary<string, string> sources, string templateId, string baseId, string classic, string backend,
+        string? hardwareId, bool graphics)
+    {
+        if (baseId != MarsId && (graphics || WorkshopGameAssets.IsTextGame(baseId)) && GameSoundLibrary.Games.Contains(baseId))
+        {
+            // The game's tune and effects: the sound document (opens in the Music designer) and the header exported from it.
+            var soundPlatform = WorkshopGameAssets.Stem(baseId) is not null
+                ? WorkshopGameAssets.PlatformFor(backend, hardwareId) : PlatformOfBackend(backend, hardwareId);
+            var silent = GameSoundLibrary.SilentBecause(baseId, backend);
+            // The full music edition (one tune track per voice, effects on reserved voices) for games with headroom.
+            var edition = silent is null ? GameSoundLibrary.FullEdition(baseId, backend, hardwareId) : default;
+            var sound = edition.Tracks > 1 ? GameSoundLibrary.CreateFull(baseId, soundPlatform, edition.Tracks, edition.Sids) : GameSoundLibrary.Create(baseId, soundPlatform);
+            sources[GameSoundLibrary.Stem(baseId) + ".cmsound"] = sound.ToJson();
+            sources[GameSoundExporter.FileName] = GameSoundExporter.Header(sound, silent);
+            // A silent edition also leaves the tone code out of the backend.
+            if (silent is not null) sources[backend] = "#define RETRO_NO_SOUND 1\n" + sources[backend];
+        }
+        if (baseId == DepotId)
+        {
+            sources["depot_data.h"] = DepotLevelPack.Export(DataSet.FromJson(sources["depot.cmdata"]));
+        }
+        if (baseId == WatershedId)
+        {
+            sources["watershed_map.h"] = HexMapExporters.ToC(HexMap.FromJson(sources["watershed.cmhex"]), "mac");
+        }
+        if (baseId == CometBaseId && backend == "retro_gfx_c64.c")
+        {
+            // The C64 backend reserves 51 bytes of BSS per tile it may hold (128 by default); the courier uses 37, and the
+            // program, its BSS and the tile tables must all end below the VIC data at $8800.
+            sources[backend] = "#define RETRO_C64_MAX_TILES 40\n" + sources[backend];
+        }
+        if (baseId is LedgeBaseId or CryptBaseId && backend == "retro_gfx_c64.c")
+        {
+            // Ember Ledges uses 15 tiles and Torchlight Crypt 23. With room for 128 both programs end above $8800,
+            // where the screen starts, and retro_gfx_open then refuses to start the game.
+            sources[backend] = $"#define RETRO_C64_MAX_TILES {(baseId == LedgeBaseId ? 20 : 28)}\n" + sources[backend];
+        }
+        if (templateId == MazeId && backend == "retro_gfx_c64.c")
+        {
+            // Cellar Chase uses 12 tiles. With the default of 128 its three levels and their buffers reach past $8800, and
+            // retro_gfx_open then refuses to start the game.
+            sources[backend] = "#define RETRO_C64_MAX_TILES 16\n" + sources[backend];
+        }
+        if (baseId == HcmId)
+        {
+            HcmTemplateAssets.Add(sources, backend, graphics, hardwareId);
+        }
+        if (baseId == MetroId) MetroTemplateAssets.Add(sources, backend);
+        if (baseId == MarsId) MarsProjectAssets.Add(sources, backend, hardwareId);
+        if (backend == "retro_game_sorcerer.c") RetroMachines.AddSorcererGlyphs(sources);
+        EditorGameAssets.Add(sources, baseId, backend, hardwareId);
+        MonoGameArt.Add(sources, baseId, backend, hardwareId);
+        WorkshopGameAssets.Add(sources, baseId, backend, hardwareId);
+        FlightGameAssets.Add(sources, baseId, backend, hardwareId);
+        // The full music edition switches the platform backend to its multi-voice tone code (see retro_gfx.h).
+        if (graphics && sources.TryGetValue(GameSoundExporter.FileName, out var soundHeader) && GameSoundExporter.MultiSids(soundHeader) is { } sids)
+            sources[backend] = GameSoundExporter.BackendPrefix(sids) + sources[backend];
+        foreach (var (name, content) in GameStarterAssets.For(templateId))
+        {
+            // The Atari and Spectrum games keep the sound document their header was made from (with all the effects).
+            if (name.EndsWith(".cmsound", StringComparison.Ordinal) && (ClassicGameAssets.Handles(PlatformOfBackend(backend, hardwareId)) || PlatformOfBackend(backend) == MegaDrive.Id)) continue;
+            sources[name] = content;
+        }
+
+        if (Sega.Includes(classic)) SegaProject.Add(sources, baseId, classic);
+        SourceRetroPlatform.Find(classic)?.PortableGame?.AddFiles(sources, baseId);
+        if (classic == MegaDrive.Id) MegaDriveProject.Add(sources, baseId);
+        if (ClassicGameAssets.Handles(classic))
+        {
+            // The Atari and Spectrum art is reduced to what the screen shows, then the headers made from it are rewritten.
+            ClassicGameAssets.Convert(sources, classic);
+            if (baseId == "cellar-chase")
+                sources["maze_art.h"] = LevelProjectAssets.MazeArtHeader(LevelDocument.FromJson(sources["maze.cmlevel"]), SpriteDataset.FromJson(sources["maze.cmsprites"]));
+            if (WorkshopGameAssets.Stem(baseId) is not null)
+                foreach (var (name, code) in WorkshopGameAssets.Export(baseId, classic, sources.GetValueOrDefault)) sources[name] = code;
+        }
+        if (backend.EndsWith("_riscos.c", StringComparison.Ordinal))
+        {
+            foreach (var (name, content) in AcornComputers.RuntimeFiles(screen: true))
+            {
+                sources[name] = content;
+            }
         }
     }
 
