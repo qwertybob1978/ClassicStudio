@@ -302,53 +302,9 @@ public class SourceRetroPlatform : IDesignerPlatform
             Width = profile.ScreenWidth,
             Height = profile.ScreenHeight,
         };
-        if (SpreadsheetApp.IsSpreadsheet(templateId))
+        if (CreateStarterEdition(templateId, projectName, profile, form) is { } starter)
         {
-            var sheet = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            var sheetFiles = SpreadsheetApp.SourceFiles(Id, profile);
-            foreach (var (fileName, content) in RetroMachines.Runtime(Id))
-            {
-                sheetFiles[fileName] = content;
-            }
-
-            return new TemplateOutput(sheet, sheetFiles);
-        }
-
-        if (Sound.SidTrackerProject.Supports(Id) && templateId == Sound.SidTrackerProject.TemplateId)
-        {
-            // A sound project: the tracker and its player only. The song data is generated with the other sources.
-            var tracker = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new TemplateOutput(tracker, Sound.SidTrackerProject.SourceFiles());
-        }
-
-        if (Sound.ModTrackerProject.Supports(Id) && templateId == Sound.ModTrackerProject.TemplateId)
-        {
-            var player = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new TemplateOutput(player, Sound.ModTrackerProject.SourceFiles());
-        }
-
-        if (CreatePlatformSources(templateId, projectName, profile) is { } platformSources)
-        {
-            var platformProject = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new TemplateOutput(platformProject, platformSources);
-        }
-
-        if (Id == MegaDrive.Id && templateId == MegaDriveSgdk.TemplateId)
-        {
-            var sgdk = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new TemplateOutput(sgdk, MegaDriveSgdk.Files());
-        }
-
-        if (PlatformFamily.Base(Id) == "c64" && templateId == SplitScreenProject.TemplateId)
-        {
-            var split = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new TemplateOutput(split, SplitScreenProject.Files());
-        }
-
-        if (AmigaWorkbench.IsWorkbench(profile.Id) && AmigaWorkbench.IsWindowTemplate(templateId))
-        {
-            var window = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new TemplateOutput(window, AmigaWorkbench.WindowSources(templateId, profile.Id));
+            return starter;
         }
 
         var controls = _form?.CreateTemplateControls(templateId, profile) ?? [];
@@ -510,6 +466,61 @@ public class SourceRetroPlatform : IDesignerPlatform
         if (WordProcessorTemplate.Handles(templateId))
         {
             return WordProcessorTemplate.Create(Id, templateId, projectName, profile);
+        }
+
+        return null;
+    }
+
+    private TemplateOutput? CreateStarterEdition(
+        string templateId, string projectName, TargetProfile profile, MacFormProperties form)
+    {
+        if (SpreadsheetApp.IsSpreadsheet(templateId))
+        {
+            var sheet = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            var sheetFiles = SpreadsheetApp.SourceFiles(Id, profile);
+            foreach (var (fileName, content) in RetroMachines.Runtime(Id))
+            {
+                sheetFiles[fileName] = content;
+            }
+
+            return new TemplateOutput(sheet, sheetFiles);
+        }
+
+        if (Sound.SidTrackerProject.Supports(Id) && templateId == Sound.SidTrackerProject.TemplateId)
+        {
+            // A sound project: the tracker and its player only. The song data is generated with the other sources.
+            var tracker = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(tracker, Sound.SidTrackerProject.SourceFiles());
+        }
+
+        if (Sound.ModTrackerProject.Supports(Id) && templateId == Sound.ModTrackerProject.TemplateId)
+        {
+            var player = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(player, Sound.ModTrackerProject.SourceFiles());
+        }
+
+        if (CreatePlatformSources(templateId, projectName, profile) is { } platformSources)
+        {
+            var platformProject = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(platformProject, platformSources);
+        }
+
+        if (Id == MegaDrive.Id && templateId == MegaDriveSgdk.TemplateId)
+        {
+            var sgdk = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(sgdk, MegaDriveSgdk.Files());
+        }
+
+        if (PlatformFamily.Base(Id) == "c64" && templateId == SplitScreenProject.TemplateId)
+        {
+            var split = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(split, SplitScreenProject.Files());
+        }
+
+        if (AmigaWorkbench.IsWorkbench(profile.Id) && AmigaWorkbench.IsWindowTemplate(templateId))
+        {
+            var window = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
+            return new TemplateOutput(window, AmigaWorkbench.WindowSources(templateId, profile.Id));
         }
 
         return null;
