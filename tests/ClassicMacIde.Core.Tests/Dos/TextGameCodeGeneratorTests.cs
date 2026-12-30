@@ -1,5 +1,7 @@
+using System.Text;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Tests.Snapshots;
 using Xunit;
 
 namespace ClassicMacIde.Core.Tests.Dos;
@@ -37,6 +39,21 @@ public sealed class TextGameCodeGeneratorTests
         Assert.Throws<InvalidOperationException>(() => TextGameCodeGenerator.Generate(NodeGraph.Empty));
         var unconnected = NodeGraph.Empty.AddNode(new GraphNode("start1", "start", "Start", 0, 0, new Dictionary<string, string>()));
         Assert.Throws<InvalidOperationException>(() => TextGameCodeGenerator.Generate(unconnected));
+    }
+
+    [Fact]
+    public void EscapedFlowMatchesRawRecord()
+    {
+        GeneratorRawRecord.Verify("text-game-flow", _ =>
+        {
+            var sample = Sample();
+            var graph = sample with
+            {
+                Nodes = sample.Nodes.Select(node => node.Id == "room1" ? node with { Title = "Hall */ west" } : node).ToList(),
+            };
+            var code = TextGameCodeGenerator.Generate(graph.Connect(new GraphEdge("choice1", "no", "room1", "in")));
+            return [GeneratorRawRecord.Bytes("flow_game.c", Encoding.UTF8.GetBytes(code))];
+        });
     }
 
     [Fact]

@@ -8,6 +8,10 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="ClassicMacIde.Core.Tests" />
+    <EmbeddedResource Include="Designer/Templates/flow_game.c" LogicalName="ClassicMacIde.Designer.Templates.flow_game.c" />
+    <EmbeddedResource Include="Platforms/Dos/Templates/dos_gui_task.c" LogicalName="ClassicMacIde.Dos.Templates.dos_gui_task.c" />
+    <EmbeddedResource Include="Platforms/Dos/Templates/dos_gui_task.h" LogicalName="ClassicMacIde.SourceTemplates.dos_gui_task.h" />
+    <EmbeddedResource Include="Platforms/Dos/Templates/dos_lvgl_form.c" LogicalName="ClassicMacIde.Dos.Templates.dos_lvgl_form.c" />
     <EmbeddedResource Include="Platforms/Source/Gfxwin/Templates/gfxwin_config.h" LogicalName="ClassicMacIde.Platforms.Source.Gfxwin.Templates.gfxwin_config.h" />
     <EmbeddedResource Include="Platforms/Source/Gfxwin/Templates/gfxwin_events.c" LogicalName="ClassicMacIde.Platforms.Source.Gfxwin.Templates.gfxwin_events.c" />
     <EmbeddedResource Include="Platforms/Source/Gfxwin/Templates/gfxwin_events.h" LogicalName="ClassicMacIde.Platforms.Source.Gfxwin.Templates.gfxwin_events.h" />

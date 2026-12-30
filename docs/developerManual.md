@@ -189,6 +189,12 @@ the project name in place of the old positional substitution and retains the for
 The GfxWin assembly uses `gfxwin_form_shell.c` and event templates for the fixed source.
 C# emits tables, widgets, window activation and generated handler declarations at their existing slots.
 
+The DOS LVGL generator emits basic and advanced widgets through separate methods. Both use the same
+geometry and style emission after the widget-specific lines, including when Amiga calls the form writer.
+`Platforms/Dos/Templates` contains the task, task header and shared form shell. The generator inserts
+widget includes, event declarations and ordered draw calls. `Designer/Templates/flow_game.c` holds the
+portable interpreter. The Flow editor inserts the node table and starting index after validating the graph.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers
