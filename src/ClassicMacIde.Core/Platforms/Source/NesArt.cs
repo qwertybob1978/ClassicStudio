@@ -1,6 +1,7 @@
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -122,26 +123,16 @@ public static class NesArt
         });
         var map = string.Join(",\n", palettes.Select(p => "    {" + List(Enumerable.Range(0, 16).Select(c => Nearest(colours, p, c))) + "}"));
         var cost = string.Join(",\n", palettes.Select(p => "    {" + List(Enumerable.Range(0, 16).Select(c => Cost(colours, p, c))) + "}"));
-        return LicenseHeader.Apply(HeaderFile, $$"""
-            /* Made from {{PaletteFile}} by the build: edit the colours in the Data editor, not here. */
-            #ifndef CMS_NES_PALETTE_H
-            #define CMS_NES_PALETTE_H
-
-            static const unsigned char nes_game_palette[16] = { {{List(entries)}} };
-            /* The colour (0 black, 1..3) that shows a logical colour in each palette, and how far off it is. */
-            static const unsigned char nes_map[4][16] = {
-            {{map}}
-            };
-            static const unsigned char nes_cost[4][16] = {
-            {{cost}}
-            };
-            /* The palette that writes text in a colour, and palette * 4 + colour of a filled cell. */
-            static const unsigned char nes_ink[16] = { {{List(ink)}} };
-            static const unsigned char nes_solid[16] = { {{List(solid)}} };
-
-            #endif
-
-            """.ReplaceLineEndings("\n"));
+        var source = SourceTemplate.Render("nes_palette.h", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["PALETTE_FILE"] = PaletteFile,
+            ["PALETTE"] = List(entries),
+            ["MAP"] = map,
+            ["COST"] = cost,
+            ["INK"] = List(ink),
+            ["SOLID"] = List(solid),
+        });
+        return LicenseHeader.Apply(HeaderFile, source.ReplaceLineEndings("\n") + "\n");
     }
 
     /// <summary>Reduces a picture to one palette, the way the backend would show it.</summary>
