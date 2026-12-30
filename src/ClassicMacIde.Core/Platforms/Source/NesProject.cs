@@ -91,12 +91,6 @@ internal static class NesProject
     /// <summary>Lines of the shared sources that name keys, with what the NES edition shows instead.</summary>
     internal static (string File, string From, string To)[] Texts(string game) => game switch
     {
-        PortableGameTemplate.ArcadeBaseId =>
-        [
-            ("arcade_gfx.h", "A D MOVE S STOP SPACE FIRE P R Q", "PAD MOVE  A FIRE  START  SELECT"),
-            ("arcade_gfx.h", "R FOR ANOTHER", "SELECT: AGAIN"),
-            ("arcade_gfx.h", "R TO RETRY", "PRESS SELECT"),
-        ],
         PortableGameTemplate.CryptBaseId =>
         [
             ("crypt_gfx.h", "WASD WALK X STOP SPACE SWORD PRQ", "PAD WALK  A SWORD  START SELECT"),

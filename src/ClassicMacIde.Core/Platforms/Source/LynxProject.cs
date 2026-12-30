@@ -156,11 +156,6 @@ internal static class LynxProject
     /// <summary>Lines of the shared sources that name keys, with what the Lynx edition shows instead.</summary>
     internal static (string File, string From, string To)[] Texts(string game) => game switch
     {
-        PortableGameTemplate.ArcadeBaseId =>
-        [
-            ("arcade_gfx.h", "R FOR ANOTHER", "OPT 2: AGAIN"),
-            ("arcade_gfx.h", "R TO RETRY", "OPT 2: AGAIN"),
-        ],
         PortableGameTemplate.CryptBaseId =>
         [
             ("crypt_gfx.h", "TREASURE FOUND! R", "TREASURE FOUND!"),
