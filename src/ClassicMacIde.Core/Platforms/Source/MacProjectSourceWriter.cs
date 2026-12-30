@@ -4,6 +4,8 @@ using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Profiles;
 
+using ClassicMacIde.Core.Generation;
+
 namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>
@@ -26,19 +28,7 @@ public static class MacProjectSourceWriter
     /// <summary>The user interface of the word processor example, a complete application with its own main().</summary>
     public const string WordProcessorBackend = "wp_mac.c";
 
-    internal const string SkipLegacyFormSources = """
-        # Older IDE versions left Toolbox form scaffolding in standalone workspaces.
-        list(REMOVE_ITEM APP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/designer_form.c")
-        foreach(legacy_name IN ITEMS main.c user_events.c)
-            set(legacy_file "${CMAKE_CURRENT_SOURCE_DIR}/${legacy_name}")
-            if(EXISTS "${legacy_file}")
-                file(STRINGS "${legacy_file}" legacy_include REGEX "^[ \t]*#[ \t]*include.*designer_form[.]h" LIMIT_COUNT 1)
-                if(legacy_include)
-                    list(REMOVE_ITEM APP_SOURCES "${legacy_file}")
-                endif()
-            endif()
-        endforeach()
-        """;
+    internal static readonly string SkipLegacyFormSources = SourceTemplate.Read("mac_skip_legacy_form.cmake");
 
     /// <summary>The standalone-game backend present in a project's source folder, or null for a form project.</summary>
     public static string? FindStandaloneBackend(string sourceDirectory)
@@ -88,22 +78,10 @@ public static class MacProjectSourceWriter
         var application = backend == WordProcessorBackend
             ? $"add_application({appName} CREATOR \"MWPR\" wp_mac.c wp_core.c wp_mac.r)"
             : $"add_application({appName} main.c {backend}{string.Concat(editorSources)})";
-        var graphicsOptions = backend == GraphicsGameBackend ? $"""
-            target_compile_definitions({appName} PRIVATE RETRO_GRAPHICS=1 RETRO_GFX_CELL_DIFF=1)
-            target_compile_options({appName} PRIVATE -O2 -m68000)
-            option(RETRO_FPS "Show the game frame counter" OFF)
-            option(RETRO_MAC_MONO_BUFFER "Draw into a packed 1-bit game buffer" OFF)
-            option(RETRO_ASM_MAC_SPAN "Use 68000 longword stores for monochrome spans" OFF)
-            if(RETRO_FPS)
-                target_compile_definitions({appName} PRIVATE RETRO_FPS=1)
-            endif()
-            if(RETRO_MAC_MONO_BUFFER)
-                target_compile_definitions({appName} PRIVATE RETRO_MAC_MONO_BUFFER=1)
-            endif()
-            if(RETRO_ASM_MAC_SPAN)
-                target_compile_definitions({appName} PRIVATE RETRO_ASM_MAC_SPAN=1)
-            endif()
-            """ : "";
+        var graphicsOptions = backend == GraphicsGameBackend ? SourceTemplate.Render("mac_graphics_options.cmake", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["APP_NAME"] = appName,
+        }) : "";
         // A C++ program: its .cpp files take the place of main.c. No C++ runtime is linked (the C compiler links), so
         // CMake must not try to link a C++ test program.
         var cppSources = Directory.EnumerateFiles(sourceDirectory, "*.cpp").Select(Path.GetFileName)
@@ -115,28 +93,25 @@ public static class MacProjectSourceWriter
             application = application.Replace("main.c ", string.Concat(cppSources.Select(name => "\"" + name + "\" ")), StringComparison.Ordinal);
             languages = "C CXX";
             beforeProject = "set(CMAKE_CXX_COMPILER_WORKS TRUE)";
-            graphicsOptions += $"""
-
-                target_compile_options({appName} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-std=c++98 -fno-exceptions -fno-rtti -fcheck-new>)
-                set_target_properties({appName} PROPERTIES LINKER_LANGUAGE C)
-                """;
+            graphicsOptions += SourceTemplate.Render("mac_cpp_options.cmake", new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["APP_NAME"] = appName,
+            });
         }
 
-        var content = $"""
-            cmake_minimum_required(VERSION 3.13)
-            {beforeProject}
-            project({appName} {languages})
-            {application}
-            set_target_properties({appName} PROPERTIES
-                COMPILE_OPTIONS -ffunction-sections
-                LINK_FLAGS "-Wl,-gc-sections -Wl,--mac-single"
-            )
-            {graphicsOptions}
-            """;
+        var content = SourceTemplate.Render("mac_standalone.cmake", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["BEFORE_PROJECT"] = beforeProject,
+            ["APP_NAME"] = appName,
+            ["LANGUAGES"] = languages,
+            ["APPLICATION"] = application,
+            ["GRAPHICS_OPTIONS"] = graphicsOptions,
+        });
         return WriteIfChanged(Path.Combine(sourceDirectory, fileName), content) ? [.. assetFiles, fileName] : assetFiles;
     }
 
     /// <summary>The default user event source created for new projects.</summary>
+    // Keep this compile-time API in sync with the embedded user event template.
     public const string DefaultUserEventsSource =
         """
         #include "designer_form.h"
@@ -232,7 +207,8 @@ public static class MacProjectSourceWriter
         var userEventsPath = Path.Combine(sourceDirectory, "user_events.c");
         if (!File.Exists(userEventsPath))
         {
-            File.WriteAllText(userEventsPath, LicenseHeader.Apply(userEventsPath, DefaultUserEventsSource), Utf8NoBom);
+            var userEvents = SourceTemplate.Read("mac_default_events.c");
+            File.WriteAllText(userEventsPath, LicenseHeader.Apply(userEventsPath, userEvents), Utf8NoBom);
         }
     }
 }

@@ -1,0 +1,41 @@
+/* /*@PROJECT_NAME@*/ - a sprite bouncing across the C64 screen (cc65, VIC-II). */
+#include <c64.h>
+#include <conio.h>
+
+#define SPRITE_BLOCK 13
+static const unsigned char ball[63] = {
+    0x00, 0x7E, 0x00, 0x03, 0xFF, 0xC0, 0x07, 0xFF, 0xE0,
+    0x0F, 0xFF, 0xF0, 0x1F, 0xFF, 0xF8, 0x1F, 0xFF, 0xF8,
+    0x3F, 0xFF, 0xFC, 0x3F, 0xFF, 0xFC, 0x3F, 0xFF, 0xFC,
+    0x3F, 0xFF, 0xFC, 0x3F, 0xFF, 0xFC, 0x3F, 0xFF, 0xFC,
+    0x1F, 0xFF, 0xF8, 0x1F, 0xFF, 0xF8, 0x0F, 0xFF, 0xF0,
+    0x07, 0xFF, 0xE0, 0x03, 0xFF, 0xC0, 0x00, 0x7E, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+
+int main(void)
+{
+    unsigned char *data = (unsigned char *)(SPRITE_BLOCK * 64);
+    unsigned char i;
+    unsigned char x = 60, y = 100;
+    signed char dx = 2, dy = 1;
+
+    for (i = 0; i < 63; ++i) {
+        data[i] = ball[i];
+    }
+    *(unsigned char *)0x07F8 = SPRITE_BLOCK;
+    clrscr();
+    cputsxy(8, 2, "SPRITE DEMO");
+    VIC.spr_color[0] = COLOR_YELLOW;
+    VIC.spr_ena = 0x01;
+    for (;;) {
+        while (VIC.rasterline != 250) {
+        }
+        x = (unsigned char)(x + dx);
+        y = (unsigned char)(y + dy);
+        if (x < 30 || x > 220) dx = -dx;
+        if (y < 60 || y > 220) dy = -dy;
+        VIC.spr0_x = x;
+        VIC.spr0_y = y;
+    }
+}

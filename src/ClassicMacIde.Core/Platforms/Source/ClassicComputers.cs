@@ -2,6 +2,8 @@ using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
+using ClassicMacIde.Core.Generation;
+
 namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>
@@ -131,52 +133,25 @@ public static class ClassicComputers
         templateId == Petwin.PetwinFormSupport.FormTemplateId ? FormMain(projectName) : Cc65Main(projectName, "Commodore VIC-20", 20);
 
     private static string FormMain(string projectName) =>
-        $$"""
-        /* {{Title(projectName, 60)}} - a petwin text-mode form. The form is drawn by the designer (petwin_form.c);
-           put your code in user_events.c. */
-        #include "petwin_form.h"
-
-        int main(void)
+        SourceTemplate.Render("small_petwin_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            petwin_form_run();
-            return 0;
-        }
-        """;
+            ["COMMENT_TITLE"] = Title(projectName, 60),
+        });
 
     private static string Cc65Main(string projectName, string machine, int columns) =>
-        $$"""
-        /* {{Title(projectName, 60)}} - a text screen program for the {{machine}} (cc65). */
-        #include <conio.h>
-
-        int main(void)
+        SourceTemplate.Render("small_cc65_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            clrscr();
-            cputsxy(1, 2, "HELLO FROM");
-            cputsxy(1, 3, "{{Title(projectName, columns)}}");
-            cputsxy(1, 5, "PRESS A KEY");
-            cgetc();
-            return 0;
-        }
-        """;
+            ["COMMENT_TITLE"] = Title(projectName, 60),
+            ["MACHINE_NAME"] = machine,
+            ["SCREEN_TITLE"] = Title(projectName, columns),
+        });
 
     public static string SpectrumMain(string templateId, string projectName) =>
-        templateId == Petwin.PetwinFormSupport.FormTemplateId ? FormMain(projectName) : $$"""
-        /* {{Title(projectName, 60)}} - a text screen program for the ZX Spectrum (Z88DK). */
-        #include <stdio.h>
-        #include <stdlib.h>
-
-        int main(void)
+        templateId == Petwin.PetwinFormSupport.FormTemplateId ? FormMain(projectName) : SourceTemplate.Render("spectrum_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            putchar(12); /* clear the screen */
-            puts("HELLO FROM");
-            puts("{{Title(projectName, 30)}}");
-            puts("");
-            puts("PRESS A KEY");
-            fgetc_cons();
-            puts("GOODBYE");
-            return 0;
-        }
-        """;
+            ["COMMENT_TITLE"] = Title(projectName, 60),
+            ["SCREEN_TITLE"] = Title(projectName, 30),
+        });
 
     /// <summary>The cc65 target of an Atari profile.</summary>
     public static string AtariTarget(string profileId) => profileId == Atari800 ? "atari" : "atarixl";
@@ -197,48 +172,13 @@ public static class ClassicComputers
     public static string Vic20LinkerConfig(string profileId)
     {
         var (start, end) = profileId == Vic20Ram3K ? (0x0401, 0x1E00) : (0x1201, 0x4000);
-        return $$"""
-            SYMBOLS {
-                __LOADADDR__:  type = import;
-                __EXEHDR__:    type = import;
-                __STACKSIZE__: type = weak, value = $0200;
-            }
-            MEMORY {
-                ZP:       file = "", define = yes, start = $0002, size = $001A;
-                LOADADDR: file = %O,               start = ${{start - 2:X4}}, size = $0002;
-                HEADER:   file = %O,               start = ${{start:X4}}, size = $000C;
-                MAIN:     file = %O, define = yes, start = ${{start + 12:X4}}, size = ${{end - start - 12:X4}} - __STACKSIZE__;
-            }
-            SEGMENTS {
-                ZEROPAGE: load = ZP,       type = zp;
-                LOADADDR: load = LOADADDR, type = ro;
-                EXEHDR:   load = HEADER,   type = ro;
-                STARTUP:  load = MAIN,     type = ro;
-                LOWCODE:  load = MAIN,     type = ro,  optional = yes;
-                ONCE:     load = MAIN,     type = ro,  optional = yes;
-                CODE:     load = MAIN,     type = ro;
-                RODATA:   load = MAIN,     type = ro;
-                DATA:     load = MAIN,     type = rw;
-                INIT:     load = MAIN,     type = bss;
-                BSS:      load = MAIN,     type = bss, define   = yes;
-            }
-            FEATURES {
-                CONDES: type    = constructor,
-                        label   = __CONSTRUCTOR_TABLE__,
-                        count   = __CONSTRUCTOR_COUNT__,
-                        segment = ONCE;
-                CONDES: type    = destructor,
-                        label   = __DESTRUCTOR_TABLE__,
-                        count   = __DESTRUCTOR_COUNT__,
-                        segment = RODATA;
-                CONDES: type    = interruptor,
-                        label   = __INTERRUPTOR_TABLE__,
-                        count   = __INTERRUPTOR_COUNT__,
-                        segment = RODATA,
-                        import  = __CALLIRQ__;
-            }
-
-            """.ReplaceLineEndings("\n");
+        return SourceTemplate.Render("vic20_linker.cfg", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["HEADER_ADDRESS"] = (start - 2).ToString("X4", System.Globalization.CultureInfo.InvariantCulture),
+            ["LOAD_ADDRESS"] = (start).ToString("X4", System.Globalization.CultureInfo.InvariantCulture),
+            ["PROGRAM_ADDRESS"] = (start + 12).ToString("X4", System.Globalization.CultureInfo.InvariantCulture),
+            ["PROGRAM_SIZE"] = (end - start - 12).ToString("X4", System.Globalization.CultureInfo.InvariantCulture),
+        }).ReplaceLineEndings("\n");
     }
 
     /// <summary>The build of one of these platforms: the steps, the program they make, and the missing tool.</summary>

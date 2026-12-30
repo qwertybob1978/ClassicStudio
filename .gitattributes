@@ -11,6 +11,7 @@ tests/ClassicMacIde.Core.Tests/Generation/fixture.txt -text
 src/ClassicMacIde.Core/Mac/Runtime/*.c text eol=lf
 src/ClassicMacIde.Core/Mac/Runtime/*.r text eol=lf
 src/ClassicMacIde.Core/Mac/Runtime/*.cmake text eol=lf
+src/ClassicMacIde.Core/Platforms/Source/Templates/** text eol=lf
 src/ClassicMacIde.Core/Designer/Templates/flow_game.c text eol=lf
 src/ClassicMacIde.Core/Platforms/Dos/Templates/dos_gui_task.c text eol=lf
 src/ClassicMacIde.Core/Platforms/Dos/Templates/dos_gui_task.h text eol=lf

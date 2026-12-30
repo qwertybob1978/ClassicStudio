@@ -12,6 +12,42 @@
     <EmbeddedResource Include="Platforms/Dos/Templates/dos_gui_task.c" LogicalName="ClassicMacIde.Dos.Templates.dos_gui_task.c" />
     <EmbeddedResource Include="Platforms/Dos/Templates/dos_gui_task.h" LogicalName="ClassicMacIde.SourceTemplates.dos_gui_task.h" />
     <EmbeddedResource Include="Platforms/Dos/Templates/dos_lvgl_form.c" LogicalName="ClassicMacIde.Dos.Templates.dos_lvgl_form.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/AcornComputers/acorn_text_main.c" LogicalName="ClassicMacIde.SourceTemplates.acorn_text_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/AcornComputers/acorn_wimp_main.c" LogicalName="ClassicMacIde.SourceTemplates.acorn_wimp_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/AtariSt/atari_st_gem_main.c" LogicalName="ClassicMacIde.SourceTemplates.atari_st_gem_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/AtariSt/atari_st_sound_main.c" LogicalName="ClassicMacIde.SourceTemplates.atari_st_sound_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/AtariSt/atari_st_text_main.c" LogicalName="ClassicMacIde.SourceTemplates.atari_st_text_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/ClassicComputers/small_cc65_main.c" LogicalName="ClassicMacIde.SourceTemplates.small_cc65_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/ClassicComputers/small_petwin_main.c" LogicalName="ClassicMacIde.SourceTemplates.small_petwin_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/ClassicComputers/spectrum_main.c" LogicalName="ClassicMacIde.SourceTemplates.spectrum_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/ClassicComputers/vic20_linker.cfg" LogicalName="ClassicMacIde.SourceTemplates.vic20_linker.cfg" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacDesktopApps/mac_retrolink.cmake" LogicalName="ClassicMacIde.SourceTemplates.mac_retrolink.cmake" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacDesktopApps/mac_tunedeck.cmake" LogicalName="ClassicMacIde.SourceTemplates.mac_tunedeck.cmake" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacLvglForm/mac_lvgl_form.cmake" LogicalName="ClassicMacIde.SourceTemplates.mac_lvgl_form.cmake" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacProjectSourceWriter/mac_cpp_options.cmake" LogicalName="ClassicMacIde.SourceTemplates.mac_cpp_options.cmake" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacProjectSourceWriter/mac_default_events.c" LogicalName="ClassicMacIde.SourceTemplates.mac_default_events.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacProjectSourceWriter/mac_graphics_options.cmake" LogicalName="ClassicMacIde.SourceTemplates.mac_graphics_options.cmake" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacProjectSourceWriter/mac_skip_legacy_form.cmake" LogicalName="ClassicMacIde.SourceTemplates.mac_skip_legacy_form.cmake" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacProjectSourceWriter/mac_standalone.cmake" LogicalName="ClassicMacIde.SourceTemplates.mac_standalone.cmake" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacProjectTemplates/mac_alert_events.c" LogicalName="ClassicMacIde.SourceTemplates.mac_alert_events.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacProjectTemplates/mac_counter_events.c" LogicalName="ClassicMacIde.SourceTemplates.mac_counter_events.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacProjectTemplates/mac_preferences_events.c" LogicalName="ClassicMacIde.SourceTemplates.mac_preferences_events.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacProjectTemplates/mac_preferences_main.c" LogicalName="ClassicMacIde.SourceTemplates.mac_preferences_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/MacProjectTemplates/mac_timer_events.c" LogicalName="ClassicMacIde.SourceTemplates.mac_timer_events.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/RetroMachines/osborne_main.c" LogicalName="ClassicMacIde.SourceTemplates.osborne_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/RetroMachines/retro_cc65_main.c" LogicalName="ClassicMacIde.SourceTemplates.retro_cc65_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/RetroMachines/retro_z88dk_main.c" LogicalName="ClassicMacIde.SourceTemplates.retro_z88dk_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/RetroMachines/sorcerer_main.c" LogicalName="ClassicMacIde.SourceTemplates.sorcerer_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/RetroMachines/trs80_main.c" LogicalName="ClassicMacIde.SourceTemplates.trs80_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/SourceTemplates/amiga_game_main.c" LogicalName="ClassicMacIde.SourceTemplates.amiga_game_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/SourceTemplates/amiga_window_main.c" LogicalName="ClassicMacIde.SourceTemplates.amiga_window_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/SourceTemplates/apple2_hires_main.c" LogicalName="ClassicMacIde.SourceTemplates.apple2_hires_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/SourceTemplates/apple2_text_main.c" LogicalName="ClassicMacIde.SourceTemplates.apple2_text_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/SourceTemplates/c64_petwin_main.c" LogicalName="ClassicMacIde.SourceTemplates.c64_petwin_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/SourceTemplates/c64_sprite_main.c" LogicalName="ClassicMacIde.SourceTemplates.c64_sprite_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/SourceTemplates/c64_text_main.c" LogicalName="ClassicMacIde.SourceTemplates.c64_text_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/SourceTemplates/cpm_main.c" LogicalName="ClassicMacIde.SourceTemplates.cpm_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/SplitScreenProject/c64_split_main.c" LogicalName="ClassicMacIde.SourceTemplates.c64_split_main.c" />
     <EmbeddedResource Include="Platforms/Source/Gfxwin/Templates/gfxwin_config.h" LogicalName="ClassicMacIde.Platforms.Source.Gfxwin.Templates.gfxwin_config.h" />
     <EmbeddedResource Include="Platforms/Source/Gfxwin/Templates/gfxwin_events.c" LogicalName="ClassicMacIde.Platforms.Source.Gfxwin.Templates.gfxwin_events.c" />
     <EmbeddedResource Include="Platforms/Source/Gfxwin/Templates/gfxwin_events.h" LogicalName="ClassicMacIde.Platforms.Source.Gfxwin.Templates.gfxwin_events.h" />

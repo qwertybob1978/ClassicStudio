@@ -195,6 +195,13 @@ geometry and style emission after the widget-specific lines, including when Amig
 widget includes, event declarations and ordered draw calls. `Designer/Templates/flow_game.c` holds the
 portable interpreter. The Flow editor inserts the node table and starting index after validating the graph.
 
+`Platforms/Source/Templates` holds the C starters, linker configuration and CMake fragments for the source
+platforms. `SourceTemplate` reads their LF resources, preserves the checkout line ending used by the former
+multiline literals, and renders named slots through `StrictTemplate`. Each caller still chooses the template
+and prepares its platform-specific values. The RISC OS startup assembler binds the AIF address mode in its
+own resource. `IndependentStarterRawSnapshotTests` covers default and escaped project names, both RISC OS
+address modes, and the Macintosh C and C++ build files.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers

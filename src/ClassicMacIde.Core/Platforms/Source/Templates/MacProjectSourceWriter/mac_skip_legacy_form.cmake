@@ -1,0 +1,11 @@
+# Older IDE versions left Toolbox form scaffolding in standalone workspaces.
+list(REMOVE_ITEM APP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/designer_form.c")
+foreach(legacy_name IN ITEMS main.c user_events.c)
+    set(legacy_file "${CMAKE_CURRENT_SOURCE_DIR}/${legacy_name}")
+    if(EXISTS "${legacy_file}")
+        file(STRINGS "${legacy_file}" legacy_include REGEX "^[ \t]*#[ \t]*include.*designer_form[.]h" LIMIT_COUNT 1)
+        if(legacy_include)
+            list(REMOVE_ITEM APP_SOURCES "${legacy_file}")
+        endif()
+    endif()
+endforeach()

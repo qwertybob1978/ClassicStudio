@@ -3,6 +3,8 @@ using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Profiles;
 
+using ClassicMacIde.Core.Generation;
+
 namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>A new project: its model plus the editable C files to create next to it.</summary>
@@ -159,32 +161,7 @@ public static class MacProjectTemplates
             new Dictionary<string, string>
             {
                 ["user_events.c"] =
-                    """
-                    #include <stdio.h>
-                    #include <string.h>
-                    #include "designer_form.h"
-
-                    static int gClicks = 0;
-
-                    void CounterButtonClick(MainForm form, short item)
-                    {
-                        unsigned char text[64];
-                        int length;
-
-                        (void)item;
-                        gClicks++;
-                        length = sprintf((char *)text + 1, "Clicked %d time%s", gClicks, gClicks == 1 ? "" : "s");
-                        text[0] = (unsigned char)length;
-                        MacStudioSetControlCounterLabelText(form, text);
-                    }
-
-                    void MacStudioUserControlClicked(MainForm form, const char *controlId, short item)
-                    {
-                        (void)form;
-                        (void)controlId;
-                        (void)item;
-                    }
-                    """,
+                    SourceTemplate.Read("mac_counter_events.c"),
             });
     }
 
@@ -205,24 +182,7 @@ public static class MacProjectTemplates
             new Dictionary<string, string>
             {
                 ["user_events.c"] =
-                    """
-                    #include "designer_form.h"
-
-                    void ShowButtonClick(MainForm form, short item)
-                    {
-                        (void)form;
-                        (void)item;
-                        /* Returns 1 for OK. Pass a string to override the designed message. */
-                        (void)MacStudioAlertShowGreeting(NULL);
-                    }
-
-                    void MacStudioUserControlClicked(MainForm form, const char *controlId, short item)
-                    {
-                        (void)form;
-                        (void)controlId;
-                        (void)item;
-                    }
-                    """,
+                    SourceTemplate.Read("mac_alert_events.c"),
             });
     }
 
@@ -244,49 +204,7 @@ public static class MacProjectTemplates
             new Dictionary<string, string>
             {
                 ["user_events.c"] =
-                    """
-                    #include <stdio.h>
-                    #include <string.h>
-                    #include "designer_form.h"
-
-                    static int gSeconds = 0;
-                    static int gRunning = 1;
-
-                    void TickerTick(MainForm form, short item)
-                    {
-                        unsigned char text[64];
-                        int length;
-
-                        (void)item;
-                        gSeconds++;
-                        length = sprintf((char *)text + 1, "Seconds: %d", gSeconds);
-                        text[0] = (unsigned char)length;
-                        MacStudioSetControlSecondsLabelText(form, text);
-                    }
-
-                    void PauseButtonClick(MainForm form, short item)
-                    {
-                        (void)form;
-                        (void)item;
-                        if (gRunning)
-                        {
-                            MacStudioTimerStopTicker();
-                            gRunning = 0;
-                        }
-                        else
-                        {
-                            MacStudioTimerStartTicker();
-                            gRunning = 1;
-                        }
-                    }
-
-                    void MacStudioUserControlClicked(MainForm form, const char *controlId, short item)
-                    {
-                        (void)form;
-                        (void)controlId;
-                        (void)item;
-                    }
-                    """,
+                    SourceTemplate.Read("mac_timer_events.c"),
             });
     }
 
@@ -307,60 +225,9 @@ public static class MacProjectTemplates
             new Dictionary<string, string>
             {
                 ["main.c"] =
-                    """
-                    #include <stdio.h>
-                    #include <string.h>
-                    #include "designer_form.h"
-
-                    static void ShowLaunches(MainForm form)
-                    {
-                        unsigned char text[64];
-                        int length = sprintf((char *)text + 1, "Launches: %ld", gMacStudioPrefsSettings.launches);
-
-                        text[0] = (unsigned char)length;
-                        MacStudioSetControlLaunchLabelText(form, text);
-                    }
-
-                    int main(void)
-                    {
-                        return MacStudioRunForm();
-                    }
-
-                    void MacStudioFormDidLoad(MainForm form)
-                    {
-                        /* The Preferences component has already loaded the saved settings. */
-                        gMacStudioPrefsSettings.launches++;
-                        (void)MacStudioPrefsSaveSettings();
-                        ShowLaunches(form);
-                    }
-                    """,
+                    SourceTemplate.Read("mac_preferences_main.c"),
                 ["user_events.c"] =
-                    """
-                    #include <stdio.h>
-                    #include <string.h>
-                    #include "designer_form.h"
-
-                    void ReloadButtonClick(MainForm form, short item)
-                    {
-                        unsigned char text[64];
-                        int length;
-
-                        (void)item;
-                        /* Change the value without saving, then reload it from the preferences file. */
-                        gMacStudioPrefsSettings.launches += 100;
-                        (void)MacStudioPrefsLoadSettings();
-                        length = sprintf((char *)text + 1, "Launches: %ld", gMacStudioPrefsSettings.launches);
-                        text[0] = (unsigned char)length;
-                        MacStudioSetControlLaunchLabelText(form, text);
-                    }
-
-                    void MacStudioUserControlClicked(MainForm form, const char *controlId, short item)
-                    {
-                        (void)form;
-                        (void)controlId;
-                        (void)item;
-                    }
-                    """,
+                    SourceTemplate.Read("mac_preferences_events.c"),
             });
     }
     /// <summary>

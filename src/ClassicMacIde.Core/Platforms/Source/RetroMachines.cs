@@ -2,6 +2,8 @@ using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
+using ClassicMacIde.Core.Generation;
+
 namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>Which compiler builds a <see cref="RetroMachine"/>.</summary>
@@ -309,22 +311,10 @@ public static class RetroMachines
 
         if (machine.PlatformId == OsborneId)
         {
-            return $$"""
-              /* {{title}} - a text screen program for the Osborne 1 (CP/M 2.2, Z88DK). */
-              #include <stdio.h>
-              #include <cpm.h>
-
-              int main(void)
-              {
-                  putchar(26); /* clear the screen */
-                  puts("HELLO FROM");
-                  puts("{{title}}");
-                  puts("");
-                  puts("PRESS A KEY");
-                  while ((bdos(CPM_DCIO, 0xFF) & 0xFF) == 0) { }
-                  return 0;
-              }
-              """;
+            return SourceTemplate.Render("osborne_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["TITLE"] = title,
+            });
         }
 
         if (machine.PlatformId == Trs80Id)
@@ -333,36 +323,16 @@ public static class RetroMachines
         }
 
         return machine.Toolchain == MachineToolchain.Cc65
-            ? $$"""
-              /* {{title}} - a text screen program for the {{machine.DisplayName}} (cc65). */
-              #include <conio.h>
-
-              int main(void)
-              {
-                  clrscr();
-                  cputsxy(1, 2, "HELLO FROM");
-                  cputsxy(1, 3, "{{title}}");
-                  cputsxy(1, 5, "PRESS A KEY");
-                  cgetc();
-                  return 0;
-              }
-              """
-            : $$"""
-              /* {{title}} - a text screen program for the {{machine.DisplayName}} (Z88DK). */
-              #include <stdio.h>
-              #include <stdlib.h>
-
-              int main(void)
-              {
-                  putchar(12); /* clear the screen */
-                  puts("HELLO FROM");
-                  puts("{{title}}");
-                  puts("");
-                  puts("PRESS A KEY");
-                  fgetc_cons();
-                  return 0;
-              }
-              """;
+            ? SourceTemplate.Render("retro_cc65_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["TITLE"] = title,
+                ["MACHINE_NAME"] = machine.DisplayName,
+            })
+            : SourceTemplate.Render("retro_z88dk_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["TITLE"] = title,
+                ["MACHINE_NAME"] = machine.DisplayName,
+            });
     }
 
     /// <summary>Adds the header of the Sorcerer character set (and the set itself when the project has none yet).</summary>
@@ -388,66 +358,15 @@ public static class RetroMachines
     }
 
     /// <summary>The Sorcerer starter: it loads the project's character set and draws with it.</summary>
-    private static string SorcererMainSource(string title) => $$"""
-        /* {{title}} - a character screen program for the Exidy Sorcerer (Z88DK).
-           The shapes are sorcerer_glyphs.cmchars: edit them in the Charset editor. */
-        #include "sorcerer_screen.h"
-        #include "sorcerer_glyphs.h"
+    private static string SorcererMainSource(string title) => SourceTemplate.Render("sorcerer_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["TITLE"] = title,
+    });
 
-        #define GLYPH(n) ((unsigned char)(SORC_FIRST + (n)))
-
-        int main(void)
-        {
-            unsigned char i;
-            sorc_load(SORC_FIRST, SORC_COUNT, sorc_glyphs);
-            sorc_clear();
-            for (i = 0; i < 40; ++i) {
-                sorc_put((unsigned char)(12 + i), 8, GLYPH(1));
-                sorc_put((unsigned char)(12 + i), 21, GLYPH(1));
-            }
-            sorc_put(11, 8, GLYPH(0));
-            sorc_put(52, 8, GLYPH(2));
-            sorc_put(11, 21, GLYPH(4));
-            sorc_put(52, 21, GLYPH(5));
-            for (i = 9; i < 21; ++i) {
-                sorc_put(11, i, GLYPH(3));
-                sorc_put(52, i, GLYPH(3));
-            }
-            sorc_print(16, 11, "HELLO FROM");
-            sorc_print(16, 12, "{{title}}");
-            for (i = 6; i < 16; ++i) sorc_put((unsigned char)(16 + 2 * (i - 6)), 15, GLYPH(i));
-            sorc_print(16, 18, "PRESS A KEY");
-            while (!sorc_key()) {
-            }
-            return 0;
-        }
-        """;
-
-    private static string Trs80MainSource(string title) => $$"""
-        /* {{title}} - a text and block-graphics program for the TRS-80 Model 4 and 4P (Z88DK). */
-        #include <stdio.h>
-        #include "trs80m4.h"
-
-        int main(void)
-        {
-            unsigned char x;
-            m4_init(80);                      /* 80 x 24; m4_init(40) gives wide characters */
-            puts("HELLO FROM");
-            puts("{{title}}");
-
-            /* block graphics: 160 x 72 pixels */
-            for (x = 0; x < 144; ++x) {
-                m4_plot((unsigned char)(x + 8), (unsigned char)(60 - (x % 48 < 24 ? x % 48 : 47 - x % 48)), 1);
-                m4_plot((unsigned char)(x + 8), 66, 1);
-            }
-
-            m4_text(0, 23, "PRESS A KEY", 0);
-            m4_wait_key();
-            m4_sound(60, 100);
-            m4_text(0, 23, "DONE. PRESS RESET TO RESTART.", 0);
-            return 0;                         /* the runtime halts here */
-        }
-        """;
+    private static string Trs80MainSource(string title) => SourceTemplate.Render("trs80_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["TITLE"] = title,
+    });
 
     /// <summary>The build of a machine project: the steps and the program they make, or the missing compiler.</summary>
     internal static string PlanBuild(
