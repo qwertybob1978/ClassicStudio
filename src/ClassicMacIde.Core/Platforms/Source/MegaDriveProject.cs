@@ -90,7 +90,6 @@ internal static class MegaDriveProject
             ("pinball_gfx.h", "AD FLIP SPACE PLUNGE W NUDGE PRQ", "PAD FLIP  A PLUNGE  UP NUDGE"),
             ("pinball_gfx.h", "\"R=AGAIN\"", "\"C=AGAIN\""),
         ],
-        PortableGameTemplate.CryptDelveId => [("main.c", "WASD move  Space strike  Q quit", "PAD move  A strike")],
         _ => FromNes(game),
     };
 

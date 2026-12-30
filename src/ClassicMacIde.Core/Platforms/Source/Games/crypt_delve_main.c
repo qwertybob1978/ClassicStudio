@@ -59,7 +59,9 @@ static void draw_map(void)
     if (ending == 0) TEXT(0, visible_rows + 1, 7, "You escaped the crypt.");
     else if (ending == 1) TEXT(0, visible_rows + 1, 2, "The crypt claims you.");
     else if (ending == 2) TEXT(0, visible_rows + 1, 1, "Expedition ended.");
+/* CMS_VARIANT DRAW_MAP */
     else TEXT(0, visible_rows + 1, 1, "WASD move  Space strike  Q quit");
+/* CMS_END_VARIANT */
     FRAME();
 }
 
