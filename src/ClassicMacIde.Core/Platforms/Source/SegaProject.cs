@@ -163,14 +163,6 @@ internal static partial class SegaProject
             ("main.c", "JACKPOT TARGET! R NEW GAME", "JACKPOT! 1+PAUSE NEW"),
             ("main.c", "OUT OF CREDITS. R NEW GAME", "NO CREDITS. 1+PAUSE"),
         ],
-        PortableGameTemplate.BellrootId =>
-        [
-            ("bellroot_engine.h", "Find the bell keeper (E).", "Find the bell keeper (1)."),
-            ("bellroot_engine.h", "Tonic packed. I uses one.", "Tonic packed: PAUSE uses."),
-            ("bellroot_engine.h", "WASD move  E use  F back", "PAD move 1 use 1+PAUSE back"),
-            ("bellroot_engine.h", "E hit K skill I tonic F flee", "1 hit  2 skill  PAUSE tonic"),
-            ("bellroot_engine.h", "N next hero    Charges", "1+P flee 2+P next  Chg"),
-        ],
         _ => [],
     };
 }

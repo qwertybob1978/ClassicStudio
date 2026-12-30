@@ -30,7 +30,9 @@ static void game_init(void)
     x = y = 1;
     foe = -1;
     coins = shop[0].purse;
+/* CMS_VARIANT GAME_INIT */
     notice = "Find the bell keeper (E).";
+/* CMS_END_VARIANT */
 }
 
 static void enemy_attack(void)
@@ -125,7 +127,9 @@ static void interact(int id)
         if (coins >= shop[0].price && tonics < 9) {
             coins -= shop[0].price;
             ++tonics;
+/* CMS_VARIANT INTERACT */
             notice = "Tonic packed. I uses one.";
+/* CMS_END_VARIANT */
             retro_sfx(SFX_PICKUP);
         } else notice = "Shop: purse low or pack full.";
     } else if (id == 5 && map_id < MAP_COUNT - 1) {
@@ -187,11 +191,15 @@ static void draw_enemy(void)
 {
     const unsigned char *pixels = art_pixels[9 + foe];
     int px, py, color;
+/* CMS_VARIANT DRAW_ENEMY */
     retro_gfx_frame(163, 16, 74, 56, 11);
+/* CMS_END_VARIANT */
     for (py = 0; py < 8; ++py)
         for (px = 0; px < 8; ++px) {
             color = pixels[py * 8 + px];
+/* CMS_VARIANT DRAW_ENEMY_2 */
             if (color) retro_gfx_fill((short)(180 + px * 5), (short)(24 + py * 5), 5, 5, (unsigned char)color);
+/* CMS_END_VARIANT */
         }
 }
 #endif
@@ -207,8 +215,10 @@ static void game_draw(void)
             for (i = 0; i < expedition_maps[map_id].width; ++i)
                 if (cleared[map_id][row * expedition_maps[map_id].width + i]) grid_cell(i, row, 0, '.');
         grid_cell(x, y, 8, '@');
+/* CMS_VARIANT GAME_DRAW */
         TEXT(1, EXP_ROW(10, 19), 3, notice);
         TEXT(1, EXP_ROW(11, 20), 1, "WASD move  E use  F back");
+/* CMS_END_VARIANT */
     } else {
         TEXT(1, 2, 2, enemies[foe].name);
         TEXT(1, 3, 1, "Foe HP");
@@ -219,11 +229,14 @@ static void game_draw(void)
         cell(12, 3, 9 + foe, '!');
 #endif
         for (i = 0; i < PARTY_SIZE; ++i) {
+/* CMS_VARIANT GAME_DRAW_2 */
             row = 5 + i;
+/* CMS_END_VARIANT */
             TEXT(2, row, 1, party[i].name);
             number(12, row, hp[i]);
             if (i == active) TEXT(1, row, 7, ">");
         }
+/* CMS_VARIANT GAME_DRAW_3 */
         TEXT(1, 9, 1, "E hit K skill I tonic F flee");
         TEXT(1, 10, 1, "N next hero    Charges");
         number(29, 10, skill);
@@ -236,6 +249,7 @@ static void game_draw(void)
     if (ending == GAME_WIN) TEXT(1, EXP_ROW(15, 23), 7, "The bell rings over the moor.");
     if (ending == GAME_LOSE) TEXT(1, EXP_ROW(15, 23), 2, "The caravan has fallen.");
     if (ending == GAME_QUIT) TEXT(1, EXP_ROW(15, 23), 1, "The caravan turns back.");
+/* CMS_END_VARIANT */
     END_VIEW();
 }
 

@@ -13,7 +13,6 @@ internal static partial class SegaProject
         PortableGameTemplate.TwentyOneId => TwentyOneLayout,
         PortableGameTemplate.ReelsId => ReelsLayout,
         PortableGameTemplate.CometBaseId => CometLayout,
-        PortableGameTemplate.BellrootId => BellrootLayout,
         _ => [],
     };
 
@@ -289,59 +288,6 @@ internal static partial class SegaProject
                          paused ? "PAUSED" : cm.ready ? "GET READY" : text);
             """),
         ("comet_gfx.h", "(unsigned short)(x + 8) > 264 || (unsigned short)y > 160", "(unsigned short)(x + 8) > 168 || (unsigned short)y > 128"),
-    ];
-
-    private static readonly (string File, string From, string To)[] BellrootLayout =
-    [
-        ("bellroot_engine.h", "Find the bell keeper (E).", "Find the keeper (1)."),
-        ("bellroot_engine.h", "Tonic packed. I uses one.", "Tonic: START uses."),
-        ("bellroot_engine.h", "retro_gfx_frame(163, 16, 74, 56, 11);", "retro_gfx_frame(99, 16, 56, 48, 11);"),
-        ("bellroot_engine.h", "(short)(180 + px * 5), (short)(24 + py * 5)", "(short)(104 + px * 5), (short)(20 + py * 5)"),
-        ("bellroot_engine.h", """
-                    TEXT(1, EXP_ROW(10, 19), 3, notice);
-                    TEXT(1, EXP_ROW(11, 20), 1, "WASD move  E use  F back");
-            """, """
-                    retro_sega_wrap(1, 10, 3, notice, 2);
-                    TEXT(1, 12, 1, "1 use  1+ST back");
-            """),
-        ("bellroot_engine.h", """
-                        row = 5 + i;
-                        TEXT(2, row, 1, party[i].name);
-                        number(12, row, hp[i]);
-            """, """
-                        row = 8 + i;
-                        TEXT(2, row, 1, party[i].name);
-                        number(12, row, hp[i]);
-            """),
-        ("bellroot_engine.h", """
-                    TEXT(1, 9, 1, "E hit K skill I tonic F flee");
-                    TEXT(1, 10, 1, "N next hero    Charges");
-                    number(29, 10, skill);
-                }
-                TEXT(1, EXP_ROW(13, 22), 1, "Lv    XP      Gold    Tonic");
-                number(4, EXP_ROW(13, 22), level + 1);
-                number(10, EXP_ROW(13, 22), xp);
-                number(20, EXP_ROW(13, 22), coins);
-                number(29, EXP_ROW(13, 22), tonics);
-                if (ending == GAME_WIN) TEXT(1, EXP_ROW(15, 23), 7, "The bell rings over the moor.");
-                if (ending == GAME_LOSE) TEXT(1, EXP_ROW(15, 23), 2, "The caravan has fallen.");
-                if (ending == GAME_QUIT) TEXT(1, EXP_ROW(15, 23), 1, "The caravan turns back.");
-            """, """
-                    TEXT(1, 11, 1, "Charges");
-                    number(10, 11, skill);
-                    TEXT(1, 12, 1, "1 hit  2 skill");
-                    TEXT(1, 13, 1, "START tonic");
-                    TEXT(1, 14, 1, "1+ST flee 2+ST next");
-                }
-                TEXT(1, 15, 1, "Lv  XP   Gold Tonic");
-                number(1, 16, level + 1);
-                number(5, 16, xp);
-                number(10, 16, coins);
-                number(15, 16, tonics);
-                if (ending == GAME_WIN) TEXT(1, 17, 7, "The bell rings!");
-                if (ending == GAME_LOSE) TEXT(1, 17, 2, "Caravan fallen.");
-                if (ending == GAME_QUIT) TEXT(1, 17, 1, "Turned back.");
-            """),
     ];
 
 }

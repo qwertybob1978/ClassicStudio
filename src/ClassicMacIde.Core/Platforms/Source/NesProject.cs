@@ -253,14 +253,6 @@ internal static class NesProject
             ("main.c", "W/S BET  SPACE SPIN", "UP/B BET  A SPIN"),
             ("main.c", "1 2 3 HOLD  P PAYS  Q QUIT", "LEFT DOWN RIGHT HOLD  START PAYS"),
         ],
-        PortableGameTemplate.BellrootId =>
-        [
-            ("bellroot_engine.h", "Find the bell keeper (E).", "Find the bell keeper (A)."),
-            ("bellroot_engine.h", "Tonic packed. I uses one.", "Tonic packed: START uses."),
-            ("bellroot_engine.h", "WASD move  E use  F back", "PAD move  A use  SEL+A back"),
-            ("bellroot_engine.h", "E hit K skill I tonic F flee", "A hit  B skill  START tonic"),
-            ("bellroot_engine.h", "N next hero    Charges", "SEL+A flee SEL+B next  Chg"),
-        ],
         _ => [],
     };
 }
