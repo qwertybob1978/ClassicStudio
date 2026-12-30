@@ -63,7 +63,7 @@ desktop ([high-resolution matrix](docs/high-resolution-matrix.md)).
 
 ### Desktop applications
 
-Draw a form, bind its events to C handlers and build it. A word processor and a spreadsheet are included as complete
+Draw a form, bind its events to C handlers and build it. A word processor and a spreadsheet are included as simple
 example applications, and [LVGL](docs/developerManual.md#lvgl-support-matrix) forms run on the 16-bit and 32-bit
 machines.
 
