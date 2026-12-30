@@ -171,7 +171,6 @@ internal static partial class SegaProject
             ("bellroot_engine.h", "E hit K skill I tonic F flee", "1 hit  2 skill  PAUSE tonic"),
             ("bellroot_engine.h", "N next hero    Charges", "1+P flee 2+P next  Chg"),
         ],
-        PortableGameTemplate.FloodplainId => [("floodplain_engine.h", "E select/move/attack  N end", "1 select/move/attack  2 end")],
         _ => [],
     };
 }

@@ -261,7 +261,6 @@ internal static class NesProject
             ("bellroot_engine.h", "E hit K skill I tonic F flee", "A hit  B skill  START tonic"),
             ("bellroot_engine.h", "N next hero    Charges", "SEL+A flee SEL+B next  Chg"),
         ],
-        PortableGameTemplate.FloodplainId => [("floodplain_engine.h", "E select/move/attack  N end", "A select/move/attack  B end")],
         _ => [],
     };
 }

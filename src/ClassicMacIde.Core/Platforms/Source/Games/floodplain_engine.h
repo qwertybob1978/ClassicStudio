@@ -153,7 +153,9 @@ static void load_scenario(void)
     }
     cx = units[0].x;
     cy = units[0].y;
+/* CMS_VARIANT LOAD_SCENARIO */
     notice = "E select/move/attack  N end";
+/* CMS_END_VARIANT */
 }
 
 static void game_init(void) { load_scenario(); }
@@ -248,11 +250,14 @@ static void game_draw(void)
 #else
     grid_cell(cx, cy, 0, '*');
 #endif
+/* CMS_VARIANT GAME_DRAW */
     TEXT(18, 3, 1, "Turn");
     number(23, 3, turn);
     TEXT(18, 4, 7, scenarios[scenario].flag ? "Reach flag" : "Rout rival");
+/* CMS_END_VARIANT */
     at = selected >= 0 ? selected : occupied(cx, cy);
     if (at >= 0) {
+/* CMS_VARIANT GAME_DRAW_2 */
         TEXT(18, 6, 3, classes[units[at].kind].name);
         TEXT(18, 7, 1, "HP");
         number(21, 7, units[at].hp);
@@ -264,6 +269,7 @@ static void game_draw(void)
     if (ending == GAME_WIN) TEXT(1, EXP_ROW(15, 21), 7, "All signals restored.");
     if (ending == GAME_LOSE) TEXT(1, EXP_ROW(15, 21), 2, "The floodplain goes dark.");
     if (ending == GAME_QUIT) TEXT(1, EXP_ROW(15, 21), 1, "Command withdrawn.");
+/* CMS_END_VARIANT */
     END_VIEW();
 }
 

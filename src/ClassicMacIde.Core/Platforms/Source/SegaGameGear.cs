@@ -14,7 +14,6 @@ internal static partial class SegaProject
         PortableGameTemplate.ReelsId => ReelsLayout,
         PortableGameTemplate.CometBaseId => CometLayout,
         PortableGameTemplate.BellrootId => BellrootLayout,
-        PortableGameTemplate.FloodplainId => FloodplainLayout,
         _ => [],
     };
 
@@ -342,46 +341,6 @@ internal static partial class SegaProject
                 if (ending == GAME_WIN) TEXT(1, 17, 7, "The bell rings!");
                 if (ending == GAME_LOSE) TEXT(1, 17, 2, "Caravan fallen.");
                 if (ending == GAME_QUIT) TEXT(1, 17, 1, "Turned back.");
-            """),
-    ];
-
-    private static readonly (string File, string From, string To)[] FloodplainLayout =
-    [
-        ("floodplain_engine.h", "E select/move/attack  N end", "1 act 2 end turn"),
-        ("floodplain_engine.h", """
-                TEXT(18, 3, 1, "Turn");
-                number(23, 3, turn);
-                TEXT(18, 4, 7, scenarios[scenario].flag ? "Reach flag" : "Rout rival");
-            """, """
-                TEXT(10, 2, 1, "Turn");
-                number(15, 2, turn);
-                TEXT(10, 3, 7, scenarios[scenario].flag ? "Reach flag" : "Rout rival");
-            """),
-        ("floodplain_engine.h", """
-                    TEXT(18, 6, 3, classes[units[at].kind].name);
-                    TEXT(18, 7, 1, "HP");
-                    number(21, 7, units[at].hp);
-                    TEXT(18, 8, 1, "Move / Reach");
-                    number(18, 9, classes[units[at].kind].move);
-                    number(25, 9, classes[units[at].kind].range);
-                }
-                TEXT(1, EXP_ROW(14, 19), 1, notice);
-                if (ending == GAME_WIN) TEXT(1, EXP_ROW(15, 21), 7, "All signals restored.");
-                if (ending == GAME_LOSE) TEXT(1, EXP_ROW(15, 21), 2, "The floodplain goes dark.");
-                if (ending == GAME_QUIT) TEXT(1, EXP_ROW(15, 21), 1, "Command withdrawn.");
-            """, """
-                    TEXT(10, 5, 3, classes[units[at].kind].name);
-                    TEXT(10, 6, 1, "HP");
-                    number(15, 6, units[at].hp);
-                    TEXT(10, 7, 1, "Move");
-                    number(15, 7, classes[units[at].kind].move);
-                    TEXT(10, 8, 1, "Reach");
-                    number(16, 8, classes[units[at].kind].range);
-                }
-                retro_sega_wrap(1, 13, 1, notice, 3);
-                if (ending == GAME_WIN) TEXT(1, 17, 7, "Signals restored.");
-                if (ending == GAME_LOSE) TEXT(1, 17, 2, "The plain is dark.");
-                if (ending == GAME_QUIT) TEXT(1, 17, 1, "Command withdrawn.");
             """),
     ];
 
