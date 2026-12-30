@@ -213,6 +213,10 @@ from `Platforms/Source/RiscOs/Wimp/dosaudio.h`. Keep that header compatible with
 the display slot for Compaq plasma or high-resolution Amiga profiles. The templates use LF in the repository and the
 exporter emits CRLF for every generated settings header.
 
+The RetroBASIC C emitter assembles the program with `CodeWriter` using LF. It emits globals, prototypes, functions,
+labels and `#line` directives in their original order. `IndependentEmitterRawSnapshotTests` records the generated C and
+the C runtime files staged by `BasicBuild` for the DOS and host console backends.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers
