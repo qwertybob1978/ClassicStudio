@@ -31,7 +31,7 @@ public static class WorkshopGameAssets
     internal static bool IsTextGame(string id) => id is PortableGameTemplate.BellrootId or PortableGameTemplate.FloodplainId;
 
     private static bool Compact(string platform) => SourceRetroPlatform.Find(platform)?.AssetOptions.ByteSizedAssets == true ||
-        platform is "c64" or "apple2" or "cpm-z80" or "msx" or "atari8" or "zx-spectrum" or "nes" or "sms" or "gamegear";
+        platform is "c64" or "apple2" or "cpm-z80" or "msx" or "atari8" or "zx-spectrum" or "sms" or "gamegear";
 
     internal static string PlatformFor(string backend, string? hardware)
     {

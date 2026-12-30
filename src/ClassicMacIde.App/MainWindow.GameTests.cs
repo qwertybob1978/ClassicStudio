@@ -69,7 +69,7 @@ public partial class MainWindow
     internal string? SelfTestGameTests(string dataDirectory, string? shot)
     {
         foreach (var platform in WithPortableGameModules(
-            ["c64", "c64u", "mac", "dos-x86", "amiga", "apple2", "cpm-z80", "atari-st", "msx", "nes",
+            ["c64", "c64u", "mac", "dos-x86", "amiga", "apple2", "cpm-z80", "atari-st", "msx",
                 "sms", "gamegear", "megadrive", "archimedes"]))
         {
             if (!EditorLayouts.Defaults(platform, ProjectKind.Game, GameProfile.Arcade).Tests) return $"{platform}: a game does not show the Tests pane.";

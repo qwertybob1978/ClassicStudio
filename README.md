@@ -186,7 +186,7 @@ Each guide lists the templates, compiler, emulator, media and how far the platfo
 | [Exidy Sorcerer](docs/platforms/exidy-sorcerer.md), [Osborne 1](docs/platforms/osborne-1.md) | Z88DK | MAME (your own ROMs) |
 | [Oric Atmos and Telestrat](docs/platforms/oric.md) | cc65 | Oricutron (not run) |
 | **Consoles and handhelds** | | |
-| [Nintendo NES](docs/platforms/nes.md) | cc65 | Mesen |
+| [Nintendo NES and Famicom (NTSC and PAL)](docs/platforms/nes.md) | cc65 | Mesen |
 | [Game Boy and Game Boy Color](docs/platforms/gameboy.md) | GBDK-2020 | SameBoy |
 | [Sega Master System and Game Gear](docs/platforms/sega.md) | Z88DK | Mesen |
 | [Sega Mega Drive](docs/platforms/megadrive.md) | SGDK | BlastEm |

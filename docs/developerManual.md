@@ -2494,8 +2494,10 @@ optimisation is off. Tests: `MegaDrivePlatformTests`, `EditorLayoutTests`.
 
 ## Nintendo NES
 
-`Platforms/Source/Nes.cs` holds the platform `nes` with the profiles `nes-ntsc` and `nes-pal`, the list of offered games
-and the build plan (`cl65 -t nes -C build/nes.cfg`, `-Oirs`, `-DNES_PAL=1` for PAL).
+`Platforms/Source/Nes.cs` registers the `nes` platform module with `nes-ntsc` and `nes-pal` profiles. It supplies
+the wizard templates, asset formats and limits, APU sound profile and shared Mesen runner registration. The module's
+build planner stages `nes_crt0.s` and `nes.cfg` before calling `cl65 -t nes -C build/nes.cfg` with `-Oirs` and adds
+`-DNES_PAL=1` for PAL. Its art integration reads `nes.cmdata` from the workspace for colour conversion and validation.
 
 | File | Content |
 |---|---|
@@ -2505,7 +2507,7 @@ and the build plan (`cl65 -t nes -C build/nes.cfg`, `-Oirs`, `-DNES_PAL=1` for P
 | `Source/NesProject.cs` | What a NES project changes in the shared sources: key defines, on-screen legends, cheaper map drawing. A replacement whose source line is gone throws. |
 | `Source/NesCartridge.cs` | iNES reader and EPROM export. |
 | `Assets/NesSpriteExporters.cs` | CHR export of the Sprites and Tiles editors. |
-| `Emulators/MesenRunner.cs` | Starts Mesen. |
+| `Emulators/MesenRunner.cs` | Runs cartridges through the Mesen runner shared with Master System and Game Gear. |
 
 Frame budget: the NMI writes at most 40 changed cells; a larger change repaints with rendering off. The CPU, not the
 video, limits the action games, which call `retro_gfx_present()` once per game step. To add a bank-switched board,

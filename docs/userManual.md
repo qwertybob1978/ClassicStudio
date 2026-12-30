@@ -173,11 +173,11 @@ compiler (tool installer component `java`). Draw the figure in **Sprites**, set 
 effect in **Sound**, list further pictures and sounds in `res/resources.res`, then **Build & Run**. See
 [SGDK programs](platforms/megadrive.md#sgdk-programs).
 
-For Nintendo NES choose NTSC or PAL, then the text program or one of the games. Set the colours in **Data**
-(`nes.cmdata`: the console colour behind each art colour and four palettes of three), draw in **Sprites** and **Tiles**
-(8 x 8 tiles of one palette each), then **Build & Run**. The controller takes the place of the keyboard, and
-`build/eprom/` holds the chip image for an EPROM programmer. See the [NES guide](platforms/nes.md) and the
-[first cartridge tutorial](../tutorial/guides/nes-first-cartridge.md).
+For Nintendo NES, select **NTSC** or **PAL** in **New Project**, then choose the text program or a game. For a game,
+open `nes.cmdata` in **Data** to set the four palettes of three colours and draw in **Sprites** and **Tiles**.
+Each 8 x 8 tile uses one palette. Set the cc65 and Mesen folders under **Tools > Options**, then select **Build & Run**
+to open the `.nes` cartridge in Mesen. The controller takes the place of the keyboard. `build/eprom/` holds the chip
+image for an EPROM programmer. [NES guide](platforms/nes.md), [first cartridge tutorial](../tutorial/guides/nes-first-cartridge.md).
 
 For the Game Boy choose the hardware **Game Boy** or **Game Boy Color** and a template (a text screen program or one of six games); see the
 [Game Boy guide](platforms/gameboy.md). Edit the pictures in **Sprites** or **Tiles** and the game's levels, rules and

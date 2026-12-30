@@ -158,7 +158,6 @@ public class SourceRetroPlatform : IDesignerPlatform
             .Where(template => _form?.OffersTemplate(template.Id, hardware.Id) ?? true)
             .Where(template => RetroMachines.Offers(Id, hardware.Id, template.Id))
             .Where(template => template.Id != AtariStPanels.TemplateId || AtariStPanels.Offers(hardware.Id))
-            .Where(template => Id != Nes.Id || Nes.Offers(template.Id))
             .Where(template => !Sega.Includes(Id) || Sega.Offers(Id, template.Id))
             .Where(template => Id != MegaDrive.Id || MegaDrive.Offers(template.Id))
             .Where(template => OffersTemplate(template.Id))
@@ -446,11 +445,6 @@ public class SourceRetroPlatform : IDesignerPlatform
             }
 
             RetroMachines.AddSorcererGlyphs(sourceFiles);
-        }
-
-        if (Id == Nes.Id && !PortableGameTemplate.IsGame(templateId))
-        {
-            NesProject.AddRuntime(sourceFiles);
         }
 
         if (Sega.Includes(Id) && !PortableGameTemplate.IsGame(templateId))

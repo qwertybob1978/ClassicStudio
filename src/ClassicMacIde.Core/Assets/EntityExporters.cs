@@ -23,7 +23,6 @@ public static class EntityExporters
         new("atari8", 256, 192),
         new("zx-spectrum", 256, 192),
         new("msx", 256, 192),
-        new("nes", 256, 192),
         new("sms", 256, 192),
         new("gamegear", 160, 144),
         new("megadrive", 256, 192),

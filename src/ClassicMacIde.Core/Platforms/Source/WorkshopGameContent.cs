@@ -249,7 +249,7 @@ internal static class WorkshopGameContent
             cfg.Settings.Add(new() { Id = "opponent", Label = "Opponent", Values = ["CPU", "Player 2"], Default = 0 });
         }
         var input = SourceRetroPlatform.Find(platform)?.AssetOptions.WorkshopInput;
-        var legacyPad = platform == Nes.Id || Sega.Includes(platform);
+        var legacyPad = Sega.Includes(platform);
         var extraFighterButtons = input?.ExtraFighterButtons ?? (legacyPad || platform == MegaDrive.Id);
         var bindNonFighterController = input?.BindNonFighterController ?? legacyPad;
         var device = platform == "apple2" ? "paddle" : "joystick1";

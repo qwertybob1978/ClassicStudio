@@ -184,7 +184,6 @@ internal static class PortableGameTemplate
         "atari8" => "retro_gfx_atari.c",
         "zx-spectrum" => "retro_gfx_spectrum.c",
         "msx" => "retro_gfx_msx.c",
-        Nes.Id => "retro_gfx_nes.c",
         Sega.SmsId or Sega.GameGearId => "retro_gfx_sega.c",
         MegaDrive.Id => MegaDrive.Backend,
         "dos-x86" => hardwareId switch
@@ -232,7 +231,6 @@ internal static class PortableGameTemplate
             return false;
 
         if (ClassicComputers.Includes(platformId)) return ClassicComputers.Offers(platformId, templateId, hardwareId);
-        if (platformId == Nes.Id) return Nes.Offers(templateId);
         if (Sega.Includes(platformId)) return Sega.Offers(platformId, templateId);
         if (SourceRetroPlatform.Find(platformId)?.PortableGame is { } game) return game.Offers(templateId);
         if (platformId == MegaDrive.Id) return MegaDrive.Offers(templateId);
@@ -549,7 +547,6 @@ internal static class PortableGameTemplate
 
         var classic = PlatformOfBackend(backend, hardwareId);
         if (Sega.Includes(classic)) SegaProject.Add(sources, baseId, classic);
-        if (classic == Nes.Id) NesProject.Add(sources, baseId);
         SourceRetroPlatform.Find(classic)?.PortableGame?.AddFiles(sources, baseId);
         if (classic == MegaDrive.Id) MegaDriveProject.Add(sources, baseId);
         if (ClassicGameAssets.Handles(classic))
@@ -584,7 +581,6 @@ internal static class PortableGameTemplate
         "retro_gfx_c64.c" => "c64",
         "retro_gfx_apple2.c" => "apple2",
         "retro_gfx_msx.c" => "msx",
-        "retro_gfx_nes.c" => Nes.Id,
         MegaDrive.Backend => MegaDrive.Id,
         "retro_gfx_dos.c" => "dos-x86",
         "retro_gfx_atarist.c" => "atari-st",

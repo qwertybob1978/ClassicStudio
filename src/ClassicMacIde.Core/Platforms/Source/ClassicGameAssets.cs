@@ -36,9 +36,8 @@ public static partial class ClassicGameAssets
     private static readonly ClassicMacRgbColor[] AtariColors =
         [new(0, 0, 0), new(200, 120, 60), new(46, 158, 122), new(236, 236, 236)];
 
-    /// <remarks>The NES uses the same pipeline; its limits come from the palettes of <see cref="NesArt"/>.</remarks>
     public static bool Handles(string? platformId) => SourceRetroPlatform.Find(platformId)?.PortableGame?.Art is not null ||
-        platformId is ClassicComputers.Atari8Id or ClassicComputers.SpectrumId or Nes.Id || Sega.Includes(platformId);
+        platformId is ClassicComputers.Atari8Id or ClassicComputers.SpectrumId || Sega.Includes(platformId);
 
     /// <summary>How the machine shows each of the 16 logical colours.</summary>
     public static IReadOnlyList<ClassicMacRgbColor> Palette(string platformId) =>
@@ -151,7 +150,6 @@ public static partial class ClassicGameAssets
     internal static void Convert(Dictionary<string, string> files, string platformId)
     {
         var workspace = SourceRetroPlatform.Find(platformId)?.PortableGame?.Art?.PaletteForWorkspace(files.GetValueOrDefault);
-        var nes = platformId == Nes.Id ? DataSet.FromJson(files[NesArt.PaletteFile]) : null;
         // A Sega tile has all 16 colours, so the art is kept and only shown in the project's palette.
         var sega = Sega.Includes(platformId) ? PaletteDocument.FromJson(files[SegaArt.PaletteFile]).Colors : null;
         foreach (var name in files.Keys.Where(n => n.EndsWith(SpriteDataset.FileExtension, StringComparison.Ordinal)).ToArray())
@@ -165,16 +163,12 @@ public static partial class ClassicGameAssets
                     {
                         workspace.Reduce(frame, ScaleOf(stem, i));
                     }
-                    else if (nes is not null)
-                    {
-                        NesArt.Reduce(nes, frame);
-                    }
                     else if (sega is null)
                     {
                         Reduce(platformId, frame, ScaleOf(stem, i));
                     }
                 }
-            var palette = workspace?.Colors ?? sega ?? (nes is null ? Palette(platformId) : NesArt.Shown(NesArt.Parse(nes).Colours));
+            var palette = workspace?.Colors ?? sega ?? Palette(platformId);
             for (var i = 0; i < Math.Min(palette.Count, set.Palette.Count); i++) set.Palette[i] = palette[i];
             set.PlatformId = platformId;
             files[name] = set.ToJson();
@@ -190,10 +184,6 @@ public static partial class ClassicGameAssets
                 if (workspace is not null)
                 {
                     workspace.Reduce(tiles[i], 1);
-                }
-                else if (nes is not null)
-                {
-                    NesArt.Reduce(nes, tiles[i]);
                 }
                 else if (sega is null)
                 {
@@ -261,7 +251,7 @@ public static partial class ClassicGameAssets
     {
         var source = Path.Combine(projectDirectory, sourceFolder);
         bool Has(string file) => File.Exists(Path.Combine(source, file));
-        var graphics = Has("retro_gfx_atari.c") || Has("retro_gfx_spectrum.c") || Has("retro_gfx_nes.c") || Has("retro_gfx_sega.c") ||
+        var graphics = Has("retro_gfx_atari.c") || Has("retro_gfx_spectrum.c") || Has("retro_gfx_sega.c") ||
             Has(MegaDrive.Backend) || SourceRetroPlatform.Registered.Any(platform =>
                 platform.PortableGame is { Art: not null } game && Has(game.Backend));
         if (!graphics && !Has("retro_game_atari.c") && !Has("retro_game_spectrum.c") && !Has("retro_game_vic20.c")) return null;
@@ -283,7 +273,6 @@ public static partial class ClassicGameAssets
         Add(EditorIds.Sprites, graphics && (art.Any(stem => Asset(stem + SpriteDataset.FileExtension)) || Has("expedition_art.h")));
         Add(EditorIds.Tiles, graphics && Has("expedition_maps.h"));
         Add(EditorIds.Data, Has("expedition_data.h") || art.Any(stem => Has(stem + "_data.h") && Asset(stem + ".cmdata")) ||
-            Has("nes_palette.h") && Asset("nes.cmdata") ||
             Has(MegaDrivePalette.HeaderFile) && Asset(MegaDrivePalette.PaletteFile) || paletteEditors.Contains(EditorIds.Data));
         Add(EditorIds.Palette, Has(SegaArt.HeaderFile) && Asset(SegaArt.PaletteFile));
         Add(EditorIds.Level, Has("maze_level.h") && Any(LevelDocument.FileExtension));
@@ -328,10 +317,12 @@ public static partial class ClassicGameAssets
             if ((Handles(platformId) || platformId == MegaDrive.Id) && Has("retro_gfx.h") && Asset(stem + SpriteDataset.FileExtension) is { } art)
             {
                 var set = SpriteDataset.FromJson(art);
-                var problems = Sega.Includes(platformId) ? [] : platformId == MegaDrive.Id ? [] : set.Sprites.SelectMany((sprite, i) => sprite.Frames.SelectMany(frame => platformId == Nes.Id
-                    ? NesArt.Problems(DataSet.FromJson(Asset(NesArt.PaletteFile) ?? throw new InvalidDataException($"Missing {NesArt.PaletteFile}.")), sprite.Name, frame)
-                    : ValidateArt(sprite.Name, frame, ScaleOf(stem, i)))).ToArray();
-                if (platformId != MegaDrive.Id) EditorAssetExport.RequireValid(problems); // the Mega Drive shows all 16 colours
+                if (!Sega.Includes(platformId) && platformId != MegaDrive.Id)
+                {
+                    var problems = set.Sprites.SelectMany((sprite, i) => sprite.Frames.SelectMany(frame =>
+                        ValidateArt(sprite.Name, frame, ScaleOf(stem, i)))).ToArray();
+                    EditorAssetExport.RequireValid(problems);
+                }
                 WriteArtHeader(stem, set, name => Has(name) ? File.ReadAllText(Path.Combine(source, name)) : null, Write);
             }
 
@@ -342,13 +333,10 @@ public static partial class ClassicGameAssets
         if (platformId == MegaDrive.Id && Asset(MegaDrivePalette.PaletteFile) is { } mdColours)
             Write(MegaDrivePalette.HeaderFile, MegaDrivePalette.Header(DataSet.FromJson(mdColours)));
 
-        // The NES palette header follows its data set; art drawn outside the palettes is reported above.
-        if (platformId == Nes.Id && Asset(NesArt.PaletteFile) is { } nesColours) Write(NesArt.HeaderFile, NesArt.Header(DataSet.FromJson(nesColours)));
-
         if (Sega.Includes(platformId) && Asset(SegaArt.PaletteFile) is { } segaColours)
             Write(SegaArt.HeaderFile, SegaArt.Header(platformId, PaletteDocument.FromJson(segaColours)));
 
-        if (Handles(platformId) && platformId != Nes.Id && !Sega.Includes(platformId) && moduleArt?.ValidateWorkshop != false &&
+        if (Handles(platformId) && !Sega.Includes(platformId) && moduleArt?.ValidateWorkshop != false &&
             Has("retro_gfx.h") && Has("expedition_data.h"))
         {
             EditorAssetExport.RequireValid(WorkshopProblems(projectDirectory, sourceFolder, ValidateArt));

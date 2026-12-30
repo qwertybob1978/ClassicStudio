@@ -23,7 +23,7 @@ public static class SoundEditorAvailability
     {
         "c64" => [SoundExportFormat.Sid, SoundExportFormat.SidPlayer, SoundExportFormat.GameSound],
         "amiga" => [SoundExportFormat.Paula, SoundExportFormat.GameSound],
-        "atari8" or "zx-spectrum" or "nes" or "sms" or "gamegear" or "megadrive" => [SoundExportFormat.GameSound],
+        "atari8" or "zx-spectrum" or "sms" or "gamegear" or "megadrive" => [SoundExportFormat.GameSound],
         "apple2" => [SoundExportFormat.AppleSpeaker, SoundExportFormat.Psg, SoundExportFormat.GameSound],
         "msx" => [SoundExportFormat.Psg, SoundExportFormat.GameSound],
         // MS-DOS Panels: the songs its Tracker and Tune Deck play.

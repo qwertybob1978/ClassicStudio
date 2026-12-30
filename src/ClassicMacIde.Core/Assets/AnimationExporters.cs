@@ -7,7 +7,7 @@ namespace ClassicMacIde.Core.Assets;
 /// <summary>Where the animation editor is offered and which tick rate each platform exports by default.</summary>
 public static class AnimationEditorAvailability
 {
-    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "c64", "apple2", "atari8", "zx-spectrum", "atari-st", "msx", "archimedes", "nes", "sms", "gamegear", "megadrive"];
+    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "c64", "apple2", "atari8", "zx-spectrum", "atari-st", "msx", "archimedes", "sms", "gamegear", "megadrive"];
 
     public static bool IsAvailable(string platformId) => SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.Animation == true ||
         Platforms.Contains(PlatformFamily.Base(platformId));
@@ -36,7 +36,7 @@ public static class AnimationExporters
 
         set.Validate();
         var eight = SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.ByteSizedAssets == true ||
-            PlatformFamily.Base(platformId) is "c64" or "apple2" or "msx" or "atari8" or "zx-spectrum" or "nes" or "sms" or "gamegear";
+            PlatformFamily.Base(platformId) is "c64" or "apple2" or "msx" or "atari8" or "zx-spectrum" or "sms" or "gamegear";
         var coord = eight ? "signed char" : "short";
         var ticks = eight ? "unsigned char" : "unsigned short";
         var prefix = Ident(character.Name).ToLowerInvariant();

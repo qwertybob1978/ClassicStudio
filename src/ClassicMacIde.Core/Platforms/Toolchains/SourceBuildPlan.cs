@@ -493,9 +493,6 @@ public sealed record SourceBuildPlan(
             case Source.MegaDrive.Id:
                 program = Source.MegaDrive.PlanBuild(profileId, name, sources, projectDirectory, repositoryRoot, environment, files, steps, missing, post);
                 break;
-            case Source.Nes.Id:
-                program = Source.Nes.PlanBuild(profileId, name, sources, projectDirectory, repositoryRoot, environment, files, steps, missing, post);
-                break;
 
             case Source.Sega.SmsId:
             case Source.Sega.GameGearId:

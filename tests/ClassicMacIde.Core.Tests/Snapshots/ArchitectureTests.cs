@@ -14,7 +14,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 72;
-    private const int PlatformIdComparisons = 354;
+    private const int PlatformIdComparisons = 341;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -124,12 +124,44 @@ public class ArchitectureTests
     [Fact]
     public void TheLynxIdStaysInItsModule()
     {
-        var root = RetroCompileTests.RepoRoot();
-        string[] moduleFiles =
+        AssertPlatformIdStaysInModule(
         [
             "src/ClassicMacIde.Core/Platforms/Source/Lynx.cs",
             "src/ClassicMacIde.Core/Platforms/Source/LynxArt.cs",
-        ];
+        ], static expression =>
+            IsPlatformId(expression, nameof(Lynx), Lynx.Id, nameof(Lynx.Console)) ||
+            expression is MemberAccessExpressionSyntax access &&
+                access.Expression.GetLastToken().ValueText == nameof(LynxArt) &&
+                access.Name.Identifier.ValueText == nameof(LynxArt.ModeId));
+    }
+
+    [Fact]
+    public void TheNesIdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Source/Nes.cs",
+            "src/ClassicMacIde.Core/Platforms/Source/NesArt.cs",
+        ],
+            static expression => IsPlatformId(expression, nameof(Nes), Nes.Id),
+            static (path, expression) =>
+                path == "src/ClassicMacIde.Core/Platforms/Emulators/MesenRunner.cs" &&
+                expression.Parent is EqualsValueClauseSyntax
+                {
+                    Parent: ParameterSyntax { Parent.Parent: ConstructorDeclarationSyntax },
+                });
+    }
+
+    private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>
+        expression is LiteralExpressionSyntax literal && literal.IsKind(SyntaxKind.StringLiteralExpression) &&
+            string.Equals(literal.Token.ValueText, id, StringComparison.OrdinalIgnoreCase) ||
+        expression is MemberAccessExpressionSyntax access && access.Expression.GetLastToken().ValueText == moduleName &&
+            (access.Name.Identifier.ValueText == "Id" || access.Name.Identifier.ValueText == alias);
+
+    private static void AssertPlatformIdStaysInModule(IReadOnlyList<string> moduleFiles, Func<ExpressionSyntax, bool> usesId,
+        Func<string, ExpressionSyntax, bool>? isCompatibilityReference = null)
+    {
+        var root = RetroCompileTests.RepoRoot();
         string[] productionRoots = [Source(), Path.Combine(root, "tools"), Path.Combine(root, "platforms", "cpp", "tools", "generate")];
         var unexpected = new List<string>();
 
@@ -140,23 +172,15 @@ public class ArchitectureTests
             if (moduleFiles.Contains(relative, StringComparer.Ordinal)) continue;
 
             var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path);
-            foreach (var expression in tree.GetRoot().DescendantNodes().OfType<ExpressionSyntax>().Where(UsesLynxId))
+            foreach (var expression in tree.GetRoot().DescendantNodes().OfType<ExpressionSyntax>().Where(usesId))
             {
+                if (isCompatibilityReference?.Invoke(relative, expression) == true) continue;
                 var line = expression.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
                 unexpected.Add($"{relative}:{line}");
             }
         }
 
         Assert.Empty(unexpected);
-
-        static bool UsesLynxId(ExpressionSyntax expression) =>
-            expression is LiteralExpressionSyntax literal && literal.IsKind(SyntaxKind.StringLiteralExpression) &&
-                string.Equals(literal.Token.ValueText, Lynx.Id, StringComparison.OrdinalIgnoreCase) ||
-            expression is MemberAccessExpressionSyntax access &&
-                (access.Expression.GetLastToken().ValueText == nameof(Lynx) &&
-                    access.Name.Identifier.ValueText is nameof(Lynx.Id) or nameof(Lynx.Console) ||
-                 access.Expression.GetLastToken().ValueText == nameof(LynxArt) &&
-                    access.Name.Identifier.ValueText == nameof(LynxArt.ModeId));
     }
 
     // Remove a pair as soon as either direction goes away.

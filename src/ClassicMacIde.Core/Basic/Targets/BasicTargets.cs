@@ -81,7 +81,6 @@ public static class BasicTargets
         ["dos-desktop"] = "RetroBASIC programs are not yet programs of the DOS desktop; build them for MS-DOS.",
         ["amiga-desktop"] = "RetroBASIC programs are not yet programs of Amiga Panels; build them for the Amiga.",
         ["trs80"] = "RetroBASIC has no TRS-80 console yet.",
-        ["nes"] = "RetroBASIC has no NES console yet, and the NES has no keyboard.",
         ["sorcerer"] = "RetroBASIC has no Exidy Sorcerer console yet.",
         ["sms"] = "RetroBASIC has no Master System console yet, and the Master System has no keyboard.",
         ["gamegear"] = "RetroBASIC has no Game Gear console yet, and the Game Gear has no keyboard.",
