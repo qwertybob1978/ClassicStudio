@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Mac;
@@ -169,64 +170,62 @@ internal static class ClassicMacGraphicsCatalog
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(context);
             var suffix = Suffix(context);
-            source.AppendLine($"static pascal void DrawGraphic{suffix}(DialogPtr dialog, short item)");
-            source.AppendLine("{");
-            source.AppendLine("    short itemType;");
-            source.AppendLine("    Handle itemHandle;");
-            source.AppendLine("    Rect bounds;");
-            source.AppendLine("    GrafPtr previousPort;");
+            var colorDeclarations = new CodeWriter(Environment.NewLine);
             if (context.Profile.ColorMode == DisplayColorMode.Color)
             {
                 var drawColor = ClassicMacRgbColor.Parse(
                     context.Control.Properties.GetValueOrDefault("color") ?? "#000000");
-                source.AppendLine(
+                colorDeclarations.AppendInvariantLine(
                     $"    RGBColor drawColor{suffix} = {{ 0x{drawColor.Red16:X4}, 0x{drawColor.Green16:X4}, 0x{drawColor.Blue16:X4} }};");
                 if (fill == GraphicFill.Dithered)
                 {
                     var backgroundColor = ClassicMacRgbColor.Parse(
                         context.Control.Properties.GetValueOrDefault("backgroundColor") ??
                             "#FFFFFF");
-                    source.AppendLine(
+                    colorDeclarations.AppendInvariantLine(
                         $"    RGBColor backgroundColor{suffix} = {{ 0x{backgroundColor.Red16:X4}, 0x{backgroundColor.Green16:X4}, 0x{backgroundColor.Blue16:X4} }};");
                 }
             }
-            source.AppendLine("    GetDialogItem(dialog, item, &itemType, &itemHandle, &bounds);");
-            source.AppendLine("    (void)itemType;");
-            source.AppendLine("    (void)itemHandle;");
-            source.AppendLine("    GetPort(&previousPort);");
-            source.AppendLine("    SetPort((GrafPtr)dialog);");
-            source.AppendLine("    PenNormal();");
+
+            var colorSetup = new CodeWriter(Environment.NewLine);
             if (context.Profile.ColorMode == DisplayColorMode.Color)
             {
-                source.AppendLine($"    RGBForeColor(&drawColor{suffix});");
+                colorSetup.AppendInvariantLine($"    RGBForeColor(&drawColor{suffix});");
                 if (fill == GraphicFill.Dithered)
                 {
-                    source.AppendLine($"    RGBBackColor(&backgroundColor{suffix});");
+                    colorSetup.AppendInvariantLine($"    RGBBackColor(&backgroundColor{suffix});");
                 }
             }
             else
             {
-                source.AppendLine("    ForeColor(blackColor);");
+                colorSetup.AppendLine("    ForeColor(blackColor);");
             }
-            source.AppendLine("    bounds.left++;");
-            source.AppendLine("    bounds.top++;");
-            source.AppendLine("    bounds.right--;");
-            source.AppendLine("    bounds.bottom--;");
-            source.AppendLine("    if (bounds.right > bounds.left && bounds.bottom > bounds.top)");
-            source.AppendLine("    {");
-            AppendDrawCall(source, context);
-            source.AppendLine("    }");
+
+            var draw = new CodeWriter(Environment.NewLine);
+            AppendDrawCall(draw, context);
+
+            var colorReset = new CodeWriter(Environment.NewLine);
             if (context.Profile.ColorMode == DisplayColorMode.Color)
             {
-                source.AppendLine("    ForeColor(blackColor);");
+                colorReset.AppendLine("    ForeColor(blackColor);");
                 if (fill == GraphicFill.Dithered)
                 {
-                    source.AppendLine("    BackColor(whiteColor);");
+                    colorReset.AppendLine("    BackColor(whiteColor);");
                 }
             }
-            source.AppendLine("    SetPort(previousPort);");
-            source.AppendLine("}");
-            source.AppendLine();
+
+            const string resourceName = "ClassicMacIde.Mac.Runtime.mac_form_graphic.c";
+            using var stream = EmbeddedSource.Open(typeof(ClassicMacGraphicsCatalog).Assembly, resourceName);
+            using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
+            source.Append(StrictTemplate.Render(resourceName, reader.ReadToEnd().ReplaceLineEndings(Environment.NewLine),
+                new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    ["ITEM"] = suffix,
+                    ["COLOR_DECLARATIONS"] = colorDeclarations.ToString(),
+                    ["COLOR_SETUP"] = colorSetup.ToString(),
+                    ["DRAW"] = draw.ToString(),
+                    ["COLOR_RESET"] = colorReset.ToString(),
+                }));
         }
 
         public override void AppendInitialization(
@@ -248,7 +247,7 @@ internal static class ClassicMacGraphicsCatalog
         }
 
         private void AppendDrawCall(
-            StringBuilder source,
+            CodeWriter source,
             MacWidgetCodeGenerationContext context)
         {
             var function = shape switch

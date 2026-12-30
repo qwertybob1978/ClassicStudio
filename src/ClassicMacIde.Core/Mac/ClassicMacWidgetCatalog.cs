@@ -1,6 +1,7 @@
-using System.Text;
 using System.Globalization;
+using System.Text;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Mac;
 
@@ -233,8 +234,10 @@ public static class ClassicMacWidgetCatalog
         {
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(context);
-            source.AppendLine(
+            var writer = new CodeWriter(Environment.NewLine);
+            writer.AppendLine(
                 $"        {{ {context.Y}, {context.X}, {context.Y + context.Height}, {context.X + context.Width} }}, UserItem {{ enabled }}{(context.IsLastItem ? string.Empty : ";")}");
+            source.Append(writer.ToString());
         }
 
         public override void AppendDeclarations(
@@ -244,40 +247,18 @@ public static class ClassicMacWidgetCatalog
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(context);
             var suffix = context.ItemNumber.ToString(CultureInfo.InvariantCulture);
-            source.AppendLine(
+            var writer = new CodeWriter(Environment.NewLine);
+            writer.AppendLine(
                 $"static short gProgressValue{suffix} = {ParseValue(context.Control.Properties)};");
-            source.AppendLine(
-                $"static pascal void DrawProgressBar{suffix}(DialogPtr dialog, short item)");
-            source.AppendLine("{");
-            source.AppendLine("    short itemType;");
-            source.AppendLine("    Handle itemHandle;");
-            source.AppendLine("    Rect bounds;");
-            source.AppendLine("    Rect fillBounds;");
-            source.AppendLine("    GrafPtr previousPort;");
-            source.AppendLine("    GetDialogItem(dialog, item, &itemType, &itemHandle, &bounds);");
-            source.AppendLine("    (void)itemType;");
-            source.AppendLine("    (void)itemHandle;");
-            source.AppendLine("    GetPort(&previousPort);");
-            source.AppendLine("    SetPort((GrafPtr)dialog);");
-            source.AppendLine("    PenNormal();");
-            source.AppendLine("    ForeColor(blackColor);");
-            source.AppendLine("    EraseRect(&bounds);");
-            source.AppendLine("    FrameRect(&bounds);");
-            source.AppendLine("    fillBounds = bounds;");
-            source.AppendLine("    fillBounds.left++;");
-            source.AppendLine("    fillBounds.top++;");
-            source.AppendLine("    fillBounds.right--;");
-            source.AppendLine("    fillBounds.bottom--;");
-            source.AppendLine("    if (fillBounds.right > fillBounds.left && fillBounds.bottom > fillBounds.top)");
-            source.AppendLine("    {");
-            source.AppendLine(
-                $"        fillBounds.right = (short)(fillBounds.left + (long)(fillBounds.right - fillBounds.left) * gProgressValue{suffix} / 100);");
-            source.AppendLine("        if (fillBounds.right > fillBounds.left)");
-            source.AppendLine("            PaintRect(&fillBounds);");
-            source.AppendLine("    }");
-            source.AppendLine("    SetPort(previousPort);");
-            source.AppendLine("}");
-            source.AppendLine();
+            source.Append(writer.ToString());
+            const string resourceName = "ClassicMacIde.Mac.Runtime.mac_form_progress.c";
+            using var stream = EmbeddedSource.Open(typeof(ClassicMacWidgetCatalog).Assembly, resourceName);
+            using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
+            source.Append(StrictTemplate.Render(resourceName, reader.ReadToEnd().ReplaceLineEndings(Environment.NewLine),
+                new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    ["ITEM"] = suffix,
+                }));
         }
 
         public override void AppendInitialization(
@@ -285,17 +266,19 @@ public static class ClassicMacWidgetCatalog
             MacWidgetCodeGenerationContext context)
         {
             var suffix = context.ItemNumber.ToString(CultureInfo.InvariantCulture);
-            source.AppendLine("    {");
-            source.AppendLine("        short itemType;");
-            source.AppendLine("        Handle itemHandle;");
-            source.AppendLine("        Rect itemBounds;");
-            source.AppendLine(
+            var writer = new CodeWriter(Environment.NewLine);
+            writer.AppendLine("    {");
+            writer.AppendLine("        short itemType;");
+            writer.AppendLine("        Handle itemHandle;");
+            writer.AppendLine("        Rect itemBounds;");
+            writer.AppendLine(
                 $"        GetDialogItem(dialog, {context.ItemNumber}, &itemType, &itemHandle, &itemBounds);");
-            source.AppendLine(
+            writer.AppendLine(
                 $"        SetDialogItem(dialog, {context.ItemNumber}, itemType, (Handle)DrawProgressBar{suffix}, &itemBounds);");
-            source.AppendLine(
+            writer.AppendLine(
                 $"        DrawProgressBar{suffix}(dialog, {context.ItemNumber});");
-            source.AppendLine("    }");
+            writer.AppendLine("    }");
+            source.Append(writer.ToString());
         }
 
         public override void AppendControlValueGetter(
@@ -303,8 +286,10 @@ public static class ClassicMacWidgetCatalog
             MacWidgetCodeGenerationContext context)
         {
             var suffix = context.ItemNumber.ToString(CultureInfo.InvariantCulture);
-            source.AppendLine($"    *value = gProgressValue{suffix};");
-            source.AppendLine("    return noErr;");
+            var writer = new CodeWriter(Environment.NewLine);
+            writer.AppendLine($"    *value = gProgressValue{suffix};");
+            writer.AppendLine("    return noErr;");
+            source.Append(writer.ToString());
         }
 
         public override void AppendControlValueSetter(
@@ -312,10 +297,12 @@ public static class ClassicMacWidgetCatalog
             MacWidgetCodeGenerationContext context)
         {
             var suffix = context.ItemNumber.ToString(CultureInfo.InvariantCulture);
-            source.AppendLine("    if (value < 0 || value > 100) return paramErr;");
-            source.AppendLine($"    gProgressValue{suffix} = value;");
-            source.AppendLine($"    DrawProgressBar{suffix}(dialog, item);");
-            source.AppendLine("    return noErr;");
+            var writer = new CodeWriter(Environment.NewLine);
+            writer.AppendLine("    if (value < 0 || value > 100) return paramErr;");
+            writer.AppendLine($"    gProgressValue{suffix} = value;");
+            writer.AppendLine($"    DrawProgressBar{suffix}(dialog, item);");
+            writer.AppendLine("    return noErr;");
+            source.Append(writer.ToString());
         }
 
         public override void AppendControlBoundsSetter(
@@ -323,7 +310,9 @@ public static class ClassicMacWidgetCatalog
             MacWidgetCodeGenerationContext context)
         {
             var suffix = context.ItemNumber.ToString(CultureInfo.InvariantCulture);
-            source.AppendLine($"            DrawProgressBar{suffix}(dialog, item);");
+            var writer = new CodeWriter(Environment.NewLine);
+            writer.AppendLine($"            DrawProgressBar{suffix}(dialog, item);");
+            source.Append(writer.ToString());
         }
 
         private static int ParseValue(IReadOnlyDictionary<string, string> properties) =>
@@ -428,26 +417,13 @@ public static class ClassicMacWidgetCatalog
             switch (kind)
             {
                 case ItemKind.EditText:
-                    source.AppendLine("                    if (gTestSession)");
-                    source.AppendLine("                    {");
-                    source.AppendLine("                        Str255 testValue;");
-                    source.AppendLine("                        Handle textItem;");
-                    source.AppendLine("                        const char *testText = \"Widget Test\";");
-                    source.AppendLine("                        short textLength = (short)strlen(testText);");
-                    source.AppendLine(
+                    var textItem = new CodeWriter(Environment.NewLine);
+                    textItem.AppendInvariantLine(
                         $"                        textItem = DesignerDialogItem(gDesignerDialog, {context.ItemNumber});");
-                    source.AppendLine("                        testValue[0] = (unsigned char)textLength;");
-                    source.AppendLine(
-                        "                        memcpy(&testValue[1], testText, (size_t)textLength);");
-                    source.AppendLine(
-                        "                        SetDialogItemText(textItem, testValue);");
-                    source.AppendLine(
-                        "                        GetDialogItemText(textItem, testValue);");
-                    source.AppendLine(
-                        "                        if (testValue[0] != (unsigned char)textLength || memcmp(&testValue[1], testText, (size_t)textLength) != 0)");
-                    source.AppendLine(
-                        "                            BridgeWriteError(\"EDIT_TEXT\", \"Edit field value did not round-trip\");");
-                    source.AppendLine("                    }");
+                    source.Append(RenderDitlRuntime("mac_form_edit_text_test.c", new Dictionary<string, string>(StringComparer.Ordinal)
+                    {
+                        ["TEXT_ITEM"] = textItem.ToString(),
+                    }));
                     break;
                 case ItemKind.CheckBox:
                     source.AppendLine("    {");
@@ -780,25 +756,23 @@ public static class ClassicMacWidgetCatalog
         {
             var items = ReadLines(context.Control.Properties.GetValueOrDefault("items"));
             source.AppendLine($"    Rect listView{suffix} = {{ {context.Y}, {context.X}, {context.Y + context.Height}, {context.X + context.Width} }};");
-            source.AppendLine($"    Rect listData{suffix} = {{ 0, 0, 0, 1 }};");
-            source.AppendLine($"    Point cellSize{suffix};");
-            source.AppendLine($"    cellSize{suffix}.h = {Math.Max(1, context.Width - 2)};");
-            source.AppendLine($"    cellSize{suffix}.v = 16;");
-            source.AppendLine(
-                $"    gList{suffix} = LNew(&listView{suffix}, &listData{suffix}, cellSize{suffix}, 0, (WindowPtr)dialog, true, false, false, true);");
-            source.AppendLine($"    if (gList{suffix} != NULL)");
-            source.AppendLine("    {");
-            source.AppendLine($"        Cell listCell{suffix};");
-            source.AppendLine($"        listCell{suffix}.h = 0;");
-            source.AppendLine($"        LAddRow({items.Count}, 0, gList{suffix});");
+            var width = new CodeWriter(Environment.NewLine);
+            width.AppendInvariantLine($"    cellSize{suffix}.h = {Math.Max(1, context.Width - 2)};");
+            var rows = new CodeWriter(Environment.NewLine);
+            rows.AppendInvariantLine($"        LAddRow({items.Count}, 0, gList{suffix});");
             for (var index = 0; index < items.Count; index++)
             {
                 var escapedItem = EscapeCString(items[index]);
-                source.AppendLine($"        listCell{suffix}.v = {index};");
-                source.AppendLine(
+                rows.AppendInvariantLine($"        listCell{suffix}.v = {index};");
+                rows.AppendInvariantLine(
                     $"        LSetCell(\"{escapedItem}\", {Encoding.ASCII.GetByteCount(items[index])}, listCell{suffix}, gList{suffix});");
             }
-            source.AppendLine("    }");
+            source.Append(RenderDitlRuntime("mac_form_list_init.c", new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["ITEM"] = suffix,
+                ["CELL_WIDTH"] = width.ToString(),
+                ["ROWS"] = rows.ToString(),
+            }));
         }
 
         private static void AppendScrollbarInitialization(
@@ -845,6 +819,14 @@ public static class ClassicMacWidgetCatalog
             {
                 source.AppendLine("                    }");
             }
+        }
+
+        private static string RenderDitlRuntime(string name, Dictionary<string, string> slots)
+        {
+            var resourceName = "ClassicMacIde.Mac.Runtime." + name;
+            using var stream = EmbeddedSource.Open(typeof(ClassicMacWidgetCatalog).Assembly, resourceName);
+            using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
+            return StrictTemplate.Render(resourceName, reader.ReadToEnd().ReplaceLineEndings(Environment.NewLine), slots);
         }
 
         private static int MenuResourceId(MacWidgetCodeGenerationContext context) =>

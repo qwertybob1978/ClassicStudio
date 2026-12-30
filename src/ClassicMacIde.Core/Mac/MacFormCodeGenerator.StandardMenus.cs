@@ -1,5 +1,6 @@
 using System.Text;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Mac;
 
@@ -158,131 +159,100 @@ public static partial class MacFormCodeGenerator
         IReadOnlyList<DesignerNonVisualComponent> components,
         DesignerNonVisualComponentRegistry componentRegistry)
     {
+        var writer = new CodeWriter(Environment.NewLine);
         var standard = GetStandardMenus(components);
         if (standard is not null && StandardMenuFlag(standard, "editMenu"))
         {
-            source.AppendLine("/* Applies an Edit menu command (3 Cut, 4 Copy, 5 Paste, 6 Clear) to the dialog's active text field. */");
-            source.AppendLine("static void MacStudioDialogCopy(TEHandle text)");
-            source.AppendLine("{");
-            source.AppendLine("    long start = (*text)->selStart;");
-            source.AppendLine("    long end = (*text)->selEnd;");
-            source.AppendLine("    if (end <= start)");
-            source.AppendLine("        return;");
-            source.AppendLine("    HLock((*text)->hText);");
-            source.AppendLine("    if (ZeroScrap() == noErr)");
-            source.AppendLine("        PutScrap(end - start, 'TEXT', *(*text)->hText + start);");
-            source.AppendLine("    HUnlock((*text)->hText);");
-            source.AppendLine("}");
-            source.AppendLine();
-            source.AppendLine("static void MacStudioDialogEdit(DialogPtr dialog, short command)");
-            source.AppendLine("{");
-            source.AppendLine("    TEHandle text = ((DialogPeek)dialog)->textH;");
-            source.AppendLine("    if (text == NULL)");
-            source.AppendLine("        return;");
-            source.AppendLine("    switch (command)");
-            source.AppendLine("    {");
-            source.AppendLine("        case 3:");
-            source.AppendLine("            MacStudioDialogCopy(text);");
-            source.AppendLine("            TEDelete(text);");
-            source.AppendLine("            break;");
-            source.AppendLine("        case 4:");
-            source.AppendLine("            MacStudioDialogCopy(text);");
-            source.AppendLine("            break;");
-            source.AppendLine("        case 5:");
-            source.AppendLine("        {");
-            source.AppendLine("            long offset;");
-            source.AppendLine("            Handle scrap = NewHandle(0);");
-            source.AppendLine("            long length;");
-            source.AppendLine("            if (scrap == NULL)");
-            source.AppendLine("                break;");
-            source.AppendLine("            length = GetScrap(scrap, 'TEXT', &offset);");
-            source.AppendLine("            if (length > 0)");
-            source.AppendLine("            {");
-            source.AppendLine("                HLock(scrap);");
-            source.AppendLine("                TEDelete(text);");
-            source.AppendLine("                TEInsert(*scrap, length, text);");
-            source.AppendLine("                HUnlock(scrap);");
-            source.AppendLine("            }");
-            source.AppendLine("            DisposeHandle(scrap);");
-            source.AppendLine("            break;");
-            source.AppendLine("        }");
-            source.AppendLine("        case 6:");
-            source.AppendLine("            TEDelete(text);");
-            source.AppendLine("            break;");
-            source.AppendLine("        default:");
-            source.AppendLine("            break;");
-            source.AppendLine("    }");
-            source.AppendLine("}");
-            source.AppendLine();
+            writer.Append(ReadMacRuntime("mac_form_menu_edit.c").ReplaceLineEndings(Environment.NewLine));
         }
-        source.AppendLine(
+        writer.AppendLine(
             "static int HandleDesignerMenuChoice(DialogPtr dialog, short menuId, short menuItem, int *formRunning)");
-        source.AppendLine("{");
-        source.AppendLine("    (void)dialog;");
-        source.AppendLine("    (void)menuItem;");
-        source.AppendLine("    (void)formRunning;");
-        source.AppendLine("    switch (menuId)");
-        source.AppendLine("    {");
+        writer.AppendLine("{");
+        writer.AppendLine("    (void)dialog;");
+        writer.AppendLine("    (void)menuItem;");
+        writer.AppendLine("    (void)formRunning;");
+        writer.AppendLine("    switch (menuId)");
+        writer.AppendLine("    {");
         if (standard is not null)
         {
-            var aboutMessage = EscapeCString(StandardMenuText(standard, "aboutMessage", "About."));
-            source.AppendLine($"        case {AppleMenuId}:");
+            AppendStandardMenuChoices(writer, standard);
+        }
+
+        AppendCustomMenuChoices(writer, components, componentRegistry);
+
+        writer.AppendLine("        default:");
+        writer.AppendLine("            return 0;");
+        writer.AppendLine("    }");
+        writer.AppendLine("}");
+        writer.AppendLine();
+        source.Append(writer.ToString());
+    }
+
+    private static void AppendStandardMenuChoices(CodeWriter source, DesignerNonVisualComponent standard)
+    {
+        var aboutMessage = EscapeCString(StandardMenuText(standard, "aboutMessage", "About."));
+        source.AppendInvariantLine($"        case {AppleMenuId}:");
+        source.AppendLine("            if (menuItem == 1)");
+        source.AppendLine("            {");
+        source.AppendLine("                if (!gTestSession)");
+        source.AppendLine("                {");
+        source.AppendInvariantLine($"                    ParamText(\"\\p{aboutMessage}\", \"\\p\", \"\\p\", \"\\p\");");
+        source.AppendInvariantLine($"                    NoteAlert({AboutAlertId}, NULL);");
+        source.AppendLine("                }");
+        source.AppendLine("                return 1;");
+        source.AppendLine("            }");
+        source.AppendLine("            if (menuItem > 2 && !gTestSession)");
+        source.AppendLine("            {");
+        source.AppendLine("                Str255 accessoryName;");
+        source.AppendInvariantLine($"                GetMenuItemText(GetMenuHandle({AppleMenuId}), menuItem, accessoryName);");
+        source.AppendLine("                OpenDeskAcc(accessoryName);");
+        source.AppendLine("                return 1;");
+        source.AppendLine("            }");
+        source.AppendLine("            return 0;");
+        if (StandardMenuFlag(standard, "fileMenu"))
+        {
+            source.AppendInvariantLine($"        case {FileMenuId}:");
             source.AppendLine("            if (menuItem == 1)");
             source.AppendLine("            {");
-            source.AppendLine("                if (!gTestSession)");
-            source.AppendLine("                {");
-            source.AppendLine($"                    ParamText(\"\\p{aboutMessage}\", \"\\p\", \"\\p\", \"\\p\");");
-            source.AppendLine($"                    NoteAlert({AboutAlertId}, NULL);");
-            source.AppendLine("                }");
-            source.AppendLine("                return 1;");
-            source.AppendLine("            }");
-            source.AppendLine("            if (menuItem > 2 && !gTestSession)");
-            source.AppendLine("            {");
-            source.AppendLine("                Str255 accessoryName;");
-            source.AppendLine($"                GetMenuItemText(GetMenuHandle({AppleMenuId}), menuItem, accessoryName);");
-            source.AppendLine("                OpenDeskAcc(accessoryName);");
+            source.AppendLine("                *formRunning = 0;");
             source.AppendLine("                return 1;");
             source.AppendLine("            }");
             source.AppendLine("            return 0;");
-            if (StandardMenuFlag(standard, "fileMenu"))
-            {
-                source.AppendLine($"        case {FileMenuId}:");
-                source.AppendLine("            if (menuItem == 1)");
-                source.AppendLine("            {");
-                source.AppendLine("                *formRunning = 0;");
-                source.AppendLine("                return 1;");
-                source.AppendLine("            }");
-                source.AppendLine("            return 0;");
-            }
-
-            if (StandardMenuFlag(standard, "editMenu"))
-            {
-                source.AppendLine($"        case {EditMenuId}:");
-                source.AppendLine("            if (!gTestSession && SystemEdit(menuItem - 1))");
-                source.AppendLine("                return 1;");
-                source.AppendLine("            switch (menuItem)");
-                source.AppendLine("            {");
-                source.AppendLine("                case 3:");
-                source.AppendLine("                    MacStudioDialogEdit(dialog, 3);");
-                source.AppendLine("                    return 1;");
-                source.AppendLine("                case 4:");
-                source.AppendLine("                    MacStudioDialogEdit(dialog, 4);");
-                source.AppendLine("                    return 1;");
-                source.AppendLine("                case 5:");
-                source.AppendLine("                    MacStudioDialogEdit(dialog, 5);");
-                source.AppendLine("                    return 1;");
-                source.AppendLine("                case 6:");
-                source.AppendLine("                    MacStudioDialogEdit(dialog, 6);");
-                source.AppendLine("                    return 1;");
-                source.AppendLine("                default:");
-                source.AppendLine("                    return 0;");
-                source.AppendLine("            }");
-            }
         }
 
+        if (StandardMenuFlag(standard, "editMenu"))
+        {
+            source.AppendInvariantLine($"        case {EditMenuId}:");
+            source.AppendLine("            if (!gTestSession && SystemEdit(menuItem - 1))");
+            source.AppendLine("                return 1;");
+            source.AppendLine("            switch (menuItem)");
+            source.AppendLine("            {");
+            source.AppendLine("                case 3:");
+            source.AppendLine("                    MacStudioDialogEdit(dialog, 3);");
+            source.AppendLine("                    return 1;");
+            source.AppendLine("                case 4:");
+            source.AppendLine("                    MacStudioDialogEdit(dialog, 4);");
+            source.AppendLine("                    return 1;");
+            source.AppendLine("                case 5:");
+            source.AppendLine("                    MacStudioDialogEdit(dialog, 5);");
+            source.AppendLine("                    return 1;");
+            source.AppendLine("                case 6:");
+            source.AppendLine("                    MacStudioDialogEdit(dialog, 6);");
+            source.AppendLine("                    return 1;");
+            source.AppendLine("                default:");
+            source.AppendLine("                    return 0;");
+            source.AppendLine("            }");
+        }
+    }
+
+    private static void AppendCustomMenuChoices(
+        CodeWriter source,
+        IReadOnlyList<DesignerNonVisualComponent> components,
+        DesignerNonVisualComponentRegistry componentRegistry)
+    {
         foreach (var menu in GetGeneratedMenus(components))
         {
-            source.AppendLine($"        case {menu.ResourceId}:");
+            source.AppendInvariantLine($"        case {menu.ResourceId}:");
             source.AppendLine("            switch (menuItem)");
             source.AppendLine("            {");
             foreach (var (component, componentIndex, itemIndex) in menu.Items.Select(
@@ -301,8 +271,8 @@ public static partial class MacFormCodeGenerator
                     continue;
                 }
 
-                source.AppendLine($"                case {itemIndex}:");
-                source.AppendLine(
+                source.AppendInvariantLine($"                case {itemIndex}:");
+                source.AppendInvariantLine(
                     $"                    DispatchNonVisualComponentEvent(dialog, {componentIndex}, {clickEventIndex + 1});");
                 source.AppendLine("                    return 1;");
             }
@@ -311,11 +281,5 @@ public static partial class MacFormCodeGenerator
             source.AppendLine("                    return 0;");
             source.AppendLine("            }");
         }
-
-        source.AppendLine("        default:");
-        source.AppendLine("            return 0;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
     }
 }

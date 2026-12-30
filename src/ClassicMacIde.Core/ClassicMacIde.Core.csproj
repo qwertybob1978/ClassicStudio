@@ -8,6 +8,14 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="ClassicMacIde.Core.Tests" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_graphic.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_graphic.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_edit_text_test.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_edit_text_test.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_list_init.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_list_init.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_progress.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_progress.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_timer.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_timer.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_preferences.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_preferences.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_alert.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_alert.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_menu_edit.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_menu_edit.c" />
     <EmbeddedResource Include="Mac/Runtime/mac_form_serial.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_serial.c" />
     <EmbeddedResource Include="Mac/Runtime/mac_form_file.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_file.c" />
     <EmbeddedResource Include="Mac/Runtime/mac_form_protocol.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_protocol.c" />

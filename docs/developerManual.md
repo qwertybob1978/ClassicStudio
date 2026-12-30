@@ -103,6 +103,36 @@ error event number to both callbacks.
 ending, fills per-port configuration and switch cases, and inserts the registered error event number.
 The surrounding form emitter still controls runtime declarations, polling, and cleanup.
 
+The Standard Menus emitter loads `Mac/Runtime/mac_form_menu_edit.c` only when the Edit menu is enabled.
+It emits that LF resource using the host line ending before the menu choice handler. Standard and
+custom choice emission follow the existing menu order.
+
+`MacEmitterRawSnapshotTests` uses `CMS_GEN_RAW` for the standard and custom menu cases. Apply the test
+file to the pre-refactor code to record a baseline, then reuse the record directory on the same host.
+
+`Mac/Runtime/mac_form_alert.c` supplies the alert function body. The emitter binds the generated
+identifier, escaped message and Toolbox call. The alert cases in `MacEmitterRawSnapshotTests` cover
+Caution, Note and Stop alerts, both button layouts and escaped message text.
+
+`Mac/Runtime/mac_form_preferences.c` contains the Preferences file lookup, load and save code. The emitter
+binds the component identifier and file name after applying the host line ending. C# generates the
+type-specific default assignments and struct fields.
+
+`Mac/Runtime/mac_form_timer.c` contains the timer start, stop and interval operations. The emitter binds the
+component ID and state index using the host line ending. State initialization and event polling remain at
+their existing points in the form.
+
+`Mac/Runtime/mac_form_progress.c` supplies the QuickDraw progress bar callback. The emitter binds the
+dialog item number and preserves the generated initial value and callback registration.
+
+The DITL widget emitter embeds `mac_form_list_init.c` for Toolbox list setup and `mac_form_edit_text_test.c`
+for the automated editable-text round trip. Their slots retain the dialog item lookup and list row emission,
+including the existing C escaping and ASCII byte counts.
+
+`Mac/Runtime/mac_form_graphic.c` holds the shared QuickDraw callback. The emitter binds color declarations,
+setup and reset, and the draw call selected for the shape and fill. Raw cases cover monochrome and color
+profiles with a line, rectangle, solid oval and dithered arc.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers
