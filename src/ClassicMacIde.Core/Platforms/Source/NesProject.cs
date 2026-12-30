@@ -91,17 +91,6 @@ internal static class NesProject
     /// <summary>Lines of the shared sources that name keys, with what the NES edition shows instead.</summary>
     internal static (string File, string From, string To)[] Texts(string game) => game switch
     {
-        PortableGameTemplate.FlipId =>
-        [
-            ("main.c", "1 PLAY EASY COMPUTER", "PRESS START TO PLAY THE"),
-            ("main.c", "2 PLAY MEDIUM COMPUTER", "COMPUTER."),
-            ("main.c", "3 PLAY HARD COMPUTER", ""),
-            ("main.c", "P TWO PLAYERS", ""),
-            ("main.c", "H HINTS ON/OFF   Q QUIT", "B HINTS ON/OFF   SELECT MENU"),
-            ("main.c", "WASD MOVE  SPACE PLAY  H HINTS", "PAD MOVE  A PLAY  B HINTS"),
-            ("main.c", "M MENU  Q QUIT", "SELECT MENU"),
-            ("main.c", "N START: %s", "OPENING: %s"),
-        ],
         PortableGameTemplate.TwentyOneId =>
         [
             ("main.c", "SPACE SIT DOWN AND DEAL", "A SIT DOWN AND DEAL"),

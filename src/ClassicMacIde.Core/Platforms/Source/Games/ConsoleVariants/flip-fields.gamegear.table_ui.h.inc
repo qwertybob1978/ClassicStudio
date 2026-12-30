@@ -1,0 +1,3 @@
+/* CMS_VARIANT UI_COLS */
+#define UI_COLS 20
+/* CMS_END_VARIANT */

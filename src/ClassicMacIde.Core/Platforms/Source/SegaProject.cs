@@ -88,17 +88,6 @@ internal static partial class SegaProject
     /// <summary>Lines of the shared sources that name keys, with what the Master System edition shows instead.</summary>
     private static (string File, string From, string To)[] Texts(string game) => game switch
     {
-        PortableGameTemplate.FlipId =>
-        [
-            ("main.c", "1 PLAY EASY COMPUTER", "PRESS PAUSE TO PLAY THE"),
-            ("main.c", "2 PLAY MEDIUM COMPUTER", "COMPUTER."),
-            ("main.c", "3 PLAY HARD COMPUTER", ""),
-            ("main.c", "P TWO PLAYERS", ""),
-            ("main.c", "H HINTS ON/OFF   Q QUIT", "2 HINTS ON/OFF  1+PAUSE MENU"),
-            ("main.c", "WASD MOVE  SPACE PLAY  H HINTS", "PAD MOVE  1 PLAY  2 HINTS"),
-            ("main.c", "M MENU  Q QUIT", "1+PAUSE MENU"),
-            ("main.c", "N START: %s", "OPENING: %s"),
-        ],
         PortableGameTemplate.TwentyOneId =>
         [
             ("main.c", "SPACE SIT DOWN AND DEAL", "1 SIT DOWN AND DEAL"),

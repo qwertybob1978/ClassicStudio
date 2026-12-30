@@ -8,7 +8,6 @@ internal static partial class SegaProject
 {
     private static (string File, string From, string To)[] GameGearLayout(string game) => game switch
     {
-        PortableGameTemplate.FlipId => FlipLayout,
         PortableGameTemplate.TwentyOneId => TwentyOneLayout,
         PortableGameTemplate.ReelsId => ReelsLayout,
         _ => [],
@@ -16,68 +15,6 @@ internal static partial class SegaProject
 
     // The 9 x 7 board of 16 x 16 cells fills 18 x 14 tiles.
     // The 8 x 8 board of 16 x 16 squares fills 16 x 16 tiles.
-    private static readonly (string File, string From, string To)[] FlipLayout =
-    [
-        ("table_ui.h", "#define UI_COLS 32", "#define UI_COLS 20"),
-        ("main.c", """
-            #define BOARD_ROW 4
-            #define NOTICE_ROW 20
-            #define HELP_ROW 21
-            #define RESULT_ROW 23
-            """, """
-            #define BOARD_ROW 1
-            #define NOTICE_ROW 17
-            """),
-        ("main.c", "art_cell2x((unsigned char)(8 + 2 * (cell % FLIP_N))", "art_cell2x((unsigned char)(2 + 2 * (cell % FLIP_N))"),
-        ("main.c", """
-                ui_line(0, 2, UI_WHITE, "TRAP YOUR RIVAL'S DISCS BETWEEN");
-                ui_line(0, 3, UI_WHITE, "TWO OF YOURS AND FLIP THEM.");
-                ui_line(0, 4, UI_WHITE, "MOST DISCS WHEN THE BOARD IS");
-                ui_line(0, 5, UI_WHITE, "FULL WINS. YOU PLAY DARK (X).");
-                ui_line(0, 7, UI_GREEN, "1 PLAY EASY COMPUTER");
-                ui_line(0, 8, UI_GREEN, "2 PLAY MEDIUM COMPUTER");
-                ui_line(0, 9, UI_GREEN, "3 PLAY HARD COMPUTER");
-                ui_line(0, 10, UI_GREEN, "P TWO PLAYERS");
-                sprintf(text, "N START: %s", flip_names[start_index]);
-                ui_line(0, 12, UI_CYAN, text);
-                ui_line(0, 14, UI_GREY, "H HINTS ON/OFF   Q QUIT");
-                ui_line(0, 15, UI_GREY, hints ? "HINTS ARE ON" : "HINTS ARE OFF");
-            """, """
-                ui_line(0, 2, UI_WHITE, "TRAP YOUR RIVAL'S");
-                ui_line(0, 3, UI_WHITE, "DISCS BETWEEN TWO");
-                ui_line(0, 4, UI_WHITE, "OF YOURS. MOST");
-                ui_line(0, 5, UI_WHITE, "DISCS WINS. YOU X.");
-                ui_line(0, 7, UI_GREEN, "START: PLAY");
-                ui_line(0, 9, UI_GREY, "2  HINTS ON/OFF");
-                sprintf(text, "OPENING %s", flip_names[start_index]);
-                ui_line(0, 11, UI_CYAN, text);
-                ui_line(0, 13, UI_GREY, hints ? "HINTS ARE ON" : "HINTS ARE OFF");
-            """),
-        ("main.c", """
-                sprintf(text, "DARK X %u   LIGHT O %u", (unsigned)flip_discs(board, FLIP_DARK), (unsigned)flip_discs(board, FLIP_LIGHT));
-                ui_line(0, 0, UI_YELLOW, "FLIP FIELDS");
-                ui_line(0, 1, UI_WHITE, text);
-                ui_line(0, 2, UI_GREEN, status_text());
-                draw_board();
-                ui_line(0, NOTICE_ROW, UI_YELLOW, notice);
-                ui_line(0, HELP_ROW, UI_GREY, "WASD MOVE  SPACE PLAY  H HINTS");
-                ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "M MENU  Q QUIT");
-                if (finished) {
-                    result_text(text);
-                    ui_line(0, RESULT_ROW, UI_YELLOW, text);
-                } else {
-                    ui_line(0, RESULT_ROW, UI_YELLOW, "");
-                }
-            """, """
-                sprintf(text, "X %u  O %u", (unsigned)flip_discs(board, FLIP_DARK), (unsigned)flip_discs(board, FLIP_LIGHT));
-                ui_line(0, 0, UI_WHITE, text);
-                draw_board();
-                if (finished) result_text(text);
-                else strcpy(text, *notice ? notice : status_text());
-                ui_line(0, NOTICE_ROW, UI_YELLOW, text);
-            """),
-    ];
-
     private static readonly (string File, string From, string To)[] TwentyOneLayout =
     [
         ("table_ui.h", "#define UI_COLS 32", "#define UI_COLS 20"),
