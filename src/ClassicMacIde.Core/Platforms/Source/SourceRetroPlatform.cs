@@ -286,42 +286,9 @@ public class SourceRetroPlatform : IDesignerPlatform
             throw new ArgumentException($"Profile '{profile.Id}' does not belong to platform '{Id}'.", nameof(profile));
         }
 
-        if (LvglForms.Includes(Id) && LvglForms.Handles(templateId))
+        if (CreateSpecialEdition(templateId, projectName, profile) is { } special)
         {
-            if (!LvglForms.Supports(Id, profile.Id))
-            {
-                throw new NotSupportedException($"'{profile.DisplayName}' has too little memory for LVGL.");
-            }
-
-            return LvglForms.CreateProject(Id, templateId, projectName, profile);
-        }
-
-        if (RiscOsWimpApps.Handles(templateId) && AcornComputers.Includes(Id))
-        {
-            var window = new MacFormProperties { Width = profile.ScreenWidth, Height = profile.ScreenHeight, ShowTitleBar = !profile.IsFullScreen };
-            return new TemplateOutput(
-                new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, window, null, Id),
-                RiscOsWimpApps.SourceFiles(Id, templateId));
-        }
-
-        if (DesktopEditions.Supports(Id) && DesktopEditions.IsWindowed(templateId))
-        {
-            return DesktopEditions.Create(this, templateId, projectName, profile);
-        }
-
-        if (templateId == AtariStPanels.TemplateId && AtariStPanels.Offers(profile.Id))
-        {
-            return AtariStPanels.CreateProject(projectName, profile);
-        }
-
-        if (Basic.BasicTemplates.Handles(templateId))
-        {
-            return Basic.BasicTemplates.Create(Id, templateId, projectName, profile);
-        }
-
-        if (WordProcessorTemplate.Handles(templateId))
-        {
-            return WordProcessorTemplate.Create(Id, templateId, projectName, profile);
+            return special;
         }
 
         var form = new MacFormProperties
@@ -503,6 +470,49 @@ public class SourceRetroPlatform : IDesignerPlatform
         }
 
         return new TemplateOutput(project, sourceFiles);
+    }
+
+    private TemplateOutput? CreateSpecialEdition(string templateId, string projectName, TargetProfile profile)
+    {
+        if (LvglForms.Includes(Id) && LvglForms.Handles(templateId))
+        {
+            if (!LvglForms.Supports(Id, profile.Id))
+            {
+                throw new NotSupportedException($"'{profile.DisplayName}' has too little memory for LVGL.");
+            }
+
+            return LvglForms.CreateProject(Id, templateId, projectName, profile);
+        }
+
+        if (RiscOsWimpApps.Handles(templateId) && AcornComputers.Includes(Id))
+        {
+            var window = new MacFormProperties { Width = profile.ScreenWidth, Height = profile.ScreenHeight, ShowTitleBar = !profile.IsFullScreen };
+            return new TemplateOutput(
+                new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, window, null, Id),
+                RiscOsWimpApps.SourceFiles(Id, templateId));
+        }
+
+        if (DesktopEditions.Supports(Id) && DesktopEditions.IsWindowed(templateId))
+        {
+            return DesktopEditions.Create(this, templateId, projectName, profile);
+        }
+
+        if (templateId == AtariStPanels.TemplateId && AtariStPanels.Offers(profile.Id))
+        {
+            return AtariStPanels.CreateProject(projectName, profile);
+        }
+
+        if (Basic.BasicTemplates.Handles(templateId))
+        {
+            return Basic.BasicTemplates.Create(Id, templateId, projectName, profile);
+        }
+
+        if (WordProcessorTemplate.Handles(templateId))
+        {
+            return WordProcessorTemplate.Create(Id, templateId, projectName, profile);
+        }
+
+        return null;
     }
 
     /// <summary>Source projects have no generated code; only a missing <c>main.c</c> is created.</summary>
