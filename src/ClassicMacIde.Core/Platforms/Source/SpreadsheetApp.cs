@@ -1,4 +1,5 @@
-using System.Reflection;
+using System.Globalization;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source;
@@ -90,12 +91,7 @@ public static class SpreadsheetApp
         }
         else
         {
-            result["ss_config.h"] = TextConfig();
-            if (result.ContainsKey("cpq_screen.c"))
-            {
-                result["ss_config.h"] = result["ss_config.h"].Replace("#define SS_CONFIG_H\r\n",
-                    "#define SS_CONFIG_H\r\n/* The Compaq Portable III and 386 plasma panel: 640 x 400 in one bit. */\r\n#define SS_COMPAQ\r\n", StringComparison.Ordinal);
-            }
+            result["ss_config.h"] = TextConfig(compaq: result.ContainsKey("cpq_screen.c"));
         }
 
         if (platformId == RetroMachines.SorcererId)
@@ -145,26 +141,31 @@ public static class SpreadsheetApp
         profile is { ScreenWidth: >= 640, ScreenHeight: >= 480 };
 
     /// <summary>The settings header of the character-cell spreadsheet (ss_config.h): only the self-test switch.</summary>
-    public static string TextConfig() =>
-        "/* Settings of the spreadsheet, written by the New Project wizard. */\r\n#ifndef SS_CONFIG_H\r\n#define SS_CONFIG_H\r\n" +
-        "/* Uncomment to save, reload and compare the example sheet at start-up and show SELFTEST PASS or FAIL. */\r\n" +
-        "/* #define SS_SELFTEST */\r\n#endif\r\n";
+    public static string TextConfig() => TextConfig(compaq: false);
+
+    private static string TextConfig(bool compaq) =>
+        RenderConfig("ss_text_config.h", compaq ? ReadConfig("ss_compaq_config.h") : string.Empty);
 
     /// <summary>The per-profile settings header of the Amiga spreadsheet (ss_config.h).</summary>
     public static string AmigaConfig(TargetProfile? profile)
     {
-        var text = "/* Per-profile settings of the Amiga spreadsheet, written by the New Project wizard. */\r\n" +
-                   "#ifndef SS_CONFIG_H\r\n#define SS_CONFIG_H\r\n";
-        if (IsAmigaHighResolution(profile))
-        {
-            text += "/* 640 x " + profile!.ScreenHeight + " interlaced: taller cells and toolbar, about twice the rows. Remove for the compact 640 x 256 screen. */\r\n" +
-                    "#define SS_HIRES_LACE\r\n#define SS_SCREEN_H " + profile.ScreenHeight + "\r\n";
-        }
-
-        text += "/* Uncomment to save, reload and compare the example sheet at start-up and show PASS or FAIL. */\r\n" +
-                "/* #define SS_SELFTEST */\r\n#endif\r\n";
-        return text;
+        var display = IsAmigaHighResolution(profile)
+            ? StrictTemplate.Render("ss_amiga_hires_config.h", ReadConfig("ss_amiga_hires_config.h"),
+                new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    ["HEIGHT"] = profile!.ScreenHeight.ToString(CultureInfo.InvariantCulture),
+                })
+            : string.Empty;
+        return RenderConfig("ss_amiga_config.h", display);
     }
+
+    private static string RenderConfig(string resource, string display) =>
+        StrictTemplate.Render(resource, ReadConfig(resource), new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["DISPLAY"] = display,
+        });
+
+    private static string ReadConfig(string name) => Read(name).ReplaceLineEndings("\r\n");
 
     private static (string, string)[] TextFiles(string terminal) =>
     [

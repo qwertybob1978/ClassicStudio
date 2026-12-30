@@ -209,6 +209,10 @@ both colour depths and both handler modes.
 The RISC OS Wimp music project shares `dosplayer.c` with the DOS tracker and loads its flat-address-space declarations
 from `Platforms/Source/RiscOs/Wimp/dosaudio.h`. Keep that header compatible with the shared sequencer when its interface changes.
 
+`SpreadsheetApp` writes `ss_config.h` from the text or Amiga header template under `Platforms/Source/Apps`. It fills
+the display slot for Compaq plasma or high-resolution Amiga profiles. The templates use LF in the repository and the
+exporter emits CRLF for every generated settings header.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers
