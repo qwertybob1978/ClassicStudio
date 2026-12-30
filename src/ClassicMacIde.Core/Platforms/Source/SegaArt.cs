@@ -1,6 +1,7 @@
 using System.Globalization;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -54,15 +55,13 @@ public static class SegaArt
             : "0x" + (mode.Quantize(color.Red) | (mode.Quantize(color.Green) << 2) | (mode.Quantize(color.Blue) << 4)).ToString("X2", CultureInfo.InvariantCulture));
         var type = gameGear ? "unsigned int" : "unsigned char";
         var layout = gameGear ? "0x0BGR, four bits each" : "00BBGGRR, two bits each";
-        return LicenseHeader.Apply(HeaderFile, $$"""
-            /* Made from {{PaletteFile}} by the build: edit the colours in the Palette editor, not here. {{layout}}. */
-            #ifndef CMS_SEGA_PALETTE_H
-            #define CMS_SEGA_PALETTE_H
-
-            static const {{type}} sega_game_palette[16] = { {{string.Join(", ", values)}} };
-
-            #endif
-
-            """.ReplaceLineEndings("\n"));
+        var source = SourceTemplate.Render("sega_palette.h", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["PALETTE_FILE"] = PaletteFile,
+            ["LAYOUT"] = layout,
+            ["TYPE"] = type,
+            ["COLORS"] = string.Join(", ", values),
+        });
+        return LicenseHeader.Apply(HeaderFile, source.ReplaceLineEndings("\n") + "\n");
     }
 }

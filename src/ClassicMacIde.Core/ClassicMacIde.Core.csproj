@@ -44,6 +44,7 @@
     <EmbeddedResource Include="Platforms/Source/Templates/RetroMachines/retro_z88dk_main.c" LogicalName="ClassicMacIde.SourceTemplates.retro_z88dk_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/RetroMachines/sorcerer_main.c" LogicalName="ClassicMacIde.SourceTemplates.sorcerer_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/RetroMachines/trs80_main.c" LogicalName="ClassicMacIde.SourceTemplates.trs80_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/Sega/sega_palette.h" LogicalName="ClassicMacIde.SourceTemplates.sega_palette.h" />
     <EmbeddedResource Include="Platforms/Source/Templates/Sega/sega_text_bank.c" LogicalName="ClassicMacIde.SourceTemplates.sega_text_bank.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/Sega/sega_text_main.c" LogicalName="ClassicMacIde.SourceTemplates.sega_text_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/SourceTemplates/amiga_game_main.c" LogicalName="ClassicMacIde.SourceTemplates.amiga_game_main.c" />
