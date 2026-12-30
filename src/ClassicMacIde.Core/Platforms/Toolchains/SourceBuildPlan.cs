@@ -135,90 +135,8 @@ public sealed record SourceBuildPlan(
                 break;
 
             case "apple2":
-                {
-                    // ProDOS file names start with a letter and have at most 15 characters.
-                    var diskName = (char.IsAsciiLetter(name[0]) ? name : "P" + name).ToUpperInvariant();
-                    diskName = diskName.Length > 15 ? diskName[..15] : diskName;
-                    var binary = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".apple");
-                    program = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".po");
-                    var template = AppleCommanderTool.LocateProDosTemplate(repositoryRoot, environment);
-                    // A program that uses the enhanced IIe features (MouseText, 80 columns) builds for apple2enh.
-                    var enhanced = sources.Any(path => File.ReadAllText(path).Contains("<apple2enh.h>", StringComparison.Ordinal));
-                    var large = graphics && Source.AppleGraphics.Is128K(profileId);
-                    var mars = large && File.Exists(Path.Combine(sourceDirectory, "mars_engine.h"));
-                    var bootFile = Path.Combine(buildDirectory, "mars.system");
-                    var linkerConfig = Path.Combine(buildDirectory, Apple128k.ConfigFileName);
-                    if (Cc65Toolchain.Locate(repositoryRoot, environment) is { } cc65)
-                    {
-                        if (large)
-                        {
-                            // Enhanced IIe with 128 KB: 65C02 library, Language Card image in a second file (GAME.LCX).
-                            files.Add(new BuildFile(linkerConfig, (mars ? MarsBoot.AppleLinker : Apple128k.LinkerConfig).ReplaceLineEndings("\n")));
-                            steps.Add(cc65.CreateBuild("apple2enh", sources, binary, projectDirectory, graphics, linkerConfig,
-                                fps, settings("RETRO_A2_AUX_SPRITES") == "1"));
-                            if (mars)
-                            {
-                                var loader = Path.Combine(buildDirectory, "mars-loader.s");
-                                files.Add(new BuildFile(loader, MarsBoot.Apple(binary)));
-                                steps.Add(MarsBoot.Assemble(cc65, projectDirectory, loader, bootFile, "0x2000"));
-                            }
-                        }
-                        else
-                        {
-                            steps.Add(cc65.CreateBuild(Cc65Toolchain.TargetFor("apple2", enhanced), sources, binary, projectDirectory, graphics, fps: fps));
-                        }
-                    }
-                    else
-                    {
-                        missing.Add("cc65 (extract it to .local-tools/cc65 or set CC65_HOME)");
-                    }
-
-                    if (AppleCommanderTool.Locate(repositoryRoot, environment) is not { } commander)
-                    {
-                        missing.Add("AppleCommander (put ac.exe in .local-tools/applecommander or set APPLECOMMANDER)");
-                    }
-                    else if (template is null)
-                    {
-                        missing.Add("a bootable ProDOS image (ProDOS_2_4_3.po in the AppleWin folder)");
-                    }
-                    else
-                    {
-                        var startup = Path.Combine(buildDirectory, "startup.bas");
-                        copies.Add(new BuildCopy(template, program));
-                        files.Add(new BuildFile(startup, $"10 PRINT CHR$(4);\"-{diskName}\"\n"));
-                        // The template disk only has room for a small program (13 KB) until its utilities are removed; a disk that
-                        // starts one program has no use for them.
-                        foreach (var utility in new[]
-                                 {
-                                 "COPYIIPLUS.8.4", "CAT.DOCTOR", "UNSHRINK", "BLOCKWARDEN", "MR.FIXIT.Y2K",
-                                 "FASTDSK", "FASTDSK.CONF", "FASTDSK.SYSTEM", "MINIBAS",
-                             })
-                        {
-                            steps.Add(new ToolCommand(commander.Executable, ["-d", program, utility], projectDirectory));
-                        }
-
-                        if (mars)
-                        {
-                            foreach (var existing in new[] { "BASIC.SYSTEM", "QUIT.SYSTEM" })
-                                steps.Add(new ToolCommand(commander.Executable, ["-d", program, existing], projectDirectory));
-                            steps.Add(new ToolCommand(commander.Executable, ["-p", program, "MARS.SYSTEM", "sys", "0x2000"],
-                                projectDirectory, StdinFile: bootFile));
-                        }
-                        else steps.AddRange(commander.CreateDiskSteps(program, binary, diskName, projectDirectory));
-                        if (large)
-                        {
-                            steps.Add(commander.CreateBinaryStep(program, binary + ".lcx", Apple128k.LanguageCardFile, projectDirectory));
-                        }
-                        // ProDOS starts the first .SYSTEM file; QUIT.SYSTEM would show the menu instead of BASIC.SYSTEM + STARTUP.
-                        if (!mars)
-                        {
-                            steps.Add(new ToolCommand(commander.Executable, ["-d", program, "QUIT.SYSTEM"], projectDirectory));
-                            steps.Add(new ToolCommand(commander.Executable, ["-bas", program, "STARTUP"], projectDirectory, StdinFile: startup));
-                        }
-                    }
-
-                    break;
-                }
+                program = PlanAppleIi(request, actions);
+                break;
 
             case "cpm-z80":
                 {
@@ -554,6 +472,110 @@ public sealed record SourceBuildPlan(
 
 
         return (program, runPath, cartridge);
+    }
+
+    private static string PlanAppleIi(BuildRequest request, BuildActions actions)
+    {
+        var profileId = request.ProfileId;
+        var name = request.Name;
+        var projectDirectory = request.ProjectDirectory;
+        var repositoryRoot = request.RepositoryRoot;
+        var sourceDirectory = request.SourceDirectory;
+        var buildDirectory = request.BuildDirectory;
+        var sources = request.Sources;
+        var graphics = request.Graphics;
+        var fps = request.Fps;
+        var environment = request.Environment;
+        var settings = request.Settings;
+        var copies = actions.Copies;
+        var files = actions.Files;
+        var steps = actions.Steps;
+        var missing = actions.Missing;
+        string program;
+
+        // ProDOS file names start with a letter and have at most 15 characters.
+        var diskName = (char.IsAsciiLetter(name[0]) ? name : "P" + name).ToUpperInvariant();
+        diskName = diskName.Length > 15 ? diskName[..15] : diskName;
+        var binary = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".apple");
+        program = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".po");
+        var template = AppleCommanderTool.LocateProDosTemplate(repositoryRoot, environment);
+        // A program that uses the enhanced IIe features (MouseText, 80 columns) builds for apple2enh.
+        var enhanced = sources.Any(path => File.ReadAllText(path).Contains("<apple2enh.h>", StringComparison.Ordinal));
+        var large = graphics && Source.AppleGraphics.Is128K(profileId);
+        var mars = large && File.Exists(Path.Combine(sourceDirectory, "mars_engine.h"));
+        var bootFile = Path.Combine(buildDirectory, "mars.system");
+        var linkerConfig = Path.Combine(buildDirectory, Apple128k.ConfigFileName);
+        if (Cc65Toolchain.Locate(repositoryRoot, environment) is { } cc65)
+        {
+            if (large)
+            {
+                // Enhanced IIe with 128 KB: 65C02 library, Language Card image in a second file (GAME.LCX).
+                files.Add(new BuildFile(linkerConfig, (mars ? MarsBoot.AppleLinker : Apple128k.LinkerConfig).ReplaceLineEndings("\n")));
+                steps.Add(cc65.CreateBuild("apple2enh", sources, binary, projectDirectory, graphics, linkerConfig,
+                    fps, settings("RETRO_A2_AUX_SPRITES") == "1"));
+                if (mars)
+                {
+                    var loader = Path.Combine(buildDirectory, "mars-loader.s");
+                    files.Add(new BuildFile(loader, MarsBoot.Apple(binary)));
+                    steps.Add(MarsBoot.Assemble(cc65, projectDirectory, loader, bootFile, "0x2000"));
+                }
+            }
+            else
+            {
+                steps.Add(cc65.CreateBuild(Cc65Toolchain.TargetFor("apple2", enhanced), sources, binary, projectDirectory, graphics, fps: fps));
+            }
+        }
+        else
+        {
+            missing.Add("cc65 (extract it to .local-tools/cc65 or set CC65_HOME)");
+        }
+
+        if (AppleCommanderTool.Locate(repositoryRoot, environment) is not { } commander)
+        {
+            missing.Add("AppleCommander (put ac.exe in .local-tools/applecommander or set APPLECOMMANDER)");
+        }
+        else if (template is null)
+        {
+            missing.Add("a bootable ProDOS image (ProDOS_2_4_3.po in the AppleWin folder)");
+        }
+        else
+        {
+            var startup = Path.Combine(buildDirectory, "startup.bas");
+            copies.Add(new BuildCopy(template, program));
+            files.Add(new BuildFile(startup, $"10 PRINT CHR$(4);\"-{diskName}\"\n"));
+            // The template disk only has room for a small program (13 KB) until its utilities are removed; a disk that
+            // starts one program has no use for them.
+            foreach (var utility in new[]
+                     {
+                     "COPYIIPLUS.8.4", "CAT.DOCTOR", "UNSHRINK", "BLOCKWARDEN", "MR.FIXIT.Y2K",
+                     "FASTDSK", "FASTDSK.CONF", "FASTDSK.SYSTEM", "MINIBAS",
+                 })
+            {
+                steps.Add(new ToolCommand(commander.Executable, ["-d", program, utility], projectDirectory));
+            }
+
+            if (mars)
+            {
+                foreach (var existing in new[] { "BASIC.SYSTEM", "QUIT.SYSTEM" })
+                    steps.Add(new ToolCommand(commander.Executable, ["-d", program, existing], projectDirectory));
+                steps.Add(new ToolCommand(commander.Executable, ["-p", program, "MARS.SYSTEM", "sys", "0x2000"],
+                    projectDirectory, StdinFile: bootFile));
+            }
+            else steps.AddRange(commander.CreateDiskSteps(program, binary, diskName, projectDirectory));
+            if (large)
+            {
+                steps.Add(commander.CreateBinaryStep(program, binary + ".lcx", Apple128k.LanguageCardFile, projectDirectory));
+            }
+            // ProDOS starts the first .SYSTEM file; QUIT.SYSTEM would show the menu instead of BASIC.SYSTEM + STARTUP.
+            if (!mars)
+            {
+                steps.Add(new ToolCommand(commander.Executable, ["-d", program, "QUIT.SYSTEM"], projectDirectory));
+                steps.Add(new ToolCommand(commander.Executable, ["-bas", program, "STARTUP"], projectDirectory, StdinFile: startup));
+            }
+        }
+
+
+        return program;
     }
 
     private const string MissingLvglSources =
