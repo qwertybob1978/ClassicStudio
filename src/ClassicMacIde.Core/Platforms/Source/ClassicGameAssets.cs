@@ -1,9 +1,8 @@
-﻿using System.Globalization;
-using System.Text;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Sound;
 
 namespace ClassicMacIde.Core.Platforms.Source;
@@ -228,19 +227,34 @@ public static partial class ClassicGameAssets
         if (start < 0) return; // the maze and HCM art have their own exporters
         var end = text.IndexOf("};", start, StringComparison.Ordinal);
         var block = text[start..end];
-        if (ArtRows().Count(block) != set.Sprites.Count)
-            throw new InvalidDataException($"{stem}{SpriteDataset.FileExtension}: keep the {ArtRows().Count(block)} tiles of the game, in order.");
+        var count = ArtRows().Count(block);
+        if (count != set.Sprites.Count)
+            throw new InvalidDataException($"{stem}{SpriteDataset.FileExtension}: keep the {count} tiles of the game, in order.");
         var next = 0;
-        block = ArtRows().Replace(block, _ =>
-        {
-            var sprite = set.Sprites[next++];
-            if (sprite.Width != 8 || sprite.Height != 8 || sprite.Frames.Count == 0)
-                throw new InvalidDataException($"{sprite.Name}: game art tiles are 8 x 8.");
-            var rows = Enumerable.Range(0, 8).Select(y => "\"" + string.Concat(Enumerable.Range(0, 8).Select(x =>
-                sprite.Frames[0].Get(x, y) is var c && c < Key ? c.ToString("x", CultureInfo.InvariantCulture) : ".")) + "\"");
-            return "{" + string.Join(", ", rows) + "}";
-        });
+        block = ArtRows().Replace(block, _ => ArtTile(set.Sprites[next++]));
         write(header, text[..start] + block + text[end..]);
+    }
+
+    private static string ArtTile(DatasetSprite sprite)
+    {
+        if (sprite.Width != 8 || sprite.Height != 8 || sprite.Frames.Count == 0)
+            throw new InvalidDataException($"{sprite.Name}: game art tiles are 8 x 8.");
+
+        const string digits = "0123456789abcdef";
+        var bitmap = sprite.Frames[0];
+        var text = new CodeWriter("\n").Append('{');
+        for (var y = 0; y < 8; y++)
+        {
+            if (y != 0) text.Append(", ");
+            text.Append('"');
+            for (var x = 0; x < 8; x++)
+            {
+                var colour = bitmap.Get(x, y);
+                text.Append(colour < Key ? digits[colour] : '.');
+            }
+            text.Append('"');
+        }
+        return text.Append('}').ToString();
     }
 
     /// <summary>
