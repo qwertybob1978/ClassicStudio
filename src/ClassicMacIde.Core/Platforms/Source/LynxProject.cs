@@ -191,12 +191,6 @@ internal static class LynxProject
             ("crypt_gfx.h", "TREASURE FOUND! R", "TREASURE FOUND!"),
             ("crypt_gfx.h", "YOU FELL. R TO RETRY", "YOU FELL: OPT 2"),
         ],
-        PortableGameTemplate.CometBaseId =>
-        [
-            ("comet_gfx.h", "PERFECT RUN! R", "PERFECT RUN!"),
-            ("comet_gfx.h", "COURIER DONE! R", "COURIER DONE!"),
-            ("comet_gfx.h", "OUT OF LIVES. R", "OUT OF LIVES"),
-        ],
         PortableGameTemplate.DepotId =>
         [
             ("depot_gfx.h", "WASD MOVE  U UNDO  R RESET", "PAD MOVE  B UNDO  OPT2 RESET"),

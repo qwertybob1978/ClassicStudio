@@ -139,13 +139,6 @@ internal static class NesProject
             ("crypt_gfx.h", "TREASURE FOUND! R", "TREASURE FOUND!"),
             ("crypt_gfx.h", "YOU FELL. R TO RETRY", "YOU FELL: SELECT"),
         ],
-        PortableGameTemplate.CometBaseId =>
-        [
-            ("comet_gfx.h", "AD RUN W JUMP S STOP SPACE FIRE", "PAD RUN  A JUMP  B FIRE"),
-            ("comet_gfx.h", "PERFECT RUN! R", "PERFECT RUN!"),
-            ("comet_gfx.h", "COURIER DONE! R", "COURIER DONE!"),
-            ("comet_gfx.h", "OUT OF LIVES. R", "OUT OF LIVES"),
-        ],
         PortableGameTemplate.DepotId =>
         [
             ("depot_gfx.h", "#define DEPOT_BOARD_COL 7", "#define DEPOT_BOARD_COL 8"),

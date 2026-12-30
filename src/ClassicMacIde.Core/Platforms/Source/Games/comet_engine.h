@@ -28,8 +28,10 @@
 
 #define CMT_W 96
 #define CMT_H 24
+/* CMS_VARIANT CMT_VIEW_W */
 #define CMT_VIEW_W 32
 #define CMT_VIEW_H 20
+/* CMS_END_VARIANT */
 #define CMT_TOP 2
 #define CMT_FOES 10
 #define CMT_PLAYER_SHOTS 3
@@ -117,9 +119,11 @@ static unsigned char cmt_blocked(int x, int y)
 static void cmt_camera(void)
 {
     int sx = cm.x - cm.cam_x * 8, sy = cm.y - cm.cam_y * 8;
+/* CMS_VARIANT CMT_CAMERA */
     if (sx > 152 && cm.cam_x < CMT_W - CMT_VIEW_W) { ++cm.cam_x; cm.dirty = 1; }
     else if (sx < 88 && cm.cam_x > 0) { --cm.cam_x; cm.dirty = 1; }
     if (sy > 104 && cm.cam_y < CMT_H - CMT_VIEW_H) { ++cm.cam_y; cm.dirty = 1; }
+/* CMS_END_VARIANT */
     else if (sy < 40 && cm.cam_y > 0) { --cm.cam_y; cm.dirty = 1; }
 }
 

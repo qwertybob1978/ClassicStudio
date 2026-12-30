@@ -84,8 +84,10 @@ static void draw_all(void)
     retro_gfx_clear(RETRO_BLACK);
     memset(cmt_shown, 0, sizeof cmt_shown);
     cm.dirty = 1;
+/* CMS_VARIANT DRAW_ALL */
     gfx_line(0, 0, 32, RETRO_YELLOW, "COMET COURIER");
     gfx_line(0, 23, 32, RETRO_LIGHT_GREY, "AD RUN W JUMP S STOP SPACE FIRE");
+/* CMS_END_VARIANT */
 }
 
 /* Writes v as n decimal digits at p. */
@@ -120,6 +122,7 @@ static void draw_frame(int paused)
     text[10] = (char)('0' + cm.lives);
     text[12] = 'A';
     cmt_digits(text + 13, cm.ammo, 2);
+/* CMS_VARIANT DRAW_FRAME */
     text[16] = 'G';
     cmt_digits(text + 17, cm.gems, 2);
     text[19] = '/';
@@ -128,6 +131,7 @@ static void draw_frame(int paused)
     gfx_line(0, 1, 32, RETRO_WHITE, text);
     gfx_line(14, 0, 18, RETRO_YELLOW, cm.outcome > 0 ? (cm.outcome > 1 ? "PERFECT RUN! R" : "COURIER DONE! R") : cm.outcome < 0 ? "OUT OF LIVES. R" :
              paused ? "PAUSED" : cm.ready ? "GET READY" : "");
+/* CMS_END_VARIANT */
     id = (unsigned char)((cm.face > 0 ? CMT_HERO_R0_T : CMT_HERO_L0_T) + (cm.on_ground ? (cm.move ? 2 + ((cm.x >> 3) & 1) * 2 : 0) : 6));
     cmt_sprite(0, (short)(cm.x - cx), (short)(cm.y - cy), cm.outcome >= 0 && (!cm.invuln || (cm.frame & 4)) ? id : 255, 2);
     for (i = 0; i < CMT_SHOTS; ++i)
@@ -138,7 +142,9 @@ static void draw_frame(int paused)
         f = &cm.foe[i];
         x = (short)(f->x - cx);
         y = (short)(f->y - cy);
+/* CMS_VARIANT DRAW_FRAME_2 */
         if (!f->hp || (unsigned short)(x + 8) > 264 || (unsigned short)y > 160) continue;
+/* CMS_END_VARIANT */
         id = f->kind == CMT_TURRET ? CMT_TURRET_T : f->kind == CMT_DRONE ? CMT_DRONE0 : f->dir > 0 ? CMT_CRAWL0 : CMT_CRAWL_L;
         cmt_sprite((unsigned char)(CMT_SPRITE_FOES + shown++), x, (short)(y + (f->kind == CMT_DRONE ? (cm.frame >> 3) & 1 : 0)), id, 1);
     }

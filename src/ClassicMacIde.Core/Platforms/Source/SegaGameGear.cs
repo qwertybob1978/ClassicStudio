@@ -12,7 +12,6 @@ internal static partial class SegaProject
         PortableGameTemplate.FlipId => FlipLayout,
         PortableGameTemplate.TwentyOneId => TwentyOneLayout,
         PortableGameTemplate.ReelsId => ReelsLayout,
-        PortableGameTemplate.CometBaseId => CometLayout,
         _ => [],
     };
 
@@ -255,39 +254,4 @@ internal static partial class SegaProject
     ];
 
     // The view narrows to 20 x 16 tiles and the camera follows the courier inside it.
-    private static readonly (string File, string From, string To)[] CometLayout =
-    [
-        ("comet_engine.h", "#define CMT_VIEW_W 32", "#define CMT_VIEW_W 20"),
-        ("comet_engine.h", "#define CMT_VIEW_H 20", "#define CMT_VIEW_H 16"),
-        ("comet_engine.h", "if (sx > 152 &&", "if (sx > 96 &&"),
-        ("comet_engine.h", "else if (sx < 88 &&", "else if (sx < 56 &&"),
-        ("comet_engine.h", "if (sy > 104 &&", "if (sy > 72 &&"),
-        ("comet_gfx.h", """
-                gfx_line(0, 0, 32, RETRO_YELLOW, "COMET COURIER");
-                gfx_line(0, 23, 32, RETRO_LIGHT_GREY, "AD RUN W JUMP S STOP SPACE FIRE");
-            """, ""),
-        ("comet_gfx.h", """
-                text[16] = 'G';
-                cmt_digits(text + 17, cm.gems, 2);
-                text[19] = '/';
-                cmt_digits(text + 20, cm.gems_total, 2);
-                if (cm.key) memcpy(text + 23, "KEY", 3);
-                gfx_line(0, 1, 32, RETRO_WHITE, text);
-                gfx_line(14, 0, 18, RETRO_YELLOW, cm.outcome > 0 ? (cm.outcome > 1 ? "PERFECT RUN! R" : "COURIER DONE! R") : cm.outcome < 0 ? "OUT OF LIVES. R" :
-                         paused ? "PAUSED" : cm.ready ? "GET READY" : "");
-            """, """
-                gfx_line(0, 1, 20, RETRO_WHITE, text);
-                memset(text, ' ', 20);
-                text[20] = 0;
-                text[0] = 'G';
-                cmt_digits(text + 1, cm.gems, 2);
-                text[3] = '/';
-                cmt_digits(text + 4, cm.gems_total, 2);
-                if (cm.key) memcpy(text + 7, "KEY", 3);
-                gfx_line(0, 0, 20, RETRO_YELLOW, cm.outcome > 0 ? (cm.outcome > 1 ? "PERFECT RUN!" : "COURIER DONE!") : cm.outcome < 0 ? "OUT OF LIVES" :
-                         paused ? "PAUSED" : cm.ready ? "GET READY" : text);
-            """),
-        ("comet_gfx.h", "(unsigned short)(x + 8) > 264 || (unsigned short)y > 160", "(unsigned short)(x + 8) > 168 || (unsigned short)y > 128"),
-    ];
-
 }
