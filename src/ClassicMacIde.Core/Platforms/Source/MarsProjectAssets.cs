@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
@@ -203,9 +202,23 @@ public static class MarsProjectAssets
         Header("mars_maps.h", mapText);
         var artCount = ExportArt(edition, tech, unit, sprites, Read, blueprints, result);
 
-        var sound = SoundProject.FromJson(Read("mars.cmsound"));
+        var (soundText, soundBytes) = ExportSound(edition, SoundProject.FromJson(Read("mars.cmsound")));
+        Header("mars_sound.h", soundText);
+        var bytes = staticBytes + artCount * 32 + tech.Nodes.Count * 32 + controls.StaticBytes() +
+            soundBytes + data.FindTable("story")!.Rows.Sum(r => r[1].Length + 100);
+        var errors = new List<string>();
+        EditorAssetExport.CheckBudget(errors, bytes, edition.Platform);
+        EditorAssetExport.RequireValid(errors);
+        result["mars_data.h"] += "/* " + EditorAssetExport.SizeLine(bytes, edition.Platform) + ". */\n";
+        return result;
+
+        void Header(string name, string text) => WriteHeader(result, name, text);
+    }
+
+    private static (string Text, int Size) ExportSound(MarsEdition edition, SoundProject sound)
+    {
         EditorAssetExport.RequireValid(GameSoundExporter.Problems(sound));
-        var soundText = new StringBuilder();
+        var soundText = new CodeWriter(Environment.NewLine);
         var effects = GameSoundExporter.Effects(sound);
         foreach (var (cue, i) in effects.Select((cue, i) => (cue, i)))
         {
@@ -228,16 +241,7 @@ public static class MarsProjectAssets
                 soundText.Append(GameAssetJson.Bytes("mars_song_" + mission, GameSoundExporter.Song(copy)));
             }
         }
-        Header("mars_sound.h", soundText.ToString());
-        var bytes = staticBytes + artCount * 32 + tech.Nodes.Count * 32 + controls.StaticBytes() +
-            effects.Sum(e => e.Data.Length) + data.FindTable("story")!.Rows.Sum(r => r[1].Length + 100);
-        var errors = new List<string>();
-        EditorAssetExport.CheckBudget(errors, bytes, edition.Platform);
-        EditorAssetExport.RequireValid(errors);
-        result["mars_data.h"] += "/* " + EditorAssetExport.SizeLine(bytes, edition.Platform) + ". */\n";
-        return result;
-
-        void Header(string name, string text) => WriteHeader(result, name, text);
+        return (soundText.ToString(), effects.Sum(e => e.Data.Length));
     }
 
     private static (string Text, int StaticBytes) ExportMaps(
