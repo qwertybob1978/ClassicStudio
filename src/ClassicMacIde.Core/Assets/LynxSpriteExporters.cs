@@ -1,4 +1,4 @@
-using System.Text;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Assets;
 
@@ -52,10 +52,12 @@ public static class LynxSpriteExporters
 
         var data = bitmaps.Select(Data).ToArray();
         var upper = name.ToUpperInvariant();
-        var text = new StringBuilder();
-        text.Append("/* Suzy literal sprite data, BPP_4 | TYPE_NORMAL; pen 0 is clear. */\n");
-        text.Append($"#define {upper}_WIDTH {bitmaps[0].Width}\n#define {upper}_HEIGHT {bitmaps[0].Height}\n#define {upper}_BYTES {data[0].Length}\n");
-        text.Append(AssetExporters.ToCArray(name + "_data", [.. data.SelectMany(d => d)], bitmaps[0].Width / 2 + 2));
-        return text.ToString();
+        return new CodeWriter("\n")
+            .AppendLine("/* Suzy literal sprite data, BPP_4 | TYPE_NORMAL; pen 0 is clear. */")
+            .AppendInvariantLine($"#define {upper}_WIDTH {bitmaps[0].Width}")
+            .AppendInvariantLine($"#define {upper}_HEIGHT {bitmaps[0].Height}")
+            .AppendInvariantLine($"#define {upper}_BYTES {data[0].Length}")
+            .Append(AssetExporters.ToCArray(name + "_data", [.. data.SelectMany(d => d)], bitmaps[0].Width / 2 + 2))
+            .ToString();
     }
 }
