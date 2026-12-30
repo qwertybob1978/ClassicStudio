@@ -217,6 +217,9 @@ The RetroBASIC C emitter assembles the program with `CodeWriter` using LF. It em
 labels and `#line` directives in their original order. `IndependentEmitterRawSnapshotTests` records the generated C and
 the C runtime files staged by `BasicBuild` for the DOS and host console backends.
 
+`DataTableExporters` uses `CodeWriter` with CRLF for C headers, Rez and CSV. The raw tests cover row ordering, empty
+tables, numeric limits and escaping, including signed values under a custom culture.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers
