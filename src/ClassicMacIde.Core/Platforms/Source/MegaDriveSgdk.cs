@@ -4,6 +4,7 @@ using System.Text;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Sound;
 
@@ -148,18 +149,13 @@ public static class MegaDriveSgdk
         }
 
         var effects = GameSoundExporter.Effects(project);
-        return LicenseHeader.Apply("tune.h", $$"""
-            /* Made from {{SoundFile}} by the build: change the music in the Sound editor, not here. */
-            #ifndef CMS_TUNE_H
-            #define CMS_TUNE_H
-
-            #define TUNE_END 0xFFFF
-            static const unsigned short tune_song[] = { {{Pairs(GameSoundExporter.SongTracks(project, 1)[0])}} };
-            static const unsigned short tune_effect[] = { {{Pairs(effects.Count > 0 ? effects[0].Data : [GameSoundExporter.End])}} };
-
-            #endif
-
-            """.ReplaceLineEndings("\n"));
+        var source = SourceTemplate.Render("sgdk_tune.h", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["SOUND_FILE"] = SoundFile,
+            ["SONG"] = Pairs(GameSoundExporter.SongTracks(project, 1)[0]),
+            ["EFFECT"] = Pairs(effects.Count > 0 ? effects[0].Data : [GameSoundExporter.End]),
+        });
+        return LicenseHeader.Apply("tune.h", source.ReplaceLineEndings("\n") + "\n");
     }
 
     /// <summary>The frames side by side as an 8-bit palette PNG; rescomp reads the colour numbers, 0 is see-through.</summary>
