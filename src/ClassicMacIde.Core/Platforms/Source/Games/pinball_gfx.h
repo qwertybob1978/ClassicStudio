@@ -61,7 +61,9 @@ static void draw_all(void)
     memset(pin_shown, 0, sizeof pin_shown);
     memset(pin_hud_last, 0, sizeof pin_hud_last);
     pin_dirty = 1;
+/* CMS_VARIANT DRAW_ALL */
     gfx_line(0, 23, 32, RETRO_LIGHT_GREY, "AD FLIP SPACE PLUNGE W NUDGE PRQ");
+/* CMS_END_VARIANT */
 }
 
 static unsigned char pin_pose(unsigned char q)
@@ -97,7 +99,9 @@ static void draw_hud(int paused)
         pin_msg == PIN_MSG_SKILL ? "SKILL!" : pin_msg == PIN_MSG_SAVED ? "BALL SVD" : pin_msg == PIN_MSG_MULT ? "MULT UP" :
         pin_msg == PIN_MSG_BANK ? "TARGETS" : pin_msg == PIN_MSG_ORBIT ? "ORBIT!" :
         pin_state == PIN_WAIT ? "LAUNCH" : "");
+/* CMS_VARIANT DRAW_HUD */
     if (pin_state == PIN_OVER) hud(18, RETRO_LIGHT_GREY, "R=AGAIN");
+/* CMS_END_VARIANT */
     else if (pin_state == PIN_BONUS) { sprintf(text, "+%lu", pin_last_bonus); hud(18, RETRO_WHITE, text); }
     else hud(18, RETRO_LIGHT_GREY, pin_save ? "SAVE ON" : "");
 }

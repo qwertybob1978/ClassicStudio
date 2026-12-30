@@ -85,11 +85,6 @@ internal static class MegaDriveProject
             ("race_gfx.h", "\"OUT OF PODIUM R\"", "\"OUT OF PODIUM C\""),
             ("race_gfx.h", "\"WRECKED. R\"", "\"WRECKED. C\""),
         ],
-        PortableGameTemplate.PinballBaseId =>
-        [
-            ("pinball_gfx.h", "AD FLIP SPACE PLUNGE W NUDGE PRQ", "PAD FLIP  A PLUNGE  UP NUDGE"),
-            ("pinball_gfx.h", "\"R=AGAIN\"", "\"C=AGAIN\""),
-        ],
         _ => FromNes(game),
     };
 
