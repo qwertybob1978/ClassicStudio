@@ -88,12 +88,6 @@ internal static partial class SegaProject
     /// <summary>Lines of the shared sources that name keys, with what the Master System edition shows instead.</summary>
     private static (string File, string From, string To)[] Texts(string game) => game switch
     {
-        "cellar-chase" =>
-        [
-            ("maze_gfx.h", "WASD STEER P PAUSE R NEW Q QUIT", "PAD STEER  PAUSE  1+PAUSE NEW"),
-            ("maze_gfx.h", "R FOR ANOTHER", "1+PAUSE: AGAIN"),
-            ("maze_gfx.h", "R TO RETRY", "PRESS 1+PAUSE"),
-        ],
         PortableGameTemplate.ArcadeBaseId =>
         [
             ("arcade_gfx.h", "A D MOVE S STOP SPACE FIRE P R Q", "PAD MOVE  1 FIRE  PAUSE"),

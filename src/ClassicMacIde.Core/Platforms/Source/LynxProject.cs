@@ -156,30 +156,6 @@ internal static class LynxProject
     /// <summary>Lines of the shared sources that name keys, with what the Lynx edition shows instead.</summary>
     internal static (string File, string From, string To)[] Texts(string game) => game switch
     {
-        "cellar-chase" =>
-        [
-            ("maze_gfx.h", "R FOR ANOTHER", "PRESS OPT 2"),
-            ("maze_gfx.h", "R TO RETRY", "OPT 2: AGAIN"),
-            // Both multiplications in this loop cost cc65 a third of a second per tick, so walk the two arrays.
-            ("maze_gfx.h", """
-                    for (y = 0; y < MAZE_H; ++y) {
-                        for (x = 0; x < MAZE_W; ++x) {
-                            if (drawn_cells[y * MAZE_W + x] == maze_cells[y * MAZE_W + x] + 1) continue;
-                            drawn_cells[y * MAZE_W + x] = (unsigned char)(maze_cells[y * MAZE_W + x] + 1);
-                            draw_cell(x, y);
-                        }
-                    }
-                """, """
-                    unsigned char *cell = maze_cells, *shown = drawn_cells;
-                    for (y = 0; y < MAZE_H; ++y) {
-                        for (x = 0; x < MAZE_W; ++x, ++cell, ++shown) {
-                            if (*shown == (unsigned char)(*cell + 1)) continue;
-                            *shown = (unsigned char)(*cell + 1);
-                            draw_cell(x, y);
-                        }
-                    }
-                """),
-        ],
         PortableGameTemplate.ArcadeBaseId =>
         [
             ("arcade_gfx.h", "R FOR ANOTHER", "OPT 2: AGAIN"),

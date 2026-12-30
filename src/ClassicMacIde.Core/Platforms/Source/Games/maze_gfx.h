@@ -32,13 +32,17 @@ static void draw_cell(unsigned char x, unsigned char y)
 
 static unsigned char drawn_cells[MAZE_W * MAZE_H];
 
+/* CMS_VARIANT DRAW_MAZE */
 static void draw_maze(void)
+/* CMS_END_VARIANT */
 {
     unsigned char x, y;
+/* CMS_VARIANT DRAW_MAZE_2 */
     for (y = 0; y < MAZE_H; ++y) {
         for (x = 0; x < MAZE_W; ++x) {
             if (drawn_cells[y * MAZE_W + x] == maze_cells[y * MAZE_W + x] + 1) continue;
             drawn_cells[y * MAZE_W + x] = (unsigned char)(maze_cells[y * MAZE_W + x] + 1);
+/* CMS_END_VARIANT */
             draw_cell(x, y);
         }
     }
@@ -48,8 +52,10 @@ static void draw_all(void)
 {
     retro_gfx_clear(RETRO_BLACK);
     memset(drawn_cells, 0, sizeof drawn_cells);
+/* CMS_VARIANT DRAW_ALL */
     gfx_line(0, 0, 32, RETRO_YELLOW, "CELLAR CHASE");
     gfx_line(0, 23, 32, RETRO_LIGHT_GREY, "WASD STEER P PAUSE R NEW Q QUIT");
+/* CMS_END_VARIANT */
 }
 
 static void draw_frame(int paused)
@@ -59,8 +65,10 @@ static void draw_frame(int paused)
     draw_maze();
     sprintf(text, "SCORE %06lu  LIVES %u", score, (unsigned)lives);
     gfx_line(0, 1, 32, RETRO_WHITE, text);
+/* CMS_VARIANT DRAW_FRAME */
     gfx_line(0, 21, 32, RETRO_YELLOW, maze_outcome > 0 ? "CELLAR CLEARED! R FOR ANOTHER" :
              maze_outcome < 0 ? "THE GHOSTS WIN. R TO RETRY" : paused ? "PAUSED" : ready ? "READY!" : fright ? "GHOSTS FLEE!" : "");
+/* CMS_END_VARIANT */
     retro_gfx_sprite(0, (short)(MAZE_X + keeper_actor.x), (short)(MAZE_Y + keeper_actor.y), animation ? MAZE_PLAYER_OPEN : MAZE_PLAYER_CLOSED);
     for (i = 0; i < MAZE_GHOSTS; ++i)
         retro_gfx_sprite((unsigned char)(1 + i), (short)(MAZE_X + ghost_actor[i].x), (short)(MAZE_Y + ghost_actor[i].y),

@@ -85,35 +85,6 @@ internal static class NesProject
     /// </summary>
     internal static (string File, string From, string To)[] Drawing(string game) => game switch
     {
-        "cellar-chase" =>
-        [
-            ("maze_gfx.h", "static void draw_maze(void)\n{", """
-                static unsigned char nes_row, nes_full = 1;
-
-                static void draw_maze(void)
-                {
-                    static unsigned char x, y, rows;
-                    static unsigned char *cell, *shown;
-                    rows = nes_full ? MAZE_H : 1;
-                    nes_full = 0;
-                    while (rows--) {
-                        y = nes_row;
-                        if (++nes_row == MAZE_H) nes_row = 0;
-                        cell = maze_cells + y * MAZE_W;
-                        shown = drawn_cells + y * MAZE_W;
-                        for (x = 0; x < MAZE_W; ++x, ++cell, ++shown) {
-                            if (*shown == (unsigned char)(*cell + 1)) continue;
-                            *shown = (unsigned char)(*cell + 1);
-                            draw_cell(x, y);
-                        }
-                    }
-                }
-
-                static void nes_unused_draw_maze(void)
-                {
-                """),
-            ("maze_gfx.h", "memset(drawn_cells, 0, sizeof drawn_cells);", "memset(drawn_cells, 0, sizeof drawn_cells);\n    nes_full = 1;"),
-        ],
         PortableGameTemplate.LedgeBaseId =>
         [
             ("ledge_gfx.h", "static void draw_level(void)\n{", """
@@ -150,12 +121,6 @@ internal static class NesProject
     /// <summary>Lines of the shared sources that name keys, with what the NES edition shows instead.</summary>
     internal static (string File, string From, string To)[] Texts(string game) => game switch
     {
-        "cellar-chase" =>
-        [
-            ("maze_gfx.h", "WASD STEER P PAUSE R NEW Q QUIT", "PAD STEER  START PAUSE  SEL NEW"),
-            ("maze_gfx.h", "R FOR ANOTHER", "PRESS SELECT"),
-            ("maze_gfx.h", "R TO RETRY", "PRESS SELECT"),
-        ],
         PortableGameTemplate.ArcadeBaseId =>
         [
             ("arcade_gfx.h", "A D MOVE S STOP SPACE FIRE P R Q", "PAD MOVE  A FIRE  START  SELECT"),
