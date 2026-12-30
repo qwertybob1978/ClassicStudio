@@ -78,7 +78,7 @@ public static class Lynx
             Meshes: true, Animation: true, HexMaps: true, EntityScreen: (new(Lynx.Id, 256, 192), "megadrive"));
 
         internal override PortableGameSupport PortableGame { get; } = new(
-            Backend, Offers, LynxProject.Add, new(LynxArt.DefaultColors, static (_, _) => { }, static (_, _, _) => [],
+            Backend, Offers, LynxProject.Add, new(new(LynxArt.DefaultColors, static (_, _) => { }, static (_, _, _) => []),
                 LynxArt.PaletteFile, LynxArt.HeaderFile, static text => LynxArt.Header(PaletteDocument.FromJson(text))));
 
         internal override string BasicUnsupportedReason =>
@@ -120,7 +120,7 @@ public static class Lynx
     {
         public string Plan(string profileId, string name, IReadOnlyList<string> sources, string projectDirectory,
             string repositoryRoot, Func<string, string?>? environment, List<string> missing,
-            List<ToolCommand> steps, List<Action> post) =>
+            List<BuildFile> files, List<ToolCommand> steps, List<Action> post) =>
             PlanBuild(name, sources, projectDirectory, repositoryRoot, environment, steps, missing, post);
     }
 

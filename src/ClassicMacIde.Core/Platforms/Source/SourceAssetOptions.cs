@@ -8,7 +8,11 @@ internal sealed record SourceAssetOptions(
     bool Meshes = false,
     bool Animation = false,
     bool HexMaps = false,
-    (Assets.EntityScreen Value, string? Before)? EntityScreen = null)
+    (Assets.EntityScreen Value, string? Before)? EntityScreen = null,
+    WorkshopInputOptions? WorkshopInput = null)
 {
     internal static SourceAssetOptions Default { get; } = new();
 }
+
+/// <summary>Controller bindings contributed when a workshop project is generated.</summary>
+internal sealed record WorkshopInputOptions(bool ExtraFighterButtons, bool BindNonFighterController);

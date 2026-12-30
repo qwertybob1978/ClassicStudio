@@ -18,7 +18,7 @@ public sealed record EmulatorRunRequest(
     Dos.DosMouseDriver? MouseDriver = null,
     string? CartridgePath = null);
 
-/// <summary>An emulator that can run programs built for one platform (T0 runner abstraction).</summary>
+/// <summary>An emulator that can run programs built for one or more platforms.</summary>
 public interface IEmulatorRunner
 {
     string Id { get; }
@@ -26,6 +26,9 @@ public interface IEmulatorRunner
     string DisplayName { get; }
 
     string PlatformId { get; }
+
+    /// <summary>Whether this runner serves the platform selected by a build plan.</summary>
+    bool ServesPlatform(string? platformId) => platformId == PlatformId;
 
     /// <summary>The emulator executable, or null when it is not installed.</summary>
     string? Locate(string repositoryRoot, Func<string, string?>? environment = null);
@@ -415,7 +418,7 @@ public static class EmulatorRunners
 {
     public static IReadOnlyList<IEmulatorRunner> All { get; } = Source.SourceRetroPlatform.IncludeModuleEntries<IEmulatorRunner>(
     [new Box86Runner(), new DosboxXRunner(), new PcemRunner(), new ViceRunner("c64"), new ViceRunner(PlatformFamily.UltimateId), new ViceRunner("c128"), new AppleWinRunner(), new WinUaeRunner(),
-        new ViceRunner(Source.ClassicComputers.Vic20Id), new AltirraRunner(), new FuseRunner(), new HatariRunner(), new ArcEmRunner(), new RpcEmuRunner(), new OpenMsxRunner(), new MesenRunner(), new MesenRunner(Source.Sega.SmsId), new MesenRunner(Source.Sega.GameGearId), new SameBoyRunner(), new BlastEmRunner(),
+        new ViceRunner(Source.ClassicComputers.Vic20Id), new AltirraRunner(), new FuseRunner(), new HatariRunner(), new ArcEmRunner(), new RpcEmuRunner(), new OpenMsxRunner(), MesenRunner.CreateShared(), new SameBoyRunner(), new BlastEmRunner(),
         .. Source.RetroMachines.All.Select(machine => new MachineRunner(machine))
     ], Source.SourceRetroPlatform.RegisteredEntries(platform => platform.RetroArch)
         .Select(entry => ((IEmulatorRunner)new RetroArchRunner(entry.Value), entry.Before)), runner => runner.Id);

@@ -81,7 +81,7 @@ public sealed record SourceBuildPlan(
         switch (platformId)
         {
             case var _ when (RetroPlatformCatalog.FindBuiltIn(platformId) as Source.SourceRetroPlatform)?.BuildPlanner is { } planner:
-                program = planner.Plan(profileId, name, sources, projectDirectory, repositoryRoot, environment, missing, steps, post);
+                program = planner.Plan(profileId, name, sources, projectDirectory, repositoryRoot, environment, missing, files, steps, post);
                 break;
 
             case Dos.DosDesktopRetroPlatform.PlatformId:
