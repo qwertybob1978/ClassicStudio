@@ -4,7 +4,7 @@ namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>
 /// What a NES project holds besides the shared game sources: the hardware header, the colour data set and the header
-/// made from it, the controller mapping of the game and on-screen texts that name the controller instead of a keyboard.
+/// made from it, and the controller mapping of the game.
 /// </summary>
 internal static class NesProject
 {
@@ -41,17 +41,6 @@ internal static class NesProject
         }
 
         files["retro_gfx_nes.c"] = defines + files["retro_gfx_nes.c"];
-        foreach (var (file, text, to) in Texts(game).Concat(Drawing(game)))
-        {
-            var from = text.ReplaceLineEndings("\n");
-            var source = files.GetValueOrDefault(file)?.ReplaceLineEndings("\n");
-            if (source is null || !source.Contains(from, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException($"NES edition of {game}: '{from}' is not in {file}.");
-            }
-
-            files[file] = source.Replace(from, to.ReplaceLineEndings("\n"), StringComparison.Ordinal);
-        }
     }
 
     private static void AddPalette(Dictionary<string, string> files, string game)
@@ -75,22 +64,6 @@ internal static class NesProject
         PortableGameTemplate.BellrootId => [("B", "'k'"), ("START", "'i'")],
         PortableGameTemplate.FloodplainId => [("B", "'n'")],
         PortableGameTemplate.KilnId => [("B", "'f'"), ("START", "'h'"), ("SELECT", "'m'")],
-        _ => [],
-    };
-
-    /// <summary>
-    /// Replacements in the drawing code for the 1.8 MHz CPU. Cellar Chase and Ember Ledges compare one row of the map per
-    /// frame (a dot or gem that was taken is under a sprite until then); Canyon Strike steps its star pattern instead of
-    /// dividing for every cell.
-    /// </summary>
-    internal static (string File, string From, string To)[] Drawing(string game) => game switch
-    {
-        _ => [],
-    };
-
-    /// <summary>Lines of the shared sources that name keys, with what the NES edition shows instead.</summary>
-    internal static (string File, string From, string To)[] Texts(string game) => game switch
-    {
         _ => [],
     };
 }

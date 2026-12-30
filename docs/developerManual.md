@@ -1000,8 +1000,9 @@ line has a row of its own below the playfield (or clears a bar first, as Vector 
 32 characters. The playfield should fill the frame: the party, tactics and stealth maps are drawn with doubled 16 x 16
 tiles (`expedition_grid.h`: `grid_cell`, `grid_zoom`, tile ids 64..127) when the map fits; the Game Gear and Lynx, which
 show a window of the frame, keep the 8 x 8 layout (`EXPEDITION_TALL` is not defined there, and `EXP_ROW(compact, tall)`
-picks the text row). The platform projects rewrite some of these source lines (`SegaGameGear.cs`, `SegaProject.cs`,
-`NesProject.cs`, `MegaDriveProject.cs`), so change a line and its replacement together.
+picks the text row). On the NES and Master System, Cellar Chase and Ember Ledges compare one map row per frame,
+and Canyon Strike advances its star pattern without per-cell division. Named sections in the shared C files
+select the console fragments that implement those drawing paths and controller prompts.
 
 ### Game rendering and performance switches
 
@@ -2540,7 +2541,8 @@ and the build plan (`zcc +sms [-subtype=gamegear] --smslib -compiler=sdcc -SO3 -
 |---|---|
 | `Games/retro_gfx_sega.c`, `retro_sega.h` | The `retro_gfx.h` backend on SMSlib: tiles, a name table copy flushed at vertical blank, a glyph cache for coloured text, hardware sprites, pad as key events, SN76489 sound. |
 | `Source/SegaArt.cs` | The default palettes and the generated `sega_palette.h`. |
-| `Source/SegaProject.cs`, `SegaGameGear.cs` | What a Sega project changes in the shared sources: key defines, on-screen legends and the 20 x 18 layouts. A replacement whose source line is gone throws. |
+| `Source/SegaProject.cs` | The Sega backend files, key defines and palette. |
+| `Games/ConsoleVariants/` | Controller legends and the Game Gear's 20 x 18 layouts in named C source sections. |
 | `Source/SegaCartridge.cs` | Header check, region byte and EPROM export. |
 | `Assets/SegaTileExporters.cs` | Four-plane export of the Sprites and Tiles editors. |
 | `Emulators/MesenRunner.cs` | Starts the shared Mesen runner for Master System, Game Gear and NES. |

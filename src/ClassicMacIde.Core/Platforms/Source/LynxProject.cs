@@ -4,8 +4,7 @@ namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>
 /// What a Lynx project holds besides the shared game sources: the palette and its header, the game's view of the
-/// 256 x 192 playfield on the 160 x 102 LCD (<c>lynx_view.h</c>), the button mapping and on-screen texts that name the
-/// buttons instead of a keyboard.
+/// 256 x 192 playfield on the 160 x 102 LCD (<c>lynx_view.h</c>) and the button mapping.
 /// </summary>
 internal static class LynxProject
 {
@@ -36,18 +35,6 @@ internal static class LynxProject
 
         var defines = string.Concat(Keys(game).Select(key => $"#define RETRO_LYNX_KEY_{key.Button} {key.Value}\n"));
         files[Lynx.Backend] = defines + files[Lynx.Backend];
-        foreach (var (file, text, to) in Texts(game))
-        {
-            // Both sides need the same line endings: a CRLF checkout gives the multi-line literals CRLF.
-            var from = text.ReplaceLineEndings("\n");
-            var source = files.GetValueOrDefault(file)?.ReplaceLineEndings("\n");
-            if (source is null || !source.Contains(from, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException($"Lynx edition of {game}: '{from}' is not in {file}.");
-            }
-
-            files[file] = source.Replace(from, to.ReplaceLineEndings("\n"), StringComparison.Ordinal);
-        }
     }
 
     private static void AddPalette(Dictionary<string, string> files)
@@ -151,11 +138,5 @@ internal static class LynxProject
             new(1, 0, 0), new(12, 0, 62), new(13, 0, 68), new(19, 0, 76), new(20, 0, 83), new(21, 0, 90), new(22, 0, 96)),
         // A program of your own starts with the upper left corner of the screen at full size.
         _ => Camera(256, 0, 256, 0, 192, false, 0, new Hud(0, 0, 0)),
-    };
-
-    /// <summary>Lines of the shared sources that name keys, with what the Lynx edition shows instead.</summary>
-    internal static (string File, string From, string To)[] Texts(string game) => game switch
-    {
-        _ => [],
     };
 }

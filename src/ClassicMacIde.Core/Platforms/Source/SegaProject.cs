@@ -4,10 +4,9 @@ namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>
 /// What a Master System or Game Gear project holds besides the shared game sources: the hardware header, the palette and
-/// the header made from it, the pad mapping of the game, on-screen texts that name the pad instead of a keyboard and, on
-/// the Game Gear, each game's layout for 20 x 18 tiles.
+/// the header made from it, and the pad mapping of the game.
 /// </summary>
-internal static partial class SegaProject
+internal static class SegaProject
 {
     private const string Backend = "retro_gfx_sega.c";
 
@@ -38,23 +37,6 @@ internal static partial class SegaProject
         }
 
         files[Backend] = defines + files[Backend];
-        var gameGear = platformId == Sega.GameGearId;
-        // The Master System takes the NES edition's cheaper map drawing (one row a frame): its CPU needs it too. The
-        // Game Gear offers none of those games.
-        var changes = gameGear
-            ? GameGearLayout(game)
-            : [.. Texts(game), .. NesProject.Drawing(game).Select(c => (c.File, c.From, c.To.Replace("nes_", "sega_", StringComparison.Ordinal)))];
-        foreach (var (file, from, to) in changes)
-        {
-            var source = files.GetValueOrDefault(file)?.ReplaceLineEndings("\n");
-            var find = from.ReplaceLineEndings("\n");
-            if (source is null || !source.Contains(find, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException($"Sega edition of {game}: '{from}' is not in {file}.");
-            }
-
-            files[file] = source.Replace(find, to.ReplaceLineEndings("\n"), StringComparison.Ordinal);
-        }
     }
 
     /// <summary>The palette asset the Palette editor opens and the header made from it.</summary>
@@ -82,12 +64,6 @@ internal static partial class SegaProject
         PortableGameTemplate.BellrootId => [("2", "'k'"), ("START", "'i'"), ("1_START", "'f'"), ("2_START", "'n'")],
         PortableGameTemplate.FloodplainId => [("2", "'n'")],
         PortableGameTemplate.KilnId => [("2", "'f'"), ("START", "'h'"), ("1_START", "'m'")],
-        _ => [],
-    };
-
-    /// <summary>Lines of the shared sources that name keys, with what the Master System edition shows instead.</summary>
-    private static (string File, string From, string To)[] Texts(string game) => game switch
-    {
         _ => [],
     };
 }
