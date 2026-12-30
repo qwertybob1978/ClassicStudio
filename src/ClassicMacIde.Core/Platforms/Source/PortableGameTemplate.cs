@@ -284,7 +284,6 @@ internal static class PortableGameTemplate
     internal static Dictionary<string, string> ReadSourceFiles(
         string backend, string templateId = PuzzleId, string? hardwareId = null, bool dosHighResolution = false)
     {
-        var assembly = typeof(PortableGameTemplate).Assembly;
         var graphics = IsGraphics(templateId);
         if (graphics && !backend.StartsWith("retro_gfx_", StringComparison.Ordinal))
         {
@@ -305,113 +304,7 @@ internal static class PortableGameTemplate
             throw new ArgumentException($"'{templateId}' is unavailable on this target.", nameof(templateId));
 
         var (sources, classic) = LoadGameSources(backend, baseId, hardwareId, drawing, graphics, dosHighResolution);
-        if (baseId == CraterProjectAssets.Id)
-        {
-            CraterProjectAssets.AddHeaders(sources);
-            foreach (var script in GameTestGenerator.ForGame(GameTestGames.Find(baseId)!, sources))
-                sources[script.Name + GameTestScript.FileExtension] = script.ToJson();
-            if (backend == "retro_gfx_c64.c")
-                sources[backend] = "#define RETRO_C64_MAX_TILES 8\n#define RETRO_C64_HIRES 1\n" + sources[backend];
-        }
-        if (baseId == FordProjectAssets.Id)
-        {
-            FordProjectAssets.AddHeaders(sources, "c64");
-            foreach (var script in GameTestGenerator.ForGame(GameTestGames.Find(baseId)!, sources))
-                sources[script.Name + GameTestScript.FileExtension] = script.ToJson();
-            if (backend == "retro_gfx_c64.c")
-                sources[backend] = "#define RETRO_C64_MAX_TILES 48\n#define SAVE_POOL 4\n#define RETRO_C64_HIRES 1\n" + sources[backend];
-        }
-        if (baseId == "cellar-chase")
-        {
-            using var levelStream = assembly.GetManifestResourceStream("ClassicMacIde.Games.maze.cmlevel")
-                ?? throw new InvalidOperationException("Missing Cellar Chase level.");
-            using var levelReader = new StreamReader(levelStream);
-            sources["maze.cmlevel"] = levelReader.ReadToEnd();
-            var level = LevelDocument.FromJson(sources["maze.cmlevel"]);
-            var platform = WorkshopGameAssets.PlatformFor(backend, hardwareId);
-            sources["maze_level.h"] = LevelProjectAssets.MazeLevelHeader(level, platform);
-            foreach (var name in new[] { "maze2", "maze3" })
-            {
-                using var nextStream = assembly.GetManifestResourceStream($"ClassicMacIde.Games.{name}.cmlevel")
-                    ?? throw new InvalidOperationException("Missing Cellar Chase level.");
-                using var nextReader = new StreamReader(nextStream);
-                sources[name + ".cmlevel"] = nextReader.ReadToEnd();
-                sources[name + "_level.h"] = LevelProjectAssets.MazeLevelHeader(LevelDocument.FromJson(sources[name + ".cmlevel"]), platform);
-            }
-            if (graphics) sources["maze_art.h"] = LevelProjectAssets.MazeArtHeader(level, SpriteDataset.FromJson(sources["maze.cmsprites"]));
-        }
-        var dataName = baseId switch
-        {
-            HarborId => "harbor",
-            TouchlineId => "touchline",
-            VectorArenaId => "arena",
-            _ => null,
-        };
-        if (dataName is not null)
-        {
-            sources[dataName + "_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources[dataName + ".cmdata"]));
-        }
-        // The second floor of Torchlight Crypt does not fit the Apple IIe: that edition has the first floor's four rooms.
-        if (baseId == CryptBaseId && backend == "retro_gfx_apple2.c")
-        {
-            var crypt = DataSet.FromJson(sources["crypt.cmdata"]);
-            var rooms = crypt.FindTable("rooms")!.Rows;
-            if (rooms.Count > 80) rooms.RemoveRange(80, rooms.Count - 80);
-            sources["crypt.cmdata"] = crypt.ToJson();
-            // It has 23 pictures, so the backend's tile tables need not hold 128: that makes room for the room buffers.
-            sources[backend] = "#define RETRO_A2_MAX_TILES 32\n" + sources[backend];
-        }
-        // Ember Ledges' six levels no longer fit beside the program on the Apple II: that edition has the first five.
-        if (baseId == LedgeBaseId && backend == "retro_gfx_apple2.c")
-        {
-            var ledge = DataSet.FromJson(sources["ledge.cmdata"]);
-            var rows = ledge.FindTable("screens")!.Rows;
-            if (rows.Count > 105) rows.RemoveRange(105, rows.Count - 105);
-            sources["ledge.cmdata"] = ledge.ToJson();
-        }
-        foreach (var realTime in new[] { ArcadeBaseId, LedgeBaseId, CanyonBaseId, CryptBaseId, CometBaseId })
-        {
-            // The real-time games read their tuning (and terrain, spawns) from <game>.cmdata through <game>_data.h.
-            if (baseId == realTime)
-            {
-                var stem = realTime switch { ArcadeBaseId => "arcade", LedgeBaseId => "ledge", CanyonBaseId => "canyon", CometBaseId => "comet", _ => "crypt" };
-                sources[stem + "_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources[stem + ".cmdata"]));
-            }
-        }
-        if (baseId == ReelsId && backend == "retro_gfx_c64.c")
-        {
-            // Lucky Reels draws no sprites: without the save buffer for them the dual screen edition keeps its C stack.
-            sources[backend] = "#define SAVE_POOL 4\n" + sources[backend];
-        }
-        if (baseId == RaceBaseId)
-        {
-            // The racing engine reads its tuning from race.cmdata and the road from the Track editor's race.cmtrack.
-            sources["race_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources["race.cmdata"]));
-            sources[RaceTrackExporter.HeaderName] = RaceTrackExporter.ToHeader(TrackDocument.FromJson(sources["race.cmtrack"]), TrackPlatform(backend));
-            // The 8-bit backends reserve room for 128 tiles; the racing art has 63, and the program must end below $8800 on the C64.
-            if (backend == "retro_gfx_c64.c") sources[backend] = "#define RETRO_C64_MAX_TILES 64\n#define SAVE_POOL 8\n" + sources[backend];
-            if (backend == "retro_gfx_apple2.c") sources[backend] = "#define RETRO_A2_MAX_TILES 64\n" + sources[backend];
-            // The fill-based road of the DOS and host builds is too slow for the Amiga and the 68000 Macintosh: they draw it from tiles.
-            if (backend is "retro_gfx_amiga.c" or "retro_gfx_mac.c" or "retro_gfx_atarist.c" or MegaDrive.Backend &&
-                !(backend == "retro_gfx_atarist.c" && AtariSt.IsMono(hardwareId))) sources["main.c"] = "#define RACE_REDUCED 1\n" + sources["main.c"];
-        }
-        if (baseId == FlipId)
-        {
-            sources["flip_rules.h"] = RulesPack.FromJson(sources["flip.cmrules"]).ToC("mac");
-        }
-        if (baseId == TwentyOneId)
-        {
-            sources["twentyone_rules.h"] = RulesPack.FromJson(sources["twentyone.cmrules"]).ToC("mac");
-        }
-        if (baseId == ReelsId)
-        {
-            sources["reels_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources["reels.cmdata"]));
-        }
-        if (baseId == PinballBaseId)
-        {
-            // The table (tile map, segments, bumpers, lanes, flippers, tuning, scores, bonus) is one data set.
-            sources["pinball_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources["pinball.cmdata"]));
-        }
+        AddGameData(sources, baseId, backend, hardwareId, graphics);
         if (baseId != MarsId && (graphics || WorkshopGameAssets.IsTextGame(baseId)) && GameSoundLibrary.Games.Contains(baseId))
         {
             // The game's tune and effects: the sound document (opens in the Music designer) and the header exported from it.
@@ -584,6 +477,119 @@ internal static class PortableGameTemplate
             sources.Add(fileName.EndsWith("_main.c", StringComparison.Ordinal) ? "main.c" : fileName, content);
         }
         return (sources, classic);
+    }
+
+    private static void AddGameData(
+        Dictionary<string, string> sources, string baseId, string backend, string? hardwareId, bool graphics)
+    {
+        var assembly = typeof(PortableGameTemplate).Assembly;
+        if (baseId == CraterProjectAssets.Id)
+        {
+            CraterProjectAssets.AddHeaders(sources);
+            foreach (var script in GameTestGenerator.ForGame(GameTestGames.Find(baseId)!, sources))
+                sources[script.Name + GameTestScript.FileExtension] = script.ToJson();
+            if (backend == "retro_gfx_c64.c")
+                sources[backend] = "#define RETRO_C64_MAX_TILES 8\n#define RETRO_C64_HIRES 1\n" + sources[backend];
+        }
+        if (baseId == FordProjectAssets.Id)
+        {
+            FordProjectAssets.AddHeaders(sources, "c64");
+            foreach (var script in GameTestGenerator.ForGame(GameTestGames.Find(baseId)!, sources))
+                sources[script.Name + GameTestScript.FileExtension] = script.ToJson();
+            if (backend == "retro_gfx_c64.c")
+                sources[backend] = "#define RETRO_C64_MAX_TILES 48\n#define SAVE_POOL 4\n#define RETRO_C64_HIRES 1\n" + sources[backend];
+        }
+        if (baseId == "cellar-chase")
+        {
+            using var levelStream = assembly.GetManifestResourceStream("ClassicMacIde.Games.maze.cmlevel")
+                ?? throw new InvalidOperationException("Missing Cellar Chase level.");
+            using var levelReader = new StreamReader(levelStream);
+            sources["maze.cmlevel"] = levelReader.ReadToEnd();
+            var level = LevelDocument.FromJson(sources["maze.cmlevel"]);
+            var platform = WorkshopGameAssets.PlatformFor(backend, hardwareId);
+            sources["maze_level.h"] = LevelProjectAssets.MazeLevelHeader(level, platform);
+            foreach (var name in new[] { "maze2", "maze3" })
+            {
+                using var nextStream = assembly.GetManifestResourceStream($"ClassicMacIde.Games.{name}.cmlevel")
+                    ?? throw new InvalidOperationException("Missing Cellar Chase level.");
+                using var nextReader = new StreamReader(nextStream);
+                sources[name + ".cmlevel"] = nextReader.ReadToEnd();
+                sources[name + "_level.h"] = LevelProjectAssets.MazeLevelHeader(LevelDocument.FromJson(sources[name + ".cmlevel"]), platform);
+            }
+            if (graphics) sources["maze_art.h"] = LevelProjectAssets.MazeArtHeader(level, SpriteDataset.FromJson(sources["maze.cmsprites"]));
+        }
+        var dataName = baseId switch
+        {
+            HarborId => "harbor",
+            TouchlineId => "touchline",
+            VectorArenaId => "arena",
+            _ => null,
+        };
+        if (dataName is not null)
+        {
+            sources[dataName + "_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources[dataName + ".cmdata"]));
+        }
+        // The second floor of Torchlight Crypt does not fit the Apple IIe: that edition has the first floor's four rooms.
+        if (baseId == CryptBaseId && backend == "retro_gfx_apple2.c")
+        {
+            var crypt = DataSet.FromJson(sources["crypt.cmdata"]);
+            var rooms = crypt.FindTable("rooms")!.Rows;
+            if (rooms.Count > 80) rooms.RemoveRange(80, rooms.Count - 80);
+            sources["crypt.cmdata"] = crypt.ToJson();
+            // It has 23 pictures, so the backend's tile tables need not hold 128: that makes room for the room buffers.
+            sources[backend] = "#define RETRO_A2_MAX_TILES 32\n" + sources[backend];
+        }
+        // Ember Ledges' six levels no longer fit beside the program on the Apple II: that edition has the first five.
+        if (baseId == LedgeBaseId && backend == "retro_gfx_apple2.c")
+        {
+            var ledge = DataSet.FromJson(sources["ledge.cmdata"]);
+            var rows = ledge.FindTable("screens")!.Rows;
+            if (rows.Count > 105) rows.RemoveRange(105, rows.Count - 105);
+            sources["ledge.cmdata"] = ledge.ToJson();
+        }
+        foreach (var realTime in new[] { ArcadeBaseId, LedgeBaseId, CanyonBaseId, CryptBaseId, CometBaseId })
+        {
+            // The real-time games read their tuning (and terrain, spawns) from <game>.cmdata through <game>_data.h.
+            if (baseId == realTime)
+            {
+                var stem = realTime switch { ArcadeBaseId => "arcade", LedgeBaseId => "ledge", CanyonBaseId => "canyon", CometBaseId => "comet", _ => "crypt" };
+                sources[stem + "_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources[stem + ".cmdata"]));
+            }
+        }
+        if (baseId == ReelsId && backend == "retro_gfx_c64.c")
+        {
+            // Lucky Reels draws no sprites: without the save buffer for them the dual screen edition keeps its C stack.
+            sources[backend] = "#define SAVE_POOL 4\n" + sources[backend];
+        }
+        if (baseId == RaceBaseId)
+        {
+            // The racing engine reads its tuning from race.cmdata and the road from the Track editor's race.cmtrack.
+            sources["race_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources["race.cmdata"]));
+            sources[RaceTrackExporter.HeaderName] = RaceTrackExporter.ToHeader(TrackDocument.FromJson(sources["race.cmtrack"]), TrackPlatform(backend));
+            // The 8-bit backends reserve room for 128 tiles; the racing art has 63, and the program must end below $8800 on the C64.
+            if (backend == "retro_gfx_c64.c") sources[backend] = "#define RETRO_C64_MAX_TILES 64\n#define SAVE_POOL 8\n" + sources[backend];
+            if (backend == "retro_gfx_apple2.c") sources[backend] = "#define RETRO_A2_MAX_TILES 64\n" + sources[backend];
+            // The fill-based road of the DOS and host builds is too slow for the Amiga and the 68000 Macintosh: they draw it from tiles.
+            if (backend is "retro_gfx_amiga.c" or "retro_gfx_mac.c" or "retro_gfx_atarist.c" or MegaDrive.Backend &&
+                !(backend == "retro_gfx_atarist.c" && AtariSt.IsMono(hardwareId))) sources["main.c"] = "#define RACE_REDUCED 1\n" + sources["main.c"];
+        }
+        if (baseId == FlipId)
+        {
+            sources["flip_rules.h"] = RulesPack.FromJson(sources["flip.cmrules"]).ToC("mac");
+        }
+        if (baseId == TwentyOneId)
+        {
+            sources["twentyone_rules.h"] = RulesPack.FromJson(sources["twentyone.cmrules"]).ToC("mac");
+        }
+        if (baseId == ReelsId)
+        {
+            sources["reels_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources["reels.cmdata"]));
+        }
+        if (baseId == PinballBaseId)
+        {
+            // The table (tile map, segments, bumpers, lanes, flippers, tuning, scores, bonus) is one data set.
+            sources["pinball_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources["pinball.cmdata"]));
+        }
     }
 
     internal static string PlatformOfBackend(string backend, string? hardwareId = null) =>
