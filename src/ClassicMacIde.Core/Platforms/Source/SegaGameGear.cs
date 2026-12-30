@@ -8,92 +8,12 @@ internal static partial class SegaProject
 {
     private static (string File, string From, string To)[] GameGearLayout(string game) => game switch
     {
-        PortableGameTemplate.TwentyOneId => TwentyOneLayout,
         PortableGameTemplate.ReelsId => ReelsLayout,
         _ => [],
     };
 
     // The 9 x 7 board of 16 x 16 cells fills 18 x 14 tiles.
     // The 8 x 8 board of 16 x 16 squares fills 16 x 16 tiles.
-    private static readonly (string File, string From, string To)[] TwentyOneLayout =
-    [
-        ("table_ui.h", "#define UI_COLS 32", "#define UI_COLS 20"),
-        ("main.c", """
-            #define TOTAL_ROW_DEALER 3
-            #define DEALER_ROW 5
-            #define TOTAL_ROW_YOU 9
-            #define YOU_ROW 11
-            #define MSG_ROW 15
-            #define HELP_ROW 20
-            """, """
-            #define TOTAL_ROW_DEALER 2
-            #define DEALER_ROW 4
-            #define TOTAL_ROW_YOU 7
-            #define YOU_ROW 9
-            #define MSG_ROW 12
-            #define HELP_ROW 15
-            """),
-        // Cards are three tiles wide; with more than four in a hand they stand edge to edge.
-        ("main.c", "for (i = 0; i < hand_size[who] && i < 7; ++i)\n        draw_card((unsigned char)(1 + 4 * i)",
-            "for (i = 0; i < hand_size[who] && i < 6; ++i)\n        draw_card((unsigned char)(1 + (hand_size[who] > 5 ? 3 : 4) * i)"),
-        ("main.c", """
-                ui_line(0, 2, UI_WHITE, "BEAT THE DEALER TO 21 WITHOUT");
-                ui_line(0, 3, UI_WHITE, "GOING OVER. ACES COUNT 1 OR 11,");
-                ui_line(0, 4, UI_WHITE, "FACES 10. DEALER STANDS ON 17.");
-                sprintf(text, "START WITH %ld CHIPS, REACH %ld.", (long)TWENTYONE_RULE_START_CHIPS, (long)TWENTYONE_RULE_TARGET_CHIPS);
-                ui_line(0, 6, UI_WHITE, text);
-                ui_line(0, 7, UI_WHITE, "A NATURAL 21 PAYS 3 TO 2.");
-                ui_line(0, 10, UI_GREEN, "SPACE SIT DOWN AND DEAL");
-                ui_line(0, 12, UI_GREY, "THE WAIT BEFORE YOUR FIRST KEY");
-                ui_line(0, 13, UI_GREY, "SEEDS THE SHUFFLE.");
-                ui_line(0, 15, UI_GREY, "Q QUIT");
-            """, """
-                ui_line(0, 2, UI_WHITE, "BEAT THE DEALER TO");
-                ui_line(0, 3, UI_WHITE, "21. ACES 1 OR 11,");
-                ui_line(0, 4, UI_WHITE, "FACES 10. DEALER");
-                ui_line(0, 5, UI_WHITE, "STANDS ON 17.");
-                sprintf(text, "%ld CHIPS, GOAL %ld", (long)TWENTYONE_RULE_START_CHIPS, (long)TWENTYONE_RULE_TARGET_CHIPS);
-                ui_line(0, 7, UI_WHITE, text);
-                ui_line(0, 9, UI_WHITE, "NATURAL 21 PAYS 3:2");
-                ui_line(0, 12, UI_GREEN, "1 SIT DOWN AND DEAL");
-            """),
-        ("main.c", "sprintf(text, \"CHIPS %ld  BET %ld  GOAL %ld\", chips, bet, (long)TWENTYONE_RULE_TARGET_CHIPS);",
-            "sprintf(text, \"CHIPS %ld BET %ld\", chips, bet);"),
-        ("main.c", "if (phase == BJ_BET) ui_line(0, MSG_ROW, UI_YELLOW, \"PLACE YOUR BET\");", """
-                ui_line(0, MSG_ROW + 1, UI_YELLOW, "");
-                if (phase == BJ_BET) ui_line(0, MSG_ROW, UI_YELLOW, "PLACE YOUR BET");
-            """),
-        ("main.c", "else if (phase == BJ_SESSION_OVER) ui_line(0, MSG_ROW, UI_YELLOW, session_end == BJ_END_WIN ? \"YOU REACHED THE GOAL! YOU WIN\" : \"YOU CANNOT COVER A BET. GAME OVER\");",
-            "else if (phase == BJ_SESSION_OVER) ui_line(0, MSG_ROW, UI_YELLOW, session_end == BJ_END_WIN ? \"GOAL! YOU WIN\" : \"NO CHIPS. GAME OVER\");"),
-        ("main.c", """
-                if (phase == BJ_BET) {
-                    ui_line(0, HELP_ROW, UI_GREY, "A/D LOWER/RAISE BET  SPACE DEAL");
-                    ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "Q QUIT");
-                } else if (phase == BJ_PLAY) {
-                    ui_line(0, HELP_ROW, UI_GREY, bj_can_double() ? "H HIT  S STAND  D DOUBLE DOWN" : "H HIT  S STAND");
-                    ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "Q QUIT");
-                } else {
-                    ui_line(0, HELP_ROW, UI_GREY, phase == BJ_SESSION_OVER ? "R NEW GAME  Q QUIT" : "SPACE NEXT HAND  Q QUIT");
-                    ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "");
-                }
-            """, """
-                if (phase == BJ_BET) {
-                    ui_line(0, HELP_ROW, UI_GREY, "LEFT/RIGHT: BET");
-                    ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "1: DEAL");
-                } else if (phase == BJ_PLAY) {
-                    ui_line(0, HELP_ROW, UI_GREY, "2 HIT  DOWN STAND");
-                    ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, bj_can_double() ? "RIGHT DOUBLE" : "");
-                } else {
-                    ui_line(0, HELP_ROW, UI_GREY, phase == BJ_SESSION_OVER ? "1+START NEW GAME" : "1: NEXT HAND");
-                    ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "");
-                }
-            """),
-        ("main.c", "case BJ_PUSH: return \"PUSH: YOUR BET IS RETURNED\";", "case BJ_PUSH: return \"PUSH: BET RETURNED\";"),
-        ("main.c", "case BJ_NATURAL: return \"TWENTY-ONE! YOU WIN BIG\";", "case BJ_NATURAL: return \"TWENTY-ONE! BIG WIN\";"),
-        ("main.c", "case BJ_BUST: return \"BUST OVER 21: YOU LOSE\";", "case BJ_BUST: return \"BUST: YOU LOSE\";"),
-        ("main.c", "case BJ_DEALER_BUST: return \"DEALER BUSTS: YOU WIN\";", "case BJ_DEALER_BUST: return \"DEALER BUSTS: WIN\";"),
-    ];
-
     private static readonly (string File, string From, string To)[] ReelsLayout =
     [
         ("table_ui.h", "#define UI_COLS 32", "#define UI_COLS 20"),
