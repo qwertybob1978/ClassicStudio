@@ -139,32 +139,8 @@ public sealed record SourceBuildPlan(
                 break;
 
             case "cpm-z80":
-                {
-                    program = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".com");
-                    runner = null;
-                    if (Z88dkToolchain.Locate(repositoryRoot, environment) is { } z88dk)
-                    {
-                        steps.Add(z88dk.CreateBuild("cpm", sources, program, projectDirectory, graphics));
-
-                        // The C128 boots the owner's CP/M 3 system disk (never shipped) in drive A and the program sits on a
-                        // generated 1581 data disk in drive B: run it with  B:  then the program name.
-                        systemDisk = LocateCpmSystemDisk(repositoryRoot, environment);
-                        if (systemDisk is not null)
-                        {
-                            var dataDisk = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".d81");
-                            var cpmName = (name.Length > 8 ? name[..8] : name).ToUpperInvariant() + ".COM";
-                            post.Add(() => Cpm1581DataDisk.Create(dataDisk, [(cpmName, File.ReadAllBytes(program))]));
-                            runPath = dataDisk;
-                            runner = "c128";
-                        }
-                    }
-                    else
-                    {
-                        missing.Add("Z88DK (extract it to .local-tools/z88dk or set Z88DK_HOME)");
-                    }
-
-                    break;
-                }
+                (program, runPath, systemDisk, runner) = PlanCpm(request, actions);
+                break;
 
             case "amiga":
                 {
@@ -576,6 +552,50 @@ public sealed record SourceBuildPlan(
 
 
         return program;
+    }
+
+    private static (string Program, string? RunPath, string? SystemDisk, string? Runner) PlanCpm(BuildRequest request, BuildActions actions)
+    {
+        var name = request.Name;
+        var projectDirectory = request.ProjectDirectory;
+        var repositoryRoot = request.RepositoryRoot;
+        var buildDirectory = request.BuildDirectory;
+        var sources = request.Sources;
+        var graphics = request.Graphics;
+        var environment = request.Environment;
+        var steps = actions.Steps;
+        var missing = actions.Missing;
+        var post = actions.Post;
+        string program;
+        string? runPath = null;
+        string? systemDisk = null;
+        string? runner;
+
+        program = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".com");
+        runner = null;
+        if (Z88dkToolchain.Locate(repositoryRoot, environment) is { } z88dk)
+        {
+            steps.Add(z88dk.CreateBuild("cpm", sources, program, projectDirectory, graphics));
+
+            // The C128 boots the owner's CP/M 3 system disk (never shipped) in drive A and the program sits on a
+            // generated 1581 data disk in drive B: run it with  B:  then the program name.
+            systemDisk = LocateCpmSystemDisk(repositoryRoot, environment);
+            if (systemDisk is not null)
+            {
+                var dataDisk = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".d81");
+                var cpmName = (name.Length > 8 ? name[..8] : name).ToUpperInvariant() + ".COM";
+                post.Add(() => Cpm1581DataDisk.Create(dataDisk, [(cpmName, File.ReadAllBytes(program))]));
+                runPath = dataDisk;
+                runner = "c128";
+            }
+        }
+        else
+        {
+            missing.Add("Z88DK (extract it to .local-tools/z88dk or set Z88DK_HOME)");
+        }
+
+
+        return (program, runPath, systemDisk, runner);
     }
 
     private const string MissingLvglSources =
