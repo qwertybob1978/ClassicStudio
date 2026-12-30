@@ -21,6 +21,7 @@
     <EmbeddedResource Include="Platforms/Source/Templates/ClassicComputers/small_petwin_main.c" LogicalName="ClassicMacIde.SourceTemplates.small_petwin_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/ClassicComputers/spectrum_main.c" LogicalName="ClassicMacIde.SourceTemplates.spectrum_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/ClassicComputers/vic20_linker.cfg" LogicalName="ClassicMacIde.SourceTemplates.vic20_linker.cfg" />
+    <EmbeddedResource Include="Platforms/Source/Templates/Lynx/lynx_text_main.c" LogicalName="ClassicMacIde.SourceTemplates.lynx_text_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/MacDesktopApps/mac_retrolink.cmake" LogicalName="ClassicMacIde.SourceTemplates.mac_retrolink.cmake" />
     <EmbeddedResource Include="Platforms/Source/Templates/MacDesktopApps/mac_tunedeck.cmake" LogicalName="ClassicMacIde.SourceTemplates.mac_tunedeck.cmake" />
     <EmbeddedResource Include="Platforms/Source/Templates/MacLvglForm/mac_lvgl_form.cmake" LogicalName="ClassicMacIde.SourceTemplates.mac_lvgl_form.cmake" />
