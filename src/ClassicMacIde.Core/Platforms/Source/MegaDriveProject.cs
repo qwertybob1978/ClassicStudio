@@ -68,8 +68,6 @@ internal static class MegaDriveProject
     /// </summary>
     private static IEnumerable<(string File, string From, string To)> Texts(string game) => game switch
     {
-        // The NES depot list also moves the board for its colour blocks; the Mega Drive needs only the words.
-        PortableGameTemplate.DepotId => FromNes(game).Where(text => !text.From.StartsWith("#define", StringComparison.Ordinal)),
         PortableGameTemplate.ReelsId =>
         [
             ("main.c", "SPACE START PLAYING", "A START PLAYING"),

@@ -106,13 +106,6 @@ internal static partial class SegaProject
             ("crypt_gfx.h", "TREASURE FOUND! R", "TREASURE FOUND!"),
             ("crypt_gfx.h", "YOU FELL. R TO RETRY", "YOU FELL: 1+PAUSE"),
         ],
-        PortableGameTemplate.DepotId =>
-        [
-            ("depot_gfx.h", "#define DEPOT_BOARD_COL 7", "#define DEPOT_BOARD_COL 8"),
-            ("depot_gfx.h", "WASD MOVE  U UNDO  R RESET", "PAD MOVE 2 UNDO 1+PAUSE RESET"),
-            ("depot_gfx.h", "\"Q QUIT\"", "\"\""),
-            ("depot_gfx.h", "LEVEL CLEAR! N FOR NEXT LEVEL", "LEVEL CLEAR! PRESS PAUSE"),
-        ],
         PortableGameTemplate.FlipId =>
         [
             ("main.c", "1 PLAY EASY COMPUTER", "PRESS PAUSE TO PLAY THE"),

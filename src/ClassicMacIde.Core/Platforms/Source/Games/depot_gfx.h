@@ -6,8 +6,10 @@
 #include "mono_art.h"
 #endif
 
+/* CMS_VARIANT DEPOT_BOARD_COL */
 #define DEPOT_BOARD_COL 7
 #define DEPOT_BOARD_ROW 4
+/* CMS_END_VARIANT */
 
 #if defined(__DOS__)
 /* With a mouse the help lines are clickable: each hotspot stands for the key printed there. */
@@ -47,11 +49,13 @@ static void draw(void)
 {
     char text[40];
     unsigned char cell, tile;
+/* CMS_VARIANT DRAW */
     gfx_line(1, 0, 30, RETRO_YELLOW, "DEPOT SHIFT");
     sprintf(text, "LEVEL %u/%u  %s", (unsigned)level_index + 1, (unsigned)LEVELS_COUNT, levels[level_index].name);
     gfx_line(1, 1, 30, RETRO_LIGHT_GREEN, text);
     sprintf(text, "MOVES %lu  PUSHES %lu", moves, pushes);
     gfx_line(1, 2, 30, RETRO_WHITE, text);
+/* CMS_END_VARIANT */
     for (cell = 0; cell < DEPOT_CELLS; ++cell) {
         if (cell == player) tile = (board[cell] & DEPOT_GOAL) ? ART_DEPOT_WORKER_GOAL : ART_DEPOT_WORKER;
         else if (board[cell] == DEPOT_WALL) tile = ART_DEPOT_WALL;
@@ -60,8 +64,10 @@ static void draw(void)
         else tile = (board[cell] & DEPOT_GOAL) ? ART_DEPOT_GOAL : ART_DEPOT_FLOOR;
         art_cell2x((unsigned char)(DEPOT_BOARD_COL + 2 * (cell % DEPOT_WIDTH)), (unsigned char)(DEPOT_BOARD_ROW + 2 * (cell / DEPOT_WIDTH)), (unsigned char)(4 * tile));
     }
+/* CMS_VARIANT DRAW_2 */
     gfx_line(1, 19, 30, RETRO_LIGHT_GREY, "WASD MOVE  U UNDO  R RESET");
     gfx_line(1, 20, 30, RETRO_LIGHT_GREY, "Q QUIT");
     gfx_line(1, 22, 30, RETRO_YELLOW, solved() ? (level_index + 1 == LEVELS_COUNT ? "ALL LEVELS CLEAR!" : "LEVEL CLEAR! N FOR NEXT LEVEL") : notice);
+/* CMS_END_VARIANT */
     retro_gfx_present();
 }

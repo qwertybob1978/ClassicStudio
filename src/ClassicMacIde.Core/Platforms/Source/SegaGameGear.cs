@@ -8,7 +8,6 @@ internal static partial class SegaProject
 {
     private static (string File, string From, string To)[] GameGearLayout(string game) => game switch
     {
-        PortableGameTemplate.DepotId => DepotLayout,
         PortableGameTemplate.FlipId => FlipLayout,
         PortableGameTemplate.TwentyOneId => TwentyOneLayout,
         PortableGameTemplate.ReelsId => ReelsLayout,
@@ -16,30 +15,6 @@ internal static partial class SegaProject
     };
 
     // The 9 x 7 board of 16 x 16 cells fills 18 x 14 tiles.
-    private static readonly (string File, string From, string To)[] DepotLayout =
-    [
-        ("depot_gfx.h", "#define DEPOT_BOARD_COL 7", "#define DEPOT_BOARD_COL 1"),
-        ("depot_gfx.h", "#define DEPOT_BOARD_ROW 4", "#define DEPOT_BOARD_ROW 2"),
-        ("depot_gfx.h", """
-                gfx_line(1, 0, 30, RETRO_YELLOW, "DEPOT SHIFT");
-                sprintf(text, "LEVEL %u/%u  %s", (unsigned)level_index + 1, (unsigned)LEVELS_COUNT, levels[level_index].name);
-                gfx_line(1, 1, 30, RETRO_LIGHT_GREEN, text);
-                sprintf(text, "MOVES %lu  PUSHES %lu", moves, pushes);
-                gfx_line(1, 2, 30, RETRO_WHITE, text);
-            """, """
-                sprintf(text, "L%u/%u M%lu P%lu", (unsigned)level_index + 1, (unsigned)LEVELS_COUNT, moves, pushes);
-                gfx_line(0, 0, 20, RETRO_LIGHT_GREEN, text);
-            """),
-        ("depot_gfx.h", """
-                gfx_line(1, 19, 30, RETRO_LIGHT_GREY, "WASD MOVE  U UNDO  R RESET");
-                gfx_line(1, 20, 30, RETRO_LIGHT_GREY, "Q QUIT");
-                gfx_line(1, 22, 30, RETRO_YELLOW, solved() ? (level_index + 1 == LEVELS_COUNT ? "ALL LEVELS CLEAR!" : "LEVEL CLEAR! N FOR NEXT LEVEL") : notice);
-            """, """
-                gfx_line(0, 17, 20, RETRO_YELLOW, solved() ? (level_index + 1 == LEVELS_COUNT ? "ALL LEVELS CLEAR!" : "CLEAR! PRESS START") :
-                         *notice ? notice : "2 UNDO  1+ST RESET");
-            """),
-    ];
-
     // The 8 x 8 board of 16 x 16 squares fills 16 x 16 tiles.
     private static readonly (string File, string From, string To)[] FlipLayout =
     [

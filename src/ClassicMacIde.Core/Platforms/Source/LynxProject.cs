@@ -191,12 +191,6 @@ internal static class LynxProject
             ("crypt_gfx.h", "TREASURE FOUND! R", "TREASURE FOUND!"),
             ("crypt_gfx.h", "YOU FELL. R TO RETRY", "YOU FELL: OPT 2"),
         ],
-        PortableGameTemplate.DepotId =>
-        [
-            ("depot_gfx.h", "WASD MOVE  U UNDO  R RESET", "PAD MOVE  B UNDO  OPT2 RESET"),
-            ("depot_gfx.h", "\"Q QUIT\"", "\"\""),
-            ("depot_gfx.h", "LEVEL CLEAR! N FOR NEXT LEVEL", "LEVEL CLEAR! OPT1: NEXT"),
-        ],
         PortableGameTemplate.FlipId =>
         [
             ("main.c", "1 PLAY EASY COMPUTER", "OPT 1 PLAYS THE COMPUTER"),

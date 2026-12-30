@@ -139,13 +139,6 @@ internal static class NesProject
             ("crypt_gfx.h", "TREASURE FOUND! R", "TREASURE FOUND!"),
             ("crypt_gfx.h", "YOU FELL. R TO RETRY", "YOU FELL: SELECT"),
         ],
-        PortableGameTemplate.DepotId =>
-        [
-            ("depot_gfx.h", "#define DEPOT_BOARD_COL 7", "#define DEPOT_BOARD_COL 8"),
-            ("depot_gfx.h", "WASD MOVE  U UNDO  R RESET", "PAD MOVE  B UNDO  SELECT RESET"),
-            ("depot_gfx.h", "\"Q QUIT\"", "\"\""),
-            ("depot_gfx.h", "LEVEL CLEAR! N FOR NEXT LEVEL", "LEVEL CLEAR! PRESS START"),
-        ],
         PortableGameTemplate.FlipId =>
         [
             ("main.c", "1 PLAY EASY COMPUTER", "PRESS START TO PLAY THE"),
