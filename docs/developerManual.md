@@ -206,6 +206,9 @@ The shared LVGL form emitter receives the monochrome colour choice from `AmigaLv
 widget colour values and compatible escaped text as it emits `form.c`. `PlatformAdaptationRawSnapshotTests` covers
 both colour depths and both handler modes.
 
+The RISC OS Wimp music project shares `dosplayer.c` with the DOS tracker and loads its flat-address-space declarations
+from `Platforms/Source/RiscOs/Wimp/dosaudio.h`. Keep that header compatible with the shared sequencer when its interface changes.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers

@@ -44,11 +44,9 @@ public static class RiscOsWimpApps
                 files[name] = Read(name);
             }
 
-            // The DOS tracker's sequencer, unchanged; its header loses the DOS includes and the far pointers.
+            // Share the DOS sequencer with a Wimp header for the Acorn flat address space.
             files["dosplayer.c"] = SoundTrackerExporters.Resource("dosplayer.c");
-            files["dosaudio.h"] = SoundTrackerExporters.Resource("dosaudio.h")
-                .Replace("#include <conio.h>", "#define __far            /* one flat address space */", StringComparison.Ordinal)
-                .Replace("#include <dos.h>", "", StringComparison.Ordinal);
+            files["dosaudio.h"] = Read("dosaudio.h");
         }
         else if (templateId == RetroLinkTemplateId)
         {
