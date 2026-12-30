@@ -200,15 +200,11 @@ public static class MegaDrivePalette
     public static string Header(DataSet data)
     {
         var words = Levels(data).Select(c => $"0x{(c.Blue << 9) | (c.Green << 5) | (c.Red << 1):X3}");
-        return LicenseHeader.Apply(HeaderFile, $$"""
-            /* Made from {{PaletteFile}} by the build: edit the colours in the Data editor, not here. */
-            #ifndef CMS_MD_PALETTE_H
-            #define CMS_MD_PALETTE_H
-
-            static const unsigned short md_palette[16] = { {{string.Join(", ", words)}} };
-
-            #endif
-
-            """.ReplaceLineEndings("\n"));
+        var source = SourceTemplate.Render("md_palette.h", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["PALETTE_FILE"] = PaletteFile,
+            ["COLORS"] = string.Join(", ", words),
+        });
+        return LicenseHeader.Apply(HeaderFile, source.ReplaceLineEndings("\n") + "\n");
     }
 }
