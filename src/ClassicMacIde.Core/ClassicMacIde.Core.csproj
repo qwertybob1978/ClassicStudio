@@ -8,6 +8,11 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="ClassicMacIde.Core.Tests" />
+    <EmbeddedResource Include="Testing/Runtime/cms_test_driver.c" LogicalName="ClassicMacIde.Testing.Runtime.cms_test_driver.c" />
+    <EmbeddedResource Include="Platforms/Source/MsxRuntime/msx_main.c" LogicalName="ClassicMacIde.Platforms.Source.MsxRuntime.msx_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Bbc/bbc_main.c" LogicalName="ClassicMacIde.Platforms.Source.Bbc.bbc_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Bbc/bbc.cfg" LogicalName="ClassicMacIde.Platforms.Source.Bbc.bbc.cfg" />
+    <EmbeddedResource Include="Platforms/Source/Bbc/bbc_crt0.s" LogicalName="ClassicMacIde.Platforms.Source.Bbc.bbc_crt0.s" />
     <EmbeddedResource Include="Mac/Runtime/mac_form_dialog.r" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_dialog.r" />
     <EmbeddedResource Include="Mac/Runtime/mac_form.cmake" LogicalName="ClassicMacIde.Mac.Runtime.mac_form.cmake" />
     <EmbeddedResource Include="Mac/Runtime/mac_form_main.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_main.c" />

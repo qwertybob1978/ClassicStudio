@@ -13,3 +13,8 @@ src/ClassicMacIde.Core/Mac/Runtime/*.r text eol=lf
 src/ClassicMacIde.Core/Mac/Runtime/*.cmake text eol=lf
 # Old sources kept byte for byte.
 platforms/dos/reference/** -text
+src/ClassicMacIde.Core/Platforms/Source/Bbc/bbc_crt0.s text eol=lf
+src/ClassicMacIde.Core/Platforms/Source/Bbc/bbc.cfg text eol=lf
+src/ClassicMacIde.Core/Platforms/Source/Bbc/bbc_main.c text eol=lf
+src/ClassicMacIde.Core/Platforms/Source/MsxRuntime/msx_main.c text eol=lf
+src/ClassicMacIde.Core/Testing/Runtime/cms_test_driver.c text eol=lf

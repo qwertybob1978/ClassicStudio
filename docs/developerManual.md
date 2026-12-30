@@ -166,6 +166,17 @@ shared runtime are emitted after it.
 and build file. The starter and CMake retain the C# checkout line ending from their former raw literals.
 The Rez shell uses the host line ending and receives dialog properties and rendered DITL items.
 
+BBC Micro and Master 128 source lives under `Platforms/Source/Bbc`. The embedded startup assembly and
+linker config keep LF, and the MODE 7 starter retains the legacy checkout line ending when rendering the title.
+`StandaloneStarterRawSnapshotTests` records the workspace and stages the planned files without running tools.
+
+`Platforms/Source/MsxRuntime/msx_main.c` holds the MSX text-screen starter. It retains the former checkout
+line ending and receives the same sanitized, truncated title for all four cartridge and disk profiles.
+
+`Testing/Runtime/cms_test_driver.c` is the default host game test driver. Its staged text retains the
+former checkout line ending. `HostGameDriverRawSnapshotTests` records the exact default staged bytes
+without compiling or launching a game.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers

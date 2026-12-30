@@ -1,3 +1,5 @@
+using System.Text;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
@@ -125,6 +127,12 @@ public static class Msx
     internal static Dictionary<string, string> TerminalHeaders() =>
         PortableGameTemplate.Resources("retro_msx.h", "retro_msx_text.h", "retro_msx_keys.h", "retro_hgr_font.h");
 
+    // The starter used the C# checkout line ending inside its raw literal.
+    private const string StarterLineEnding = """
+
+
+        """;
+
     public static string Main(string templateId, string projectName)
     {
         var title = new string(projectName.ToUpperInvariant().Where(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-').ToArray());
@@ -133,21 +141,11 @@ public static class Msx
             title = title[..36];
         }
 
-        return $$"""
-            /* {{title}} - a text screen program for MSX1 and MSX2 (Z88DK). */
-            #include "retro_game.h"
-
-            int main(void)
-            {
-                retro_open("{{title}}");
-                retro_text(2, 2, "HELLO FROM");
-                retro_text(2, 3, "{{title}}");
-                retro_text(2, 5, "PRESS A KEY");
-                while (!retro_poll_key()) retro_wait_frame();
-                retro_text(2, 7, "GOODBYE");
-                for (;;) retro_wait_frame();
-                return 0;
-            }
-            """;
+        const string name = "ClassicMacIde.Platforms.Source.MsxRuntime.msx_main.c";
+        using var stream = EmbeddedSource.Open(typeof(Msx).Assembly, name);
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
+        var text = reader.ReadToEnd();
+        return StrictTemplate.Render(name, text[..^1].ReplaceLineEndings(StarterLineEnding),
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["TITLE"] = title });
     }
 }
