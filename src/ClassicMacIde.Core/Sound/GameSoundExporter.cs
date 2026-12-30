@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Sound;
 
@@ -210,7 +211,7 @@ public static class GameSoundExporter
         var song = tracks[0];
         var multi = tracks.Count > 1 && silentBecause is null;
         var effects = Effects(project);
-        var text = new StringBuilder();
+        var text = new CodeWriter(Environment.NewLine);
         text.AppendLine($"/* Game sound of {project.Name}.cmsound, exported by the Music designer (Game sound). Do not edit: change the sound");
         text.AppendLine(" * document, export again and keep this file in src/. Pairs of { note, frames }; see retro_sound.h. */");
         text.AppendLine("#ifndef CMS_GAME_SOUND_H");
