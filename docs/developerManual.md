@@ -2551,6 +2551,11 @@ Portable game C files keep their shared code and default controls in `Platforms/
 select a console-specific C fragment from `Games/ConsoleVariants/` when creating a project. The filenames
 identify the game, platform and source file. Kiln Circuit uses this for its title-screen controls.
 
+The NES, Master System and Game Gear, Lynx, and Mega Drive text starters live in the corresponding
+`Platforms/Source/Templates/` folders. The Sega folder also supplies the text program's banked data.
+`SourceTemplate` fills the titles, the NES, Sega and Mega Drive palette headers, and the SGDK tune header.
+The Lynx view settings and palette header use `CodeWriter` with LF.
+
 The build checks that code, constants and initial values fit in 32 KB and that the variables end 768 bytes below the top
 of the 8 KB of RAM. appmake writes the cartridge as `<name>.sms` or `<name>.gg`; the `<name>.bin` beside it is only the
 raw code. `--smslib` is required: it links SMSlib's interrupt handler. To add bank data, use
