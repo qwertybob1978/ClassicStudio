@@ -202,6 +202,10 @@ and prepares its platform-specific values. The RISC OS startup assembler binds t
 own resource. `IndependentStarterRawSnapshotTests` covers default and escaped project names, both RISC OS
 address modes, and the Macintosh C and C++ build files.
 
+The shared LVGL form emitter receives the monochrome colour choice from `AmigaLvglForm`. It chooses the background,
+widget colour values and compatible escaped text as it emits `form.c`. `PlatformAdaptationRawSnapshotTests` covers
+both colour depths and both handler modes.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers

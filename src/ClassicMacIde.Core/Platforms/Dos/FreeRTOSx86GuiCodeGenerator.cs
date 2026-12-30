@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Designer;
@@ -103,9 +104,14 @@ public static class FreeRTOSx86GuiCodeGenerator
     /// draw function itself. Shared by every LVGL platform (DOS, Amiga).
     /// </summary>
     public static string GenerateFormFunction(
-        IReadOnlyList<DesignerControl> controls, string functionName, bool logEvents, string backgroundColor)
+        IReadOnlyList<DesignerControl> controls, string functionName, bool logEvents, string backgroundColor) =>
+        GenerateFormFunction(controls, functionName, logEvents, backgroundColor, onPaper: false);
+
+    internal static string GenerateFormFunction(
+        IReadOnlyList<DesignerControl> controls, string functionName, bool logEvents, string backgroundColor, bool onPaper)
     {
         var source = new StringBuilder();
+        var colors = new FormColors(onPaper);
         var clickControls = controls
             .Select((control, index) => (control, index))
             .Where(item => !string.IsNullOrWhiteSpace(
@@ -123,7 +129,7 @@ public static class FreeRTOSx86GuiCodeGenerator
             source.AppendLine("{");
             foreach (var option in ReadOptions(item.control, "items", "One\nTwo\nThree"))
             {
-                source.AppendLine($"    \"{EscapeCString(option)}\",");
+                source.AppendLine($"    \"{colors.Escape(option)}\",");
             }
             source.AppendLine("    \"\"");
             source.AppendLine("};");
@@ -154,10 +160,10 @@ public static class FreeRTOSx86GuiCodeGenerator
             if (logEvents)
             {
                 source.Append("    dos_agent_log(1U, \"LVGL event: ")
-                    .Append(EscapeCString(control.Id))
+                    .Append(colors.Escape(control.Id))
                     .AppendLine("\");");
             }
-            source.AppendLine($"    {handler}();");
+            source.AppendLine($"    {colors.EventHandler(handler)}();");
             source.AppendLine("}");
             source.AppendLine();
         }
@@ -169,7 +175,8 @@ public static class FreeRTOSx86GuiCodeGenerator
                 widgets,
                 control,
                 index,
-                clickControls.Any(item => item.index == index));
+                clickControls.Any(item => item.index == index),
+                colors);
         }
         source.Append(StrictTemplate.Render("dos_lvgl_form.c", FormTemplate, new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -218,14 +225,15 @@ public static class FreeRTOSx86GuiCodeGenerator
         StringBuilder source,
         DesignerControl control,
         int index,
-        bool hasClickHandler)
+        bool hasClickHandler,
+        FormColors colors)
     {
         var x = ToPixel(control.X);
         var y = ToPixel(control.Y);
         var width = ToPixel(control.Width);
         var height = ToPixel(control.Height);
-        var escapedText = EscapeCString(control.Text);
-        var foregroundHex = ReadColorHex(control, "color", 0xFFFFFFU);
+        var escapedText = colors.Escape(control.Text);
+        var foregroundHex = colors.Hex(ReadColorHex(control, "color", 0xFFFFFFU));
         switch (control.WidgetTypeId)
         {
             case "static-text":
@@ -330,7 +338,7 @@ public static class FreeRTOSx86GuiCodeGenerator
                 source.AppendLine("    lv_obj_set_style_arc_width(obj, 2, LV_PART_INDICATOR);");
                 break;
             default:
-                AppendLvglWidgetDrawCall(source, control, x, y, width, height, index);
+                AppendLvglWidgetDrawCall(source, control, x, y, width, height, index, colors);
                 break;
         }
 
@@ -367,10 +375,11 @@ public static class FreeRTOSx86GuiCodeGenerator
         int y,
         int width,
         int height,
-        int index)
+        int index,
+        FormColors colors)
     {
-        var text = EscapeCString(control.Text);
-        var items = EscapeCString(string.Join(
+        var text = colors.Escape(control.Text);
+        var items = colors.Escape(string.Join(
             "\n",
             ReadOptions(control, "items", "Item 1\nItem 2")));
         var value = ReadPropertyInteger(control, "value", 50);
@@ -381,12 +390,11 @@ public static class FreeRTOSx86GuiCodeGenerator
             control.Properties.GetValueOrDefault("color") ?? "#FFFFFF");
         var background = ClassicMacRgbColor.Parse(
             control.Properties.GetValueOrDefault("backgroundColor") ?? "#000000");
-        var colorHex = (color.Red << 16) | (color.Green << 8) | color.Blue;
-        var backgroundHex =
-            (background.Red << 16) | (background.Green << 8) | background.Blue;
+        var colorHex = colors.Hex((uint)((color.Red << 16) | (color.Green << 8) | color.Blue));
+        var backgroundHex = colors.Hex((uint)((background.Red << 16) | (background.Green << 8) | background.Blue));
         if (!TryAppendBasicLvglWidget(source, control.WidgetTypeId, text, items, value, checkedValue, width, height, index))
         {
-            AppendAdvancedLvglWidget(source, control, text, value, index);
+            AppendAdvancedLvglWidget(source, control, text, value, index, colors);
         }
 
 
@@ -455,7 +463,7 @@ public static class FreeRTOSx86GuiCodeGenerator
         }
     }
 
-    private static void AppendAdvancedLvglWidget(StringBuilder source, DesignerControl control, string text, int value, int index)
+    private static void AppendAdvancedLvglWidget(StringBuilder source, DesignerControl control, string text, int value, int index, FormColors colors)
     {
         switch (control.WidgetTypeId)
         {
@@ -485,7 +493,7 @@ public static class FreeRTOSx86GuiCodeGenerator
                 source.AppendLine("    obj = lv_list_create(lv_scr_act());");
                 foreach (var option in ReadOptions(control, "items", "Item 1\nItem 2"))
                 {
-                    source.AppendLine($"    lv_list_add_btn(obj, NULL, \"{EscapeCString(option)}\");");
+                    source.AppendLine($"    lv_list_add_btn(obj, NULL, \"{colors.Escape(option)}\");");
                 }
                 break;
             case "lvgl-menu":
@@ -517,7 +525,7 @@ public static class FreeRTOSx86GuiCodeGenerator
                 foreach (var option in ReadOptions(control, "items", "Tab 1\nTab 2"))
                 {
                     source.AppendLine(
-                        $"    child = lv_tabview_add_tab(obj, \"{EscapeCString(option)}\");");
+                        $"    child = lv_tabview_add_tab(obj, \"{colors.Escape(option)}\");");
                 }
                 break;
             case "lvgl-tileview":
@@ -584,6 +592,33 @@ public static class FreeRTOSx86GuiCodeGenerator
 
     private static int ToPixel(double value) =>
         checked((int)Math.Round(value, MidpointRounding.AwayFromZero));
+
+    private readonly record struct FormColors(bool OnPaper)
+    {
+        private static readonly Regex ColorCalls = new(@"lv_color_(?:black\(\)|hex\(0x(?:FFFFFF|000000|00000F)\))",
+            RegexOptions.CultureInvariant);
+
+        public uint Hex(uint value) => OnPaper ? value switch
+        {
+            0xFFFFFF or 0x00000F => 0x000000,
+            0x000000 => 0xFFFFFF,
+            _ => value,
+        } : value;
+
+        // The former mono pass also affected these exact calls in escaped labels, options and handler calls.
+        public string Escape(string value)
+        {
+            var escaped = EscapeCString(value);
+            return OnPaper ? ColorCalls.Replace(escaped, static match => match.Value switch
+            {
+                "lv_color_black()" => "lv_color_white()",
+                "lv_color_hex(0x000000)" => "lv_color_hex(0xFFFFFF)",
+                _ => "lv_color_hex(0x000000)",
+            }) : escaped;
+        }
+
+        public string EventHandler(string name) => OnPaper && name == "lv_color_black" ? "lv_color_white" : name;
+    }
 
     private static string EscapeCString(string value) =>
         value.Replace("\\", "\\\\", StringComparison.Ordinal)
