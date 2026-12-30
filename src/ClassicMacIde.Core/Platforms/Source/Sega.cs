@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
@@ -93,36 +94,14 @@ public static partial class Sega
             title = title[..20];
         }
 
-        return $$"""
-            /* {{title}} - a text program for the Sega Master System and Game Gear. The screen is used as a tile text
-             * screen: 32 x 24 characters on the Master System, 20 x 18 on the Game Gear. The message is read from bank2.c. */
-            #include "retro_gfx.h"
-            #include "retro_sega.h"
-
-            extern const char bank2_message[];
-
-            int main(void)
-            {
-                retro_gfx_open("{{title}}");
-                retro_gfx_text(0, 1, RETRO_YELLOW, "{{title}}");
-                SMS_mapROMBank(2);
-                retro_gfx_text(0, 3, RETRO_WHITE, bank2_message);
-                retro_gfx_text(0, 6, RETRO_LIGHT_GREEN, "PRESS BUTTON 1");
-                while (retro_gfx_poll_key() != ' ') retro_gfx_present();
-                retro_gfx_text(0, 8, RETRO_WHITE, "THANK YOU");
-                for (;;) retro_gfx_present();
-            }
-            """;
+        return SourceTemplate.Render("sega_text_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["TITLE"] = title,
+        });
     }
 
     /// <summary>The data file of the text program: a ROM bank that is mapped in when it is needed.</summary>
-    internal const string BankSource = """
-        /* Data in ROM bank 2. Every file may name one bank (2 to 31) with this pragma; map it with SMS_mapROMBank(n)
-         * before reading. The cartridge grows to hold the highest bank used. */
-        #pragma constseg BANK_02
-
-        const char bank2_message[] = "HELLO FROM BANK 2";
-        """;
+    internal static string BankSource => SourceTemplate.Read("sega_text_bank.c");
 
     /// <summary>
     /// The build of a Sega profile: zcc makes the cartridge ROM, the post step checks the memory limits, sets the region
