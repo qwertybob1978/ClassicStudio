@@ -199,166 +199,9 @@ public static class MarsProjectAssets
 
         var objectives = ExportData(edition, tech, data, refs, ids, blueprints, Header);
 
-        var mapText = new StringBuilder("""
-            typedef struct MarsSpawn { unsigned char type, team, x, y; } MarsSpawn;
-            typedef struct MarsOreSetup { unsigned char x, y; unsigned short amount; } MarsOreSetup;
-            typedef struct MarsMap {
-                unsigned char size, spawns, ores, beacon_x, beacon_y;
-                const unsigned char *terrain; /* Run length encoded rows: (length - 1) * 16 + tile. */
-                const MarsSpawn *spawn;
-                const MarsOreSetup *ore;
-            } MarsMap;
-            """ + "\n");
-        var maps = new StringBuilder();
-        var staticBytes = 0;
-        for (var i = 0; i < MarsContent.MapNames.Length; i++)
-        {
-            var level = LevelDocument.FromJson(Read(MarsContent.MapNames[i] + ".cmlevel"));
-            if (level.Name != MarsContent.MapNames[i] || level.Width != (i == MarsContent.Missions ? 16 : edition.Size) || level.Height != level.Width ||
-                level.Tiles.Count != 16 || !level.Tiles.Select(t => t.Name).SequenceEqual(MarsContent.TileNames))
-                throw new InvalidDataException($"{MarsContent.MapNames[i]}: keep the edition's map dimensions and terrain IDs.");
-            EditorAssetExport.RequireValid(level.Validate(edition.Platform));
-            var terrain = Enumerable.Range(0, level.Cells.Length).Select(cell =>
-                level.Tiles[level.Cells[cell]].Solid || level.Collision.Length != 0 && (level.Collision[cell] & 1) != 0
-                    ? (byte)(level.Cells[cell] == 5 ? 5 : 6) : level.Cells[cell]).ToArray();
-            var ore = level.Objects.Where(o => o.Kind == "ferrite").ToArray();
-            var beacons = level.Objects.Where(o => o.Kind == "beacon").ToArray();
-            var spawns = level.Objects.Where(o => o.Kind is not ("ferrite" or "beacon")).ToArray();
-            var reach = i < MarsContent.Missions && objectives[i] == Array.IndexOf(MarsContent.Objectives, "reach");
-            if (beacons.Length > 1 || reach && beacons.Length == 0)
-                throw new InvalidDataException($"{level.Name}: place one beacon for a 'reach' mission.");
-            if (ore.Length is < 1 or > 16 || spawns.Length > edition.Cap - 4)
-                throw new InvalidDataException($"{level.Name}: use 1 to 16 ore objects and leave four free actor slots.");
-            var occupied = new HashSet<int>();
-            var starts = new int[] { -1, -1 };
-            mapText.Append(GameAssetJson.Bytes(level.Name + "_tiles", RunLengths(terrain, level.Width)));
-            mapText.Append($"static const MarsSpawn {level.Name}_spawns[] = {{\n");
-            foreach (var o in spawns)
-            {
-                if (!ids.TryGetValue(o.Kind, out var id)) throw new InvalidDataException($"{level.Name}: unknown actor '{o.Kind}'.");
-                var team = Property(o, "side", 0, 1);
-                var bp = blueprints[o.Kind];
-                if (o.Kind == "castrum")
-                {
-                    if (starts[team] >= 0) throw new InvalidDataException($"{level.Name}: place one Castrum for each side.");
-                    starts[team] = o.Y * level.Width + o.X;
-                }
-                for (var y = o.Y; y < o.Y + bp.Height; y++)
-                    for (var x = o.X; x < o.X + bp.Width; x++)
-                        if (x >= level.Width || y >= level.Height || terrain[y * level.Width + x] is 5 or 6 ||
-                            !occupied.Add(y * level.Width + x))
-                            throw new InvalidDataException($"{level.Name}: {o.Kind} at {o.X},{o.Y} has an obstructed footprint.");
-                mapText.Append(CultureInfo.InvariantCulture, $"    {{ {id}, {team}, {o.X}, {o.Y} }},\n");
-            }
-            mapText.Append($"}};\nstatic const MarsOreSetup {level.Name}_ore[] = {{\n");
-            var deposits = new HashSet<int>();
-            foreach (var o in ore)
-            {
-                var cell = o.Y * level.Width + o.X;
-                if (terrain[cell] != 7 || occupied.Contains(cell) || !deposits.Add(cell))
-                    throw new InvalidDataException($"{level.Name}: put each ferrite object on a free ferrite tile.");
-                mapText.Append(CultureInfo.InvariantCulture, $"    {{ {o.X}, {o.Y}, {Property(o, "amount", 100, 16000)} }},\n");
-            }
-            mapText.Append("};\n");
-            if (starts.Any(start => start < 0))
-                throw new InvalidDataException($"{level.Name}: place one Castrum for each side.");
-            foreach (var start in starts)
-                if (!Reachable(start, level.Width, terrain, occupied).Overlaps(deposits))
-                    throw new InvalidDataException($"{level.Name}: each Castrum needs a route to ferrite.");
-            // Both camps and the beacon must be connected, or no army could ever finish the mission.
-            var fromHome = Reachable(starts[0], level.Width, terrain, occupied);
-            var enemy = starts[1];
-            if (!new[] { enemy - 1, enemy + 2, enemy - level.Width, enemy + 2 * level.Width }.Any(fromHome.Contains) ||
-                beacons.Any(b => !fromHome.Contains(b.Y * level.Width + b.X)))
-                throw new InvalidDataException($"{level.Name}: the camps and the beacon need a route between them.");
-
-            var beacon = beacons.FirstOrDefault();
-            if (i == MarsContent.Missions) maps.AppendLine("#ifdef RETRO_TEST_HOOKS");
-            maps.Append(CultureInfo.InvariantCulture,
-                $"    {{ {level.Width}, {spawns.Length}, {ore.Length}, {beacon?.X ?? 255}, {beacon?.Y ?? 255}, {level.Name}_tiles, {level.Name}_spawns, {level.Name}_ore }},\n");
-            if (i == MarsContent.Missions) maps.AppendLine("#endif");
-            staticBytes += RunLengths(terrain, level.Width).Length + spawns.Length * 4 + ore.Length * 4;
-        }
-        var exportedMaps = mapText.ToString();
-        var testOffset = exportedMaps.IndexOf("static const unsigned char test_map_tiles", StringComparison.Ordinal);
-        Header("mars_maps.h", exportedMaps[..testOffset] + "#ifdef RETRO_TEST_HOOKS\n" + exportedMaps[testOffset..] + "#endif\n" +
-            "static const MarsMap mars_maps[] = {\n" + maps + "};\n");
-
-        var artRows = new List<byte[]>();
-        var artText = new StringBuilder();
-        var unitCell = edition.Native ? MarsMonoArt.Cell : 8;
-        if (edition.Native && unit.CellSize != unitCell) throw new InvalidDataException("The 1-bit unit set uses 16 pixel cells.");
-        var palette = edition.Native ? [] : PaletteDocument.FromJson(Read("mars.cmspal")).Colors;
-        if (!edition.Native && palette.Count != 16) throw new InvalidDataException("Mars needs a 16-entry palette.");
-        if (!edition.Native)
-            Header("mars_palette.h", "static const unsigned char mars_rgb[16][3] = {\n" +
-                string.Join("\n", palette.Select(c => FormattableString.Invariant($"    {{ {c.Red}, {c.Green}, {c.Blue} }},"))) + "\n};\n");
-        // Map the edited RGB palette to the logical pens before C64/IIe convert their native tiles.
-        var remap = edition.Native ? new int[16] : LogicalPens(palette, sprites.Palette, edition);
-        var large = edition.Large ? new LargeAtlas(SpriteDataset.FromJson(Read(LargeArtName))) : null;
-        foreach (var name in MarsContent.TileNames)
-        {
-            artRows.Add(Cell(FindSprite(name).Frames[0], 0, 0, enemy: false));
-            large?.Add(name, 0, 0, 0, enemy: false);
-        }
-
-        foreach (var extra in new[] { "heading_eagle", "effect_smoke", "effect_blast", "selection" })
-        {
-            artText.Append(CultureInfo.InvariantCulture, $"#define MARS_ART_{extra.ToUpperInvariant()} {artRows.Count}\n");
-            artRows.Add(Cell(FindSprite(extra).Frames[0], 0, 0, enemy: false));
-            large?.Add(extra, 0, 0, 0, enemy: false);
-        }
-        artText.Append(CultureInfo.InvariantCulture, $"#define MARS_ART_DUST {artRows.Count}\n");
-        for (var i = 0; i < 4; i++)
-        {
-            var frames = FindSprite("ferrite").Frames;
-            artRows.Add(Cell(frames[i % frames.Count], 0, 0, enemy: false));
-            large?.Add("ferrite", i, 0, 0, enemy: false);
-        }
-        artText.Append("static const unsigned char mars_stamp[TECH_COUNT][2] = {\n");
-        foreach (var node in tech.Nodes)
-        {
-            var bp = blueprints[node.Id];
-            var first = artRows.Count;
-            var centered = unit.Compose(bp, sprites, edition.Native ? 0 : 2);
-            var hostile = edition.Native ? unit.Compose(bp, sprites, 1) : centered;
-            var extent = bp.Width * bp.Height;
-            var compactStamp = edition.Compact || edition.Id == "ultimate" && !edition.Large;
-            for (var team = 0; team < (compactStamp ? 1 : 2); team++)
-                for (var tile = 0; tile < (compactStamp ? 1 : extent); tile++)
-                {
-                    var mini = compactStamp && extent > 1 ? Downsample(centered) : centered;
-                    artRows.Add(Cell(team != 0 ? hostile : mini, tile % bp.Width * unitCell, tile / bp.Width * unitCell, team != 0));
-                    large?.Add(node.Id, 0, tile % bp.Width, tile / bp.Width, team != 0, bp.Width, bp.Height);
-                }
-            artText.Append(CultureInfo.InvariantCulture, $"    {{ {first}, {(compactStamp ? first : first + extent)} }},\n");
-        }
-        artText.Append("};\n");
-        if (large is not null)
-        {
-            // Further frames of the large "rock" sprite are variants of open rock; the view picks one by map position.
-            var variants = Math.Min(large.Frames("rock"), LargeAtlas.RockVariants) - 1;
-            artText.Append(CultureInfo.InvariantCulture, $"#define MARS_ART_ROCKS {artRows.Count}\n#define MARS_ART_ROCK_COUNT {variants + 1}\n");
-            for (var frame = 1; frame <= variants; frame++)
-            {
-                artRows.Add(Cell(FindSprite("rock").Frames[0], 0, 0, enemy: false));
-                large.Add("rock", frame, 0, 0, enemy: false);
-            }
-        }
-        if (artRows.Count >= 128) throw new InvalidDataException("The tile atlas must fit 127 tile IDs.");
-        if (large is not null) result[LargeAtlas.FileName] = large.Assembly();
-        Header("mars_art_count.h", FormattableString.Invariant($"#define MARS_ART_COUNT {artRows.Count}\n"));
-        artText.Append("#include \"mars_art_count.h\"\n#ifndef MARS_NATIVE_VIC\n");
-        if (edition.Native) artText.Append("/* 1-bit 16 x 16 cells: 16 rows of two bytes, bit 7 is the leftmost pixel, 1 = ink. */\n");
-        artText.Append("static const unsigned char mars_pixels[MARS_ART_COUNT][32] = {\n");
-        foreach (var row in artRows) artText.Append($"    {{ {Numbers((edition.Native ? row : Pack(row)).Select(b => (int)b))} }},\n");
-        Header("mars_art.h", artText.Append("};\n#endif\n").ToString());
-        if (edition.Platform == "c64")
-        {
-            var vic = artRows.Select((pixels, tile) => EncodeVicCharacter(pixels, tile is 3 or >= 8 and <= 15)).ToArray();
-            Header("mars_vic_art.h", GameAssetJson.Bytes("mars_vic_glyphs", vic.SelectMany(tile => tile.Glyph).ToArray()) +
-                GameAssetJson.Bytes("mars_vic_colors", vic.Select(tile => tile.Color).ToArray()));
-        }
+        var (mapText, staticBytes) = ExportMaps(edition, Read, ids, blueprints, objectives);
+        Header("mars_maps.h", mapText);
+        var artCount = ExportArt(edition, tech, unit, sprites, Read, blueprints, result);
 
         var sound = SoundProject.FromJson(Read("mars.cmsound"));
         EditorAssetExport.RequireValid(GameSoundExporter.Problems(sound));
@@ -386,7 +229,7 @@ public static class MarsProjectAssets
             }
         }
         Header("mars_sound.h", soundText.ToString());
-        var bytes = staticBytes + artRows.Count * 32 + tech.Nodes.Count * 32 + controls.StaticBytes() +
+        var bytes = staticBytes + artCount * 32 + tech.Nodes.Count * 32 + controls.StaticBytes() +
             effects.Sum(e => e.Data.Length) + data.FindTable("story")!.Rows.Sum(r => r[1].Length + 100);
         var errors = new List<string>();
         EditorAssetExport.CheckBudget(errors, bytes, edition.Platform);
@@ -394,11 +237,189 @@ public static class MarsProjectAssets
         result["mars_data.h"] += "/* " + EditorAssetExport.SizeLine(bytes, edition.Platform) + ". */\n";
         return result;
 
-        void Header(string name, string text) => result[name] = LicenseHeader.Apply(name, EditorAssetExport.Normalize(text));
+        void Header(string name, string text) => WriteHeader(result, name, text);
+    }
+
+    private static (string Text, int StaticBytes) ExportMaps(
+        MarsEdition edition, Func<string, string> read, IReadOnlyDictionary<string, int> ids,
+        IReadOnlyDictionary<string, UnitBlueprint> blueprints, IReadOnlyList<int> objectives)
+    {
+        var mapText = new CodeWriter(Environment.NewLine).Append("""
+            typedef struct MarsSpawn { unsigned char type, team, x, y; } MarsSpawn;
+            typedef struct MarsOreSetup { unsigned char x, y; unsigned short amount; } MarsOreSetup;
+            typedef struct MarsMap {
+                unsigned char size, spawns, ores, beacon_x, beacon_y;
+                const unsigned char *terrain; /* Run length encoded rows: (length - 1) * 16 + tile. */
+                const MarsSpawn *spawn;
+                const MarsOreSetup *ore;
+            } MarsMap;
+            """ + "\n");
+        var maps = new CodeWriter(Environment.NewLine);
+        var staticBytes = 0;
+        for (var i = 0; i < MarsContent.MapNames.Length; i++)
+        {
+            var level = LevelDocument.FromJson(read(MarsContent.MapNames[i] + ".cmlevel"));
+            if (level.Name != MarsContent.MapNames[i] || level.Width != (i == MarsContent.Missions ? 16 : edition.Size) || level.Height != level.Width ||
+                level.Tiles.Count != 16 || !level.Tiles.Select(t => t.Name).SequenceEqual(MarsContent.TileNames))
+                throw new InvalidDataException($"{MarsContent.MapNames[i]}: keep the edition's map dimensions and terrain IDs.");
+            EditorAssetExport.RequireValid(level.Validate(edition.Platform));
+            var terrain = Enumerable.Range(0, level.Cells.Length).Select(cell =>
+                level.Tiles[level.Cells[cell]].Solid || level.Collision.Length != 0 && (level.Collision[cell] & 1) != 0
+                    ? (byte)(level.Cells[cell] == 5 ? 5 : 6) : level.Cells[cell]).ToArray();
+            var ore = level.Objects.Where(o => o.Kind == "ferrite").ToArray();
+            var beacons = level.Objects.Where(o => o.Kind == "beacon").ToArray();
+            var spawns = level.Objects.Where(o => o.Kind is not ("ferrite" or "beacon")).ToArray();
+            var reach = i < MarsContent.Missions && objectives[i] == Array.IndexOf(MarsContent.Objectives, "reach");
+            if (beacons.Length > 1 || reach && beacons.Length == 0)
+                throw new InvalidDataException($"{level.Name}: place one beacon for a 'reach' mission.");
+            if (ore.Length is < 1 or > 16 || spawns.Length > edition.Cap - 4)
+                throw new InvalidDataException($"{level.Name}: use 1 to 16 ore objects and leave four free actor slots.");
+            var occupied = new HashSet<int>();
+            var starts = new int[] { -1, -1 };
+            if (i == MarsContent.Missions) mapText.Append("#ifdef RETRO_TEST_HOOKS\n");
+            mapText.Append(GameAssetJson.Bytes(level.Name + "_tiles", RunLengths(terrain, level.Width)));
+            mapText.Append($"static const MarsSpawn {level.Name}_spawns[] = {{\n");
+            foreach (var o in spawns)
+            {
+                if (!ids.TryGetValue(o.Kind, out var id)) throw new InvalidDataException($"{level.Name}: unknown actor '{o.Kind}'.");
+                var team = Property(o, "side", 0, 1);
+                var bp = blueprints[o.Kind];
+                if (o.Kind == "castrum")
+                {
+                    if (starts[team] >= 0) throw new InvalidDataException($"{level.Name}: place one Castrum for each side.");
+                    starts[team] = o.Y * level.Width + o.X;
+                }
+                for (var y = o.Y; y < o.Y + bp.Height; y++)
+                    for (var x = o.X; x < o.X + bp.Width; x++)
+                        if (x >= level.Width || y >= level.Height || terrain[y * level.Width + x] is 5 or 6 ||
+                            !occupied.Add(y * level.Width + x))
+                            throw new InvalidDataException($"{level.Name}: {o.Kind} at {o.X},{o.Y} has an obstructed footprint.");
+                mapText.AppendInvariant($"    {{ {id}, {team}, {o.X}, {o.Y} }},\n");
+            }
+            mapText.Append($"}};\nstatic const MarsOreSetup {level.Name}_ore[] = {{\n");
+            var deposits = new HashSet<int>();
+            foreach (var o in ore)
+            {
+                var cell = o.Y * level.Width + o.X;
+                if (terrain[cell] != 7 || occupied.Contains(cell) || !deposits.Add(cell))
+                    throw new InvalidDataException($"{level.Name}: put each ferrite object on a free ferrite tile.");
+                mapText.AppendInvariant($"    {{ {o.X}, {o.Y}, {Property(o, "amount", 100, 16000)} }},\n");
+            }
+            mapText.Append("};\n");
+            if (starts.Any(start => start < 0))
+                throw new InvalidDataException($"{level.Name}: place one Castrum for each side.");
+            foreach (var start in starts)
+                if (!Reachable(start, level.Width, terrain, occupied).Overlaps(deposits))
+                    throw new InvalidDataException($"{level.Name}: each Castrum needs a route to ferrite.");
+            // Both camps and the beacon must be connected, or no army could ever finish the mission.
+            var fromHome = Reachable(starts[0], level.Width, terrain, occupied);
+            var enemy = starts[1];
+            if (!new[] { enemy - 1, enemy + 2, enemy - level.Width, enemy + 2 * level.Width }.Any(fromHome.Contains) ||
+                beacons.Any(b => !fromHome.Contains(b.Y * level.Width + b.X)))
+                throw new InvalidDataException($"{level.Name}: the camps and the beacon need a route between them.");
+
+            var beacon = beacons.FirstOrDefault();
+            if (i == MarsContent.Missions) maps.AppendLine("#ifdef RETRO_TEST_HOOKS");
+            maps.AppendInvariant($"    {{ {level.Width}, {spawns.Length}, {ore.Length}, {beacon?.X ?? 255}, {beacon?.Y ?? 255}, {level.Name}_tiles, {level.Name}_spawns, {level.Name}_ore }},\n");
+            if (i == MarsContent.Missions) maps.AppendLine("#endif");
+            staticBytes += RunLengths(terrain, level.Width).Length + spawns.Length * 4 + ore.Length * 4;
+        }
+        var text = mapText.Append("#endif\n")
+            .Append("static const MarsMap mars_maps[] = {\n")
+            .Append(maps)
+            .Append("};\n")
+            .ToString();
+        return (text, staticBytes);
+    }
+
+    private static int ExportArt(
+        MarsEdition edition, TechDocument tech, UnitDocument unit, SpriteDataset sprites, Func<string, string> read,
+        IReadOnlyDictionary<string, UnitBlueprint> blueprints, Dictionary<string, string> result)
+    {
+        var artRows = new List<byte[]>();
+        var artText = new CodeWriter(Environment.NewLine);
+        var unitCell = edition.Native ? MarsMonoArt.Cell : 8;
+        if (edition.Native && unit.CellSize != unitCell) throw new InvalidDataException("The 1-bit unit set uses 16 pixel cells.");
+        var palette = edition.Native ? [] : PaletteDocument.FromJson(read("mars.cmspal")).Colors;
+        if (!edition.Native && palette.Count != 16) throw new InvalidDataException("Mars needs a 16-entry palette.");
+        if (!edition.Native)
+            WriteHeader(result, "mars_palette.h", "static const unsigned char mars_rgb[16][3] = {\n" +
+                string.Join("\n", palette.Select(c => FormattableString.Invariant($"    {{ {c.Red}, {c.Green}, {c.Blue} }},"))) + "\n};\n");
+        // Map the edited RGB palette to the logical pens before C64/IIe convert their native tiles.
+        var remap = edition.Native ? new int[16] : LogicalPens(palette, sprites.Palette, edition);
+        var large = edition.Large ? new LargeAtlas(SpriteDataset.FromJson(read(LargeArtName))) : null;
+        foreach (var name in MarsContent.TileNames)
+        {
+            artRows.Add(Cell(FindSprite(name).Frames[0], 0, 0, enemy: false));
+            large?.Add(name, 0, 0, 0, enemy: false);
+        }
+
+        foreach (var extra in new[] { "heading_eagle", "effect_smoke", "effect_blast", "selection" })
+        {
+            artText.AppendInvariant($"#define MARS_ART_{extra.ToUpperInvariant()} {artRows.Count}\n");
+            artRows.Add(Cell(FindSprite(extra).Frames[0], 0, 0, enemy: false));
+            large?.Add(extra, 0, 0, 0, enemy: false);
+        }
+        artText.AppendInvariant($"#define MARS_ART_DUST {artRows.Count}\n");
+        for (var i = 0; i < 4; i++)
+        {
+            var frames = FindSprite("ferrite").Frames;
+            artRows.Add(Cell(frames[i % frames.Count], 0, 0, enemy: false));
+            large?.Add("ferrite", i, 0, 0, enemy: false);
+        }
+        artText.Append("static const unsigned char mars_stamp[TECH_COUNT][2] = {\n");
+        foreach (var node in tech.Nodes)
+        {
+            var bp = blueprints[node.Id];
+            var first = artRows.Count;
+            var centered = unit.Compose(bp, sprites, edition.Native ? 0 : 2);
+            var hostile = edition.Native ? unit.Compose(bp, sprites, 1) : centered;
+            var extent = bp.Width * bp.Height;
+            var compactStamp = edition.Compact || edition.Id == "ultimate" && !edition.Large;
+            for (var team = 0; team < (compactStamp ? 1 : 2); team++)
+                for (var tile = 0; tile < (compactStamp ? 1 : extent); tile++)
+                {
+                    var mini = compactStamp && extent > 1 ? Downsample(centered) : centered;
+                    artRows.Add(Cell(team != 0 ? hostile : mini, tile % bp.Width * unitCell, tile / bp.Width * unitCell, team != 0));
+                    large?.Add(node.Id, 0, tile % bp.Width, tile / bp.Width, team != 0, bp.Width, bp.Height);
+                }
+            artText.AppendInvariant($"    {{ {first}, {(compactStamp ? first : first + extent)} }},\n");
+        }
+        artText.Append("};\n");
+        if (large is not null)
+        {
+            // Further frames of the large "rock" sprite are variants of open rock; the view picks one by map position.
+            var variants = Math.Min(large.Frames("rock"), LargeAtlas.RockVariants) - 1;
+            artText.AppendInvariant($"#define MARS_ART_ROCKS {artRows.Count}\n#define MARS_ART_ROCK_COUNT {variants + 1}\n");
+            for (var frame = 1; frame <= variants; frame++)
+            {
+                artRows.Add(Cell(FindSprite("rock").Frames[0], 0, 0, enemy: false));
+                large.Add("rock", frame, 0, 0, enemy: false);
+            }
+        }
+        if (artRows.Count >= 128) throw new InvalidDataException("The tile atlas must fit 127 tile IDs.");
+        if (large is not null) result[LargeAtlas.FileName] = large.Assembly();
+        WriteHeader(result, "mars_art_count.h", FormattableString.Invariant($"#define MARS_ART_COUNT {artRows.Count}\n"));
+        artText.Append("#include \"mars_art_count.h\"\n#ifndef MARS_NATIVE_VIC\n");
+        if (edition.Native) artText.Append("/* 1-bit 16 x 16 cells: 16 rows of two bytes, bit 7 is the leftmost pixel, 1 = ink. */\n");
+        artText.Append("static const unsigned char mars_pixels[MARS_ART_COUNT][32] = {\n");
+        foreach (var row in artRows) artText.Append($"    {{ {Numbers((edition.Native ? row : Pack(row)).Select(b => (int)b))} }},\n");
+        WriteHeader(result, "mars_art.h", artText.Append("};\n#endif\n").ToString());
+        if (edition.Platform == "c64")
+        {
+            var vic = artRows.Select((pixels, tile) => EncodeVicCharacter(pixels, tile is 3 or >= 8 and <= 15)).ToArray();
+            WriteHeader(result, "mars_vic_art.h", GameAssetJson.Bytes("mars_vic_glyphs", vic.SelectMany(tile => tile.Glyph).ToArray()) +
+                GameAssetJson.Bytes("mars_vic_colors", vic.Select(tile => tile.Color).ToArray()));
+        }
+        return artRows.Count;
+
         DatasetSprite FindSprite(string name) => sprites.Sprites.FirstOrDefault(sprite => sprite.Name == name && sprite.Width == unitCell && sprite.Height == unitCell &&
             sprite.Frames.Count != 0) ?? throw new InvalidDataException($"Missing {unitCell} by {unitCell} sprite '{name}'.");
         byte[] Cell(IndexedBitmap image, int left, int top, bool enemy) => edition.Native ? Pixels1(image, left, top) : Pixels(image, left, top, enemy, remap);
     }
+
+    private static void WriteHeader(Dictionary<string, string> result, string name, string text) =>
+        result[name] = LicenseHeader.Apply(name, EditorAssetExport.Normalize(text));
 
     private static List<int> ExportData(
         MarsEdition edition, TechDocument tech, DataSet data, IReadOnlyDictionary<string, List<string>> refs,
@@ -611,9 +632,9 @@ public static class MarsProjectAssets
         internal string Assembly()
         {
             var bytes = "MLT1"u8.ToArray().Concat(new byte[12]).Concat(_data).ToArray();
-            var text = new StringBuilder("; Generated from mars_large.cmsprites: edit the sprites, not this file.\n");
+            var text = new CodeWriter("\n").AppendLine("; Generated from mars_large.cmsprites: edit the sprites, not this file.");
             foreach (var line in bytes.Chunk(32))
-                text.Append("    .byte ").AppendJoin(',', line.Select(b => b.ToString(CultureInfo.InvariantCulture))).Append('\n');
+                text.AppendLine("    .byte " + string.Join(',', line.Select(b => b.ToString(CultureInfo.InvariantCulture))));
             return text.ToString();
         }
     }
