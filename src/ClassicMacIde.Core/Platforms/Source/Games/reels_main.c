@@ -12,8 +12,10 @@
 
 #if RETRO_GRAPHICS
 #include "reels_gfx.h"
+/* CMS_VARIANT MSG_ROW */
 #define MSG_ROW 12
 #define HELP_ROW 19
+/* CMS_END_VARIANT */
 #else
 #define MSG_ROW 9
 #define HELP_ROW 12
@@ -28,15 +30,21 @@ static void draw_pays(void)
     unsigned char i;
     ui_clear();
     ui_line(0, 0, UI_YELLOW, "LUCKY REELS PAY TABLE");
+/* CMS_VARIANT DRAW_PAYS */
     sprintf(text, "%s %-7s %5s %4s %4s", " ", "SYMBOL", "THREE", "TWO", "ONE");
+/* CMS_END_VARIANT */
     ui_line(0, 1, UI_GREY, text);
     for (i = 0; i < PAYS_COUNT && i < 8; ++i) {
+/* CMS_VARIANT DRAW_PAYS_2 */
         sprintf(text, "%s %-7s %5u %4u %4u", symbols[pays[i].symbol].letter, symbols[pays[i].symbol].name,
+/* CMS_END_VARIANT */
                 (unsigned)pays[i].three, (unsigned)pays[i].two, (unsigned)pays[i].one);
         ui_line(0, (unsigned char)(3 + i), UI_WHITE, text);
     }
+/* CMS_VARIANT DRAW_PAYS_3 */
     ui_line(0, 12, UI_GREY, "PAYS ARE TIMES YOUR BET, READ");
     ui_line(0, 13, UI_GREY, "FROM THE LEFT REEL ON THE LINE.");
+/* CMS_END_VARIANT */
     ui_line(0, 15, UI_GREEN, "ANY KEY GOES BACK");
     ui_present();
 }
@@ -46,6 +54,7 @@ static void draw_menu(void)
     char text[40];
     ui_clear();
     ui_line(0, 0, UI_YELLOW, "LUCKY REELS");
+/* CMS_VARIANT DRAW_MENU */
     ui_line(0, 2, UI_WHITE, "THREE REELS, ONE PAY LINE.");
     sprintf(text, "START WITH %u CREDITS.", (unsigned)tuning[0].start_credits);
     ui_line(0, 3, UI_WHITE, text);
@@ -57,6 +66,7 @@ static void draw_menu(void)
     ui_line(0, 11, UI_GREY, "THE WAIT BEFORE YOUR FIRST KEY");
     ui_line(0, 12, UI_GREY, "SEEDS THE REELS.");
     ui_line(0, 14, UI_GREY, "Q QUIT");
+/* CMS_END_VARIANT */
     ui_present();
 }
 
@@ -70,8 +80,10 @@ static void draw_reels(const unsigned char *spin_phase)
                              (unsigned char)((spin_phase[reel] + 5 * reel + 2) % SYMBOLS_COUNT));
         else draw_reel_window(reel, reel_show(reel, -1), reel_show(reel, 0), reel_show(reel, 1));
     }
+/* CMS_VARIANT DRAW_REELS */
     gfx_line(4, 6, 2, UI_RED, ">>");
     gfx_line(27, 6, 2, UI_RED, "<<");
+/* CMS_END_VARIANT */
 }
 #else
 static void draw_reels(const unsigned char *spin_phase)
@@ -98,17 +110,21 @@ static void draw_reels(const unsigned char *spin_phase)
 static void draw(const char *message, const unsigned char *spin_phase)
 {
     char text[48];
+/* CMS_VARIANT DRAW */
     sprintf(text, "CREDITS %ld  BET %ld  GOAL %u", credits, bet, (unsigned)tuning[0].target);
+/* CMS_END_VARIANT */
     ui_line(0, 0, UI_YELLOW, "LUCKY REELS");
     ui_line(0, 1, UI_WHITE, text);
     draw_reels(spin_phase);
     ui_line(0, MSG_ROW, UI_YELLOW, message);
     sprintf(text, "HOLD %c %c %c", held[0] ? '1' : '-', held[1] ? '2' : '-', held[2] ? '3' : '-');
     ui_line(0, (unsigned char)(MSG_ROW + 1), UI_CYAN, spins == 0 || last_win > 0 || hold_spent || !tuning[0].hold_enabled ? "" : text);
+/* CMS_VARIANT DRAW_2 */
     ui_line(0, HELP_ROW, UI_GREY, "W/S BET  SPACE SPIN");
     ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "1 2 3 HOLD  P PAYS  Q QUIT");
     if (phase == REELS_OVER) ui_line(0, (unsigned char)(HELP_ROW + 2), UI_GREEN, session_end == REELS_END_WIN ? "JACKPOT TARGET! R NEW GAME" : "OUT OF CREDITS. R NEW GAME");
     else ui_line(0, (unsigned char)(HELP_ROW + 2), UI_GREEN, "");
+/* CMS_END_VARIANT */
     ui_present();
 }
 

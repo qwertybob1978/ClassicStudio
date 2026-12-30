@@ -68,14 +68,6 @@ internal static class MegaDriveProject
     /// </summary>
     private static IEnumerable<(string File, string From, string To)> Texts(string game) => game switch
     {
-        PortableGameTemplate.ReelsId =>
-        [
-            ("main.c", "SPACE START PLAYING", "A START PLAYING"),
-            ("main.c", "P PAY TABLE", "START PAY TABLE"),
-            ("main.c", "\"Q QUIT\"", "\"\""),
-            ("main.c", "W/S BET  SPACE SPIN", "UP/B BET  A SPIN"),
-            ("main.c", "1 2 3 HOLD  P PAYS  Q QUIT", "LEFT DOWN RIGHT HOLD  START PAYS"),
-        ],
         _ => FromNes(game),
     };
 

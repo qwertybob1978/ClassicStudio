@@ -5,8 +5,10 @@
 #include "mono_art.h"
 #endif
 
+/* CMS_VARIANT REEL_COL */
 #define REEL_COL(reel) (7 + 7 * (reel))
 #define REEL_ROW 4
+/* CMS_END_VARIANT */
 
 #if !defined(RETRO_TEST_HOOKS) && !defined(__APPLE2__) && !defined(__APPLE2ENH__)
 #define REEL_CACHE 1

@@ -156,16 +156,6 @@ internal static class LynxProject
     /// <summary>Lines of the shared sources that name keys, with what the Lynx edition shows instead.</summary>
     internal static (string File, string From, string To)[] Texts(string game) => game switch
     {
-        PortableGameTemplate.ReelsId =>
-        [
-            ("main.c", "SPACE START PLAYING", "A START PLAYING"),
-            ("main.c", "P PAY TABLE", "PAUSE PAY TABLE"),
-            ("main.c", "\"Q QUIT\"", "\"\""),
-            ("main.c", "W/S BET  SPACE SPIN", "UP/B BET  A SPIN"),
-            ("main.c", "1 2 3 HOLD  P PAYS  Q QUIT", "LEFT DOWN RIGHT HOLD  PAUSE PAY"),
-            ("main.c", "JACKPOT TARGET! R NEW GAME", "JACKPOT TARGET! OPT 2"),
-            ("main.c", "OUT OF CREDITS. R NEW GAME", "OUT OF CREDITS. OPT 2"),
-        ],
         _ => [],
     };
 }

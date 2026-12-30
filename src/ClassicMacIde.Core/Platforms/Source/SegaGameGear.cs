@@ -8,82 +8,10 @@ internal static partial class SegaProject
 {
     private static (string File, string From, string To)[] GameGearLayout(string game) => game switch
     {
-        PortableGameTemplate.ReelsId => ReelsLayout,
         _ => [],
     };
 
     // The 9 x 7 board of 16 x 16 cells fills 18 x 14 tiles.
     // The 8 x 8 board of 16 x 16 squares fills 16 x 16 tiles.
-    private static readonly (string File, string From, string To)[] ReelsLayout =
-    [
-        ("table_ui.h", "#define UI_COLS 32", "#define UI_COLS 20"),
-        ("main.c", """
-            #define MSG_ROW 12
-            #define HELP_ROW 19
-            """, """
-            #define MSG_ROW 10
-            #define HELP_ROW 13
-            """),
-        ("reels_gfx.h", "#define REEL_COL(reel) (7 + 7 * (reel))", "#define REEL_COL(reel) (3 + 6 * (reel))"),
-        ("reels_gfx.h", "#define REEL_ROW 4", "#define REEL_ROW 3"),
-        ("main.c", """
-                gfx_line(4, 6, 2, UI_RED, ">>");
-                gfx_line(27, 6, 2, UI_RED, "<<");
-            """, """
-                gfx_line(0, 5, 2, UI_RED, ">>");
-                gfx_line(18, 5, 2, UI_RED, "<<");
-            """),
-        ("main.c", """
-                sprintf(text, "%s %-7s %5s %4s %4s", " ", "SYMBOL", "THREE", "TWO", "ONE");
-            """, """
-                strcpy(text, " SYMBOL  3   2   1");
-            """),
-        ("main.c", "sprintf(text, \"%s %-7s %5u %4u %4u\", ", "sprintf(text, \"%s%-7s%4u%4u%4u\", "),
-        ("main.c", """
-                ui_line(0, 12, UI_GREY, "PAYS ARE TIMES YOUR BET, READ");
-                ui_line(0, 13, UI_GREY, "FROM THE LEFT REEL ON THE LINE.");
-                ui_line(0, 15, UI_GREEN, "ANY KEY GOES BACK");
-            """, """
-                ui_line(0, 12, UI_GREY, "PAYS TIMES THE BET,");
-                ui_line(0, 13, UI_GREY, "FROM THE LEFT REEL.");
-                ui_line(0, 15, UI_GREEN, "ANY KEY GOES BACK");
-            """),
-        ("main.c", """
-                ui_line(0, 2, UI_WHITE, "THREE REELS, ONE PAY LINE.");
-                sprintf(text, "START WITH %u CREDITS.", (unsigned)tuning[0].start_credits);
-                ui_line(0, 3, UI_WHITE, text);
-                sprintf(text, "REACH %u CREDITS TO WIN.", (unsigned)tuning[0].target);
-                ui_line(0, 4, UI_WHITE, text);
-                ui_line(0, 5, UI_WHITE, "RUN OUT AND THE MACHINE WINS.");
-                ui_line(0, 8, UI_GREEN, "SPACE START PLAYING");
-                ui_line(0, 9, UI_GREEN, "P PAY TABLE");
-                ui_line(0, 11, UI_GREY, "THE WAIT BEFORE YOUR FIRST KEY");
-                ui_line(0, 12, UI_GREY, "SEEDS THE REELS.");
-                ui_line(0, 14, UI_GREY, "Q QUIT");
-            """, """
-                ui_line(0, 2, UI_WHITE, "3 REELS, 1 LINE.");
-                sprintf(text, "START %u CREDITS", (unsigned)tuning[0].start_credits);
-                ui_line(0, 4, UI_WHITE, text);
-                sprintf(text, "REACH %u TO WIN", (unsigned)tuning[0].target);
-                ui_line(0, 5, UI_WHITE, text);
-                ui_line(0, 8, UI_GREEN, "1 START PLAYING");
-                ui_line(0, 9, UI_GREEN, "START: PAY TABLE");
-            """),
-        ("main.c", "sprintf(text, \"CREDITS %ld  BET %ld  GOAL %u\", credits, bet, (unsigned)tuning[0].target);",
-            "sprintf(text, \"CREDITS %ld BET %ld\", credits, bet);"),
-        ("main.c", """
-                ui_line(0, HELP_ROW, UI_GREY, "W/S BET  SPACE SPIN");
-                ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "1 2 3 HOLD  P PAYS  Q QUIT");
-                if (phase == REELS_OVER) ui_line(0, (unsigned char)(HELP_ROW + 2), UI_GREEN, session_end == REELS_END_WIN ? "JACKPOT TARGET! R NEW GAME" : "OUT OF CREDITS. R NEW GAME");
-                else ui_line(0, (unsigned char)(HELP_ROW + 2), UI_GREEN, "");
-            """, """
-                ui_line(0, HELP_ROW, UI_GREY, "UP/2 BET  1 SPIN");
-                ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "LEFT DOWN RIGHT HOLD");
-                ui_line(0, (unsigned char)(HELP_ROW + 2), UI_GREY, "START PAY TABLE");
-                if (phase == REELS_OVER) ui_line(0, (unsigned char)(HELP_ROW + 3), UI_GREEN, session_end == REELS_END_WIN ? "JACKPOT! 1+ST NEW" : "NO CREDITS 1+ST NEW");
-                else ui_line(0, (unsigned char)(HELP_ROW + 3), UI_GREEN, "");
-            """),
-    ];
-
     // The view narrows to 20 x 16 tiles and the camera follows the courier inside it.
 }
