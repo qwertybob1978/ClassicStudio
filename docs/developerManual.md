@@ -220,6 +220,10 @@ the C runtime files staged by `BasicBuild` for the DOS and host console backends
 `DataTableExporters` uses `CodeWriter` with CRLF for C headers, Rez and CSV. The raw tests cover row ordering, empty
 tables, numeric limits and escaping, including signed values under a custom culture.
 
+Game asset exporters use `CodeWriter` for sound headers, classic tile rows, level and flight art, workshop maps,
+and animation tables. The museum art exporter passes its storage qualifier to the C array writer. Mars Conquest
+writes its data tables, terrain and art, and sound through separate methods, then checks the combined asset size.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers

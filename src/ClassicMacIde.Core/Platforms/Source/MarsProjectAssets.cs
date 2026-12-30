@@ -245,8 +245,8 @@ public static class MarsProjectAssets
     }
 
     private static (string Text, int StaticBytes) ExportMaps(
-        MarsEdition edition, Func<string, string> read, IReadOnlyDictionary<string, int> ids,
-        IReadOnlyDictionary<string, UnitBlueprint> blueprints, IReadOnlyList<int> objectives)
+        MarsEdition edition, Func<string, string> read, Dictionary<string, int> ids,
+        Dictionary<string, UnitBlueprint> blueprints, List<int> objectives)
     {
         var mapText = new CodeWriter(Environment.NewLine).Append("""
             typedef struct MarsSpawn { unsigned char type, team, x, y; } MarsSpawn;
@@ -338,7 +338,7 @@ public static class MarsProjectAssets
 
     private static int ExportArt(
         MarsEdition edition, TechDocument tech, UnitDocument unit, SpriteDataset sprites, Func<string, string> read,
-        IReadOnlyDictionary<string, UnitBlueprint> blueprints, Dictionary<string, string> result)
+        Dictionary<string, UnitBlueprint> blueprints, Dictionary<string, string> result)
     {
         var artRows = new List<byte[]>();
         var artText = new CodeWriter(Environment.NewLine);
@@ -426,8 +426,8 @@ public static class MarsProjectAssets
         result[name] = LicenseHeader.Apply(name, EditorAssetExport.Normalize(text));
 
     private static List<int> ExportData(
-        MarsEdition edition, TechDocument tech, DataSet data, IReadOnlyDictionary<string, List<string>> refs,
-        IReadOnlyDictionary<string, int> ids, IReadOnlyDictionary<string, UnitBlueprint> blueprints, Action<string, string> header)
+        MarsEdition edition, TechDocument tech, DataSet data, Dictionary<string, List<string>> refs,
+        Dictionary<string, int> ids, Dictionary<string, UnitBlueprint> blueprints, Action<string, string> header)
     {
         var tableText = new CodeWriter("\n").AppendLine("#ifndef CMS_MARS_DATA_H").AppendLine("#define CMS_MARS_DATA_H").AppendLine("#include \"tech_table.h\"");
         void Line(FormattableString text) => tableText.AppendInvariantLine(text);
