@@ -8,6 +8,18 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="ClassicMacIde.Core.Tests" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_dialog.r" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_dialog.r" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form.cmake" LogicalName="ClassicMacIde.Mac.Runtime.mac_form.cmake" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_main.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_main.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_bridge_finish.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_bridge_finish.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_run.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_run.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_control_choice.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_control_choice.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_bridge_request.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_bridge_request.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_bridge_metadata.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_bridge_metadata.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_bridge_io.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_bridge_io.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_user_dispatch.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_user_dispatch.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_preamble.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_preamble.c" />
+    <EmbeddedResource Include="Mac/Runtime/mac_form_debug_api.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_debug_api.c" />
     <EmbeddedResource Include="Mac/Runtime/mac_form_graphic.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_graphic.c" />
     <EmbeddedResource Include="Mac/Runtime/mac_form_edit_text_test.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_edit_text_test.c" />
     <EmbeddedResource Include="Mac/Runtime/mac_form_list_init.c" LogicalName="ClassicMacIde.Mac.Runtime.mac_form_list_init.c" />

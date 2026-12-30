@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Mac;
@@ -24,143 +25,10 @@ public static partial class MacFormCodeGenerator
         "1000001",
         "1111111",
     ];
-    private const string MacStudioDebugApiSource =
-        """
-        static const unsigned char gMacStudioAgentName[] = {
-            14, 'M', 'a', 'c', 'S', 't', 'u', 'd', 'i', 'o', 'A', 'g', 'e', 'n', 't'
-        };
+    // Retains the original checkout line ending inside the form's multiline literals.
+    private const string CoreRawLineEnding = """
 
-        static OSErr MacStudioFindAgent(ProcessSerialNumber *agentProcess)
-        {
-            ProcessSerialNumber currentProcess;
-            unsigned char processName[64];
-            ProcessInfoRec processInfo;
-            OSErr error;
 
-            if (agentProcess == NULL)
-                return paramErr;
-
-            memset(&currentProcess, 0, sizeof(currentProcess));
-            for (;;)
-            {
-                error = GetNextProcess(&currentProcess);
-                if (error != noErr)
-                    return error;
-
-                memset(processName, 0, sizeof(processName));
-                memset(&processInfo, 0, sizeof(processInfo));
-                processInfo.processInfoLength = sizeof(processInfo);
-                processInfo.processName = (StringPtr)processName;
-                error = GetProcessInformation(&currentProcess, &processInfo);
-                if (error != noErr)
-                    return error;
-                if (processName[0] == 14 &&
-                    memcmp(processName, gMacStudioAgentName, sizeof(gMacStudioAgentName)) == 0)
-                {
-                    *agentProcess = currentProcess;
-                    return noErr;
-                }
-            }
-        }
-
-        OSErr MacStudioDebugLog(unsigned char severity, const char *message)
-        {
-            unsigned char request[515];
-            unsigned short length = 0;
-            ProcessSerialNumber agentProcess;
-            AEAddressDesc target;
-            AppleEvent event;
-            AppleEvent reply;
-            OSErr error;
-            OSErr disposeError;
-            Boolean targetCreated = false;
-            Boolean eventCreated = false;
-            Boolean replyCreated = false;
-
-            if (message == NULL)
-                return paramErr;
-            while (length <= 512 && message[length] != '\0')
-                ++length;
-            if (length > 512)
-                return paramErr;
-            for (unsigned short index = 0; index < length; ++index)
-            {
-                unsigned char value = (unsigned char)message[index];
-                if (value != '\t' && (value < 0x20 || value > 0x7E))
-                    return paramErr;
-            }
-
-            error = MacStudioFindAgent(&agentProcess);
-            if (error != noErr)
-                return error;
-
-            memset(&target, 0, sizeof(target));
-            memset(&event, 0, sizeof(event));
-            memset(&reply, 0, sizeof(reply));
-            error = AECreateDesc(
-                typeProcessSerialNumber,
-                &agentProcess,
-                sizeof(agentProcess),
-                &target);
-            if (error != noErr)
-                goto cleanup;
-            targetCreated = true;
-            error = AECreateAppleEvent(
-                'MSAG',
-                'DBUG',
-                &target,
-                kAutoGenerateReturnID,
-                kAnyTransactionID,
-                &event);
-            if (error != noErr)
-                goto cleanup;
-            eventCreated = true;
-
-            request[0] = severity;
-            request[1] = (unsigned char)(length >> 8);
-            request[2] = (unsigned char)length;
-            if (length != 0)
-                memcpy(request + 3, message, length);
-            error = AEPutParamPtr(
-                &event,
-                keyDirectObject,
-                typeChar,
-                request,
-                3 + length);
-            if (error != noErr)
-                goto cleanup;
-            error = AESend(
-                &event,
-                &reply,
-                kAEWaitReply,
-                kAENormalPriority,
-                kAEDefaultTimeout,
-                (IdleUPP)0,
-                (EventFilterUPP)0);
-            if (error == noErr)
-                replyCreated = true;
-
-        cleanup:
-            if (replyCreated)
-            {
-                disposeError = AEDisposeDesc((AEDesc *)&reply);
-                if (error == noErr)
-                    error = disposeError;
-            }
-            if (eventCreated)
-            {
-                disposeError = AEDisposeDesc((AEDesc *)&event);
-                if (error == noErr)
-                    error = disposeError;
-            }
-            if (targetCreated)
-            {
-                disposeError = AEDisposeDesc((AEDesc *)&target);
-                if (error == noErr)
-                    error = disposeError;
-            }
-            return error;
-        }
         """;
 
     public static GeneratedMacForm Generate(
@@ -231,6 +99,73 @@ public static partial class MacFormCodeGenerator
                 nameof(controls));
         }
 
+        var uniqueIds = ValidateFormControls(profile, controls, widgetRegistry, formProperties);
+        ValidateFormComponents(components, componentRegistry, uniqueIds);
+
+        var selectedRadioGroups = controls
+            .Where(control =>
+                control.WidgetTypeId == "radio-button" &&
+                bool.TryParse(
+                    control.Properties.GetValueOrDefault("selected"),
+                    out var selected) &&
+                selected)
+            .GroupBy(
+                control => control.Properties.GetValueOrDefault("group") ?? "default",
+                StringComparer.Ordinal);
+        var duplicateRadioGroup = selectedRadioGroups.FirstOrDefault(group => group.Count() > 1);
+        if (duplicateRadioGroup is not null)
+        {
+            throw new ArgumentException(
+                $"Radio group '{duplicateRadioGroup.Key}' can have at most one initially selected item.",
+                nameof(controls));
+        }
+
+        ValidateRezString(formTitle, nameof(formTitle));
+        ValidateAlerts(components);
+        ValidateStandardMenus(components);
+        foreach (var preferences in components.Where(component => component.ComponentTypeId == "preferences"))
+        {
+            MacPreferencesComponentCodeGenerator.Validate(preferences);
+        }
+
+        return new GeneratedMacForm(
+            GenerateCSource(
+                profile,
+                formTitle,
+                formTypeName,
+                controls,
+                widgetRegistry,
+                components,
+                componentRegistry,
+                formProperties),
+            GenerateHeaderSource(
+                formTypeName,
+                controls,
+                widgetRegistry,
+                profile,
+                components,
+                componentRegistry),
+            GenerateResourceSource(
+                profile,
+                appName,
+                formTitle,
+                formTypeName,
+                controls,
+                widgetRegistry,
+                components,
+                componentRegistry,
+                formProperties,
+                applicationInfo),
+            GenerateCMakeLists(appName, applicationInfo),
+            CreateMainSource());
+    }
+
+    private static HashSet<string> ValidateFormControls(
+        TargetProfile profile,
+        IReadOnlyList<DesignerControl> controls,
+        DesignerWidgetRegistry widgetRegistry,
+        MacFormProperties formProperties)
+    {
         var clientWidth = formProperties.GetClientWidth(profile);
         var clientHeight = formProperties.GetClientHeight(profile);
         var uniqueIds = new HashSet<string>(StringComparer.Ordinal);
@@ -260,7 +195,14 @@ public static partial class MacFormCodeGenerator
 
             ValidateRezString(control.Text, nameof(controls));
         }
+        return uniqueIds;
+    }
 
+    private static void ValidateFormComponents(
+        IReadOnlyList<DesignerNonVisualComponent> components,
+        DesignerNonVisualComponentRegistry componentRegistry,
+        HashSet<string> uniqueIds)
+    {
         foreach (var component in components)
         {
             ArgumentNullException.ThrowIfNull(component);
@@ -334,63 +276,6 @@ public static partial class MacFormCodeGenerator
                 }
             }
         }
-
-        var selectedRadioGroups = controls
-            .Where(control =>
-                control.WidgetTypeId == "radio-button" &&
-                bool.TryParse(
-                    control.Properties.GetValueOrDefault("selected"),
-                    out var selected) &&
-                selected)
-            .GroupBy(
-                control => control.Properties.GetValueOrDefault("group") ?? "default",
-                StringComparer.Ordinal);
-        var duplicateRadioGroup = selectedRadioGroups.FirstOrDefault(group => group.Count() > 1);
-        if (duplicateRadioGroup is not null)
-        {
-            throw new ArgumentException(
-                $"Radio group '{duplicateRadioGroup.Key}' can have at most one initially selected item.",
-                nameof(controls));
-        }
-
-        ValidateRezString(formTitle, nameof(formTitle));
-        ValidateAlerts(components);
-        ValidateStandardMenus(components);
-        foreach (var preferences in components.Where(component => component.ComponentTypeId == "preferences"))
-        {
-            MacPreferencesComponentCodeGenerator.Validate(preferences);
-        }
-
-        return new GeneratedMacForm(
-            GenerateCSource(
-                profile,
-                formTitle,
-                formTypeName,
-                controls,
-                widgetRegistry,
-                components,
-                componentRegistry,
-                formProperties),
-            GenerateHeaderSource(
-                formTypeName,
-                controls,
-                widgetRegistry,
-                profile,
-                components,
-                componentRegistry),
-            GenerateResourceSource(
-                profile,
-                appName,
-                formTitle,
-                formTypeName,
-                controls,
-                widgetRegistry,
-                components,
-                componentRegistry,
-                formProperties,
-                applicationInfo),
-            GenerateCMakeLists(appName, applicationInfo),
-            CreateMainSource());
     }
 
     /// <summary>Returns whether a name can be used as the generated form's C type.</summary>
@@ -398,20 +283,13 @@ public static partial class MacFormCodeGenerator
         ClassicMacCIdentifier.IsValid(formTypeName);
 
     /// <summary>Creates the editable C entry-point and form-initialization hook template.</summary>
-    public static string CreateMainSource() =>
-        """
-        #include "designer_form.h"
+    public static string CreateMainSource() => ReadFormRawResource("mac_form_main.c");
 
-        int main(void)
-        {
-            return MacStudioRunForm();
-        }
-
-        void MacStudioFormDidLoad(DialogPtr form)
-        {
-            (void)form;
-        }
-        """;
+    private static string ReadFormRawResource(string name)
+    {
+        var text = ReadMacRuntime(name);
+        return text[..^1].ReplaceLineEndings(CoreRawLineEnding);
+    }
 
     private static string GenerateCSource(
         TargetProfile profile,
@@ -425,54 +303,58 @@ public static partial class MacFormCodeGenerator
     {
         var titleBarHeight = formProperties.ShowTitleBar ? DialogTitleBarHeight : 0;
         var source = new StringBuilder();
-        source.AppendLine("#include <Dialogs.h>");
-        source.AppendLine("#include <Events.h>");
-        source.AppendLine("#include <AppleEvents.h>");
-        source.AppendLine("#include <Files.h>");
-        source.AppendLine("#include <Fonts.h>");
-        source.AppendLine("#include <Menus.h>");
-        source.AppendLine("#include <Multiverse.h>");
-        source.AppendLine("#include <Processes.h>");
-        source.AppendLine("#include <Quickdraw.h>");
-        source.AppendLine("#include <TextEdit.h>");
-        source.AppendLine("#include <Windows.h>");
-        source.AppendLine("#include <stdio.h>");
-        source.AppendLine("#include <stdlib.h>");
-        source.AppendLine("#include <string.h>");
-        source.AppendLine("#include \"designer_form.h\"");
-        source.AppendLine();
-        source.AppendLine("static void DispatchUserControlEvent(DialogPtr dialog, short item);");
-        source.AppendLine("static int HandleDesignerMenuChoice(DialogPtr dialog, short menuId, short menuItem, int *formRunning);");
-        source.AppendLine(
-            "static void DispatchNonVisualComponentEvent(DialogPtr dialog, short componentIndex, short eventIndex);");
+        AppendFormPreamble(source, components);
+        AppendFormControlDispatch(source, profile, formTypeName, controls, widgetRegistry, components, componentRegistry, titleBarHeight);
+        source.Append(ReadMacRuntime("mac_form_bridge_io.c").ReplaceLineEndings(Environment.NewLine));
+        AppendFormControlLookup(source, profile, controls, widgetRegistry, titleBarHeight);
+        AppendFormBridgeMetadata(source, formTitle, controls);
+        AppendFormBridgeRequest(source, profile, formTypeName, controls, widgetRegistry, components, componentRegistry, titleBarHeight);
+        AppendFormControlLifecycle(source, profile, formTypeName, controls, widgetRegistry, components, componentRegistry, formProperties,
+            titleBarHeight);
+        AppendFormRunLoop(source, profile, formTypeName, controls, widgetRegistry, components, componentRegistry, formProperties,
+            titleBarHeight);
+        source.Append(ReadMacRuntime("mac_form_bridge_finish.c").ReplaceLineEndings(Environment.NewLine));
+        AppendFormRuntimeSources(source, profile, formTypeName, components, componentRegistry);
+        return source.ToString();
+    }
+
+    private static void AppendFormPreamble(
+        StringBuilder source,
+        IReadOnlyList<DesignerNonVisualComponent> components)
+    {
+        var timers = new StringBuilder();
         for (var timerIndex = 0; timerIndex < components.Count; timerIndex++)
         {
             if (components[timerIndex].ComponentTypeId == "timer")
             {
                 MacTimerComponentCodeGenerator.AppendState(
-                    source, components[timerIndex], timerIndex + 1);
+                    timers, components[timerIndex], timerIndex + 1);
             }
         }
 
-        source.AppendLine("static void BridgeFinish(void);");
-        source.AppendLine("static int HandleDesignerControl(short item);");
-        source.AppendLine("static void ApplyRadioGroupSelection(short item);");
-        source.AppendLine("static void CleanupDesignerWidgets(DialogPtr dialog);");
-        source.AppendLine("static Handle DesignerDialogItem(DialogPtr dialog, short item);");
-        source.AppendLine("static void InvalidateDesignerDialogItem(DialogPtr dialog, short item);");
-        source.AppendLine("static DialogPtr gDesignerDialog = NULL;");
-        source.AppendLine("static short gTelemetryFile = -1;");
-        source.AppendLine("static short gTelemetryVolumeRefNum = 0;");
-        source.AppendLine("static int gTelemetryFailed = 0;");
-        source.AppendLine("static int gTestFailed = 0;");
-        source.AppendLine("static int gTestSession = 0;");
-        source.AppendLine(MacStudioDebugApiSource);
+        source.Append(RenderMacRuntime("mac_form_preamble.c", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["TIMERS"] = timers.ToString(),
+        }));
+
+        // The extracted file has a final LF. The legacy raw block ended before it.
+        var debug = ReadMacRuntime("mac_form_debug_api.c");
+        source.AppendLine(debug[..^1].ReplaceLineEndings(CoreRawLineEnding));
         AppendNonVisualComponentRuntimeDeclarations(source, components);
         source.AppendLine();
-        source.AppendLine("static void DispatchUserControlEvent(DialogPtr dialog, short item)");
-        source.AppendLine("{");
-        source.AppendLine("    switch (item)");
-        source.AppendLine("    {");
+    }
+
+    private static void AppendFormControlDispatch(
+        StringBuilder source,
+        TargetProfile profile,
+        string formTypeName,
+        IReadOnlyList<DesignerControl> controls,
+        DesignerWidgetRegistry widgetRegistry,
+        IReadOnlyList<DesignerNonVisualComponent> components,
+        DesignerNonVisualComponentRegistry componentRegistry,
+        int titleBarHeight)
+    {
+        var cases = new CodeWriter(Environment.NewLine);
         for (var index = 0; index < controls.Count; index++)
         {
             var control = controls[index];
@@ -482,23 +364,23 @@ public static partial class MacFormCodeGenerator
                 continue;
             }
 
-            source.AppendLine($"        case {index + 1}:");
+            cases.AppendInvariantLine($"        case {index + 1}:");
             if (control.Events.TryGetValue("OnClick", out var clickHandler))
             {
-                source.AppendLine(
+                cases.AppendInvariantLine(
                     $"            {clickHandler}(({formTypeName})dialog, item);");
             }
             else
             {
-                source.AppendLine(
+                cases.AppendInvariantLine(
                     $"            MacStudioUserControlClicked(dialog, MACSTUDIO_ID_{ComponentAccessorSuffix(control.Id).ToUpperInvariant()}, item);");
             }
-            source.AppendLine("            break;");
+            cases.AppendLine("            break;");
         }
-        source.AppendLine("        default:");
-        source.AppendLine("            break;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
+        source.Append(RenderMacRuntime("mac_form_user_dispatch.c", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["CASES"] = cases.ToString(),
+        }));
         AppendNonVisualComponentEventDispatcher(
             source,
             formTypeName,
@@ -523,426 +405,160 @@ public static partial class MacFormCodeGenerator
                 "The Macintosh runtime currently generates OnClick event bindings only.");
         }
         source.AppendLine();
-        source.AppendLine("static int BridgeWriteRaw(const char *text)");
-        source.AppendLine("{");
-        source.AppendLine("    long count = (long)strlen(text);");
-        source.AppendLine("    if (gTelemetryFile < 0 || gTelemetryFailed)");
-        source.AppendLine("        return 0;");
-        source.AppendLine("    if (FSWrite(gTelemetryFile, &count, text) != noErr ||");
-        source.AppendLine("        count != (long)strlen(text))");
-        source.AppendLine("    {");
-        source.AppendLine("        gTelemetryFailed = 1;");
-        source.AppendLine("        return 0;");
-        source.AppendLine("    }");
-        source.AppendLine("    return 1;");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static void BridgeWriteField(const char *text)");
-        source.AppendLine("{");
-        source.AppendLine("    static const char hex[] = \"0123456789ABCDEF\";");
-        source.AppendLine("    char encoded[256];");
-        source.AppendLine("    short encodedLength = 0;");
-        source.AppendLine("    while (*text != '\\0')");
-        source.AppendLine("    {");
-        source.AppendLine("        unsigned char value = (unsigned char)*text++;");
-        source.AppendLine("        short sequenceLength;");
-        source.AppendLine("        if ((value >= 'A' && value <= 'Z') ||");
-        source.AppendLine("            (value >= 'a' && value <= 'z') ||");
-        source.AppendLine("            (value >= '0' && value <= '9') ||");
-        source.AppendLine("            value == '.' || value == '_' || value == '-')");
-        source.AppendLine("        {");
-        source.AppendLine("            sequenceLength = 1;");
-        source.AppendLine("        }");
-        source.AppendLine("        else");
-        source.AppendLine("        {");
-        source.AppendLine("            sequenceLength = 3;");
-        source.AppendLine("        }");
-        source.AppendLine("        if (encodedLength + sequenceLength >= sizeof(encoded))");
-        source.AppendLine("        {");
-        source.AppendLine("            encoded[encodedLength] = '\\0';");
-        source.AppendLine("            if (!BridgeWriteRaw(encoded))");
-        source.AppendLine("                return;");
-        source.AppendLine("            encodedLength = 0;");
-        source.AppendLine("        }");
-        source.AppendLine("        if (sequenceLength == 1)");
-        source.AppendLine("            encoded[encodedLength++] = (char)value;");
-        source.AppendLine("        else");
-        source.AppendLine("        {");
-        source.AppendLine("            encoded[encodedLength++] = '%';");
-        source.AppendLine("            encoded[encodedLength++] = hex[value >> 4];");
-        source.AppendLine("            encoded[encodedLength++] = hex[value & 15];");
-        source.AppendLine("        }");
-        source.AppendLine("    }");
-        source.AppendLine("    if (encodedLength > 0)");
-        source.AppendLine("    {");
-        source.AppendLine("        encoded[encodedLength] = '\\0';");
-        source.AppendLine("        BridgeWriteRaw(encoded);");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static void BridgeWriteNumber(int value)");
-        source.AppendLine("{");
-        source.AppendLine("    char digits[12];");
-        source.AppendLine("    int cursor = 11;");
-        source.AppendLine("    digits[cursor] = '\\0';");
-        source.AppendLine("    do");
-        source.AppendLine("    {");
-        source.AppendLine("        digits[--cursor] = (char)('0' + (value % 10));");
-        source.AppendLine("        value /= 10;");
-        source.AppendLine("    } while (value > 0 && cursor > 0);");
-        source.AppendLine("    BridgeWriteRaw(&digits[cursor]);");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static void BridgeWriteLine(void)");
-        source.AppendLine("{");
-        source.AppendLine("    BridgeWriteRaw(\"\\r\");");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static void BridgeWriteError(const char *code, const char *message)");
-        source.AppendLine("{");
-        source.AppendLine("    BridgeWriteRaw(\"ERROR|\");");
-        source.AppendLine("    BridgeWriteField(code);");
-        source.AppendLine("    BridgeWriteRaw(\"|\");");
-        source.AppendLine("    BridgeWriteField(message);");
-        source.AppendLine("    BridgeWriteLine();");
-        source.AppendLine("    gTestFailed = 1;");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static void BridgeWriteEvent(const char *action, const char *id, const char *outcome)");
-        source.AppendLine("{");
-        source.AppendLine("    BridgeWriteRaw(\"EVENT|\");");
-        source.AppendLine("    BridgeWriteField(action);");
-        source.AppendLine("    BridgeWriteRaw(\"|\");");
-        source.AppendLine("    BridgeWriteField(id);");
-        source.AppendLine("    BridgeWriteRaw(\"|\");");
-        source.AppendLine("    BridgeWriteField(outcome);");
-        source.AppendLine("    BridgeWriteLine();");
-        source.AppendLine("    if (strcmp(outcome, \"HANDLED\") != 0)");
-        source.AppendLine("        gTestFailed = 1;");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static Handle DesignerDialogItem(DialogPtr dialog, short item)");
-        source.AppendLine("{");
-        source.AppendLine("    short itemType;");
-        source.AppendLine("    Handle itemHandle;");
-        source.AppendLine("    Rect itemBounds;");
-        source.AppendLine("    GetDialogItem(dialog, item, &itemType, &itemHandle, &itemBounds);");
-        source.AppendLine("    return itemHandle;");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static short BridgeControlItem(const char *id)");
-        source.AppendLine("{");
+    }
+
+    private static void AppendFormControlLookup(
+        StringBuilder source,
+        TargetProfile profile,
+        IReadOnlyList<DesignerControl> controls,
+        DesignerWidgetRegistry widgetRegistry,
+        int titleBarHeight)
+    {
+        var identifiers = new CodeWriter(Environment.NewLine);
+        identifiers.AppendLine("static short BridgeControlItem(const char *id)");
+        identifiers.AppendLine("{");
         for (var index = 0; index < controls.Count; index++)
         {
-            source.AppendLine(
+            identifiers.AppendInvariantLine(
                 $"    if (strcmp(id, \"{EscapeCString(controls[index].Id)}\") == 0)");
-            source.AppendLine($"        return {index + 1};");
+            identifiers.AppendInvariantLine($"        return {index + 1};");
         }
-        source.AppendLine("    return 0;");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static const char *BridgeControlId(short item)");
-        source.AppendLine("{");
-        source.AppendLine("    switch (item)");
-        source.AppendLine("    {");
+        identifiers.AppendLine("    return 0;");
+        identifiers.AppendLine("}");
+        identifiers.AppendLine();
+        identifiers.AppendLine("static const char *BridgeControlId(short item)");
+        identifiers.AppendLine("{");
+        identifiers.AppendLine("    switch (item)");
+        identifiers.AppendLine("    {");
         for (var index = 0; index < controls.Count; index++)
         {
-            source.AppendLine($"        case {index + 1}:");
-            source.AppendLine(
+            identifiers.AppendInvariantLine($"        case {index + 1}:");
+            identifiers.AppendInvariantLine(
                 $"            return \"{EscapeCString(controls[index].Id)}\";");
         }
-        source.AppendLine("        default:");
-        source.AppendLine("            return \"\";");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
+        identifiers.AppendLine("        default:");
+        identifiers.AppendLine("            return \"\";");
+        identifiers.AppendLine("    }");
+        identifiers.AppendLine("}");
+        identifiers.AppendLine();
+        source.Append(identifiers.ToString());
         AppendPropertyAccessorFunctions(
             source,
             profile,
             controls,
             widgetRegistry,
             titleBarHeight);
-        source.AppendLine("static int BridgeStart(void)");
-        source.AppendLine("{");
-        source.AppendLine("    ProcessSerialNumber processNumber;");
-        source.AppendLine("    ProcessInfoRec processInfo;");
-        source.AppendLine("    Str255 processName;");
-        source.AppendLine("    FSSpec appSpec;");
-        source.AppendLine("    FSSpec telemetrySpec;");
-        source.AppendLine("    unsigned char telemetryName[256];");
-        source.AppendLine("    const char *telemetryFileName = \"MacStudio.out\";");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine("    error = GetCurrentProcess(&processNumber);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("        return 0;");
-        source.AppendLine("    memset(&processInfo, 0, sizeof(processInfo));");
-        source.AppendLine("    processInfo.processInfoLength = sizeof(processInfo);");
-        source.AppendLine("    processInfo.processName = processName;");
-        source.AppendLine("    processInfo.processAppSpec = &appSpec;");
-        source.AppendLine("    error = GetProcessInformation(&processNumber, &processInfo);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("        return 0;");
-        source.AppendLine("    telemetryName[0] = (unsigned char)strlen(telemetryFileName);");
-        source.AppendLine("    memcpy(&telemetryName[1], telemetryFileName, telemetryName[0]);");
-        source.AppendLine("    error = FSMakeFSSpec(appSpec.vRefNum, 2, (ConstStringPtr)telemetryName, &telemetrySpec);");
-        source.AppendLine("    if (error == noErr)");
-        source.AppendLine("    {");
-        source.AppendLine("        error = FSpDelete(&telemetrySpec);");
-        source.AppendLine("        if (error != noErr)");
-        source.AppendLine("            return 0;");
-        source.AppendLine("    }");
-        source.AppendLine("    else if (error != fnfErr)");
-        source.AppendLine("        return 0;");
-        source.AppendLine("    error = FSpCreate(&telemetrySpec, 'MIDE', 'TEXT', smSystemScript);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("        return 0;");
-        source.AppendLine("    error = FSpOpenDF(&telemetrySpec, fsWrPerm, &gTelemetryFile);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("        return 0;");
-        source.AppendLine("    gTelemetryVolumeRefNum = telemetrySpec.vRefNum;");
-        source.AppendLine(
-            $"    BridgeWriteRaw(\"{MacTestBridgeProtocol.VersionHeader}\\rREADY\\r\");");
-        source.AppendLine("    return !gTelemetryFailed;");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static void BridgeWriteMetadata(void)");
-        source.AppendLine("{");
-        source.AppendLine("    Rect bounds;");
-        source.AppendLine("    BridgeWriteRaw(\"FORM|\");");
-        source.AppendLine(
-            $"    BridgeWriteField(\"{EscapeCString(formTitle)}\");");
-        source.AppendLine("    BridgeWriteLine();");
-        for (var index = 0; index < controls.Count; index++)
+    }
+
+    private static void AppendFormBridgeMetadata(
+        StringBuilder source,
+        string formTitle,
+        IReadOnlyList<DesignerControl> controls)
+    {
+        var metadata = new CodeWriter(Environment.NewLine);
+        foreach (var control in controls)
         {
-            var control = controls[index];
-            source.AppendLine("    BridgeWriteRaw(\"CONTROL|\");");
-            source.AppendLine(
+            metadata.AppendLine("    BridgeWriteRaw(\"CONTROL|\");");
+            metadata.AppendInvariantLine(
                 $"    BridgeWriteField(\"{EscapeCString(control.Id)}\");");
-            source.AppendLine("    BridgeWriteRaw(\"|\");");
-            source.AppendLine(
+            metadata.AppendLine("    BridgeWriteRaw(\"|\");");
+            metadata.AppendInvariantLine(
                 $"    BridgeWriteField(\"{EscapeCString(control.WidgetTypeId)}\");");
-            source.AppendLine("    BridgeWriteRaw(\"|\");");
-            source.AppendLine(
+            metadata.AppendLine("    BridgeWriteRaw(\"|\");");
+            metadata.AppendInvariantLine(
                 $"    BridgeWriteField(\"{EscapeCString(control.Text)}\");");
-            source.AppendLine("    BridgeWriteRaw(\"|\");");
-            source.AppendLine(
+            metadata.AppendLine("    BridgeWriteRaw(\"|\");");
+            metadata.AppendInvariantLine(
                 $"    if (MacStudioGetControlBounds(gDesignerDialog, \"{EscapeCString(control.Id)}\", &bounds) != noErr)");
-            source.AppendLine("    {");
-            source.AppendLine("        BridgeWriteError(\"BOUNDS\", \"Could not read runtime control bounds\");");
-            source.AppendLine("        return;");
-            source.AppendLine("    }");
-            source.AppendLine("    BridgeWriteNumber(bounds.left);");
-            source.AppendLine("    BridgeWriteRaw(\"|\");");
-            source.AppendLine("    BridgeWriteNumber(bounds.top);");
-            source.AppendLine("    BridgeWriteRaw(\"|\");");
-            source.AppendLine("    BridgeWriteNumber(bounds.right - bounds.left);");
-            source.AppendLine("    BridgeWriteRaw(\"|\");");
-            source.AppendLine("    BridgeWriteNumber(bounds.bottom - bounds.top);");
-            source.AppendLine("    BridgeWriteLine();");
+            metadata.AppendLine("    {");
+            metadata.AppendLine("        BridgeWriteError(\"BOUNDS\", \"Could not read runtime control bounds\");");
+            metadata.AppendLine("        return;");
+            metadata.AppendLine("    }");
+            metadata.AppendLine("    BridgeWriteNumber(bounds.left);");
+            metadata.AppendLine("    BridgeWriteRaw(\"|\");");
+            metadata.AppendLine("    BridgeWriteNumber(bounds.top);");
+            metadata.AppendLine("    BridgeWriteRaw(\"|\");");
+            metadata.AppendLine("    BridgeWriteNumber(bounds.right - bounds.left);");
+            metadata.AppendLine("    BridgeWriteRaw(\"|\");");
+            metadata.AppendLine("    BridgeWriteNumber(bounds.bottom - bounds.top);");
+            metadata.AppendLine("    BridgeWriteLine();");
         }
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static int BridgeProcessRequest(void)");
-        source.AppendLine("{");
-        source.AppendLine("    ProcessSerialNumber processNumber;");
-        source.AppendLine("    ProcessInfoRec processInfo;");
-        source.AppendLine("    Str255 processName;");
-        source.AppendLine("    FSSpec appSpec;");
-        source.AppendLine("    FSSpec requestSpec;");
-        source.AppendLine("    unsigned char requestName[256];");
-        source.AppendLine("    const char *requestFileName = \"MacStudio.in\";");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine("    short requestFile;");
-        source.AppendLine("    long requestLength;");
-        source.AppendLine("    long bytesRead;");
-        source.AppendLine("    char request[4097];");
-        source.AppendLine("    char *line;");
-        source.AppendLine("    int quitSeen = 0;");
-        source.AppendLine("    error = GetCurrentProcess(&processNumber);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("    {");
-        source.AppendLine("        BridgeWriteError(\"PROCESS_INFO\", \"Could not identify the application volume\");");
-        source.AppendLine("        return 1;");
-        source.AppendLine("    }");
-        source.AppendLine("    memset(&processInfo, 0, sizeof(processInfo));");
-        source.AppendLine("    processInfo.processInfoLength = sizeof(processInfo);");
-        source.AppendLine("    processInfo.processName = processName;");
-        source.AppendLine("    processInfo.processAppSpec = &appSpec;");
-        source.AppendLine("    error = GetProcessInformation(&processNumber, &processInfo);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("    {");
-        source.AppendLine("        BridgeWriteError(\"PROCESS_INFO\", \"Could not locate the application volume\");");
-        source.AppendLine("        return 1;");
-        source.AppendLine("    }");
-        source.AppendLine("    requestName[0] = (unsigned char)strlen(requestFileName);");
-        source.AppendLine("    memcpy(&requestName[1], requestFileName, requestName[0]);");
-        source.AppendLine("    error = FSMakeFSSpec(appSpec.vRefNum, 2, (ConstStringPtr)requestName, &requestSpec);");
-        source.AppendLine("    if (error == fnfErr)");
-        source.AppendLine("        return 0;");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("    {");
-        source.AppendLine("        BridgeWriteError(\"REQUEST_FILE\", \"Could not locate the request file\");");
-        source.AppendLine("        return 1;");
-        source.AppendLine("    }");
-        source.AppendLine("    error = FSpOpenDF(&requestSpec, fsRdPerm, &requestFile);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("    {");
-        source.AppendLine("        BridgeWriteError(\"REQUEST_FILE\", \"Could not open the request file\");");
-        source.AppendLine("        return 1;");
-        source.AppendLine("    }");
-        source.AppendLine("    gTestSession = 1;");
-        source.AppendLine("    error = GetEOF(requestFile, &requestLength);");
-        source.AppendLine("    if (error != noErr || requestLength < 1 || requestLength > 4096)");
-        source.AppendLine("    {");
-        source.AppendLine("        FSClose(requestFile);");
-        source.AppendLine("        BridgeWriteError(\"REQUEST_SIZE\", \"Request file must contain 1 to 4096 bytes\");");
-        source.AppendLine("        return 1;");
-        source.AppendLine("    }");
-        source.AppendLine("    bytesRead = requestLength;");
-        source.AppendLine("    error = FSRead(requestFile, &bytesRead, request);");
-        source.AppendLine("    FSClose(requestFile);");
-        source.AppendLine("    if (error != noErr || bytesRead != requestLength)");
-        source.AppendLine("    {");
-        source.AppendLine("        BridgeWriteError(\"REQUEST_READ\", \"Could not read the complete request file\");");
-        source.AppendLine("        return 1;");
-        source.AppendLine("    }");
-        source.AppendLine("    request[requestLength] = '\\0';");
-        source.AppendLine("    line = strtok(request, \"\\r\\n\");");
-        source.AppendLine(
-            $"    if (line == NULL || strcmp(line, \"{MacTestBridgeProtocol.VersionHeader}\") != 0)");
-        source.AppendLine("    {");
-        source.AppendLine("        BridgeWriteError(\"PROTOCOL\", \"Request protocol header is invalid\");");
-        source.AppendLine("        return 1;");
-        source.AppendLine("    }");
-        source.AppendLine("    while ((line = strtok(NULL, \"\\r\\n\")) != NULL)");
-        source.AppendLine("    {");
-        source.AppendLine("        if (strcmp(line, \"QUERY_FORM\") == 0)");
-        source.AppendLine("            continue;");
-        source.AppendLine("        if (strncmp(line, \"CLICK|\", 6) == 0)");
-        source.AppendLine("        {");
-        source.AppendLine("            const char *id = line + 6;");
-        source.AppendLine("            short item = BridgeControlItem(id);");
-        source.AppendLine("            int result;");
-        source.AppendLine("            if (item == 0)");
-        source.AppendLine("            {");
-        source.AppendLine("                BridgeWriteError(\"UNKNOWN_CONTROL\", id);");
-        source.AppendLine("                continue;");
-        source.AppendLine("            }");
-        source.AppendLine("            result = HandleDesignerControl(item);");
-        source.AppendLine("            if (result == 0)");
-        source.AppendLine("                DispatchUserControlEvent(gDesignerDialog, item);");
-        source.AppendLine("            ApplyRadioGroupSelection(item);");
-        source.AppendLine("            switch (item)");
-        source.AppendLine("            {");
+
+        source.Append(RenderMacRuntime("mac_form_bridge_metadata.c", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["VERSION"] = MacTestBridgeProtocol.VersionHeader,
+            ["TITLE"] = EscapeCString(formTitle),
+            ["CONTROLS"] = metadata.ToString(),
+        }));
+    }
+
+    private static void AppendFormBridgeRequest(
+        StringBuilder source,
+        TargetProfile profile,
+        string formTypeName,
+        IReadOnlyList<DesignerControl> controls,
+        DesignerWidgetRegistry widgetRegistry,
+        IReadOnlyList<DesignerNonVisualComponent> components,
+        DesignerNonVisualComponentRegistry componentRegistry,
+        int titleBarHeight)
+    {
+        var widgets = new StringBuilder();
         for (var index = 0; index < controls.Count; index++)
         {
             var control = controls[index];
-            source.AppendLine($"                case {index + 1}:");
+            widgets.AppendLine($"                case {index + 1}:");
             widgetRegistry.GetRequired(control.WidgetTypeId).CodeGenerator.AppendTestInteraction(
-                source,
+                widgets,
                 CreateCodeGenerationContext(
                     profile,
                     control,
                     index + 1,
                     index == controls.Count - 1,
                     titleBarHeight));
-            source.AppendLine("                    break;");
+            widgets.AppendLine("                    break;");
         }
-        source.AppendLine("                default:");
-        source.AppendLine("                    break;");
-        source.AppendLine("            }");
-        source.AppendLine("            BridgeWriteEvent(\"CLICK\", id, result == 0 ? \"HANDLED\" : \"UNHANDLED\");");
-        source.AppendLine("            continue;");
-        source.AppendLine("        }");
-        source.AppendLine("        if (strncmp(line, \"GET_TEXT|\", 9) == 0)");
-        source.AppendLine("        {");
-        source.AppendLine("            const char *id = line + 9;");
-        source.AppendLine("            unsigned char value[256];");
-        source.AppendLine("            char printable[256];");
-        source.AppendLine("            if (MacStudioGetControlText(gDesignerDialog, id, value) != noErr)");
-        source.AppendLine("            {");
-        source.AppendLine("                BridgeWriteError(\"GET_TEXT\", id);");
-        source.AppendLine("                continue;");
-        source.AppendLine("            }");
-        source.AppendLine("            memcpy(printable, value + 1, value[0]);");
-        source.AppendLine("            printable[value[0]] = '\\0';");
-        source.AppendLine("            BridgeWriteRaw(\"TEXT|\");");
-        source.AppendLine("            BridgeWriteField(id);");
-        source.AppendLine("            BridgeWriteRaw(\"|\");");
-        source.AppendLine("            BridgeWriteField(printable);");
-        source.AppendLine("            BridgeWriteLine();");
-        source.AppendLine("            continue;");
-        source.AppendLine("        }");
-        source.AppendLine("        if (strncmp(line, \"WAIT|\", 5) == 0)");
-        source.AppendLine("        {");
-        source.AppendLine("            long waitTicks = atol(line + 5);");
-        source.AppendLine("            unsigned long waitUntil;");
-        source.AppendLine("            EventRecord waitEvent;");
-        source.AppendLine("            DialogPtr dialog = gDesignerDialog;");
-        source.AppendLine("            if (waitTicks < 1 || waitTicks > 3600)");
-        source.AppendLine("            {");
-        source.AppendLine("                BridgeWriteError(\"WAIT\", \"Tick count out of range\");");
-        source.AppendLine("                continue;");
-        source.AppendLine("            }");
-        source.AppendLine("            waitUntil = TickCount() + (unsigned long)waitTicks;");
-        source.AppendLine("            while (TickCount() < waitUntil)");
-        source.AppendLine("            {");
-        source.AppendLine("                WaitNextEvent(everyEvent, &waitEvent, 1, NULL);");
+
+        var timers = new StringBuilder();
         for (var index = 0; index < components.Count; index++)
         {
             if (components[index].ComponentTypeId == "timer")
             {
                 componentRegistry.GetRequired("timer").CodeGenerator.AppendEventLoopHandling(
-                    source,
+                    timers,
                     CreateComponentCodeGenerationContext(profile, components, index + 1, formTypeName));
             }
         }
-        source.AppendLine("            }");
-        source.AppendLine("            (void)dialog;");
-        source.AppendLine("            continue;");
-        source.AppendLine("        }");
-        source.AppendLine("        if (strncmp(line, \"MENU|\", 5) == 0)");
-        source.AppendLine("        {");
-        source.AppendLine("            short menuId = (short)atol(line + 5);");
-        source.AppendLine("            const char *separator = strchr(line + 5, '|');");
-        source.AppendLine("            short menuItem = separator == NULL ? 0 : (short)atol(separator + 1);");
-        source.AppendLine("            int stillRunning = 1;");
-        source.AppendLine("            char menuName[32];");
-        source.AppendLine("            sprintf(menuName, \"Menu_%d_%d\", (int)menuId, (int)menuItem);");
-        source.AppendLine("            BridgeWriteEvent(\"MENU\", menuName, HandleDesignerMenuChoice(gDesignerDialog, menuId, menuItem, &stillRunning) ? \"HANDLED\" : \"UNHANDLED\");");
-        source.AppendLine("            if (!stillRunning)");
-        source.AppendLine("                BridgeWriteEvent(\"QUIT\", menuName, \"HANDLED\");");
-        source.AppendLine("            continue;");
-        source.AppendLine("        }");
-        source.AppendLine("        if (strcmp(line, \"QUIT\") == 0)");
-        source.AppendLine("        {");
-        source.AppendLine("            quitSeen = 1;");
-        source.AppendLine("            if (strtok(NULL, \"\\r\\n\") != NULL)");
-        source.AppendLine("                BridgeWriteError(\"PROTOCOL\", \"QUIT must be the final request command\");");
-        source.AppendLine("            break;");
-        source.AppendLine("        }");
-        source.AppendLine("        BridgeWriteError(\"UNKNOWN_COMMAND\", line);");
-        source.AppendLine("    }");
-        source.AppendLine("    if (!quitSeen)");
-        source.AppendLine("        BridgeWriteError(\"PROTOCOL\", \"Request did not contain QUIT\");");
-        source.AppendLine("    return 1;");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static int HandleDesignerControl(short item)");
-        source.AppendLine("{");
-        source.AppendLine("    switch (item)");
-        source.AppendLine("    {");
+
+        source.Append(RenderMacRuntime("mac_form_bridge_request.c", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["VERSION"] = MacTestBridgeProtocol.VersionHeader,
+            ["WIDGETS"] = widgets.ToString(),
+            ["TIMERS"] = timers.ToString(),
+        }));
+    }
+
+    private static void AppendFormControlLifecycle(
+        StringBuilder source,
+        TargetProfile profile,
+        string formTypeName,
+        IReadOnlyList<DesignerControl> controls,
+        DesignerWidgetRegistry widgetRegistry,
+        IReadOnlyList<DesignerNonVisualComponent> components,
+        DesignerNonVisualComponentRegistry componentRegistry,
+        MacFormProperties formProperties,
+        int titleBarHeight)
+    {
+        var items = new CodeWriter(Environment.NewLine);
         for (var item = 1; item <= controls.Count; item++)
         {
-            source.AppendLine($"        case {item}:");
-            source.AppendLine("            return 0;");
+            items.AppendInvariantLine($"        case {item}:");
+            items.AppendLine("            return 0;");
         }
 
-        source.AppendLine("        default:");
-        source.AppendLine("            return 1;");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-        source.AppendLine();
+        source.Append(RenderMacRuntime("mac_form_control_choice.c", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["ITEMS"] = items.ToString(),
+        }));
         AppendRadioGroupSelectionFunction(source, controls);
         source.AppendLine("static void CleanupDesignerWidgets(DialogPtr dialog)");
         source.AppendLine("{");
@@ -975,36 +591,28 @@ public static partial class MacFormCodeGenerator
         AppendCompletionMarkerFunction(source, profile, formProperties);
         AppendAlertFunctions(source, components);
         AppendMenuChoiceHandler(source, components, componentRegistry);
-        source.AppendLine("int MacStudioRunForm(void)");
-        source.AppendLine("{");
-        source.AppendLine("    int formRunning = 1;");
-        source.AppendLine("    int bridgeStarted = 0;");
-        source.AppendLine("    InitGraf(&qd.thePort);");
-        source.AppendLine("    InitFonts();");
-        source.AppendLine("    InitWindows();");
-        source.AppendLine("    InitMenus();");
-        AppendMenuInstallation(source, components);
-        source.AppendLine("    TEInit();");
-        source.AppendLine("    InitDialogs(NULL);");
-        source.AppendLine("    InitCursor();");
-        source.AppendLine();
-        source.AppendLine(
-            $"    DialogPtr dialog = GetNewDialog({DialogResourceId}, NULL, (WindowPtr)-1);");
-        source.AppendLine("    if (dialog == NULL)");
-        source.AppendLine("    {");
-        source.AppendLine("        BridgeWriteError(\"FORM_RESOURCE\", \"Could not create the form dialog\");");
-        source.AppendLine("        BridgeFinish();");
-        source.AppendLine("        return 1;");
-        source.AppendLine("    }");
-        source.AppendLine("    gDesignerDialog = dialog;");
-        source.AppendLine("    ShowWindow((WindowPtr)dialog);");
-        source.AppendLine("    bridgeStarted = BridgeStart();");
-        source.AppendLine();
+    }
+
+    private static void AppendFormRunLoop(
+        StringBuilder source,
+        TargetProfile profile,
+        string formTypeName,
+        IReadOnlyList<DesignerControl> controls,
+        DesignerWidgetRegistry widgetRegistry,
+        IReadOnlyList<DesignerNonVisualComponent> components,
+        DesignerNonVisualComponentRegistry componentRegistry,
+        MacFormProperties formProperties,
+        int titleBarHeight)
+    {
+        var menus = new StringBuilder();
+        AppendMenuInstallation(menus, components);
+
+        var initialization = new StringBuilder();
         for (var index = 0; index < controls.Count; index++)
         {
             var control = controls[index];
             widgetRegistry.GetRequired(control.WidgetTypeId).CodeGenerator.AppendInitialization(
-                source,
+                initialization,
                 CreateCodeGenerationContext(
                     profile,
                     control,
@@ -1016,78 +624,42 @@ public static partial class MacFormCodeGenerator
         {
             componentRegistry.GetRequired(components[index].ComponentTypeId)
                 .CodeGenerator.AppendInitialization(
-                    source,
+                    initialization,
                     CreateComponentCodeGenerationContext(
                         profile,
                         components,
                         index + 1,
                         formTypeName));
         }
-        source.AppendLine($"    MacStudioFormDidLoad(({formTypeName})dialog);");
-        source.AppendLine("    if (bridgeStarted)");
-        source.AppendLine("        BridgeWriteMetadata();");
-        source.AppendLine("    if (bridgeStarted && BridgeProcessRequest())");
-        source.AppendLine("    {");
-        source.AppendLine("        BridgeFinish();");
-        source.AppendLine("        if (gTestSession)");
-        source.AppendLine("        {");
-        source.AppendLine("            DrawTestCompletionMarker(dialog);");
-        source.AppendLine("            EventRecord event;");
-        source.AppendLine("            while (1)");
-        source.AppendLine("                WaitNextEvent(everyEvent, &event, 30, NULL);");
-        source.AppendLine("        }");
-        source.AppendLine("        CleanupDesignerWidgets(dialog);");
-        source.AppendLine("        DisposeDialog(dialog);");
-        source.AppendLine("        return (gTestFailed || gTelemetryFailed) ? 1 : 0;");
-        source.AppendLine("    }");
-        source.AppendLine();
-        source.AppendLine("    EventRecord event;");
-        source.AppendLine("    short item = 0;");
-        source.AppendLine("    while (formRunning)");
-        source.AppendLine("    {");
-        source.AppendLine("        short clickedItemType;");
-        source.AppendLine("        Handle clickedItemHandle;");
-        source.AppendLine("        Rect clickedItemBounds;");
-        source.AppendLine("        Boolean clickedControl = false;");
-        source.AppendLine("        item = 0;");
-        source.AppendLine(
+
+        var poll = new CodeWriter(Environment.NewLine);
+        poll.AppendLine(
             components.Any(component => component.ComponentTypeId == "timer")
                 ? "        WaitNextEvent(everyEvent, &event, 1, NULL);"
                 : "        WaitNextEvent(everyEvent, &event, 30, NULL);");
-        AppendFormWindowEventHandling(source, profile, formProperties);
-        AppendMenuEventLoopHandling(source, components, componentRegistry);
-        AppendSerialPortEventPolling(source, components, componentRegistry);
+
+        var events = new StringBuilder();
+        AppendFormWindowEventHandling(events, profile, formProperties);
+        AppendMenuEventLoopHandling(events, components, componentRegistry);
+        AppendSerialPortEventPolling(events, components, componentRegistry);
         for (var index = 0; index < components.Count; index++)
         {
             componentRegistry.GetRequired(components[index].ComponentTypeId)
                 .CodeGenerator.AppendEventLoopHandling(
-                    source,
+                    events,
                     CreateComponentCodeGenerationContext(
                         profile,
                         components,
                         index + 1,
                         formTypeName));
         }
-        source.AppendLine("        if (IsDialogEvent(&event))");
-        source.AppendLine("            DialogSelect(&event, &dialog, &item);");
-        source.AppendLine("        if (item > 0)");
-        source.AppendLine("        {");
-        source.AppendLine(
-            "            GetDialogItem(dialog, item, &clickedItemType, &clickedItemHandle, &clickedItemBounds);");
-        source.AppendLine("            clickedControl = (clickedItemType & ctrlItem) != 0;");
-        source.AppendLine("        }");
-        source.AppendLine("        if (item > 0)");
-        source.AppendLine("            ApplyRadioGroupSelection(item);");
-        source.AppendLine("        if (event.what == mouseDown && !clickedControl)");
-        source.AppendLine("        {");
-        source.AppendLine("            Point where = event.where;");
-        source.AppendLine("            SetPort((GrafPtr)dialog);");
-        source.AppendLine("            GlobalToLocal(&where);");
+
+        var widgetEvents = new StringBuilder();
         for (var index = 0; index < controls.Count; index++)
         {
             var control = controls[index];
             widgetRegistry.GetRequired(control.WidgetTypeId).CodeGenerator.AppendEventHandling(
-                source,
+                widgetEvents,
                 CreateCodeGenerationContext(
                     profile,
                     control,
@@ -1095,59 +667,43 @@ public static partial class MacFormCodeGenerator
                     index == controls.Count - 1,
                     titleBarHeight));
         }
-        source.AppendLine("        }");
-        source.AppendLine("        if (item <= 0)");
-        source.AppendLine("            continue;");
-        source.AppendLine("        const char *controlId = BridgeControlId(item);");
-        source.AppendLine("        int result = HandleDesignerControl(item);");
-        source.AppendLine("        if (result == 0)");
-        source.AppendLine("            DispatchUserControlEvent(dialog, item);");
-        source.AppendLine("        ApplyRadioGroupSelection(item);");
-        source.AppendLine("        if (*controlId != '\\0')");
-        source.AppendLine("        {");
-        source.AppendLine("            BridgeWriteEvent(\"CLICK\", controlId, result == 0 ? \"HANDLED\" : \"UNHANDLED\");");
-        source.AppendLine("        }");
-        source.AppendLine("        else");
-        source.AppendLine("        {");
-        source.AppendLine("            BridgeWriteError(\"UNKNOWN_CONTROL\", \"Dialog returned an unknown item number\");");
-        source.AppendLine("        }");
-        source.AppendLine("        switch (item)");
-        source.AppendLine("        {");
+
+        var testInteractions = new StringBuilder();
         for (var index = 0; index < controls.Count; index++)
         {
             var control = controls[index];
-            source.AppendLine($"            case {index + 1}:");
+            testInteractions.AppendLine(CultureInfo.InvariantCulture, $"            case {index + 1}:");
             widgetRegistry.GetRequired(control.WidgetTypeId).CodeGenerator.AppendTestInteraction(
-                source,
+                testInteractions,
                 CreateCodeGenerationContext(
                     profile,
                     control,
                     index + 1,
                     index == controls.Count - 1,
                     titleBarHeight));
-            source.AppendLine("                break;");
+            testInteractions.AppendLine("                break;");
         }
-        source.AppendLine("            default:");
-        source.AppendLine("                break;");
-        source.AppendLine("        }");
-        source.AppendLine("    }");
-        source.AppendLine("    CleanupDesignerWidgets(dialog);");
-        source.AppendLine("    DisposeDialog(dialog);");
-        source.AppendLine("    BridgeFinish();");
-        source.AppendLine(
-            "    return (gTestFailed || gTelemetryFailed || !bridgeStarted) ? 1 : 0;");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine("static void BridgeFinish(void)");
-        source.AppendLine("{");
-        source.AppendLine("    if (gTelemetryFile >= 0)");
-        source.AppendLine("    {");
-        source.AppendLine("        BridgeWriteRaw(\"DONE\\r\");");
-        source.AppendLine("        FSClose(gTelemetryFile);");
-        source.AppendLine("        gTelemetryFile = -1;");
-        source.AppendLine("        FlushVol(0, gTelemetryVolumeRefNum);");
-        source.AppendLine("    }");
-        source.AppendLine("}");
+
+        source.Append(RenderMacRuntime("mac_form_run.c", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["MENUS"] = menus.ToString(),
+            ["DIALOG_ID"] = DialogResourceId.ToString(CultureInfo.InvariantCulture),
+            ["INITIALIZATION"] = initialization.ToString(),
+            ["FORM_TYPE"] = formTypeName,
+            ["POLL"] = poll.ToString(),
+            ["EVENTS"] = events.ToString(),
+            ["WIDGET_EVENTS"] = widgetEvents.ToString(),
+            ["TEST_INTERACTIONS"] = testInteractions.ToString(),
+        }));
+    }
+
+    private static void AppendFormRuntimeSources(
+        StringBuilder source,
+        TargetProfile profile,
+        string formTypeName,
+        IReadOnlyList<DesignerNonVisualComponent> components,
+        DesignerNonVisualComponentRegistry componentRegistry)
+    {
         for (var index = 0; index < components.Count; index++)
         {
             componentRegistry.GetRequired(components[index].ComponentTypeId)
@@ -1160,7 +716,6 @@ public static partial class MacFormCodeGenerator
                         formTypeName));
         }
         AppendNonVisualComponentRuntimeSource(source, components, componentRegistry);
-        return source.ToString();
     }
 
     private static void AppendRadioGroupSelectionFunction(
@@ -1904,31 +1459,13 @@ public static partial class MacFormCodeGenerator
         var dialogHeight = clientHeight + titleBarHeight + 2;
         var dialogTop = formProperties.Top;
         var dialogLeft = formProperties.Left;
-        var resources = new StringBuilder();
-        resources.AppendLine("#include \"Dialogs.r\"");
-        resources.AppendLine();
-        resources.AppendLine($"resource 'DLOG' ({DialogResourceId}) {{");
-        resources.AppendLine(
-            $"    {{ {dialogTop}, {dialogLeft}, {dialogTop + dialogHeight}, {dialogLeft + dialogWidth} }},");
-        resources.AppendLine($"    {WindowProcedure(formProperties)},");
-        resources.AppendLine(formProperties.Visible ? "    visible," : "    invisible,");
-        resources.AppendLine(formProperties.HasCloseBox ? "    goAway," : "    noGoAway,");
-        resources.AppendLine("    0,");
-        resources.AppendLine($"    {DialogResourceId},");
-        resources.AppendLine($"    \"{EscapeRezString(formTitle)}\",");
-        resources.AppendLine(formProperties.CenterOnScreen
-            ? "    centerMainScreen"
-            : "    noAutoCenter");
-        resources.AppendLine("};");
-        resources.AppendLine();
-        resources.AppendLine($"resource 'DITL' ({DialogResourceId}) {{");
-        resources.AppendLine("    {");
+        var items = new StringBuilder();
         for (var index = 0; index < controls.Count; index++)
         {
             var control = controls[index];
             var definition = widgetRegistry.GetRequired(control.WidgetTypeId);
             definition.CodeGenerator.AppendResourceItem(
-                resources,
+                items,
                 new MacWidgetCodeGenerationContext(
                     profile,
                     control,
@@ -1941,9 +1478,21 @@ public static partial class MacFormCodeGenerator
                     index == controls.Count - 1));
         }
 
-        resources.AppendLine("    }");
-        resources.AppendLine("};");
-        resources.AppendLine();
+        var resources = new StringBuilder();
+        resources.Append(RenderMacRuntime("mac_form_dialog.r", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["DIALOG_ID"] = DialogResourceId.ToString(CultureInfo.InvariantCulture),
+            ["TOP"] = dialogTop.ToString(CultureInfo.CurrentCulture),
+            ["LEFT"] = dialogLeft.ToString(CultureInfo.CurrentCulture),
+            ["BOTTOM"] = (dialogTop + dialogHeight).ToString(CultureInfo.CurrentCulture),
+            ["RIGHT"] = (dialogLeft + dialogWidth).ToString(CultureInfo.CurrentCulture),
+            ["PROCEDURE"] = WindowProcedure(formProperties),
+            ["VISIBLE"] = formProperties.Visible ? "visible" : "invisible",
+            ["CLOSE_BOX"] = formProperties.HasCloseBox ? "goAway" : "noGoAway",
+            ["TITLE"] = EscapeRezString(formTitle),
+            ["CENTER"] = formProperties.CenterOnScreen ? "centerMainScreen" : "noAutoCenter",
+            ["ITEMS"] = items.ToString(),
+        }));
         for (var index = 0; index < controls.Count; index++)
         {
             var control = controls[index];
@@ -2009,25 +1558,18 @@ public static partial class MacFormCodeGenerator
         return formProperties.Movable ? "movableDBoxProc" : "dBoxProc";
     }
 
-    private static string GenerateCMakeLists(
-        string appName,
-        MacApplicationInfo? applicationInfo = null) =>
-        $"""
-        cmake_minimum_required(VERSION 3.13)
-        project({appName} C)
-
-        add_application({appName}{(applicationInfo is { CreatorCode: not MacApplicationInfo.NoCreator } ? $" CREATOR \"{applicationInfo.CreatorCode}\"" : string.Empty)}
-            main.c
-            designer_form.c
-            designer_form.r
-            user_events.c
-        )
-
-        set_target_properties({appName} PROPERTIES
-            COMPILE_OPTIONS -ffunction-sections
-            LINK_FLAGS "-Wl,-gc-sections -Wl,--mac-single"
-        )
-        """;
+    private static string GenerateCMakeLists(string appName, MacApplicationInfo? applicationInfo = null)
+    {
+        const string name = "mac_form.cmake";
+        var creator = applicationInfo is { CreatorCode: not MacApplicationInfo.NoCreator }
+            ? $" CREATOR \"{applicationInfo.CreatorCode}\""
+            : string.Empty;
+        return StrictTemplate.Render(name, ReadFormRawResource(name), new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["APP"] = appName,
+            ["CREATOR"] = creator,
+        });
+    }
 
     private static void ValidateRezString(string value, string parameterName)
     {

@@ -133,6 +133,39 @@ including the existing C escaping and ASCII byte counts.
 setup and reset, and the draw call selected for the shape and fill. Raw cases cover monochrome and color
 profiles with a line, rectangle, solid oval and dithered arc.
 
+`MacFormCoreRawSnapshotTests` records blank and populated Toolbox forms, distinct form types, Finder
+metadata and regeneration with edited user files. The form generator validates controls and nonvisual
+components in order before assembling C, header, Rez and CMake outputs.
+
+The Macintosh form preamble and debug API live in `Mac/Runtime/mac_form_preamble.c` and
+`Mac/Runtime/mac_form_debug_api.c`. The C# emitter applies host line endings to declarations, preserves the
+legacy checkout line ending inside the debug API, and inserts timer state at its original position.
+
+`Mac/Runtime/mac_form_user_dispatch.c` holds the form's control dispatch switch. The emitter supplies
+interactive cases and follows them with nonvisual dispatch and widget declarations in the existing order.
+
+`Mac/Runtime/mac_form_bridge_io.c` contains the test bridge's fixed telemetry formatting and dialog
+item lookup. The generated item ID lookups and property accessors follow that resource.
+
+`Mac/Runtime/mac_form_bridge_metadata.c` defines bridge startup and the form metadata envelope.
+The emitter supplies the bridge version, escaped form title and ordered widget metadata.
+
+`Mac/Runtime/mac_form_bridge_request.c` contains the form test bridge request loop. The emitter
+binds the protocol version and generates the widget interaction cases and timer polling.
+
+`Mac/Runtime/mac_form_control_choice.c` provides the item choice switch. The form emitter follows it
+with radio group selection, widget cleanup, the completion marker, alerts and menus in their original order.
+
+`Mac/Runtime/mac_form_run.c` defines the Toolbox form lifecycle and event loop. Its slots hold menu
+installation, widget and component initialization, event polling and the generated interaction cases.
+
+`Mac/Runtime/mac_form_bridge_finish.c` closes the test telemetry. Component sources and their
+shared runtime are emitted after it.
+
+`mac_form_main.c`, `mac_form_dialog.r` and `mac_form.cmake` provide the form starter, Rez dialog shell
+and build file. The starter and CMake retain the C# checkout line ending from their former raw literals.
+The Rez shell uses the host line ending and receives dialog properties and rendered DITL items.
+
 ## C# coding standard
 
 `.editorconfig` holds the layout and naming rules and `Directory.Build.props` turns on the recommended .NET analyzers
