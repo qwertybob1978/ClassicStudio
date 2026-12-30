@@ -1006,6 +1006,10 @@ select the console fragments that implement those drawing paths and controller p
 
 ### Game rendering and performance switches
 
+The DOS game backend selects the standard or 640 x 480 source before applying the game's settings. Both backends
+include the palette and font from `retro_gfx_dos_font.inc` and input and audio from `retro_gfx_dos_io.inc`.
+Project generation expands both includes into `src/retro_gfx_dos.c`.
+
 The Macintosh, DOS and Amiga backends collect changed 8×8 cells in `retro_gfx_dirty.h`. Present merges adjacent
 cells and consecutive full-width bands before copying. Software sprite saves and the DOS mouse pointer invalidate their
 old footprints after the copy. The Apple II page-flip edition tracks spans of HGR byte columns so it can also copy the

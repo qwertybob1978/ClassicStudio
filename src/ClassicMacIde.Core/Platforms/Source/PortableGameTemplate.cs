@@ -267,6 +267,7 @@ internal static class PortableGameTemplate
     internal static Dictionary<string, string> Resources(params string[] names) =>
         names.ToDictionary(name => name, name =>
         {
+            if (name == DosGraphicsSource.FileName) return DosGraphicsSource.Read(highResolution: false);
             using var stream = typeof(PortableGameTemplate).Assembly.GetManifestResourceStream("ClassicMacIde.Games." + name)
                 ?? throw new InvalidOperationException($"Missing runtime resource '{name}'.");
             using var reader = new StreamReader(stream);
@@ -280,7 +281,8 @@ internal static class PortableGameTemplate
     internal static bool IsTextBackend(string backend) =>
         backend is "retro_game_cc65.c" or "retro_game_cpm.c" or "retro_game_mcc65.c" or "retro_game_z88dk.c" or "retro_game_bbc.c" or "retro_game_cpc.c" or "retro_game_trs80.c" or "retro_game_sorcerer.c" or "retro_game_osborne.c";
 
-    internal static Dictionary<string, string> ReadSourceFiles(string backend, string templateId = PuzzleId, string? hardwareId = null)
+    internal static Dictionary<string, string> ReadSourceFiles(
+        string backend, string templateId = PuzzleId, string? hardwareId = null, bool dosHighResolution = false)
     {
         var assembly = typeof(PortableGameTemplate).Assembly;
         var sources = new Dictionary<string, string>();
@@ -373,6 +375,12 @@ internal static class PortableGameTemplate
         var classic = PlatformOfBackend(backend, hardwareId);
         foreach (var fileName in gameFiles.Concat(common))
         {
+            if (fileName == DosGraphicsSource.FileName)
+            {
+                sources.Add(fileName, DosGraphicsSource.Read(dosHighResolution));
+                continue;
+            }
+
             using var stream = assembly.GetManifestResourceStream($"ClassicMacIde.Games.{fileName}")
                 ?? throw new InvalidOperationException($"Missing game template resource '{fileName}'.");
             using var reader = new StreamReader(stream);

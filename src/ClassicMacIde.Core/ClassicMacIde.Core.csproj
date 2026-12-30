@@ -113,6 +113,7 @@
     <EmbeddedResource Include="..\..\platforms\c64\c64gfx\*.*" LogicalName="c64gfx/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\platforms\c64\dualscreen\*.*" LogicalName="dualscreen/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Platforms\Source\Games\*.c;Platforms\Source\Games\*.h;Platforms\Source\Games\*.cmsprites;Platforms\Source\Games\*.cmdata;Platforms\Source\Games\*.cments;Platforms\Source\Games\*.cmscene;Platforms\Source\Games\*.cmtrack;Platforms\Source\Games\*.cmrules;Platforms\Source\Games\*.cmlevel;Platforms\Source\Games\*.cmchars;Platforms\Source\Games\*.cmhex" LogicalName="ClassicMacIde.Games.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Platforms\Source\Games\retro_gfx_dos_font.inc;Platforms\Source\Games\retro_gfx_dos_io.inc" LogicalName="ClassicMacIde.Games.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Platforms\Source\Games\ConsoleVariants\*.inc" LogicalName="ClassicMacIde.ConsoleVariants.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Platforms\Source\GameBoy\*.c;Platforms\Source\GameBoy\*.h;Platforms\Source\GameBoy\*.cmsprites" LogicalName="ClassicMacIde.GameBoy.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\platforms\dos\runtime\dos_mouse.h" LogicalName="ClassicMacIde.Games.dos_mouse.h" />

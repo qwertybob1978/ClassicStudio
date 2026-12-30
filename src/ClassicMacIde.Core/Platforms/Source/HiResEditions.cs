@@ -25,7 +25,6 @@ internal static class HiResEditions
     internal static bool IsHiResMac(string? profileId) => profileId is "mac-ii-68k" or "mac-ii-16in-68k" or "mac-lc-iii-68k";
 
     private const string Define = "#define RETRO_HIRES 1\n";
-    private const string DosBackend = "retro_gfx_dos.c";
 
     internal static bool IsHiRes(string? profileId) => profileId is DosVga || IsHiResRiscOs(profileId);
 
@@ -44,19 +43,9 @@ internal static class HiResEditions
             PortableGameTemplate.CryptDelveId or PortableGameTemplate.PongDuelId;
     }
 
-    /// <summary>
-    /// Turns the sources of a DOS graphical game into its 640 x 480 edition: the backend becomes
-    /// <c>retro_gfx_dos_hires.c</c>, which shares the palette, the font, the keyboard and the sound of
-    /// <c>retro_gfx_dos.c</c> (and keeps its name, which the build looks for).
-    /// </summary>
-    internal static void ConvertDosGame(Dictionary<string, string> sources, string templateId)
+    /// <summary>Adds the 640 x 480 game's graphics switch and native VGA art.</summary>
+    internal static void ApplyDosVgaArt(Dictionary<string, string> sources, string templateId)
     {
-        var standard = sources[DosBackend];
-        var font = Slice(standard, "/* Palette (red, green, blue", "#if defined(RETRO_DOS_PACKED)");
-        var tail = Slice(standard, "void retro_gfx_beep(void)", "#endif /* RETRO_DWM */");
-        var hires = PortableGameTemplate.Resources("retro_gfx_dos_hires.c").Values.Single();
-        var settings = standard[..standard.IndexOf("/* DOS (Open Watcom", StringComparison.Ordinal)];
-        sources[DosBackend] = settings + hires.Replace("/*@FONT*/", font.TrimEnd()).Replace("/*@TAIL*/", tail.TrimEnd());
         sources["retro_gfx.h"] = Define + sources["retro_gfx.h"];
         // The 1-bit art of the Hercules and Macintosh editions is not used here.
         foreach (var name in sources.Keys.Where(name => name.EndsWith("_mac.cmsprites", StringComparison.Ordinal) ||
@@ -82,14 +71,5 @@ internal static class HiResEditions
                      name.EndsWith("_herc.cmsprites", StringComparison.Ordinal)).ToList())
             sources.Remove(name);
         MonoGameArt.AddHires(sources, PortableGameTemplate.BaseId(templateId));
-    }
-
-    private static string Slice(string text, string from, string to)
-    {
-        var start = text.IndexOf(from, StringComparison.Ordinal);
-        var end = start < 0 ? -1 : text.IndexOf(to, start, StringComparison.Ordinal);
-        return end < 0
-            ? throw new InvalidOperationException("retro_gfx_dos.c no longer has the parts the 640 x 480 edition shares.")
-            : text[start..end];
     }
 }

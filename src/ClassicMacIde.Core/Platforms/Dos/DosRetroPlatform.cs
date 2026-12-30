@@ -210,6 +210,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
 
         var project = new StudioProject(
             projectName, profile.Id, projectName, controls, "MainForm", null, form, null, PlatformId);
+        var highResolutionGame = Source.HiResEditions.IsHiRes(profile.Id) && Source.PortableGameTemplate.IsGraphics(templateId);
         var files = Source.PortableGameTemplate.IsGame(templateId)
             ? Source.PortableGameTemplate.ReadSourceFiles(
                 Source.PortableGameTemplate.IsGraphics(templateId)
@@ -219,13 +220,14 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                 templateId,
                 // The flight games and Mars Conquest have an edition per display, so their assets depend on the card.
                 Source.PortableGameTemplate.BaseId(templateId) is var id &&
-                    (Source.FlightGameAssets.Handles(id) || id == Source.PortableGameTemplate.MarsId) ? profile.Id : null)
+                    (Source.FlightGameAssets.Handles(id) || id == Source.PortableGameTemplate.MarsId) ? profile.Id : null,
+                dosHighResolution: highResolutionGame)
             : new Dictionary<string, string>();
-        if (Source.HiResEditions.IsHiRes(profile.Id) && Source.PortableGameTemplate.IsGraphics(templateId))
+        if (highResolutionGame)
         {
             if (!Source.HiResEditions.OffersGame(templateId))
                 throw new ArgumentException($"'{templateId}' has no 640 x 480 edition.", nameof(templateId));
-            Source.HiResEditions.ConvertDosGame(files, templateId);
+            Source.HiResEditions.ApplyDosVgaArt(files, templateId);
         }
 
         if (profile.Id == Source.HiResEditions.DosCompaq && !Source.HiResEditions.OffersGame(templateId))
