@@ -271,10 +271,12 @@ static void race_draw_hud(int paused)
     p = race_num(race_str(p, "/"), (unsigned)(race_nr + 1), 0);
     *p = 0;
     race_put(3, 27, 1, 5, RETRO_WHITE, text);
+/* CMS_VARIANT RACE_DRAW_HUD */
     if (race_outcome > 0) msg = "YOU WIN! R";
     else if (race_outcome == -1) msg = "TIME UP. R";
     else if (race_outcome == -2) msg = "OUT OF PODIUM R";
     else if (race_outcome == -3) msg = "WRECKED. R";
+/* CMS_END_VARIANT */
     else if (paused) msg = "PAUSED";
     else if (race_state == 0) msg = race_count > 70 ? "3" : race_count > 35 ? "2" : "1";
     race_put(4, 16, 0, 16, RETRO_YELLOW, msg);

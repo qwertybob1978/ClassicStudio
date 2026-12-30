@@ -78,13 +78,6 @@ internal static class MegaDriveProject
             ("main.c", "W/S BET  SPACE SPIN", "UP/B BET  A SPIN"),
             ("main.c", "1 2 3 HOLD  P PAYS  Q QUIT", "LEFT DOWN RIGHT HOLD  START PAYS"),
         ],
-        PortableGameTemplate.RaceBaseId =>
-        [
-            ("race_gfx.h", "\"YOU WIN! R\"", "\"YOU WIN! C\""),
-            ("race_gfx.h", "\"TIME UP. R\"", "\"TIME UP. C\""),
-            ("race_gfx.h", "\"OUT OF PODIUM R\"", "\"OUT OF PODIUM C\""),
-            ("race_gfx.h", "\"WRECKED. R\"", "\"WRECKED. C\""),
-        ],
         _ => FromNes(game),
     };
 
