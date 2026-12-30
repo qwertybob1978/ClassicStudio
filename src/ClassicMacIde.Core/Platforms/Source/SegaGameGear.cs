@@ -15,7 +15,6 @@ internal static partial class SegaProject
         PortableGameTemplate.CometBaseId => CometLayout,
         PortableGameTemplate.BellrootId => BellrootLayout,
         PortableGameTemplate.FloodplainId => FloodplainLayout,
-        PortableGameTemplate.GlassId => GlassLayout,
         _ => [],
     };
 
@@ -386,27 +385,4 @@ internal static partial class SegaProject
             """),
     ];
 
-    private static readonly (string File, string From, string To)[] GlassLayout =
-    [
-        ("glass_archive_engine.h", """
-                TEXT(EXP_ROW(17, 1), EXP_ROW(3, 19), 1, card ? "Card: held" : "Card: missing");
-                TEXT(17, EXP_ROW(5, 19), 2, alarm ? "ALARM" : "Quiet");
-                if (alarm) number(23, EXP_ROW(5, 19), alarm);
-                TEXT(1, EXP_ROW(12, 21), 1, "WASD move  E wait  Q quit");
-                TEXT(1, EXP_ROW(13, 22), 3, notice);
-                if (ending == GAME_WIN) TEXT(1, EXP_ROW(15, 23), 7, "Archive secured. You slip out.");
-                if (ending == GAME_LOSE) TEXT(1, EXP_ROW(15, 23), 2, "Caught in the gallery.");
-                if (ending == GAME_QUIT) TEXT(1, EXP_ROW(15, 23), 1, "The archive stays sealed.");
-            """, """
-                TEXT(14, 2, 1, "Card");
-                TEXT(14, 3, 1, card ? "held" : "none");
-                TEXT(14, 5, 2, alarm ? "ALARM" : "Quiet");
-                if (alarm) number(14, 6, alarm);
-                TEXT(1, 11, 1, "Pad move  1 wait");
-                retro_sega_wrap(1, 13, 3, notice, 2);
-                if (ending == GAME_WIN) TEXT(1, 16, 7, "You slip out!");
-                if (ending == GAME_LOSE) TEXT(1, 16, 2, "Caught.");
-                if (ending == GAME_QUIT) TEXT(1, 16, 1, "Sealed.");
-            """),
-    ];
 }
