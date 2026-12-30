@@ -1,6 +1,7 @@
 using System.Text;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -61,7 +62,7 @@ public static class LevelProjectAssets
             return tiles[id];
         }).Concat(actors.Select(name => dataset.Sprites.FirstOrDefault(sprite => sprite.Name == name)
             ?? throw new InvalidDataException($"Missing Cellar Chase sprite '{name}'.")));
-        var text = new StringBuilder("""
+        var text = new CodeWriter(Environment.NewLine).Append("""
             #ifndef CMS_MAZE_ART_H
             #define CMS_MAZE_ART_H
 
