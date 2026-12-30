@@ -172,12 +172,6 @@ internal static partial class SegaProject
             ("bellroot_engine.h", "N next hero    Charges", "1+P flee 2+P next  Chg"),
         ],
         PortableGameTemplate.FloodplainId => [("floodplain_engine.h", "E select/move/attack  N end", "1 select/move/attack  2 end")],
-        PortableGameTemplate.KilnId =>
-        [
-            ("kiln_circuit_engine.h", "M mode   H difficulty", "1+PAUSE mode  PAUSE level"),
-            ("kiln_circuit_engine.h", "E start  Q quit", "1 start"),
-            ("kiln_circuit_engine.h", "P1 AD E/F/G/R   P2 JL U/I/O/P", "1 hit 2 kick DN block UP spark"),
-        ],
         PortableGameTemplate.GlassId => [("glass_archive_engine.h", "WASD move  E wait  Q quit", "PAD move  1 wait")],
         _ => [],
     };

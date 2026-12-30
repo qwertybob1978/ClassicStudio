@@ -262,12 +262,6 @@ internal static class NesProject
             ("bellroot_engine.h", "N next hero    Charges", "SEL+A flee SEL+B next  Chg"),
         ],
         PortableGameTemplate.FloodplainId => [("floodplain_engine.h", "E select/move/attack  N end", "A select/move/attack  B end")],
-        PortableGameTemplate.KilnId =>
-        [
-            ("kiln_circuit_engine.h", "M mode   H difficulty", "SELECT mode  START difficulty"),
-            ("kiln_circuit_engine.h", "E start  Q quit", "A start"),
-            ("kiln_circuit_engine.h", "P1 AD E/F/G/R   P2 JL U/I/O/P", "A hit B kick DN block UP spark"),
-        ],
         PortableGameTemplate.GlassId => [("glass_archive_engine.h", "WASD move  E wait  Q quit", "PAD move  A wait")],
         _ => [],
     };

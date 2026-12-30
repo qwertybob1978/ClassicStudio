@@ -2545,6 +2545,10 @@ and the build plan (`zcc +sms [-subtype=gamegear] --smslib -compiler=sdcc -SO3 -
 | `Assets/SegaTileExporters.cs` | Four-plane export of the Sprites and Tiles editors. |
 | `Emulators/MesenRunner.cs` | Starts the shared Mesen runner for Master System, Game Gear and NES. |
 
+Portable game C files keep their shared code and default controls in `Platforms/Source/Games/`. Named sections can
+select a console-specific C fragment from `Games/ConsoleVariants/` when creating a project. The filenames
+identify the game, platform and source file. Kiln Circuit uses this for its title-screen controls.
+
 The build checks that code, constants and initial values fit in 32 KB and that the variables end 768 bytes below the top
 of the 8 KB of RAM. appmake writes the cartridge as `<name>.sms` or `<name>.gg`; the `<name>.bin` beside it is only the
 raw code. `--smslib` is required: it links SMSlib's interrupt handler. To add bank data, use

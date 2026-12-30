@@ -370,12 +370,14 @@ internal static class PortableGameTemplate
             common = [.. common, "dos_mouse.h"];
         }
 
+        var classic = PlatformOfBackend(backend, hardwareId);
         foreach (var fileName in gameFiles.Concat(common))
         {
             using var stream = assembly.GetManifestResourceStream($"ClassicMacIde.Games.{fileName}")
                 ?? throw new InvalidOperationException($"Missing game template resource '{fileName}'.");
             using var reader = new StreamReader(stream);
-            sources.Add(fileName.EndsWith("_main.c", StringComparison.Ordinal) ? "main.c" : fileName, reader.ReadToEnd());
+            var content = ConsoleGameSource.Render(baseId, classic, fileName, reader.ReadToEnd());
+            sources.Add(fileName.EndsWith("_main.c", StringComparison.Ordinal) ? "main.c" : fileName, content);
         }
         if (baseId == CraterProjectAssets.Id)
         {
@@ -545,7 +547,6 @@ internal static class PortableGameTemplate
             sources[name] = content;
         }
 
-        var classic = PlatformOfBackend(backend, hardwareId);
         if (Sega.Includes(classic)) SegaProject.Add(sources, baseId, classic);
         SourceRetroPlatform.Find(classic)?.PortableGame?.AddFiles(sources, baseId);
         if (classic == MegaDrive.Id) MegaDriveProject.Add(sources, baseId);
