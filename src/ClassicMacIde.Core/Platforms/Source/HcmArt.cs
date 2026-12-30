@@ -1,6 +1,6 @@
-using System.Text;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -105,7 +105,7 @@ internal static class HcmArt
 
         var set = Build(master, pictures, palette, size > 16 ? 8 : 4, platform, mode);
         if (palettes.Count == 0) return set;
-        var banks = new StringBuilder("#define HCM_PICTURE_PALETTES 1\n/* 32 pens per picture, 2 bytes each (red, green and blue as 4-bit values). */\n");
+        var banks = new CodeWriter(Environment.NewLine).Append("#define HCM_PICTURE_PALETTES 1\n/* 32 pens per picture, 2 bytes each (red, green and blue as 4-bit values). */\n");
         banks.Append(AssetExporters.ToCArray("hcm_picture_rgb4", palettes.SelectMany(own => PaletteCapabilities.ToAmigaColorBytes(own)).ToArray()));
         return set with { Header = set.Header + banks, PicturePalettes = palettes };
     }
@@ -164,7 +164,7 @@ internal static class HcmArt
             dataset.Sprites.Add(sprite);
         }
 
-        var text = new StringBuilder("/* HCM pictures in 8x8 tile order, converted from the master art by HcmArt. */\n");
+        var text = new CodeWriter(Environment.NewLine).Append("/* HCM pictures in 8x8 tile order, converted from the master art by HcmArt. */\n");
         text.AppendLine("#ifdef __WATCOMC__\n#define HCM_ART_STORAGE __far\n#else\n#define HCM_ART_STORAGE\n#endif");
         text.AppendLine($"#define HCM_ART_BITS {bits}");
         text.AppendLine("#define HCM_PICTURE_TITLE 7\n#define HCM_PICTURE_MACHINE 8\n#define HCM_PICTURE_MEDIA 17");
@@ -191,8 +191,7 @@ internal static class HcmArt
                         }
                     }
 
-            text.Append("static ").Append(AssetExporters.ToCArray("hcm_art_" + name, packed)
-                .Replace("const unsigned char ", "const unsigned char HCM_ART_STORAGE ", StringComparison.Ordinal));
+            text.Append("static ").Append(AssetExporters.ToCArray("hcm_art_" + name, packed, "HCM_ART_STORAGE"));
         }
 
         text.AppendLine("static const struct { unsigned char width, height; const unsigned char HCM_ART_STORAGE *tiles; } hcm_pictures[] = {");
@@ -214,7 +213,7 @@ internal static class HcmArt
     {
         var columns = 38;
         var rows = wide ? 12 : 8;
-        var text = new StringBuilder("/* HCM pictures as shaded text, converted from the master art by HcmArt. */\n");
+        var text = new CodeWriter(Environment.NewLine).Append("/* HCM pictures as shaded text, converted from the master art by HcmArt. */\n");
         text.AppendLine($"#define HCM_ASCII_ROWS {rows}\n#define HCM_PICTURE_TITLE 7\n#define HCM_PICTURE_MACHINE 8\n#define HCM_PICTURE_MEDIA 17");
         text.AppendLine($"static const char *const hcm_ascii[][{rows}] = {{");
         foreach (var sprite in master.Sprites)

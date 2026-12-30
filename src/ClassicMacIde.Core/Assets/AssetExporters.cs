@@ -1,6 +1,5 @@
-using System.Globalization;
-using System.Text;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Assets;
 
@@ -137,7 +136,10 @@ public static class AssetExporters
     }
 
     /// <summary>Formats bytes as a C array definition.</summary>
-    public static string ToCArray(string name, IReadOnlyList<byte> bytes, int perLine = 16)
+    public static string ToCArray(string name, IReadOnlyList<byte> bytes, int perLine = 16) =>
+        ToCArray(name, bytes, string.Empty, perLine);
+
+    internal static string ToCArray(string name, IReadOnlyList<byte> bytes, string storageQualifier, int perLine = 16)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         if (!ClassicMacCIdentifier.IsValid(name))
@@ -145,8 +147,8 @@ public static class AssetExporters
             throw new ArgumentException($"'{name}' is not a C identifier.", nameof(name));
         }
 
-        var text = new StringBuilder();
-        text.Append(CultureInfo.InvariantCulture, $"const unsigned char {name}[{bytes.Count}] = {{");
+        var storage = storageQualifier.Length == 0 ? "" : storageQualifier + " ";
+        var text = new CodeWriter("\n").AppendInvariant($"const unsigned char {storage}{name}[{bytes.Count}] = {{");
         for (var index = 0; index < bytes.Count; index++)
         {
             if (index % perLine == 0)
@@ -154,7 +156,7 @@ public static class AssetExporters
                 text.Append("\n    ");
             }
 
-            text.Append(CultureInfo.InvariantCulture, $"0x{bytes[index]:X2},");
+            text.AppendInvariant($"0x{bytes[index]:X2},");
             if (index % perLine != perLine - 1 && index != bytes.Count - 1)
             {
                 text.Append(' ');
