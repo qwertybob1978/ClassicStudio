@@ -130,24 +130,8 @@ public static class WordProcessorTemplate
                 form = new MacFormProperties();
                 formTitle = "Word Processor";
                 break;
-            case "dos-x86" when profile.Id == HiResEditions.DosCompaq:
-                files["wp_dos_text.c"] = Read("wp_dos_text.c");
-                foreach (var (name, content) in SpreadsheetApp.CompaqScreenFiles("wp_compaq_view.h"))
-                {
-                    files[name] = content;
-                }
-
-                files["wp_config.h"] = Config("#define WP_CAPACITY 20000\r\n/* The Compaq Portable III and 386 plasma panel: 640 x 400 in one bit. */\r\n#define WP_COMPAQ");
-                break;
-            case "dos-x86" when templateId == TextTemplateId:
-                files["wp_dos_text.c"] = Read("wp_dos_text.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 20000");
-                break;
             case "dos-x86":
-                files["user_events.c"] = Read("wp_dos_events.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 6000");
-                files["user_sources.txt"] = "# Extra sources compiled with the form (paths relative to the project).\r\nsrc\\wp_core.c\r\n";
-                controls = DosControls(profile);
+                controls = AddDosFiles(files, templateId, profile);
                 break;
             case "amiga" when AmigaWorkbench.IsWorkbench(profile.Id):
                 files["main.c"] = AmigaWorkbench.Read("wp_amigawb.c");
@@ -247,6 +231,34 @@ public static class WordProcessorTemplate
 
         var project = new StudioProject(projectName, profile.Id, formTitle, controls, "MainForm", null, form, null, platformId);
         return new TemplateOutput(project, files);
+    }
+
+    private static IReadOnlyList<DesignerControl> AddDosFiles(
+        Dictionary<string, string> files, string templateId, TargetProfile profile)
+    {
+        if (profile.Id == HiResEditions.DosCompaq)
+        {
+            files["wp_dos_text.c"] = Read("wp_dos_text.c");
+            foreach (var (name, content) in SpreadsheetApp.CompaqScreenFiles("wp_compaq_view.h"))
+            {
+                files[name] = content;
+            }
+
+            files["wp_config.h"] = Config("#define WP_CAPACITY 20000\r\n/* The Compaq Portable III and 386 plasma panel: 640 x 400 in one bit. */\r\n#define WP_COMPAQ");
+            return [];
+        }
+
+        if (templateId == TextTemplateId)
+        {
+            files["wp_dos_text.c"] = Read("wp_dos_text.c");
+            files["wp_config.h"] = Config("#define WP_CAPACITY 20000");
+            return [];
+        }
+
+        files["user_events.c"] = Read("wp_dos_events.c");
+        files["wp_config.h"] = Config("#define WP_CAPACITY 6000");
+        files["user_sources.txt"] = "# Extra sources compiled with the form (paths relative to the project).\r\nsrc\\wp_core.c\r\n";
+        return DosControls(profile);
     }
 
     /// <summary>The target profile the tests and the live runs use for a platform.</summary>
