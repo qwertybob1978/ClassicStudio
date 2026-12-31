@@ -88,26 +88,8 @@ public sealed record SourceBuildPlan(
                 break;
 
             case Dos.DosDesktopRetroPlatform.PlatformId:
-                {
-                    program = Path.Combine(buildDirectory, "DWM.EXE");
-                    runner = "dos-x86";                 // DOSBox-X or PCem, as for the other DOS programs
-                    var script = Path.Combine(repositoryRoot, "platforms", "dos", "desktop", "build-desktop.ps1");
-                    var tools = Dos.DosToolchain.Locate([repositoryRoot], environment);
-                    missing.AddRange(tools.GetMissing(requiresKernel: true));
-                    if (!File.Exists(script)) missing.Add("the DOS desktop runtime (platforms/dos/desktop)");
-                    if (missing.Count == 0)
-                    {
-                        // "hercules" builds the drivers for every card, chosen at start; the 386 profile adds the 32-bit build.
-                        string[] processor = profileId == Dos.DosDesktopRetroPlatform.ProtectedProfileId ? ["-Cpu", "386"] : [];
-                        steps.Add(new ToolCommand("powershell.exe",
-                            ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-ProjectDirectory", projectDirectory,
-                            "-Display", profileId == Dos.DosDesktopRetroPlatform.CgaProfileId ? "cga640" : "hercules", .. processor],
-                            projectDirectory,
-                            new Dictionary<string, string> { ["WATCOM"] = tools.WatcomDirectory!, ["FREERTOS_KERNEL"] = tools.KernelDirectory! }));
-                    }
-
-                    break;
-                }
+                (program, runner) = PlanDosDesktop(request, actions);
+                break;
 
             case AmigaPanelsPlatform.PlatformId:
                 (program, runner) = PlanAmigaPanels(request, actions);
@@ -670,6 +652,39 @@ public sealed record SourceBuildPlan(
         else
         {
             missing.Add("amiga-gcc in WSL (run .local-tools/amiga-build.sh to build it into ~/amiga/opt)");
+        }
+
+
+        return (program, runner);
+    }
+
+    private static (string Program, string? Runner) PlanDosDesktop(BuildRequest request, BuildActions actions)
+    {
+        var profileId = request.ProfileId;
+        var projectDirectory = request.ProjectDirectory;
+        var repositoryRoot = request.RepositoryRoot;
+        var buildDirectory = request.BuildDirectory;
+        var environment = request.Environment;
+        var steps = actions.Steps;
+        var missing = actions.Missing;
+        string program;
+        string? runner;
+
+        program = Path.Combine(buildDirectory, "DWM.EXE");
+        runner = "dos-x86";                 // DOSBox-X or PCem, as for the other DOS programs
+        var script = Path.Combine(repositoryRoot, "platforms", "dos", "desktop", "build-desktop.ps1");
+        var tools = Dos.DosToolchain.Locate([repositoryRoot], environment);
+        missing.AddRange(tools.GetMissing(requiresKernel: true));
+        if (!File.Exists(script)) missing.Add("the DOS desktop runtime (platforms/dos/desktop)");
+        if (missing.Count == 0)
+        {
+            // "hercules" builds the drivers for every card, chosen at start; the 386 profile adds the 32-bit build.
+            string[] processor = profileId == Dos.DosDesktopRetroPlatform.ProtectedProfileId ? ["-Cpu", "386"] : [];
+            steps.Add(new ToolCommand("powershell.exe",
+                ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-ProjectDirectory", projectDirectory,
+                "-Display", profileId == Dos.DosDesktopRetroPlatform.CgaProfileId ? "cga640" : "hercules", .. processor],
+                projectDirectory,
+                new Dictionary<string, string> { ["WATCOM"] = tools.WatcomDirectory!, ["FREERTOS_KERNEL"] = tools.KernelDirectory! }));
         }
 
 
