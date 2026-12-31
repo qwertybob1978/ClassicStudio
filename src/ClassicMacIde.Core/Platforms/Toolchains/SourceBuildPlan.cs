@@ -181,50 +181,8 @@ public sealed record SourceBuildPlan(
 
             case Source.AcornComputers.ArchimedesId:
             case Source.AcornComputers.RiscPcId:
-                {
-                    var application = AcornPackage.ApplicationName(name);
-                    var runImage = Path.Combine(buildDirectory, "RunImage");
-                    program = Path.Combine(buildDirectory, application, "!RunImage,ff8");
-                    var disc = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".adf");
-                    runPath = disc;
-                    if (AcornToolchain.Locate(environment) is { } riscosGcc)
-                    {
-                        var startup = Path.Combine(buildDirectory, "crt0.s");
-                        files.Add(new BuildFile(startup, Source.AcornComputers.StartupAssembler(platformId).ReplaceLineEndings("\n")));
-                        if (AmigaGccToolchain.UsesLvgl(sources) && !HasLvglSources(repositoryRoot))
-                        {
-                            missing.Add(MissingLvglSources);
-                        }
-                        else if (AmigaGccToolchain.UsesLvgl(sources))
-                        {
-                            var (width, height) = Source.LvglForms.WindowSize(platformId, profileId);
-                            steps.Add(riscosGcc.CreateLvglBuild(platformId, profileId,
-                                Source.LvglForms.LvglDirectory(repositoryRoot), Source.LvglForms.RuntimeDirectory(repositoryRoot),
-                                Source.LvglForms.LvglSources(repositoryRoot),
-                                [.. sources, .. Source.LvglForms.DriverSources(platformId, sources, repositoryRoot)],
-                                startup, Path.Combine(buildDirectory, "obj"), runImage, projectDirectory,
-                                ["-DCS_GUI_WIDTH=" + width, "-DCS_GUI_HEIGHT=" + height], files));
-                        }
-                        else
-                        {
-                            steps.Add(riscosGcc.CreateBuild(platformId, profileId, sources, startup, Path.Combine(buildDirectory, "obj"),
-                                runImage, projectDirectory, graphics));
-                        }
-                        var desktop = sources.Any(path => Path.GetFileName(path).Equals("riscos_wimp.c", StringComparison.OrdinalIgnoreCase));
-                        // The high-resolution games keep two 512 x 384 canvases and 16 x 16 tiles: more than the ordinary 640 KB slot.
-                        var slot = AmigaGccToolchain.UsesLvgl(sources) || Source.HiResEditions.IsHiResRiscOs(profileId)
-                            ? AcornPackage.LvglSlotKb : AcornPackage.DefaultSlotKb;
-                        var music = Source.RiscOsWimpApps.IsMusicProject(sourceDirectory);
-                        post.Add(() => AcornPackage.Write(runImage, buildDirectory, disc, name, desktop, DateTime.Now, slot,
-                            music ? Source.RiscOsWimpApps.SongFiles(projectDirectory) : null));
-                    }
-                    else
-                    {
-                        missing.Add("WSL with the GCCSDK APCS-26 compiler (set RISCOS_GCC to its prefix)");
-                    }
-
-                    break;
-                }
+                (program, runPath) = PlanRiscOs(request, actions);
+                break;
             case Source.Msx.Id:
                 program = Source.Msx.PlanBuild(profileId, name, sources, projectDirectory, repositoryRoot, environment, graphics,
                     steps, missing, post, ref runPath, ref runner);
@@ -617,6 +575,70 @@ public sealed record SourceBuildPlan(
 
 
         return program;
+    }
+
+    private static (string Program, string? RunPath) PlanRiscOs(BuildRequest request, BuildActions actions)
+    {
+        var platformId = request.PlatformId;
+        var profileId = request.ProfileId;
+        var name = request.Name;
+        var projectDirectory = request.ProjectDirectory;
+        var repositoryRoot = request.RepositoryRoot;
+        var sourceDirectory = request.SourceDirectory;
+        var buildDirectory = request.BuildDirectory;
+        var sources = request.Sources;
+        var graphics = request.Graphics;
+        var environment = request.Environment;
+        var files = actions.Files;
+        var steps = actions.Steps;
+        var missing = actions.Missing;
+        var post = actions.Post;
+        string program;
+        string? runPath;
+
+        var application = AcornPackage.ApplicationName(name);
+        var runImage = Path.Combine(buildDirectory, "RunImage");
+        program = Path.Combine(buildDirectory, application, "!RunImage,ff8");
+        var disc = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".adf");
+        runPath = disc;
+        if (AcornToolchain.Locate(environment) is { } riscosGcc)
+        {
+            var startup = Path.Combine(buildDirectory, "crt0.s");
+            files.Add(new BuildFile(startup, Source.AcornComputers.StartupAssembler(platformId).ReplaceLineEndings("\n")));
+            if (AmigaGccToolchain.UsesLvgl(sources) && !HasLvglSources(repositoryRoot))
+            {
+                missing.Add(MissingLvglSources);
+            }
+            else if (AmigaGccToolchain.UsesLvgl(sources))
+            {
+                var (width, height) = Source.LvglForms.WindowSize(platformId, profileId);
+                steps.Add(riscosGcc.CreateLvglBuild(platformId, profileId,
+                    Source.LvglForms.LvglDirectory(repositoryRoot), Source.LvglForms.RuntimeDirectory(repositoryRoot),
+                    Source.LvglForms.LvglSources(repositoryRoot),
+                    [.. sources, .. Source.LvglForms.DriverSources(platformId, sources, repositoryRoot)],
+                    startup, Path.Combine(buildDirectory, "obj"), runImage, projectDirectory,
+                    ["-DCS_GUI_WIDTH=" + width, "-DCS_GUI_HEIGHT=" + height], files));
+            }
+            else
+            {
+                steps.Add(riscosGcc.CreateBuild(platformId, profileId, sources, startup, Path.Combine(buildDirectory, "obj"),
+                    runImage, projectDirectory, graphics));
+            }
+            var desktop = sources.Any(path => Path.GetFileName(path).Equals("riscos_wimp.c", StringComparison.OrdinalIgnoreCase));
+            // The high-resolution games keep two 512 x 384 canvases and 16 x 16 tiles: more than the ordinary 640 KB slot.
+            var slot = AmigaGccToolchain.UsesLvgl(sources) || Source.HiResEditions.IsHiResRiscOs(profileId)
+                ? AcornPackage.LvglSlotKb : AcornPackage.DefaultSlotKb;
+            var music = Source.RiscOsWimpApps.IsMusicProject(sourceDirectory);
+            post.Add(() => AcornPackage.Write(runImage, buildDirectory, disc, name, desktop, DateTime.Now, slot,
+                music ? Source.RiscOsWimpApps.SongFiles(projectDirectory) : null));
+        }
+        else
+        {
+            missing.Add("WSL with the GCCSDK APCS-26 compiler (set RISCOS_GCC to its prefix)");
+        }
+
+
+        return (program, runPath);
     }
 
     private const string MissingLvglSources =
