@@ -1,4 +1,4 @@
-﻿# ClassicStudio Developer Manual
+# ClassicStudio Developer Manual
 
 ## Contents
 
@@ -223,6 +223,16 @@ tables, numeric limits and escaping, including signed values under a custom cult
 Game asset exporters use `CodeWriter` for sound headers, classic tile rows, level and flight art, workshop maps,
 and animation tables. The museum art exporter passes its storage qualifier to the C array writer. Mars Conquest
 writes its data tables, terrain and art, and sound through separate methods, then checks the combined asset size.
+
+`PortableGameTemplate.ReadSourceFiles` loads embedded files and console sections, generates shared data headers,
+then adds edition-specific assets and runtime files. `SourceRetroPlatform.CreateEdition` handles special and starter
+templates before assembling common source projects and adding their runtime files. `SourceBuildPlan.Create` collects
+the C and C++ source paths, delegates to the platform planner, and returns the copies, generated files, commands, and
+post-build steps in execution order.
+
+`ReuCartridge` renders the loader from the `c128_reu_loader.s` embedded assembler template with
+invariant-culture slot values. The Mars mono art sprite drawing groups pixel and shape primitives on a small
+drawing value while keeping the existing art operations.
 
 ## C# coding standard
 
