@@ -17,6 +17,7 @@
     <EmbeddedResource Include="Platforms/Source/Templates/AtariSt/atari_st_gem_main.c" LogicalName="ClassicMacIde.SourceTemplates.atari_st_gem_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/AtariSt/atari_st_sound_main.c" LogicalName="ClassicMacIde.SourceTemplates.atari_st_sound_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/AtariSt/atari_st_text_main.c" LogicalName="ClassicMacIde.SourceTemplates.atari_st_text_main.c" />
+    <EmbeddedResource Include="Platforms/Source/Templates/C128/c128_reu_loader.s" LogicalName="ClassicMacIde.SourceTemplates.c128_reu_loader.s" />
     <EmbeddedResource Include="Platforms/Source/Templates/ClassicComputers/small_cc65_main.c" LogicalName="ClassicMacIde.SourceTemplates.small_cc65_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/ClassicComputers/small_petwin_main.c" LogicalName="ClassicMacIde.SourceTemplates.small_petwin_main.c" />
     <EmbeddedResource Include="Platforms/Source/Templates/ClassicComputers/spectrum_main.c" LogicalName="ClassicMacIde.SourceTemplates.spectrum_main.c" />

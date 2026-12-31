@@ -22,6 +22,10 @@ internal static class SourceTemplate
         return source[..^1].ReplaceLineEndings(CheckoutLineEnding);
     });
 
-    public static string Render(string name, IReadOnlyDictionary<string, string> values, string resourcePrefix = DefaultPrefix) =>
-        StrictTemplate.Render(name, Read(name, resourcePrefix), values);
+    public static string Render(
+        string name, IReadOnlyDictionary<string, string> values, string resourcePrefix = DefaultPrefix, bool includeFinalLineEnding = false)
+    {
+        var source = Read(name, resourcePrefix);
+        return StrictTemplate.Render(name, includeFinalLineEnding ? source + CheckoutLineEnding : source, values);
+    }
 }
