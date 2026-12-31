@@ -143,31 +143,8 @@ public sealed record SourceBuildPlan(
                 break;
 
             case "amiga":
-                {
-                    program = Path.Combine(buildDirectory, name.ToLowerInvariant());
-                    if (AmigaGccToolchain.Locate(environment) is { } gcc)
-                    {
-                        var runtime = AmigaGccToolchain.LvglRuntimeDirectory(repositoryRoot);
-                        if (AmigaGccToolchain.UsesLvgl(sources) && File.Exists(Path.Combine(runtime, "build.sh")))
-                        {
-                            // LVGL form: the runtime supplies main(), the display driver and LVGL itself.
-                            steps.Add(gcc.CreateLvglBuild(runtime, projectDirectory, program,
-                                kickstart13: profileId == Source.AmigaWorkbench.A500));
-                        }
-                        else
-                        {
-                            steps.Add(gcc.CreateBuild(sources, program, projectDirectory, graphics,
-                                !Source.AmigaGraphics.MachineForProfile(profileId).BootsFromFolder, fps,
-                                graphics && settings("RETRO_ASM_AMIGA_BLIT") == "1"));
-                        }
-                    }
-                    else
-                    {
-                        missing.Add("amiga-gcc in WSL (run .local-tools/amiga-build.sh to build it into ~/amiga/opt)");
-                    }
-
-                    break;
-                }
+                program = PlanAmiga(request, actions);
+                break;
 
             case Source.ClassicComputers.Atari8Id:
             case Source.ClassicComputers.SpectrumId:
@@ -639,6 +616,48 @@ public sealed record SourceBuildPlan(
 
 
         return (program, runPath);
+    }
+
+    private static string PlanAmiga(BuildRequest request, BuildActions actions)
+    {
+        var profileId = request.ProfileId;
+        var name = request.Name;
+        var projectDirectory = request.ProjectDirectory;
+        var repositoryRoot = request.RepositoryRoot;
+        var buildDirectory = request.BuildDirectory;
+        var sources = request.Sources;
+        var graphics = request.Graphics;
+        var fps = request.Fps;
+        var environment = request.Environment;
+        var settings = request.Settings;
+        var steps = actions.Steps;
+        var missing = actions.Missing;
+        string program;
+
+        program = Path.Combine(buildDirectory, name.ToLowerInvariant());
+        if (AmigaGccToolchain.Locate(environment) is { } gcc)
+        {
+            var runtime = AmigaGccToolchain.LvglRuntimeDirectory(repositoryRoot);
+            if (AmigaGccToolchain.UsesLvgl(sources) && File.Exists(Path.Combine(runtime, "build.sh")))
+            {
+                // LVGL form: the runtime supplies main(), the display driver and LVGL itself.
+                steps.Add(gcc.CreateLvglBuild(runtime, projectDirectory, program,
+                    kickstart13: profileId == Source.AmigaWorkbench.A500));
+            }
+            else
+            {
+                steps.Add(gcc.CreateBuild(sources, program, projectDirectory, graphics,
+                    !Source.AmigaGraphics.MachineForProfile(profileId).BootsFromFolder, fps,
+                    graphics && settings("RETRO_ASM_AMIGA_BLIT") == "1"));
+            }
+        }
+        else
+        {
+            missing.Add("amiga-gcc in WSL (run .local-tools/amiga-build.sh to build it into ~/amiga/opt)");
+        }
+
+
+        return program;
     }
 
     private const string MissingLvglSources =
