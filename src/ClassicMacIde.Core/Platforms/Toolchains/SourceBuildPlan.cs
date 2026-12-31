@@ -110,24 +110,8 @@ public sealed record SourceBuildPlan(
                 }
 
             case AmigaPanelsPlatform.PlatformId:
-                {
-                    program = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".adf");
-                    runner = "amiga";                   // WinUAE, booting the floppy the build writes
-                    if (AmigaGccToolchain.Locate(environment) is { } compiler)
-                    {
-                        var objects = Path.Combine(buildDirectory, "panels");
-                        steps.Add(AmigaPanelsBuild.CreateBuild(compiler, repositoryRoot, objects, projectDirectory));
-                        var floppy = program;
-                        post.Add(() => File.WriteAllBytes(floppy,
-                            AmigaPanelsPlatform.CreateFloppy(File.ReadAllBytes(Path.Combine(objects, "Panels")), projectDirectory)));
-                    }
-                    else
-                    {
-                        missing.Add("amiga-gcc in WSL (run .local-tools/amiga-build.sh to build it into ~/amiga/opt)");
-                    }
-
-                    break;
-                }
+                (program, runner) = PlanAmigaPanels(request, actions);
+                break;
 
             case "c64":
             case "c64u":
@@ -658,6 +642,38 @@ public sealed record SourceBuildPlan(
 
 
         return program;
+    }
+
+    private static (string Program, string? Runner) PlanAmigaPanels(BuildRequest request, BuildActions actions)
+    {
+        var name = request.Name;
+        var projectDirectory = request.ProjectDirectory;
+        var repositoryRoot = request.RepositoryRoot;
+        var buildDirectory = request.BuildDirectory;
+        var environment = request.Environment;
+        var steps = actions.Steps;
+        var missing = actions.Missing;
+        var post = actions.Post;
+        string program;
+        string? runner;
+
+        program = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".adf");
+        runner = "amiga";                   // WinUAE, booting the floppy the build writes
+        if (AmigaGccToolchain.Locate(environment) is { } compiler)
+        {
+            var objects = Path.Combine(buildDirectory, "panels");
+            steps.Add(AmigaPanelsBuild.CreateBuild(compiler, repositoryRoot, objects, projectDirectory));
+            var floppy = program;
+            post.Add(() => File.WriteAllBytes(floppy,
+                AmigaPanelsPlatform.CreateFloppy(File.ReadAllBytes(Path.Combine(objects, "Panels")), projectDirectory)));
+        }
+        else
+        {
+            missing.Add("amiga-gcc in WSL (run .local-tools/amiga-build.sh to build it into ~/amiga/opt)");
+        }
+
+
+        return (program, runner);
     }
 
     private const string MissingLvglSources =
