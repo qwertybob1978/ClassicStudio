@@ -50,4 +50,22 @@ internal interface IArtHost : IEditorHost
 
     /// <summary>True for a machine whose screen has 1 bit, where tiles are previewed dithered.</summary>
     bool MonochromeArt { get; }
+
+    /// <summary>The artwork's tiles in the order the Tiles editor shows them.</summary>
+    IReadOnlyList<DatasetSprite> MatrixTiles { get; }
+
+    /// <summary>Saves the project: its workspace assets, code and design.</summary>
+    void SaveProject();
+
+    /// <summary>True for a file inside the project's folder.</summary>
+    bool IsWorkspaceFile(string path);
+
+    /// <summary>Opens an asset file in the editor for it.</summary>
+    void OpenAsset(string path);
+
+    /// <summary>The workspace's entities document with the level's name, or null.</summary>
+    string? EntitiesPath(string level);
+
+    /// <summary>The entities of that document with their unsaved changes, or null.</summary>
+    EntityDocument? EntitiesAt(string path);
 }

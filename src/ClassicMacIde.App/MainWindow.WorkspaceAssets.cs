@@ -425,4 +425,31 @@ public partial class MainWindow
             StatusText.Text = "Asset recovery: " + error.Message;
         }
     }
+
+    private bool IsWorkspaceFile(string path) => ProjectFolder is { } project &&
+        Path.GetFullPath(path).StartsWith(Path.GetFullPath(project) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+    private void LoadWorkspaceLevels(IEnumerable<string> paths, List<string> errors)
+    {
+        _art.Levels.Clear();
+        foreach (var path in paths.Where(p => p.EndsWith(LevelDocument.FileExtension, StringComparison.OrdinalIgnoreCase)))
+        {
+            try
+            {
+                var doc = LevelDocument.Load(path);
+                var faults = doc.Validate(checkReachability: false);
+                if (faults.Count != 0) throw new InvalidDataException(string.Join(" ", faults));
+                _art.Levels.Add(new(path, doc, doc.ToJson()));
+            }
+            catch (Exception error) when (AssetFileError(error)) { errors.Add($"{Path.GetFileName(path)}: {error.Message}"); }
+        }
+        _art.Levels.SortByOrder();
+        _levelPane?.ShowLevels();
+    }
+
+    private string? LevelPath(OpenLevelFile item)
+    {
+        if (item.Path is { } path && IsWorkspaceFile(path)) return path;
+        return AssetsDirectory is { } assets ? Path.Combine(assets, "levels", item.Document.Name + LevelDocument.FileExtension) : null;
+    }
 }

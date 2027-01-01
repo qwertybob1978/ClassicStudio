@@ -811,12 +811,12 @@ whose art is reduced to the screen, `ClassicGameAssets.RefreshSaved` on those th
 `PlainDataHeaders.Refresh` for data tables of games without an exporter of their own.
 
 Panes are registered with `AddPane`, from the window's constructor and from `InitializeGameEditors`
-(`MainWindow.GameAssets.cs`); the order of the calls, among the editors that are still partial classes, is the tab
+(`MainWindow.GameAssets.cs`); the order of the calls, is the tab
 order. `OpenGameAsset` asks the registered panes before its own extension switch, and `ApplyGameEditorTabs` calls
 `LayoutApplied` and sets each pane's visibility. A pane that the workspace must not open by extension has none
 (`HexPane`: only the project opens a strategy map). `WorkspaceLoaded` runs after a project's assets are read, for a
 document that has no file yet. A pane's tab header must be mapped to its id in `DockWorkspace.TabIds`. What the window
-or another editor needs from a pane is a public member of the pane (the Level editor reads `EntitiesPane.Document`, the
+or another editor needs from a pane is a public member of the pane (the Level editor reads `EntitiesPane.Document` through its host, the
 Config preview `CharsetPane.Document`, the workspace `DataPane.GameDataPath`).
 
 `FlowPane` drives the XAML-defined Flow tab. `ReviewView` shares the Designer tab. Both are wired directly by the
@@ -825,8 +825,8 @@ window.
 To move an editor, add to `IEditorHost` only what it needs, implement it in `MainWindow.GameAssets.cs`, lower
 `MainWindowFiles` and run the editor records after each editor.
 
-The art editors (`SpritesPane`, `PalettePane`, `TilesPane`) take `IArtHost`, which adds to `IEditorHost` the shared `ArtDocument`, its undo
-history and the redraw of the other art editors. The window keeps what needs the workspace: reading and writing the
+The art editors (`SpritesPane`, `PalettePane`, `TilesPane`, `LevelPane`) take `IArtHost`, which adds to `IEditorHost` the shared `ArtDocument`, its undo
+history and the redraw of the other art editors. `ArtControls` has the dialog and the 1-bit preview that the Tiles and Level editors share. The window keeps what needs the workspace: reading and writing the
 art files.
 
 ## MCP server for AI assistants

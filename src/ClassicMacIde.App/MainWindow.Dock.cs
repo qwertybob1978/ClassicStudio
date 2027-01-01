@@ -49,7 +49,7 @@ public partial class MainWindow
         WorkspaceTabs.SelectionChanged += (_, _) =>
         {
             EnforceToolRules(force: false);
-            if (WorkspaceTabs.SelectedId == EditorIds.Level) RefreshLevelEntities();
+            if (WorkspaceTabs.SelectedId == EditorIds.Level) _levelPane?.RefreshEntities();
             RefreshWorkspaceDirty();
         };
         ThemeManager.ThemeChanged += (_, _) => ApplyDockTheme();

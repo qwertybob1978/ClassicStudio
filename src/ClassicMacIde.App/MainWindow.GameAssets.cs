@@ -30,9 +30,8 @@ public sealed partial class MainWindow : IArtHost
     private bool IsMacMonoArt => _platform.Id == "mac" &&
         TargetProfileSelector.SelectedItem is Core.Profiles.TargetProfile { IsColor: false };
 
-    private bool TileDialog(string title, Panel body) => ArtControls.Dialog(this, title, body);
-
-    private Func<byte, int, int, bool>? TileDither(RetroPalette palette) => ArtControls.Dither(IsMacMonoArt, palette);
+    /// <summary>Kept for the workspace, which loads the levels, and for the editors that change their artwork.</summary>
+    private LevelPane? _levelPane;
 
     /// <summary>Kept for the workspace, which loads the game data after the other assets.</summary>
     private readonly DataPane? _dataPane;
@@ -67,7 +66,20 @@ public sealed partial class MainWindow : IArtHost
     void IArtHost.RebindTiles() => _tilesPane?.BindDataset();
     string? IArtHost.OpenMapPath => OpenMapPath;
     void IArtHost.OpenGeneratedMap(string path) => OpenGeneratedMap(path);
-    void IArtHost.RefreshLevelArt() => RefreshLevelArt();
+    void IArtHost.RefreshLevelArt() => _levelPane?.RefreshArt();
+    IReadOnlyList<DatasetSprite> IArtHost.MatrixTiles => _tilesPane!.MatrixTiles;
+    void IArtHost.SaveProject() => SaveProject_Click(this, new RoutedEventArgs());
+    bool IArtHost.IsWorkspaceFile(string path) => IsWorkspaceFile(path);
+    void IArtHost.OpenAsset(string path) => OpenGameAsset(path);
+
+    string? IArtHost.EntitiesPath(string level) => _workspaceAssets.Keys.FirstOrDefault(path =>
+        string.Equals(Path.GetFileName(path), level + EntityDocument.FileExtension, StringComparison.OrdinalIgnoreCase));
+
+    // The open document has its edits; another one is read as the workspace has it.
+    EntityDocument? IArtHost.EntitiesAt(string path) =>
+        _activeAsset.TryGetValue(EditorIds.Entities, out var active) && active == path ? _entitiesPane!.Document
+        : _workspaceAssets.TryGetValue(path, out var cached) ? EntityDocument.FromJson(cached.Read())
+        : null;
     bool IArtHost.MonochromeArt => IsMacMonoArt;
     void IArtHost.ImportPalette(IEnumerable<ClassicMacRgbColor> colors, bool overrideLegacy) => SetImportedPalette(colors, overrideLegacy);
     void IArtHost.MirrorPaletteEntry(int index, ClassicMacRgbColor before) => MirrorPaletteEntry(index, before);
@@ -154,7 +166,7 @@ public sealed partial class MainWindow : IArtHost
         AddPane(new RulesPane(this));
         AddPane(new ScenePane(this));
         AddPane(new TrackPane(this));
-        InitializeLevelEditor();
+        AddPane(_levelPane = new LevelPane(this));
         AddPane(new TechPane(this));
         AddPane(new UnitPane(this));
         AddPane(_charsetPane = new CharsetPane(this));
@@ -173,8 +185,6 @@ public sealed partial class MainWindow : IArtHost
             pane.LayoutApplied(layout);
             pane.Tab.Visibility = Show(pane.Shows(layout));
         }
-
-        if (_levelTab is not null) _levelTab.Visibility = Show(layout.Level);
     }
 
     /// <summary>Selects the editor tab with this header (used by the smoke test's screenshots).</summary>
@@ -212,7 +222,6 @@ public sealed partial class MainWindow : IArtHost
 
             switch (Path.GetExtension(path).ToLowerInvariant())
             {
-                case LevelDocument.FileExtension: OpenLevel(path); return true;
                 default: return false;
             }
         }
