@@ -9,21 +9,30 @@ using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
 
-public partial class MainWindow
+internal sealed partial class LevelPane : IEditorPane
 {
+    private readonly IArtHost _host;
+
+    public string Id => EditorIds.Level;
+
+    public IReadOnlyList<string> Extensions { get; } = [LevelDocument.FileExtension];
+
+    public TabItem Tab { get; }
+
+    public bool Shows(EditorLayout layout) => layout.Level;
+
     private enum LevelTool { Pencil, Line, Rectangle, FilledRectangle, Fill, Select, Move, Stamp, Eyedropper }
 
     private OpenLevelFile _activeLevel = new(null, LevelDocument.Sample(), null);
-    private TabItem? _levelTab;
-    private LevelCanvas? _levelCanvas;
-    private LevelCanvas? _levelMini;
-    private LevelCanvas LevelView => _levelCanvas!;
+    private readonly LevelCanvas _levelCanvas;
+    private readonly LevelCanvas _levelMini;
+    private LevelCanvas LevelView => _levelCanvas;
     private TileStripControl? _levelTiles;
-    private TextBlock? _levelStatus;
-    private TextBlock? _levelCursor;
-    private ComboBox? _levelList;
-    private ComboBox? _levelTools;
-    private ComboBox? _levelLayer;
+    private readonly TextBlock _levelStatus;
+    private readonly TextBlock _levelCursor;
+    private readonly ComboBox _levelList;
+    private readonly ComboBox _levelTools;
+    private readonly ComboBox _levelLayer;
     private ComboBox? _levelCollision;
     private ListBox? _levelObjects;
     private readonly bool[] _levelLocks = new bool[4];
@@ -40,8 +49,9 @@ public partial class MainWindow
     private LevelDocument Level => _activeLevel.Document;
     private int EditLayer => _levelLayer?.SelectedIndex ?? 0;
 
-    private void InitializeLevelEditor()
+    public LevelPane(IArtHost host)
     {
+        _host = host;
         _levelCanvas = new LevelCanvas();
         _levelMini = new LevelCanvas { MiniMap = true, Height = 110, Margin = new Thickness(2) };
         _levelStatus = GameStatus();
@@ -52,7 +62,7 @@ public partial class MainWindow
         _levelCanvas.Hover += cell => _levelCursor.Text = $"Cell {(int)cell.X}, {(int)cell.Y}";
         _levelCanvas.ViewChanged += RefreshLevelMinimap;
         _levelCanvas.SizeChanged += (_, _) => RefreshLevelMinimap();
-        _levelCanvas.IsVisibleChanged += (_, _) => { if (_levelCanvas.IsVisible) Dispatcher.BeginInvoke(() => LevelView.Fit()); };
+        _levelCanvas.IsVisibleChanged += (_, _) => { if (_levelCanvas.IsVisible) _levelCanvas.Dispatcher.BeginInvoke(() => LevelView.Fit()); };
         _levelCanvas.KeyDown += LevelKeys;
         _levelMini.Begin += (cell, _, _) => LevelView.Center(cell);
 
@@ -76,7 +86,7 @@ public partial class MainWindow
             _levelList, GameButton("New", (_, _) => AddLevel(false)), GameButton("Duplicate", (_, _) => AddLevel(true)),
             GameButton("Delete", (_, _) => DeleteLevel()), GameButton("Move up", (_, _) => MoveLevel(-1)),
             GameButton("Move down", (_, _) => MoveLevel(1)), GameButton("Level properties", (_, _) => LevelProperties()),
-            GameButton("Import C", (_, _) => ImportLevel()), GameButton("Save workspace", (_, _) => SaveProject_Click(this, new RoutedEventArgs())),
+            GameButton("Import C", (_, _) => ImportLevel()), GameButton("Save workspace", (_, _) => _host.SaveProject()),
             GameButton("Export C", (_, _) => AssetEditorAction(_levelStatus, () => ExportLevel())),
             _levelTools, _levelLayer, GameButton("Undo", (_, _) => LevelHistory(false)), GameButton("Redo", (_, _) => LevelHistory(true)),
             GameButton("Copy", (_, _) => CopyLevelCells()), GameButton("Cut", (_, _) => CutLevelCells()),
@@ -95,11 +105,15 @@ public partial class MainWindow
         DockPanel.SetDock(status, Dock.Bottom);
         root.Children.Add(status);
         root.Children.Add(LevelView);
-        _levelTab = new TabItem { Header = "Level", Content = root };
-        WorkspaceTabs.Items.Add(_levelTab);
+        Tab = new TabItem { Header = "Level", Content = root };
         InitializeLevelPanes();
-        RefreshLevelArt();
+        RefreshArt();
     }
+
+    public void Open(string path) => OpenLevel(path);
+
+    /// <summary>Lists the levels the workspace has just read and shows the first, or a sample.</summary>
+    internal void ShowLevels() => ListLevels(_host.Art.Levels.Files.FirstOrDefault() ?? new(null, LevelDocument.Sample(), null));
 
     private void InitializeLevelPanes()
     {
@@ -107,14 +121,14 @@ public partial class MainWindow
         _levelTiles.SelectionChanged += (_, _) => RememberLevelTile();
         _levelRecent = new WrapPanel();
         var tilePane = AssetPane();
-        tilePane.Children.Add(_levelMini!);
+        tilePane.Children.Add(_levelMini);
         var filter = new TextBox { ToolTip = "Search tiles by ID or name", Margin = new Thickness(2) };
         filter.TextChanged += (_, _) => { _levelTiles.Search = filter.Text; _levelTiles.Refresh(); };
         tilePane.Children.Add(filter);
         tilePane.Children.Add(_levelRecent);
         tilePane.Children.Add(GameButton("Tile mapping", (_, _) => EditLevelTile()));
         tilePane.Children.Add(_levelTiles);
-        RegisterAssetPane(DockIds.LevelTiles, tilePane);
+        _host.RegisterTool(DockIds.LevelTiles, tilePane);
 
         var inspector = AssetPane();
         var labels = new[] { "Tiles", "Foreground", "Collision", "Objects" };
@@ -126,7 +140,7 @@ public partial class MainWindow
             var visible = new CheckBox { Content = "Show", IsChecked = true, Margin = new Thickness(2) };
             visible.Click += (_, _) =>
             {
-                LevelView.VisibleLayers[layer] = _levelMini!.VisibleLayers[layer] = visible.IsChecked == true;
+                LevelView.VisibleLayers[layer] = _levelMini.VisibleLayers[layer] = visible.IsChecked == true;
                 LevelView.InvalidateVisual();
                 _levelMini.InvalidateVisual();
             };
@@ -135,7 +149,7 @@ public partial class MainWindow
             var opacity = new Slider { Minimum = 0, Maximum = 1, Width = 75, Value = LevelView.OpacityByLayer[layer], ToolTip = "Opacity" };
             opacity.ValueChanged += (_, _) =>
             {
-                LevelView.OpacityByLayer[layer] = _levelMini!.OpacityByLayer[layer] = opacity.Value;
+                LevelView.OpacityByLayer[layer] = _levelMini.OpacityByLayer[layer] = opacity.Value;
                 LevelView.InvalidateVisual();
                 _levelMini.InvalidateVisual();
             };
@@ -154,9 +168,9 @@ public partial class MainWindow
         inspector.Children.Add(GameButton("Object properties", (_, _) => EditLevelObject()));
         inspector.Children.Add(GameButton("Open matching Entities", (_, _) =>
         {
-            var path = MatchingEntityPath();
-            if (path is not null) OpenGameAsset(path);
-            else _levelStatus!.Text = "No entity document with the level's name.";
+            var path = _host.EntitiesPath(Level.Name);
+            if (path is not null) _host.OpenAsset(path);
+            else _levelStatus.Text = "No entity document with the level's name.";
         }));
         inspector.Children.Add(new TextBlock
         {
@@ -164,7 +178,7 @@ public partial class MainWindow
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(2)
         });
-        RegisterAssetPane(DockIds.LevelInspector, inspector);
+        _host.RegisterTool(DockIds.LevelInspector, inspector);
     }
 
     private void RememberLevelTile()
@@ -178,48 +192,39 @@ public partial class MainWindow
             _levelRecent.Children.Add(GameButton(Level.Tiles[item].Name, (_, _) => _levelTiles.Select(item)));
     }
 
-    partial void RefreshLevelArt()
+    /// <summary>Shows the level with the artwork as it is now.</summary>
+    internal void RefreshArt()
     {
-        if (_levelCanvas is null || _levelTiles is null) return;
+        if (_levelTiles is null) return;
         var dataset = LevelArtDataset();
         var tiles = DatasetTiles.Items(dataset);
-        var art = tiles.Length > 0 ? new TileSet(tiles.Select(tile => tile.Frames[0])) : _art.Tiles;
-        var palette = dataset.Palette.Count > 1 ? new RetroPalette(dataset.Palette, false) : WorkspaceArtPalette;
-        var dither = TileDither(palette);
+        var art = tiles.Length > 0 ? new TileSet(tiles.Select(tile => tile.Frames[0])) : _host.Art.Tiles;
+        var palette = dataset.Palette.Count > 1 ? new RetroPalette(dataset.Palette, false) : _host.ArtPalette;
+        var dither = ArtControls.Dither(_host.MonochromeArt, palette);
         var fallback = new IndexedBitmap(art.TileWidth, art.TileHeight, art.ColorCount);
         fallback.Fill(1);
         _levelTiles.Tiles = new TileSet(Level.Tiles.Select(tile => tile.Art >= 0 && tile.Art < art.Count ? art[tile.Art] : fallback));
         _levelTiles.Palette = palette;
         _levelTiles.Refresh();
         LevelView.Bind(Level, art, palette, dither);
-        _levelMini!.Bind(Level, art, palette, dither);
-        RefreshLevelEntities();
+        _levelMini.Bind(Level, art, palette, dither);
+        RefreshEntities();
         RefreshLevelMinimap();
     }
 
-    private SpriteDataset LevelArtDataset() => _art.DatasetNamed(Level.TileSet) ?? _art.Dataset;
+    private SpriteDataset LevelArtDataset() => _host.Art.DatasetNamed(Level.TileSet) ?? _host.Art.Dataset;
 
-    private string? MatchingEntityPath() => _workspaceAssets.Keys.FirstOrDefault(path =>
-        string.Equals(Path.GetFileName(path), Level.Name + EntityDocument.FileExtension, StringComparison.OrdinalIgnoreCase));
-
-    private void RefreshLevelEntities()
+    /// <summary>Draws the entities of the document with the level's name over the level.</summary>
+    internal void RefreshEntities()
     {
-        if (_levelCanvas is null || _levelMini is null) return;
-        EntityDocument? entities = null;
-        if (MatchingEntityPath() is { } path)
-        {
-            if (_activeAsset.TryGetValue(EditorIds.Entities, out var active) && active == path)
-                entities = _entitiesPane!.Document;
-            else if (_workspaceAssets.TryGetValue(path, out var cached))
-                entities = EntityDocument.FromJson(cached.Read());
-        }
+        var entities = _host.EntitiesPath(Level.Name) is { } path ? _host.EntitiesAt(path) : null;
         LevelView.EntityOverlay = _levelMini.EntityOverlay = entities;
         RedrawLevel();
     }
 
     private void RefreshLevelMinimap()
     {
-        _levelMini!.MiniViewport = LevelView.Viewport;
+        _levelMini.MiniViewport = LevelView.Viewport;
         _levelMini.InvalidateVisual();
     }
 
@@ -230,33 +235,33 @@ public partial class MainWindow
         LevelView.Preview = null;
         _recentLevelTiles.Clear();
         _levelRecent!.Children.Clear();
-        RefreshLevelArt();
+        RefreshArt();
         _levelTiles!.Select(0);
         _levelObjects!.ItemsSource = Level.Objects.ToArray();
         UpdateLevelStatus();
-        Dispatcher.BeginInvoke(() => LevelView.Fit(), System.Windows.Threading.DispatcherPriority.Loaded);
+        LevelView.Dispatcher.BeginInvoke(() => LevelView.Fit(), System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private void ListLevels(OpenLevelFile selected)
     {
-        _levelList!.ItemsSource = _art.Levels.Files.ToArray();
-        _levelList.SelectedItem = _art.Levels.Files.Contains(selected) ? selected : null;
+        _levelList.ItemsSource = _host.Art.Levels.Files.ToArray();
+        _levelList.SelectedItem = _host.Art.Levels.Files.Contains(selected) ? selected : null;
         BindLevel(selected);
     }
 
     private void OpenLevel(string path)
     {
-        var item = _art.Levels.Files.FirstOrDefault(item => string.Equals(item.Path, path, StringComparison.OrdinalIgnoreCase));
+        var item = _host.Art.Levels.Files.FirstOrDefault(item => string.Equals(item.Path, path, StringComparison.OrdinalIgnoreCase));
         if (item is null)
         {
             var doc = LevelDocument.Load(path);
             var errors = doc.Validate(checkReachability: false);
             if (errors.Count != 0) throw new InvalidDataException(string.Join(" ", errors));
             item = new(path, doc, doc.ToJson());
-            _art.Levels.Add(item);
+            _host.Art.Levels.Add(item);
         }
         ListLevels(item);
-        ShowIdeWindow(EditorIds.Level);
+        _host.ShowWindow(Id);
     }
 
     private void AddLevel(bool duplicate)
@@ -265,48 +270,45 @@ public partial class MainWindow
         var stem = duplicate ? Level.Name + "_copy" : "level";
         var id = 1;
         doc.Name = stem;
-        while (_art.Levels.Files.Any(item => string.Equals(item.Document.Name, doc.Name, StringComparison.OrdinalIgnoreCase)))
+        while (_host.Art.Levels.Files.Any(item => string.Equals(item.Document.Name, doc.Name, StringComparison.OrdinalIgnoreCase)))
             doc.Name = stem + "_" + ++id;
         doc.ArrayName = doc.Name + "_rows";
-        doc.Order = _art.Levels.Files.Count;
-        if (!duplicate && _matrixTiles.Length > 0)
+        doc.Order = _host.Art.Levels.Files.Count;
+        if (!duplicate && _host.MatrixTiles.Count > 0)
         {
-            doc.TileSet = Path.GetFileName(_art.LoadedSpritesPath) ?? "";
-            doc.Tiles = _matrixTiles.Take(256).Select((tile, index) =>
+            doc.TileSet = Path.GetFileName(_host.Art.LoadedSpritesPath) ?? "";
+            doc.Tiles = _host.MatrixTiles.Take(256).Select((tile, index) =>
                 new LevelTile(tile.Tile?.Name ?? tile.Name, (byte)index, index, tile.Tile?.Solid == true)).ToList();
             doc.Encoding = LevelEncoding.Bytes;
         }
         var entry = new OpenLevelFile(null, doc, null);
-        _art.Levels.Add(entry);
+        _host.Art.Levels.Add(entry);
         ListLevels(entry);
-        RefreshWorkspaceDirty();
+        _host.RefreshDirty();
     }
 
     private void DeleteLevel()
     {
-        if (!_art.Levels.Files.Contains(_activeLevel) || IsPilot(Level)) return;
-        if (MessageBox.Show(this, $"Remove {Level.Name} on the next workspace save?", "Delete level",
+        if (!_host.Art.Levels.Files.Contains(_activeLevel) || IsPilot(Level)) return;
+        if (MessageBox.Show(_host.Window, $"Remove {Level.Name} on the next workspace save?", "Delete level",
             MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         if (_activeLevel.Path is { } path)
         {
-            if (!IsWorkspaceFile(path)) { _levelStatus!.Text = "Remove the file from its own workspace."; return; }
+            if (!_host.IsWorkspaceFile(path)) { _levelStatus.Text = "Remove the file from its own workspace."; return; }
         }
-        _art.Levels.Remove(_activeLevel);
-        ListLevels(_art.Levels.Files.FirstOrDefault() ?? new(null, LevelDocument.Sample(), null));
-        RefreshWorkspaceDirty();
+        _host.Art.Levels.Remove(_activeLevel);
+        ListLevels(_host.Art.Levels.Files.FirstOrDefault() ?? new(null, LevelDocument.Sample(), null));
+        _host.RefreshDirty();
     }
 
     private void MoveLevel(int direction)
     {
-        if (!_art.Levels.Move(_activeLevel, direction)) return;
+        if (!_host.Art.Levels.Move(_activeLevel, direction)) return;
         ListLevels(_activeLevel);
-        RefreshWorkspaceDirty();
+        _host.RefreshDirty();
     }
 
     private static bool IsPilot(LevelDocument level) => level.Name == "maze" && level.ArrayName == "maze_rows" && level.GridValidation;
-
-    private bool IsWorkspaceFile(string path) => ProjectFolder is { } project &&
-        Path.GetFullPath(path).StartsWith(Path.GetFullPath(project) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 
     private void LevelProperties()
     {
@@ -330,13 +332,13 @@ public partial class MainWindow
             body.Children.Add(field);
         }
         body.Children.Add(grid);
-        if (!TileDialog("Level properties", body)) return;
-        AssetEditorAction(_levelStatus!, () =>
+        if (!ArtControls.Dialog(_host.Window, "Level properties", body)) return;
+        AssetEditorAction(_levelStatus, () =>
         {
             var levelName = name.Text.Trim();
             var arrayName = array.Text.Trim();
             if (GameAssetName(levelName, "") == "" || GameAssetName(arrayName, "") == "" ||
-                _art.Levels.Files.Any(item => item != _activeLevel && string.Equals(item.Document.Name, levelName, StringComparison.OrdinalIgnoreCase)))
+                _host.Art.Levels.Files.Any(item => item != _activeLevel && string.Equals(item.Document.Name, levelName, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidDataException("Use unique level and C identifier names.");
             if (!int.TryParse(width.Text, out var w) || !int.TryParse(height.Text, out var h) || !LevelDocument.FitsDimensions(w, h))
                 throw new InvalidDataException("The level dimensions are out of range.");
@@ -375,7 +377,7 @@ public partial class MainWindow
         body.Children.Add(art);
         body.Children.Add(solid);
         body.Children.Add(collectible);
-        if (!TileDialog("Level tile mapping", body) || string.IsNullOrWhiteSpace(name.Text)) return;
+        if (!ArtControls.Dialog(_host.Window, "Level tile mapping", body) || string.IsNullOrWhiteSpace(name.Text)) return;
         var before = Level.ToJson();
         Level.Tiles[index] = tile with
         {
@@ -385,7 +387,7 @@ public partial class MainWindow
             Collectible = collectible.IsChecked == true
         };
         CommitLevelEdit(before);
-        RefreshLevelArt();
+        RefreshArt();
     }
 
     private void EditLevelObject(Point? at = null)
@@ -406,9 +408,9 @@ public partial class MainWindow
             Width = 225
         };
         FrameworkElement kindField = kind;
-        if (mars && EditorAssetFiles(UnitDocument.FileExtension).FirstOrDefault() is { } unitPath)
+        if (mars && AssetEditorKit.Files(_host, UnitDocument.FileExtension).FirstOrDefault() is { } unitPath)
         {
-            AssetEditorAction(_levelStatus!, () =>
+            AssetEditorAction(_levelStatus, () =>
             {
                 var ids = UnitDocument.Load(unitPath).Units.Select(u => u.Id).Append("ferrite").ToArray();
                 var choices = new ComboBox { ItemsSource = ids, SelectedItem = kind.Text };
@@ -428,8 +430,8 @@ public partial class MainWindow
         }
         body.Children.Add(player);
         body.Children.Add(start);
-        if (!TileDialog("Level object", body)) return;
-        AssetEditorAction(_levelStatus!, () =>
+        if (!ArtControls.Dialog(_host.Window, "Level object", body)) return;
+        AssetEditorAction(_levelStatus, () =>
         {
             if (GameAssetName(kind.Text, "") == "" || symbol.Text.Length > 1 || symbol.Text.Any(c => c > 255))
                 throw new InvalidDataException("Use a C identifier and a single byte for the symbol.");
@@ -446,8 +448,8 @@ public partial class MainWindow
 
     private void ImportLevel()
     {
-        if (PickAsset("C source", ".c;*.h") is not { } path) return;
-        AssetEditorAction(_levelStatus!, () =>
+        if (AssetEditorKit.PickAsset(_host, "C source", ".c;*.h") is not { } path) return;
+        AssetEditorAction(_levelStatus, () =>
         {
             var source = File.ReadAllText(path);
             var arrays = LevelExporters.FindArrays(source);
@@ -469,34 +471,34 @@ public partial class MainWindow
             body.Children.Add(preview);
             AssetHeading(body, "Width");
             body.Children.Add(width);
-            if (!TileDialog("Import C map", body)) return;
+            if (!ArtControls.Dialog(_host.Window, "Import C map", body)) return;
             var doc = LevelExporters.Import(source, ((LevelArray)choice.SelectedItem).Name,
                 int.TryParse(width.Text, out var w) ? w : null);
-            if (_art.Levels.Files.Any(item => string.Equals(item.Document.Name, doc.Name, StringComparison.OrdinalIgnoreCase)))
+            if (_host.Art.Levels.Files.Any(item => string.Equals(item.Document.Name, doc.Name, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidDataException("A level with this name is already open.");
-            doc.Order = _art.Levels.Files.Count;
+            doc.Order = _host.Art.Levels.Files.Count;
             var entry = new OpenLevelFile(null, doc, null);
-            _art.Levels.Add(entry);
+            _host.Art.Levels.Add(entry);
             ListLevels(entry);
-            RefreshWorkspaceDirty();
+            _host.RefreshDirty();
         });
     }
 
     private void ExportLevel()
     {
-        if (ProjectFolder is not { } project) throw new InvalidDataException("Open a workspace before exporting.");
-        var file = Path.Combine(project, ProjectSourceFolder, Level.Name + "_level.h");
-        MacProjectSourceWriter.WriteIfChanged(file, LevelExporters.ToC(Level, _platform.Id).Header);
-        _levelStatus!.Text = $"Exported {Path.GetFileName(file)}";
-        RefreshProjectTree();
+        if (_host.ProjectFolder is not { } project) throw new InvalidDataException("Open a workspace before exporting.");
+        var file = Path.Combine(project, _host.SourceFolder, Level.Name + "_level.h");
+        MacProjectSourceWriter.WriteIfChanged(file, LevelExporters.ToC(Level, _host.PlatformId).Header);
+        _levelStatus.Text = $"Exported {Path.GetFileName(file)}";
+        _host.RefreshProjectTree();
     }
 
     private void UpdateLevelStatus(bool messages = false)
     {
-        var errors = Level.Validate(_platform.Id);
-        _levelStatus!.Text = $"{Level.Width} x {Level.Height} | {EditorAssetExport.SizeLine(Level.StaticBytes(_platform.Id), _platform.Id)}" +
+        var errors = Level.Validate(_host.PlatformId);
+        _levelStatus.Text = $"{Level.Width} x {Level.Height} | {EditorAssetExport.SizeLine(Level.StaticBytes(_host.PlatformId), _host.PlatformId)}" +
             (errors.Count == 0 ? "" : $" | {errors[0]}");
         if (messages && errors.Count > 0)
-            MessageBox.Show(this, string.Join("\n", errors), "Level validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(_host.Window, string.Join("\n", errors), "Level validation", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 }

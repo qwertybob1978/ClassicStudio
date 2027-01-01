@@ -13,7 +13,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 /// </summary>
 public class ArchitectureTests
 {
-    private const int MainWindowFiles = 63;
+    private const int MainWindowFiles = 57;
     private const int PlatformIdComparisons = 304;
 
     [Fact]

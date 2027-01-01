@@ -140,9 +140,10 @@ public partial class MainWindow : Window
         InitializeCompletion();
         InitializeCodeEditorFeatures();
         WireFlowEditor();
-        InitializeSpriteEditor();
-        InitializePaletteEditor();
-        InitializeTileEditor();
+        AddPane(_spritesPane = new SpritesPane(this));
+        AddPane(_palettePane = new PalettePane(this));
+        AddPane(_tilesPane = new TilesPane(this));
+        ApplyPlatformEditors();
         AddPane(_dataPane = new DataPane(this));
         AddPane(new AnimationPane(this));
         AddPane(_entitiesPane = new EntitiesPane(this));

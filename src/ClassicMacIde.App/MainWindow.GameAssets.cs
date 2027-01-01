@@ -10,10 +10,28 @@ using static ClassicMacIde.App.PaneControls;
 namespace ClassicMacIde.App;
 
 /// <summary>Setting up the game asset editors, their asset paths and opening asset files.</summary>
-public sealed partial class MainWindow : IEditorHost
+public sealed partial class MainWindow : IArtHost
 {
     /// <summary>The editors that are classes of their own, in tab order.</summary>
     private readonly List<IEditorPane> _panes = [];
+
+    /// <summary>Kept for the workspace, which loads the datasets, and for the other art editors.</summary>
+    private readonly SpritesPane? _spritesPane;
+
+    /// <summary>Kept for the workspace, which loads the palette and shows the artwork's colours again.</summary>
+    private readonly PalettePane? _palettePane;
+
+    /// <summary>Kept for the workspace, which loads the tile maps, and for the editor check.</summary>
+    private readonly TilesPane? _tilesPane;
+
+    /// <summary>The colours the artwork is shown in.</summary>
+    private RetroPalette WorkspaceArtPalette => _tilesPane?.ArtPalette ?? _art.ArtPalette(null);
+
+    private bool IsMacMonoArt => _platform.Id == "mac" &&
+        TargetProfileSelector.SelectedItem is Core.Profiles.TargetProfile { IsColor: false };
+
+    /// <summary>Kept for the workspace, which loads the levels, and for the editors that change their artwork.</summary>
+    private LevelPane? _levelPane;
 
     /// <summary>Kept for the workspace, which loads the game data after the other assets.</summary>
     private readonly DataPane? _dataPane;
@@ -38,6 +56,38 @@ public sealed partial class MainWindow : IEditorHost
         _panes.Add(pane);
     }
 
+    ArtDocument IArtHost.Art => _art;
+    RetroPalette IArtHost.ArtPalette => WorkspaceArtPalette;
+    void IArtHost.RecordArt() => RecordArt();
+    void IArtHost.UndoArt() => UndoArt();
+    void IArtHost.RedoArt() => RedoArt();
+    string? IArtHost.SaveArt() => SaveWorkspaceAssets();
+    void IArtHost.RefreshArtEditors() => RefreshArtEditors();
+    void IArtHost.RebindTiles() => _tilesPane?.BindDataset();
+    string? IArtHost.OpenMapPath => OpenMapPath;
+    void IArtHost.OpenGeneratedMap(string path) => OpenGeneratedMap(path);
+    void IArtHost.RefreshLevelArt() => _levelPane?.RefreshArt();
+    IReadOnlyList<DatasetSprite> IArtHost.MatrixTiles => _tilesPane!.MatrixTiles;
+    void IArtHost.SaveProject() => SaveProject_Click(this, new RoutedEventArgs());
+    bool IArtHost.IsWorkspaceFile(string path) => IsWorkspaceFile(path);
+    void IArtHost.OpenAsset(string path) => OpenGameAsset(path);
+
+    string? IArtHost.EntitiesPath(string level) => _workspaceAssets.Keys.FirstOrDefault(path =>
+        string.Equals(Path.GetFileName(path), level + EntityDocument.FileExtension, StringComparison.OrdinalIgnoreCase));
+
+    // The open document has its edits; another one is read as the workspace has it.
+    EntityDocument? IArtHost.EntitiesAt(string path) =>
+        _activeAsset.TryGetValue(EditorIds.Entities, out var active) && active == path ? _entitiesPane!.Document
+        : _workspaceAssets.TryGetValue(path, out var cached) ? EntityDocument.FromJson(cached.Read())
+        : null;
+    bool IArtHost.MonochromeArt => IsMacMonoArt;
+    void IArtHost.ImportPalette(IEnumerable<ClassicMacRgbColor> colors, bool overrideLegacy) => SetImportedPalette(colors, overrideLegacy);
+    void IArtHost.MirrorPaletteEntry(int index, ClassicMacRgbColor before) => MirrorPaletteEntry(index, before);
+    void IArtHost.RefreshSpritePalette() => _spritesPane!.ShowPalette();
+
+    private string? AssetsDirectory =>
+        _projectFilePath is null ? null : Path.Combine(Path.GetDirectoryName(_projectFilePath)!, "assets");
+
     string? IEditorHost.ProjectFolder => ProjectFolder;
     string? IEditorHost.AssetsDirectory => AssetsDirectory;
     bool IEditorHost.ReadingWorkspace => _readingWorkspace;
@@ -51,7 +101,7 @@ public sealed partial class MainWindow : IEditorHost
     void IEditorHost.TrackNewAsset(string stem, string extension, string paneId, Func<string> read) =>
         TrackNewAsset(stem, extension, paneId, read);
     bool IEditorHost.ShowWindow(string paneId) => ShowIdeWindow(paneId);
-    IReadOnlyList<ClassicMacRgbColor> IEditorHost.PaletteColors => _paletteColors;
+    IReadOnlyList<ClassicMacRgbColor> IEditorHost.PaletteColors => _palettePane?.Colors ?? [];
     string? IEditorHost.Prompt(string title, string label, string value) => PromptForText(title, label, value);
     TileSet IEditorHost.Tiles => _art.Tiles;
     Window IEditorHost.Window => this;
@@ -116,7 +166,7 @@ public sealed partial class MainWindow : IEditorHost
         AddPane(new RulesPane(this));
         AddPane(new ScenePane(this));
         AddPane(new TrackPane(this));
-        InitializeLevelEditor();
+        AddPane(_levelPane = new LevelPane(this));
         AddPane(new TechPane(this));
         AddPane(new UnitPane(this));
         AddPane(_charsetPane = new CharsetPane(this));
@@ -135,8 +185,6 @@ public sealed partial class MainWindow : IEditorHost
             pane.LayoutApplied(layout);
             pane.Tab.Visibility = Show(pane.Shows(layout));
         }
-
-        if (_levelTab is not null) _levelTab.Visibility = Show(layout.Level);
     }
 
     /// <summary>Selects the editor tab with this header (used by the smoke test's screenshots).</summary>
@@ -166,15 +214,7 @@ public sealed partial class MainWindow : IEditorHost
     {
         try
         {
-            if (path.EndsWith(".tiles.json", StringComparison.OrdinalIgnoreCase))
-            {
-                LoadTiles(path);
-                if (!_readingWorkspace) WorkspaceTabs.SelectedItem = _tilesTab;
-                return true;
-            }
-
-            var extension = Path.GetExtension(path);
-            if (_panes.FirstOrDefault(pane => pane.Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase)) is { } owner)
+            if (_panes.FirstOrDefault(pane => pane.Extensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase))) is { } owner)
             {
                 owner.Open(path);
                 return true;
@@ -182,10 +222,6 @@ public sealed partial class MainWindow : IEditorHost
 
             switch (Path.GetExtension(path).ToLowerInvariant())
             {
-                case ".cmsprites": OpenSpriteDataset(path); return true;
-                case ".cmspal": OpenPaletteAsset(path); return true;
-                case LevelDocument.FileExtension: OpenLevel(path); return true;
-                case ".cmmap": OpenGeneratedMap(path); return true;
                 default: return false;
             }
         }
@@ -224,4 +260,89 @@ public sealed partial class MainWindow : IEditorHost
     internal void SmokePrepareMusicShot(bool tune, int view) => _soundPane!.SmokePrepareMusicShot(tune, view);
 
     internal bool OpenGameAssetForSmoke(string path) => OpenGameAsset(path);
+
+    /// <summary>Smoke-test check: every platform shows only its own editors and formats.</summary>
+    internal string? SelfTestEditors(string dataDirectory)
+    {
+        var original = _platform;
+        var originalTab = WorkspaceTabs.SelectedItem;
+        _editorsShowAll = true;
+        try
+        {
+            foreach (var id in WithPortableGameModules(
+                ["c64", "c64u", "amiga", "apple2", "atari-st", "archimedes", "dos-x86", "cpm-z80", "mac",
+                    "msx"]))
+            {
+                ApplyPlatform(DesignerPlatforms.For(id));
+                var set = EditorLayouts.Capabilities(id);
+                if ((_spritesPane!.Tab.Visibility == Visibility.Visible) != set.Sprites || (_tilesPane!.Tab.Visibility == Visibility.Visible) != set.Tiles)
+                {
+                    return $"{id}: wrong editor tabs visible.";
+                }
+
+                if (_spritesPane.Formats.Any(format => format.PlatformId != AssetPlatformId && format.PlatformId != "portable")
+                    || _tilesPane!.Formats.Any(format => format.PlatformId != AssetPlatformId && format.PlatformId != "portable"))
+                {
+                    return $"{id}: formats of another platform are offered.";
+                }
+
+                if (set.Sprites && !_spritesPane.Formats.Any() || set.Tiles && !_tilesPane.Formats.Any())
+                {
+                    return $"{id}: an editor has no formats.";
+                }
+
+                if (set.Tiles)
+                {
+                    WorkspaceTabs.SelectedItem = _tilesPane!.Tab;
+                    UpdateLayout();
+                    if (!_tilesPane.MapView.IsVisible || _tilesPane.MapView.ActualWidth <= 0)
+                    {
+                        return $"{id}: the Tiles tab did not lay out its map.";
+                    }
+
+                    var before = RenderTileMapPixel(_tilesPane.MapView);
+                    _art.Tiles[0].Set(0, 0, (byte)(_art.Tiles[0].Get(0, 0) == 1 ? 0 : 1));
+                    _tilesPane.RefreshViews();
+                    if (RenderTileMapPixel(_tilesPane.MapView) == before)
+                    {
+                        return $"{id}: the Tiles tab did not redraw an edited tile.";
+                    }
+
+                    var path = Path.Combine(dataDirectory, $"{id}.tiles.json");
+                    var map = new TileMap(3, 2);
+                    map.Set(2, 1, 1);
+                    File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        Format = _tilesPane.CurrentFormat.Name,
+                        Tiles = _art.Tiles.ToJson(),
+                        Map = map.ToJson(),
+                    }));
+                    _tilesPane.Load(path);
+                    if (_art.Map.Columns != 3 || _art.Map.Get(2, 1) != 1)
+                    {
+                        return $"{id}: loading the saved tile map failed.";
+                    }
+                }
+            }
+
+            return null;
+        }
+        finally
+        {
+            _editorsShowAll = false;
+            ApplyPlatform(original);
+            WorkspaceTabs.SelectedItem = originalTab;
+        }
+    }
+
+    private static int RenderTileMapPixel(TileMapControl view)
+    {
+        view.UpdateLayout();
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            4, 4, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(view);
+        var pixel = new int[1];
+        bitmap.CopyPixels(new Int32Rect(1, 1, 1, 1), pixel, sizeof(int), 0);
+        return pixel[0];
+    }
 }

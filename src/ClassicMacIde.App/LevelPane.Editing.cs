@@ -10,7 +10,7 @@ using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
 
-public partial class MainWindow
+internal sealed partial class LevelPane
 {
     private byte[] LevelLayer(bool create)
     {
@@ -40,7 +40,7 @@ public partial class MainWindow
     {
         _strokeBefore = null;
         if (button is not (MouseButton.Left or MouseButton.Right) || _levelLocks[EditLayer]) return;
-        _strokeTool = modifiers.HasFlag(ModifierKeys.Alt) ? LevelTool.Eyedropper : (LevelTool)_levelTools!.SelectedItem;
+        _strokeTool = modifiers.HasFlag(ModifierKeys.Alt) ? LevelTool.Eyedropper : (LevelTool)_levelTools.SelectedItem;
         _strokeStart = _strokeLast = cell;
         _strokeErase = button == MouseButton.Right;
         _strokeReplace = modifiers.HasFlag(ModifierKeys.Control);
@@ -100,7 +100,7 @@ public partial class MainWindow
         if (EditLayer == 1 && !_strokeErase && _levelTiles!.Selected == 255)
         {
             _strokeBefore = null;
-            _levelStatus!.Text = "Foreground tile 255 is reserved for empty cells.";
+            _levelStatus.Text = "Foreground tile 255 is reserved for empty cells.";
             return;
         }
         if (_strokeTool is LevelTool.Pencil or LevelTool.Fill)
@@ -323,21 +323,21 @@ public partial class MainWindow
     private void RedrawLevel()
     {
         LevelView.InvalidateVisual();
-        _levelMini!.InvalidateVisual();
+        _levelMini.InvalidateVisual();
     }
 
     private void CommitLevelEdit(string before)
     {
-        if (!_art.Levels.Commit(_activeLevel, before, out var joined)) return;
+        if (!_host.Art.Levels.Commit(_activeLevel, before, out var joined)) return;
         if (joined)
         {
-            _levelList!.ItemsSource = _art.Levels.Files.ToArray();
+            _levelList.ItemsSource = _host.Art.Levels.Files.ToArray();
             _levelList.SelectedItem = _activeLevel;
         }
         _levelObjects!.ItemsSource = Level.Objects.ToArray();
         RedrawLevel();
         UpdateLevelStatus();
-        RefreshWorkspaceDirty();
+        _host.RefreshDirty();
     }
 
     private void LevelHistory(bool redo)
@@ -345,36 +345,8 @@ public partial class MainWindow
         if (!LevelWorkspace.Step(_activeLevel, redo)) return;
         LevelView.Selection = null;
         _levelObjects!.ItemsSource = Level.Objects.ToArray();
-        RefreshLevelArt();
+        RefreshArt();
         UpdateLevelStatus();
-        RefreshWorkspaceDirty();
-    }
-
-    partial void AddLevelTileUsage(int index, ref int count) => count += _art.Levels.CountTileUsage(_art.LoadedSpritesPath, index);
-
-    partial void RemapLevelTiles(int[] map) => _art.Levels.RemapArt(_art.LoadedSpritesPath, map);
-
-    private void LoadWorkspaceLevels(IEnumerable<string> paths, List<string> errors)
-    {
-        _art.Levels.Clear();
-        foreach (var path in paths.Where(p => p.EndsWith(LevelDocument.FileExtension, StringComparison.OrdinalIgnoreCase)))
-        {
-            try
-            {
-                var doc = LevelDocument.Load(path);
-                var faults = doc.Validate(checkReachability: false);
-                if (faults.Count != 0) throw new InvalidDataException(string.Join(" ", faults));
-                _art.Levels.Add(new(path, doc, doc.ToJson()));
-            }
-            catch (Exception error) when (AssetFileError(error)) { errors.Add($"{Path.GetFileName(path)}: {error.Message}"); }
-        }
-        _art.Levels.SortByOrder();
-        if (_levelTab is not null) ListLevels(_art.Levels.Files.FirstOrDefault() ?? new(null, LevelDocument.Sample(), null));
-    }
-
-    private string? LevelPath(OpenLevelFile item)
-    {
-        if (item.Path is { } path && IsWorkspaceFile(path)) return path;
-        return AssetsDirectory is { } assets ? Path.Combine(assets, "levels", item.Document.Name + LevelDocument.FileExtension) : null;
+        _host.RefreshDirty();
     }
 }

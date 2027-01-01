@@ -38,7 +38,7 @@ public partial class MainWindow
     private (string Editor, string Path, string Contents)? _previousAsset;
 
     // The Tiles editor works on two documents at once: its tile set and, when a .cmmap is open, that map.
-    private const string TileMapAsset = EditorIds.Tiles + ".map";
+    private const string TileMapAsset = TilesPane.MapAsset;
 
     private string? OpenMapPath => _activeAsset.GetValueOrDefault(TileMapAsset);
 
@@ -59,8 +59,43 @@ public partial class MainWindow
 
     private void ShowRestoredArt()
     {
-        _editingSprite = null;
+        _spritesPane?.ForgetEditing();
         RefreshArtEditors();
+    }
+
+    // The entries of the sprite palette edited since the project's palette file was taken along, with their old colours.
+    private readonly Dictionary<int, ClassicMacRgbColor> _mirroredEntries = [];
+
+    /// <summary>
+    /// Some games build their colours from the project's .cmspal. An edited entry is saved there too, when
+    /// that file holds the same number of colours as the artwork; another size is another palette (Ridgefall's terrain).
+    /// </summary>
+    private void MirrorPaletteEntry(int index, ClassicMacRgbColor before)
+    {
+        if ((CurrentDosGamePalette ?? EditorAssetFiles(PaletteDocument.FileExtension).Order(StringComparer.OrdinalIgnoreCase).FirstOrDefault()) is not { } path)
+            return;
+        if (_workspaceAssets.ContainsKey(path))
+        {
+            _mirroredEntries.TryAdd(index, before);
+            return;
+        }
+
+        var saved = File.ReadAllText(path);
+        PaletteDocument original;
+        try { original = PaletteDocument.FromJson(saved); }
+        catch (InvalidDataException) { return; }
+        if (original.Colors.Count != _art.Dataset.Palette.Count) return;
+        _mirroredEntries.Clear();
+        _mirroredEntries[index] = before;
+        _workspaceAssets[path] = new(EditorIds.Palette, saved, () =>
+        {
+            var colors = original.Colors.ToArray();
+            foreach (var (entry, old) in _mirroredEntries)
+                if (entry < _art.Dataset.Palette.Count && _art.Dataset.Palette[entry] != old) colors[entry] = _art.Dataset.Palette[entry];
+            return colors.SequenceEqual(original.Colors)
+                ? saved
+                : new PaletteDocument(original.PlatformId, original.ModeId, colors).ToJson();
+        });
     }
 
     private void SetImportedPalette(IEnumerable<ClassicMacRgbColor> colors, bool overrideLegacy = true)
@@ -74,9 +109,9 @@ public partial class MainWindow
 
     private void RefreshArtEditors()
     {
-        BindDatasetSprites();
-        if (_paletteModeBox is not null) ApplyPaletteMode();
-        BindDatasetTiles();
+        _spritesPane?.BindDataset();
+        _palettePane?.ApplyMode();
+        _tilesPane?.BindDataset();
         RefreshWorkspaceDirty();
     }
 
@@ -115,11 +150,11 @@ public partial class MainWindow
             _activeAsset.Clear();
             _previousAsset = null;
             _dataPane!.Forget();
-            _editingSprite = null;
-            ApplyTileFormat();
+            _spritesPane!.ForgetEditing();
+            _tilesPane!.ApplyTileFormat();
             var paths = WorkspaceAssetPaths().ToArray();
             foreach (var path in paths.Where(p => Path.GetExtension(p).Equals(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase)))
-                Load(path, () => LoadSpriteDataset(path));
+                Load(path, () => _spritesPane.LoadDataset(path));
             var source = Path.Combine(ProjectFolder ?? "", ProjectSourceFolder);
             var primary = _art.Datasets.Keys.OrderByDescending(path =>
             {
@@ -127,7 +162,7 @@ public partial class MainWindow
                 return stem == "cast" || File.Exists(Path.Combine(source, stem + "_gfx.h")) ||
                     File.Exists(Path.Combine(source, stem + "_art.h"));
             }).FirstOrDefault();
-            if (primary is not null) LoadSpriteDataset(primary);
+            if (primary is not null) _spritesPane.LoadDataset(primary);
 
             foreach (var path in paths.Where(p => !p.EndsWith(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase) &&
                 !p.EndsWith(".cmspal", StringComparison.OrdinalIgnoreCase) && !p.EndsWith(".cmlevel", StringComparison.OrdinalIgnoreCase) &&
@@ -142,7 +177,7 @@ public partial class MainWindow
                 palette = paths.FirstOrDefault(p => p.EndsWith(".cmspal", StringComparison.OrdinalIgnoreCase));
             }
 
-            if (palette is not null) Load(palette, () => OpenPaletteAsset(palette));
+            if (palette is not null) Load(palette, () => _palettePane!.Open(palette));
             _art.CaptureLoadedBaseline(paletteApplied: palette is not null);
             LoadWorkspaceLevels(paths, errors);
             RefreshArtEditors();
@@ -153,7 +188,7 @@ public partial class MainWindow
             WorkspaceTabs.SelectedItem = front;
         }
 
-        TrackNewTiles();
+        _tilesPane!.TrackNewTiles();
         foreach (var pane in _panes) pane.WorkspaceLoaded();
         if (errors.Count != 0) StatusText.Text = string.Join(" | ", errors);
         RefreshWorkspaceDirty();
@@ -383,5 +418,32 @@ public partial class MainWindow
         {
             StatusText.Text = "Asset recovery: " + error.Message;
         }
+    }
+
+    private bool IsWorkspaceFile(string path) => ProjectFolder is { } project &&
+        Path.GetFullPath(path).StartsWith(Path.GetFullPath(project) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+    private void LoadWorkspaceLevels(IEnumerable<string> paths, List<string> errors)
+    {
+        _art.Levels.Clear();
+        foreach (var path in paths.Where(p => p.EndsWith(LevelDocument.FileExtension, StringComparison.OrdinalIgnoreCase)))
+        {
+            try
+            {
+                var doc = LevelDocument.Load(path);
+                var faults = doc.Validate(checkReachability: false);
+                if (faults.Count != 0) throw new InvalidDataException(string.Join(" ", faults));
+                _art.Levels.Add(new(path, doc, doc.ToJson()));
+            }
+            catch (Exception error) when (AssetFileError(error)) { errors.Add($"{Path.GetFileName(path)}: {error.Message}"); }
+        }
+        _art.Levels.SortByOrder();
+        _levelPane?.ShowLevels();
+    }
+
+    private string? LevelPath(OpenLevelFile item)
+    {
+        if (item.Path is { } path && IsWorkspaceFile(path)) return path;
+        return AssetsDirectory is { } assets ? Path.Combine(assets, "levels", item.Document.Name + LevelDocument.FileExtension) : null;
     }
 }
