@@ -356,7 +356,7 @@ for profiles that support the listed editors.
 | Turn-based sports, management game | Sprites, Palette, Data, Sound |
 | Watershed Councils | Map strategy (hex map), Sprites, Palette, Sound |
 | Real-time action game | Sprites, Tiles, Palette, Data, Animation, Entities, Sound |
-| Cellar Chase | Level, Sprites, Tiles, Palette, Animation, Sound |
+| Cellar Chase | Level, Sprites, Tiles, Palette, Animation, Entities, Sound |
 | Mars Conquest | Level, Tiles, Sprites, Palette, Data, Tech tree, Units, Sound, Config |
 
 Every game also shows the **Tests** pane (below the editors, see section 7); applications do not.
@@ -1856,7 +1856,7 @@ Each real-time game opens the editors that fit it (Window > Editors changes that
 
 | Template | Sprites | Tiles | Data | Entities | What you can change |
 |---|---|---|---|---|---|
-| Cellar Chase (maze) | yes | yes | no | no | art and the mazes in Level (`assets/levels/maze*.cmlevel`) |
+| Cellar Chase (maze) | yes | yes | no | yes | art, the mazes in Level (`assets/levels/maze*.cmlevel`) and the ghost patrols in Entities (`maze.cments`) |
 | Starfall Guard (fixed shooter) | yes | no | yes | yes | art; tuning table (lives, speeds, bombs) in Data |
 | Ember Ledges (platformer) | yes | yes | yes | no | art; tuning table (jump, gravity, speed) in Data; levels in `src/ledge_engine.h` |
 | Comet Courier (side-scrolling platformer) | yes | yes | yes | yes | art; `tuning`, `foes` and the 96-column `level` table in Data; enemy types in Entities |

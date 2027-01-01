@@ -584,7 +584,7 @@ public sealed class EditorLayoutTests
     [InlineData("bellroot-caravan+gfx", new[] { EditorIds.Level }, new[] { EditorIds.Tiles, EditorIds.Data, EditorIds.Scene, EditorIds.Config })]
     [InlineData("crypt-delve", new[] { EditorIds.Level }, new[] { EditorIds.Generator })]
     [InlineData("crypt-delve+gfx", new[] { EditorIds.Level }, new[] { EditorIds.Generator })]
-    [InlineData("cellar-chase+gfx", new[] { EditorIds.Data, EditorIds.Entities }, new[] { EditorIds.Level })]
+    [InlineData("cellar-chase+gfx", new[] { EditorIds.Data }, new[] { EditorIds.Level, EditorIds.Entities })]
     [InlineData("flip-fields", new[] { EditorIds.Data, EditorIds.Config }, new[] { EditorIds.Rules })]
     [InlineData("flip-fields+gfx", new[] { EditorIds.Data, EditorIds.Config }, new[] { EditorIds.Rules })]
     [InlineData("mars-conquest+gfx", new[] { EditorIds.Animation, EditorIds.Entities }, new[] { EditorIds.Level, EditorIds.Data, EditorIds.Tech, EditorIds.Unit, EditorIds.Config })]
@@ -716,7 +716,7 @@ public sealed class EditorLayoutTests
 
                     var layout = EditorLayouts.Resolve(platform, ProjectKind.Game, profile, EditorPrefs.Empty);
                     Assert.False(layout.Designer, label);
-                    var showsEntities = expected != GameProfile.RealTime && expected != GameProfile.Rts && expected.Editors.Contains(EditorIds.Entities);
+                    var showsEntities = expected != GameProfile.Rts && expected.Editors.Contains(EditorIds.Entities);
                     Assert.Equal(showsEntities && EditorLayouts.Capabilities(platform).Entities, layout.Entities);
                     if (expected == GameProfile.MuseumMystery)
                     {
@@ -750,7 +750,7 @@ public sealed class EditorLayoutTests
 
                     // Every game that shows the Entity editor ships a starter file in its entities folder, and every
                     // data-driven real-time game a .cmdata with its tuning.
-                    if (layout.Entities && expected.Editors.Contains(EditorIds.Entities) && expected != GameProfile.RealTime && expected != GameProfile.Rts)
+                    if (layout.Entities && expected.Editors.Contains(EditorIds.Entities) && expected != GameProfile.Rts)
                     {
                         Assert.NotEmpty(Directory.GetFiles(Path.Combine(directory, "assets", "entities"), "*.cments"));
                     }

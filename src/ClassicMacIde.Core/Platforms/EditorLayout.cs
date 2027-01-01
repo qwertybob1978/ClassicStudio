@@ -259,8 +259,14 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
         if (Engine("kiln_circuit_engine.h")) return Fighting;
         if (Engine("glass_archive_engine.h")) return Stealth;
         if (Engine("hcm_engine.h")) return MuseumMystery;
-        // The shipped patrol document is a design aid. The engine handles ghost movement itself.
-        if (Engine("maze_engine.h")) return RealTime with { HiddenByDefault = [EditorIds.Data, EditorIds.Entities] };
+        // An engine that includes the route header follows the Entities patrols; an older one would ignore them.
+        if (Engine("maze_engine.h"))
+            return RealTime with
+            {
+                HiddenByDefault = File.ReadAllText(Path.Combine(projectDirectory, sourceFolder, "maze_engine.h"))
+                    .Contains(Source.MazeRouteExporter.HeaderName, StringComparison.Ordinal)
+                    ? [EditorIds.Data] : [EditorIds.Data, EditorIds.Entities],
+            };
         if (Engine("arcade_engine.h")) return Arcade;
         if (Engine("ledge_engine.h")) return Platform;
         if (Engine("canyon_engine.h")) return Scroller;
