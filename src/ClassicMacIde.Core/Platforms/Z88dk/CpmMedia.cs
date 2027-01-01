@@ -28,7 +28,9 @@ internal static class CpmMedia
         return Cpm1581DataDisk.Build([(cpmName, program)]);
     }
 
-    internal static bool Supports(TargetProfile profile) => profile.PlatformId == "cpm-z80";
+    private const string PlatformId = "cpm-z80";
+
+    internal static bool Supports(TargetProfile profile) => profile.PlatformId == PlatformId;
 
     internal static EmulatorLaunch? TryCreateLaunch(string executable, EmulatorRunRequest request)
     {
