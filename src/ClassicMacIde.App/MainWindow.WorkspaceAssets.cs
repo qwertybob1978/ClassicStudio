@@ -29,13 +29,10 @@ public partial class MainWindow
         : _art.Datasets.TryGetValue(path, out var sprites) ? sprites.ToJson()
         : _art.Levels.Files.FirstOrDefault(level => string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase))?.Document.ToJson();
 
-    private sealed record ArtState(string Dataset, string Map, string? MapPath, string? LegacyTiles, Dictionary<OpenLevelFile, int[]> Levels);
     private sealed record WorkspaceAsset(string Editor, string Saved, Func<string> Read);
     private readonly ArtDocument _art = new();
     private readonly Dictionary<string, WorkspaceAsset> _workspaceAssets = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _activeAsset = new(StringComparer.Ordinal);
-    private readonly Stack<ArtState> _artUndo = new();
-    private readonly Stack<ArtState> _artRedo = new();
     private DispatcherTimer? _assetRecovery;
     private bool _readingWorkspace;
     private (string Editor, string Path, string Contents)? _previousAsset;
@@ -45,40 +42,24 @@ public partial class MainWindow
 
     private string? OpenMapPath => _activeAsset.GetValueOrDefault(TileMapAsset);
 
-    private ArtState CaptureArt()
-    {
-        return new(_art.Dataset.ToJson(), _art.Map.ToJson(), OpenMapPath, _art.LegacyTiles?.ToJson(),
-            _art.Levels.CaptureArt(_art.LoadedSpritesPath));
-    }
-
     private void RecordArt()
     {
-        if (_readingWorkspace) return;
-        var state = CaptureArt();
-        _artUndo.Push(state);
-        _artRedo.Clear();
+        if (!_readingWorkspace) _art.RecordHistory(OpenMapPath);
     }
 
-    private void ClearArtHistory()
+    private void UndoArt()
     {
-        _artUndo.Clear();
-        _artRedo.Clear();
+        if (_art.Undo(OpenMapPath)) ShowRestoredArt();
     }
 
-    private void UndoArt() => RestoreArt(_artUndo, _artRedo);
-    private void RedoArt() => RestoreArt(_artRedo, _artUndo);
-
-    private void RestoreArt(Stack<ArtState> from, Stack<ArtState> to)
+    private void RedoArt()
     {
-        if (from.Count == 0) return;
-        to.Push(CaptureArt());
-        var state = from.Pop();
-        _art.ReplaceDataset(SpriteDataset.FromJson(state.Dataset));
-        // A step taken while another map was open must not put that map into this one's file.
-        if (string.Equals(state.MapPath, OpenMapPath, StringComparison.OrdinalIgnoreCase)) _art.ReplaceMap(TileMap.FromJson(state.Map));
-        _art.ReplaceLegacyTiles(state.LegacyTiles is { } legacy ? TileSet.FromJson(legacy) : null);
+        if (_art.Redo(OpenMapPath)) ShowRestoredArt();
+    }
+
+    private void ShowRestoredArt()
+    {
         _editingSprite = null;
-        LevelWorkspace.RestoreArt(state.Levels);
         RefreshArtEditors();
     }
 
@@ -135,7 +116,6 @@ public partial class MainWindow
             _previousAsset = null;
             _dataPane!.Forget();
             _editingSprite = null;
-            ClearArtHistory();
             ApplyTileFormat();
             var paths = WorkspaceAssetPaths().ToArray();
             foreach (var path in paths.Where(p => Path.GetExtension(p).Equals(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase)))

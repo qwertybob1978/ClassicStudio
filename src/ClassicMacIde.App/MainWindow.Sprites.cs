@@ -234,7 +234,7 @@ public partial class MainWindow
 
     private void LoadSpriteDataset(string path)
     {
-        if (_art.LoadDataset(path, () => File.ReadAllText(path))) ClearArtHistory();
+        _art.LoadDataset(path, () => File.ReadAllText(path));
         _editingSprite = null;
         RefreshArtEditors();
         _spriteStatus!.Text = $"Loaded {Path.GetFileName(path)}: {_art.Dataset.Sprites.Count} sprites.";

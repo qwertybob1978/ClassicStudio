@@ -5,7 +5,8 @@ namespace ClassicMacIde.Core.Assets;
 
 /// <summary>
 /// The artwork one workspace window works on: the sprite datasets with their saved texts, the palette of the
-/// active one, and the tiles and map of the tile editor. It holds no user interface and writes no file.
+/// active one, the tiles and map of the tile editor, the levels and the art history the editors share. It holds no
+/// user interface and writes no file.
 /// </summary>
 public sealed class ArtDocument
 {
@@ -15,6 +16,12 @@ public sealed class ArtDocument
 
     /// <summary>The map of a .tiles.json set aside while a .cmmap is the map shown.</summary>
     private string _heldMap = "";
+
+    private readonly Stack<ArtState> _undo = new();
+    private readonly Stack<ArtState> _redo = new();
+
+    private sealed record ArtState(string Dataset, string Map, string? MapPath, string? LegacyTiles,
+        Dictionary<OpenLevelFile, int[]> LevelArt);
 
     /// <summary>The dataset the editors draw on. It has no file while <see cref="LoadedSpritesPath"/> is null.</summary>
     public SpriteDataset Dataset { get; private set; } = new();
@@ -38,7 +45,10 @@ public sealed class ArtDocument
     /// <summary>The workspace's levels, which take their tile art from the datasets. Reading levels replaces them.</summary>
     public LevelWorkspace Levels { get; } = new();
 
-    /// <summary>Forgets the artwork, before another workspace is read.</summary>
+    /// <summary>
+    /// Forgets the artwork and its history, before another workspace is read. The levels stay until the next ones
+    /// are read.
+    /// </summary>
     public void Reset()
     {
         _datasets.Clear();
@@ -46,6 +56,7 @@ public sealed class ArtDocument
         LoadedSpritesPath = null;
         Dataset = new SpriteDataset();
         _emptyBaseline = null;
+        ClearHistory();
         LegacyTiles = null;
         EditingLegacyTiles = false;
         Tiles = new TileSet(8, 8, 2, 1);
@@ -54,9 +65,9 @@ public sealed class ArtDocument
 
     /// <summary>
     /// Makes the dataset of a file the active one. A file read for the first time gets the tile properties its tiles
-    /// lack, and that text is its saved state. True when another dataset became active.
+    /// lack, and that text is its saved state. Another dataset becoming active ends the art history.
     /// </summary>
-    public bool LoadDataset(string path, Func<string> read)
+    public void LoadDataset(string path, Func<string> read)
     {
         if (!_datasets.TryGetValue(path, out var dataset))
         {
@@ -67,22 +78,14 @@ public sealed class ArtDocument
             _saved[path] = dataset.ToJson();
         }
 
-        var changed = !ReferenceEquals(dataset, Dataset);
+        if (!ReferenceEquals(dataset, Dataset)) ClearHistory();
         Dataset = dataset;
         LoadedSpritesPath = path;
-        return changed;
     }
 
     /// <summary>The dataset of the first file with this name, in any folder, or null.</summary>
     public SpriteDataset? DatasetNamed(string fileName) => _datasets.FirstOrDefault(pair =>
         string.Equals(Path.GetFileName(pair.Key), fileName, StringComparison.OrdinalIgnoreCase)).Value;
-
-    /// <summary>Puts an earlier state of the active dataset back.</summary>
-    public void ReplaceDataset(SpriteDataset dataset)
-    {
-        Dataset = dataset;
-        if (LoadedSpritesPath is { } path) _datasets[path] = dataset;
-    }
 
     /// <summary>
     /// After the workspace was read: what was laid over the active dataset while reading counts as saved. Without a
@@ -231,10 +234,6 @@ public sealed class ArtDocument
         Map = map;
     }
 
-    public void ReplaceMap(TileMap map) => Map = map;
-
-    public void ReplaceLegacyTiles(TileSet? tiles) => LegacyTiles = tiles;
-
     /// <summary>What a tracked .tiles.json holds now.</summary>
     /// <param name="loaded">The set read from the file, for when the legacy set was given up since.</param>
     /// <param name="mapFileShown">A map file is shown, so the file keeps the map set aside.</param>
@@ -293,5 +292,41 @@ public sealed class ArtDocument
                 if (old < indexes.Length) Map.Set(x, y, indexes[old]);
             }
         }
+    }
+
+    /// <summary>Keeps the art as it is now for undo. Call it before a change.</summary>
+    /// <param name="mapPath">The map file shown, or null while the map belongs to the tiles.</param>
+    public void RecordHistory(string? mapPath)
+    {
+        _undo.Push(Capture(mapPath));
+        _redo.Clear();
+    }
+
+    public void ClearHistory()
+    {
+        _undo.Clear();
+        _redo.Clear();
+    }
+
+    /// <summary>Puts the previous art back. False when there is none.</summary>
+    public bool Undo(string? mapPath) => Restore(_undo, _redo, mapPath);
+
+    public bool Redo(string? mapPath) => Restore(_redo, _undo, mapPath);
+
+    private ArtState Capture(string? mapPath) => new(Dataset.ToJson(), Map.ToJson(), mapPath, LegacyTiles?.ToJson(),
+        Levels.CaptureArt(LoadedSpritesPath));
+
+    private bool Restore(Stack<ArtState> from, Stack<ArtState> to, string? mapPath)
+    {
+        if (from.Count == 0) return false;
+        to.Push(Capture(mapPath));
+        var state = from.Pop();
+        Dataset = SpriteDataset.FromJson(state.Dataset);
+        if (LoadedSpritesPath is { } path) _datasets[path] = Dataset;
+        // A step taken while another map was open must not put that map into this one's file.
+        if (string.Equals(state.MapPath, mapPath, StringComparison.OrdinalIgnoreCase)) Map = TileMap.FromJson(state.Map);
+        LegacyTiles = state.LegacyTiles is { } legacy ? TileSet.FromJson(legacy) : null;
+        LevelWorkspace.RestoreArt(state.LevelArt);
+        return true;
     }
 }

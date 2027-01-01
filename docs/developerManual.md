@@ -774,6 +774,11 @@ the other checks. The records are compared byte for byte (`-text` in
 `.gitattributes`). The check does not run when a project is passed on the command
 line or in an installed IDE, which has no records.
 
+What the art editors share is covered by scripted records (`EditorSafetyNet.Art.cs`,
+folders `art-*`): dataset switching, map switching, the palette mirror, tile
+reordering across levels, art undo and the front tab. They write the unsaved text of
+each asset after every step.
+
 A new asset type gets a case in `EditorSafetyNet.Cases`; its sample is created by
 the first update run. The check finds buttons by their text or accessible name,
 so an editor can move out of `MainWindow` without changing the records.
@@ -1330,6 +1335,13 @@ the same state back, either from the memory of `test_dump` data (addresses from 
 `CanRun` then also accepts mouse steps. Nothing else in the pane changes.
 
 ### Level and shared art assets
+
+**Art document.** The Sprites, Palette, Tiles and Level editors work on one `ArtDocument` per window
+(`Core/Assets/ArtDocument.cs`, no WPF). It holds the sprite datasets with their saved texts, the active palette, the
+tile set, legacy set and map of the Tiles editor, and the art undo history. Its `Levels` (`LevelWorkspace`) holds the
+open levels, their own undo history, the pending deletions and the art references that tile reordering rewrites. The
+window reads and writes the files, tracks `.tiles.json`, `.cmmap` and `.cmspal` documents, and rebinds the editors
+after a change. Art undo restores the art indexes of the levels, not their cells or objects.
 
 `.cmlevel` is UTF-8 JSON with `version: 1` and camel-case properties. `name` and `arrayName` are C identifiers.
 `width` and `height` range from 1 to 256 with at most 65,535 cells. `tileWidth` and `tileHeight` range from 1 to 64.

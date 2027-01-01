@@ -11,17 +11,17 @@ public class ArtDocumentTests
     public void ADatasetReadOnceKeepsItsEditsAndItsNormalisedBaseline()
     {
         var art = new ArtDocument();
-        Assert.True(art.LoadDataset("a/hero.cmsprites", () => Dataset("hero")));
+        art.LoadDataset("a/hero.cmsprites", () => Dataset("hero"));
         Assert.NotNull(art.Dataset.Sprites[0].Tile);
         Assert.Empty(art.Changes(null));
 
         art.Dataset.Sprites[0].Frames[0].Set(0, 0, 1);
-        Assert.True(art.LoadDataset("a/villain.cmsprites", () => Dataset("villain")));
+        art.LoadDataset("a/villain.cmsprites", () => Dataset("villain"));
         Assert.Equal("a/hero.cmsprites", Assert.Single(art.Changes(null)).Path);
 
-        Assert.True(art.LoadDataset("A/HERO.cmsprites", () => throw new InvalidOperationException("read twice")));
+        art.LoadDataset("A/HERO.cmsprites", () => throw new InvalidOperationException("read twice"));
         Assert.Equal(1, art.Dataset.Sprites[0].Frames[0].Get(0, 0));
-        Assert.False(art.LoadDataset("a/hero.cmsprites", () => throw new InvalidOperationException("read twice")));
+        art.LoadDataset("a/hero.cmsprites", () => throw new InvalidOperationException("read twice"));
         Assert.Same(art.Dataset, art.DatasetNamed("Hero.cmsprites"));
 
         foreach (var (path, contents) in art.Changes(null).ToArray()) art.MarkSaved(path, contents);
@@ -158,6 +158,50 @@ public class ArtDocumentTests
         Assert.Equal(0, art.Map.Get(0, 0));
         Assert.Equal(7, art.Map.Get(1, 0));
         Assert.Equal(1, art.MapCells(7));
+    }
+
+    [Fact]
+    public void UndoRestoresTheDatasetInItsFileAndOnlyTheMapItWasTakenFrom()
+    {
+        var art = new ArtDocument();
+        art.LoadDataset("hero.cmsprites", () => Dataset("hero"));
+        Assert.False(art.Undo(null));
+        Assert.False(art.Redo(null));
+
+        art.RecordHistory("maps/A.cmmap");
+        art.Dataset.Sprites[0].Frames[0].Set(0, 0, 1);
+        art.Map.Set(0, 0, 1);
+
+        Assert.True(art.Undo("maps/b.cmmap"));
+        Assert.Equal(0, art.Dataset.Sprites[0].Frames[0].Get(0, 0));
+        Assert.Same(art.Dataset, art.Datasets["hero.cmsprites"]);
+        Assert.Equal(1, art.Map.Get(0, 0));
+
+        Assert.True(art.Redo("maps/b.cmmap"));
+        Assert.Equal(1, art.Dataset.Sprites[0].Frames[0].Get(0, 0));
+
+        art.RecordHistory("maps/a.cmmap");
+        art.Map.Set(0, 0, 0);
+        Assert.True(art.Undo("maps/A.CMMAP"));
+        Assert.Equal(1, art.Map.Get(0, 0));
+    }
+
+    [Fact]
+    public void ARecordedStepEndsRedoAndAnotherDatasetEndsTheHistory()
+    {
+        var art = new ArtDocument();
+        art.LoadDataset("hero.cmsprites", () => Dataset("hero"));
+        art.RecordHistory(null);
+        Assert.True(art.Undo(null));
+        art.RecordHistory(null);
+        Assert.False(art.Redo(null));
+
+        art.LoadDataset("hero.cmsprites", () => Dataset("hero"));
+        Assert.True(art.Undo(null));
+        art.RecordHistory(null);
+        art.LoadDataset("villain.cmsprites", () => Dataset("villain"));
+        Assert.False(art.Undo(null));
+        Assert.False(art.Redo(null));
     }
 
     private static string Dataset(string name)
