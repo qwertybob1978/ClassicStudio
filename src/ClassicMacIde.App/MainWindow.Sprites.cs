@@ -39,10 +39,6 @@ public partial class MainWindow
         new("atari-st", "Atari ST monochrome 16x16 (1-bit)", 16, 16, 2, RetroPalette.GrayRamp(2)),
         new("megadrive", "Mega Drive tile 8x8 (16 colours)", 8, 8, 16, RetroPalette.MegaDrive),
         new("megadrive", "Mega Drive sprite 16x16 (four tiles)", 16, 16, 16, RetroPalette.MegaDrive),
-        new("sms", "Master System sprite 8x8 (15 colours and clear)", 8, 8, 16, RetroPalette.MasterSystemGame),
-        new("sms", "Master System metasprite 16x16 (four 8x8 sprites)", 16, 16, 16, RetroPalette.MasterSystemGame),
-        new("gamegear", "Game Gear sprite 8x8 (15 colours and clear)", 8, 8, 16, RetroPalette.GameGearGame),
-        new("gamegear", "Game Gear metasprite 16x16 (four 8x8 sprites)", 16, 16, 16, RetroPalette.GameGearGame),
         new("msx", "MSX1 sprite 16x16 (1 colour, TMS9918)", 16, 16, 16, RetroPalette.Tms9918),
         new("msx", "MSX2 sprite 16x16 (colour per line)", 16, 16, 16, RetroPalette.Msx2Game),
         new("msx", "MSX1 tile 8x8 (screen 2, 2 colours per row)", 8, 8, 16, RetroPalette.Tms9918),
@@ -393,10 +389,6 @@ public partial class MainWindow
             if (CurrentSpriteFormat.PlatformId == "megadrive")
             {
                 text = MegaDriveArtExporter.TilesC(name, [bitmap]);
-            }
-            else if (Core.Platforms.Source.Sega.Includes(CurrentSpriteFormat.PlatformId))
-            {
-                text = SegaTileExporters.TilesC(name, [bitmap]);
             }
             else if ((RetroPlatformCatalog.FindBuiltIn(CurrentSpriteFormat.PlatformId) as SourceRetroPlatform)?.ExportTileArt is { } export)
             {

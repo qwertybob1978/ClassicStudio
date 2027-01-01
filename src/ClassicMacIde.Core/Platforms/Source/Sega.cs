@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
@@ -20,6 +22,8 @@ public static partial class Sega
     public const string SmsPal = "sms-pal";
     public const string GameGearProfile = "gamegear";
     public const string TextTemplateId = "text-screen";
+
+    internal const string Backend = "retro_gfx_sega.c";
 
     /// <summary>The 16 KB banks the program itself may fill; bank 2 and up hold data.</summary>
     public const int ProgramBytes = 0x8000;
@@ -67,7 +71,7 @@ public static partial class Sega
         "Games for the Sega Game Gear, built with Z88DK into a cartridge ROM and run in Mesen.",
         [Hardware(GameGearProfile, "Game Gear", "Zilog Z80A 3.58 MHz", 160, 144, "VDP 160 x 144: 8 x 8 tiles, 64 sprites, 2 palettes of 16 from 4096 colours")]);
 
-    private static SourceRetroPlatform Create(string id, string name, string description, RetroHardwareSpec[] hardware)
+    private static Module Create(string id, string name, string description, RetroHardwareSpec[] hardware)
     {
         var meta = new DescribedRetroPlatform(
             id, name, description,
@@ -78,7 +82,90 @@ public static partial class Sega
             item.Id, item.DisplayName, MacArchitecture.Z80, item.Graphics!.Width, item.Graphics.Height, DisplayColorMode.Color, 4,
             TargetVerificationState.Candidate, graphicsBackendId: id, isFullScreen: true)
         { PlatformId = id }).ToArray();
-        return new SourceRetroPlatform(meta, profiles, Main);
+        return new Module(meta, profiles, id == GameGearId);
+    }
+
+    private sealed class Module(DescribedRetroPlatform meta, IReadOnlyList<TargetProfile> profiles, bool gameGear)
+        : SourceRetroPlatform(meta, profiles, Main)
+    {
+        private string ConsoleName => gameGear ? "Game Gear" : "Master System";
+
+        private RetroPalette Palette => gameGear ? RetroPalette.GameGearGame : RetroPalette.MasterSystemGame;
+
+        private readonly Lazy<PortableGameSupport> _portableGame = new(() => new(
+            Backend, template => Sega.Offers(meta.Id, template), (files, game) => SegaProject.Add(files, game, meta.Id),
+            new(UnrestrictedArt(SegaArt.DefaultColors(meta.Id)), SegaArt.PaletteFile, SegaArt.HeaderFile,
+                text => SegaArt.Header(meta.Id, PaletteDocument.FromJson(text)),
+                ReadWorkspacePalette: static text => UnrestrictedArt(PaletteDocument.FromJson(text).Colors),
+                ValidateWorkshop: false, ValidateSprites: false)));
+
+        public override ISourceBuildPlanner BuildPlanner { get; } = new BuildPlannerStrategy(gameGear);
+
+        public override bool UsesCartridgeImage => true;
+
+        public override PlatformSoundProfile SoundProfile { get; } = new(meta.DisplayName, ["sn76489"], "sn76489", ExportsGameSound: true);
+
+        public override IReadOnlyList<SpriteEditorFormat> SpriteFormats =>
+        [
+            new(Id, $"{ConsoleName} sprite 8x8 (15 colours and clear)", 8, 8, 16, Palette),
+            new(Id, $"{ConsoleName} metasprite 16x16 (four 8x8 sprites)", 16, 16, 16, Palette),
+        ];
+
+        public override IReadOnlyList<TileEditorFormat> TileFormats =>
+        [
+            new(Id, $"{ConsoleName} tiles 8x8 (16 colours)", 8, 8, 16, gameGear ? 20 : 32, gameGear ? 18 : 24, Palette),
+        ];
+
+        public override Func<string, IReadOnlyList<IndexedBitmap>, string> ExportTileArt => SegaTileExporters.TilesC;
+
+        public override IReadOnlyList<PlatformPaletteMode> PaletteModes =>
+        [
+            new(null, (gameGear ? GameGearPalette : MasterSystemPalette).Value, ".cram",
+                colors => PaletteCapabilities.ToSegaCramBytes(colors, Id),
+                bytes => PaletteCapabilities.FromSegaCramBytes(bytes, Id)),
+        ];
+
+        internal override (PaletteCapabilities Value, string? Before)? DefaultPalette =>
+            ((gameGear ? GameGearPalette : MasterSystemPalette).Value, "mda");
+
+        internal override PlatformEditorSet EditorSet { get; } = new(Sprites: true, Tiles: true, Flow: false);
+
+        internal override int? StaticAssetBudget => 16 * 1024;
+
+        internal override SourceAssetOptions AssetOptions { get; } = new(
+            ByteSizedAssets: true, CompactGenerator: true, JoystickBindings: true,
+            Meshes: true, Animation: true, HexMaps: true,
+            EntityScreen: (new(meta.Id, gameGear ? 160 : 256, gameGear ? 144 : 192), "megadrive"),
+            WorkshopInput: new(ExtraFighterButtons: true, BindNonFighterController: true),
+            FloodplainMapLimit: gameGear ? (8, 10) : null);
+
+        internal override PortableGameSupport PortableGame => _portableGame.Value;
+
+        internal override string BasicUnsupportedReason =>
+            $"RetroBASIC has no {ConsoleName} console yet, and the {ConsoleName} has no keyboard.";
+
+        internal override IReadOnlyList<string> SharedEmulatorIds => ["mesen"];
+
+        protected override void AddProgramRuntime(Dictionary<string, string> files) => SegaProject.AddRuntime(files, Id);
+    }
+
+    private static readonly Lazy<PaletteCapabilities> MasterSystemPalette = new(() =>
+        new(SmsId, "Sega Master System", PaletteKind.SelectableSubset, 2, 16, 64, false,
+            "16 colours of 64 (2 bits per channel) for the background and the sprites; colour 0 is clear in a sprite."));
+
+    private static readonly Lazy<PaletteCapabilities> GameGearPalette = new(() =>
+        new(GameGearId, "Sega Game Gear", PaletteKind.CustomClut, 4, 16, 4096, false,
+            "16 colours of 4096 (4 bits per channel) for the background and the sprites; colour 0 is clear in a sprite."));
+
+    private static ClassicGamePalette UnrestrictedArt(IReadOnlyList<ClassicMacRgbColor> colors) =>
+        new(colors, static (_, _) => { }, static (_, _, _) => []);
+
+    private sealed class BuildPlannerStrategy(bool gameGear) : ISourceBuildPlanner
+    {
+        public string Plan(string profileId, string name, IReadOnlyList<string> sources, string projectDirectory,
+            string repositoryRoot, Func<string, string?>? environment, List<string> missing,
+            List<BuildFile> files, List<ToolCommand> steps, List<Action> post) =>
+            PlanBuild(gameGear, name, sources, projectDirectory, repositoryRoot, environment, steps, missing, post);
     }
 
     private static RetroHardwareSpec Hardware(string id, string name, string cpu, int width, int height, string video) =>
@@ -107,11 +194,10 @@ public static partial class Sega
     /// The build of a Sega profile: zcc makes the cartridge ROM, the post step checks the memory limits, sets the region
     /// byte of a Game Gear ROM and writes the chip image for an EPROM programmer. Returns the ROM path.
     /// </summary>
-    internal static string PlanBuild(
-        string platformId, string name, IReadOnlyList<string> sources, string projectDirectory, string repositoryRoot,
+    private static string PlanBuild(
+        bool gameGear, string name, IReadOnlyList<string> sources, string projectDirectory, string repositoryRoot,
         Func<string, string?>? environment, List<ToolCommand> steps, List<string> missing, List<Action> post)
     {
-        var gameGear = platformId == GameGearId;
         var baseName = Path.Combine(projectDirectory, "build", name.ToLowerInvariant());
         var program = baseName + (gameGear ? ".gg" : ".sms");
         if (Z88dkToolchain.Locate(repositoryRoot, environment) is not { } z88dk)
@@ -121,7 +207,7 @@ public static partial class Sega
         }
 
         // appmake names the cartridge image after the output file: name.bin gives name.sms or name.gg.
-        var graphics = sources.Any(path => Path.GetFileName(path) == "retro_gfx_sega.c");
+        var graphics = sources.Any(path => Path.GetFileName(path) == Backend);
         var compile = z88dk.CreateBuild("sms", sources, baseName + ".bin", projectDirectory);
         steps.Add(compile with
         {

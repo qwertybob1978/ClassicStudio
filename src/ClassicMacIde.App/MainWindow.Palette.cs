@@ -104,7 +104,7 @@ public partial class MainWindow
         _paletteTab.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         var module = RetroPlatformCatalog.FindBuiltIn(AssetPlatformId) as SourceRetroPlatform;
         var modes = module is { PaletteModes.Count: > 0 }
-            ? module.PaletteModes.Where(mode => mode.HardwareId == AssetHardwareId).Select(mode => mode.Capabilities)
+            ? module.PaletteModes.Where(mode => mode.HardwareId is null || mode.HardwareId == AssetHardwareId).Select(mode => mode.Capabilities)
             : LegacyPaletteModes();
         _paletteModeBox!.ItemsSource = modes.ToArray();
         _paletteModeBox.SelectedIndex = _paletteModeBox.Items.Count > 0 ? (AssetPlatformId == "dos-x86" ? 1 : 0) : -1;
@@ -118,7 +118,6 @@ public partial class MainWindow
         "amiga" => PaletteCapabilities.All.Where(c => c.ModeId.StartsWith("amiga", StringComparison.Ordinal)),
         "dos-x86" => PaletteCapabilities.All.Where(c => c.ModeId is "ega" or "vga"),
         "mac" => PaletteCapabilities.All.Where(c => c.ModeId == "mac"),
-        "sms" or "gamegear" => PaletteCapabilities.All.Where(c => c.ModeId == AssetPlatformId),
         _ => [],
     };
 
@@ -314,7 +313,6 @@ public partial class MainWindow
     {
         "vga" or "ega" => ".dac",
         "mac" => ".clut",
-        "sms" or "gamegear" => ".cram",
         _ => ".colors",
     };
 
@@ -329,7 +327,6 @@ public partial class MainWindow
         {
             "vga" or "ega" => PaletteCapabilities.ToVgaDacBytes(_paletteColors),
             "mac" => PaletteCapabilities.ToMacClut(_paletteColors),
-            "sms" or "gamegear" => PaletteCapabilities.ToSegaCramBytes(_paletteColors, mode.ModeId),
             _ => PaletteCapabilities.ToAmigaColorBytes(_paletteColors),
         });
         File.WriteAllBytes(path, bytes);
@@ -357,7 +354,6 @@ public partial class MainWindow
             {
                 "vga" or "ega" => PaletteCapabilities.FromVgaDacBytes(bytes),
                 "mac" => PaletteCapabilities.FromMacClut(bytes),
-                "sms" or "gamegear" => PaletteCapabilities.FromSegaCramBytes(bytes, mode.ModeId),
                 _ => PaletteCapabilities.FromAmigaColorBytes(bytes),
             });
             SetImportedPalette(colors.Take(mode.EntryCount));

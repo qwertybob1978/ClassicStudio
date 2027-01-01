@@ -30,7 +30,6 @@ public static class PlatformEditors
         "atari8" or "zx-spectrum" => new(Sprites: true, Tiles: true, Flow: false),
         "msx" => new(Sprites: true, Tiles: true, Flow: true),
         "megadrive" => new(Sprites: true, Tiles: true, Flow: false),
-        "sms" or "gamegear" => new(Sprites: true, Tiles: true, Flow: false),
         _ => new(Sprites: false, Tiles: false, Flow: true),
     };
 }

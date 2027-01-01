@@ -736,7 +736,7 @@ public partial class MainWindow
         {
             var legacyPlatforms = WithPortableGameModules(
                 ["c64", "c64u", "amiga", "apple2", "dos-x86", "cpm-z80", "mac", "atari-st", "msx",
-                    "sms", "gamegear", "megadrive", "archimedes"]);
+                    "megadrive", "archimedes"]);
             var modulePlatforms = RetroPlatformCatalog.BuiltInPlatforms.Where(platform => platform.SoundProfile is not null).Select(platform => platform.Id);
             foreach (var id in legacyPlatforms.Concat(modulePlatforms).Distinct(StringComparer.Ordinal))
             {

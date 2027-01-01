@@ -2567,6 +2567,11 @@ change `nes.cfg`, the MMC1 setup in `nes_crt0.s` and `NesCartridge` together. Te
 
 ## Sega Master System and Game Gear
 
+`Platforms/Source/Sega.cs` registers two source modules that share the Z88DK planner and Sega runtime. The
+modules supply their own template lists, editor formats, palette codecs and playfield limits. Mesen discovers
+both modules through the shared runner registration. The portable game pipeline uses the selected hardware
+profile to choose a module when both share the same graphics backend.
+
 `Platforms/Source/Sega.cs` holds the platforms `sms` (profiles `sms-ntsc`, `sms-pal`) and `gamegear`, the offered games
 and the build plan (`zcc +sms [-subtype=gamegear] --smslib -compiler=sdcc -SO3 -create-app`).
 

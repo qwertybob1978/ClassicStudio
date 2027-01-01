@@ -158,7 +158,6 @@ public class SourceRetroPlatform : IDesignerPlatform
             .Where(template => _form?.OffersTemplate(template.Id, hardware.Id) ?? true)
             .Where(template => RetroMachines.Offers(Id, hardware.Id, template.Id))
             .Where(template => template.Id != AtariStPanels.TemplateId || AtariStPanels.Offers(hardware.Id))
-            .Where(template => !Sega.Includes(Id) || Sega.Offers(Id, template.Id))
             .Where(template => Id != MegaDrive.Id || MegaDrive.Offers(template.Id))
             .Where(template => OffersTemplate(template.Id))
             // The MOD tracker draws its own 640-wide hires screen: offered for the two machines, not for single display modes.
@@ -375,11 +374,6 @@ public class SourceRetroPlatform : IDesignerPlatform
             }
 
             RetroMachines.AddSorcererGlyphs(sourceFiles);
-        }
-
-        if (Sega.Includes(Id) && !PortableGameTemplate.IsGame(templateId))
-        {
-            SegaProject.AddRuntime(sourceFiles, Id);
         }
 
         if (!PortableGameTemplate.IsGame(templateId))

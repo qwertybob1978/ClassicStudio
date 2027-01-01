@@ -54,7 +54,7 @@ internal static class Pages
         "zx-spectrum" => "Use the `.dsk` in a Spectrum +3, or load the `.tap` tape with `LOAD \"\"`.",
         "archimedes" or "riscpc" => "Insert the `.adf` disc and press Shift+Break, or open it and double-click the application.",
         "trs80" => "Insert the `.jv3` disk in drive 0 and reset.",
-        "sms" or "gamegear" or "megadrive" => CartridgeInstructions,
+        "megadrive" => CartridgeInstructions,
         _ when platform.UsesCartridgeImage => CartridgeInstructions,
         _ => "Load the image in the machine or its emulator.",
     };

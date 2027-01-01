@@ -30,7 +30,7 @@ public static class WorkshopGameAssets
     internal static bool IsTextGame(string id) => id is PortableGameTemplate.BellrootId or PortableGameTemplate.FloodplainId;
 
     private static bool Compact(string platform) => SourceRetroPlatform.Find(platform)?.AssetOptions.ByteSizedAssets == true ||
-        platform is "c64" or "apple2" or "cpm-z80" or "msx" or "atari8" or "zx-spectrum" or "sms" or "gamegear";
+        platform is "c64" or "apple2" or "cpm-z80" or "msx" or "atari8" or "zx-spectrum";
 
     internal static string PlatformFor(string backend, string? hardware)
     {
@@ -159,15 +159,15 @@ public static class WorkshopGameAssets
         var bytes = config.StaticBytes() + GameSoundExporter.Song(sound).Length + effects.Sum(effect => effect.Data.Length + 2) +
             data.Tables.Sum(t => t.Rows.Count * DataTableExporters.RowSize(data, t) +
                 t.Rows.Sum(row => row.Where((_, col) => t.Columns[col].Type == DataColumnType.String).Sum(s => s.Length + 1)));
+        var floodplainLimit = SourceRetroPlatform.Find(platform)?.AssetOptions.FloodplainMapLimit ?? (Columns: 16, Rows: 12);
         foreach (var (name, rows) in WorkshopGameContent.Maps(game, Compact(platform)))
         {
             using var json = JsonDocument.Parse(Read(name + ".tiles.json"));
             var map = TileMap.FromJson(json.RootElement.GetProperty("Map").GetString()!);
             var tiles = TileSet.FromJson(json.RootElement.GetProperty("Tiles").GetString()!);
             var minimum = game == PortableGameTemplate.FloodplainId ? 8 : rows[0].Length;
-            // The Game Gear keeps the unit panel beside the map, so its Floodplain maps are narrower.
-            var maximum = game == PortableGameTemplate.FloodplainId ? platform == Sega.GameGearId ? 8 : 16 : rows[0].Length;
-            var maxRows = game == PortableGameTemplate.FloodplainId ? platform == Sega.GameGearId ? 10 : 12 : rows.Length;
+            var maximum = game == PortableGameTemplate.FloodplainId ? floodplainLimit.Columns : rows[0].Length;
+            var maxRows = game == PortableGameTemplate.FloodplainId ? floodplainLimit.Rows : rows.Length;
             if (map.Columns < minimum || map.Columns > maximum || map.Rows < rows.Length || map.Rows > maxRows ||
                 map.MaxTile() > (game == PortableGameTemplate.FloodplainId ? 4 : game == PortableGameTemplate.GlassId ? 5 : 7) ||
                 tiles.Count != TileCount || tiles.TileWidth != 8 || tiles.TileHeight != 8 || tiles.ColorCount != 16)

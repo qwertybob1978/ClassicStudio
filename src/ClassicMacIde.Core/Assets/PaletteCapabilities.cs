@@ -46,8 +46,6 @@ public sealed record PaletteCapabilities(
         new("vidc", "Acorn VIDC", PaletteKind.Fixed, 8, 16, 16, false, "The games draw with 16 logical colours, shown as the nearest colours of the VIDC default 256-colour palette."),
         new("msx", "MSX1 / MSX2", PaletteKind.Fixed, 3, 16, 16, false, "The runtime uses the fixed TMS9918A colours (MSX1) or its own 16-colour screen 5 palette (MSX2)."),
         new("megadrive", "Sega Mega Drive (VDP)", PaletteKind.Fixed, 4, 16, 512, false, "Four palettes of 16 colours from 512; the games use one, chosen in md.cmdata (Data editor) with red, green and blue levels of 0 to 7."),
-        new("sms", "Sega Master System", PaletteKind.SelectableSubset, 2, 16, 64, false, "16 colours of 64 (2 bits per channel) for the background and the sprites; colour 0 is clear in a sprite."),
-        new("gamegear", "Sega Game Gear", PaletteKind.CustomClut, 4, 16, 4096, false, "16 colours of 4096 (4 bits per channel) for the background and the sprites; colour 0 is clear in a sprite."),
         new("mda", "MDA", PaletteKind.None, 1, 2, 2, false, "Monochrome text, no colour."),
         new("hercules", "Hercules", PaletteKind.None, 1, 2, 2, false, "Monochrome graphics, no colour."),
         new("cga", "CGA", PaletteKind.SelectableOnly, 1, 4, 16, false, "Palette select only: two fixed palettes with intensity, background picks one of 16."),
@@ -57,7 +55,8 @@ public sealed record PaletteCapabilities(
         new("amiga-aga", "Amiga AGA", PaletteKind.CustomClut, 8, 256, 16777216, true, "24-bit palette, 256 entries; per-scanline changes via the Copper. HAM8 reaches 262144 colours."),
         new("atari-st", "Atari ST", PaletteKind.CustomClut, 3, 16, 512, true, "16 of 512 colours (3 bits per gun) in low resolution; the registers can be reloaded per scanline."),
         new("atari-ste", "Atari STE", PaletteKind.CustomClut, 4, 16, 4096, true, "16 of 4096 colours (4 bits per gun) in low resolution."),
-        .. Platforms.Source.SourceRetroPlatform.RegisteredPaletteModes.Select(mode => mode.Capabilities),
+        .. SourceRetroPlatform.Registered.Where(platform => platform.DefaultPalette is null)
+            .SelectMany(platform => platform.PaletteModes).Select(mode => mode.Capabilities),
         new("mac", "Macintosh Color QuickDraw", PaletteKind.CustomClut, 8, 256, 16777216, false, "CLUT with 8-bit-per-channel entries (stored as 16-bit in a clut resource)."),
     ], SourceRetroPlatform.RegisteredEntries(platform => platform.DefaultPalette), palette => palette.ModeId);
 
@@ -88,8 +87,6 @@ public sealed record PaletteCapabilities(
             "archimedes" => "vidc",
             "dos-x86" => "vga",
             "msx" => "msx",
-            "sms" => "sms",
-            "gamegear" => "gamegear",
             "megadrive" => "megadrive",
             "mac" => "mac",
             _ => null,

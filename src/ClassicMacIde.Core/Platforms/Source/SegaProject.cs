@@ -8,12 +8,10 @@ namespace ClassicMacIde.Core.Platforms.Source;
 /// </summary>
 internal static class SegaProject
 {
-    private const string Backend = "retro_gfx_sega.c";
-
     /// <summary>The files of a program that is not one of the games: the backend, its headers and the banked data.</summary>
     public static void AddRuntime(Dictionary<string, string> files, string platformId)
     {
-        foreach (var (name, text) in PortableGameTemplate.Resources("retro_gfx.h", Backend, "retro_sega.h", "retro_hgr_font.h"))
+        foreach (var (name, text) in PortableGameTemplate.Resources("retro_gfx.h", Sega.Backend, "retro_sega.h", "retro_hgr_font.h"))
         {
             files[name] = text;
         }
@@ -36,7 +34,7 @@ internal static class SegaProject
             defines += "#define RETRO_SEGA_ON_RELEASE 1\n";
         }
 
-        files[Backend] = defines + files[Backend];
+        files[Sega.Backend] = defines + files[Sega.Backend];
     }
 
     /// <summary>The palette asset the Palette editor opens and the header made from it.</summary>

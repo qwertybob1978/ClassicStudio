@@ -16,7 +16,6 @@ public sealed class MesenRunner : IEmulatorRunner
     internal static MesenRunner CreateShared() => new([
         .. SourceRetroPlatform.Registered.Where(platform => platform.SharedEmulatorIds.Contains(EmulatorId))
             .Select(platform => platform.Id),
-        Sega.SmsId, Sega.GameGearId,
     ]);
 
     public string Id => EmulatorId;

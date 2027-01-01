@@ -36,7 +36,8 @@ internal sealed record ClassicGameArt(
     Func<string, string> ExportPalette,
     Func<string, ClassicGamePalette>? ReadWorkspacePalette = null,
     string PaletteEditor = EditorIds.Palette,
-    bool ValidateWorkshop = true)
+    bool ValidateWorkshop = true,
+    bool ValidateSprites = true)
 {
     internal ClassicGamePalette PaletteForWorkspace(Func<string, string?> readAsset) =>
         ReadWorkspacePalette is { } read

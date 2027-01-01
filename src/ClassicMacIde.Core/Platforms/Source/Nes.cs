@@ -69,7 +69,7 @@ public static class Nes
 
         public override Func<string, IReadOnlyList<IndexedBitmap>, string> ExportTileArt => NesSpriteExporters.TilesC;
 
-        internal override (PaletteCapabilities Value, string? Before)? DefaultPalette => (PpuPalette.Value, "sms");
+        internal override (PaletteCapabilities Value, string? Before)? DefaultPalette => (PpuPalette.Value, "mda");
 
         internal override PlatformEditorSet EditorSet { get; } = new(Sprites: true, Tiles: true, Flow: false);
 
@@ -77,7 +77,7 @@ public static class Nes
 
         internal override SourceAssetOptions AssetOptions { get; } = new(
             ByteSizedAssets: true, CompactGenerator: true, JoystickBindings: true,
-            Meshes: true, Animation: true, HexMaps: true, EntityScreen: (new(Nes.Id, 256, 192), "sms"),
+            Meshes: true, Animation: true, HexMaps: true, EntityScreen: (new(Nes.Id, 256, 192), "megadrive"),
             WorkshopInput: new(ExtraFighterButtons: true, BindNonFighterController: true));
 
         internal override PortableGameSupport PortableGame { get; } = new(

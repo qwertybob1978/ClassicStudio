@@ -9,7 +9,8 @@ internal sealed record SourceAssetOptions(
     bool Animation = false,
     bool HexMaps = false,
     (Assets.EntityScreen Value, string? Before)? EntityScreen = null,
-    WorkshopInputOptions? WorkshopInput = null)
+    WorkshopInputOptions? WorkshopInput = null,
+    (int Columns, int Rows)? FloodplainMapLimit = null)
 {
     internal static SourceAssetOptions Default { get; } = new();
 }

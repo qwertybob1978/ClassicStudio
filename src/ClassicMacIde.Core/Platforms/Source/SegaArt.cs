@@ -29,6 +29,10 @@ public static class SegaArt
         0xDD8833, 0x775500, 0xEE7766, 0x444444, 0x777777, 0xAAFF99, 0x7788EE, 0xBBBBBB,
     ];
 
+    internal static IReadOnlyList<ClassicMacRgbColor> MasterSystemColors() => DefaultColors(Sega.SmsId);
+
+    internal static IReadOnlyList<ClassicMacRgbColor> GameGearColors() => DefaultColors(Sega.GameGearId);
+
     /// <summary>The colours a new project starts with, as the console shows them.</summary>
     public static IReadOnlyList<ClassicMacRgbColor> DefaultColors(string platformId)
     {

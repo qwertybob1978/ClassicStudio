@@ -14,7 +14,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 68;
-    private const int PlatformIdComparisons = 341;
+    private const int PlatformIdComparisons = 311;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -150,6 +150,21 @@ public class ArchitectureTests
                 {
                     Parent: ParameterSyntax { Parent.Parent: ConstructorDeclarationSyntax },
                 });
+    }
+
+    [Fact]
+    public void TheSegaIdsStayInTheirModules()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Source/Sega.cs",
+            "src/ClassicMacIde.Core/Platforms/Source/SegaArt.cs",
+        ], static expression =>
+            IsPlatformId(expression, nameof(Sega), Sega.SmsId, nameof(Sega.SmsId)) ||
+            IsPlatformId(expression, nameof(Sega), Sega.GameGearId, nameof(Sega.GameGearId)) ||
+            IsPlatformId(expression, nameof(Sega), Sega.GameGearProfile, nameof(Sega.GameGearProfile)) ||
+            IsPlatformId(expression, nameof(Sega), Sega.SmsNtsc, nameof(Sega.SmsNtsc)) ||
+            IsPlatformId(expression, nameof(Sega), Sega.SmsPal, nameof(Sega.SmsPal)));
     }
 
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>
