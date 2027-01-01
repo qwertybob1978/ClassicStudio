@@ -105,6 +105,16 @@ public partial class SourceRetroPlatform : IDesignerPlatform
 
     public virtual Func<string, IReadOnlyList<IndexedBitmap>, string>? ExportTileArt => null;
 
+    /// <summary>The C code of pictures drawn in one of the module's formats; null when the shared exporters make it.</summary>
+    public virtual string? ExportArt(string format, string name, IReadOnlyList<IndexedBitmap> bitmaps, bool tiles) =>
+        ExportTileArt?.Invoke(name, bitmaps);
+
+    /// <summary>Gets whether a hardware profile can run the spreadsheet.</summary>
+    internal virtual bool OffersSpreadsheet(string hardwareId) => true;
+
+    /// <summary>The files the RetroBASIC console of the module needs besides the runtime's own.</summary>
+    internal virtual IEnumerable<KeyValuePair<string, string>> BasicConsoleFiles => [];
+
     public virtual IReadOnlyList<PlatformPaletteMode> PaletteModes => [];
 
     internal virtual int? StaticAssetBudget => null;
@@ -225,7 +235,7 @@ public partial class SourceRetroPlatform : IDesignerPlatform
     internal virtual bool RunsMarsConquest => false;
 
     /// <summary>Gets whether a portable game's code and tables exceed the machine.</summary>
-    internal virtual bool LeavesOut(string gameId) => false;
+    internal virtual bool LeavesOut(string gameId, bool graphics) => false;
 
     /// <summary>The text-mode profiles petwin forms run on, for a module that is not a <see cref="SmallComputer"/>.</summary>
     internal virtual Func<TargetProfile, bool>? SupportsPetwin => null;
@@ -382,7 +392,7 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             .Where(template => template.Id != SplitScreenProject.TemplateId || SplitScreenProject.Offers(hardware.Id)).ToArray();
         if (softwareType == RetroSoftwareType.Game && FordProjectAssets.Offers(Id, hardware.Id))
             templates = [.. templates, PortableGameTemplate.Ford];
-        if (softwareType == RetroSoftwareType.Desktop && ((SpreadsheetApp.AppliesTo(Id) && (Id != Msx.Id || Msx.IsDisk(hardware.Id))) || RetroMachines.Spreadsheet(Id, hardware.Id)))
+        if (softwareType == RetroSoftwareType.Desktop && ((SpreadsheetApp.AppliesTo(Id) && OffersSpreadsheet(hardware.Id)) || RetroMachines.Spreadsheet(Id, hardware.Id)))
         {
             templates = [.. templates, SpreadsheetApp.Template(Id)];
         }
@@ -519,7 +529,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             ? PortableGameTemplate.GraphicsBackend(Id)
             : ProjectTextBackendFile ?? Id switch
             {
-                Msx.Id => "retro_game_msx.c",
                 _ => RetroMachines.Find(Id)?.TextBackend,
             };
         var sourceFiles = PortableGameTemplate.IsGame(templateId) && gameBackend is not null
@@ -535,14 +544,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
 
     private void AddRuntimeFiles(Dictionary<string, string> sourceFiles, string templateId, TargetProfile profile)
     {
-        if (Id == Msx.Id && !PortableGameTemplate.IsGame(templateId))
-        {
-            foreach (var (fileName, content) in PortableGameTemplate.MsxTextRuntime())
-            {
-                sourceFiles[fileName] = content;
-            }
-        }
-
         if (!PortableGameTemplate.IsGame(templateId))
         {
             AddProgramRuntime(sourceFiles);

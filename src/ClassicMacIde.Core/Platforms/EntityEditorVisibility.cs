@@ -5,7 +5,7 @@ namespace ClassicMacIde.Core.Platforms;
 /// <summary>Which platforms show the Entities (waves, paths and AI) editor.</summary>
 public static class EntityEditorVisibility
 {
-    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "atari-st", "msx", "archimedes"];
+    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "atari-st", "archimedes"];
 
     public static bool IsVisible(string platformId) =>
         Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.EntityScreen is not null ||

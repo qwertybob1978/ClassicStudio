@@ -30,13 +30,12 @@ public static class SpreadsheetApp
     {
         "mac" => "A working spreadsheet in a System 7 window: menu bar, toolbar, formula bar, scroll bars and a QuickDraw bar chart. 26 x 100 cells, double precision.",
         "dos-x86" => "A working spreadsheet for 640x480 VGA: toolbar, formula bar, mouse selection and a bar chart. 26 x 100 cells, double precision.",
-        "msx" => "A working spreadsheet on the 40-column MSX screen with VisiCalc-style slash commands, saving to the MSX-DOS disk.",
         _ => "A working spreadsheet with formulas.",
     };
 
     public static bool AppliesTo(string platformId) =>
         SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples is { SpreadsheetDescription: not null } or { SpreadsheetTerminal: not null } ||
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "msx";
+        PlatformFamily.Base(platformId) is "mac" or "dos-x86";
 
     /// <summary>The editable source files of the template for a platform, by project-relative name inside the source folder.</summary>
     public static Dictionary<string, string> SourceFiles(string platformId, TargetProfile? profile = null)
@@ -47,7 +46,6 @@ public static class SpreadsheetApp
         {
             "mac" => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h"), ("ss_mac.c", "ss_mac.c")],
             "dos-x86" => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h"), ("ss_dos.c", "ss_dos.c")],
-            "msx" => TextFiles("ss_term_msx.c"),
             _ when RetroMachines.Find(platformId) is { SpreadsheetTerminal: { } terminal } => TextFiles(terminal),
             _ when examples?.SpreadsheetTerminal is { } terminal => TextFiles(terminal),
             _ when examples?.ConfigureSpreadsheet is not null => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h")],
@@ -85,14 +83,6 @@ public static class SpreadsheetApp
         if (AcornComputers.Includes(platformId))
         {
             foreach (var (name, content) in AcornComputers.RuntimeFiles(console: true))
-            {
-                result[name] = content;
-            }
-        }
-
-        if (platformId == Msx.Id)
-        {
-            foreach (var (name, content) in Msx.TerminalHeaders())
             {
                 result[name] = content;
             }

@@ -267,6 +267,6 @@ internal static class C64Machine
 
         // Metro Planner's code and tables exceed the C64 ($8800). Orbit Pinball keeps 32-bit fixed point physics and a
         // 24 x 72 tile map: its code and tables alone are about 27 KB, so it overflows too (checked with cc65).
-        internal override bool LeavesOut(string gameId) => gameId is PortableGameTemplate.MetroId or PortableGameTemplate.PinballBaseId;
+        internal override bool LeavesOut(string gameId, bool graphics) => gameId is PortableGameTemplate.MetroId or PortableGameTemplate.PinballBaseId;
     }
 }

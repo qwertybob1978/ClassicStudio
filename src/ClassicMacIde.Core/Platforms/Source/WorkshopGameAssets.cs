@@ -36,8 +36,7 @@ public static class WorkshopGameAssets
     internal static string ForProject(string platformId) =>
         RetroMachines.Includes(platformId) ? TextPlatform : Profiles.PlatformFamily.Base(platformId);
 
-    private static bool Compact(string platform) => SourceRetroPlatform.Find(platform)?.AssetOptions.ByteSizedAssets == true ||
-        platform is "msx";
+    private static bool Compact(string platform) => SourceRetroPlatform.Find(platform)?.AssetOptions.ByteSizedAssets == true;
 
     internal static string PlatformFor(string backend, string? hardware)
     {
@@ -49,7 +48,6 @@ public static class WorkshopGameAssets
         {
             "retro_game_dos.c" => "dos-x86",
             "retro_game_cpm.c" or "retro_game_mcc65.c" or "retro_game_z88dk.c" => "cpm-z80",
-            "retro_game_msx.c" => "msx",
             _ => "mac",
         };
     }

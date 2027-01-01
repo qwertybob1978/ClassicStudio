@@ -20,7 +20,6 @@ public static class PlatformEditors
         // The DOS desktop is plain C: no form, no flow chart. Its games are edited in their own DOS projects.
         "dos-desktop" => new(Sprites: false, Tiles: false, Flow: false),
         "mac" => new(Sprites: true, Tiles: false, Flow: true),
-        "msx" => new(Sprites: true, Tiles: true, Flow: true),
         _ => new(Sprites: false, Tiles: false, Flow: true),
     };
 }

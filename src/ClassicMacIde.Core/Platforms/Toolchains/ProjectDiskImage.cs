@@ -70,7 +70,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         _ when ModuleDisk(platformId) is { } disk => disk.Medium,
         "mac" => Macintosh,
         "dos-x86" or "dos-desktop" => Dos,
-        "msx" => Msx720,
         _ => null,
     };
 
@@ -79,7 +78,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         _ when ModuleDisk(platformId)?.Choices is { } choices => choices,
         "dos-x86" or "dos-desktop" => [Dos, Dos720, Dos1200, Dos360],
         "mac" => [Macintosh, Macintosh400, Macintosh1440],
-        "msx" => [Msx720, Msx360],
         _ => ForPlatform(platformId) is { } medium ? [medium] : [],
     };
 
@@ -98,7 +96,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
                 : File.Exists(Path.Combine(output, Sound.DosTrackerProject.ProgramName))
                 ? Path.Combine(output, Sound.DosTrackerProject.ProgramName)
                 : Path.Combine(output, "FRTOSGUI.EXE"),
-        "msx" => Path.Combine(output, name + ".com"),
             // The build writes the complete disc image with the application and its !Boot.
             _ => null,
         };
@@ -165,8 +162,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
                 medium == Dos360 ? Fat12Geometry.K360 :
                 medium == Dos720 ? Fat12Geometry.K720 :
                 medium == Dos1200 ? Fat12Geometry.K1200 : Fat12Geometry.K1440),
-            "msx" => MsxDisk.Create(name, data, medium != Msx360,
-                MsxDisk.ReadSystemFiles(ToolDirectories.Environment(MsxDisk.SystemFilesVariable))),
             _ => data,
         };
         if (ModuleDisk(platformId)?.VariableSize?.Invoke(medium) == true)

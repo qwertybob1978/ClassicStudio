@@ -414,6 +414,12 @@ public class ArchitectureTests
             nameof(ClassicComputers), nameof(ClassicComputers.SpectrumId));
     }
 
+    [Fact]
+    public void TheMsxIdStaysInItsModule()
+    {
+        AssertZ88dkComparisonsStayInModule(nameof(Msx), Msx.Id);
+    }
+
     private static void AssertZ88dkComparisonsStayInModule(string module, string id, string? aliasOwner = null, string? alias = null)
     {
         AssertPlatformIdStaysInModule([$"src/ClassicMacIde.Core/Platforms/Source/{module}.cs"],

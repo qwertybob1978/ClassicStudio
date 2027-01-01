@@ -8,14 +8,14 @@ namespace ClassicMacIde.Core.Assets;
 /// <summary>Platforms the Map strategy editor targets, and the exporters that turn a <see cref="HexMap"/> into portable C89.</summary>
 public static class HexMapExporters
 {
-    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "atari-st", "msx", "archimedes"];
+    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "atari-st", "archimedes"];
 
     public static bool Supports(string platformId) => SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.HexMaps == true ||
         Platforms.Contains(PlatformFamily.Base(platformId)) || RetroMachines.Includes(platformId);
 
     private static bool IsEightBit(string platformId) =>
         SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.ByteSizedAssets == true ||
-        PlatformFamily.Base(platformId) is "msx" || RetroMachines.Includes(platformId);
+        RetroMachines.Includes(platformId);
 
     /// <summary>
     /// Exports compact C arrays: terrain bytes row-major, overlay/owner flags, terrain cost and defence tables, unit-type

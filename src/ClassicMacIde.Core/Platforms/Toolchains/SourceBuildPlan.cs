@@ -106,11 +106,6 @@ public sealed record SourceBuildPlan(
                 (program, runner) = PlanDosDesktop(request, actions);
                 break;
 
-            case Source.Msx.Id:
-                program = Source.Msx.PlanBuild(profileId, name, sources, projectDirectory, repositoryRoot, environment, graphics,
-                    steps, missing, post, ref runPath, ref runner);
-                break;
-
             default:
                 if (Source.RetroMachines.Find(platformId) is { } machine)
                 {

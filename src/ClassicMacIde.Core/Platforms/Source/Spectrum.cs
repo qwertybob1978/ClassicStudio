@@ -87,7 +87,7 @@ internal static class Spectrum
 
         internal override int? StaticAssetBudget => 12 * 1024;
 
-        // MSX, which is not a module yet, follows this machine in the list of entity screens.
+        // MSX follows this machine in the list of entity screens.
         internal override SourceAssetOptions AssetOptions { get; } = new(
             ByteSizedAssets: true, JoystickBindings: true, Meshes: true, Animation: true, HexMaps: true,
             EntityScreen: (new(Spectrum.Id, 256, 192), "msx"));

@@ -2749,7 +2749,9 @@ raw code. `--smslib` is required: it links SMSlib's interrupt handler. To add ba
 and the build plan (`zcc +msx -subtype=rom|msxdos -compiler=sdcc`, `-DRETRO_MSX2=1` for the V9938). The runtime is our
 own: `retro_msx.h` (VDP, PSG and PPI ports), `retro_msx_keys.h` (keyboard matrix), `retro_gfx_msx.c` (screen 2 with
 hardware sprites on MSX1; screen 5 with the command engine on MSX2) and `retro_game_msx.c` (40-column text). No BIOS
-calls are needed. `Toolchains/MsxDisk.cs` writes the FAT12 image, `Emulators/OpenMsxRunner.cs` starts openMSX and
+calls are needed. `Msx.cs` is a source platform module: it also declares the editors, sprite and tile formats and
+their C export, the BASIC console files, the disks, the applications and the published file of a cartridge build.
+`Toolchains/MsxDisk.cs` writes the FAT12 image, `Emulators/OpenMsxRunner.cs` starts openMSX and
 `Assets/MsxSpriteExporters.cs` converts editor pictures to VDP data. Tests: `MsxPlatformTests`.
 
 ## Game Boy

@@ -127,7 +127,7 @@ public sealed class ConfigDocument
         "keyboard" => EditorAssetExport.IsSupported(platformId),
         "joystick1" or "joystick2" =>
             Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.JoystickBindings == true ||
-            PlatformFamily.Base(platformId) is "dos-x86" or "c128" or "msx",
+            PlatformFamily.Base(platformId) is "dos-x86" or "c128",
         "mouse" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.SupportsMouse == true || platformId == "dos-x86",
         "paddle" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.Paddle == true,
         _ => false,
@@ -240,7 +240,7 @@ public sealed class ConfigDocument
     };
 
     private static IReadOnlyList<string> PortabilityTargets() => Platforms.Source.SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "amiga", "atari-st", "msx", "archimedes"],
+        ["mac", "dos-x86", "amiga", "atari-st", "archimedes"],
         Platforms.Source.SourceRetroPlatform.RegisteredEntries(platform => platform.AssetOptions.PortabilityListedBefore is { } before
             ? ((string Value, string? Before)?)(platform.Id, before) : null),
         id => id);

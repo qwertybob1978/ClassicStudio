@@ -177,7 +177,6 @@ internal static class PortableGameTemplate
     private static string? LegacyGraphicsBackend(string platformId, string? hardwareId) => PlatformFamily.Base(platformId) switch
     {
         "mac" => "retro_gfx_mac.c",
-        "msx" => "retro_gfx_msx.c",
         "dos-x86" => hardwareId switch
         {
             // One backend source; the build selects the card with -DGFX_HERC / GFX_CGA2 / GFX_CGA4 / GFX_VGA.
@@ -224,8 +223,7 @@ internal static class PortableGameTemplate
             return IsGraphics(templateId) && (PlatformFamily.Base(platformId) is "mac" or "dos-x86" ||
                 SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.RunsMarsConquest == true);
         if (FlightGameAssets.Handles(BaseId(templateId))) return IsGraphics(templateId) && FlightGameAssets.Runs(platformId, hardwareId);
-        // HCM with graphics overflows the Z80's 64 KB address space with Z88DK (checked on every MSX profile).
-        if (platformId == "msx" && BaseId(templateId) == HcmId && IsGraphics(templateId)) return false;
+        if (SourceRetroPlatform.Find(platformId)?.LeavesOut(BaseId(templateId), IsGraphics(templateId)) == true) return false;
         // The Commodore 64 Ultimate offers exactly what the C64 offers until its own editions land (spec phase 3).
         platformId = PlatformFamily.Base(platformId);
         if (WorkshopGameAssets.Stem(BaseId(templateId)) is not null)
@@ -234,7 +232,7 @@ internal static class PortableGameTemplate
             return SourceRetroPlatform.Find(platformId)?.UsesTextWorkshop != true;
         }
 
-        return SourceRetroPlatform.Find(platformId)?.LeavesOut(BaseId(templateId)) != true;
+        return SourceRetroPlatform.Find(platformId)?.LeavesOut(BaseId(templateId), IsGraphics(templateId)) != true;
     }
 
     /// <summary>The embedded runtime files of the given names.</summary>
@@ -584,7 +582,6 @@ internal static class PortableGameTemplate
     private static string LegacyPlatformOfBackend(string backend, string? hardwareId) => backend switch
     {
         "retro_gfx_mac.c" => "mac",
-        "retro_gfx_msx.c" => "msx",
         "retro_gfx_dos.c" => "dos-x86",
         _ => "",
     };

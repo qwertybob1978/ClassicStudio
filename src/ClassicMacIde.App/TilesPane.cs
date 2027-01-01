@@ -36,8 +36,6 @@ internal sealed partial class TilesPane : IEditorPane
     [
         new("archimedes", "Acorn tiles 8x8 (16 colors)", 8, 8, 16, 40, 32, RetroPalette.Commodore64),
         new("amiga", "Amiga tiles 16x16 (4 colors)", 16, 16, 4, 20, 16, RetroPalette.GrayRamp(4)),
-        new("msx", "MSX1 screen 2 tiles 8x8 (2 colours per row)", 8, 8, 16, 32, 24, RetroPalette.Tms9918),
-        new("msx", "MSX2 screen 5 tiles 8x8", 8, 8, 16, 32, 24, RetroPalette.Msx2Game),
         new("portable", ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat, 8, 8, 16, 12, 8, RetroPalette.Commodore64),
     ];
 
@@ -322,9 +320,9 @@ internal sealed partial class TilesPane : IEditorPane
         {
             var name = TileName;
             var format = CurrentFormat.Name;
-            var msx = CurrentFormat.PlatformId == "msx";
-            var export = (RetroPlatformCatalog.FindBuiltIn(CurrentFormat.PlatformId) as SourceRetroPlatform)?.ExportTileArt;
-            var characters = msx || export is not null ? [] : format == ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat
+            var exported = (RetroPlatformCatalog.FindBuiltIn(CurrentFormat.PlatformId) as SourceRetroPlatform)?.ExportArt(
+                format, name, [.. Enumerable.Range(0, _host.Art.Tiles.Count).Select(i => _host.Art.Tiles[i])], tiles: true);
+            var characters = exported is not null ? [] : format == ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat
                 ? Enumerable.Range(0, _host.Art.Tiles.Count).SelectMany(i => AssetExporters.ToChunky(_host.Art.Tiles[i])).ToArray()
                 : PlatformFamily.IsCommodore64(CurrentFormat.PlatformId) ? TileExporters.ToCommodore64Charset(_host.Art.Tiles)
                 : format.StartsWith("Apple", StringComparison.Ordinal) ? TileExporters.ToAppleHiResShapes(_host.Art.Tiles)
@@ -334,11 +332,7 @@ internal sealed partial class TilesPane : IEditorPane
             text.AppendLine($"#define {name.ToUpperInvariant()}_TILES {_host.Art.Tiles.Count}");
             text.AppendLine($"#define {name.ToUpperInvariant()}_COLUMNS {_host.Art.Map.Columns}");
             text.AppendLine($"#define {name.ToUpperInvariant()}_ROWS {_host.Art.Map.Rows}");
-            text.Append(export is not null
-                ? export(name, [.. Enumerable.Range(0, _host.Art.Tiles.Count).Select(i => _host.Art.Tiles[i])])
-                : msx
-                ? MsxSpriteExporters.TilesC(name, [.. Enumerable.Range(0, _host.Art.Tiles.Count).Select(i => _host.Art.Tiles[i])], format.StartsWith("MSX2", StringComparison.Ordinal))
-                : AssetExporters.ToCArray(name + "_chars", characters, 8));
+            text.Append(exported ?? AssetExporters.ToCArray(name + "_chars", characters, 8));
             text.Append(AssetExporters.ToCArray(name + "_map", TileExporters.ToScreenBytes(_host.Art.Map), _host.Art.Map.Columns));
             text.Append(AssetExporters.ToCArray(name + "_map_columns", TileExporters.ToColumnMajorBytes(_host.Art.Map), _host.Art.Map.Rows));
             File.WriteAllText(path, text.ToString());

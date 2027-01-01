@@ -37,7 +37,6 @@ public static class SoundPlaybackAdvisor
         "c128" => "Commodore 64/128",
         "dos-x86" => "DOS PC",
         "mac" => "Macintosh",
-        "msx" => "MSX",
         _ => platformId,
     };
 

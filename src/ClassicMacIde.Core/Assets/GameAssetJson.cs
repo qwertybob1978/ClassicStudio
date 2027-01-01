@@ -119,5 +119,5 @@ internal static class GameAssetJson
 
     public static bool IsEightBit(string platformId) =>
         Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.ByteSizedAssets == true ||
-        PlatformFamily.Base(platformId) is "c128" or "msx";
+        PlatformFamily.Base(platformId) is "c128";
 }

@@ -37,7 +37,6 @@ internal static class Pages
     {
         "mac" => "Insert the disk in a Macintosh or emulator that has started from your own System disk, and open the application.",
         "dos-x86" => "The `.img` is a data floppy. Write it to a disk, or in DOSBox: `imgmount a <file>.img -t floppy`, `a:`, then run the `.EXE`.",
-        "msx" => "Load the `.rom` as a cartridge in an MSX emulator or flash cartridge.",
         _ when (platform as SourceRetroPlatform)?.RunInstructionsFor(files) is { } instructions => instructions,
         _ when platform.UsesCartridgeImage => CartridgeInstructions,
         _ => "Load the image in the machine or its emulator.",
@@ -55,7 +54,7 @@ internal static class Pages
         string[] names =
         [
             $"platforms/{prefix}-{slug}.png", $"platforms/{prefix}-{slug}-play.png",
-            $"platforms/{(platform == "msx" ? "msx1" : (RetroPlatformCatalog.FindBuiltIn(platform) as SourceRetroPlatform)?.SecondImagePrefix ?? prefix)}-{slug}.png",
+            $"platforms/{(RetroPlatformCatalog.FindBuiltIn(platform) as SourceRetroPlatform)?.SecondImagePrefix ?? prefix}-{slug}.png",
             $"apps/{slug}-{platform}.png", $"apps/{slug}-{prefix}.png",
             (platform, slug) switch
             {

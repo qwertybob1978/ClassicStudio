@@ -28,7 +28,7 @@ public static class WordProcessorTemplate
 
     /// <summary>The platforms that have the example.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "msx"],
+        ["mac", "dos-x86"],
         SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore)),
         id => id);
 
@@ -70,7 +70,6 @@ public static class WordProcessorTemplate
         _ when SourceRetroPlatform.Find(platformId)?.Examples is { RequiresBuildableHardware: true } => canBuild,
         "dos-x86" => true,
         _ when SourceRetroPlatform.Find(platformId)?.Examples?.OffersWordProcessor is { } offers => offers(hardwareId),
-        Msx.Id => Msx.IsDisk(hardwareId),
         _ => PlatformIds.Contains(platformId),
     };
 
@@ -83,7 +82,6 @@ public static class WordProcessorTemplate
                  "Standard File dialogs, find and replace.",
         "dos-x86" => "An LVGL word processor with a toolbar, a page view and a status bar, built with Open Watcom. " +
                      "Hercules and CGA 640 profiles.",
-        Msx.Id => "A WordStar-style word processor on the 40-column MSX screen, saving to the MSX-DOS disk.",
         _ => "A WordStar-style word processor for the CP/M terminal: menu bar, toolbar line, ruler, block commands and " +
              "find and replace.",
     };
@@ -124,14 +122,6 @@ public static class WordProcessorTemplate
                 break;
             case "dos-x86":
                 controls = AddDosFiles(files, templateId, profile);
-                break;
-            case Msx.Id:
-                files["main.c"] = Read("wp_cpm_main.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 8000");
-                foreach (var (name, content) in Msx.TerminalHeaders())
-                {
-                    files[name] = content;
-                }
                 break;
             case var _ when SourceRetroPlatform.Find(platformId)?.Examples is { } examples:
                 if (examples.OffersWordProcessor?.Invoke(profile.Id) == false)
@@ -186,7 +176,6 @@ public static class WordProcessorTemplate
     {
         "mac" => "mac-plus-68k",
         "dos-x86" => "dos-8088-hercules",
-        Msx.Id => Msx.Msx2Disk,
         _ => "c128-cpm",
     };
 

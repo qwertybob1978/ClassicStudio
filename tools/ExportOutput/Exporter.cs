@@ -123,10 +123,6 @@ internal static class Exporter
         }
 
         // Only what the machine can load: these builds also leave intermediate files.
-        if (platformId == "msx" && program.EndsWith(".rom", StringComparison.OrdinalIgnoreCase))
-        {
-            published = [(job.Slug + ".rom", File.ReadAllBytes(program))];
-        }
         var selected = (job.Platform as SourceRetroPlatform)?.SelectPublishedFiles(program, job.Slug, published) ?? published;
         if (selected.Count == 0) throw new InvalidOperationException("nothing to publish");
         if (Directory.Exists(target)) Directory.Delete(target, recursive: true);

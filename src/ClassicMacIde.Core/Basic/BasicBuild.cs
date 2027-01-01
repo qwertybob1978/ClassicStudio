@@ -139,9 +139,8 @@ public static class BasicBuild
     }
 
     /// <summary>The files outside the runtime folder that a console backend needs (the MSX screen and key headers).</summary>
-    internal static IEnumerable<KeyValuePair<string, string>> BackendFiles(string backend) => backend == "msx"
-        ? PortableGameTemplate.MsxTextRuntime().Where(file => file.Key is "retro_msx.h" or "retro_msx_keys.h" or "retro_msx_text.h" or "retro_hgr_font.h")
-        : [];
+    internal static IEnumerable<KeyValuePair<string, string>> BackendFiles(string backend) => SourceRetroPlatform.Registered
+        .Where(platform => platform.BasicTarget?.Backend == backend).SelectMany(platform => platform.BasicConsoleFiles);
 
     /// <summary>Writes a stage's sources, replacing what an earlier build left.</summary>
     public static void WriteStage(string stageDirectory, IReadOnlyDictionary<string, string> files)

@@ -91,7 +91,6 @@ public static class SoundChips
     {
         "dos-x86" or "dos-desktop" => ["pcspeaker", "opl2", "opl3", "sbpcm", "gus", "midi", "saa1099", "sn76496", "ay8910", "sid6581", "lptdac"],
         "mac" => ["macsnd"],
-        "msx" => ["msxpsg"],
         _ => [],
     };
 }
