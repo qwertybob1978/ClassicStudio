@@ -112,6 +112,43 @@ public sealed class MazeRouteTests
         }
     }
 
+    [Theory]
+    [InlineData("#include  \"maze_routes.h\"")]
+    [InlineData("  #\tinclude\t\"maze_routes.h\"")]
+    [InlineData("#include\"maze_routes.h\"")]
+    [InlineData("#include <maze_routes.h>")]
+    public void GameBoyShowsEntitiesAndSavesRoutesWithDifferentIncludeSpacing(string include)
+    {
+        var folder = Directory.CreateTempSubdirectory("cms-gb-routes-").FullName;
+        try
+        {
+            ExampleGames.Create(GameBoy.Id, "cellar-chase+gfx", folder, GameBoy.Dmg);
+            var engine = Path.Combine(folder, "src", "maze_engine.h");
+            var originalEngine = File.ReadAllText(engine);
+            const string originalInclude = "#include \"maze_routes.h\"";
+            Assert.Contains(originalInclude, originalEngine, StringComparison.Ordinal);
+            File.WriteAllText(engine, originalEngine.Replace(originalInclude, include, StringComparison.Ordinal));
+
+            Assert.Contains(EditorIds.Entities, GameBoy.CompiledEditors(folder, "src")!);
+            var entities = GameWorkspace.FindData(folder, "src", "maze.cments")!;
+            var routes = Path.Combine(folder, "src", MazeRouteExporter.HeaderName);
+            var before = File.ReadAllText(routes);
+            var document = EntityDocument.Load(entities);
+            document.Patrols[1].Chase = false;
+            document.Save(entities);
+
+            SavedAssetHeaders.Refresh(folder, "src", GameBoy.Id, [entities], GameBoy.Dmg);
+
+            var after = File.ReadAllText(routes);
+            Assert.NotEqual(before, after);
+            Assert.Contains("{6, 4, 48, 4}", after, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
     [Fact]
     public void AProjectSaveRetriesFailedMazeRoutesWithoutRewritingTheAsset()
     {

@@ -37,6 +37,11 @@ internal static class WatcomMediaAdapter
     internal static byte[] CreateImage(FloppyMedium medium, string compiledPath, byte[] program,
         IReadOnlyDictionary<string, byte[]> ridgefallData, IEnumerable<(string Name, byte[] Data)> songs, byte[]? extender)
     {
+        if (program.Length == 0)
+        {
+            throw new InvalidDataException("The compiled file is empty.");
+        }
+
         var compiled = Path.GetFileName(compiledPath);
         var name = PcBuildCandidates.Append(DosPanelsMusic.ProgramName)
             .FirstOrDefault(candidate => candidate.Equals(compiled, StringComparison.OrdinalIgnoreCase)) ?? DefaultProgramName;

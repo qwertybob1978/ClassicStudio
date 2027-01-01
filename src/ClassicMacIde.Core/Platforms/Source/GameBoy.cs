@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Data;
 using ClassicMacIde.Core.Designer;
@@ -24,6 +25,9 @@ public static class GameBoy
 
     private const string Runtime = "retro_gb.h";
     private const string MazeEntities = "maze" + EntityDocument.FileExtension;
+
+    private static readonly Regex MazeRoutesInclude = new(
+        $"""^\s*#\s*include\s*(?:"{Regex.Escape(MazeRouteExporter.HeaderName)}"|<{Regex.Escape(MazeRouteExporter.HeaderName)}>)""");
 
     /// <summary>The Game Boy Color: its own cartridges (.gbc), colour palettes and the faster CPU clock.</summary>
     public const string Cgb = "gbc";
@@ -279,8 +283,7 @@ public static class GameBoy
     private static bool EngineUsesMazeRoutes(string sourceDirectory)
     {
         var engine = Path.Combine(sourceDirectory, "maze_engine.h");
-        return File.Exists(engine) && File.ReadLines(engine).Any(line =>
-            line.TrimStart().StartsWith("#include \"" + MazeRouteExporter.HeaderName + "\"", StringComparison.Ordinal));
+        return File.Exists(engine) && File.ReadLines(engine).Any(line => MazeRoutesInclude.IsMatch(line));
     }
 
     /// <summary>Rewrites the generated headers of a game project from its assets; returns the changed files.</summary>

@@ -131,6 +131,29 @@ public sealed class SavedAssetHeadersTests
     }
 
     [Fact]
+    public void AnExportedVgaPaletteReachesTheHeaderWithoutProjectAssetWrites()
+    {
+        const string platform = "dos-x86";
+        const string profile = "dos-80386-vga";
+        InProject(platform, "cellar-chase+gfx", profile, folder =>
+        {
+            var palettePath = Asset(folder, "palette.cmspal");
+            var header = Path.Combine(folder, "src", "dos_palette.h");
+            var before = File.ReadAllText(header);
+            var colors = PaletteCapabilities.FromVgaDacBytes(Enumerable.Repeat((byte)63, 48).ToArray());
+            GameWorkspace.WriteAsset(palettePath, new PaletteDocument(platform, "vga", colors).ToJson());
+
+            var exports = new PendingAssetHeaderExports();
+            exports.Refresh(folder, "src", platform, [palettePath], profile);
+            exports.Refresh(folder, "src", platform, [], profile);
+
+            var after = File.ReadAllText(header);
+            Assert.NotEqual(before, after);
+            Assert.Equal(16, after.Split('\n').Count(line => line.Contains("{ 255, 255, 255 }", StringComparison.Ordinal)));
+        });
+    }
+
+    [Fact]
     public void SavingWorkshopSoundLeavesHandEditedControlsSourceIntact()
     {
         InProject("dos-x86", "bellroot-caravan+gfx", "dos-80386-vga", folder =>

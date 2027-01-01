@@ -125,6 +125,42 @@ public sealed class DosGamePaletteTests
     }
 
     [Fact]
+    public void ExportingAnImportedPaletteReplacesPendingSliderEdits()
+    {
+        const string path = "palette.cmspal";
+        var original = new PaletteDocument("dos-x86", "vga", RetroPalette.GrayRamp(16).Colors);
+        var art = new ArtDocument();
+        art.ReplacePalette(original.Colors, overrideLegacy: false);
+        art.TrackProjectPalette(path, original.ToJson(), original);
+
+        art.SetPaletteColor(art.Dataset.Palette, 2, new ClassicMacRgbColor(255, 0, 0), keep: true);
+        art.MirrorProjectPaletteEntry(path, 2);
+        var sliderText = art.ProjectPaletteText(path);
+        Assert.NotEqual(original.ToJson(), sliderText);
+
+        art.RecordHistory(null);
+        var imported = PaletteCapabilities.FromVgaDacBytes(Enumerable.Repeat((byte)42, 48).ToArray());
+        art.ReplacePalette(imported, overrideLegacy: true);
+        var exported = new PaletteDocument("dos-x86", "vga", imported);
+        var exportedText = exported.ToJson();
+        art.RecordProjectPaletteExport(path, exportedText, exported);
+
+        Assert.Equal(exportedText, art.ProjectPaletteText(path));
+        Assert.True(art.Undo(null));
+        Assert.Equal(sliderText, art.ProjectPaletteText(path));
+        Assert.True(art.Redo(null));
+        Assert.Equal(exportedText, art.ProjectPaletteText(path));
+
+        var nextColor = new ClassicMacRgbColor(0, 255, 0);
+        art.SetPaletteColor(art.Dataset.Palette, 3, nextColor, keep: true);
+        art.MirrorProjectPaletteEntry(path, 3);
+        var next = PaletteDocument.FromJson(art.ProjectPaletteText(path));
+        var expected = PaletteDocument.FromJson(exportedText);
+        expected.Colors[3] = nextColor;
+        Assert.Equal(expected.Colors, next.Colors);
+    }
+
+    [Fact]
     public void ExistingBackendKeepsItsStockTableUntilAPaletteIsAdded()
     {
         const string template = "watershed-strategy+gfx";

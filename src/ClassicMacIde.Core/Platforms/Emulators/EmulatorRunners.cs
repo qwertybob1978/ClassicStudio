@@ -438,11 +438,18 @@ public sealed class ViceRunner : IEmulatorRunner
     public ViceRunner(string platformId = "c64")
     {
         _platformId = platformId;
+        if (Source.SourceRetroPlatform.Find(platformId)?.Vice is { } registered)
+        {
+            _machine = registered.Value;
+        }
     }
 
     /// <summary>A runner of another machine of the family: its VICE program and how it is started.</summary>
     internal ViceRunner(ViceMachine machine)
-        : this(machine.PlatformId) => _machine = machine;
+    {
+        _platformId = machine.PlatformId;
+        _machine = machine;
+    }
 
     public string Id => "vice";
 

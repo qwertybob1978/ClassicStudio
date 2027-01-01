@@ -226,7 +226,11 @@ internal sealed class PalettePane : IEditorPane
     {
         if (CurrentPaletteMode is { } mode && TryGetPalettePath(PaletteDocument.FileExtension, out var path))
         {
-            File.WriteAllText(path, new PaletteDocument(_host.AssetPlatformId, mode.ModeId, ExportColors(mode)).ToJson());
+            var document = new PaletteDocument(_host.AssetPlatformId, mode.ModeId, ExportColors(mode));
+            var text = document.ToJson();
+            GameWorkspace.WriteAsset(path, text);
+            _host.Art.RecordProjectPaletteExport(path, text, document);
+            _host.MarkAssetSaved(path, Id, () => _host.Art.ProjectPaletteText(path));
             _paletteStatus.Text = "Saved " + Path.GetFileName(path);
             _host.RefreshProjectTree();
         }

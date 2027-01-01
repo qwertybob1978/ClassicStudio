@@ -189,6 +189,20 @@ public sealed class WatcomAdapterTests : IDisposable
         Assert.Equal(expected.Data, WatcomMediaAdapter.CreateImage(medium, path, program, ridgefallData, songs, extender));
     }
 
+    [Fact]
+    public void MediaExportRejectsAnEmptyExecutableLikeTheSharedExport()
+    {
+        var path = Path.Combine(_root.FullName, WatcomMediaAdapter.DefaultProgramName);
+        File.WriteAllBytes(path, []);
+        var medium = WatcomMediaAdapter.DefaultMedium;
+
+        var shared = Assert.Throws<InvalidDataException>(() => ProjectDiskImage.Create("dos-x86", path, medium));
+        var adapter = Assert.Throws<InvalidDataException>(() =>
+            WatcomMediaAdapter.CreateImage(medium, path, File.ReadAllBytes(path), new Dictionary<string, byte[]>(), [], null));
+
+        Assert.Equal(shared.Message, adapter.Message);
+    }
+
     private static void AssertCommand(ToolCommand expected, ToolCommand actual)
     {
         Assert.Equal(expected, actual with { Arguments = expected.Arguments, Environment = expected.Environment });

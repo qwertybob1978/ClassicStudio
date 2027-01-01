@@ -199,6 +199,11 @@ public static class WordProcessorTemplate
                 files["wp_config.h"] = Config("#define WP_CAPACITY 10000\r\n#define WP_TERM_OSBORNE");
                 break;
             case var _ when SourceRetroPlatform.Find(platformId)?.Examples is { } examples:
+                if (examples.OffersWordProcessor?.Invoke(profile.Id) == false)
+                {
+                    throw new ArgumentException($"Platform '{platformId}' has no word processor example for '{profile.Id}'.", nameof(profile));
+                }
+
                 examples.AddWordProcessor(files, profile.Id);
                 break;
             case "zx-spectrum":

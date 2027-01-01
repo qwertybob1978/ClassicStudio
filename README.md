@@ -146,7 +146,7 @@ editors that fit the project's platform and kind, and targets without a form des
 </tr>
 </table>
 
-- **Edit** levels, tiles, sprites, palettes, terrain, meshes, maps, rules and data without leaving the IDE. Workshop asset saves refresh the corresponding generated source files. **Save Project** retries failed exports. DOS VGA palette edits persist across sprite datasets and set the colors for the existing art indices.
+- **Edit** levels, tiles, sprites, palettes, terrain, meshes, maps, rules and data without leaving the IDE. Workshop asset saves refresh the corresponding generated source files. **Save Project** retries failed exports. DOS VGA palette edits persist across sprite datasets and set the colors for the existing art indices. **Export .cmspal** saves an imported VGA palette and refreshes the header used by command-line builds.
 - **Set ghost patrols** for Cellar Chase on Game Boy and Game Boy Color in the [Entities editor](docs/userManual.md#entities), including chasing and routing around walls.
 - **Code** with completion, parameter help and project symbols, in C and [C++](docs/userManual.md#c-files)
   ([code assistance](docs/userManual.md#code-assistance)).

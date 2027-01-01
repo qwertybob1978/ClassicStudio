@@ -14,9 +14,11 @@ public sealed class ArtDocument
     private readonly Dictionary<string, SpriteDataset> _datasets = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _saved = new(StringComparer.OrdinalIgnoreCase);
     private string? _emptyBaseline;
-    private readonly Dictionary<string, (string Text, PaletteDocument Document)> _projectPalettes = new(StringComparer.OrdinalIgnoreCase);
-    private ImmutableDictionary<string, ImmutableDictionary<int, ClassicMacRgbColor>> _paletteEdits =
-        ImmutableDictionary.Create<string, ImmutableDictionary<int, ClassicMacRgbColor>>(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ProjectPalette> _projectPalettes = new(StringComparer.OrdinalIgnoreCase);
+    private ImmutableDictionary<string, ProjectPalette> _paletteEdits =
+        ImmutableDictionary.Create<string, ProjectPalette>(StringComparer.OrdinalIgnoreCase);
+
+    private sealed record ProjectPalette(string Text, PaletteDocument Document);
 
     /// <summary>The map of a .tiles.json set aside while a .cmmap is the map shown.</summary>
     private string _heldMap = "";
@@ -26,7 +28,7 @@ public sealed class ArtDocument
 
     private sealed record ArtState(string Dataset, string Map, string? MapPath, string? LegacyTiles,
         Dictionary<OpenLevelFile, int[]> LevelArt,
-        ImmutableDictionary<string, ImmutableDictionary<int, ClassicMacRgbColor>> PaletteEdits);
+        ImmutableDictionary<string, ProjectPalette> PaletteEdits);
 
     /// <summary>The dataset the editors draw on. It has no file while <see cref="LoadedSpritesPath"/> is null.</summary>
     public SpriteDataset Dataset { get; private set; } = new();
@@ -163,38 +165,50 @@ public sealed class ArtDocument
 
     /// <summary>Remembers the original file so palette edits can follow art undo and redo across saves.</summary>
     public void TrackProjectPalette(string path, string text, PaletteDocument document) =>
-        _projectPalettes.TryAdd(path, (text, document));
+        _projectPalettes.TryAdd(path, new ProjectPalette(text, document));
+
+    /// <summary>Replaces the pending palette with the complete document just exported to disk.</summary>
+    public void RecordProjectPaletteExport(string path, string text, PaletteDocument document)
+    {
+        var palette = new ProjectPalette(text, document);
+        if (!_projectPalettes.TryAdd(path, palette))
+        {
+            _paletteEdits = _paletteEdits.SetItem(path, palette);
+        }
+    }
 
     /// <summary>Copies the edited colour into the pending project palette, independent of the dataset shown later.</summary>
     public void MirrorProjectPaletteEntry(string path, int index)
     {
-        if (!_projectPalettes.TryGetValue(path, out var palette) ||
-            palette.Document.Colors.Count != PaletteEntryCount(palette.Document.ModeId, Dataset.Palette.Count) ||
-            (uint)index >= (uint)palette.Document.Colors.Count)
+        if (!_projectPalettes.TryGetValue(path, out var original))
         {
             return;
         }
 
-        var edits = _paletteEdits.GetValueOrDefault(path) ?? ImmutableDictionary<int, ClassicMacRgbColor>.Empty;
-        _paletteEdits = _paletteEdits.SetItem(path, edits.SetItem(index, Dataset.Palette[index]));
-    }
-
-    /// <summary>The project palette with its pending edits, preserving the original text when there is no colour change.</summary>
-    public string ProjectPaletteText(string path)
-    {
-        var (text, document) = _projectPalettes[path];
-        if (!_paletteEdits.TryGetValue(path, out var edits))
+        var palette = _paletteEdits.GetValueOrDefault(path, original);
+        var document = palette.Document;
+        if (document.Colors.Count != PaletteEntryCount(document.ModeId, Dataset.Palette.Count) ||
+            (uint)index >= (uint)document.Colors.Count ||
+            document.Colors[index] == Dataset.Palette[index])
         {
-            return text;
+            return;
         }
 
         var colors = document.Colors.ToArray();
-        foreach (var (index, color) in edits)
+        colors[index] = Dataset.Palette[index];
+        if (document.PlatformId == original.Document.PlatformId && document.ModeId == original.Document.ModeId &&
+            colors.SequenceEqual(original.Document.Colors))
         {
-            colors[index] = color;
+            _paletteEdits = _paletteEdits.Remove(path);
+            return;
         }
-        return colors.SequenceEqual(document.Colors) ? text : new PaletteDocument(document.PlatformId, document.ModeId, colors).ToJson();
+
+        var changed = new PaletteDocument(document.PlatformId, document.ModeId, colors);
+        _paletteEdits = _paletteEdits.SetItem(path, new ProjectPalette(changed.ToJson(), changed));
     }
+
+    /// <summary>The project palette with its pending edits.</summary>
+    public string ProjectPaletteText(string path) => (_paletteEdits.GetValueOrDefault(path) ?? _projectPalettes[path]).Text;
 
     /// <summary>Whether the dataset uses a trailing transparency key after VGA's sixteen hardware colours.</summary>
     public bool HasVgaTransparencyKey(string modeId) =>

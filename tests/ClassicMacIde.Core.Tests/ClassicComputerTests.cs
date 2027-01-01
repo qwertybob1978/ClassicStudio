@@ -92,6 +92,35 @@ public sealed class ClassicComputerTests : IDisposable
     }
 
     [Fact]
+    public void ADirectViceRunnerUsesXvicAndTheVic20MemoryProfile()
+    {
+        var xvic = Path.Combine(_root.FullName, "xvic.exe");
+        File.WriteAllBytes(xvic, []);
+        File.WriteAllBytes(Path.Combine(_root.FullName, "x64sc.exe"), []);
+        var runner = new ViceRunner(ClassicComputers.Vic20Id);
+        var request = new EmulatorRunRequest(_root.FullName, "a.prg", Profile(ClassicComputers.Vic20Ram8K));
+
+        var executable = runner.Locate(_root.FullName, name => name == "VICE_HOME" ? _root.FullName : null);
+
+        Assert.Equal(xvic, executable);
+        Assert.Equal(["-default", "-memory", "8k", "-autostart", "a.prg"], runner.CreateLaunch(executable!, request).Arguments);
+    }
+
+    [Fact]
+    public void DirectVic20WordProcessorCreationRequiresThe32KBProfile()
+    {
+        var platform = DesignerPlatforms.For(ClassicComputers.Vic20Id);
+        foreach (var profileId in new[] { ClassicComputers.Vic20Unexpanded, ClassicComputers.Vic20Ram3K, ClassicComputers.Vic20Ram8K })
+        {
+            Assert.Throws<ArgumentException>("profile", () =>
+                platform.CreateProject(WordProcessorTemplate.TemplateId, "Writer", Profile(profileId)));
+        }
+
+        var output = platform.CreateProject(WordProcessorTemplate.TemplateId, "Writer", Profile(ClassicComputers.Vic20Ram32K));
+        Assert.Contains("#define WP_CAPACITY 4000", output.SourceFiles["wp_config.h"], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AltirraAndFuseRunTheirPrograms()
     {
         var atari = EmulatorRunners.For(Profile("atari-800xl"))!;

@@ -1015,7 +1015,9 @@ windows say that no feedback address is configured.
 
 For DOS games using the shared VGA index colours, `DosGraphicsSource` seeds `palette.cmspal` from the DAC
 levels of the original RGB table. Both VGA backends include the exported `dos_palette.h` in the same position
-as that table and still load the first 16 DAC entries. Saving that palette regenerates the included header.
+as that table and still load the first 16 DAC entries. **Export .cmspal** records the full exported palette as the
+workspace's saved document and uses the same header export path as other editor saves. Art undo and redo
+restore the corresponding project palette edits.
 During DOS source generation, an older backend with the stock table gains the include when a palette is added.
 A backend with the include gets the stock table in the header when the palette is absent. Workshop tile and
 sprite exports and Cellar Chase art preserve their logical indices with the VGA palette header in use.
@@ -1397,7 +1399,8 @@ comment delimiters and line breaks in names escaped. The two Boolean fields are 
 `.cments` files load and save unchanged.
 
 The Game Boy module shows Entities for Cellar Chase when the project has `maze.cments` and the engine includes the
-route header. When the asset is absent, refreshing the generated `maze_routes.h` produces two hunting-only ghosts.
+route header. Editor visibility and route export share the same include check, which accepts optional whitespace
+around the directive tokens. When the asset is absent, refreshing the generated `maze_routes.h` produces two hunting-only ghosts.
 The Game Boy exporter uses its comment near the top of the route header to identify its generated file before replacing it.
 
 `retro_route.h` is the routing, for any C game: a breadth-first search from the target over a byte grid, spread over

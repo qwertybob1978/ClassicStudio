@@ -1188,7 +1188,9 @@ dataset before saving. Use palette import and export commands to exchange `.cmsp
 New DOS VGA editions of games such as Cellar Chase, Bellroot Caravan, Watershed Strategy, Flip Fields and
 Sunset Circuit start with their
 original 16 colours in `assets/palettes/palette.cmspal`. Edit the entries in **Palette** and save the workspace
-to regenerate `src/dos_palette.h`. The build also refreshes this header from the saved colours. This works
+to regenerate `src/dos_palette.h`. To use a 16-colour DAC palette, place it at `assets/palette.dac`,
+choose **Import native**, then **Export .cmspal**. Export saves the imported colours and refreshes the header.
+Choose **Save Project** to save the updated sprite artwork as well. This works
 in VGA 320 x 200 and 640 x 480. In Cellar Chase, the artwork also has a seventeenth swatch for transparency.
 It stays with the sprite dataset. In VGA workshop games, changing a swatch changes the displayed colour of
 tiles and sprites that use that index. CGA and Hercules use their hardware colours.

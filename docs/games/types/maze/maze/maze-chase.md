@@ -23,7 +23,9 @@ then **Build & Run**.
 ![Cellar Chase, ghosts fleeing](../../../../../tutorial/games/maze/maze/maze-chase/host/cellar-chase_2.png)
 
 On DOS VGA, edit the 16 hardware colours in **Palette** and choose **Save art** to update `src/dos_palette.h`.
-The last swatch in the sprite dataset is the transparency key.
+To use a different 16-colour palette, place it at `assets/palette.dac`. Choose **Import native**, then
+**Export .cmspal** to save the colours and refresh the same header. **Save Project** then saves the sprite artwork. The last swatch in the sprite dataset
+is the transparency key.
 
 ## Ghost routes
 
