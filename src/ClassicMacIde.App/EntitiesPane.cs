@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -47,6 +48,11 @@ internal sealed class EntitiesPane : IEditorPane
     private readonly ToggleButton _play;
     private readonly DispatcherTimer _timer;
     private bool _updating;
+    private readonly ComboBox _patrolBox = new() { MinWidth = 100, Margin = new Thickness(4), DisplayMemberPath = nameof(PatrolRoute.Name) };
+    private readonly ComboBox _patrolPathBox = new() { MinWidth = 120, Margin = new Thickness(4), DisplayMemberPath = nameof(EntityPath.Name) };
+    private readonly CheckBox _chase = new() { Content = "Chase the player", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 0) };
+    private readonly CheckBox _autoRoute = new() { Content = "Autoroute around walls", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 0) };
+    private readonly TextBox _sight = new() { Width = 56, Margin = new Thickness(4) };
 
     public EntitiesPane(IEditorHost host)
     {
@@ -152,9 +158,32 @@ internal sealed class EntitiesPane : IEditorPane
         timeline.Children.Add(_timeline);
         timeline.Children.Add(_play);
 
+        var patrols = new WrapPanel { Margin = new Thickness(4, 0, 4, 0) };
+        foreach (UIElement element in new UIElement[]
+        {
+            Label("Patrol"), _patrolBox,
+            Make("New patrol", (_, _) => NewPatrol()),
+            Make("Delete patrol", (_, _) => { if (_patrolBox.SelectedItem is PatrolRoute p) { _document.Patrols.Remove(p); RefreshEntityEditor(_canvas.SelectedPath); ScrubEntities((int)_timeline.Value); } }),
+            Label("Path"), _patrolPathBox, _chase, Label("Sight range (0 = anywhere)"), _sight, _autoRoute,
+        })
+        {
+            patrols.Children.Add(element);
+        }
+
+        _chase.ToolTip = "The entity leaves its path to pursue the player while the player is within the sight range.";
+        _autoRoute.ToolTip = "Find the way around walls between two path points instead of walking straight.";
+        _patrolBox.SelectionChanged += (_, _) => { if (!_updating) { SyncPatrolControls(); } };
+        _patrolPathBox.SelectionChanged += (_, _) => EditPatrol(p => { if (_patrolPathBox.SelectedItem is EntityPath path) { p.Path = path.Name; } });
+        _chase.Click += (_, _) => EditPatrol(p => p.Chase = _chase.IsChecked == true);
+        _autoRoute.Click += (_, _) => EditPatrol(p => p.AutoRoute = _autoRoute.IsChecked == true);
+        _sight.LostKeyboardFocus += (_, _) => EditSight();
+        _sight.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) { EditSight(); } };
+
         var layout = new DockPanel();
         DockPanel.SetDock(toolbar, Dock.Top);
         layout.Children.Add(toolbar);
+        DockPanel.SetDock(patrols, Dock.Top);
+        layout.Children.Add(patrols);
         DockPanel.SetDock(timeline, Dock.Bottom);
         layout.Children.Add(timeline);
         DockPanel.SetDock(side, Dock.Right);
@@ -168,6 +197,66 @@ internal sealed class EntitiesPane : IEditorPane
 
         Tab = new TabItem { Header = "Entities", Content = layout };
         LoadEntityDocument(_document);
+    }
+
+    private static TextBlock Label(string text) => new() { Text = text, Margin = new Thickness(4), VerticalAlignment = VerticalAlignment.Center };
+
+    private void NewPatrol()
+    {
+        if (_document.Types.FirstOrDefault() is not { } type || (_canvas.SelectedPath ?? _document.Paths.FirstOrDefault()) is not { } path)
+        {
+            _status.Text = "Add an entity type and a path first.";
+            return;
+        }
+
+        var patrol = new PatrolRoute { Name = NextEntityName("patrol", _document.Patrols.Select(p => p.Name)), Type = type.Name, Path = path.Name };
+        _document.Patrols.Add(patrol);
+        RefreshEntityEditor(_canvas.SelectedPath);
+        _patrolBox.SelectedItem = patrol;
+        ScrubEntities((int)_timeline.Value);
+    }
+
+    private void SyncPatrolControls()
+    {
+        var wasUpdating = _updating;
+        _updating = true;
+        var patrol = _patrolBox.SelectedItem as PatrolRoute;
+        _patrolPathBox.IsEnabled = _chase.IsEnabled = _autoRoute.IsEnabled = _sight.IsEnabled = patrol is not null;
+        _patrolPathBox.SelectedItem = patrol is null ? null : _document.FindPath(patrol.Path);
+        _chase.IsChecked = patrol?.Chase ?? false;
+        _autoRoute.IsChecked = patrol?.AutoRoute ?? false;
+        _sight.Text = patrol?.VisionRange.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+        _updating = wasUpdating;
+    }
+
+    private void EditPatrol(Action<PatrolRoute> edit)
+    {
+        if (!_updating && _patrolBox.SelectedItem is PatrolRoute patrol)
+        {
+            edit(patrol);
+            PathEdited();
+        }
+    }
+
+    private void EditSight()
+    {
+        if (_updating || _patrolBox.SelectedItem is not PatrolRoute patrol)
+        {
+            return;
+        }
+
+        if (double.TryParse(_sight.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var range) && range >= 0 && double.IsFinite(range))
+        {
+            if (range != patrol.VisionRange)
+            {
+                EditPatrol(p => p.VisionRange = range);
+            }
+        }
+        else
+        {
+            _status.Text = "The sight range is a number of pixels, 0 or more.";
+            SyncPatrolControls();
+        }
     }
 
     private static string NextEntityName(string stem, IEnumerable<string> existing)
@@ -199,6 +288,13 @@ internal sealed class EntitiesPane : IEditorPane
         _pathBox.DisplayMemberPath = "Name";
         _pathBox.SelectedItem = selected;
         _canvas.SelectedPath = selected;
+        var patrol = Math.Max(0, _patrolBox.SelectedIndex);
+        _patrolBox.ItemsSource = null;
+        _patrolBox.ItemsSource = _document.Patrols;
+        _patrolBox.SelectedIndex = Math.Min(patrol, _document.Patrols.Count - 1);
+        _patrolPathBox.ItemsSource = null;
+        _patrolPathBox.ItemsSource = _document.Paths;
+        SyncPatrolControls();
         _jsonBox.Text = _document.ToJson();
         _updating = false;
         _canvas.InvalidateMeasure();

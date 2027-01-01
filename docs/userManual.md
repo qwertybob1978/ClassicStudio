@@ -1192,6 +1192,21 @@ the tables for the machine's tick rate (50 Hz PAL or 60 Hz NTSC).
 Monster and enemy types, paths, spawn waves, boss phases and patrols for a level. Click on the canvas to add path
 points, scrub or play the simulation on the timeline, and export the tables (`assets/entities/*.cments`).
 
+A patrol joins an entity type to a path. To set one up without editing the JSON, choose it in the **Patrol** row (or
+press **New patrol**), then choose its **Path** and tick **Chase the player** and **Autoroute around walls**. **Sight
+range** is the distance in level pixels at which chasing starts; 0 means at any distance. Press Enter to apply it.
+The preview on the canvas shows entities walking their paths straight; chasing and autorouting happen in the game.
+
+In **Cellar Chase** these patrols drive the ghosts:
+
+1. Open `assets/entities/maze.cments`.
+2. Click **Click adds points** and click the floor to add points; drag a point to move it, right-click to remove it.
+   A cell is 8 x 8 pixels, and the drawing is 216 x 136 pixels, the size of the maze.
+3. Choose patrol `red1` (the pink ghost, the first in the list) or `blue1` (the cyan one, the second), its path and
+   its settings.
+4. Save the project, then **Build & Run**. A point in a wall of the first cellar stops the save with a message that
+   names it.
+
 ### Map strategy
 
 Hex or province maps for the strategy game. Opening a `.cmhex` file, choosing **New** or **Sample** makes that map

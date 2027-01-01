@@ -1351,6 +1351,19 @@ Cellar Chase reads `maze_rows` from `maze_level.h` and draws templates from `maz
 existing map and art slots. The workspace asset is `assets/levels/maze.cmlevel` and the art comes from
 `assets/sprites/maze.cmsprites`. Other games keep their existing engine contracts.
 
+Cellar Chase's ghosts also read `maze_routes.h`, which `MazeRouteExporter` makes from `assets/entities/maze.cments`
+whenever the level headers are refreshed (New Project, workspace Save, before a build), but only for a
+`maze_engine.h` that includes it, so older projects keep their behaviour. The first patrol drives ghost A, the second
+ghost B; `PatrolRoute.Chase`, `AutoRoute` and `VisionRange` become flags and a sight range, path points become cells
+and `PathPoint.Wait` a pause in frames. The same routes serve all three mazes: a point in a wall of the first is an
+error, in a later one the nearest floor cell is used and a comment in the header says so. The two Boolean fields are
+written only when true, so older `.cments` files load and save unchanged.
+
+`retro_route.h` is the routing, for any C game: a breadth-first search from the target over a byte grid, spread over
+frames, that stores one visited bit and a 2-bit way back per cell in buffers the caller owns (3 bits per cell plus a
+queue of 16-bit cell numbers, no heap). `MazeRouteTests` compiles it and the engine with the host gcc. `retro_route_straight` is the wall-ignoring walk. Directions are 0 up, 1
+right, 2 down, 3 left. Cellar Chase holds one field per ghost (173 bytes for 27 x 17) and a shared 64-entry queue.
+
 The shared art dataset keeps tiles as sprite frames and optionally adds a `tile` record with a display name, group
 and flags. Sprite names remain stable keys for engine exports and animation references. Older datasets infer a tile
 set from frames of common dimensions and colour count. The editor remaps the art indices in loaded levels on tile

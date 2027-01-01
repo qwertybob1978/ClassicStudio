@@ -322,7 +322,7 @@ internal static class PortableGameTemplate
                 WatershedId => ["watershed_main.c", "strategy_engine.h", "watershed.cmhex"],
                 TouchlineId => ["touchline_main.c", "football_engine.h", "touchline.cmdata"],
                 DepotId => ["depot_main.c", "depot_engine.h", "depot.cmdata"],
-                "cellar-chase" => ["maze_main.c", "maze_engine.h"],
+                "cellar-chase" => ["maze_main.c", "maze_engine.h", "retro_route.h"],
                 ArcadeBaseId => ["arcade_main.c", "arcade_engine.h", "arcade.cmdata", "arcade.cments"],
                 LedgeBaseId => ["ledge_main.c", "ledge_engine.h", "ledge.cmdata"],
                 CanyonBaseId => ["canyon_main.c", "canyon_engine.h", "canyon.cmdata", "canyon.cments"],
@@ -575,6 +575,12 @@ internal static class PortableGameTemplate
             // The Atari and Spectrum games have none from the starter either.
             if (name.EndsWith(".cmsound", StringComparison.Ordinal) && (ClassicGameAssets.Handles(PlatformOfBackend(backend, hardwareId)) || PlatformOfBackend(backend) == MegaDrive.Id)) continue;
             sources[name] = content;
+        }
+        if (baseId == "cellar-chase")
+        {
+            sources[MazeRouteExporter.HeaderName] = MazeRouteExporter.ToHeader(
+                Assets.EntityDocument.FromJson(sources["maze.cments"]),
+                new[] { "maze", "maze2", "maze3" }.Select(name => LevelDocument.FromJson(sources[name + ".cmlevel"])).ToArray());
         }
 
         SourceRetroPlatform.Find(classic)?.PortableGame?.AddFiles(sources, baseId);

@@ -152,6 +152,15 @@ public sealed class PatrolRoute
     public double VisionRange { get; set; } = 64;
     /// <summary>Half the cone's opening angle in degrees.</summary>
     public double VisionHalfAngle { get; set; } = 30;
+    /// <summary>
+    /// The entity leaves its path to pursue the player while the player is within <see cref="VisionRange"/> pixels
+    /// (0 = at any distance). Used by Cellar Chase.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Chase { get; set; }
+    /// <summary>The way between two path points goes around walls instead of straight. Used by Cellar Chase.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AutoRoute { get; set; }
 }
 
 /// <summary>An entity/wave/path/AI data set for one level; stored as versioned JSON (.cments).</summary>

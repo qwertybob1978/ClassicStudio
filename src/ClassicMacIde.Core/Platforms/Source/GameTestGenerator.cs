@@ -144,7 +144,10 @@ public static class GameTestGenerator
         if (EditorGameScripts.Keys(game.Id, ending.Id, sources) is { } editorKeys)
             return (GameTestStep.FromKeyScript(editorKeys), "engine play-through");
 
-        return GameScriptCatalog.Find(game.Id, ending.Id) is { } keys ? (GameTestStep.FromKeyScript(keys), "engine play-through") : (null, string.Empty);
+        // Cellar Chase's ghosts of older projects have no patrol routes, so they are beaten by another way.
+        var script = game.Id == "cellar-chase" && ending.Id == "win" && !sources.ContainsKey(MazeRouteExporter.HeaderName)
+            ? "win-hunting" : ending.Id;
+        return GameScriptCatalog.Find(game.Id, script) is { } keys ? (GameTestStep.FromKeyScript(keys), "engine play-through") : (null, string.Empty);
     }
 
     private static IEnumerable<GameTestAssertion> ExtraAssertions(string game, GameEnding ending)

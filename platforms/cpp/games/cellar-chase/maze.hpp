@@ -104,6 +104,9 @@ class Maze
     void keeper_step();
     void spread_visit(unsigned char *steps, int cx, int cy, unsigned char distance);
     void spread_step();
+    bool ghost_hunts(int index) const;
+    void route_advance(int index);
+    signed char ghost_patrol(int index, unsigned char cx, unsigned char cy);
     void ghost_step(int index);
     void collide();
 
@@ -133,6 +136,12 @@ class Maze
     unsigned char steps_ready_;
     unsigned char steps_shown_;
     unsigned char spreading_;
+    /* Patrols (maze_routes.h): the point each ghost walks to and the direction along an open route. The search
+     * fields of retro_route.h are in maze.cpp. */
+    unsigned char route_target_[GHOSTS];
+    unsigned char route_back_[GHOSTS];
+    unsigned char route_built_[GHOSTS];
+    unsigned char route_spreading_;
 };
 
 } // namespace maze

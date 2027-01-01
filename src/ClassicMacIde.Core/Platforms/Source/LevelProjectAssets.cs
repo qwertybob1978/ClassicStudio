@@ -16,6 +16,7 @@ public static class LevelProjectAssets
         var paths = new[] { Path.Combine(assets, "levels"), assets, source }.Where(Directory.Exists)
             .SelectMany(folder => Directory.EnumerateFiles(folder, "*" + LevelDocument.FileExtension))
             .DistinctBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase);
+        var mazes = new Dictionary<string, LevelDocument>(StringComparer.Ordinal);
         foreach (var path in paths)
         {
             var level = LevelDocument.Load(path);
@@ -23,6 +24,7 @@ public static class LevelProjectAssets
             var header = maze ? MazeLevelHeader(level, platform) : LevelExporters.ToC(level, platform).Header;
             if (!headers.TryAdd(level.Name + "_level.h", header))
                 throw new InvalidDataException($"Duplicate level name '{level.Name}'.");
+            if (maze) mazes[level.Name] = level;
             if (level.Name == "maze" && maze && File.Exists(Path.Combine(source, "maze_gfx.h")) &&
                 File.ReadAllText(Path.Combine(source, "maze_gfx.h")).Contains("\"maze_art.h\"", StringComparison.Ordinal))
             {
@@ -30,6 +32,15 @@ public static class LevelProjectAssets
                     ?? throw new InvalidDataException("Missing the Cellar Chase sprite dataset.");
                 headers["maze_art.h"] = MazeArtHeader(level, SpriteDataset.FromJson(File.ReadAllText(sprites)));
             }
+        }
+        // Engines of older projects have no routes: they keep the ghosts they were made with.
+        var engine = Path.Combine(source, "maze_engine.h");
+        if (mazes.ContainsKey("maze") && File.ReadAllText(engine).Contains("\"" + MazeRouteExporter.HeaderName + "\"", StringComparison.Ordinal))
+        {
+            var entities = GameWorkspace.FindData(project, sourceFolder, "maze" + EntityDocument.FileExtension);
+            headers[MazeRouteExporter.HeaderName] = MazeRouteExporter.ToHeader(
+                entities is null ? null : EntityDocument.Load(entities),
+                new[] { "maze", "maze2", "maze3" }.Select(name => mazes.GetValueOrDefault(name) ?? mazes["maze"]).ToArray());
         }
         return headers;
     }

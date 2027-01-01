@@ -9,6 +9,8 @@
 #include "maze_level.h"
 #include "maze2_level.h"
 #include "maze3_level.h"
+#include "maze_routes.h" /* the patrol routes and ghost settings of the Entities editor (maze.cments) */
+#include "retro_route.h"
 
 #define MAZE_W MAZE_LEVEL_WIDTH
 #define MAZE_H MAZE_LEVEL_HEIGHT
@@ -49,6 +51,16 @@ static unsigned char maze_steps[2][MAZE_W * MAZE_H];
 static unsigned short maze_queue[MAZE_QUEUE];
 static unsigned char queue_head, queue_tail, steps_ready, steps_shown, spreading;
 
+/* Patrols: a ghost with a route walks from point to point until it hunts the keeper. With autorouting it finds its
+ * way around the walls, in a field of its own spread like the keeper's; the fields share one queue, one at a time. */
+#define MAZE_NO_FIELD 255
+static unsigned char route_field[MAZE_ROUTE_GHOSTS][RETRO_ROUTE_FIELD_BYTES(MAZE_W * MAZE_H)];
+static unsigned short route_queue[MAZE_QUEUE];
+static RetroRoute route_search[MAZE_ROUTE_GHOSTS];
+static RetroRouteMap route_map;
+static unsigned char route_target[MAZE_GHOSTS], route_back[MAZE_GHOSTS], route_built[MAZE_GHOSTS];
+static unsigned char route_spreading = MAZE_NO_FIELD;
+
 static unsigned char maze_random(void)
 {
     maze_seed = maze_seed * 1103515245ul + 12345ul;
@@ -68,6 +80,7 @@ static void maze_place(void)
         ghost_actor[i].x = start_x[i + 1]; ghost_actor[i].y = start_y[i + 1]; ghost_actor[i].dir = -1;
         ghost_pause[i] = (unsigned char)(i * (30 - maze_level * 10));
     }
+    for (i = 0; i < MAZE_GHOSTS; ++i) route_target[i] = route_back[i] = 0;
     want = -1;
     fright = 0;
     ready = MAZE_READY_FRAMES;
@@ -96,6 +109,17 @@ static void maze_load(void)
             if (c == 'B') { start_x[2] = (short)(x * MAZE_CELL); start_y[2] = (short)(y * MAZE_CELL); }
         }
     }
+    route_map.cells = maze_cells;
+    route_map.width = MAZE_W;
+    route_map.height = MAZE_H;
+    route_map.wall = MAZE_WALL_CELL;
+    for (x = 0; x < MAZE_ROUTE_GHOSTS; ++x) {
+        route_search[x].field = route_field[x];
+        route_search[x].queue = route_queue;
+        route_search[x].size = MAZE_QUEUE;
+        route_built[x] = MAZE_NO_FIELD; /* the walls changed */
+    }
+    route_spreading = MAZE_NO_FIELD;
     maze_place();
 }
 
@@ -177,6 +201,59 @@ static void spread_step(void)
     }
 }
 
+/* Whether the ghost goes after the keeper now: it has no route, or it chases and the keeper is near enough. */
+static int ghost_hunts(unsigned char index)
+{
+    const MazeRoute *route = &maze_routes[index];
+    long dx, dy;
+    if (!route->count) return 1;
+    if (!(route->flags & MAZE_ROUTE_CHASE)) return 0;
+    if (!route->sight) return 1;
+    dx = ghost_actor[index].x - keeper_actor.x;
+    dy = ghost_actor[index].y - keeper_actor.y;
+    return dx * dx + dy * dy <= (long)route->sight * (long)route->sight;
+}
+
+/* The point after the one just reached: around a closed route, to and fro on an open one. */
+static void route_advance(unsigned char index)
+{
+    const MazeRoute *route = &maze_routes[index];
+    unsigned char at = route_target[index];
+    if (route->flags & MAZE_ROUTE_CLOSED) at = (unsigned char)(at + 1 < route->count ? at + 1 : 0);
+    else if (route->count > 1) {
+        if (route_back[index] ? at == 0 : at + 1 >= route->count) route_back[index] ^= 1;
+        at = (unsigned char)(route_back[index] ? at - 1 : at + 1);
+    }
+    route_target[index] = at;
+}
+
+/* The direction of a patrolling ghost at a cell, or -1 to stay this frame (arriving, waiting or still searching). */
+static signed char ghost_patrol(unsigned char index, unsigned char cx, unsigned char cy)
+{
+    const MazeRoute *route = &maze_routes[index];
+    const MazeWaypoint *point = &maze_waypoints[maze_level][route->first + route_target[index]];
+    unsigned char d;
+    if (cx == point->x && cy == point->y) {
+        ghost_pause[index] = point->wait;
+        route_advance(index);
+        if (ghost_pause[index]) return -1;
+        point = &maze_waypoints[maze_level][route->first + route_target[index]];
+    }
+    /* Straight on, also out of a wall that a straight walk had led into. */
+    if (!(route->flags & MAZE_ROUTE_AUTO) || !maze_free(cx, cy)) {
+        d = retro_route_straight(cx, cy, point->x, point->y);
+        return d == RETRO_ROUTE_HERE ? -1 : (signed char)d;
+    }
+    if (route_built[index] != route_target[index]) {
+        if (route_spreading != MAZE_NO_FIELD) return -1;
+        retro_route_begin(&route_search[index], &route_map, point->x, point->y);
+        route_built[index] = route_target[index];
+        route_spreading = index;
+    }
+    d = retro_route_next(&route_search[index], &route_map, cx, cy);
+    return d < 4 ? (signed char)d : -1;
+}
+
 static void ghost_step(unsigned char index)
 {
     MazeActor *ghost = &ghost_actor[index];
@@ -188,6 +265,15 @@ static void ghost_step(unsigned char index)
     if (aligned(ghost)) {
         cx = ghost->x / MAZE_CELL;
         cy = ghost->y / MAZE_CELL;
+        /* A ghost inside a wall (a straight walk) cannot hunt or flee from there: it walks on to its point. */
+        if (maze_routes[index].count && (!maze_free(cx, cy) || (!fright && !ghost_hunts(index)))) {
+            ghost->dir = ghost_patrol(index, (unsigned char)cx, (unsigned char)cy);
+            if (ghost->dir >= 0) {
+                ghost->x += step_x[ghost->dir];
+                ghost->y += step_y[ghost->dir];
+            }
+            return;
+        }
         for (d = 0; d < 4; ++d) {
             nx = cx + step_x[d];
             ny = cy + step_y[d];
@@ -243,6 +329,8 @@ static void maze_tick(void)
     keeper_step();
     keeper_step();
     spread_step();
+    if (route_spreading != MAZE_NO_FIELD && retro_route_spread(&route_search[route_spreading], &route_map, MAZE_SPREAD))
+        route_spreading = MAZE_NO_FIELD;
     for (i = 0; i < MAZE_GHOSTS; ++i) ghost_step(i);
     maze_collide();
     if (fright) --fright;
