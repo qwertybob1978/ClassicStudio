@@ -1119,6 +1119,7 @@ read those legacy maps. Use **Import .tiles.json** or **Export .tiles.json** to 
 
 Double-click a `.cmmap` file (the Level Generator writes them) to open that map. Painting or **Clear map** marks the
 Tiles tab with an asterisk, and saving the project writes the map back to its file.
+Tiles drawn in a project that has no tile art yet are saved to a new tiles asset under `assets/`.
 
 ### Tile matrix and test view
 
@@ -1163,8 +1164,9 @@ key), and the mark goes away when the project is saved.
 ### Palette
 
 On machines with programmable colours, select an entry and edit its RGB channels. Sprites and Tiles preview the
-same palette immediately. Save the project to store it in the sprite dataset. Use palette import and export commands
-to exchange `.cmspal` and native palette files.
+same palette immediately. Save the project to store it in the sprite dataset. If the project has a `.cmspal` with the
+same number of colours, Save also writes the edited colour into it, so that the build reads it. Use palette import and
+export commands to exchange `.cmspal` and native palette files.
 Opening a palette whose colours the artwork already has changes nothing. One with other colours replaces the
 artwork's palette and marks the art tabs with an asterisk until the project is saved.
 
@@ -1833,7 +1835,7 @@ Each real-time game opens the editors that fit it (Window > Editors changes that
 | Orbit Pinball (scrolling pinball) | yes | yes | yes | no | art; the whole table (`rows` tile map, `segs`, `bumpers`, `lanes`, `flippers`, tuning, scores, bonus) in Data; sound effects and tune in Sound |
 
 Edit a table in the Data editor, save, and **Build and Run**: the table is exported to `<game>_data.h` and the game reads
-it. The Entities editor opens a starter file (`assets/entities/*.cments`) with the game's monster or enemy types and
+it. Pictures drawn in Sprites are written to the game's art header when you save. The Entities editor opens a starter file (`assets/entities/*.cments`) with the game's monster or enemy types and
 waves, which you can extend as a design aid. Each game has a manual under `docs/games/types/` with its controls.
 
 ### Comet Courier step by step

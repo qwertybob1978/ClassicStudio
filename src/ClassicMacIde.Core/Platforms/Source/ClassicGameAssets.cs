@@ -214,6 +214,36 @@ public static partial class ClassicGameAssets
         return problems;
     }
 
+    /// <summary>The games whose art, tables and rules are kept in sprite datasets named after them.</summary>
+    private static readonly string[] ArtStems =
+        ["depot", "touchline", "harbor", "watershed", "maze", "arcade", "ledge", "canyon", "crypt", "comet", "race", "pinball", "flip", "twentyone", "reels"];
+
+    /// <summary>
+    /// Rewrites the art headers of the sprite datasets just saved on a machine that shows the art as drawn (DOS, Amiga, ...);
+    /// <see cref="Refresh"/> does it, with the art reduced and checked, on the machines that need that.
+    /// </summary>
+    public static IReadOnlyList<string> RefreshSavedArt(string projectDirectory, string sourceFolder, string platformId,
+        IEnumerable<string> savedAssets)
+    {
+        var source = Path.Combine(projectDirectory, sourceFolder);
+        if (Handles(platformId) || platformId == MegaDrive.Id || !File.Exists(Path.Combine(source, "retro_gfx.h"))) return [];
+        var written = new List<string>();
+        foreach (var saved in savedAssets.Where(path => path.EndsWith(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase)))
+        {
+            var stem = Path.GetFileNameWithoutExtension(saved);
+            if (!ArtStems.Contains(stem) || GameWorkspace.FindData(projectDirectory, sourceFolder, stem + SpriteDataset.FileExtension) is not { } art)
+                continue;
+            WriteArtHeader(stem, SpriteDataset.FromJson(File.ReadAllText(art)),
+                name => File.Exists(Path.Combine(source, name)) ? File.ReadAllText(Path.Combine(source, name)) : null,
+                (name, text) =>
+                {
+                    if (MacProjectSourceWriter.WriteIfChanged(Path.Combine(source, name), text)) written.Add(name);
+                });
+        }
+
+        return written;
+    }
+
     [GeneratedRegex("\\{\\s*\"[^\"]{8}\"(?:\\s*,\\s*\"[^\"]{8}\"){7}\\s*\\}")]
     private static partial Regex ArtRows();
 

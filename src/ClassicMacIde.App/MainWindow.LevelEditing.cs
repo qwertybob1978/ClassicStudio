@@ -455,6 +455,7 @@ public partial class MainWindow
         ClassicMacIde.Core.Platforms.Source.SplitScreenProject.Refresh(project, ProjectSourceFolder);
         // Atari 8-bit, Spectrum and VIC-20: art, tables, rules, map, sound and track; art outside the machine's limits is reported.
         ClassicMacIde.Core.Platforms.Source.ClassicGameAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
+        ClassicMacIde.Core.Platforms.Source.ClassicGameAssets.RefreshSavedArt(project, ProjectSourceFolder, _platform.Id, modified);
         ClassicMacIde.Core.Platforms.Source.PlainDataHeaders.Refresh(project, ProjectSourceFolder, modified);
     }
 }
