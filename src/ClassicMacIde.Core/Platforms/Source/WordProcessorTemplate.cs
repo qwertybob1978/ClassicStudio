@@ -28,8 +28,8 @@ public static class WordProcessorTemplate
 
     /// <summary>The platforms that have the example.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "zx-spectrum", "vic20", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
-        SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, "zx-spectrum")),
+        ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "zx-spectrum", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
+        SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore)),
         id => id);
 
     /// <summary>The wizard entries for a platform (empty when the hardware cannot run the example).</summary>
@@ -69,8 +69,7 @@ public static class WordProcessorTemplate
         "mac" or "amiga" => canBuild,
         "dos-x86" => true,
         "c64u" => true,
-        // Only the 32 KB cartridge leaves room for the program (about 15 KB) and a document.
-        "vic20" => hardwareId == ClassicComputers.Vic20Ram32K,
+        _ when SourceRetroPlatform.Find(platformId)?.Examples?.OffersWordProcessor is { } offers => offers(hardwareId),
         "c64" => hardwareId == "c64-pal" || hardwareId.EndsWith("-text", StringComparison.Ordinal) ||
                  C128Native.IsNative(hardwareId),
         Msx.Id => Msx.IsDisk(hardwareId),
@@ -92,7 +91,6 @@ public static class WordProcessorTemplate
         "c64" => "A petwin PETSCII word processor: menu bar, toolbar buttons, colour styles and a status line. " +
                  "The 80-column C128 profile shows a wider page and more statistics.",
         "zx-spectrum" => "A 32-column word processor for the ZX Spectrum: word wrap, mark, copy and paste, find and replace, styles, alignment and word count; documents are saved to tape.",
-        "vic20" => "A 22-column word processor for a VIC-20 with the 32 KB RAM cartridge: word wrap, mark, copy and paste, find and replace and word count.",
         "apple2" => "An 80-column word processor for the enhanced IIe: MouseText menu bar and toolbar, dropdown menus and " +
                     "Open-Apple shortcuts.",
         Msx.Id => "A WordStar-style word processor on the 40-column MSX screen, saving to the MSX-DOS disk.",
@@ -211,11 +209,6 @@ public static class WordProcessorTemplate
             case var _ when SourceRetroPlatform.Find(platformId)?.Examples is { } examples:
                 examples.AddWordProcessor(files, profile.Id);
                 break;
-            case "vic20" when profile.Id == ClassicComputers.Vic20Ram32K:
-                SmallScreen(files, "ss_term_cc65.c");
-                // Document bytes; each also has a style byte. The limits are what is left of each machine's RAM.
-                files["wp_config.h"] = Config("#define WP_CAPACITY 4000");
-                break;
             case "zx-spectrum":
                 SmallScreen(files, "ss_term_zx.c");
                 files["zx_tape.c"] = Read("zx_tape.c");
@@ -279,7 +272,6 @@ public static class WordProcessorTemplate
         "c64" => "c64-pal",
         "apple2" => "apple-iie",
         "zx-spectrum" => ClassicComputers.Spectrum48,
-        "vic20" => ClassicComputers.Vic20Ram32K,
         Msx.Id => Msx.Msx2Disk,
         RetroMachines.OsborneId => RetroMachines.OsborneSingle,
         _ => "c128-cpm",

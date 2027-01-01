@@ -14,7 +14,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 291;
+    private const int PlatformIdComparisons = 285;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -201,6 +201,14 @@ public class ArchitectureTests
                 path == "src/ClassicMacIde.Core/Platforms/Emulators/ClassicComputerRunners.cs" &&
                 expression is MemberAccessExpressionSyntax &&
                 expression.Parent is ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax { Identifier.ValueText: "PlatformId" } });
+    }
+
+    [Fact]
+    public void TheVic20IdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(["src/ClassicMacIde.Core/Platforms/Source/Vic20.cs"], static expression =>
+            IsPlatformId(expression, nameof(Vic20), Vic20.Id) ||
+            IsPlatformId(expression, nameof(ClassicComputers), ClassicComputers.Vic20Id, nameof(ClassicComputers.Vic20Id)));
     }
 
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>

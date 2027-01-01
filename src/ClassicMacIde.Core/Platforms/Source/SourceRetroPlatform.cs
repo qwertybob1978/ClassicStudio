@@ -149,6 +149,12 @@ public class SourceRetroPlatform : IDesignerPlatform
 
     internal virtual ApplicationExamples? Examples => null;
 
+    /// <summary>The module's VICE program, whose runner is listed before the runner it names.</summary>
+    internal virtual (ViceMachine Value, string? Before)? Vice => null;
+
+    /// <summary>Gets a screenshot of the module whose file name does not follow the usual pattern.</summary>
+    public virtual string? Screenshot(string templateSlug) => null;
+
     /// <summary>Gets the project the IDE smoke test creates and builds for the module, when it has one of its own.</summary>
     public virtual (string ProfileId, string TemplateId, string File)? SmokeSample => null;
 
@@ -377,7 +383,6 @@ public class SourceRetroPlatform : IDesignerPlatform
                 "amiga" => "retro_game_amiga.c",
                 "atari-st" => "retro_game_atarist.c",
                 "zx-spectrum" => "retro_game_spectrum.c",
-                "vic20" => "retro_game_vic20.c",
                 AcornComputers.ArchimedesId or AcornComputers.RiscPcId => "retro_game_riscos.c",
                 Msx.Id => "retro_game_msx.c",
                 _ => RetroMachines.Find(Id)?.TextBackend,

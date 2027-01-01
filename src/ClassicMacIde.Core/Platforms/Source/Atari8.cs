@@ -112,14 +112,14 @@ internal static class Atari8
         internal override CodeAssistTraits CodeAssist { get; } = new(Cc65: true, Petwin: true);
 
         internal override DiskSupport Disk { get; } = new(
-            ProjectDiskImage.Atari, ".xex", static (_, data) => AtariDisk.Create(data),
+            ProjectDiskImage.Atari, ".xex", static (_, _, _, data) => AtariDisk.Create(data),
             "Boot the computer with the `.atr` in drive 1 and BASIC disabled, or load the `.xex` in an emulator.");
 
         internal override ApplicationExamples Examples { get; } = new(
-            "A working spreadsheet for the Atari 40-column screen: VisiCalc-style commands and a text bar chart. Fixed-point numbers, 12 x 40 cells (800XL, 130XE) or 10 x 30 (Atari 800).",
-            "ss_term_cc65.c",
             "A 40-column word processor for the Atari 8-bit: word wrap, mark, copy and paste, find and replace, styles, alignment and word count.",
-            ClassicComputers.Atari800XL, AddWordProcessor);
+            ClassicComputers.Atari800XL, ClassicComputers.SpectrumId, AddWordProcessor,
+            SpreadsheetDescription: "A working spreadsheet for the Atari 40-column screen: VisiCalc-style commands and a text bar chart. Fixed-point numbers, 12 x 40 cells (800XL, 130XE) or 10 x 30 (Atari 800).",
+            SpreadsheetTerminal: "ss_term_cc65.c");
 
         internal override Func<string, string?> TemplatePreview => static template => template switch
         {

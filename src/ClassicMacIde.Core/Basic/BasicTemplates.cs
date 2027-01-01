@@ -40,7 +40,7 @@ public static class BasicTemplates
         }
 
         // The window library does not fit in the memory of these two.
-        if (platformId is "bbc" or "vic20") templates.RemoveAll(template => template.Id == WindowId);
+        if (platformId == "bbc" || Platforms.Source.SourceRetroPlatform.Find(platformId)?.BasicTarget?.WindowTemplate == false) templates.RemoveAll(template => template.Id == WindowId);
         // The DOS build script of C projects builds the FreeRTOS GUI, so the console program is for the other platforms.
         if (platformId != "dos-x86")
         {

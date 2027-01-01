@@ -44,7 +44,7 @@ public static class SpreadsheetApp
     };
 
     public static bool AppliesTo(string platformId) =>
-        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples is not null ||
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples?.SpreadsheetTerminal is not null ||
         PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "apple2" or "cpm-z80" or "zx-spectrum" or "atari-st" or "msx" or "archimedes";
 
     /// <summary>The editable source files of the template for a platform, by project-relative name inside the source folder.</summary>
@@ -64,7 +64,7 @@ public static class SpreadsheetApp
             "msx" => TextFiles("ss_term_msx.c"),
             RetroMachines.Trs80Id => [.. TextFiles("ss_term_trs80.c"), ("ss_trs80_file.c", "ss_trs80_file.c")],
             _ when RetroMachines.Find(platformId) is { SpreadsheetTerminal: { } terminal } => TextFiles(terminal),
-            _ when SourceRetroPlatform.Find(platformId)?.Examples is { } examples => TextFiles(examples.SpreadsheetTerminal),
+            _ when SourceRetroPlatform.Find(platformId)?.Examples?.SpreadsheetTerminal is { } terminal => TextFiles(terminal),
             _ => throw new ArgumentException($"There is no spreadsheet for '{platformId}'.", nameof(platformId)),
         };
         var result = new Dictionary<string, string>();

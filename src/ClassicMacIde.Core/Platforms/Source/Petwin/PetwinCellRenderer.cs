@@ -59,12 +59,9 @@ public static class PetwinPalette
     public static IReadOnlyList<int> For(string platformId) => platformId switch
     {
         ClassicComputers.SpectrumId => [.. ZxMap.Select(SpectrumColour)],
-        ClassicComputers.Vic20Id => [.. VicMap.Select(colour => Vic20[colour])],
         _ => SourceRetroPlatform.Find(platformId)?.SmallComputer?.PetwinColours() ?? Vic,
     };
 
-    private static readonly int[] Vic20 = [0x000000, 0xFFFFFF, 0xB62F2F, 0x80F0FF, 0xA040E0, 0x60F090, 0x6535F5, 0xF8F870];
-    private static readonly int[] VicMap = [0, 1, 2, 3, 4, 5, 6, 7, 7, 2, 2, 0, 6, 5, 6, 1];
     private static readonly int[] ZxMap = [0, 15, 2, 5, 3, 4, 1, 14, 6, 2, 10, 1, 1, 12, 9, 7];
 
     /// <summary>A Spectrum colour: bit 0 blue, bit 1 red, bit 2 green, plus 8 for BRIGHT.</summary>

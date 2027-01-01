@@ -308,7 +308,6 @@ internal static class SmokeTest
                 ("apple2", "apple-iie", "spreadsheet", "main.c"),
                 ("cpm-z80", "c128-cpm", "spreadsheet", "main.c"),
                 ("zx-spectrum", "zx-48k", "text-screen", "main.c"),
-                ("vic20", "vic20-unexpanded", "text-screen", "main.c"),
                 ("atari-st", "atari-st-color", "tos-program", "main.c"),
                 ("pet", "pet-4032", "text-screen", "main.c"),
                 ("plus4", "plus4-pal", "depot-shift", "main.c"),

@@ -46,7 +46,6 @@ public static class WorkshopGameAssets
             "retro_game_cpm.c" or "retro_game_mcc65.c" or "retro_game_z88dk.c" or "retro_game_bbc.c" or "retro_game_cpc.c" or
                 "retro_game_trs80.c" or "retro_game_sorcerer.c" or "retro_game_osborne.c" => "cpm-z80",
             "retro_game_spectrum.c" => "zx-spectrum",
-            "retro_game_vic20.c" => "vic20",
             "retro_game_riscos.c" => AcornComputers.ArchimedesId,
             "retro_game_msx.c" => "msx",
             _ => "mac",

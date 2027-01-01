@@ -418,10 +418,12 @@ public static class EmulatorRunners
 {
     public static IReadOnlyList<IEmulatorRunner> All { get; } = Source.SourceRetroPlatform.IncludeModuleEntries<IEmulatorRunner>(
     [new Box86Runner(), new DosboxXRunner(), new PcemRunner(), new ViceRunner("c64"), new ViceRunner(PlatformFamily.UltimateId), new ViceRunner("c128"), new AppleWinRunner(), new WinUaeRunner(),
-        new ViceRunner(Source.ClassicComputers.Vic20Id), new AltirraRunner(), new FuseRunner(), new HatariRunner(), new ArcEmRunner(), new RpcEmuRunner(), new OpenMsxRunner(), MesenRunner.CreateShared(), new SameBoyRunner(), new BlastEmRunner(),
+        new AltirraRunner(), new FuseRunner(), new HatariRunner(), new ArcEmRunner(), new RpcEmuRunner(), new OpenMsxRunner(), MesenRunner.CreateShared(), new SameBoyRunner(), new BlastEmRunner(),
         .. Source.RetroMachines.All.Select(machine => new MachineRunner(machine))
-    ], Source.SourceRetroPlatform.RegisteredEntries(platform => platform.RetroArch)
-        .Select(entry => ((IEmulatorRunner)new RetroArchRunner(entry.Value), entry.Before)), runner => runner.Id);
+    ], Source.SourceRetroPlatform.RegisteredEntries(platform => platform.Vice)
+        .Select(entry => ((IEmulatorRunner)new ViceRunner(entry.Value), entry.Before)).Concat(
+        Source.SourceRetroPlatform.RegisteredEntries(platform => platform.RetroArch)
+            .Select(entry => ((IEmulatorRunner)new RetroArchRunner(entry.Value), entry.Before))), runner => runner.Id);
 
     public static IEmulatorRunner? For(TargetProfile profile) => All.FirstOrDefault(runner => runner.Supports(profile));
 }
@@ -431,10 +433,16 @@ public sealed class ViceRunner : IEmulatorRunner
 {
     private readonly string _platformId;
 
+    private readonly ViceMachine? _machine;
+
     public ViceRunner(string platformId = "c64")
     {
         _platformId = platformId;
     }
+
+    /// <summary>A runner of another machine of the family: its VICE program and how it is started.</summary>
+    internal ViceRunner(ViceMachine machine)
+        : this(machine.PlatformId) => _machine = machine;
 
     public string Id => "vice";
 
@@ -442,10 +450,9 @@ public sealed class ViceRunner : IEmulatorRunner
 
     public string PlatformId => _platformId;
 
-    private string ExecutableName => _platformId switch
+    private string ExecutableName => _machine?.Executable ?? _platformId switch
     {
         "c128" => "x128.exe",
-        Source.ClassicComputers.Vic20Id => "xvic.exe",
         _ => "x64sc.exe",
     };
 
@@ -475,9 +482,9 @@ public sealed class ViceRunner : IEmulatorRunner
 
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request)
     {
-        if (_platformId == Source.ClassicComputers.Vic20Id)
+        if (_machine is not null)
         {
-            return new(executable, ["-default", "-memory", Source.ClassicComputers.ViceMemory(request.Profile.Id), "-autostart", request.ProgramPath], request.ProjectDirectory);
+            return new(executable, _machine.Arguments(request.Profile.Id, request.ProgramPath), request.ProjectDirectory);
         }
 
         if (_platformId == "c128" && request.ProgramPath.EndsWith(".d71", StringComparison.OrdinalIgnoreCase))

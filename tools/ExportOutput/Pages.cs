@@ -38,7 +38,7 @@ internal static class Pages
         "mac" => "Insert the disk in a Macintosh or emulator that has started from your own System disk, and open the application.",
         "dos-x86" => "The `.img` is a data floppy. Write it to a disk, or in DOSBox: `imgmount a <file>.img -t floppy`, `a:`, then run the `.EXE`.",
         "amiga" => "A bootable disk: insert the `.adf` as DF0: and reset.",
-        "c64" or "c64u" or "vic20" or "pet" or "plus4" => files.Any(f => f.EndsWith(".crt"))
+        "c64" or "c64u" or "pet" or "plus4" => files.Any(f => f.EndsWith(".crt"))
             ? "Attach the `.crt` cartridge, or `LOAD\"*\",8,1` from the `.d64` and `RUN`."
             : "`LOAD\"*\",8,1` from the `.d64` and `RUN`, or start the `.prg` in an emulator.",
         "apple2" => "The `.po` is a ProDOS data disk without ProDOS (Apple's system is not redistributed). Boot your own ProDOS with BASIC.SYSTEM, " +
@@ -65,6 +65,8 @@ internal static class Pages
     {
         var images = Path.Combine(repository, "docs", "images");
         if (TemplatePreviews.Find(platform, template, [images]) is { } preview) return preview;
+        if ((RetroPlatformCatalog.FindBuiltIn(platform) as SourceRetroPlatform)?.Screenshot(slug) is { } screenshot &&
+            File.Exists(Path.Combine(images, screenshot))) return Path.Combine(images, screenshot);
         var prefix = platform switch
         {
             "zx-spectrum" => "zx",
@@ -83,7 +85,6 @@ internal static class Pages
                 (_, ClassicMacIde.Core.Platforms.Source.MegaDriveSgdk.TemplateId) => "platforms/megadrive-sgdk.png",
                 ("c64" or "c64u", "gfxwin-form") => "gfxwin-c64-form.png",
                 ("trs80", "text-screen") => "platforms/trs80-text-program.png",
-                ("vic20", "text-screen") => "platforms/vic20-unexpanded.png",
                 ("archimedes" or "riscpc", "wimp-music") => "apps/riscos-tune-deck.png",
                 ("archimedes" or "riscpc", "wimp-retrolink") => "apps/riscos-retrolink.png",
                 _ => "none",

@@ -33,7 +33,6 @@ public static class PetwinCodeGenerator
         return profile.PlatformId switch
         {
             ClassicComputers.SpectrumId => 32,
-            ClassicComputers.Vic20Id => 22,
             _ => SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.Columns ?? (profile.ScreenWidth >= 640 ? 80 : 40),
         };
     }
@@ -45,7 +44,6 @@ public static class PetwinCodeGenerator
         return profile.PlatformId switch
         {
             ClassicComputers.SpectrumId => 24,
-            ClassicComputers.Vic20Id => 23,
             _ => SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.Rows ?? 25,
         };
     }

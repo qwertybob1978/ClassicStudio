@@ -75,7 +75,7 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         "mac" => Macintosh,
         "dos-x86" or "dos-desktop" => Dos,
         "amiga" or "amiga-desktop" => Amiga,
-        "c64" or "c64u" or "vic20" or "pet" or "plus4" => Commodore,
+        "c64" or "c64u" or "pet" or "plus4" => Commodore,
         "apple2" => Apple,
         "cpm-z80" => Cpm,
         "osborne1" => Osborne,
@@ -116,7 +116,7 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
                 : Path.Combine(output, "FRTOSGUI.EXE"),
             "amiga" => Path.Combine(output, name),
             "amiga-desktop" => Path.Combine(output, name + ".adf"),
-            "c64" or "c64u" or "vic20" or "pet" or "plus4" => Path.Combine(output, name + ".prg"),
+            "c64" or "c64u" or "pet" or "plus4" => Path.Combine(output, name + ".prg"),
             "apple2" => Path.Combine(output, name + ".po"),
             "bbc" => Path.Combine(output, name + ".bin"),
             // The build writes the complete bootable disk.
@@ -194,17 +194,17 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         }
 
         var name = SourceBuildPlan.ProgramNameFor(Path.GetFileNameWithoutExtension(compiledPath)).ToUpperInvariant();
-        var label = platformId is "c64" or "c64u" or "vic20" or "pet" or "plus4" ? diskLabel ?? CommodoreDiskLabel.DefaultFor(name) : null;
+        var label = platformId is "c64" or "c64u" or "pet" or "plus4" || ModuleDisk(platformId)?.Labelled == true ? diskLabel ?? CommodoreDiskLabel.DefaultFor(name) : null;
         var image = platformId switch
         {
-            _ when ModuleDisk(platformId) is { } disk => disk.Create(name, data),
+            _ when ModuleDisk(platformId) is { } disk => disk.Create(medium, label, name, data),
             "dos-x86" or "dos-desktop" => Fat12Floppy.Create("CLASSICSTUD", DosFiles(compiledPath, data, medium.Size),
                 medium == Dos360 ? Fat12Geometry.K360 :
                 medium == Dos720 ? Fat12Geometry.K720 :
                 medium == Dos1200 ? Fat12Geometry.K1200 : Fat12Geometry.K1440),
             "amiga-desktop" => data,           // the build already wrote the bootable floppy
             "amiga" => AmigaBootMedia.CreateBootDisk("ClassicStudio", AmigaFiles(compiledPath, data, medium.Size)),
-            "c64" or "c64u" or "vic20" or "pet" or "plus4" => CommodoreFloppy.Create(medium, label!, name, data),
+            "c64" or "c64u" or "pet" or "plus4" => CommodoreFloppy.Create(medium, label!, name, data),
             "bbc" => DfsDisk.CreateBootDisk(name, data, Source.BbcRuntime.LoadAddress),
             "zx-spectrum" => Plus3Disk.Create(data),
             "cpm-z80" => Cpm1581DataDisk.Build([(name[..Math.Min(name.Length, 8)] + ".COM", data)]),

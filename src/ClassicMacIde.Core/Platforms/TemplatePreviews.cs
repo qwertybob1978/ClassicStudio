@@ -32,7 +32,6 @@ public static class TemplatePreviews
             ["amiga"] = "apps/word-processor-amiga-1200.png",
             ["dos-x86"] = "apps/word-processor-dos-hercules.png",
             ["zx-spectrum"] = "apps/word-processor-zx-spectrum.png",
-            ["vic20"] = "apps/word-processor-vic20.png",
             ["atari-st"] = "apps/word-processor-atari-st.png",
             ["riscpc"] = "platforms/riscpc-word-processor.png",
             ["archimedes"] = "platforms/riscpc-word-processor.png",
@@ -59,7 +58,6 @@ public static class TemplatePreviews
             ["c64"] = "gfxwin-c64-dialog.png",
             ["c64u"] = "gfxwin-c64-dialog.png",
             ["zx-spectrum"] = "apps/petwin-form-zx-spectrum.png",
-            ["vic20"] = "apps/petwin-form-vic20.png",
         },
         ["lvgl-form"] = new() { ["mac"] = "mac-lvgl-form.png" },
     };

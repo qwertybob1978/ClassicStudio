@@ -18,19 +18,26 @@ internal sealed record SmallComputer(
 
 /// <summary>The RetroBASIC target of a module. <paramref name="Before"/> keeps its place in the lists of targets.</summary>
 internal sealed record BasicTargetSupport(
-    string Backend, string[] Names, string[] Capabilities, string DisplayName, string? Before);
+    string Backend, string[] Names, string[] Capabilities, string DisplayName, string? Before,
+    bool WindowTemplate = true, Func<string?, string?>? Unsupported = null);
 
 /// <summary>What the code assistance knows about the module's compiler.</summary>
 internal sealed record CodeAssistTraits(bool Cc65 = false, bool Petwin = false);
 
 /// <summary>The floppy a module's built program is put on.</summary>
 internal sealed record DiskSupport(
-    FloppyMedium Medium, string ProgramExtension, Func<string, byte[], byte[]> Create, string RunInstructions);
+    FloppyMedium Medium, string ProgramExtension,
+    Func<FloppyMedium, CommodoreDiskLabel?, string, byte[], byte[]> Create, string RunInstructions, bool Labelled = false);
 
-/// <summary>The application examples (spreadsheet and word processor) of a module.</summary>
+/// <summary>
+/// The application examples of a module: a word processor, and a spreadsheet when it names a terminal layer.
+/// <paramref name="ListedBefore"/> keeps the module's place in the list of word processor platforms.
+/// </summary>
 internal sealed record ApplicationExamples(
-    string SpreadsheetDescription,
-    string SpreadsheetTerminal,
     string WordProcessorDescription,
     string DefaultProfileId,
-    Action<Dictionary<string, string>, string> AddWordProcessor);
+    string ListedBefore,
+    Action<Dictionary<string, string>, string> AddWordProcessor,
+    string? SpreadsheetDescription = null,
+    string? SpreadsheetTerminal = null,
+    Func<string, bool>? OffersWordProcessor = null);

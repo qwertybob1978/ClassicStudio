@@ -61,7 +61,6 @@ public static class BasicTargets
         ["apple2"] = new("apple", ["apple2", "apple"], [Sound, Files]),
         ["cpm-z80"] = new("cpm", ["cpm-z80", "cpm"], [Sound, Files]),
         ["zx-spectrum"] = new("spectrum", ["zx-spectrum", "spectrum"], [Color, Sound, Timer]),
-        ["vic20"] = new("cbm", ["vic20", "vic"], [Color, Timer, Files]),
         ["msx"] = new("msx", ["msx"], [Sound, Timer]),
         ["pet"] = new("cbm", ["pet"], [Timer, Files]),
         ["plus4"] = new("cbm", ["plus4"], [Color, Timer, Files]),
@@ -117,9 +116,7 @@ public static class BasicTargets
                 UnsupportedPlatforms.GetValueOrDefault(platformId, $"RetroBASIC does not know the platform '{platformId}'.");
         }
 
-        return profileId is ClassicComputers.Vic20Unexpanded or ClassicComputers.Vic20Ram3K
-            ? "RetroBASIC needs a VIC-20 with at least 8 KB of extra memory: choose an 8 KB or 32 KB profile."
-            : null;
+        return SourceRetroPlatform.Find(platformId)?.BasicTarget?.Unsupported?.Invoke(profileId);
     }
 
     /// <summary>The target of a supported platform and profile; see <see cref="Unsupported"/>.</summary>
@@ -161,7 +158,6 @@ public static class BasicTargets
         ["apple2"] = "Apple II",
         ["cpm-z80"] = "CP/M",
         ["zx-spectrum"] = "ZX Spectrum",
-        ["vic20"] = "VIC-20",
         ["msx"] = "MSX",
         ["pet"] = "Commodore PET",
         ["plus4"] = "Plus/4 and C16",

@@ -113,8 +113,7 @@ public sealed record SourceBuildPlan(
                 break;
 
             case Source.ClassicComputers.SpectrumId:
-            case Source.ClassicComputers.Vic20Id:
-                program = Source.ClassicComputers.PlanBuild(platformId, profileId, name, sources, projectDirectory, repositoryRoot, environment, files, steps, missing);
+                program = Source.ClassicComputers.PlanBuild(profileId, name, sources, projectDirectory, repositoryRoot, environment, steps, missing);
                 break;
 
             case Source.AtariSt.Id:

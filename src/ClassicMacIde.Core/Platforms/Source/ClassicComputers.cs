@@ -14,8 +14,6 @@ namespace ClassicMacIde.Core.Platforms.Source;
 public static partial class ClassicComputers
 {
     public const string SpectrumId = "zx-spectrum";
-    public const string Vic20Id = "vic20";
-
     public const string Atari800XL = "atari-800xl";
     public const string Atari800 = "atari-800";
     public const string Spectrum48 = "zx-48k";
@@ -34,8 +32,8 @@ public static partial class ClassicComputers
     public static bool SupportsForms(string profileId) =>
         profileId is Atari800XL or Atari800 or Spectrum48 or Spectrum128 or Vic20Ram32K;
 
-    /// <summary>True for the small home computers: the modules that say so, the Spectrum and the VIC-20.</summary>
-    public static bool Includes(string? platformId) => platformId is SpectrumId or Vic20Id ||
+    /// <summary>True for the small home computers: the modules that say so, and the Spectrum.</summary>
+    public static bool Includes(string? platformId) => platformId == SpectrumId ||
         SourceRetroPlatform.Find(platformId)?.SmallComputer is not null;
 
     /// <summary>The editors whose documents the games of a machine with graphics compile (ClassicGameAssets).</summary>
@@ -79,20 +77,6 @@ public static partial class ClassicComputers
         ]),
         MacArchitecture.Z80, SpectrumMain, 32, 24);
 
-    public static SourceRetroPlatform CreateVic20() => Create(
-        Vic20Id, "Commodore VIC-20",
-        "Two puzzle games and text programs for the Commodore VIC-20 in each memory configuration, and a word processor with the 32 KB cartridge, built with cc65 into a PRG file.",
-        new RetroPlatformVersion("basic-v2", "BASIC V2", [
-            Vic(Vic20Unexpanded, "VIC-20, unexpanded (5 KB)", 5, "Loads at $1001; about 3.3 KB for code, data and stack."),
-            Vic(Vic20Ram3K, "VIC-20 + 3 KB RAM", 8, "Loads at $0401."),
-            Vic(Vic20Ram8K, "VIC-20 + 8 KB RAM", 13, "Loads at $1201; also runs with 16 KB or more."),
-            Vic(Vic20Ram32K, "VIC-20 + 32 KB RAM cartridge", 37, "Loads at $1201; program memory up to $7FFF."),
-        ]),
-        MacArchitecture.Mos6502, Vic20Main, 22, 23);
-
-    private static RetroHardwareSpec Vic(string id, string name, int ram, string notes) =>
-        Hardware(id, name, "MOS 6502 1.11 MHz (PAL)", ram, "22 x 23 text (VIC)", 176, 184, 4, "Builds with cc65 and runs in VICE (xvic). " + notes);
-
     internal static RetroHardwareSpec Hardware(
         string id, string name, string cpu, int ram, string video, int width, int height, int depth, string notes) =>
         new(id, name, cpu, ram, video, new GraphicsProfile(width, height, depth, PaletteModel.Fixed), CanBuildAndRun: true, Notes: notes);
@@ -128,10 +112,6 @@ public static partial class ClassicComputers
         return text.Length > columns ? text[..columns] : text;
     }
 
-    /// <summary>No printf and no stdio: the unexpanded VIC-20 has about 3.3 KB.</summary>
-    public static string Vic20Main(string templateId, string projectName) =>
-        templateId == Petwin.PetwinFormSupport.FormTemplateId ? FormMain(projectName) : Cc65Main(projectName, "Commodore VIC-20", 20);
-
     internal static string FormMain(string projectName) =>
         SourceTemplate.Render("small_petwin_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -153,94 +133,41 @@ public static partial class ClassicComputers
             ["SCREEN_TITLE"] = Title(projectName, 30),
         });
 
-    /// <summary>The name of xvic's <c>-memory</c> setting for a VIC-20 profile.</summary>
-    public static string ViceMemory(string profileId) => profileId switch
-    {
-        Vic20Ram3K => "3k",
-        Vic20Ram8K => "8k",
-        Vic20Ram32K => "all",
-        _ => "none",
-    };
-
-    /// <summary>
-    /// The linker configuration of the two memory sizes cc65 ships none for: +3 KB (program from $0401, screen at $1E00)
-    /// and +8 KB (program from $1201, BASIC memory ends at $4000).
-    /// </summary>
-    public static string Vic20LinkerConfig(string profileId)
-    {
-        var (start, end) = profileId == Vic20Ram3K ? (0x0401, 0x1E00) : (0x1201, 0x4000);
-        return SourceTemplate.Render("vic20_linker.cfg", new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["HEADER_ADDRESS"] = (start - 2).ToString("X4", System.Globalization.CultureInfo.InvariantCulture),
-            ["LOAD_ADDRESS"] = (start).ToString("X4", System.Globalization.CultureInfo.InvariantCulture),
-            ["PROGRAM_ADDRESS"] = (start + 12).ToString("X4", System.Globalization.CultureInfo.InvariantCulture),
-            ["PROGRAM_SIZE"] = (end - start - 12).ToString("X4", System.Globalization.CultureInfo.InvariantCulture),
-        }).ReplaceLineEndings("\n");
-    }
-
-    /// <summary>The build of one of these platforms: the steps, the program they make, and the missing tool.</summary>
+    /// <summary>The Spectrum build: the steps, the program they make, and the missing tool.</summary>
     internal static string PlanBuild(
-        string platformId, string profileId, string name, IReadOnlyList<string> sources, string projectDirectory,
-        string repositoryRoot, Func<string, string?>? environment,
-        List<BuildFile> files, List<ToolCommand> steps, List<string> missing)
+        string profileId, string name, IReadOnlyList<string> sources, string projectDirectory,
+        string repositoryRoot, Func<string, string?>? environment, List<ToolCommand> steps, List<string> missing)
     {
         var buildDirectory = Path.Combine(projectDirectory, "build");
         var baseName = Path.Combine(buildDirectory, name.ToLowerInvariant());
-
-        if (platformId == SpectrumId)
+        var tape = baseName + ".tap";
+        var graphicsBuild = sources.Any(source => Path.GetFileName(source) == "retro_gfx_spectrum.c");
+        if (Z88dkToolchain.Locate(repositoryRoot, environment) is { } z88dk)
         {
-            var tape = baseName + ".tap";
-            var graphicsBuild = sources.Any(source => Path.GetFileName(source) == "retro_gfx_spectrum.c");
-            if (Z88dkToolchain.Locate(repositoryRoot, environment) is { } z88dk)
+            // -create-app turns the binary into <name>.tap: a BASIC loader followed by the code.
+            // Games: code from 24576 (not the default 32768) with the stack at the top of memory, 8 KB more for the program.
+            var game = sources.Any(source => Path.GetFileName(source) is "retro_gfx_spectrum.c" or "retro_game_spectrum.c");
+            var compile = z88dk.CreateBuild("zx", sources, baseName + ".bin", projectDirectory, graphicsBuild);
+            string[] options = [];
+            if (game)
             {
-                // -create-app turns the binary into <name>.tap: a BASIC loader followed by the code.
-                // Games: code from 24576 (not the default 32768) with the stack at the top of memory, 8 KB more for the program.
-                var game = sources.Any(source => Path.GetFileName(source) is "retro_gfx_spectrum.c" or "retro_game_spectrum.c");
-                var compile = z88dk.CreateBuild("zx", sources, baseName + ".bin", projectDirectory, graphicsBuild);
-                string[] options = [];
-                if (game)
-                {
-                    options = ["-zorg=24576", "-pragma-define:REGISTER_SP=65535", "-lndos"];
-                    if (profileId == Spectrum128) options = [.. options, "-DRETRO_SPEC_128"];
-                }
-
-                // The spreadsheet and word processor need more than the 32 KB above $8000 too: they load at $6000 and
-                // keep the stack below the user-defined graphics.
-                string[] memory = sources.Any(source => Path.GetFileName(source) == "zx_tape.c")
-                    ? ["-zorg=24576", "-pragma-define:REGISTER_SP=65368"]
-                    : [];
-                steps.Add(compile with { Arguments = [compile.Arguments[0], .. options, .. compile.Arguments.Skip(1), .. memory, "-create-app"] });
-            }
-            else
-            {
-                missing.Add("Z88DK (extract it to .local-tools/z88dk or set Z88DK_HOME)");
+                options = ["-zorg=24576", "-pragma-define:REGISTER_SP=65535", "-lndos"];
+                if (profileId == Spectrum128) options = [.. options, "-DRETRO_SPEC_128"];
             }
 
-            return tape;
+            // The spreadsheet and word processor need more than the 32 KB above $8000 too: they load at $6000 and
+            // keep the stack below the user-defined graphics.
+            string[] memory = sources.Any(source => Path.GetFileName(source) == "zx_tape.c")
+                ? ["-zorg=24576", "-pragma-define:REGISTER_SP=65368"]
+                : [];
+            steps.Add(compile with { Arguments = [compile.Arguments[0], .. options, .. compile.Arguments.Skip(1), .. memory, "-create-app"] });
+        }
+        else
+        {
+            missing.Add("Z88DK (extract it to .local-tools/z88dk or set Z88DK_HOME)");
         }
 
-        var program = baseName + ".prg";
-        if (Cc65Toolchain.Locate(repositoryRoot, environment) is not { } cc65)
-        {
-            missing.Add("cc65 (extract it to .local-tools/cc65 or set CC65_HOME)");
-            return program;
-        }
-
-        string[] config = [];
-        if (profileId == Vic20Ram32K)
-        {
-            config = ["-C", "vic20-32k.cfg"];
-        }
-        else if (profileId is Vic20Ram3K or Vic20Ram8K)
-        {
-            var path = Path.Combine(buildDirectory, profileId + ".cfg");
-            files.Add(new BuildFile(path, Vic20LinkerConfig(profileId)));
-            config = ["-C", path];
-        }
-
-        var build = cc65.CreateBuild("vic20", sources, program, projectDirectory);
-        steps.Add(build with { Arguments = [.. build.Arguments.Take(2), .. config, .. build.Arguments.Skip(2)] });
-        return program;
+        return tape;
     }
 }
 
