@@ -16,9 +16,24 @@ public static class SavedAssetHeaders
         if (saved.Length == 0) return;
         WorkshopGameAssets.Refresh(project, sourceFolder, platformId);
         RidgefallProject.Refresh(project, sourceFolder);
-        if (saved.Any(path => DosTrackerProject.IsFontAsset(project, path)))
+        var songs = saved.Any(path => path.EndsWith(SoundProject.Extension, StringComparison.OrdinalIgnoreCase));
+        if (songs || saved.Any(path => DosTrackerProject.IsFontAsset(project, path)))
         {
             DosTrackerProject.Refresh(project, sourceFolder, platformId);
+        }
+
+        // The music programs: their song data (SID, MOD) or the .CTS songs that go on their disks.
+        if (songs)
+        {
+            SidTrackerProject.Refresh(project, sourceFolder, platformId);
+            ModTrackerProject.Refresh(project, sourceFolder, platformId);
+            DosPanelsMusic.Refresh(project, sourceFolder);
+            if (platformId == AtariSt.Id) AtariStPanelsMusic.Refresh(project, sourceFolder);
+            if (MacProjectSourceWriter.FindStandaloneBackend(Path.Combine(project, sourceFolder)) == MacDesktopApps.TuneDeckBackend)
+            {
+                var resource = Path.Combine(project, sourceFolder, MacDesktopApps.SongsResourceFile);
+                MacProjectSourceWriter.WriteIfChanged(resource, MacDesktopApps.SongsResource(Path.Combine(project, "assets", "sound")));
+            }
         }
 
         MarsProjectAssets.RefreshSaved(project, sourceFolder, saved);

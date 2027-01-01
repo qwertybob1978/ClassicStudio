@@ -1094,7 +1094,8 @@ right button. **Add frame** copies the current frame. The workspace loads game a
 ### Save and Export C
 
 **Save Project**, and the **Save** button of an editor, write the document and rewrite the headers in `src` that the
-game compiles from it. **Export C** is something else: it writes a copy for your own programs beside the document under
+game compiles from it. In the music programs, saving a song rewrites the song data or disk songs the program plays.
+**Export C** is something else: it writes a copy for your own programs beside the document under
 `assets/` (a charset, an animation or a sprite, for example). A game template does not include that copy, so you do not
 need it to change the game. To use a copy, `#include` it from your own source.
 

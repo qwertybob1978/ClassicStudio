@@ -1,6 +1,7 @@
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Sound;
 
 namespace ClassicMacIde.Core.Tests;
 
@@ -21,6 +22,36 @@ public sealed class SavedAssetHeadersTests
             SavedAssetHeaders.Refresh(folder, "src", "dos-x86", [rules]);
 
             Assert.NotEqual(before, File.ReadAllText(header));
+        });
+    }
+
+    [Theory]
+    [InlineData("c64", SidTrackerProject.TemplateId, "c64-pal", "src/song.inc")]
+    [InlineData("amiga", ModTrackerProject.TemplateId, "amiga-500", "src/song_data.h")]
+    [InlineData("dos-x86", DosTrackerProject.TemplateId, "dos-80386-vga", "src/song_data.c")]
+    [InlineData("atari-st", AtariStPanels.TemplateId, "atari-st-mono", "build")]
+    [InlineData("mac", MacDesktopApps.TuneDeckId, "mac-plus-68k", "src/songs.r")]
+    public void SavingASongReachesTheMusicProgram(string platform, string template, string profile, string output)
+    {
+        InProject(platform, template, profile, folder =>
+        {
+            var song = Directory.GetFiles(Path.Combine(folder, "assets", "sound"), "song" + SoundProject.Extension)
+                .Concat(Directory.GetFiles(Path.Combine(folder, "assets", "sound"), "*" + SoundProject.Extension)
+                    .Order(StringComparer.OrdinalIgnoreCase)).First();
+            var target = Path.Combine(folder, output);
+            // The ST songs are files on the disk; the other programs compile theirs in.
+            string Content() => output != "build" ? File.ReadAllText(target) : string.Concat(
+                Directory.GetFiles(target, "*.CTS").Order(StringComparer.Ordinal).Select(f => Convert.ToHexString(File.ReadAllBytes(f))));
+            SavedAssetHeaders.Refresh(folder, "src", platform, [song]);
+            var before = Content();
+
+            var project = SoundProject.Load(song);
+            project.Name = "Edited";
+            project.Speed = 11;
+            project.Save(song);
+            SavedAssetHeaders.Refresh(folder, "src", platform, [song]);
+
+            Assert.NotEqual(before, Content());
         });
     }
 
