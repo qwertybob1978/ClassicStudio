@@ -219,26 +219,48 @@ public static partial class ClassicGameAssets
         ["depot", "touchline", "harbor", "watershed", "maze", "arcade", "ledge", "canyon", "crypt", "comet", "race", "pinball", "flip", "twentyone", "reels"];
 
     /// <summary>
-    /// Rewrites the art headers of the sprite datasets just saved on a machine that shows the art as drawn (DOS, Amiga, ...);
-    /// <see cref="Refresh"/> does it, with the art reduced and checked, on the machines that need that.
+    /// Rewrites the headers made from the documents just saved (art, rules, map and sound) on a machine that shows the art
+    /// as drawn (DOS, Amiga, ...); <see cref="Refresh"/> does it, with the art reduced and checked, on the machines that
+    /// need that.
     /// </summary>
-    public static IReadOnlyList<string> RefreshSavedArt(string projectDirectory, string sourceFolder, string platformId,
+    public static IReadOnlyList<string> RefreshSaved(string projectDirectory, string sourceFolder, string platformId,
         IEnumerable<string> savedAssets)
     {
         var source = Path.Combine(projectDirectory, sourceFolder);
-        if (Handles(platformId) || platformId == MegaDrive.Id || !File.Exists(Path.Combine(source, "retro_gfx.h"))) return [];
+        if (Handles(platformId) || platformId == MegaDrive.Id) return [];
+        bool Has(string name) => File.Exists(Path.Combine(source, name));
+        string? Read(string name) => Has(name) ? File.ReadAllText(Path.Combine(source, name)) : null;
         var written = new List<string>();
-        foreach (var saved in savedAssets.Where(path => path.EndsWith(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase)))
+        void Write(string name, string text)
+        {
+            if (MacProjectSourceWriter.WriteIfChanged(Path.Combine(source, name), text)) written.Add(name);
+        }
+
+        foreach (var saved in savedAssets)
         {
             var stem = Path.GetFileNameWithoutExtension(saved);
-            if (!ArtStems.Contains(stem) || GameWorkspace.FindData(projectDirectory, sourceFolder, stem + SpriteDataset.FileExtension) is not { } art)
-                continue;
-            WriteArtHeader(stem, SpriteDataset.FromJson(File.ReadAllText(art)),
-                name => File.Exists(Path.Combine(source, name)) ? File.ReadAllText(Path.Combine(source, name)) : null,
-                (name, text) =>
-                {
-                    if (MacProjectSourceWriter.WriteIfChanged(Path.Combine(source, name), text)) written.Add(name);
-                });
+            var extension = Path.GetExtension(saved).ToLowerInvariant();
+            if (GameWorkspace.FindData(projectDirectory, sourceFolder, stem + extension) is not { } path) continue;
+            if (extension == SpriteDataset.FileExtension && ArtStems.Contains(stem) && Has("retro_gfx.h"))
+                WriteArtHeader(stem, SpriteDataset.FromJson(File.ReadAllText(path)), Read, Write);
+            else if (extension == ".cmrules" && stem is "flip" or "twentyone" && Has(stem + "_rules.h"))
+                Write(stem + "_rules.h", RulesPack.FromJson(File.ReadAllText(path)).ToC("mac"));
+            else if (extension == ".cmhex" && stem == "watershed" && Has("watershed_map.h"))
+                Write("watershed_map.h", HexMapExporters.ToC(HexMap.FromJson(File.ReadAllText(path)), "mac"));
+            else if (extension == ".cmsound" && Has(GameSoundExporter.FileName) && !Has("expedition_data.h") &&
+                GameSoundLibrary.Games.Any(game => GameSoundLibrary.Stem(game) == stem))
+            {
+                // A silent edition keeps the header without data it was made with.
+                var backends = Directory.EnumerateFiles(source, "retro_gfx_*.c").ToArray();
+                if (backends.Any(file => File.ReadAllText(file).Contains("#define RETRO_NO_SOUND 1", StringComparison.Ordinal))) continue;
+                var project = SoundProject.FromJson(File.ReadAllText(path));
+                EditorAssetExport.RequireValid(GameSoundExporter.Problems(project));
+                var header = GameSoundExporter.Header(project);
+                Write(GameSoundExporter.FileName, header);
+                // The backend must agree with the header about the multi-voice (full music) edition.
+                foreach (var file in backends)
+                    Write(Path.GetFileName(file), GameSoundExporter.ApplyBackendPrefix(File.ReadAllText(file), header));
+            }
         }
 
         return written;

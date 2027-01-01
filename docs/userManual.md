@@ -1835,7 +1835,8 @@ Each real-time game opens the editors that fit it (Window > Editors changes that
 | Orbit Pinball (scrolling pinball) | yes | yes | yes | no | art; the whole table (`rows` tile map, `segs`, `bumpers`, `lanes`, `flippers`, tuning, scores, bonus) in Data; sound effects and tune in Sound |
 
 Edit a table in the Data editor, save, and **Build and Run**: the table is exported to `<game>_data.h` and the game reads
-it. Pictures drawn in Sprites are written to the game's art header when you save. The Entities editor opens a starter file (`assets/entities/*.cments`) with the game's monster or enemy types and
+it. When you save, pictures drawn in Sprites, and changes made in Rules, Map strategy and Sound, are written to the
+game's headers in `src`. The Entities editor opens a starter file (`assets/entities/*.cments`) with the game's monster or enemy types and
 waves, which you can extend as a design aid. Each game has a manual under `docs/games/types/` with its controls.
 
 ### Comet Courier step by step
