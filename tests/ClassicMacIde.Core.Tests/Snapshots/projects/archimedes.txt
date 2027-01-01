@@ -73,8 +73,8 @@ cpp-portable-puzzle+win a4a67f4fe73552d5 arc-a3000,arc-a440
 cpp-spreadsheet 9ac5fbc0732272b4 arc-a3000,arc-a440
 cpp-starfall-guard+gfx 4bdac53f098639d0 arc-a3000,arc-a440
 cpp-starfall-guard+gfx+win 662d5db713b3c0e1 arc-a3000,arc-a440
-cpp-sunset-circuit+gfx ff06adc739d9c1b3 arc-a3000,arc-a440
-cpp-sunset-circuit+gfx+win 6fd6d0848cef326f arc-a3000,arc-a440
+cpp-sunset-circuit+gfx 5697ea69839ab4f1 arc-a3000,arc-a440
+cpp-sunset-circuit+gfx+win 2903cf34a395555b arc-a3000,arc-a440
 cpp-torchlight-crypt+gfx 0825c7a110cf9ffa arc-a3000,arc-a440
 cpp-torchlight-crypt+gfx+win c39352a0cfec626c arc-a3000,arc-a440
 cpp-touchline-football 637fb05c94e558c2 arc-a3000,arc-a440
@@ -162,9 +162,9 @@ spreadsheet+win 880f647766334992 arc-a3000,arc-a440
 starfall-guard+gfx 20ab9183f8155b99 arc-a3000,arc-a440
 starfall-guard+gfx 713de19ff68a1644 arc-a440-vga
 starfall-guard+gfx+win 840cc104d626faf6 arc-a3000,arc-a440
-sunset-circuit+gfx e425ef27325534f0 arc-a440-vga
-sunset-circuit+gfx f59c5372fbaf9776 arc-a3000,arc-a440
-sunset-circuit+gfx+win 6b62d28803be83bd arc-a3000,arc-a440
+sunset-circuit+gfx 7c7191611f2fc46d arc-a3000,arc-a440
+sunset-circuit+gfx 92230c6cd4cb8319 arc-a440-vga
+sunset-circuit+gfx+win ca4528bcf6a5355c arc-a3000,arc-a440
 text-screen d4e1f048c5b35b82 arc-a3000,arc-a440
 torchlight-crypt+gfx 2b2983b32caa73d2 arc-a440-vga
 torchlight-crypt+gfx b52831347bfdca90 arc-a3000,arc-a440

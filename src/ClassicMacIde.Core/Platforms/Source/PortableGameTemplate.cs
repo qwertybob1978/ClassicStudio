@@ -572,7 +572,9 @@ internal static class PortableGameTemplate
             sources[backend] = GameSoundExporter.BackendPrefix(sids) + sources[backend];
         foreach (var (name, content) in GameStarterAssets.For(templateId))
         {
-            // The Atari and Spectrum games keep the sound document their header was made from (with all the effects).
+            // A game keeps the sound document its header was made from (with all the effects): the starter one is blank.
+            if (sources.ContainsKey(name)) continue;
+            // The Atari and Spectrum games have none from the starter either.
             if (name.EndsWith(".cmsound", StringComparison.Ordinal) && (ClassicGameAssets.Handles(PlatformOfBackend(backend, hardwareId)) || PlatformOfBackend(backend) == MegaDrive.Id)) continue;
             sources[name] = content;
         }

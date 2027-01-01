@@ -71,8 +71,8 @@ cpp-pong-duel+gfx 4aa32e9f6be6d18c mac-color-classic-68k,mac-plus-68k,mac-powerb
 cpp-portable-puzzle 53256adc6c2cdbd5 mac-color-classic-68k,mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
 cpp-starfall-guard+gfx 654f7d7f2f49cf92 mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
 cpp-starfall-guard+gfx 666cfe7062905437 mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
-cpp-sunset-circuit+gfx 710441fa5aba41b8 mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
-cpp-sunset-circuit+gfx ff4978bbe311cc11 mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
+cpp-sunset-circuit+gfx 4b0223e05542a445 mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
+cpp-sunset-circuit+gfx e39c3bfdaad2ee74 mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
 cpp-thistle-raid+gfx 261cdc4080798b25 mac-color-classic-68k,mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k,mac-powerbook-165c-68k
 cpp-thistle-raid+gfx a2fb41fc22c76582 mac-plus-68k,mac-se-68k
 cpp-torchlight-crypt+gfx 27cbbb1875693f0f mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
@@ -159,8 +159,8 @@ retrolink 0712f81655ca5fb3 mac-color-classic-68k,mac-ii-16in-68k,mac-ii-68k,mac-
 spreadsheet f5b81bbcc0afeccc mac-color-classic-68k,mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
 starfall-guard+gfx 010a5bc301061fb4 mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
 starfall-guard+gfx 56696f4599288f49 mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
-sunset-circuit+gfx b0b3f3ae76bf880e mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
-sunset-circuit+gfx ce7ad051da81f078 mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
+sunset-circuit+gfx 0588b6a52492ea3e mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
+sunset-circuit+gfx 5e27ba33948e3bfc mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
 thistle-raid+gfx 8e085e0faa18fa65 mac-plus-68k,mac-se-68k
 thistle-raid+gfx fbcac6c9c20cb6ac mac-color-classic-68k,mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k,mac-powerbook-165c-68k
 timer 106dc19c7f71e41a mac-color-classic-68k

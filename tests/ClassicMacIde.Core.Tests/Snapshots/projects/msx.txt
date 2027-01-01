@@ -30,7 +30,7 @@ pong-duel+gfx f7bbb841e332d977 msx1,msx1-disk,msx2,msx2-disk
 portable-puzzle 1c84f6049d88c84a msx1,msx1-disk,msx2,msx2-disk
 spreadsheet 90c3e7597b1ac7b3 msx1-disk,msx2-disk
 starfall-guard+gfx af1b0d05196fd87b msx1,msx1-disk,msx2,msx2-disk
-sunset-circuit+gfx 64c3bff050b03f5b msx1,msx1-disk,msx2,msx2-disk
+sunset-circuit+gfx 8c38b9469566fb8f msx1,msx1-disk,msx2,msx2-disk
 text-screen cb1d693d13ea5561 msx1,msx1-disk,msx2,msx2-disk
 torchlight-crypt+gfx e19b046f0aa63a82 msx1,msx1-disk,msx2,msx2-disk
 touchline-football 16b9bd6855b7de30 msx1,msx1-disk,msx2,msx2-disk

@@ -119,9 +119,9 @@ cpp-spreadsheet 8c21d545c2d13caa atari-st-color,atari-ste-color
 cpp-starfall-guard+gfx 39166fd5cacac87a atari-st-mono,atari-ste-mono
 cpp-starfall-guard+gfx 873ec49463423406 atari-st-color,atari-ste-color
 cpp-starfall-guard+gfx+win 72c39588cb44afaf atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
-cpp-sunset-circuit+gfx af9b9e25a7dac483 atari-st-mono,atari-ste-mono
-cpp-sunset-circuit+gfx b22bc0118fa6fc94 atari-st-color,atari-ste-color
-cpp-sunset-circuit+gfx+win 3234cf0539511edc atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
+cpp-sunset-circuit+gfx 1e120e14001312d3 atari-st-color,atari-ste-color
+cpp-sunset-circuit+gfx 229d6ed52f628af4 atari-st-mono,atari-ste-mono
+cpp-sunset-circuit+gfx+win 27ac18b71e7d181d atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
 cpp-thistle-raid+gfx 3aadee4d3226e00a atari-st-mono,atari-ste-mono
 cpp-thistle-raid+gfx+win 2b094c4d07f53d7a atari-st-mono,atari-ste-mono
 cpp-torchlight-crypt+gfx bf280020fa0c1e84 atari-st-color,atari-ste-color
@@ -258,9 +258,9 @@ starfall-guard+gfx 813b12b428fa7834 atari-st-mono,atari-ste-mono
 starfall-guard+gfx+win 35083e0cf45a5b9c atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
 ste-sound 254bb42fc89e63c2 atari-st-color,atari-ste-color
 ste-sound 55a78e263d0aaf94 atari-st-mono,atari-ste-mono
-sunset-circuit+gfx 7c198fe6f6b7d21b atari-st-color,atari-ste-color
-sunset-circuit+gfx a76bbde7711ef69d atari-st-mono,atari-ste-mono
-sunset-circuit+gfx+win 74efe8cd87c470a5 atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
+sunset-circuit+gfx df1d69f1557f874f atari-st-color,atari-ste-color
+sunset-circuit+gfx f95c093923a8cdcc atari-st-mono,atari-ste-mono
+sunset-circuit+gfx+win 3f7fd2e81b7b3336 atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
 thistle-raid+gfx af910212ff24d24b atari-st-mono,atari-ste-mono
 thistle-raid+gfx+win a0c5969055055e8e atari-st-mono,atari-ste-mono
 torchlight-crypt+gfx 06eee2cd92d92a5b atari-st-mono,atari-ste-mono

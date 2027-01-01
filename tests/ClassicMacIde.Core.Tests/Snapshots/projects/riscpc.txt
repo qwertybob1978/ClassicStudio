@@ -72,8 +72,8 @@ cpp-portable-puzzle c69fa3bfa50795c0 a7000,riscpc-610,riscpc-sa
 cpp-portable-puzzle+win 36c89447abd1bc9d a7000,riscpc-610,riscpc-sa
 cpp-starfall-guard+gfx a0e9d8f418d049ad a7000,riscpc-610,riscpc-sa
 cpp-starfall-guard+gfx+win de174679c88b85eb a7000,riscpc-610,riscpc-sa
-cpp-sunset-circuit+gfx 1f166b5d38deea54 a7000,riscpc-610,riscpc-sa
-cpp-sunset-circuit+gfx+win bbdceaf953beefc7 a7000,riscpc-610,riscpc-sa
+cpp-sunset-circuit+gfx 1571e5e5fb6982b3 a7000,riscpc-610,riscpc-sa
+cpp-sunset-circuit+gfx+win 1e15593f229bc1c7 a7000,riscpc-610,riscpc-sa
 cpp-torchlight-crypt+gfx c927399fb642073a a7000,riscpc-610,riscpc-sa
 cpp-torchlight-crypt+gfx+win 21e03e91506aa28a a7000,riscpc-610,riscpc-sa
 cpp-touchline-football 3f471b9fcf4de9ea a7000,riscpc-610,riscpc-sa
@@ -161,9 +161,9 @@ spreadsheet+win 4a892bff9a8ccd0e a7000,riscpc-610,riscpc-sa
 starfall-guard+gfx 72440bca9615cb17 a7000,riscpc-610,riscpc-sa
 starfall-guard+gfx 7353568f2d40f76e riscpc-hires
 starfall-guard+gfx+win 4465f7268bd6a70f a7000,riscpc-610,riscpc-sa
-sunset-circuit+gfx 8d0a7380344585ae riscpc-hires
-sunset-circuit+gfx 9cccb7a51367a7e5 a7000,riscpc-610,riscpc-sa
-sunset-circuit+gfx+win 184528c32f283020 a7000,riscpc-610,riscpc-sa
+sunset-circuit+gfx 8cf1f9cf432b11ea riscpc-hires
+sunset-circuit+gfx b1e535c50148f4c8 a7000,riscpc-610,riscpc-sa
+sunset-circuit+gfx+win 976366ddd8dab803 a7000,riscpc-610,riscpc-sa
 text-screen da871dfc9effb0e9 a7000,riscpc-610,riscpc-sa
 torchlight-crypt+gfx caf80ff62457e9bb riscpc-hires
 torchlight-crypt+gfx f7e6c3718080fe9a a7000,riscpc-610,riscpc-sa
