@@ -11,9 +11,9 @@ c-console 9db9bd686c0ba778 atari-st-color,atari-st-mono,atari-ste-color,atari-st
 canyon-strike+gfx 4ebe040ca88c4dbd atari-st-color,atari-ste-color
 canyon-strike+gfx 6d7e3c32aca249cb atari-st-mono,atari-ste-mono
 canyon-strike+gfx+win 56e8a12025d97212 atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
-cellar-chase+gfx 086f174ecf7aea8a atari-st-mono,atari-ste-mono
-cellar-chase+gfx 3e2703a7e2b86ff6 atari-st-color,atari-ste-color
-cellar-chase+gfx+win 927627067a7dfca2 atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
+cellar-chase+gfx 2631fe5afb972e5f atari-st-mono,atari-ste-mono
+cellar-chase+gfx 923f37b9a680e7ec atari-st-color,atari-ste-color
+cellar-chase+gfx+win 80d78700b97dd849 atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
 comet-courier+gfx c2a670eb71ab8614 atari-st-mono,atari-ste-mono
 comet-courier+gfx d8c303c97117c86f atari-st-color,atari-ste-color
 comet-courier+gfx+win 7f7ce15e55f1145b atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
@@ -26,9 +26,9 @@ cpp-bellroot-caravan+win 212e58b5997f271d atari-st-color,atari-st-mono,atari-ste
 cpp-canyon-strike+gfx 06f88c2e30be37a3 atari-st-mono,atari-ste-mono
 cpp-canyon-strike+gfx 7092eedb1f08e6f5 atari-st-color,atari-ste-color
 cpp-canyon-strike+gfx+win 40f58324fd570426 atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
-cpp-cellar-chase+gfx 865a2739fa698f87 atari-st-mono,atari-ste-mono
-cpp-cellar-chase+gfx c38f19f1d8cf0506 atari-st-color,atari-ste-color
-cpp-cellar-chase+gfx+win d221e1a07991cdbc atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
+cpp-cellar-chase+gfx 00b11d637bdfa05e atari-st-color,atari-ste-color
+cpp-cellar-chase+gfx bacc9254565b765b atari-st-mono,atari-ste-mono
+cpp-cellar-chase+gfx+win f115dcd82dc4d127 atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono
 cpp-comet-courier+gfx b0f7b0d77f14717e atari-st-color,atari-ste-color
 cpp-comet-courier+gfx ba629783348a05e0 atari-st-mono,atari-ste-mono
 cpp-comet-courier+gfx+win d81adf894130f632 atari-st-color,atari-st-mono,atari-ste-color,atari-ste-mono

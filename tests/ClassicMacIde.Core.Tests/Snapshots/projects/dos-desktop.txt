@@ -1,8 +1,8 @@
 desktop 55e5684472475d2a dos-desktop-386-vga,dos-desktop-8088-cga-640,dos-desktop-8088-hercules,dos-desktop-8088-vga,dos-desktop-compaq
 desktop-cpp 174187a23dcf114c dos-desktop-386-vga
 desktop-cpp 238d3117c84c8046 dos-desktop-8088-cga-640,dos-desktop-8088-hercules,dos-desktop-8088-vga,dos-desktop-compaq
-desktop-games 34788376ab55ae00 dos-desktop-8088-cga-640,dos-desktop-8088-hercules,dos-desktop-8088-vga,dos-desktop-compaq
-desktop-games 9d0c0c65d970383f dos-desktop-386-vga
+desktop-games 3ad962378c22ff89 dos-desktop-386-vga
+desktop-games de6cdf6b5b13273d dos-desktop-8088-cga-640,dos-desktop-8088-hercules,dos-desktop-8088-vga,dos-desktop-compaq
 desktop-lvgl 3a135d4193be0a82 dos-desktop-386-vga,dos-desktop-8088-cga-640,dos-desktop-8088-hercules,dos-desktop-8088-vga,dos-desktop-compaq
 desktop-music a406dd6bc0e4ad08 dos-desktop-386-vga,dos-desktop-8088-cga-640,dos-desktop-8088-hercules,dos-desktop-8088-vga,dos-desktop-compaq
-desktop-suite 20ef060128c3b4be dos-desktop-386-vga,dos-desktop-8088-cga-640,dos-desktop-8088-hercules,dos-desktop-8088-vga,dos-desktop-compaq
+desktop-suite 2cfb6a320d7d72af dos-desktop-386-vga,dos-desktop-8088-cga-640,dos-desktop-8088-hercules,dos-desktop-8088-vga,dos-desktop-compaq

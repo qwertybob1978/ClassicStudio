@@ -5,7 +5,7 @@ bellroot-caravan 1f12d7ae296672ff zx-128k,zx-48k
 bellroot-caravan+gfx c58b67a9815664bf zx-128k,zx-48k
 c-console aa944448925f3566 zx-128k,zx-48k
 canyon-strike+gfx 6b067516c205d4d3 zx-128k,zx-48k
-cellar-chase+gfx 8c3d0b3ad44270bb zx-128k,zx-48k
+cellar-chase+gfx 214f511665b8cd4d zx-128k,zx-48k
 comet-courier+gfx ec8075166979303c zx-128k,zx-48k
 crypt-delve caf457dcfd51d110 zx-128k,zx-48k
 crypt-delve+gfx 6d411b20ddee649d zx-128k,zx-48k

@@ -1,5 +1,5 @@
 canyon-strike+gfx ff24a62ce05762b5 lynx
-cellar-chase+gfx 97603eb094dc82a1 lynx
+cellar-chase+gfx b2ef17d59cc9a2f9 lynx
 comet-courier+gfx 0f6b87a10f008a6b lynx
 depot-shift+gfx a88cf2a03a4c784a lynx
 ember-ledges+gfx cebb77b6685d2bab lynx
