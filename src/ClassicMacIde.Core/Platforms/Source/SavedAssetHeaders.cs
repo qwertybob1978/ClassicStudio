@@ -1,3 +1,4 @@
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 
 namespace ClassicMacIde.Core.Platforms.Source;
@@ -14,7 +15,9 @@ public static class SavedAssetHeaders
     {
         var saved = savedAssets.ToArray();
         if (saved.Length == 0) return;
-        WorkshopGameAssets.Refresh(project, sourceFolder, platformId);
+        // The games are exported for the same platform as a build exports them (see SourceRetroPlatform).
+        var family = PlatformFamily.Base(platformId);
+        WorkshopGameAssets.Refresh(project, sourceFolder, RetroMachines.Includes(platformId) ? "cpm-z80" : family);
         RidgefallProject.Refresh(project, sourceFolder);
         var songs = saved.Any(path => path.EndsWith(SoundProject.Extension, StringComparison.OrdinalIgnoreCase));
         if (songs || saved.Any(path => DosTrackerProject.IsFontAsset(project, path)))
@@ -37,7 +40,7 @@ public static class SavedAssetHeaders
         }
 
         MarsProjectAssets.RefreshSaved(project, sourceFolder, saved);
-        LevelProjectAssets.Refresh(project, sourceFolder, platformId);
+        LevelProjectAssets.Refresh(project, sourceFolder, family);
         SplitScreenProject.Refresh(project, sourceFolder);
         // Atari 8-bit, Spectrum and VIC-20: art, tables, rules, map, sound and track; art outside the machine's limits is reported.
         ClassicGameAssets.Refresh(project, sourceFolder, platformId);

@@ -55,6 +55,25 @@ public sealed class SavedAssetHeadersTests
         });
     }
 
+    [Theory]
+    [InlineData("bbc", "floodplain-signals", "bbc-b")]
+    [InlineData("riscpc", "bellroot-caravan", "riscpc-610")]
+    [InlineData("c64u", "kiln-circuit+gfx", "c64u-u64")]
+    public void SavingExportsAWorkshopGameForTheSameMachineAsABuild(string platform, string template, string profile)
+    {
+        InProject(platform, template, profile, folder =>
+        {
+            var source = Path.Combine(folder, "src");
+            var before = Directory.GetFiles(source).ToDictionary(file => file, File.ReadAllText);
+
+            SavedAssetHeaders.Refresh(folder, "src", platform,
+                Directory.GetFiles(Path.Combine(folder, "assets"), "*", SearchOption.AllDirectories));
+
+            Assert.All(before.Where(file => Path.GetFileName(file.Key).StartsWith("expedition_", StringComparison.Ordinal)),
+                file => Assert.Equal(file.Value, File.ReadAllText(file.Key)));
+        });
+    }
+
     private static string Asset(string folder, string name) => GameWorkspace.FindData(folder, "src", name)!;
 
     private static void InProject(string platform, string template, string profile, Action<string> test)
