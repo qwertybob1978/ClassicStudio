@@ -259,7 +259,7 @@ internal static class Amiga
 
         internal override ApplicationExamples Examples { get; } = new(
             "An LVGL word processor with a colour toolbar, a styled page (two sizes, colours, underline) and a status bar.",
-            "amiga-1200", "c64", null,
+            "amiga-1200", "cpm-z80", null,
             "A working spreadsheet on a 16-colour Intuition screen: toolbar, formula bar and a coloured bar chart. 26 x 100 cells, double precision.")
         {
             RequiresBuildableHardware = true,
@@ -267,7 +267,7 @@ internal static class Amiga
             ConfigureSpreadsheet = ConfigureSpreadsheet,
         };
 
-        internal override BasicTargetSupport BasicTarget { get; } = new(Amiga.Id, [Amiga.Id], ["sound", "timer", "files"], "Amiga", "c64")
+        internal override BasicTargetSupport BasicTarget { get; } = new(Amiga.Id, [Amiga.Id], ["sound", "timer", "files"], "Amiga", "cpm-z80")
         {
             GraphicalWindowSurface = "retro_window_wb",
         };
