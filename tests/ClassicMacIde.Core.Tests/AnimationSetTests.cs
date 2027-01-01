@@ -76,6 +76,19 @@ public class AnimationSetTests
         Assert.True(AnimationEditorAvailability.IsAvailable("dos-x86"));
     }
 
+    [Theory]
+    [InlineData("amiga", 50)]
+    [InlineData("atari-st", 50)]
+    [InlineData("c64", 50)]
+    [InlineData("c64u", 50)]
+    [InlineData("msx", 50)]
+    [InlineData("archimedes", 50)]
+    [InlineData("riscpc", 50)]
+    [InlineData("mac", 60)]
+    [InlineData("dos-x86", 60)]
+    public void TheDefaultTickRateFollowsThePlatform(string platformId, int hz) =>
+        Assert.Equal(hz, AnimationEditorAvailability.DefaultHz(platformId));
+
     [Fact]
     public void EightBitExportRejectsValuesThatDoNotFit()
     {
