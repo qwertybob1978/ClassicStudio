@@ -118,6 +118,14 @@ public static class MegaDrive
             string templateId, string projectName, TargetProfile profile) =>
             templateId == MegaDriveSgdk.TemplateId ? MegaDriveSgdk.Files() : null;
 
+        internal override bool RefreshSavedSources(string projectDirectory, string sourceFolder)
+        {
+            if (!MegaDriveSgdk.IsProject(projectDirectory, sourceFolder))
+                return false;
+            MegaDriveSgdk.Refresh(projectDirectory, sourceFolder);
+            return true;
+        }
+
         protected override IReadOnlyList<string>? RefreshPlatformSources(StudioProject project, string projectDirectory) =>
             MegaDriveSgdk.IsProject(projectDirectory, SourceFolderName)
                 ? MegaDriveSgdk.Refresh(projectDirectory, SourceFolderName)

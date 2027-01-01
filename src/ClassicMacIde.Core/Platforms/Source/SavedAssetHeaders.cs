@@ -23,12 +23,6 @@ public static class SavedAssetHeaders
             return;
         }
 
-        if (platformId == MegaDrive.Id && MegaDriveSgdk.IsProject(project, sourceFolder))
-        {
-            MegaDriveSgdk.Refresh(project, sourceFolder);
-            return;
-        }
-
         // The games are exported for the same platform as a build exports them (see SourceRetroPlatform).
         var family = PlatformFamily.Base(platformId);
         WorkshopGameAssets.Refresh(project, sourceFolder, RetroMachines.Includes(platformId) ? "cpm-z80" : family);
