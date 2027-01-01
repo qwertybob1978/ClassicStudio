@@ -219,7 +219,7 @@ public static partial class ClassicGameAssets
         ["depot", "touchline", "harbor", "watershed", "maze", "arcade", "ledge", "canyon", "crypt", "comet", "race", "pinball", "flip", "twentyone", "reels"];
 
     /// <summary>
-    /// Rewrites the headers made from the documents just saved (art, rules, map and sound) on a machine that shows the art
+    /// Rewrites the headers made from the documents just saved (art, rules, map, track and sound) on a machine that shows the art
     /// as drawn (DOS, Amiga, ...); <see cref="Refresh"/> does it, with the art reduced and checked, on the machines that
     /// need that.
     /// </summary>
@@ -247,6 +247,9 @@ public static partial class ClassicGameAssets
                 Write(stem + "_rules.h", RulesPack.FromJson(File.ReadAllText(path)).ToC("mac"));
             else if (extension == ".cmhex" && stem == "watershed" && Has("watershed_map.h"))
                 Write("watershed_map.h", HexMapExporters.ToC(HexMap.FromJson(File.ReadAllText(path)), "mac"));
+            else if (extension == ".cmtrack" && stem == "race" && Has(RaceTrackExporter.HeaderName))
+                Write(RaceTrackExporter.HeaderName, RaceTrackExporter.ToHeader(TrackDocument.FromJson(File.ReadAllText(path)),
+                    Has("retro_gfx_c64.c") ? "c64" : Has("retro_gfx_apple2.c") ? "apple2" : "generic"));
             else if (extension == ".cmsound" && Has(GameSoundExporter.FileName) && !Has("expedition_data.h") &&
                 GameSoundLibrary.Games.Any(game => GameSoundLibrary.Stem(game) == stem))
             {

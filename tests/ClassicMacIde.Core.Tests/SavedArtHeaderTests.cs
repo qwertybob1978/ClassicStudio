@@ -40,6 +40,7 @@ public sealed class SavedArtHeaderTests
     [InlineData("flip-fields", "flip.cmrules", "flip_rules.h")]
     [InlineData("watershed-strategy", "watershed.cmhex", "watershed_map.h")]
     [InlineData("sunset-circuit", "race.cmsound", "game_sound.h")]
+    [InlineData("sunset-circuit", "race.cmtrack", "race_track.h")]
     public void SavingAnUneditedDocumentLeavesTheHeaderOfADosGameAsItWas(string templateId, string document, string header)
     {
         var folder = Directory.CreateTempSubdirectory("cms-doc-").FullName;
