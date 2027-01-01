@@ -91,9 +91,45 @@ public sealed class GameBoyPlatformTests : IDisposable
         Assert.NotEqual(before, File.ReadAllText(art));
     }
 
+    [Fact]
+    public void RemovingCellarChasePatrolsRebuildsTheOwnedHeaderWithHuntingGhosts()
+    {
+        var project = CreateProject("gb", "cellar-chase+gfx");
+        var root = _root.FullName;
+        var entities = Path.Combine(root, "assets", "entities", "maze.cments");
+        var routes = Path.Combine(root, "src", MazeRouteExporter.HeaderName);
+        var main = Path.Combine(root, "src", "main.c");
+        const string customMain = "/* User-edited main file. */";
+        File.AppendAllText(main, customMain);
+        var mainBefore = File.ReadAllText(main);
+        var level = Path.Combine(root, "assets", "levels", "maze.cmlevel");
+        var levelBefore = File.ReadAllText(level);
+
+        var document = EntityDocument.Load(entities);
+        document.Patrols[0].Chase = document.Patrols[0].AutoRoute = false;
+        document.Save(entities);
+        SavedAssetHeaders.Refresh(root, "src", "gameboy", [entities]);
+        Assert.Contains("{{4, 4, 0, 0},", File.ReadAllText(routes));
+
+        File.Delete(entities);
+        var platform = DesignerPlatforms.For("gameboy");
+        var written = platform.WriteGeneratedSources(StudioProjectSerializer.Load(project, platform.CreateWidgetRegistry()), root);
+
+        Assert.Contains(MazeRouteExporter.HeaderName, written);
+        Assert.Contains("{{0, 0, 0, 0}, {0, 0, 0, 0}}", File.ReadAllText(routes));
+        Assert.False(File.Exists(entities));
+        Assert.Equal(mainBefore, File.ReadAllText(main));
+        Assert.Equal(levelBefore, File.ReadAllText(level));
+
+        const string customRoutes = "/* User-owned route header. */";
+        File.WriteAllText(routes, customRoutes);
+        SavedAssetHeaders.Refresh(root, "src", "gameboy", [level]);
+        Assert.Equal(customRoutes, File.ReadAllText(routes));
+    }
+
     [Theory]
     [InlineData("depot-shift+gfx", "sprites,data,sound")]
-    [InlineData("cellar-chase+gfx", "sprites,level,sound")]
+    [InlineData("cellar-chase+gfx", "sprites,level,entities,sound")]
     [InlineData("flip-fields+gfx", "sprites,rules,sound")]
     [InlineData("lucky-reels+gfx", "sprites,data,sound")]
     public void AGameShowsTheEditorsWhoseDocumentsItCompiles(string template, string editors)

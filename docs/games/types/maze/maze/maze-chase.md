@@ -103,6 +103,9 @@ The pad steers, Start pauses and Select starts a new game. Speed on the NES: 30 
 
 The view scrolls sideways across the maze and the score line is the window layer. See the [Game Boy guide](../../../../platforms/gameboy.md).
 
+Open `assets/entities/maze.cments` in **Entities** to change paths, chasing and autorouting on either model. To
+have both ghosts hunt continuously, remove the patrols in **Entities** or delete `maze.cments`, then build again.
+
 ![Cellar Chase on the Game Boy](../../../../images/platforms/gameboy-cellar-chase-play.png)
 ![Cellar Chase on the Game Boy Color](../../../../images/platforms/gameboy-color-cellar-chase-play.png)
 

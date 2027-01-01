@@ -50,6 +50,24 @@ public sealed class MazeRouteTests
     }
 
     [Fact]
+    public void RelocationNotesKeepPathNamesInsideTheCComment()
+    {
+        var sources = Sources();
+        var document = EntityDocument.FromJson(sources["maze.cments"]);
+        document.Patrols.RemoveAt(1);
+        var path = document.FindPath(document.Patrols[0].Path)!;
+        document.Patrols[0].Path = path.Name = "loop*/broken/*\r\nnext";
+        (path.Points[1].X, path.Points[1].Y) = (8, 32);
+
+        var header = MazeRouteExporter.ToHeader(document, Mazes(sources));
+
+        var note = Assert.Single(header.Split('\n'), line => line.Contains("inside a wall of maze3", StringComparison.Ordinal));
+        Assert.StartsWith("/* Note: Cellar Chase route 'loop* /broken/ *  next' point 2", note, StringComparison.Ordinal);
+        Assert.EndsWith("is used there. */", note, StringComparison.Ordinal);
+        Assert.DoesNotContain("*/", note[..^2], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void WithoutPatrolsTheGhostsOnlyHunt()
     {
         var header = MazeRouteExporter.ToHeader(null, Mazes(Sources()));
@@ -196,6 +214,46 @@ public sealed class MazeRouteTests
         Assert.Equal("104", output["straight"]);
         Assert.Equal("-1", output["wall"]);
         Assert.Equal("1", output["guards"]);
+    }
+
+    [GameHostFact]
+    public void RoutingVisitsCellsBeyondTheSignedSixteenBitLimit()
+    {
+        var output = RunC(new Dictionary<string, string> { ["retro_route.h"] = Sources()["retro_route.h"] }, """
+            #include <stdio.h>
+            #include "retro_route.h"
+            #define WIDTH 200u
+            #define CELLS (WIDTH * WIDTH)
+            static unsigned char cells[CELLS], field[RETRO_ROUTE_FIELD_BYTES(CELLS) + 1];
+            static unsigned short queue[8];
+
+            int main(void)
+            {
+                RetroRouteMap map = {cells, WIDTH, WIDTH, 1};
+                RetroRoute route = {field, queue, 8, 0, 0, 0, 0};
+
+                field[sizeof field - 1] = 0xA5;
+                cells[CELLS - 1] = 1;
+                retro_route_begin(&route, &map, 199, 199);
+                printf("wall=%u\n", (unsigned)retro_route_next(&route, &map, 199, 199));
+
+                cells[CELLS - 1] = 0;
+                retro_route_begin(&route, &map, 199, 199);
+                printf("index=%u\n", (unsigned)queue[0]);
+                retro_route_spread(&route, &map, 1);
+                printf("target=%u\n", (unsigned)retro_route_next(&route, &map, 199, 199));
+                printf("left=%u\n", (unsigned)retro_route_next(&route, &map, 198, 199));
+                printf("above=%u\n", (unsigned)retro_route_next(&route, &map, 199, 198));
+                printf("guard=%d\n", field[sizeof field - 1] == 0xA5);
+                return 0;
+            }
+            """);
+        Assert.Equal("5", output["wall"]);
+        Assert.Equal("39999", output["index"]);
+        Assert.Equal("4", output["target"]);
+        Assert.Equal("1", output["left"]);
+        Assert.Equal("2", output["above"]);
+        Assert.Equal("1", output["guard"]);
     }
 
     /// <summary>Runs the engine with the keeper standing at its start and reports what the second ghost did.</summary>

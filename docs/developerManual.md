@@ -1380,13 +1380,20 @@ Cellar Chase's ghosts also read `maze_routes.h`, which `MazeRouteExporter` makes
 whenever the level headers are refreshed (New Project, workspace Save, before a build), but only for a
 `maze_engine.h` that includes it, so older projects keep their behaviour. The first patrol drives ghost A, the second
 ghost B; `PatrolRoute.Chase`, `AutoRoute` and `VisionRange` become flags and a sight range, path points become cells
-and `PathPoint.Wait` a pause in frames. The same routes serve all three mazes: a point in a wall of the first is an
-error, in a later one the nearest floor cell is used and a comment in the header says so. The two Boolean fields are
-written only when true, so older `.cments` files load and save unchanged.
+and `PathPoint.Wait` a pause in frames. The same routes serve all three mazes. A point in a wall of the first is an
+error. In a later maze the nearest floor cell is used and the header records the relocation in a C comment with
+comment delimiters and line breaks in names escaped. The two Boolean fields are written only when true, so older
+`.cments` files load and save unchanged.
+
+The Game Boy module shows Entities for Cellar Chase when the project has `maze.cments` and the engine includes the
+route header. When the asset is absent, refreshing the generated `maze_routes.h` produces two hunting-only ghosts.
+The Game Boy exporter uses its comment near the top of the route header to identify its generated file before replacing it.
 
 `retro_route.h` is the routing, for any C game: a breadth-first search from the target over a byte grid, spread over
 frames, that stores one visited bit and a 2-bit way back per cell in buffers the caller owns (3 bits per cell plus a
-queue of 16-bit cell numbers, no heap). `MazeRouteTests` compiles it and the engine with the host gcc. `retro_route_straight` is the wall-ignoring walk. Directions are 0 up, 1
+queue of 16-bit cell numbers, no heap). Grid sizes and cell offsets are calculated with unsigned arithmetic so the
+255 x 255 limit also applies on targets with 16-bit `int`. `MazeRouteTests` compiles the header and the engine with
+the host gcc. `retro_route_straight` is the wall-ignoring walk. Directions are 0 up, 1
 right, 2 down, 3 left. Cellar Chase holds one field per ghost (173 bytes for 27 x 17) and a shared 64-entry queue.
 
 The shared art dataset keeps tiles as sprite frames and optionally adds a `tile` record with a display name, group

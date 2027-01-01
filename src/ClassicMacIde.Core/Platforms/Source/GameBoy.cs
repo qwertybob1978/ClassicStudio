@@ -23,6 +23,7 @@ public static class GameBoy
     public const string TextTemplateId = "text-screen";
 
     private const string Runtime = "retro_gb.h";
+    private const string MazeEntities = "maze" + EntityDocument.FileExtension;
 
     /// <summary>The Game Boy Color: its own cartridges (.gbc), colour palettes and the faster CPU clock.</summary>
     public const string Cgb = "gbc";
@@ -108,6 +109,8 @@ public static class GameBoy
 
         internal override PlatformEditorSet EditorSet { get; } = new(Sprites: true, Tiles: true, Flow: false);
 
+        internal override SourceAssetOptions AssetOptions { get; } = new(EntityScreen: (new(GameBoy.Id, 160, 144), null));
+
         internal override string BasicUnsupportedReason =>
             "RetroBASIC has no Game Boy console yet, and the Game Boy has no keyboard.";
 
@@ -153,7 +156,7 @@ public static class GameBoy
     }
 
     private static readonly string[] GameEditors =
-        [EditorIds.Sprites, EditorIds.Tiles, EditorIds.Data, EditorIds.Rules, EditorIds.Level, EditorIds.Sound];
+        [EditorIds.Sprites, EditorIds.Tiles, EditorIds.Data, EditorIds.Rules, EditorIds.Level, EditorIds.Entities, EditorIds.Sound];
 
     private static GameProfile? DetectGame(string projectDirectory, string sourceFolder) =>
         CompiledEditors(projectDirectory, sourceFolder) is { } editors ? new(Id, "Game Boy game", editors) : null;
@@ -213,14 +216,14 @@ public static class GameBoy
         files[game.Art + SpriteDataset.FileExtension] = Resource((IsColor(profileId) ? "gbc_" : "gb_") + game.Art + SpriteDataset.FileExtension);
         var sound = GameSoundLibrary.Create(PortableGameTemplate.BaseId(templateId), Id);
         files[game.Stem + ".cmsound"] = sound.ToJson();
-        if (game.Stem == "maze") files["maze.cments"] = GameStarterAssets.For(templateId)["maze.cments"];
-        foreach (var (name, content) in Generate(name => files.GetValueOrDefault(name), files.Keys))
+        if (game.Stem == "maze") files[MazeEntities] = GameStarterAssets.For(templateId)[MazeEntities];
+        foreach (var (name, content) in Generate(name => files.GetValueOrDefault(name), files.Keys, exportRoutes: game.Stem == "maze"))
             files[name] = content;
         return files;
     }
 
     /// <summary>The headers a project compiles, made from its asset documents.</summary>
-    private static IEnumerable<(string Name, string Content)> Generate(Func<string, string?> read, IEnumerable<string> assets)
+    private static IEnumerable<(string Name, string Content)> Generate(Func<string, string?> read, IEnumerable<string> assets, bool exportRoutes)
     {
         foreach (var asset in assets.ToArray())
         {
@@ -248,13 +251,15 @@ public static class GameBoy
                 case ".cmsound":
                     yield return (GameSoundExporter.FileName, GameSoundExporter.Header(SoundProject.FromJson(text)));
                     break;
-                case ".cments":
-                    var mazes = new[] { "maze", "maze2", "maze3" }.Select(name => read(name + ".cmlevel")).ToArray();
-                    if (mazes[0] is null) break;
-                    yield return (MazeRouteExporter.HeaderName, MazeRouteExporter.ToHeader(Assets.EntityDocument.FromJson(text),
-                        mazes.Select(maze => LevelDocument.FromJson(maze ?? mazes[0]!)).ToArray()));
-                    break;
             }
+        }
+
+        if (exportRoutes && read("maze.cmlevel") is { } firstMaze)
+        {
+            var mazes = new[] { firstMaze, read("maze2.cmlevel") ?? firstMaze, read("maze3.cmlevel") ?? firstMaze };
+            var entities = read(MazeEntities) is { } json ? EntityDocument.FromJson(json) : null;
+            yield return (MazeRouteExporter.HeaderName, MazeRouteExporter.ToHeader(entities,
+                mazes.Select(LevelDocument.FromJson).ToArray()));
         }
     }
 
@@ -271,18 +276,26 @@ public static class GameBoy
         ];
     }
 
+    private static bool EngineUsesMazeRoutes(string sourceDirectory)
+    {
+        var engine = Path.Combine(sourceDirectory, "maze_engine.h");
+        return File.Exists(engine) && File.ReadLines(engine).Any(line =>
+            line.TrimStart().StartsWith("#include \"" + MazeRouteExporter.HeaderName + "\"", StringComparison.Ordinal));
+    }
+
     /// <summary>Rewrites the generated headers of a game project from its assets; returns the changed files.</summary>
     internal static IReadOnlyList<string> Refresh(string projectDirectory, string sourceFolder)
     {
         var names = AssetNames(projectDirectory, sourceFolder);
+        if (names.Count == 0) return [];
+
+        var source = Path.Combine(projectDirectory, sourceFolder);
+        var routes = Path.Combine(source, MazeRouteExporter.HeaderName);
         string? Read(string name) => GameWorkspace.FindData(projectDirectory, sourceFolder, name) is { } path ? File.ReadAllText(path) : null;
-        // The patrol routes, for a maze engine that reads them (older projects have one that does not).
-        var engine = Path.Combine(projectDirectory, sourceFolder, "maze_engine.h");
-        if (File.Exists(engine) && File.ReadAllText(engine).Contains(MazeRouteExporter.HeaderName, StringComparison.Ordinal) &&
-            Read("maze.cments") is not null)
-            names = [.. names, "maze.cments"];
-        return Generate(Read, names).ToArray()
-            .Where(file => MacProjectSourceWriter.WriteIfChanged(Path.Combine(projectDirectory, sourceFolder, file.Name), file.Content))
+        var exportRoutes = EngineUsesMazeRoutes(source) &&
+            (!File.Exists(routes) || File.ReadLines(routes).Take(12).Contains(MazeRouteExporter.GeneratedComment, StringComparer.Ordinal));
+        return Generate(Read, names, exportRoutes).ToArray()
+            .Where(file => MacProjectSourceWriter.WriteIfChanged(Path.Combine(source, file.Name), file.Content))
             .Select(file => file.Name).ToArray();
     }
 
@@ -303,6 +316,11 @@ public static class GameBoy
         if (Any(".cmdata")) editors.Add(EditorIds.Data);
         if (Any(".cmrules")) editors.Add(EditorIds.Rules);
         if (Any(".cmlevel")) editors.Add(EditorIds.Level);
+        if (names.Contains("maze.cmlevel") && EngineUsesMazeRoutes(Path.Combine(projectDirectory, sourceFolder)) &&
+            GameWorkspace.FindData(projectDirectory, sourceFolder, MazeEntities) is not null)
+        {
+            editors.Add(EditorIds.Entities);
+        }
         if (Any(".cmsound")) editors.Add(EditorIds.Sound);
         return editors;
     }
