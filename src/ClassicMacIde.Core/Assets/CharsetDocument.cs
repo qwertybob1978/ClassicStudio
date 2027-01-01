@@ -17,7 +17,8 @@ public static class CharsetPlatforms
 {
     public static bool Supports(string platformId) =>
         Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Charset is not null ||
-        PlatformFamily.Base(platformId) is "c64" or "c128" or "amiga" or "dos-x86" or "sorcerer";
+        Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.HasCommodoreCharset == true ||
+        PlatformFamily.Base(platformId) is "c128" or "amiga" or "dos-x86" or "sorcerer";
 
     /// <summary>First character code and number of characters the platform's charset covers by default.</summary>
     public static (int First, int Count) DefaultRange(string platformId) => platformId switch
@@ -32,7 +33,8 @@ public static class CharsetPlatforms
     /// <summary>Visible pixel columns of a cell (the Apple II hi-res cell is 7 pixels wide).</summary>
     public static int CellWidth(string platformId) => Platforms.Source.SourceRetroPlatform.Find(platformId)?.Charset?.CellWidth ?? 8;
 
-    public static bool SupportsMulticolor(string platformId) => PlatformFamily.Base(platformId) is "c64" or "c128";
+    public static bool SupportsMulticolor(string platformId) =>
+        Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.HasCommodoreCharset == true || PlatformFamily.Base(platformId) is "c128";
 }
 
 /// <summary>
@@ -49,7 +51,7 @@ public sealed class CharsetDocument
 
     public string Name { get; set; } = "font1";
 
-    public string Platform { get; set; } = "c64";
+    public string Platform { get; set; } = PlatformFamily.C64Id;
 
     public CharsetMode Mode { get; set; }
 

@@ -35,7 +35,7 @@ public static class C64Graphics
     ];
 
     /// <summary>Profile ids for every model and mode, except the hand-made <c>c64-pal</c> (6569, standard text).</summary>
-    public static IReadOnlyList<TargetProfile> CreateTargetProfiles()
+    public static IReadOnlyList<TargetProfile> CreateTargetProfiles(string platformId)
     {
         var profiles = new List<TargetProfile>();
         foreach (var model in VicModels)
@@ -51,8 +51,8 @@ public static class C64Graphics
                     $"c64-vic{model.Id}-{mode.Id}",
                     $"{model.Machines} ({model.Chip}, {model.Region}) — {mode.Label}",
                     MacArchitecture.Mos6502, mode.Width, mode.Height, mode.Bits == 1 ? DisplayColorMode.Monochrome : DisplayColorMode.Color, mode.Bits,
-                    TargetVerificationState.Candidate, graphicsBackendId: "c64", isFullScreen: true)
-                { PlatformId = "c64" });
+                    TargetVerificationState.Candidate, graphicsBackendId: platformId, isFullScreen: true)
+                { PlatformId = platformId });
             }
         }
 

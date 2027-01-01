@@ -209,22 +209,22 @@ public static class C128Native
 
     public static bool IsNative(string profileId) => profileId.StartsWith("c128-native-", StringComparison.Ordinal);
 
-    public static IReadOnlyList<TargetProfile> CreateTargetProfiles() =>
+    public static IReadOnlyList<TargetProfile> CreateTargetProfiles(string platformId) =>
     [
         new TargetProfile(Vdc80, "Commodore 128 (native) — VDC 80-column text 80 x 25", MacArchitecture.Mos6502, 640, 200,
-            DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
+            DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = platformId },
         new TargetProfile(DualScreenEditions.ProfileD, "Commodore 128D — dual screen (VIC-II 40 and VDC 80 columns, 16 KB VDC, 16 MB REU)",
-            MacArchitecture.Mos6502, 640, 200, DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
+            MacArchitecture.Mos6502, 640, 200, DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = platformId },
         new TargetProfile(DualScreenEditions.ProfileDcr, "Commodore 128DCR — dual screen (VIC-II 40 and VDC 80 columns, 64 KB VDC, 16 MB REU)",
-            MacArchitecture.Mos6502, 640, 200, DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
+            MacArchitecture.Mos6502, 640, 200, DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = platformId },
         new TargetProfile(Vic40, "Commodore 128 (native) — VIC-IIe 40-column text 40 x 25", MacArchitecture.Mos6502, 320, 200,
-            DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
+            DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = platformId },
     ];
 
-    public static IReadOnlyList<RetroPlatformVersion> CreateVersions() =>
+    public static IReadOnlyList<RetroPlatformVersion> CreateVersions(string platformId) =>
     [
         new RetroPlatformVersion("c128-native", "Commodore 128, native mode (KERNAL C128)",
-            CreateTargetProfiles().Select(profile => new RetroHardwareSpec(
+            CreateTargetProfiles(platformId).Select(profile => new RetroHardwareSpec(
                 profile.Id, profile.DisplayName, "MOS 8502 2 MHz", 128,
                 DualScreenEditions.IsDual(profile.Id)
                     ? "VIC-IIe 40 columns and VDC 80 columns on two screens, REU 16 MB, cartridge (.crt)"

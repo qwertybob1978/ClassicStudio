@@ -162,7 +162,8 @@ public static class GameTestGames
                     files[name] = code;
             if (game.Id == FordProjectAssets.Id)
             {
-                foreach (var (name, code) in FordProjectAssets.Headers(projectDirectory, Path.GetFileName(folder), "c64"))
+                foreach (var (name, code) in FordProjectAssets.Headers(projectDirectory, Path.GetFileName(folder),
+                             SourceRetroPlatform.ForBackend("retro_gfx_c64.c")!.Id))
                     files[name] = code;
                 if (!files.ContainsKey("ford_art.h"))
                     files["ford_art.h"] = TemplateSources(game.Id)["ford_art.h"];

@@ -60,7 +60,7 @@ public partial class MainWindow
         var songPath = Path.Combine(directory, "assets", "sound", SidTrackerProject.SongFile);
         if (TrackerRecording.UsesVice(platformId))
         {
-            var viceId = TrackerRecording.ViceProgram(profileId) == "x128.exe" ? "c128" : "c64";
+            var viceId = TrackerRecording.ViceProgram(profileId) == "x128.exe" ? "c128" : PlatformFamily.Base(platformId);
             return new MachineRecording(
                 "The tracker runs twice in VICE without a window: once for the sound and once for the picture. Nothing is " +
                 "played aloud and no other sounds of this computer are recorded.",

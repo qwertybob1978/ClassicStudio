@@ -14,11 +14,12 @@ public static class SymbolCatalog
     public sealed record Section(string Id, string Header, string[] Platforms, bool IsGameLibrary, string[] Entries, string[] Macros);
 
     private static readonly string[] AllPlatforms = [];
-    private static readonly string[] Commodore = ["c64", "c64u", "c128"];
+    private static readonly string[] Commodore =
+        [.. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Commodore), "c128"];
     private static readonly string[] PetwinPlatforms =
-        ["c64", "c64u", "c128", "zx-spectrum", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Petwin)];
+        ["c128", "zx-spectrum", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Petwin)];
     private static readonly string[] Cc65 =
-        ["c64", "c64u", "c128", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Cc65)];
+        ["c128", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Cc65)];
 
     public static IReadOnlyList<Section> Sections { get; } =
     [

@@ -14,7 +14,7 @@ namespace ClassicMacIde.Core.Platforms.Source;
 /// Apple II and Amiga. It wraps the wizard metadata of a <see cref="DescribedRetroPlatform"/> and adds target
 /// profiles plus new-project templates, so the wizard can create a project and the shell can build and run it.
 /// </summary>
-public class SourceRetroPlatform : IDesignerPlatform
+public partial class SourceRetroPlatform : IDesignerPlatform
 {
     private static readonly UTF8Encoding Utf8NoBom = new(false);
     private readonly DescribedRetroPlatform _meta;
@@ -136,8 +136,56 @@ public class SourceRetroPlatform : IDesignerPlatform
     /// <summary>The graphics backend source of a module whose games do not use <see cref="PortableGame"/>.</summary>
     internal virtual string? GraphicsBackendFile => null;
 
+    /// <summary>The graphics backend of one hardware profile; null where the profile has none.</summary>
+    internal virtual string? GraphicsBackendFor(string? hardwareId) => GraphicsBackendFile;
+
     /// <summary>The text-game backend source of the module.</summary>
     internal virtual string? TextBackendFile => null;
+
+    /// <summary>A shared text-game backend whose games are this module's when no module has the hardware profile.</summary>
+    internal virtual string? DefaultTextBackendFile => null;
+
+    /// <summary>The text-game backend the module's projects are made with.</summary>
+    internal virtual string? ProjectTextBackendFile => TextBackendFile ?? SharedTextBackendFile;
+
+    internal static SourceRetroPlatform? ForDefaultTextBackend(string backend) =>
+        Registered.FirstOrDefault(platform => platform.DefaultTextBackendFile == backend);
+
+    /// <summary>Gets whether a RetroLink agent runs on the machine.</summary>
+    public virtual bool HasRetroLinkAgent => false;
+
+    /// <summary>Gets whether the IDE runs programs on the real machine.</summary>
+    public virtual bool RunsOnHardware => false;
+
+    /// <summary>Gets what to tell the user when the emulator starts, or null.</summary>
+    public virtual string? EmulatorNote => null;
+
+    /// <summary>Gets whether the machine's forms are drawn on the VIC-II character screen, with gfxwin as a second toolkit.</summary>
+    public virtual bool UsesVicDesktop => false;
+
+    /// <summary>Gets whether the profile has the Split screen editor.</summary>
+    internal virtual bool HasRasterSplit(string? hardwareId) => false;
+
+    /// <summary>Gets whether projects can have manual pages.</summary>
+    internal virtual bool HasManualPages => false;
+
+    /// <summary>Gets whether the character set is a Commodore one, with multicolour characters.</summary>
+    internal virtual bool HasCommodoreCharset => false;
+
+    /// <summary>Gets whether the profile runs the native hex tactics games.</summary>
+    internal virtual bool HasTacticsGames(string? hardwareId) => false;
+
+    /// <summary>Gets whether the graphical edition of Mars Conquest runs.</summary>
+    internal virtual bool RunsMarsConquest => false;
+
+    /// <summary>Gets whether a portable game's code and tables exceed the machine.</summary>
+    internal virtual bool LeavesOut(string gameId) => false;
+
+    /// <summary>The text-mode profiles petwin forms run on, for a module that is not a <see cref="SmallComputer"/>.</summary>
+    internal virtual Func<TargetProfile, bool>? SupportsPetwin => null;
+
+    /// <summary>The VICE options of a profile that needs expansion hardware; such a machine also starts cartridges.</summary>
+    internal virtual Func<string, IReadOnlyList<string>>? ViceHardwareArguments => null;
 
     internal virtual ClassicGameArt? ClassicArt => PortableGame?.Art;
 
@@ -192,6 +240,12 @@ public class SourceRetroPlatform : IDesignerPlatform
 
     /// <summary>Gets how to run the module's exported disk, or null when the general text fits.</summary>
     public virtual string? RunInstructions => Disk?.RunInstructions;
+
+    /// <summary>Gets how to run the exported files, when that depends on which files there are.</summary>
+    public virtual string? RunInstructionsFor(IReadOnlyList<string> files) => RunInstructions;
+
+    /// <summary>Gets a screenshot to use when none follows the usual pattern.</summary>
+    public virtual string? FallbackScreenshot(string templateSlug) => null;
 
     /// <summary>Gets the prefix of the platform's screenshot file names.</summary>
     public virtual string ImagePrefix => Id;
@@ -418,9 +472,8 @@ public class SourceRetroPlatform : IDesignerPlatform
             templateId == GfxWinForm.TemplateId ? GfxWinForm.FormTypeName : "MainForm", null, form, null, Id);
         var gameBackend = PortableGameTemplate.IsGraphics(templateId)
             ? PortableGameTemplate.GraphicsBackend(Id)
-            : TextBackendFile ?? SharedTextBackendFile ?? Id switch
+            : ProjectTextBackendFile ?? Id switch
             {
-                "c64" or "c64u" => "retro_game_cc65.c",
                 "cpm-z80" => "retro_game_cpm.c",
                 "amiga" => "retro_game_amiga.c",
                 "atari-st" => "retro_game_atarist.c",
@@ -493,15 +546,6 @@ public class SourceRetroPlatform : IDesignerPlatform
         foreach (var (fileName, content) in RetroMachines.Runtime(Id))
         {
             sourceFiles[fileName] = content;
-        }
-
-        if (Id == PlatformFamily.UltimateId)
-        {
-            // The runtime modules of the Ultimate (turbo, REU, banking, overlays, frame pacing) are part of the project.
-            foreach (var (fileName, content) in UltimateRuntime.Files())
-            {
-                sourceFiles[fileName] = content;
-            }
         }
     }
 
@@ -580,12 +624,6 @@ public class SourceRetroPlatform : IDesignerPlatform
         {
             var platformProject = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
             return new TemplateOutput(platformProject, platformSources);
-        }
-
-        if (PlatformFamily.Base(Id) == "c64" && templateId == SplitScreenProject.TemplateId)
-        {
-            var split = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new TemplateOutput(split, SplitScreenProject.Files());
         }
 
         if (AmigaWorkbench.IsWorkbench(profile.Id) && AmigaWorkbench.IsWindowTemplate(templateId))
@@ -686,26 +724,6 @@ public class SourceRetroPlatform : IDesignerPlatform
 
     private static readonly Lazy<IReadOnlyList<TargetProfile>> Profiles = new(() =>
         Array.AsReadOnly(RetroPlatformCatalog.BuiltIn.InSourceProfileOrder.SelectMany(platform => platform.TargetProfiles).ToArray()));
-
-    public static SourceRetroPlatform CreateCommodore64() => new(
-        DescribedRetroPlatform.CreateCommodore64(),
-        [
-            Profile("c64-pal", "Commodore 64 (PAL) — VIC-II 320 × 200", MacArchitecture.Mos6502, 320, 200, DisplayColorMode.Color, 4, "c64"),
-            .. C64Graphics.CreateTargetProfiles(),
-            .. C128Native.CreateTargetProfiles(),
-        ],
-        SourceTemplates.Commodore64,
-        new Gfxwin.C64FormSupport());
-
-    public static SourceRetroPlatform CreateCommodore64Ultimate() => new(
-        DescribedRetroPlatform.CreateCommodore64Ultimate(),
-        [
-            Profile(PlatformFamily.UltimateU64, "Commodore 64 Ultimate / Ultimate 64 (1 to 48 MHz, REU)", MacArchitecture.Mos6502, 320, 200, DisplayColorMode.Color, 4, PlatformFamily.UltimateId),
-            Profile(PlatformFamily.UltimateElite2, "Ultimate 64 Elite-II (1 to 64 MHz, REU)", MacArchitecture.Mos6502, 320, 200, DisplayColorMode.Color, 4, PlatformFamily.UltimateId),
-            Profile(PlatformFamily.UltimateStock, "Commodore 64 Ultimate at 1 MHz, no REU", MacArchitecture.Mos6502, 320, 200, DisplayColorMode.Color, 4, PlatformFamily.UltimateId),
-        ],
-        SourceTemplates.Commodore64,
-        new Gfxwin.C64FormSupport());
 
     public static SourceRetroPlatform CreateAppleII() => AppleII.Create();
 

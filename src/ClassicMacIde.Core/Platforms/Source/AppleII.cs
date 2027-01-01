@@ -276,7 +276,7 @@ internal static class AppleII
             Paddle = true,
             TrackTarget = true,
             MeshHardware = static hardwareId => hardwareId is null || AppleGraphics.Is128K(hardwareId),
-            TileRowBytes = static width => (width + 6) / 7,
+            TileRowBytes = static (width, _) => (width + 6) / 7,
             PortabilityListedBefore = "cpm-z80",
         };
 

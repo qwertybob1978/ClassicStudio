@@ -9,4 +9,16 @@ public sealed record PlatformSoundProfile(
 
     /// <summary>The emulator whose sound cards the platform can choose from.</summary>
     public string? CardEmulator { get; init; }
+
+    /// <summary>The platform builds the SID tracker sound projects.</summary>
+    public bool SidTracker { get; init; }
+
+    /// <summary>The SIDs the tracker's program drives.</summary>
+    public int Sids { get; init; } = 1;
+
+    /// <summary>The SID counts the Music designer offers.</summary>
+    public IReadOnlyList<int>? SidCounts { get; init; }
+
+    /// <summary>The emulator arguments a recording of the tracker needs.</summary>
+    public IReadOnlyList<string> RecordingArguments { get; init; } = [];
 }

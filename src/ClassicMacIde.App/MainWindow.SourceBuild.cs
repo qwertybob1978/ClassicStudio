@@ -111,9 +111,9 @@ public partial class MainWindow
             Process.Start(start);
             AppendBuildOutput($"Started {runner.DisplayName}.");
             StatusText.Text = $"Running in {runner.DisplayName}.";
-            if (_platform.Id == PlatformFamily.UltimateId)
+            if ((_platform as Core.Platforms.Source.SourceRetroPlatform)?.EmulatorNote is { } note)
             {
-                AppendBuildOutput("VICE does not emulate the Ultimate's turbo registers: the program runs at 1 MHz here (use warp to test speed). Run on hardware to measure the real clock.");
+                AppendBuildOutput(note);
             }
 
             return plan;

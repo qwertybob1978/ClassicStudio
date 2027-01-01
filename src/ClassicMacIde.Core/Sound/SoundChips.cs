@@ -89,7 +89,6 @@ public static class SoundChips
 
     private static IReadOnlyList<string> LegacyChipIds(string platformId) => platformId switch
     {
-        "c64" => ["sid6581", "sid8580"],
         "amiga" => ["paula"],
         "atari-st" => ["ay8910"],
         "zx-spectrum" => ["ay8910"],

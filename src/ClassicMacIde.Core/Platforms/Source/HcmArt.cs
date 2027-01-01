@@ -40,7 +40,7 @@ internal static class HcmArt
                 var small = SourceRetroPlatform.ForBackend(backend)!.Id;
                 return Mono(master, sources, names, 64, 40, small, small);
             case "retro_gfx_c64.c":
-                return C64(master, sources, names);
+                return C64(master, sources, names, SourceRetroPlatform.ForBackend(backend)!.Id);
             case "retro_gfx_amiga.c":
                 return Palette(master, sources, names, 32, true, "amiga", "amiga-ocs", backdrop);
             case "retro_gfx_dos.c":
@@ -122,7 +122,7 @@ internal static class HcmArt
         return copy;
     }
 
-    private static HcmArtSet C64(SpriteDataset master, List<RgbImage> sources, List<string> names)
+    private static HcmArtSet C64(SpriteDataset master, List<RgbImage> sources, List<string> names, string platform)
     {
         var pictures = new List<(string Name, int Width, int Height, byte[] Pixels)>();
         for (var i = 0; i < sources.Count; i++)
@@ -136,7 +136,7 @@ internal static class HcmArt
             pictures.Add((names[i], 48, 24, pixels));
         }
 
-        return Build(master, pictures, Logical, 4, "c64", "c64");
+        return Build(master, pictures, Logical, 4, platform, platform);
     }
 
     private static HcmArtSet Mono(SpriteDataset master, List<RgbImage> sources, List<string> names, int width, int height, string platform, string mode)

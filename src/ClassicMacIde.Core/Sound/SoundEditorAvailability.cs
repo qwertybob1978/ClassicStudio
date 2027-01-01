@@ -22,7 +22,6 @@ public static class SoundEditorAvailability
 
     private static IReadOnlyList<SoundExportFormat> LegacyFormats(string platformId) => platformId switch
     {
-        "c64" => [SoundExportFormat.Sid, SoundExportFormat.SidPlayer, SoundExportFormat.GameSound],
         "amiga" => [SoundExportFormat.Paula, SoundExportFormat.GameSound],
         "zx-spectrum" => [SoundExportFormat.GameSound],
         "msx" => [SoundExportFormat.Psg, SoundExportFormat.GameSound],
@@ -39,5 +38,5 @@ public static class SoundEditorAvailability
     /// multi-SID layout), 1 on the stock C64 and C128, none elsewhere.
     /// </summary>
     public static IReadOnlyList<int> SidCounts(string platformId) =>
-        PlatformFamily.IsUltimate(platformId) ? SidLayout.AllowedCounts : PlatformFamily.Base(platformId) == "c64" ? [1] : [];
+        (PlatformAudio.Find(platformId) ?? PlatformAudio.Find(PlatformFamily.Base(platformId)))?.SidCounts ?? [];
 }

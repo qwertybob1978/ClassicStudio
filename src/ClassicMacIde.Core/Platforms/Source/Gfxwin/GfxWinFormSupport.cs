@@ -20,12 +20,12 @@ public static class GfxWinForm
     public static bool IsGfxWinProject(StudioProject project)
     {
         ArgumentNullException.ThrowIfNull(project);
-        return PlatformFamily.Base(project.PlatformId) == "c64" && project.FormTypeName == FormTypeName;
+        return PlatformFamily.IsCommodore64(project.PlatformId) && project.FormTypeName == FormTypeName;
     }
 
     /// <summary>True when the project file text describes a gfxwin form (used to choose the widget registry before loading).</summary>
     public static bool IsGfxWinProjectJson(string json) =>
-        PlatformFamily.Base(StudioProjectSerializer.PeekPlatformId(json) ?? "") == "c64" &&
+        PlatformFamily.IsCommodore64(StudioProjectSerializer.PeekPlatformId(json) ?? "") &&
         json.Contains($"\"{FormTypeName}\"", StringComparison.Ordinal);
 
     /// <summary>The controls of the sample form: menu bar, status line, desktop icons and a Settings window using every common widget.</summary>

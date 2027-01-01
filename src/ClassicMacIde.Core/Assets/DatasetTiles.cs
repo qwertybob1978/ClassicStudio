@@ -81,9 +81,9 @@ public static class DatasetTiles
         var bits = (int)Math.Ceiling(Math.Log2(tiles.ColorCount));
         var stride = platform switch
         {
-            _ when Platforms.Source.SourceRetroPlatform.Find(platform)?.AssetOptions.TileRowBytes is { } rowBytes => rowBytes(width),
+            _ when Platforms.Source.SourceRetroPlatform.Find(platform)?.AssetOptions.TileRowBytes is { } rowBytes => rowBytes(width, bits),
             "mac" when monochrome => (width + 7) / 8,
-            "c64" or "c128" => (width * Math.Min(bits, 2) + 7) / 8,
+            "c128" => Platforms.Source.C64Machine.TileRowBytes(width, bits),
             "amiga" => (width + 15) / 16 * 2 * Math.Min(bits, 5),
             _ => width,
         };

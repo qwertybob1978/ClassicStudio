@@ -416,8 +416,8 @@ public static class EditorLayouts
             Unit: platform.Sprites && platformId is not "cpm-z80",
             Terrain: platformId == "dos-x86",
             // The VIC-II raster split: the C64, the C64 Ultimate and the C128 (not its 80 column VDC display).
-            Split: PlatformFamily.Base(platformId) == "c64" && hardwareId != Source.Petwin.C128Native.Vdc80,
-            Manual: PlatformFamily.Base(platformId) == "c64");
+            Split: Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.HasRasterSplit(hardwareId) == true,
+            Manual: Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.HasManualPages == true);
     }
 
     /// <summary>What a project of this kind shows before the user customises it.</summary>
@@ -522,7 +522,7 @@ public static class EditorLayouts
 
         var source = Path.Combine(projectDirectory, GameWorkspace.ResolveSourceFolder(projectDirectory, sourceFolder));
         bool Has(string file) => File.Exists(Path.Combine(source, file));
-        if (platformId is null or "c64" or "c64u" && Has(ClassicMacIde.Core.Sound.SidTrackerProject.PlayerFile))
+        if ((platformId is null || ClassicMacIde.Core.Sound.SidTrackerProject.Supports(platformId)) && Has(ClassicMacIde.Core.Sound.SidTrackerProject.PlayerFile))
         {
             return ProjectKind.Sound;
         }
@@ -547,7 +547,7 @@ public static class EditorLayouts
             Has(MacProjectSourceWriter.WordProcessorBackend) || Has("wp_dos_text.c");
         var module = Source.SourceRetroPlatform.Find(platformId);
         var plainSource = (module?.UsesPortableGameTemplates == true || module?.HasPlainSourceProjects == true ||
-            platformId is "amiga" or "c64" or "c64u" or "cpm-z80" or "atari-st" or "msx" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
+            platformId is "amiga" or "cpm-z80" or "atari-st" or "msx" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
             (Has("main.c") || Has("main.cpp")) && !Has("form.c") && !Has("petwin_form.c") && !Has("gfxwin_form.c");
         return standalone || plainSource ? ProjectKind.SourceApplication : ProjectKind.Application;
     }

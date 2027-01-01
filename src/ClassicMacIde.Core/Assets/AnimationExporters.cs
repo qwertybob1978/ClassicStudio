@@ -7,13 +7,14 @@ namespace ClassicMacIde.Core.Assets;
 /// <summary>Where the animation editor is offered and which tick rate each platform exports by default.</summary>
 public static class AnimationEditorAvailability
 {
-    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "c64", "zx-spectrum", "atari-st", "msx", "archimedes"];
+    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "zx-spectrum", "atari-st", "msx", "archimedes"];
 
     public static bool IsAvailable(string platformId) => SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.Animation == true ||
         Platforms.Contains(PlatformFamily.Base(platformId));
 
     /// <summary>50 Hz PAL for the Amiga and C64, 60 Hz for the others; both rates are selectable.</summary>
-    public static int DefaultHz(string platformId) => ClassicMacIde.Core.Profiles.PlatformFamily.Base(platformId) is "amiga" or "c64" or "atari-st" or "msx" or "archimedes" ? 50 : 60;
+    public static int DefaultHz(string platformId) => SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.PalTicks == true ||
+        PlatformFamily.Base(platformId) is "amiga" or "atari-st" or "msx" or "archimedes" ? 50 : 60;
 }
 
 /// <summary>
@@ -36,7 +37,7 @@ public static class AnimationExporters
 
         set.Validate();
         var eight = SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.ByteSizedAssets == true ||
-            PlatformFamily.Base(platformId) is "c64" or "msx" or "zx-spectrum";
+            PlatformFamily.Base(platformId) is "msx" or "zx-spectrum";
         var prefix = Ident(character.Name).ToLowerInvariant();
         var upper = prefix.ToUpperInvariant();
 

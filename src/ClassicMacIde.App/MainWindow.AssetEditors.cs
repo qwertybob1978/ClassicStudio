@@ -17,6 +17,8 @@ public partial class MainWindow
     /// <summary>The platform whose asset editors, exporters and sound chips the project uses (the Commodore 64 Ultimate uses the C64 ones).</summary>
     private string AssetPlatformId => PlatformFamily.Base(_platform.Id);
 
+    private bool AssetUsesVicDesktop => (Core.Platforms.RetroPlatformCatalog.FindBuiltIn(AssetPlatformId) as Core.Platforms.Source.SourceRetroPlatform)?.UsesVicDesktop == true;
+
     private string? AssetHardwareId => (TargetProfileSelector.SelectedItem as TargetProfile)?.Id;
 
     private void RegisterAssetPane(string id, FrameworkElement pane)

@@ -28,7 +28,7 @@ public static class WordProcessorTemplate
 
     /// <summary>The platforms that have the example.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "amiga", "c64", "c64u", "cpm-z80", "zx-spectrum", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
+        ["mac", "dos-x86", "amiga", "cpm-z80", "zx-spectrum", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
         SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore)),
         id => id);
 
@@ -68,10 +68,7 @@ public static class WordProcessorTemplate
     {
         "mac" or "amiga" => canBuild,
         "dos-x86" => true,
-        "c64u" => true,
         _ when SourceRetroPlatform.Find(platformId)?.Examples?.OffersWordProcessor is { } offers => offers(hardwareId),
-        "c64" => hardwareId == "c64-pal" || hardwareId.EndsWith("-text", StringComparison.Ordinal) ||
-                 C128Native.IsNative(hardwareId),
         Msx.Id => Msx.IsDisk(hardwareId),
         _ => PlatformIds.Contains(platformId),
     };
@@ -88,8 +85,6 @@ public static class WordProcessorTemplate
                      "Hercules and CGA 640 profiles.",
         "amiga" => "An LVGL word processor with a colour toolbar, a styled page (two sizes, colours, underline) and a status bar.",
         "atari-st" => "A WordStar-style word processor for TOS on 80 columns (monochrome, or medium resolution on a colour monitor): menu bar, ruler, block commands and find and replace.",
-        "c64" => "A petwin PETSCII word processor: menu bar, toolbar buttons, colour styles and a status line. " +
-                 "The 80-column C128 profile shows a wider page and more statistics.",
         "zx-spectrum" => "A 32-column word processor for the ZX Spectrum: word wrap, mark, copy and paste, find and replace, styles, alignment and word count; documents are saved to tape.",
         Msx.Id => "A WordStar-style word processor on the 40-column MSX screen, saving to the MSX-DOS disk.",
         RetroMachines.OsborneId => "A WordStar-style word processor on the 52-column Osborne 1 screen, saving to the CP/M disk.",
@@ -156,21 +151,6 @@ public static class WordProcessorTemplate
 
                 controls = AmigaControls(profile);
                 break;
-            case "c64" when DualScreenEditions.IsDual(profile.Id):
-                // Dual screen edition: the text interface on the 80 column screen, the manual on the other.
-                SmallScreen(files, "ss_term_cc65.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 6000");
-                break;
-            case "c64":
-                {
-                    // The C128 program must fit cc65's single 35 KB bank (the petwin library alone is 15 KB), the C64 has 46 KB.
-                    files["user_events.c"] = Read("wp_c64_events.c");
-                    files["main.c"] = PetwinMain;
-                    files["wp_config.h"] = Config(C128Native.IsNative(profile.Id) ? "#define WP_CAPACITY 2600" : "#define WP_CAPACITY 6000");
-                    controls = C64Controls(profile);
-                    break;
-                }
-
             case "cpm-z80":
                 files["main.c"] = Read("wp_cpm_main.c");
                 files["wp_config.h"] = Config("#define WP_CAPACITY 10000\r\n/* The Commodore 128 CP/M console is an ADM-31; remove this line for an ANSI/VT100 terminal. */\r\n#define WP_TERM_ADM31");
@@ -205,6 +185,7 @@ public static class WordProcessorTemplate
                 }
 
                 examples.AddWordProcessor(files, profile.Id);
+                controls = examples.Controls?.Invoke(profile) ?? controls;
                 break;
             case "zx-spectrum":
                 SmallScreen(files, "ss_term_zx.c");
@@ -259,14 +240,12 @@ public static class WordProcessorTemplate
 
     private static string LegacyDefaultProfileId(string platformId) => platformId switch
     {
-        "c64u" => PlatformFamily.UltimateU64,
         "archimedes" => AcornComputers.A3000,
         "riscpc" => AcornComputers.RiscPc610,
         "mac" => "mac-plus-68k",
         "dos-x86" => "dos-8088-hercules",
         "amiga" => "amiga-1200",
         "atari-st" => AtariSt.StColor,
-        "c64" => "c64-pal",
         "zx-spectrum" => ClassicComputers.Spectrum48,
         Msx.Id => Msx.Msx2Disk,
         RetroMachines.OsborneId => RetroMachines.OsborneSingle,
@@ -284,7 +263,7 @@ public static class WordProcessorTemplate
         return GameWorkspace.CreateProject(platform, templateId, profile, Path.Combine(directory, "WordProcessor.cmideproj"));
     }
 
-    private const string PetwinMain = """
+    internal const string PetwinMain = """
         /* Word processor - starts the petwin form; the application is in user_events.c. */
         #include "petwin_form.h"
 
@@ -400,7 +379,7 @@ public static class WordProcessorTemplate
         return list;
     }
 
-    private static IReadOnlyList<DesignerControl> C64Controls(TargetProfile profile)
+    internal static IReadOnlyList<DesignerControl> C64Controls(TargetProfile profile)
     {
         var registry = PetwinWidgetCatalog.CreateRegistry();
         var columns = PetwinCodeGenerator.ColumnsOf(profile);

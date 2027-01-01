@@ -76,9 +76,9 @@ public sealed record Cc65Toolchain(string Home)
         profileId == PlatformFamily.UltimateElite2 ? ["-DC64U=1", "-DU64_BOARD_ELITE2=1"] : ["-DC64U=1"];
 
     /// <summary>The cc65 target for a platform id: <c>c64</c>, <c>c128</c>, <c>apple2</c> or <c>apple2enh</c>.</summary>
-    public static string TargetFor(string platformId, bool enhanced = false) => platformId switch
+    public static string TargetFor(string platformId, bool enhanced = false) => PlatformFamily.Base(platformId) switch
     {
-        "c64" or "c64u" => "c64",
+        Source.C64Machine.Cc65TargetName => Source.C64Machine.Cc65TargetName,
         "c128" => "c128",
         Source.AppleII.Cc65TargetName => enhanced ? "apple2enh" : Source.AppleII.Cc65TargetName,
         _ => throw new ArgumentException($"cc65 has no target for platform '{platformId}'.", nameof(platformId)),
@@ -117,8 +117,8 @@ public sealed record Cc65Toolchain(string Home)
             origin = ["-Wl", "-D,__STACKSIZE__=0x0300"];
         }
 
-        string[] spans = graphics && target == "c64" && c64Spans ? ["-DRETRO_C64_SPANS=1"] : [];
-        List<string> arguments = ["-t", target, graphics && target == "c64" ? "-Or" : "-O", .. origin, .. defines,
+        string[] spans = graphics && target == Source.C64Machine.Cc65TargetName && c64Spans ? ["-DRETRO_C64_SPANS=1"] : [];
+        List<string> arguments = ["-t", target, graphics && target == Source.C64Machine.Cc65TargetName ? "-Or" : "-O", .. origin, .. defines,
             .. GraphicsDefineHelper.Of(graphics), .. frameCounter, .. spans, "-o", outputPath, .. sources];
         return new ToolCommand(
             compiler,

@@ -172,14 +172,13 @@ internal static class PortableGameTemplate
     /// </summary>
     internal static string? GraphicsBackend(string platformId, string? hardwareId = null) =>
         SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.PortableGame?.Backend ??
-        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.GraphicsBackendFile ?? LegacyGraphicsBackend(platformId, hardwareId);
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.GraphicsBackendFor(hardwareId) ?? LegacyGraphicsBackend(platformId, hardwareId);
 
     private static string? LegacyGraphicsBackend(string platformId, string? hardwareId) => PlatformFamily.Base(platformId) switch
     {
         "mac" => "retro_gfx_mac.c",
         "amiga" => "retro_gfx_amiga.c",
         AcornComputers.ArchimedesId => "retro_gfx_riscos.c",
-        "c64" when hardwareId != Petwin.C128Native.Vdc80 => "retro_gfx_c64.c",
         "atari-st" => "retro_gfx_atarist.c",
         "zx-spectrum" => "retro_gfx_spectrum.c",
         "msx" => "retro_gfx_msx.c",
@@ -212,7 +211,7 @@ internal static class PortableGameTemplate
     internal static bool Fits(string templateId, string platformId, string? hardwareId = null)
     {
         if (BaseId(templateId) == CraterProjectAssets.Id)
-            return platformId == "c64" && hardwareId == "c64-pal";
+            return FordProjectAssets.Offers(platformId, hardwareId);
         if (BaseId(templateId) == FordProjectAssets.Id)
             return FordProjectAssets.Offers(platformId, hardwareId);
 
@@ -227,7 +226,8 @@ internal static class PortableGameTemplate
         if (SourceRetroPlatform.Find(platformId)?.GameFit is { } fit && !FlightGameAssets.Handles(BaseId(templateId)))
             return fit(templateId, hardwareId);
         if (BaseId(templateId) == MarsId)
-            return IsGraphics(templateId) && PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "atari-st";
+            return IsGraphics(templateId) && (PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "atari-st" ||
+                SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.RunsMarsConquest == true);
         if (FlightGameAssets.Handles(BaseId(templateId))) return IsGraphics(templateId) && FlightGameAssets.Runs(platformId, hardwareId);
         // HCM with graphics overflows the Z80's 64 KB address space with Z88DK (checked on every MSX profile).
         if (platformId == "msx" && BaseId(templateId) == HcmId && IsGraphics(templateId)) return false;
@@ -239,10 +239,7 @@ internal static class PortableGameTemplate
             return platformId != "cpm-z80";
         }
 
-        return (platformId != "c64" || BaseId(templateId) is not MetroId) && // code and tables exceed the C64 ($8800)
-        // Orbit Pinball keeps 32-bit fixed point physics and a 24 x 72 tile map: its code and tables alone are about 27 KB, so it
-        // overflows the C64 (program and tables must end below $8800) (checked with cc65).
-        (BaseId(templateId) != PinballBaseId || platformId != "c64");
+        return SourceRetroPlatform.Find(platformId)?.LeavesOut(BaseId(templateId)) != true;
     }
 
     /// <summary>The embedded runtime files of the given names.</summary>
@@ -395,7 +392,7 @@ internal static class PortableGameTemplate
         }
         if (baseId == FordProjectAssets.Id)
         {
-            FordProjectAssets.AddHeaders(sources, "c64");
+            FordProjectAssets.AddHeaders(sources, WorkshopGameAssets.PlatformFor(backend, hardware: null));
             foreach (var script in GameTestGenerator.ForGame(GameTestGames.Find(baseId)!, sources))
                 sources[script.Name + GameTestScript.FileExtension] = script.ToJson();
             if (backend == "retro_gfx_c64.c")
@@ -597,7 +594,6 @@ internal static class PortableGameTemplate
         "retro_gfx_mac.c" => "mac",
         "retro_gfx_amiga.c" => "amiga",
         "retro_gfx_riscos.c" => AcornComputers.ArchimedesId,
-        "retro_gfx_c64.c" => "c64",
         "retro_gfx_msx.c" => "msx",
         "retro_gfx_dos.c" => "dos-x86",
         "retro_gfx_atarist.c" => "atari-st",
@@ -608,7 +604,6 @@ internal static class PortableGameTemplate
     /// <summary>The platform id the track export notes (8-bit targets need 16-bit positions past 255 slices).</summary>
     private static string TrackPlatform(string backend) => backend switch
     {
-        "retro_gfx_c64.c" => "c64",
         _ => SourceRetroPlatform.ForBackend(backend) is { AssetOptions.TrackTarget: true } module ? module.Id : "generic",
     };
 

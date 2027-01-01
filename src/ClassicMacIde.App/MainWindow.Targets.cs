@@ -20,7 +20,7 @@ public partial class MainWindow
         // Screen surface.
         PreviewCanvas.Width = profile.ScreenWidth;
         PreviewCanvas.Height = profile.ScreenHeight;
-        PreviewCanvas.Background = PlatformFamily.Base(profile.PlatformId) == "c64" ||
+        PreviewCanvas.Background = (RetroPlatformCatalog.FindBuiltIn(PlatformFamily.Base(profile.PlatformId)) as Core.Platforms.Source.SourceRetroPlatform)?.UsesVicDesktop == true ||
                 Core.Platforms.Source.ClassicComputers.Includes(profile.PlatformId)
             ? PetwinDesktopBrush(profile.PlatformId)
             : profile.ColorMode == DisplayColorMode.Monochrome

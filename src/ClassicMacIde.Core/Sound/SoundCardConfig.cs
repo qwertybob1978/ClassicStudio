@@ -75,7 +75,7 @@ public static class SoundCardConfig
     public static IReadOnlyList<SoundCard> CardsFor(string platformId) => PlatformFamily.Base(platformId) switch
     {
         "dos-x86" => SoundCardCatalog.ForEmulator("pcem").Concat(SoundCardCatalog.ForEmulator("picomem")).ToList(),
-        "c64" or "c128" => SoundCardCatalog.ForEmulator("vice").ToList(),
+        "c128" => SoundCardCatalog.ForEmulator("vice").ToList(),
         "amiga" => SoundCardCatalog.ForEmulator("winuae").ToList(),
         "mac" => SoundCardCatalog.ForEmulator("basilisk").ToList(),
         var other => PlatformAudio.Find(other)?.CardEmulator is { } emulator ? SoundCardCatalog.ForEmulator(emulator).ToList() : [],

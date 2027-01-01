@@ -6,6 +6,7 @@ using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Profiles;
 
 using static ClassicMacIde.App.PaneControls;
 
@@ -29,8 +30,6 @@ internal sealed class SpritesPane : IEditorPane
 
     private static readonly SpriteEditorFormat[] SpriteFormats =
     [
-        new("c64", "C64 sprite, hires 24x21", 24, 21, 2, RetroPalette.Commodore64),
-        new("c64", "C64 sprite, multicolor 12x21", 12, 21, 4, RetroPalette.Commodore64),
         new("archimedes", "Acorn tile 8x8 (16 colors)", 8, 8, 16, RetroPalette.Commodore64),
         new("archimedes", "Acorn sprite 16x16 (16 colors)", 16, 16, 16, RetroPalette.Commodore64),
         new("amiga", "Amiga sprite 16x16 (4 colors)", 16, 16, 4, RetroPalette.GrayRamp(4)),
@@ -68,7 +67,7 @@ internal sealed class SpritesPane : IEditorPane
         _pixelEditor = new PixelEditorControl();
         _pixelEditor.PreviewMouseDown += (_, _) => _host.RecordArt();
         _pixelEditor.BitmapChanged += (_, _) => SpritePixelsChanged();
-        _spriteFormatBox = new ComboBox { ItemsSource = SpriteFormats.Where(f => f.PlatformId == "c64").ToArray(), SelectedIndex = 0, MinWidth = 230, Margin = new Thickness(4) };
+        _spriteFormatBox = new ComboBox { ItemsSource = SourceRetroPlatform.StartupSpriteFormats, SelectedIndex = 0, MinWidth = 230, Margin = new Thickness(4) };
         _spriteNameBox = new TextBox { Text = "sprite1", Width = 120, Margin = new Thickness(4) };
         _datasetSpriteBox = new ComboBox { MinWidth = 105, Margin = new Thickness(4), DisplayMemberPath = "Name", ToolTip = "Dataset sprite" };
         _datasetFrameBox = new ComboBox { MinWidth = 55, Margin = new Thickness(4), ToolTip = "Dataset frame" };
@@ -390,7 +389,7 @@ internal sealed class SpritesPane : IEditorPane
             {
                 text = MsxSpriteExporters.TilesC(name, [bitmap], CurrentSpriteFormat.Name.StartsWith("MSX2", StringComparison.Ordinal));
             }
-            else if (CurrentSpriteFormat.Name.StartsWith("C64", StringComparison.Ordinal))
+            else if (PlatformFamily.IsCommodore64(CurrentSpriteFormat.PlatformId))
             {
                 text = AssetExporters.ToCArray(name, AssetExporters.ToCommodore64Sprite(bitmap), 3);
             }

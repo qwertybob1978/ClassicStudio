@@ -1,6 +1,5 @@
 ﻿using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
-using ClassicMacIde.Core.Platforms.Source.Petwin;
 
 namespace ClassicMacIde.Core.Basic;
 
@@ -56,8 +55,6 @@ public static class BasicTargets
     {
         ["dos-x86"] = new("dos", ["dos-x86", "dos"], [Color, Sound, Timer, Files]),
         ["amiga"] = new("amiga", ["amiga"], [Sound, Timer, Files]),
-        ["c64"] = new("cbm", ["c64"], [Color, Sound, Timer, Files]),
-        ["c64u"] = new("cbm", ["c64u", "c64"], [Color, Sound, Timer, Files]),
         ["cpm-z80"] = new("cpm", ["cpm-z80", "cpm"], [Sound, Files]),
         ["zx-spectrum"] = new("spectrum", ["zx-spectrum", "spectrum"], [Color, Sound, Timer]),
         ["msx"] = new("msx", ["msx"], [Sound, Timer]),
@@ -121,10 +118,9 @@ public static class BasicTargets
         var platform = Supported[platformId];
         var names = platform.Names;
         var name = Names.GetValueOrDefault(platformId, platformId);
-        if (platformId == "c64" && C128Native.IsNative(profileId))
+        if (SourceRetroPlatform.Find(platformId)?.BasicTarget?.Variant?.Invoke(profileId) is { } variant)
         {
-            names = ["c128"];
-            name = "Commodore 128";
+            (names, name) = variant;
         }
 
         var capabilities = platform.Capabilities.Append(Windows);
@@ -141,15 +137,12 @@ public static class BasicTargets
     /// and the C128 in its 40 column profile.
     /// </summary>
     public static bool HasGraphics(string platformId, string profileId) =>
-        platformId is "c64" or "c64u" &&
-        (SplitScreenProject.Offers(profileId) || profileId.StartsWith("c64-vic", StringComparison.Ordinal));
+        SourceRetroPlatform.Find(platformId)?.BasicTarget?.HasGraphics?.Invoke(profileId) == true;
 
     private static readonly Dictionary<string, string> Names = IncludeModules<string>(new(StringComparer.Ordinal)
     {
         ["dos-x86"] = "MS-DOS",
         ["amiga"] = "Amiga",
-        ["c64"] = "Commodore 64",
-        ["c64u"] = "Commodore 64 Ultimate",
         ["cpm-z80"] = "CP/M",
         ["zx-spectrum"] = "ZX Spectrum",
         ["msx"] = "MSX",

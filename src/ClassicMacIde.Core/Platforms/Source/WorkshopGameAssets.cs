@@ -30,15 +30,15 @@ public static class WorkshopGameAssets
     internal static bool IsTextGame(string id) => id is PortableGameTemplate.BellrootId or PortableGameTemplate.FloodplainId;
 
     private static bool Compact(string platform) => SourceRetroPlatform.Find(platform)?.AssetOptions.ByteSizedAssets == true ||
-        platform is "c64" or "cpm-z80" or "msx" or "zx-spectrum";
+        platform is "cpm-z80" or "msx" or "zx-spectrum";
 
     internal static string PlatformFor(string backend, string? hardware)
     {
         var graphicsPlatform = PortableGameTemplate.PlatformOfBackend(backend, hardware);
         if (graphicsPlatform.Length > 0) return graphicsPlatform;
-        return SourceRetroPlatform.ForBackend(backend)?.Id ?? SourceRetroPlatform.ForSharedBackend(backend, hardware)?.Id ?? backend switch
+        return SourceRetroPlatform.ForBackend(backend)?.Id ?? SourceRetroPlatform.ForSharedBackend(backend, hardware)?.Id ??
+            SourceRetroPlatform.ForDefaultTextBackend(backend)?.Id ?? backend switch
         {
-            "retro_game_cc65.c" => "c64",
             "retro_game_amiga.c" => "amiga",
             "retro_game_dos.c" => "dos-x86",
             "retro_game_atarist.c" => "atari-st",

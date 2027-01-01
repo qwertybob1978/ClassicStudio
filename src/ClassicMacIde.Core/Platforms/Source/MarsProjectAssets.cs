@@ -420,7 +420,7 @@ public static class MarsProjectAssets
         artText.Append("static const unsigned char mars_pixels[MARS_ART_COUNT][32] = {\n");
         foreach (var row in artRows) artText.Append($"    {{ {Numbers((edition.Native ? row : Pack(row)).Select(b => (int)b))} }},\n");
         WriteHeader(result, "mars_art.h", artText.Append("};\n#endif\n").ToString());
-        if (edition.Platform == "c64")
+        if (edition.Id is "vic" or "c128" or "ultimate")
         {
             var vic = artRows.Select((pixels, tile) => EncodeVicCharacter(pixels, tile is 3 or >= 8 and <= 15)).ToArray();
             WriteHeader(result, "mars_vic_art.h", GameAssetJson.Bytes("mars_vic_glyphs", vic.SelectMany(tile => tile.Glyph).ToArray()) +

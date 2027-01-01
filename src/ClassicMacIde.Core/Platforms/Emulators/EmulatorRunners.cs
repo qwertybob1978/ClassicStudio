@@ -479,7 +479,7 @@ public sealed class ViceRunner : IEmulatorRunner
 
     public bool Supports(TargetProfile profile)
     {
-        if (profile.PlatformId == "c64" && Source.Petwin.C128Native.IsNative(profile.Id))
+        if (Source.Petwin.C128Native.IsNative(profile.Id))
         {
             return _platformId == "c128";
         }
@@ -516,11 +516,11 @@ public sealed class ViceRunner : IEmulatorRunner
             return new(executable, ["-default", .. Source.Petwin.C128Native.OptionsForProfile(request.Profile.Id), start, request.ProgramPath], request.ProjectDirectory);
         }
 
-        var model = _platformId == "c64" ? Source.C64Graphics.VicModelForProfile(request.Profile.Id) : null;
+        var model = Source.C64Graphics.VicModelForProfile(request.Profile.Id);
         var sid = Sound.SoundCardConfig.ViceArguments(request.SoundCardId);
-        if (_platformId == PlatformFamily.UltimateId)
+        if (Source.SourceRetroPlatform.Find(_platformId)?.ViceHardwareArguments is { } hardware)
         {
-            return new(executable, ["-default", .. UltimateArguments(request.Profile.Id), .. sid, .. UltimateStart(request)], request.ProjectDirectory);
+            return new(executable, ["-default", .. hardware(request.Profile.Id), .. sid, .. CartridgeStart(request)], request.ProjectDirectory);
         }
 
         return model is null
@@ -528,15 +528,11 @@ public sealed class ViceRunner : IEmulatorRunner
             : new(executable, ["-default", "-VICIImodel", model, .. sid, "-autostart", request.ProgramPath], request.ProjectDirectory);
     }
 
-    /// <summary>
-    /// The emulated Ultimate hardware: a 16 MB REU (the stock profile has none). VICE does not emulate the Ultimate's turbo
-    /// registers ($D030/$D031), so the turbo calls are accepted and ignored: the program runs at 1 MHz (use warp to test speed).
-    /// </summary>
-    public static IReadOnlyList<string> UltimateArguments(string profileId) =>
-        profileId == PlatformFamily.UltimateStock ? [] : ["-reu", "-reusize", "16384"];
+    /// <summary>The emulated hardware of a Commodore 64 Ultimate profile.</summary>
+    public static IReadOnlyList<string> UltimateArguments(string profileId) => Source.C64UltimateMachine.ViceArguments(profileId);
 
     /// <summary>A built cartridge starts with <c>-cartcrt</c>; otherwise the PRG is autostarted.</summary>
-    private static IReadOnlyList<string> UltimateStart(EmulatorRunRequest request) =>
+    private static IReadOnlyList<string> CartridgeStart(EmulatorRunRequest request) =>
         request.CartridgePath is { } cartridge && File.Exists(cartridge)
             ? ["-cartcrt", cartridge]
             : ["-autostart", request.ProgramPath];

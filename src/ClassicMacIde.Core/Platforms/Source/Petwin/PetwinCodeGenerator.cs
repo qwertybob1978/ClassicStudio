@@ -52,11 +52,7 @@ public static class PetwinCodeGenerator
     public static bool SupportsProfile(TargetProfile profile) =>
         ClassicComputers.Includes(profile.PlatformId)
             ? ClassicComputers.SupportsForms(profile.Id)
-            : PlatformFamily.Base(profile.PlatformId) == "c64" &&
-        (profile.Id == "c64-pal" || profile.PlatformId == PlatformFamily.UltimateId || profile.Id.EndsWith("-text", StringComparison.Ordinal) ||
-         profile.Id.StartsWith("c128-native-", StringComparison.Ordinal)) &&
-        !profile.Id.EndsWith("mctext", StringComparison.Ordinal) &&
-        !profile.Id.EndsWith("ecmtext", StringComparison.Ordinal);
+            : SourceRetroPlatform.Find(profile.PlatformId)?.SupportsPetwin?.Invoke(profile) == true;
 
     public static PetwinGeneratedForm Generate(
         TargetProfile profile,

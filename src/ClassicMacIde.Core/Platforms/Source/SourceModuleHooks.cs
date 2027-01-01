@@ -1,5 +1,7 @@
 ﻿using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -19,10 +21,24 @@ internal sealed record SmallComputer(
 /// <summary>The RetroBASIC target of a module. <paramref name="Before"/> keeps its place in the lists of targets.</summary>
 internal sealed record BasicTargetSupport(
     string Backend, string[] Names, string[] Capabilities, string DisplayName, string? Before,
-    bool WindowTemplate = true, Func<string?, string?>? Unsupported = null);
+    bool WindowTemplate = true, Func<string?, string?>? Unsupported = null)
+{
+    /// <summary>The hardware profiles the graphics statements draw on.</summary>
+    public Func<string, bool>? HasGraphics { get; init; }
+
+    /// <summary>The names of a hardware profile that is another machine than the platform, or null for the platform's own.</summary>
+    public Func<string, (string[] Names, string DisplayName)?>? Variant { get; init; }
+}
 
 /// <summary>What the code assistance knows about the module's compiler.</summary>
-internal sealed record CodeAssistTraits(bool Cc65 = false, bool Petwin = false, bool Poke = false);
+internal sealed record CodeAssistTraits(bool Cc65 = false, bool Petwin = false, bool Poke = false)
+{
+    /// <summary>The graphical window toolkit and its text-mode twin.</summary>
+    public bool GfxWin { get; init; }
+
+    /// <summary>The Commodore KERNAL and SID helpers.</summary>
+    public bool Commodore { get; init; }
+}
 
 /// <summary>
 /// The character set of a module whose glyphs are not the Commodore ones: its default range and cell width, the bytes
@@ -36,7 +52,11 @@ internal sealed record LinkSupport(bool Graphics = true);
 /// <summary>The floppy a module's built program is put on.</summary>
 internal sealed record DiskSupport(
     FloppyMedium Medium, string ProgramExtension,
-    Func<FloppyMedium, CommodoreDiskLabel?, string, byte[], byte[]> Create, string RunInstructions, bool Labelled = false);
+    Func<FloppyMedium, CommodoreDiskLabel?, string, byte[], byte[]> Create, string RunInstructions, bool Labelled = false)
+{
+    /// <summary>The formats offered, when there is more than <see cref="Medium"/>.</summary>
+    public IReadOnlyList<FloppyMedium>? Choices { get; init; }
+}
 
 /// <summary>
 /// The application examples of a module: a word processor, and a spreadsheet when it names a terminal layer.
@@ -49,4 +69,8 @@ internal sealed record ApplicationExamples(
     Action<Dictionary<string, string>, string> AddWordProcessor,
     string? SpreadsheetDescription = null,
     string? SpreadsheetTerminal = null,
-    Func<string, bool>? OffersWordProcessor = null);
+    Func<string, bool>? OffersWordProcessor = null)
+{
+    /// <summary>The designer controls of the word processor, when it is a form.</summary>
+    public Func<TargetProfile, IReadOnlyList<DesignerControl>>? Controls { get; init; }
+}

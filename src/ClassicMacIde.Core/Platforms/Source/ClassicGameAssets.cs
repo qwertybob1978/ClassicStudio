@@ -206,7 +206,7 @@ public static partial class ClassicGameAssets
                 Write("watershed_map.h", HexMapExporters.ToC(HexMap.FromJson(File.ReadAllText(path)), "mac"));
             else if (extension == ".cmtrack" && stem == "race" && Has(RaceTrackExporter.HeaderName))
                 Write(RaceTrackExporter.HeaderName, RaceTrackExporter.ToHeader(TrackDocument.FromJson(File.ReadAllText(path)),
-                    Has("retro_gfx_c64.c") ? "c64" : SourceRetroPlatform.Registered.FirstOrDefault(platform =>
+                    SourceRetroPlatform.Registered.FirstOrDefault(platform =>
                         platform.AssetOptions.TrackTarget && platform.GraphicsBackendFile is { } backend && Has(backend))?.Id ?? "generic"));
             else if (extension == ".cmsound" && Has(GameSoundExporter.FileName) && !Has("expedition_data.h") &&
                 GameSoundLibrary.Games.Any(game => GameSoundLibrary.Stem(game) == stem))

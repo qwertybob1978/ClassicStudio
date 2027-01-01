@@ -27,7 +27,7 @@ public partial class MainWindow
     /// <summary>A petwin designer works on the 8 x 8 character grid: grid spacing 8 with snapping on.</summary>
     private void ApplyPetwinGrid()
     {
-        if ((AssetPlatformId != "c64" && !ClassicComputers.Includes(AssetPlatformId)) || GridSpacingSelector is null || SnapToGridToggle is null)
+        if ((!AssetUsesVicDesktop && !ClassicComputers.Includes(AssetPlatformId)) || GridSpacingSelector is null || SnapToGridToggle is null)
         {
             return;
         }

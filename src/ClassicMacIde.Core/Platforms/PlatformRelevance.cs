@@ -88,11 +88,12 @@ public static class PlatformRelevance
                 or PlatformCommand.BuildAndTest or PlatformCommand.SerialAgentConnection =>
                 mac ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             PlatformCommand.RetroLink =>
-                mac || platformId is "c64" or PlatformFamily.UltimateId or DosId || Source.AcornComputers.Includes(platformId)
+                mac || platformId is DosId || Source.SourceRetroPlatform.Find(platformId)?.HasRetroLinkAgent == true || Source.AcornComputers.Includes(platformId)
                     ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             PlatformCommand.DosEmulatorChoice => platformId is DosId or DosDesktopId ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             PlatformCommand.NativePreview => platformId == DosId ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
-            PlatformCommand.RunOnHardware => platformId == PlatformFamily.UltimateId ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
+            PlatformCommand.RunOnHardware => Source.SourceRetroPlatform.Find(platformId)?.RunsOnHardware == true
+                ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             _ => PlatformCommandState.Shown,
         };
     }

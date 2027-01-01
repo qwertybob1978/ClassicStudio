@@ -1,5 +1,3 @@
-using ClassicMacIde.Core.Profiles;
-
 namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>
@@ -14,8 +12,6 @@ public static class TemplatePreviews
         ["mac"] = "mac",
         ["dos-x86"] = "dos-vga",
         ["amiga"] = "amiga",
-        ["c64"] = "c64",
-        ["c64u"] = "c64", // the Ultimate runs the same VIC-II picture
         ["atari-st"] = "atari-st",
     };
 
@@ -26,8 +22,6 @@ public static class TemplatePreviews
         ["word-processor"] = new()
         {
             ["mac"] = "apps/word-processor-mac-plus.png",
-            ["c64"] = "apps/word-processor-c64.png",
-            ["c64u"] = "apps/word-processor-c64.png",
             ["amiga"] = "apps/word-processor-amiga-1200.png",
             ["dos-x86"] = "apps/word-processor-dos-hercules.png",
             ["zx-spectrum"] = "apps/word-processor-zx-spectrum.png",
@@ -38,8 +32,6 @@ public static class TemplatePreviews
         ["spreadsheet"] = new()
         {
             ["mac"] = "apps/spreadsheet-mac-plus.png",
-            ["c64"] = "apps/spreadsheet-c64.png",
-            ["c64u"] = "apps/spreadsheet-c64.png",
             ["amiga"] = "apps/spreadsheet-amiga-1200.png",
             ["dos-x86"] = "apps/spreadsheet-dos-vga.png",
             ["zx-spectrum"] = "apps/spreadsheet-zx-spectrum.png",
@@ -50,11 +42,9 @@ public static class TemplatePreviews
         ["workbench-tracker"] = new() { ["amiga"] = "apps/tracker-amiga-workbench.png" },
         ["workbench-retrolink"] = new() { ["amiga"] = "apps/retrolink-amiga-workbench.png" },
         ["hello-window"] = new() { ["archimedes"] = "platforms/archimedes-hello-window.png" },
-        ["gfxwin-form"] = new() { ["c64"] = "gfxwin-c64-form.png", ["c64u"] = "gfxwin-c64-form.png" },
+        ["gfxwin-form"] = [],
         ["petwin-form"] = new()
         {
-            ["c64"] = "gfxwin-c64-dialog.png",
-            ["c64u"] = "gfxwin-c64-dialog.png",
             ["zx-spectrum"] = "apps/petwin-form-zx-spectrum.png",
         },
         ["lvgl-form"] = new() { ["mac"] = "mac-lvgl-form.png" },
@@ -75,7 +65,6 @@ public static class TemplatePreviews
     // Captures that exist only outside docs/images/overview (older screenshots in docs/images/games).
     private static readonly Dictionary<(string Game, string Suffix), string> OtherCaptures = new()
     {
-        [("hcm", "c64")] = "games/hcm-c64-title.png",
         [("mars-conquest", "mac")] = "overview/mars-conquest-mac-preview.png",
         [("mars-conquest", "dos-vga")] = "overview/mars-conquest-dos-vga-preview.png",
         [("mars-conquest", "amiga")] = "overview/mars-conquest-amiga-preview.png",
@@ -96,15 +85,13 @@ public static class TemplatePreviews
         }
 
         var slug = templateId.EndsWith("+gfx", StringComparison.Ordinal) ? templateId[..^4] : templateId;
-        if (platformId == "c64" && Source.LinkEditions.BaseTemplate(slug) == Source.FordProjectAssets.Id)
+        if (Source.LinkEditions.BaseTemplate(slug) == Source.FordProjectAssets.Id && Source.FordProjectAssets.Offers(platformId, "c64-pal"))
             return Source.PortableGameTemplate.IsGraphics(templateId)
                 ? "overview/ford-and-ridge-c64.png" : "overview/ford-and-ridge-c64-text.png";
         if (Source.SourceRetroPlatform.Find(platformId)?.TemplatePreview is { } preview)
         {
             return preview(slug);
         }
-        if (slug == "mars-conquest" && platformId == PlatformFamily.UltimateId)
-            return "overview/mars-conquest-ultimate-title.png";
         if (Withheld.Contains(slug) || !Games.Contains(slug) || !GameSuffix.TryGetValue(platformId, out var suffix))
         {
             return null;

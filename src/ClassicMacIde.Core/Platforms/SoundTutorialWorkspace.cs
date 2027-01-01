@@ -23,7 +23,7 @@ public static class SoundTutorialWorkspace
         if (SoundTutorialProject.Songs.Concat(SoundTutorialProject.OriginalSongs).All(s => s.Id != tuneId)) { throw new ArgumentException("Unknown tutorial song: " + tuneId, nameof(tuneId)); }
         var platformId = profileId.StartsWith("c64u-", StringComparison.Ordinal) ? SoundTutorialProject.PlatformId
             : profileId.StartsWith("amiga-", StringComparison.Ordinal) ? "amiga"
-            : profileId.StartsWith("dos-", StringComparison.Ordinal) ? "dos-x86" : "c64";
+            : profileId.StartsWith("dos-", StringComparison.Ordinal) ? "dos-x86" : PlatformFamily.C64Id;
         var amiga = platformId == "amiga";
         var dos = platformId == "dos-x86";
         var platform = DesignerPlatforms.For(platformId);
