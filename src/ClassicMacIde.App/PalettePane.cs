@@ -111,14 +111,17 @@ internal sealed class PalettePane : IEditorPane
         var module = RetroPlatformCatalog.FindBuiltIn(_host.AssetPlatformId) as SourceRetroPlatform;
         var modes = module?.PaletteOptions(_host.HardwareId) ?? (module is { PaletteModes.Count: > 0 }
             ? module.PaletteModes.Where(mode => mode.HardwareId is null || mode.HardwareId == _host.HardwareId).Select(mode => mode.Capabilities)
-            : LegacyPaletteModes());
+            : RetroPlatformCatalog.FindBuiltIn(_host.AssetPlatformId) is IPaletteModeChoices choices
+                ? PaletteCapabilities.All.Where(mode => choices.PaletteModeIds.Contains(mode.ModeId))
+                : LegacyPaletteModes());
         _paletteModeBox.ItemsSource = modes.ToArray();
-        _paletteModeBox.SelectedIndex = _paletteModeBox.Items.Count > 0 ? (_host.AssetPlatformId == "dos-x86" ? 1 : 0) : -1;
+        _paletteModeBox.SelectedIndex = _paletteModeBox.Items.Count > 0
+            ? (RetroPlatformCatalog.FindBuiltIn(_host.AssetPlatformId) as IPaletteModeChoices)?.DefaultPaletteMode ?? 0
+            : -1;
     }
 
     private IEnumerable<PaletteCapabilities> LegacyPaletteModes() => _host.AssetPlatformId switch
     {
-        "dos-x86" => PaletteCapabilities.All.Where(c => c.ModeId is "ega" or "vga"),
         "mac" => PaletteCapabilities.All.Where(c => c.ModeId == "mac"),
         _ => [],
     };

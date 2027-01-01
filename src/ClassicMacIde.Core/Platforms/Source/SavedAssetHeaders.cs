@@ -19,7 +19,7 @@ public static class SavedAssetHeaders
         {
             return;
         }
-        if (platformId == Dos.DosRetroPlatform.PlatformId && hardwareId is not null &&
+        if (DesignerModules.Find(platformId)?.UsesGamePalette == true && hardwareId is not null &&
             Dos.DosRetroPlatform.FindGamePalette(project, sourceFolder, hardwareId) is { } palette &&
             saved.Contains(Path.GetFullPath(palette)))
         {

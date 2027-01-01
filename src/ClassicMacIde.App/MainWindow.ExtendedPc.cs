@@ -9,7 +9,7 @@ public partial class MainWindow
 {
     private void UpdateExtendedPcMenu(string? platformId)
     {
-        var shown = platformId == DosRetroPlatform.PlatformId;
+        var shown = Core.Platforms.RetroPlatformCatalog.FindBuiltIn(platformId) is IDosShell { OffersExtendedPc: true };
         ExtendedPcMenuItem.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
         ExtendedPcMenuItem.IsChecked = shown && DosExtendedPackage.IsEnabled(Path.GetDirectoryName(_projectFilePath!)!);
     }

@@ -22,7 +22,6 @@ public static class SoundEditorAvailability
 
     private static IReadOnlyList<SoundExportFormat> LegacyFormats(string platformId) => platformId switch
     {
-        "dos-x86" => [SoundExportFormat.PcSpeaker, SoundExportFormat.AdLib, SoundExportFormat.OplStream, SoundExportFormat.GameSound],
         "mac" => [SoundExportFormat.MacSndNotes, SoundExportFormat.MacSndSampled, SoundExportFormat.GameSound],
         _ => [],
     };

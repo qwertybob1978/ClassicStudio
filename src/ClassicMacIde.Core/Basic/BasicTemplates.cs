@@ -42,7 +42,7 @@ public static class BasicTemplates
         // The window library does not fit in the memory of these two.
         if (Platforms.Source.SourceRetroPlatform.Find(platformId)?.BasicTarget?.WindowTemplate == false) templates.RemoveAll(template => template.Id == WindowId);
         // The DOS build script of C projects builds the FreeRTOS GUI, so the console program is for the other platforms.
-        if (platformId != "dos-x86")
+        if (Platforms.Source.DesignerModules.Find(platformId)?.NoCConsoleTemplate != true)
         {
             templates.Add(new(CConsoleId, "C program on retro_console",
                 "A portable text program in C with the console and random number libraries of RetroBASIC.", RetroSoftwareType.Desktop));

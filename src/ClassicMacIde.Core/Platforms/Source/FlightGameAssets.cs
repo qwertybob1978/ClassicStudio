@@ -25,7 +25,8 @@ public static class FlightGameAssets
     /// </summary>
     internal static bool Runs(string platformId, string? hardwareId = null) =>
         SourceRetroPlatform.Find(platformId)?.SupportsFlight?.Invoke(hardwareId) == true ||
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" && hardwareId?.Contains("-cga-", StringComparison.Ordinal) != true;
+        (PlatformFamily.Base(platformId) is "mac" ||
+            DesignerModules.Find(PlatformFamily.Base(platformId))?.RunsFlightGames == true) && hardwareId?.Contains("-cga-", StringComparison.Ordinal) != true;
 
     private static bool Native(string backend, string? hardware) => backend switch
     {

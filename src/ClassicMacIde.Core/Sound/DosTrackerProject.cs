@@ -39,7 +39,7 @@ public static class DosTrackerProject
         SoundFx.PositionJump, SoundFx.SetVolume, SoundFx.PatternBreak, SoundFx.SetSpeed, SoundFx.Retrigger, SoundFx.NoteCut,
     ];
 
-    public static bool Supports(string platformId) => platformId == "dos-x86";
+    public static bool Supports(string platformId) => Platforms.Audio.PlatformAudio.Find(platformId)?.DosTracker == true;
 
     public static bool IsSoundProject(string sourceDirectory) => File.Exists(Path.Combine(sourceDirectory, PlayerFile));
 

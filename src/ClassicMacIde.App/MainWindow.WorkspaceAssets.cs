@@ -111,7 +111,7 @@ public partial class MainWindow
         if (!_readingWorkspace && _art.LoadedSpritesPath is not null) RefreshArtEditors();
     }
 
-    private string? CurrentDosGamePalette => _platform.Id == DosRetroPlatform.PlatformId &&
+    private string? CurrentDosGamePalette => _platform is Core.Platforms.Dos.IDosShell { HasGamePalette: true } &&
         ProjectFolder is { } project && AssetHardwareId is { } hardware
         ? DosRetroPlatform.FindGamePalette(project, ProjectSourceFolder, hardware) : null;
 

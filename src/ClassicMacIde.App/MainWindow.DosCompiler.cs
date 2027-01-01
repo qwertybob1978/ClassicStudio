@@ -11,7 +11,7 @@ public partial class MainWindow
 {
     private void UpdateDosCompilerMenu(string? platformId)
     {
-        var choices = Core.Platforms.RetroPlatformCatalog.FindBuiltIn(platformId) as IDosCompilerChoices;
+        var choices = Core.Platforms.RetroPlatformCatalog.FindBuiltIn(platformId) as IDosShell;
         var shown = choices?.OffersProcessor(TargetProfileSelector.SelectedItem as TargetProfile) == true && _projectFilePath is not null;
         DosProcessorMenuItem.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
         DosCoprocessorMenuItem.Visibility = shown && choices!.OffersCoprocessor ? Visibility.Visible : Visibility.Collapsed;

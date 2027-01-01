@@ -40,7 +40,7 @@ public partial class MainWindow
     /// <summary>Shows only the editors the project needs and its platform can do, with that platform's formats.</summary>
     private void ApplyPlatformEditors()
     {
-        NativePreviewButton.Visibility = _platform.Id == "dos-x86" && CurrentProjectKind == ProjectKind.Application
+        NativePreviewButton.Visibility = _platform is Core.Platforms.Dos.IDosShell { HasNativePreview: true } && CurrentProjectKind == ProjectKind.Application
             ? Visibility.Visible : Visibility.Collapsed;
         LiveNativeToggle.Visibility = NativePreviewButton.Visibility;
         if (LiveNativeToggle.Visibility != Visibility.Visible)

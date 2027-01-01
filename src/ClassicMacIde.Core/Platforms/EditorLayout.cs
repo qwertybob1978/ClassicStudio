@@ -396,7 +396,7 @@ public static class EditorLayouts
             Designer: hasDesigner,
             Flow: platform.Flow,
             Sprites: platform.Sprites,
-            Tiles: platform.Tiles || textGameEditors || platformId is "mac" or "dos-x86",
+            Tiles: platform.Tiles || textGameEditors || Source.DesignerModules.Find(platformId)?.TilesAlways == true || platformId is "mac",
             // The ST's monochrome monitor shows black and white only: there is no colour to edit.
             Palette: platform.Palette && Source.SourceRetroPlatform.Find(platformId)?.AllowsPalette(hardwareId) != false,
             Data: DataEditorVisibility.IsVisible(platformId),
@@ -415,7 +415,7 @@ public static class EditorLayouts
             Level: EditorAssetExport.IsSupported(platformId),
             Tech: !textGameEditors && EditorAssetExport.IsSupported(platformId),
             Unit: platform.Sprites && !textGameEditors,
-            Terrain: platformId == "dos-x86",
+            Terrain: Source.DesignerModules.Find(platformId)?.TerrainEditor == true,
             // The VIC-II raster split: the C64, the C64 Ultimate and the C128 (not its 80 column VDC display).
             Split: Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.HasRasterSplit(hardwareId) == true,
             Manual: Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.HasManualPages == true);
@@ -433,13 +433,14 @@ public static class EditorLayouts
         IReadOnlyList<string> hiddenEditors)
     {
         var capable = Capabilities(platformId, hardwareId);
+        var designer = Source.DesignerModules.Find(platformId);
         IEnumerable<string> wanted = kind switch
         {
             ProjectKind.Application => [EditorIds.Designer, EditorIds.Flow],
             // No DOS game reads a character set, so the Charset editor is not offered to one by default.
-            ProjectKind.Game => [.. (game ?? GameProfile.Puzzle).Editors.Where(id => platformId != "dos-x86" || id != EditorIds.Charset || game == GameProfile.Terrain3D), EditorIds.Tests],
+            ProjectKind.Game => [.. (game ?? GameProfile.Puzzle).Editors.Where(id => designer?.CharsetForTerrainOnly != true || id != EditorIds.Charset || game == GameProfile.Terrain3D), EditorIds.Tests],
             // The DOS tracker's Hercules screen draws with the project's own font.
-            ProjectKind.Sound => platformId == "dos-x86" ? [EditorIds.Sound, EditorIds.Charset] : [EditorIds.Sound],
+            ProjectKind.Sound => designer?.SoundUsesCharset == true ? [EditorIds.Sound, EditorIds.Charset] : [EditorIds.Sound],
             _ => [],
         };
         if (Source.RetroMachines.Find(platformId) is { } machine)
@@ -480,7 +481,7 @@ public static class EditorLayouts
 
         var defaults = Defaults(platformId, kind, game, hardwareId);
         var ids = EditorIds.All.Where(id => capable.Has(id) &&
-            (AppliesToKind(id, kind) || (kind == ProjectKind.Sound && id == EditorIds.Charset && platformId == "dos-x86")) &&
+            (AppliesToKind(id, kind) || (kind == ProjectKind.Sound && id == EditorIds.Charset && Source.DesignerModules.Find(platformId)?.SoundUsesCharset == true)) &&
             (defaults.Has(id) || (projectEditors?.Contains(id) ?? false) || prefs.Show.Contains(id)) && !prefs.Hide.Contains(id));
         return EditorLayout.From(ids);
     }
@@ -534,7 +535,7 @@ public static class EditorLayouts
             return ProjectKind.Sound;
         }
 
-        if (platformId is null or "dos-x86" && Has(ClassicMacIde.Core.Sound.DosTrackerProject.PlayerFile))
+        if ((platformId is null || ClassicMacIde.Core.Sound.DosTrackerProject.Supports(platformId)) && Has(ClassicMacIde.Core.Sound.DosTrackerProject.PlayerFile))
         {
             return ProjectKind.Sound;
         }

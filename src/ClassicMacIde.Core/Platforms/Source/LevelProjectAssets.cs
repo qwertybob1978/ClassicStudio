@@ -31,7 +31,7 @@ public static class LevelProjectAssets
                 var sprites = GameWorkspace.FindData(project, sourceFolder, "maze.cmsprites")
                     ?? throw new InvalidDataException("Missing the Cellar Chase sprite dataset.");
                 headers["maze_art.h"] = MazeArtHeader(level, SpriteDataset.FromJson(File.ReadAllText(sprites)),
-                    useVgaIndices: platform == Dos.DosRetroPlatform.PlatformId && DosGraphicsSource.UsesPaletteHeader(source));
+                    useVgaIndices: DesignerModules.Find(platform)?.UsesGamePalette == true && DosGraphicsSource.UsesPaletteHeader(source));
             }
         }
         // Engines of older projects have no routes: they keep the ghosts they were made with.

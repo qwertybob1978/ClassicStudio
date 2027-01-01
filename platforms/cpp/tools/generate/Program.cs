@@ -53,7 +53,7 @@ if (args[1] == "editions")
                         var plain = id.EndsWith("+win", StringComparison.Ordinal) ? id[..^4] : id;
                         if (special && (plain == "cpp-" + args[2] || plain == "cpp-link-" + args[2]) && seen.Add(kind + " " + id))
                         {
-                            var display = platformId == "dos-x86"
+                            var display = each is ClassicMacIde.Core.Platforms.Dos.IDosShell { HasIdeBuild: true }
                                 ? ClassicMacIde.Core.Platforms.Dos.PcemInstall.DisplayBackendFor(target)
                                 : "-";
                             Console.WriteLine($"{platformId} {hardware.Id} {id} {display}");
@@ -69,7 +69,7 @@ var profile = platform.TargetProfiles.Single(p => p.Id == args[3]);
 var directory = Path.GetFullPath(args[5]);
 var file = Path.Combine(directory, "Game.cmideproj");
 GameWorkspace.CreateProject(platform, args[4], profile, file);
-if (platform.Id is not ("dos-x86" or "mac"))
+if (platform.UsesSourceBuildPlan)
 {
     var plan = SourceBuildPlan.Create(platform.Id, profile.Id, "Game", directory, repository);
     Directory.CreateDirectory(Path.Combine(directory, "build"));

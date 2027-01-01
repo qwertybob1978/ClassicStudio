@@ -420,11 +420,15 @@ with the stored platform ID. Keep IDs stable for project and asset files.
 #### Designer platforms
 
 A platform with its own `IDesignerPlatform` class (not a `SourceRetroPlatform`) keeps the wizard behaviour in that class
-and declares the rest as a `DesignerModule` record, registered in `Platforms/Source/DesignerModules.cs`: the editor set,
-the floppy (`DesignerMedia`), the build planner (`PlanProgram`), whether a project may have no C sources, the RetroBASIC
-reason, the compiler's `int` width, the DOS emulator choice and the platform whose emulator runners it shares. Sound
-chips and export formats come from `IRetroPlatform.SoundProfile`. A DOS platform whose processor is a Run menu choice
-also implements `IDosCompilerChoices`.
+and declares the rest as a `DesignerModule` record, registered in `Platforms/Source/DesignerModules.cs` (`DosModule.cs`,
+`DosDesktopModule.cs`): the editor set and defaults, asset editors and limits (`SourceAssetOptions`, budget, character
+set, palette mode), the floppy (`DesignerMedia`), the C and RetroBASIC build planners, the word processor and
+spreadsheet examples, game backends and editions, captures, and the emulator choice. Sound chips, export formats, sound
+cards and trackers come from `IRetroPlatform.SoundProfile`.
+
+The WPF shell and the tools cannot see those records. They ask the platform class through public interfaces: `IDosShell`
+(compiler choices, the Watcom IDE build, native preview, extended PC, game palettes, emulator choice),
+`IPaletteModeChoices` and `IExportInstructions`.
 
 ### Build plan execution
 

@@ -54,7 +54,6 @@ public static class BasicTargets
 
     private static readonly Dictionary<string, Platform> Supported = IncludeModules<Platform>(new(StringComparer.Ordinal)
     {
-        ["dos-x86"] = new("dos", ["dos-x86", "dos"], [Color, Sound, Timer, Files]),
     }, target => new(target.Backend, target.Names, target.Capabilities));
 
     private static readonly Dictionary<string, string> UnsupportedPlatforms = new(StringComparer.Ordinal)
@@ -68,7 +67,11 @@ public static class BasicTargets
             [.. entries],
             SourceRetroPlatform.RegisteredEntries(platform => platform.BasicTarget is { } target
                 ? ((KeyValuePair<string, T> Value, string? Before)?)(new(platform.Id, create(target)), target.Before)
-                : null),
+                : null)
+                // After the source modules, which may be the ones a designer platform is listed before.
+                .Concat(DesignerModules.Entries(module => module.BasicTarget is { } target
+                    ? ((KeyValuePair<string, T> Value, string? Before)?)(new(module.Id, create(target)), target.Before)
+                    : null)),
             entry => entry.Key).ToDictionary(StringComparer.Ordinal);
 
     public static IReadOnlySet<string> KnownPlatformNames { get; } = new HashSet<string>(
@@ -130,7 +133,6 @@ public static class BasicTargets
 
     private static readonly Dictionary<string, string> Names = IncludeModules<string>(new(StringComparer.Ordinal)
     {
-        ["dos-x86"] = "MS-DOS",
     }, target => target.DisplayName);
 
     public static string PlatformsWith(string capability) =>

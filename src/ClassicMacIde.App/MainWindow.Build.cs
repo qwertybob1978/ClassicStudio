@@ -548,7 +548,7 @@ public partial class MainWindow
             return;
         }
 
-        if (_platform.Id != "dos-x86" ||
+        if (_platform is not Core.Platforms.Dos.IDosShell { HasIdeBuild: true } ||
             TargetProfileSelector.SelectedItem is not TargetProfile dosProfile ||
             !(dosProfile.BuildSupported || CurrentProjectIsStandaloneGame("retro_game_dos.c")))
         {

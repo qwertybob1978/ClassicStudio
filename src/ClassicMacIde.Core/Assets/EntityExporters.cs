@@ -14,11 +14,11 @@ public static class EntityExporters
     public static IReadOnlyList<EntityScreen> SupportedScreens { get; } = SourceRetroPlatform.IncludeModuleEntries<EntityScreen>(
     [
         new("mac", 512, 342),
-        new("dos-x86", 320, 200),
         new("amiga", 320, 256),
         new("atari-st", 320, 200),
         new("archimedes", 320, 256),
-    ], SourceRetroPlatform.RegisteredEntries(platform => platform.AssetOptions.EntityScreen), screen => screen.PlatformId);
+    ], SourceRetroPlatform.RegisteredEntries(platform => platform.AssetOptions.EntityScreen)
+        .Concat(DesignerModules.Entries(module => module.AssetOptions.EntityScreen)), screen => screen.PlatformId);
 
     public static EntityScreen ScreenFor(string platformId) =>
         SupportedScreens.FirstOrDefault(s => s.PlatformId == PlatformFamily.Base(platformId))

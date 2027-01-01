@@ -16,7 +16,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 72;
+    private const int PlatformIdComparisons = 34;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -303,6 +303,42 @@ public class ArchitectureTests
             IsPlatformId(expression, nameof(DosDesktopRetroPlatform), DosDesktopRetroPlatform.PlatformId, nameof(DosDesktopRetroPlatform.PlatformId)));
     }
 
+    [Fact]
+    public void TheDosIdIsNotDispatchedOnOutsideItsModule()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Dos/DosRetroPlatform.cs",
+            "src/ClassicMacIde.Core/Platforms/Source/DosModule.cs",
+            // A game of this platform only.
+            "src/ClassicMacIde.Core/Platforms/Source/RidgefallProject.cs",
+        ], static expression =>
+            IsPlatformId(expression, nameof(DosRetroPlatform), DosRetroPlatform.PlatformId, nameof(DosRetroPlatform.PlatformId)),
+            IsValueOnly);
+    }
+
+    // The id as data: a default, a sample or a declaration. A comparison, a pattern, a switch arm and, in Core, an entry
+    // of a list or a table decide something by the id and belong to the module.
+    private static bool IsValueOnly(string path, ExpressionSyntax expression)
+    {
+        if (expression.Parent is BinaryExpressionSyntax binary &&
+                (binary.IsKind(SyntaxKind.EqualsExpression) || binary.IsKind(SyntaxKind.NotEqualsExpression)) ||
+            expression.Parent is ConstantPatternSyntax or CaseSwitchLabelSyntax)
+        {
+            return false;
+        }
+
+        // The code completions name the platforms that have them.
+        if (!path.StartsWith("src/ClassicMacIde.Core/", StringComparison.Ordinal) ||
+            path.StartsWith("src/ClassicMacIde.Core/CodeAssist/", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        return expression.Parent is not (ExpressionElementSyntax or InitializerExpressionSyntax) &&
+            expression.Parent is not ArgumentSyntax { Parent: BracketedArgumentListSyntax };
+    }
+
     // The VICE runners declare which platform they serve, documents have a default platform and the IDE's self tests
     // open projects of a named platform. None of these may compare with the id.
     private static bool IsCommodoreCompatibilityReference(string path, ExpressionSyntax expression)
@@ -490,7 +526,6 @@ public class ArchitectureTests
     private static readonly (string From, string To)[] AllowedNamespaceCycles =
     [
         ("Core.Assets", "Core.Platforms.Source"),
-        ("Core.Basic", "Core.Platforms.Dos"),
         ("Core.Basic", "Core.Platforms.Source"),
         ("Core.Platforms", "Core.Platforms.Dos"),
         ("Core.Platforms", "Core.Platforms.Source"),

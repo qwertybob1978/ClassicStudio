@@ -10,7 +10,6 @@ public static class TemplatePreviews
     private static readonly Dictionary<string, string> GameSuffix = new(StringComparer.Ordinal)
     {
         ["mac"] = "mac",
-        ["dos-x86"] = "dos-vga",
         ["amiga"] = "amiga",
         ["atari-st"] = "atari-st",
     };
@@ -23,7 +22,6 @@ public static class TemplatePreviews
         {
             ["mac"] = "apps/word-processor-mac-plus.png",
             ["amiga"] = "apps/word-processor-amiga-1200.png",
-            ["dos-x86"] = "apps/word-processor-dos-hercules.png",
             ["atari-st"] = "apps/word-processor-atari-st.png",
             ["riscpc"] = "platforms/riscpc-word-processor.png",
             ["archimedes"] = "platforms/riscpc-word-processor.png",
@@ -32,7 +30,6 @@ public static class TemplatePreviews
         {
             ["mac"] = "apps/spreadsheet-mac-plus.png",
             ["amiga"] = "apps/spreadsheet-amiga-1200.png",
-            ["dos-x86"] = "apps/spreadsheet-dos-vga.png",
             ["atari-st"] = "apps/spreadsheet-atari-st.png",
             ["riscpc"] = "platforms/riscpc-spreadsheet.png",
             ["archimedes"] = "platforms/riscpc-spreadsheet.png",
@@ -78,7 +75,8 @@ public static class TemplatePreviews
         {
             // A module keeps the captures of its own applications.
             return byPlatform.GetValueOrDefault(platformId) ??
-                Source.SourceRetroPlatform.Find(platformId)?.TemplatePreview?.Invoke(templateId);
+                Source.SourceRetroPlatform.Find(platformId)?.TemplatePreview?.Invoke(templateId) ??
+                Source.DesignerModules.Find(platformId)?.DesktopPreview?.Invoke(templateId);
         }
 
         var slug = templateId.EndsWith("+gfx", StringComparison.Ordinal) ? templateId[..^4] : templateId;
@@ -89,7 +87,8 @@ public static class TemplatePreviews
         {
             return preview(slug);
         }
-        if (Withheld.Contains(slug) || !Games.Contains(slug) || !GameSuffix.TryGetValue(platformId, out var suffix))
+        var suffix = Source.DesignerModules.Find(platformId)?.CaptureSuffix ?? GameSuffix.GetValueOrDefault(platformId);
+        if (Withheld.Contains(slug) || !Games.Contains(slug) || suffix is null)
         {
             return null;
         }

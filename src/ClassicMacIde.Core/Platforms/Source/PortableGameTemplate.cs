@@ -172,18 +172,12 @@ internal static class PortableGameTemplate
     /// </summary>
     internal static string? GraphicsBackend(string platformId, string? hardwareId = null) =>
         SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.PortableGame?.Backend ??
-        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.GraphicsBackendFor(hardwareId) ?? LegacyGraphicsBackend(platformId, hardwareId);
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.GraphicsBackendFor(hardwareId) ??
+        DesignerModules.Find(platformId)?.GraphicsBackendFor?.Invoke(hardwareId) ?? LegacyGraphicsBackend(platformId, hardwareId);
 
     private static string? LegacyGraphicsBackend(string platformId, string? hardwareId) => PlatformFamily.Base(platformId) switch
     {
         "mac" => "retro_gfx_mac.c",
-        "dos-x86" => hardwareId switch
-        {
-            // One backend source; the build selects the card with -DGFX_HERC / GFX_CGA2 / GFX_CGA4 / GFX_VGA.
-            "dos-8088-hercules" or "dos-8088-cga-640" or "dos-8088-cga-320-palette0" or "dos-8088-cga-320-palette1"
-                or "dos-80386-vga" or HiResEditions.DosVga or HiResEditions.DosCompaq => "retro_gfx_dos.c",
-            _ => null,
-        },
         _ => null,
     };
 
@@ -220,7 +214,8 @@ internal static class PortableGameTemplate
         if (SourceRetroPlatform.Find(platformId)?.GameFit is { } fit && !FlightGameAssets.Handles(BaseId(templateId)))
             return fit(templateId, hardwareId);
         if (BaseId(templateId) == MarsId)
-            return IsGraphics(templateId) && (PlatformFamily.Base(platformId) is "mac" or "dos-x86" ||
+            return IsGraphics(templateId) && (PlatformFamily.Base(platformId) is "mac" ||
+                DesignerModules.Find(PlatformFamily.Base(platformId))?.RunsMarsConquest == true ||
                 SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.RunsMarsConquest == true);
         if (FlightGameAssets.Handles(BaseId(templateId))) return IsGraphics(templateId) && FlightGameAssets.Runs(platformId, hardwareId);
         if (SourceRetroPlatform.Find(platformId)?.LeavesOut(BaseId(templateId), IsGraphics(templateId)) == true) return false;

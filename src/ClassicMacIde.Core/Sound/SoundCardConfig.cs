@@ -74,10 +74,12 @@ public static class SoundCardConfig
     /// <summary>Cards a platform can choose from (DOS: all PCem cards; C64: the VICE SID models; others: none).</summary>
     public static IReadOnlyList<SoundCard> CardsFor(string platformId) => PlatformFamily.Base(platformId) switch
     {
-        "dos-x86" => SoundCardCatalog.ForEmulator("pcem").Concat(SoundCardCatalog.ForEmulator("picomem")).ToList(),
         "c128" => SoundCardCatalog.ForEmulator("vice").ToList(),
         "mac" => SoundCardCatalog.ForEmulator("basilisk").ToList(),
-        var other => PlatformAudio.Find(other)?.CardEmulator is { } emulator ? SoundCardCatalog.ForEmulator(emulator).ToList() : [],
+        var other => PlatformAudio.Find(other) is { CardEmulator: { } emulator } sound
+            ? SoundCardCatalog.ForEmulator(emulator)
+                .Concat(sound.SecondCardEmulator is { } second ? SoundCardCatalog.ForEmulator(second) : []).ToList()
+            : [],
     };
 
     /// <summary>The chip ids a card exposes and the exporters that apply to them.</summary>

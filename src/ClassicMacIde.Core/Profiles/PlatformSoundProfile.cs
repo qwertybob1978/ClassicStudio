@@ -12,6 +12,12 @@ public sealed record PlatformSoundProfile(
     /// <summary>The emulator whose sound cards the platform can choose from.</summary>
     public string? CardEmulator { get; init; }
 
+    /// <summary>A further emulator whose sound cards the platform can choose from.</summary>
+    public string? SecondCardEmulator { get; init; }
+
+    /// <summary>The platform builds the DOS tracker sound projects.</summary>
+    public bool DosTracker { get; init; }
+
     /// <summary>The platform builds the SID tracker sound projects.</summary>
     public bool SidTracker { get; init; }
 

@@ -127,13 +127,15 @@ public sealed class ConfigDocument
         "keyboard" => EditorAssetExport.IsSupported(platformId),
         "joystick1" or "joystick2" =>
             Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.JoystickBindings == true ||
-            PlatformFamily.Base(platformId) is "dos-x86" or "c128",
-        "mouse" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.SupportsMouse == true || platformId == "dos-x86",
+            Platforms.Source.DesignerModules.Assets(platformId).JoystickBindings ||
+            PlatformFamily.Base(platformId) is "c128",
+        "mouse" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.SupportsMouse == true || Platforms.Source.DesignerModules.Find(platformId)?.BindsMouse == true,
         "paddle" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.Paddle == true,
         _ => false,
     };
 
-    public static bool SupportsSplit(string platformId) => Platforms.Source.SourceRetroPlatform.Find(platformId)?.SupportsSplit == true || platformId is "mac" or "dos-x86";
+    public static bool SupportsSplit(string platformId) => Platforms.Source.SourceRetroPlatform.Find(platformId)?.SupportsSplit == true ||
+        Platforms.Source.DesignerModules.Find(platformId)?.SupportsSplit == true || platformId is "mac";
 
     // The guest serial component in this IDE currently targets the Macintosh Modem and Printer ports.
     public static int MaxBaud(string platformId) => platformId == "mac" ? 38400 : 0;
@@ -240,9 +242,10 @@ public sealed class ConfigDocument
     };
 
     private static IReadOnlyList<string> PortabilityTargets() => Platforms.Source.SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "amiga", "atari-st", "archimedes"],
+        ["mac", "amiga", "atari-st", "archimedes"],
         Platforms.Source.SourceRetroPlatform.RegisteredEntries(platform => platform.AssetOptions.PortabilityListedBefore is { } before
-            ? ((string Value, string? Before)?)(platform.Id, before) : null),
+            ? ((string Value, string? Before)?)(platform.Id, before) : null)
+            .Concat(Platforms.Source.DesignerModules.Listed(module => module.AssetOptions.PortabilityListedBefore)),
         id => id);
 
     public IReadOnlyList<string> PortabilityWarnings(string selectedTarget) =>

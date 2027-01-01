@@ -10,7 +10,7 @@ namespace ClassicMacIde.Core.Platforms.Dos;
 /// task in its own window. A project holds <c>src/apps.cfg</c>, the list of its programs; games are compiled from their
 /// ordinary sources with a window backend. See docs/dos-multitasking.md.
 /// </summary>
-public sealed class DosDesktopRetroPlatform : IDesignerPlatform, IDosCompilerChoices
+public sealed class DosDesktopRetroPlatform : IDesignerPlatform, IDosShell
 {
     public const string PlatformId = "dos-desktop";
     public const string HerculesProfileId = "dos-desktop-8088-hercules";
@@ -51,8 +51,6 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform, IDosCompilerCho
 
     // The 386 build is a target profile of its own, not a processor choice.
     public bool OffersProcessor(TargetProfile? profile) => profile is { Architecture: MacArchitecture.Intel8088 };
-
-    public bool OffersCoprocessor => false;
 
     public string DisplayName => "MS-DOS Panels (FreeRTOS multitasking)";
 

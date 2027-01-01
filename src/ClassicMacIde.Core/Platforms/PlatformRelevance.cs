@@ -60,8 +60,6 @@ public enum PlatformCommandState
 public static class PlatformRelevance
 {
     public const string MacId = "mac";
-    public const string DosId = "dos-x86";
-
     /// <summary>The platforms the shell knows.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } =
         Array.AsReadOnly(RetroPlatformCatalog.BuiltIn.InShellOrder.Select(platform => platform.Id).ToArray());
@@ -86,11 +84,11 @@ public static class PlatformRelevance
                 or PlatformCommand.BuildAndTest or PlatformCommand.SerialAgentConnection =>
                 mac ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             PlatformCommand.RetroLink =>
-                mac || platformId is DosId || Source.SourceRetroPlatform.Find(platformId)?.HasRetroLinkAgent == true || Source.AcornComputers.Includes(platformId)
+                mac || Source.DesignerModules.Find(platformId)?.HasRetroLinkAgent == true || Source.SourceRetroPlatform.Find(platformId)?.HasRetroLinkAgent == true || Source.AcornComputers.Includes(platformId)
                     ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
-            PlatformCommand.DosEmulatorChoice => platformId is DosId || Source.DesignerModules.Find(platformId)?.ChoosesDosEmulator == true
+            PlatformCommand.DosEmulatorChoice => Source.DesignerModules.Find(platformId)?.ChoosesDosEmulator == true
                 ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
-            PlatformCommand.NativePreview => platformId == DosId ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
+            PlatformCommand.NativePreview => Source.DesignerModules.Find(platformId)?.HasNativePreview == true ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             PlatformCommand.RunOnHardware => Source.SourceRetroPlatform.Find(platformId)?.RunsOnHardware == true
                 ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             _ => PlatformCommandState.Shown,

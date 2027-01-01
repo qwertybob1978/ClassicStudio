@@ -28,60 +28,43 @@ public static class WordProcessorTemplate
 
     /// <summary>The platforms that have the example.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86"],
-        SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore)),
+        ["mac"],
+        SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore))
+            .Concat(DesignerModules.Listed(module => module.WordProcessor?.ListedBefore)),
         id => id);
 
     /// <summary>The wizard entries for a platform (empty when the hardware cannot run the example).</summary>
     public static IReadOnlyList<RetroProjectTemplate> For(string platformId, RetroHardwareSpec hardware, RetroSoftwareType softwareType)
     {
+        if (softwareType == RetroSoftwareType.Desktop && DesignerModules.Find(platformId)?.WordProcessor is { } designer)
+        {
+            return designer.Templates(hardware);
+        }
+
         if (softwareType != RetroSoftwareType.Desktop || !Offered(platformId, hardware.Id, hardware.CanBuildAndRun))
         {
             return [];
         }
 
-        if (platformId == "dos-x86" && hardware.Id == HiResEditions.DosCompaq)
-        {
-            return [new RetroProjectTemplate(TemplateId, "Word processor",
-                "A word processor for the Compaq plasma panel, 640 x 400 in one bit: menus, a toolbar of pictures, a ruler, real " +
-                "bold, italic and underlined text, find and replace and word count.", RetroSoftwareType.Desktop)];
-        }
-
-        var list = new List<RetroProjectTemplate>();
-        if (platformId != "dos-x86" || hardware.CanBuildAndRun)
-        {
-            list.Add(new RetroProjectTemplate(TemplateId, "Word processor", Describe(platformId), RetroSoftwareType.Desktop));
-        }
-
-        if (platformId == "dos-x86")
-        {
-            list.Add(new RetroProjectTemplate(
-                TextTemplateId, "Word processor (text mode)",
-                "The same word processor in 80-column text mode with a menu bar and toolbar line: it runs on every PC display.",
-                RetroSoftwareType.Desktop));
-        }
-
-        return list;
+        return [new RetroProjectTemplate(TemplateId, "Word processor", Describe(platformId), RetroSoftwareType.Desktop)];
     }
 
     private static bool Offered(string platformId, string hardwareId, bool canBuild) => platformId switch
     {
         "mac" => canBuild,
         _ when SourceRetroPlatform.Find(platformId)?.Examples is { RequiresBuildableHardware: true } => canBuild,
-        "dos-x86" => true,
         _ when SourceRetroPlatform.Find(platformId)?.Examples?.OffersWordProcessor is { } offers => offers(hardwareId),
         _ => PlatformIds.Contains(platformId),
     };
 
     public static string Describe(string platformId) =>
-        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples?.WordProcessorDescription ?? LegacyDescribe(platformId);
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples?.WordProcessorDescription ??
+        DesignerModules.Find(platformId)?.WordProcessor?.Description ?? LegacyDescribe(platformId);
 
     private static string LegacyDescribe(string platformId) => PlatformFamily.Base(platformId) switch
     {
         "mac" => "A System 7 word processor: menu bar, toolbar of icon buttons, TextEdit styles, fonts and sizes, scroll bar, " +
                  "Standard File dialogs, find and replace.",
-        "dos-x86" => "An LVGL word processor with a toolbar, a page view and a status bar, built with Open Watcom. " +
-                     "Hercules and CGA 640 profiles.",
         _ => "A WordStar-style word processor for the CP/M terminal: menu bar, toolbar line, ruler, block commands and " +
              "find and replace.",
     };
@@ -120,8 +103,11 @@ public static class WordProcessorTemplate
                 form = new MacFormProperties();
                 formTitle = "Word Processor";
                 break;
-            case "dos-x86":
-                controls = AddDosFiles(files, templateId, profile);
+            case var _ when DesignerModules.Find(platformId)?.WordProcessor is { } designer:
+                var created = designer.Create(files, templateId, profile);
+                controls = created.Controls;
+                form = created.Form ?? form;
+                formTitle = created.Title ?? formTitle;
                 break;
             case var _ when SourceRetroPlatform.Find(platformId)?.Examples is { } examples:
                 if (examples.OffersWordProcessor?.Invoke(profile.Id) == false)
@@ -140,7 +126,7 @@ public static class WordProcessorTemplate
         return new TemplateOutput(project, files);
     }
 
-    private static IReadOnlyList<DesignerControl> AddDosFiles(
+    internal static IReadOnlyList<DesignerControl> AddDosFiles(
         Dictionary<string, string> files, string templateId, TargetProfile profile)
     {
         if (profile.Id == HiResEditions.DosCompaq)
@@ -170,12 +156,12 @@ public static class WordProcessorTemplate
 
     /// <summary>The target profile the tests and the live runs use for a platform.</summary>
     public static string DefaultProfileId(string platformId) =>
-        SourceRetroPlatform.Find(platformId)?.Examples?.DefaultProfileId ?? LegacyDefaultProfileId(platformId);
+        SourceRetroPlatform.Find(platformId)?.Examples?.DefaultProfileId ??
+        DesignerModules.Find(platformId)?.WordProcessor?.DefaultProfileId ?? LegacyDefaultProfileId(platformId);
 
     private static string LegacyDefaultProfileId(string platformId) => platformId switch
     {
         "mac" => "mac-plus-68k",
-        "dos-x86" => "dos-8088-hercules",
         _ => "c128-cpm",
     };
 

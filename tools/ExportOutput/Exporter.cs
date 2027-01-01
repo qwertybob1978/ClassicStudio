@@ -17,7 +17,7 @@ internal static class Profiles
     public static IReadOnlyList<TargetProfile> For(IDesignerPlatform platform, string templateId)
     {
         var all = platform.TargetProfiles;
-        var preferred = platform.Id == "dos-x86"
+        var preferred = platform is ClassicMacIde.Core.Platforms.Dos.IDosShell { HasIdeBuild: true }
             ? templateId.EndsWith("+gfx") || templateId == "spreadsheet" ? "dos-80386-vga" : "dos-8088-hercules"
             : all[0].Id;
         return [.. all.OrderByDescending(profile => profile.Id == preferred).Take(4)];
@@ -45,7 +45,7 @@ internal static class Exporter
             Run(MacBuildCommands.CreateExportCommand(repository, work, profile,
                 ToolDirectories.Retro68Toolchain, ToolDirectories.MacScriptEnvironment()));
         }
-        else if (platformId == "dos-x86" && !basic)
+        else if (job.Platform is ClassicMacIde.Core.Platforms.Dos.IDosShell { HasIdeBuild: true } && !basic)
         {
             Run(DosBuildCommands.CreateExportCommand(repository, work, profile));
         }

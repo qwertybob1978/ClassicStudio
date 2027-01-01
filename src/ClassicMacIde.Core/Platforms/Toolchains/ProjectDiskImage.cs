@@ -1,5 +1,4 @@
 using ClassicMacIde.Core.Ide;
-using ClassicMacIde.Core.Platforms.Dos;
 
 namespace ClassicMacIde.Core.Platforms.Toolchains;
 
@@ -69,14 +68,12 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
     {
         _ when ModuleDisk(platformId) is { } disk => disk.Medium,
         "mac" => Macintosh,
-        "dos-x86" => Dos,
         _ => null,
     };
 
     public static IReadOnlyList<FloppyMedium> ChoicesForPlatform(string platformId) => platformId switch
     {
         _ when ModuleDisk(platformId)?.Choices is { } choices => choices,
-        "dos-x86" => [Dos, Dos720, Dos1200, Dos360],
         "mac" => [Macintosh, Macintosh400, Macintosh1440],
         _ => ForPlatform(platformId) is { } medium ? [medium] : [],
     };
@@ -90,11 +87,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         {
             _ when ModuleDisk(platformId) is { } disk => disk.FindProgram?.Invoke(output, name) ?? Path.Combine(output, name + disk.ProgramExtension),
             "mac" => Path.Combine(output, "DesignerForm.dsk"),
-            "dos-x86" => File.Exists(Path.Combine(output, Source.RidgefallProject.ProgramName))
-                ? Path.Combine(output, Source.RidgefallProject.ProgramName)
-                : File.Exists(Path.Combine(output, Sound.DosTrackerProject.ProgramName))
-                ? Path.Combine(output, Sound.DosTrackerProject.ProgramName)
-                : Path.Combine(output, "FRTOSGUI.EXE"),
             // The build writes the complete disc image with the application and its !Boot.
             _ => null,
         };
@@ -105,32 +97,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
 
         var legacyMac = Path.Combine(root, ".build", "DesignerForm.dsk");
         return platformId == "mac" && File.Exists(legacyMac) ? legacyMac : null;
-    }
-
-    /// <summary>The program with its data files, and for the DOS tracker as many of its song files as the disk has room for.</summary>
-    private static Dictionary<string, byte[]> DosFiles(string compiledPath, byte[] program, int size)
-    {
-        var compiled = Path.GetFileName(compiledPath);
-        var tracker = compiled.Equals(Sound.DosTrackerProject.ProgramName, StringComparison.OrdinalIgnoreCase);
-        var panels = compiled.Equals(Sound.DosPanelsMusic.ProgramName, StringComparison.OrdinalIgnoreCase);
-        var files = new Dictionary<string, byte[]>(Source.RidgefallProject.DataFiles(compiledPath))
-        {
-            [tracker ? Sound.DosTrackerProject.ProgramName
-                : compiled.Equals(Source.RidgefallProject.ProgramName, StringComparison.OrdinalIgnoreCase) ? Source.RidgefallProject.ProgramName
-                : panels ? Sound.DosPanelsMusic.ProgramName
-                : "FRTOSGUI.EXE"] = program,
-        };
-        if (tracker)
-        {
-            foreach (var (name, data) in Sound.DosTrackerProject.SongFilesBeside(compiledPath, size - program.Length - 48 * 1024)) { files[name] = data; }
-        }
-
-        // The DOS extender of a 32-bit (386) build of MS-DOS Panels.
-        var extender = Path.Combine(Path.GetDirectoryName(compiledPath)!, "DOS32A.EXE");
-        if (panels && File.Exists(extender)) files["DOS32A.EXE"] = File.ReadAllBytes(extender);
-        foreach (var (name, data) in Sound.DosPanelsMusic.SongFilesBeside(compiledPath, size - program.Length - 48 * 1024)) { files[name] = data; }
-
-        return files;
     }
 
     public static ProjectDiskImage Create(string platformId, string compiledPath, FloppyMedium? format = null,
@@ -157,10 +123,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         {
             _ when ModuleDisk(platformId) is { } disk => disk.CreateFromProgram is { } create
                 ? create(medium, compiledPath, name, data) : disk.Create(medium, label, name, data),
-            "dos-x86" => Fat12Floppy.Create("CLASSICSTUD", DosFiles(compiledPath, data, medium.Size),
-                medium == Dos360 ? Fat12Geometry.K360 :
-                medium == Dos720 ? Fat12Geometry.K720 :
-                medium == Dos1200 ? Fat12Geometry.K1200 : Fat12Geometry.K1440),
             _ => data,
         };
         if (ModuleDisk(platformId)?.VariableSize?.Invoke(medium) == true)

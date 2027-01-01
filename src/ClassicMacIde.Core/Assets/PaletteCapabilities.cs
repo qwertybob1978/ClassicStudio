@@ -77,9 +77,8 @@ public sealed record PaletteCapabilities(
         var defaultMode = SourceRetroPlatform.Find(baseId)?.DefaultPaletteModeId ?? (baseId switch
         {
             "c128" => Platforms.Source.C64Machine.PaletteModeId,
-            "dos-x86" => "vga",
             "mac" => "mac",
-            _ => null,
+            _ => DesignerModules.Find(baseId)?.PaletteModeId,
         });
         return defaultMode is null
             ? new PaletteCapabilities(platformId, platformId, PaletteKind.None, 1, 2, 2, false, "No palette model for this platform.")

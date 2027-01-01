@@ -36,7 +36,7 @@ internal static class Pages
     private static string HowToRun(IRetroPlatform platform, List<string> files) => platform.Id switch
     {
         "mac" => "Insert the disk in a Macintosh or emulator that has started from your own System disk, and open the application.",
-        "dos-x86" => "The `.img` is a data floppy. Write it to a disk, or in DOSBox: `imgmount a <file>.img -t floppy`, `a:`, then run the `.EXE`.",
+        _ when platform is IExportInstructions exported => exported.ExportInstructions,
         _ when (platform as SourceRetroPlatform)?.RunInstructionsFor(files) is { } instructions => instructions,
         _ when platform.UsesCartridgeImage => CartridgeInstructions,
         _ => "Load the image in the machine or its emulator.",
@@ -58,7 +58,7 @@ internal static class Pages
             $"apps/{slug}-{platform}.png", $"apps/{slug}-{prefix}.png",
             (platform, slug) switch
             {
-                ("dos-x86", "dos-tracker") => "dos-tracker-vga.png",
+                (_, "dos-tracker") => "dos-tracker-vga.png",
                 (_, ClassicMacIde.Core.Platforms.Source.MegaDriveSgdk.TemplateId) => "platforms/megadrive-sgdk.png",
                 _ => "none",
             },

@@ -11,13 +11,15 @@ namespace ClassicMacIde.Core.Platforms.Dos;
 /// Open Watcom. It comes from the owner's x86Studio project; the widget catalog, code generator and
 /// display preview are used unchanged.
 /// </summary>
-public sealed class DosRetroPlatform : IDesignerPlatform, IDosCompilerChoices
+public sealed class DosRetroPlatform : IDesignerPlatform, IDosShell, IPaletteModeChoices, IExportInstructions
 {
     public const string PlatformId = "dos-x86";
 
     private static readonly UTF8Encoding Utf8NoBom = new(false);
 
     public string Id => PlatformId;
+    DiskSupport IRetroPlatform.ModuleDisk => DosModule.Disk;
+    PlatformEditorSet IRetroPlatform.ModuleEditors => new(Sprites: true, Tiles: false, Flow: true);
 
     public string DisplayName => "MS-DOS (FreeRTOS + LVGL)";
 
@@ -29,9 +31,38 @@ public sealed class DosRetroPlatform : IDesignerPlatform, IDosCompilerChoices
 
     public string SourceFolderName => "generated";
 
+    public PlatformSoundProfile? SoundProfile { get; } = new("DOS PC",
+        ["pcspeaker", "opl2", "opl3", "sbpcm", "gus", "midi", "saa1099", "sn76496", "ay8910", "sid6581", "lptdac"], "pcspeaker", true)
+    {
+        ExportFormats = ["PcSpeaker", "AdLib", "OplStream", "GameSound"],
+        CardEmulator = "pcem",
+        SecondCardEmulator = "picomem",
+        DosTracker = true,
+    };
+
     public bool OffersProcessor(TargetProfile? profile) => true;
 
     public bool OffersCoprocessor => true;
+
+    public bool HasIdeBuild => true;
+
+    public bool HasNativePreview => true;
+
+    public bool OffersExtendedPc => true;
+
+    public bool HasGamePalette => true;
+
+    public bool OffersEmulatorChoice => true;
+
+    public IReadOnlyList<string> PaletteModeIds { get; } = ["ega", "vga"];
+
+    public int DefaultPaletteMode => 1;
+
+    public string ExportInstructions =>
+        "The `.img` is a data floppy. Write it to a disk, or in DOSBox: `imgmount a <file>.img -t floppy`, `a:`, then run the `.EXE`.";
+
+    /// <summary>The qualifier a C export puts on data tables: DOS keeps large data far.</summary>
+    internal static string FarDataQualifier(string platformId) => platformId == PlatformId ? "__far" : "";
 
     public IReadOnlyList<string> SupportedEditors { get; } = [RetroEditorIds.Designer];
 

@@ -152,7 +152,7 @@ public static class WorkshopGameAssets
 
     internal static Dictionary<string, string> ExportProject(string game, string projectDirectory, string sourceFolder, string platform) =>
         Export(game, platform, name => GameWorkspace.FindData(projectDirectory, sourceFolder, name) is { } path ? File.ReadAllText(path) : null,
-            useVgaIndices: platform == Dos.DosRetroPlatform.PlatformId &&
+            useVgaIndices: DesignerModules.Find(platform)?.UsesGamePalette == true &&
                 DosGraphicsSource.UsesPaletteHeader(Path.Combine(projectDirectory, sourceFolder)));
 
     internal static Dictionary<string, string> Export(string game, string platform, Func<string, string?> read, bool useVgaIndices = false)

@@ -11,11 +11,10 @@ namespace ClassicMacIde.Core.Platforms.Source;
 internal static class GameSoundLibrary
 {
     /// <summary>The chip the document is written for on a platform (the Music designer's chip list of that platform).</summary>
-    public static string ChipFor(string platformId) => SourceRetroPlatform.Find(platformId)?.SoundProfile?.GameSoundChipId ?? LegacyChipFor(platformId);
+    public static string ChipFor(string platformId) => RetroPlatformCatalog.FindBuiltIn(platformId)?.SoundProfile?.GameSoundChipId ?? LegacyChipFor(platformId);
 
     private static string LegacyChipFor(string platformId) => platformId switch
     {
-        "dos-x86" => "pcspeaker",
         "mac" => "macsnd",
         _ => string.Empty,
     };

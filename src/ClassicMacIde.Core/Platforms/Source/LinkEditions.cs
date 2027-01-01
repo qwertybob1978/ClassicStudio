@@ -31,7 +31,8 @@ public static class LinkEditions
     /// <summary>The platforms with a serial driver in cslink_port.c.</summary>
     public static bool Supports(string platformId) =>
         SourceRetroPlatform.Find(platformId)?.Link is not null ||
-        platformId is "dos-x86" or "mac";
+        DesignerModules.Find(platformId)?.Link is not null ||
+        platformId is "mac";
 
     public static bool Handles(string templateId) =>
         templateId.StartsWith(Prefix, StringComparison.Ordinal) && Games.ContainsKey(PortableGameTemplate.BaseId(templateId[Prefix.Length..]));
@@ -65,7 +66,8 @@ public static class LinkEditions
         if (game == FordProjectAssets.Id) return FordProjectAssets.Offers(platformId, "c64-pal") && !graphics;
         if (game == PortableGameTemplate.KilnId && !graphics) return false;
         if (graphics && SourceRetroPlatform.Find(platformId)?.Link is { Graphics: false }) return false;
-        return game != PortableGameTemplate.MarsId || SourceRetroPlatform.Find(platformId)?.HasFullMarsConquest == true || platformId is "dos-x86" or "mac";
+        return game != PortableGameTemplate.MarsId || SourceRetroPlatform.Find(platformId)?.HasFullMarsConquest == true || DesignerModules.Find(platformId)?.RunsMarsConquest == true ||
+            platformId is "mac";
     }
 
     /// <summary>Turns the files of the game into the files of its two-machine edition.</summary>

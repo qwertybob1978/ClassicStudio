@@ -31,7 +31,7 @@ public static class GameWorkspace
             folders.Add("assets/tiles");
         }
 
-        if (layout.Charset || (layout.Tiles && platformId != "dos-x86" && CharsetPlatforms.Supports(platformId))) folders.Add("assets/charsets");
+        if (layout.Charset || (layout.Tiles && Source.DesignerModules.Find(platformId)?.TilesWithoutCharsetFolder != true && CharsetPlatforms.Supports(platformId))) folders.Add("assets/charsets");
         if (layout.Rules) folders.Add("assets/rules");
         if (layout.Scene) folders.Add("assets/scenes");
         if (layout.Level) folders.Add("assets/levels");

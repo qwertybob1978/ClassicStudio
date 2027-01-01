@@ -193,62 +193,10 @@ public static class BasicBuild
 
         var stage = StageDirectory(projectDirectory);
         WriteStage(stage, Translate(analysis.Program, target.Backend));
-        var plan = platformId == "dos-x86"
-            ? DosPlan(projectName, stage, DosOptions(projectDirectory, profileId), environment ?? ToolDirectories.Environment)
+        var plan = Platforms.Source.DesignerModules.Find(platformId)?.PlanBasic is { } planBasic
+            ? planBasic(projectName, stage, projectDirectory, profileId, environment ?? ToolDirectories.Environment)
             : SourceBuildPlan.Create(platformId, profileId, projectName, stage, repositoryRoot, environment);
         return new BasicBuildResult(analysis.Diagnostics, Publish(plan, stage, projectDirectory), null);
-    }
-
-    /// <summary>The project's processor and coprocessor; a Hercules profile defaults to a V20 with an 8087.</summary>
-    private static DosCompilerOptions DosOptions(string projectDirectory, string profileId)
-    {
-        var profile = FreeRTOSx86TargetProfiles.Hardware.FirstOrDefault(item => item.Id == profileId);
-        return DosCompilerOptions.Load(projectDirectory, profile is null ? null : PcemInstall.DisplayBackendFor(profile));
-    }
-
-    /// <summary>The <c>wcl</c> switches of the choice, as in <c>platforms/dos/runtime/build.bat</c>.</summary>
-    private static IEnumerable<string> DosSwitches(DosCompilerOptions options)
-    {
-        yield return options.Processor switch { DosProcessor.NecV20 => "-1", DosProcessor.Intel80286 => "-2", _ => "-0" };
-        if (options.Coprocessor == DosCoprocessor.Auto) yield break;
-        yield return options.Coprocessor == DosCoprocessor.None ? "-fpc" : "-fpi87";
-        if (options.Coprocessor == DosCoprocessor.Intel80287) yield return "-fp2";
-        if (options.Coprocessor == DosCoprocessor.Intel80387) yield return "-fp3";
-    }
-
-    /// <summary>Open Watcom, large memory model: the whole program in one call.</summary>
-    private static SourceBuildPlan DosPlan(string projectName, string stage, DosCompilerOptions options, Func<string, string?> environment)
-    {
-        var name = SourceBuildPlan.ProgramNameFor(projectName).ToUpperInvariant();
-        name = name.Length > 8 ? name[..8] : name;
-        var program = Path.Combine(stage, "build", name + ".EXE");
-        var configured = environment("WATCOM");
-        var home = string.IsNullOrWhiteSpace(configured) ? @"C:\WATCOM" : configured;
-        var compiler = new[] { "binnt64", "binnt" }.Select(folder => Path.Combine(home, folder, "wcl.exe")).FirstOrDefault(File.Exists);
-        var steps = new List<ToolCommand>();
-        var missing = new List<string>();
-        if (compiler is null)
-        {
-            missing.Add("Open Watcom (set WATCOM to its folder)");
-        }
-        else
-        {
-            var sources = Directory.GetFiles(Path.Combine(stage, "src"), "*.c").Order(StringComparer.OrdinalIgnoreCase);
-            steps.Add(new ToolCommand(
-                compiler,
-                // Named from the build folder: Open Watcom cannot take the full path of a folder with spaces in its name.
-                ["-q", "-bt=dos", .. DosSwitches(options), "-ml", "-ox", "-k8192", "-fe=" + Path.GetFileName(program),
-                    .. sources.Select(source => Path.GetRelativePath(Path.Combine(stage, "build"), source))],
-                Path.Combine(stage, "build"),
-                new Dictionary<string, string>
-                {
-                    ["WATCOM"] = home,
-                    ["INCLUDE"] = Path.Combine(home, "h"),
-                    ["PATH"] = Path.GetDirectoryName(compiler) + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH"),
-                }));
-        }
-
-        return new SourceBuildPlan([], [], steps, program, "dos-x86", missing);
     }
 
     /// <summary>Makes the plan leave its results in the project's <c>build</c> folder.</summary>

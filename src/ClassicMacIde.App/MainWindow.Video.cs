@@ -21,7 +21,7 @@ public partial class MainWindow
 
     private bool CanRecordVideo() =>
         _projectFilePath is not null && OperatingSystem.IsWindows() &&
-        (_platform.Id == "dos-x86" ||
+        (_platform is Core.Platforms.Dos.IDosShell { HasIdeBuild: true } ||
          TrackerRecording.UsesVice(_platform.Id) && CurrentProjectHasSource(SidTrackerProject.PlayerFile) ||
          ModTrackerProject.Supports(_platform.Id) && CurrentProjectHasSource(ModTrackerProject.PlayerFile));
 
@@ -29,7 +29,7 @@ public partial class MainWindow
     {
         if (!OperatingSystem.IsWindows() || _projectFilePath is not { } projectPath) return;
         var directory = Path.GetDirectoryName(projectPath)!;
-        var program = _platform.Id == "dos-x86"
+        var program = _platform is Core.Platforms.Dos.IDosShell { HasIdeBuild: true }
             ? Path.Combine(directory, "build", CurrentProjectHasSource(DosTrackerProject.PlayerFile)
                 ? DosTrackerProject.ProgramName
                 : (CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.EngineFile) ||
@@ -53,7 +53,7 @@ public partial class MainWindow
     [SupportedOSPlatform("windows")]
     private MachineRecording? MachineRecordingFor(string directory)
     {
-        if (_platform.Id == "dos-x86") return null;
+        if (_platform is Core.Platforms.Dos.IDosShell { HasIdeBuild: true }) return null;
         var platformId = _platform.Id;
         var profileId = (TargetProfileSelector.SelectedItem as TargetProfile)?.Id ?? "";
         var root = FindRepositoryRoot() ?? directory;

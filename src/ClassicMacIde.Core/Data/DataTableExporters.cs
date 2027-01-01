@@ -6,11 +6,8 @@ namespace ClassicMacIde.Core.Data;
 /// <summary>Options for the C export; the qualifiers are per platform (for example "__far" for DOS large data).</summary>
 public sealed record DataCExportOptions(bool UseConst = true, string FarQualifier = "")
 {
-    public static DataCExportOptions For(string platformId) => platformId switch
-    {
-        "dos-x86" => new(true, "__far"),
-        _ => new(true, ""),
-    };
+    public static DataCExportOptions For(string platformId) =>
+        new(true, Platforms.Dos.DosRetroPlatform.FarDataQualifier(platformId));
 }
 
 /// <summary>Exports data tables as portable C89, binary blobs and CSV.</summary>

@@ -24,28 +24,30 @@ public static class SpreadsheetApp
         TemplateId, DisplayName, Description(platformId), RetroSoftwareType.Desktop);
 
     public static string Description(string platformId) =>
-        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.SpreadsheetDescription ?? LegacyDescription(platformId);
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.SpreadsheetDescription ??
+        DesignerModules.Find(platformId)?.Spreadsheet?.Description ?? LegacyDescription(platformId);
 
     private static string LegacyDescription(string platformId) => PlatformFamily.Base(platformId) switch
     {
         "mac" => "A working spreadsheet in a System 7 window: menu bar, toolbar, formula bar, scroll bars and a QuickDraw bar chart. 26 x 100 cells, double precision.",
-        "dos-x86" => "A working spreadsheet for 640x480 VGA: toolbar, formula bar, mouse selection and a bar chart. 26 x 100 cells, double precision.",
         _ => "A working spreadsheet with formulas.",
     };
 
     public static bool AppliesTo(string platformId) =>
         SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples is { SpreadsheetDescription: not null } or { SpreadsheetTerminal: not null } ||
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86";
+        DesignerModules.Find(platformId)?.Spreadsheet is not null ||
+        PlatformFamily.Base(platformId) is "mac";
 
     /// <summary>The editable source files of the template for a platform, by project-relative name inside the source folder.</summary>
     public static Dictionary<string, string> SourceFiles(string platformId, TargetProfile? profile = null)
     {
         var module = SourceRetroPlatform.Find(PlatformFamily.Base(platformId));
         var examples = module?.Examples;
-        (string Resource, string Name)[] files = PlatformFamily.Base(platformId) switch
+        var designer = DesignerModules.Find(platformId)?.Spreadsheet;
+        IReadOnlyList<(string Resource, string Name)> files = PlatformFamily.Base(platformId) switch
         {
+            _ when designer is not null => designer.Files,
             "mac" => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h"), ("ss_mac.c", "ss_mac.c")],
-            "dos-x86" => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h"), ("ss_dos.c", "ss_dos.c")],
             _ when RetroMachines.Find(platformId) is { SpreadsheetTerminal: { } terminal } => TextFiles(terminal),
             _ when examples?.SpreadsheetTerminal is { } terminal => TextFiles(terminal),
             _ when examples?.ConfigureSpreadsheet is not null => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h")],
@@ -57,12 +59,9 @@ public static class SpreadsheetApp
             result[name] = resource == "ss_term_riscos.c" ? AcornComputers.Read(resource) : Read(resource);
         }
 
-        if (PlatformFamily.Base(platformId) == "dos-x86" && profile?.Id == HiResEditions.DosCompaq)
+        foreach (var (name, content) in designer?.ProfileFiles?.Invoke(profile) ?? [])
         {
-            foreach (var (name, content) in CompaqScreenFiles("ss_compaq_view.h"))
-            {
-                result[name] = content;
-            }
+            result[name] = content;
         }
 
         if (examples?.ConfigureSpreadsheet is { } configure)
