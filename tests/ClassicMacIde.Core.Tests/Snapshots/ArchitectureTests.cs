@@ -14,7 +14,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 254;
+    private const int PlatformIdComparisons = 245;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -224,6 +224,38 @@ public class ArchitectureTests
                 path == "src/ClassicMacIde.Core/Platforms/Emulators/EmulatorRunners.cs" &&
                 expression is MemberAccessExpressionSyntax &&
                 expression.Parent is ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax { Identifier.ValueText: "PlatformId" } });
+    }
+
+    [Fact]
+    public void ThePetIdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(["src/ClassicMacIde.Core/Platforms/Source/PetMachine.cs"], static expression =>
+            IsPlatformId(expression, nameof(PetMachine), PetMachine.Id) ||
+            IsPlatformId(expression, nameof(RetroMachines), RetroMachines.PetId, nameof(RetroMachines.PetId)));
+    }
+
+    [Fact]
+    public void ThePlus4IdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(["src/ClassicMacIde.Core/Platforms/Source/Plus4Machine.cs"], static expression =>
+            IsPlatformId(expression, nameof(Plus4Machine), Plus4Machine.Id) ||
+            IsPlatformId(expression, nameof(RetroMachines), RetroMachines.Plus4Id, nameof(RetroMachines.Plus4Id)));
+    }
+
+    [Fact]
+    public void TheOricIdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(["src/ClassicMacIde.Core/Platforms/Source/OricMachine.cs"], static expression =>
+            IsPlatformId(expression, nameof(OricMachine), OricMachine.Id) ||
+            IsPlatformId(expression, nameof(RetroMachines), RetroMachines.OricId, nameof(RetroMachines.OricId)));
+    }
+
+    [Fact]
+    public void TheBbcIdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(["src/ClassicMacIde.Core/Platforms/Source/BbcMachine.cs"], static expression =>
+            IsPlatformId(expression, nameof(BbcMachine), BbcMachine.Id) ||
+            IsPlatformId(expression, nameof(RetroMachines), RetroMachines.BbcId, nameof(RetroMachines.BbcId)));
     }
 
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>

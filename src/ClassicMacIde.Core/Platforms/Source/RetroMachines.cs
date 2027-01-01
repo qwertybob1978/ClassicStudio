@@ -66,6 +66,31 @@ public sealed record RetroMachine(
     /// <summary>Embedded runtime sources every project of the machine carries (C and headers).</summary>
     public IReadOnlyList<string> RuntimeSources { get; init; } = [];
 
+    // What a machine's own module tells shared code; a machine without one leaves these empty.
+    internal BasicTargetSupport? BasicTarget { get; init; }
+
+    internal CodeAssistTraits CodeAssist { get; init; } = new();
+
+    internal DiskSupport? Disk { get; init; }
+
+    internal string? RunInstructions { get; init; }
+
+    internal string? SecondImagePrefix { get; init; }
+
+    internal (string ProfileId, string TemplateId, string File)? SmokeSample { get; init; }
+
+    /// <summary>The starter program, when the machine has its own.</summary>
+    internal Func<string, string>? MainSource { get; init; }
+
+    /// <summary>
+    /// Adds the files a cc65 build needs (build folder, sources, files) and returns the sources and extra arguments.
+    /// </summary>
+    internal Func<string, IReadOnlyList<string>, List<BuildFile>, (IReadOnlyList<string> Sources, IReadOnlyList<string> Arguments)>?
+        PrepareCc65Build { get; init; }
+
+    /// <summary>The disk the emulator starts (program, post steps), when the build does not write it itself.</summary>
+    internal Func<string, List<Action>, string>? CreateDiskImage { get; init; }
+
     public bool HasSpreadsheet => SpreadsheetTerminal is not null;
 
     /// <summary>The character-cell backend of the portable games.</summary>
@@ -76,12 +101,8 @@ public sealed record RetroMachine(
 }
 
 /// <summary>The table of the text-stage machines and what the rest of the IDE needs to know about them.</summary>
-public static class RetroMachines
+public static partial class RetroMachines
 {
-    public const string PetId = "pet";
-    public const string Plus4Id = "plus4";
-    public const string OricId = "oric";
-    public const string BbcId = "bbc";
     public const string CpcId = "cpc";
     public const string SorcererId = "sorcerer";
 
@@ -123,55 +144,10 @@ public static class RetroMachines
 
     public static IReadOnlyList<RetroMachine> All { get; } =
     [
-        new(PetId, "Commodore PET",
-            "Text programs and games for the Commodore PET, built with cc65 into a PRG file.",
-            "BASIC 4", MachineToolchain.Cc65, MacArchitecture.Mos6502, "vice-pet",
-            [
-                new("pet-4032", "PET 4032 (40 columns, 32 KB)", "MOS 6502 1 MHz", 32, "40 x 25 text", 320, 200, 40, 25,
-                    "pet", ".prg", [], ["-model", "4032"], "Builds with cc65 and runs in VICE (xpet).")
-                { Excluded = [SpreadsheetApp.TemplateId] },
-                new("pet-8032", "PET 8032 (80 columns, 32 KB)", "MOS 6502 1 MHz", 32, "80 x 25 text", 640, 200, 80, 25,
-                    "pet", ".prg", [], ["-model", "8032"], "Builds with cc65 and runs in VICE (xpet). Programs use the left 40 columns.")
-                { Excluded = [SpreadsheetApp.TemplateId] },
-            ])
-        { SpreadsheetTerminal = "ss_term_cc65.c" },
-        new(Plus4Id, "Commodore Plus/4 and C16",
-            "Text programs and games for the Commodore Plus/4, C16 and C116 (TED), built with cc65 into a PRG file.",
-            "BASIC 3.5", MachineToolchain.Cc65, MacArchitecture.Mos6502, "vice-plus4",
-            [
-                new("plus4-pal", "Plus/4 (64 KB, PAL)", "MOS 8501 1.77 MHz", 64, "40 x 25 text, 121 colours (TED)", 320, 200, 40, 25,
-                    "plus4", ".prg", [], ["-model", "plus4pal"], "Builds with cc65 and runs in VICE (xplus4)."),
-                new("c16-pal", "C16 (16 KB, PAL)", "MOS 7501 1.77 MHz", 16, "40 x 25 text, 121 colours (TED)", 320, 200, 40, 25,
-                    "c16", ".prg", [], ["-model", "c16pal"], "Builds with cc65 and runs in VICE (xplus4). Only about 12 KB for the program.")
-                { Excluded = [PortableGameTemplate.HcmId, PortableGameTemplate.WatershedId, PortableGameTemplate.CryptDelveId, SpreadsheetApp.TemplateId] },
-                new("c16-32k-pal", "C16 expanded to 32 KB (PAL)", "MOS 7501 1.77 MHz", 32, "40 x 25 text, 121 colours (TED)", 320, 200, 40, 25,
-                    "c16", ".prg", ["-C", "c16-32k.cfg"], ["-model", "c16pal", "-ramsize", "32"], "Builds with cc65 and runs in VICE (xplus4).")
-                { Excluded = [PortableGameTemplate.HcmId, SpreadsheetApp.TemplateId] },
-            ])
-        { SpreadsheetTerminal = "ss_term_cc65.c" },
-        new(OricId, "Oric Atmos and Telestrat",
-            "Text programs and games for the Oric Atmos and Telestrat, built with cc65 into a TAP tape file.",
-            "Oric BASIC 1.1", MachineToolchain.Cc65, MacArchitecture.Mos6502, "oricutron",
-            [
-                new("oric-atmos", "Oric Atmos (48 KB)", "MOS 6502A 1 MHz", 48, "40 x 28 text, 8 colours", 240, 224, 40, 27,
-                    "atmos", ".tap", [], ["-ma"], "Builds with cc65; runs in Oricutron when you have installed it.")
-                { Excluded = [SpreadsheetApp.TemplateId] },
-                new("oric-telestrat", "Oric Telestrat", "MOS 6502A 1 MHz", 64, "40 x 28 text, 8 colours", 240, 224, 40, 27,
-                    "telestrat", ".tap", [], ["-mt"], "Builds with cc65; runs in Oricutron when you have installed it."),
-            ])
-        { SpreadsheetTerminal = "ss_term_cc65.c" },
-        new(BbcId, "BBC Micro and Master 128",
-            "MODE 7 text programs and games for the BBC Micro B and Master 128, built with cc65 into a bootable DFS disk.",
-            "MOS 1.2 / 3.20", MachineToolchain.Cc65, MacArchitecture.Mos6502, "b-em",
-            [
-                new("bbc-b", "BBC Micro Model B (32 KB, disc)", "MOS 6512 2 MHz", 32, "MODE 7: 40 x 25 teletext", 320, 250, 40, 25,
-                    "none", ".bin", ["-D__BBC__"], ["-m3"], "Builds with cc65 and boots in B-em from an SSD disk. About 24 KB for the program.")
-                { Excluded = [PortableGameTemplate.HcmId] },
-                new("bbc-master128", "BBC Master 128", "65C12 2 MHz", 128, "MODE 7: 40 x 25 teletext", 320, 250, 40, 25,
-                    "none", ".bin", ["-D__BBC__"], ["-m10"], "The same program as the Model B build. Not seen running on a Master: B-em's autoboot did not start any disk there.")
-                { Excluded = [PortableGameTemplate.HcmId] },
-            ])
-        { TextBackendOverride = "retro_game_bbc.c" },
+        PetMachine.Machine,
+        Plus4Machine.Machine,
+        OricMachine.Machine,
+        BbcMachine.Machine,
         new(CpcId, "Amstrad CPC",
             "Mode 1 text programs, games and a spreadsheet for the Amstrad CPC, built with Z88DK into an AMSDOS disk image.",
             "AMSDOS / Locomotive BASIC", MachineToolchain.Z88dk, MacArchitecture.Z80, "caprice32",
@@ -286,7 +262,7 @@ public static class RetroMachines
             profile.Id, profile.Name, machine.Architecture, profile.Width, profile.Height, DisplayColorMode.Color, 4,
             TargetVerificationState.Candidate, graphicsBackendId: "text", isFullScreen: true)
         { PlatformId = machine.PlatformId }).ToArray();
-        return new SourceRetroPlatform(meta, profiles, (_, name) => MainSource(machine, name));
+        return new MachineModule(meta, profiles, machine);
     }
 
     private static bool IsAppended(string id) =>
@@ -299,9 +275,9 @@ public static class RetroMachines
         var title = new string(projectName.ToUpperInvariant().Where(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-').ToArray());
         var columns = machine.Profiles.Min(profile => profile.Columns);
         title = title.Length > columns - 4 ? title[..Math.Max(0, columns - 4)] : title;
-        if (machine.PlatformId == BbcId)
+        if (machine.MainSource is { } main)
         {
-            return BbcRuntime.MainSource(title);
+            return main(title);
         }
 
         if (machine.PlatformId == SorcererId)
@@ -389,14 +365,11 @@ public static class RetroMachines
             if (Cc65Toolchain.Locate(repositoryRoot, environment) is { } cc65)
             {
                 IReadOnlyList<string> extra = profile.CompilerArguments;
-                if (machine.PlatformId == BbcId)
+                if (machine.PrepareCc65Build is { } prepare)
                 {
-                    var startup = Path.Combine(buildDirectory, "bbc_crt0.s");
-                    var config = Path.Combine(buildDirectory, "bbc.cfg");
-                    files.Add(new BuildFile(startup, BbcRuntime.StartupSource));
-                    files.Add(new BuildFile(config, BbcRuntime.LinkerConfig));
-                    sources = [startup, .. sources];
-                    extra = [.. extra, "-C", config];
+                    var prepared = prepare(buildDirectory, sources, files);
+                    sources = prepared.Sources;
+                    extra = [.. extra, .. prepared.Arguments];
                 }
 
                 var build = cc65.CreateBuild(profile.Target, sources, program, projectDirectory);
@@ -550,14 +523,22 @@ public static class RetroMachines
             return Path.ChangeExtension(program, ".dsk");
         }
 
-        if (machine.PlatformId != BbcId)
-        {
-            return null;
-        }
+        return machine.CreateDiskImage?.Invoke(program, post);
+    }
 
-        var disk = Path.ChangeExtension(program, ".ssd");
-        post.Add(() => File.WriteAllBytes(disk,
-            DfsDisk.CreateBootDisk(Path.GetFileNameWithoutExtension(program), File.ReadAllBytes(program), BbcRuntime.LoadAddress)));
-        return disk;
+    private sealed class MachineModule(DescribedRetroPlatform meta, IReadOnlyList<TargetProfile> profiles, RetroMachine machine)
+        : SourceRetroPlatform(meta, profiles, (_, name) => RetroMachines.MainSource(machine, name))
+    {
+        internal override BasicTargetSupport? BasicTarget => machine.BasicTarget;
+
+        internal override CodeAssistTraits CodeAssist => machine.CodeAssist;
+
+        internal override DiskSupport? Disk => machine.Disk;
+
+        public override string? RunInstructions => machine.RunInstructions ?? base.RunInstructions;
+
+        public override string? SecondImagePrefix => machine.SecondImagePrefix;
+
+        public override (string ProfileId, string TemplateId, string File)? SmokeSample => machine.SmokeSample;
     }
 }

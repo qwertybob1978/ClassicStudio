@@ -196,6 +196,9 @@ public class SourceRetroPlatform : IDesignerPlatform
     /// <summary>Gets the prefix of the platform's screenshot file names.</summary>
     public virtual string ImagePrefix => Id;
 
+    /// <summary>Gets another prefix some of the platform's screenshots use, or null.</summary>
+    public virtual string? SecondImagePrefix => null;
+
     /// <summary>The modules whose code assistance has a trait.</summary>
     internal static IEnumerable<string> ModuleIds(Func<CodeAssistTraits, bool> has) =>
         Registered.Where(platform => has(platform.CodeAssist)).Select(platform => platform.Id);

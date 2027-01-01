@@ -18,7 +18,7 @@ public static class SymbolCatalog
     private static readonly string[] PetwinPlatforms =
         ["c64", "c64u", "c128", "zx-spectrum", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Petwin)];
     private static readonly string[] Cc65 =
-        ["c64", "c64u", "c128", "pet", "plus4", "oric", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Cc65)];
+        ["c64", "c64u", "c128", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Cc65)];
 
     public static IReadOnlyList<Section> Sections { get; } =
     [

@@ -38,16 +38,14 @@ internal static class Pages
         "mac" => "Insert the disk in a Macintosh or emulator that has started from your own System disk, and open the application.",
         "dos-x86" => "The `.img` is a data floppy. Write it to a disk, or in DOSBox: `imgmount a <file>.img -t floppy`, `a:`, then run the `.EXE`.",
         "amiga" => "A bootable disk: insert the `.adf` as DF0: and reset.",
-        "c64" or "c64u" or "pet" or "plus4" => files.Any(f => f.EndsWith(".crt"))
+        "c64" or "c64u" => files.Any(f => f.EndsWith(".crt"))
             ? "Attach the `.crt` cartridge, or `LOAD\"*\",8,1` from the `.d64` and `RUN`."
             : "`LOAD\"*\",8,1` from the `.d64` and `RUN`, or start the `.prg` in an emulator.",
         "cpm-z80" => "Boot your own C128 CP/M system disk, put the `.d81` in the second drive (or the same drive after boot) and type the program's name.",
         "osborne1" => "The disk has no CP/M system tracks. Boot your own CP/M disk in drive A, put this disk in drive B and type `B:` and the program's name.",
         "msx" => "Load the `.rom` as a cartridge in an MSX emulator or flash cartridge.",
         "cpc" => "Insert the `.dsk` and type `run\"game`.",
-        "oric" => "Load the `.tap` tape with `CLOAD\"\"`.",
         "sorcerer" => "In MAME, start the `-quick.bin` with `-quik`; or load the `.srr` cassette file and type `LOG` at the monitor's prompt.",
-        "bbc" => "Insert the `.ssd` in drive 0 and press Shift+Break.",
         "atari-st" => "Insert the `.st` disk and start the computer; a GEM application is opened from the desktop.",
         "zx-spectrum" => "Use the `.dsk` in a Spectrum +3, or load the `.tap` tape with `LOAD \"\"`.",
         "archimedes" or "riscpc" => "Insert the `.adf` disc and press Shift+Break, or open it and double-click the application.",
@@ -73,7 +71,7 @@ internal static class Pages
         string[] names =
         [
             $"platforms/{prefix}-{slug}.png", $"platforms/{prefix}-{slug}-play.png",
-            $"platforms/{(platform == "msx" ? "msx1" : platform == "plus4" ? "c16" : prefix)}-{slug}.png",
+            $"platforms/{(platform == "msx" ? "msx1" : (RetroPlatformCatalog.FindBuiltIn(platform) as SourceRetroPlatform)?.SecondImagePrefix ?? prefix)}-{slug}.png",
             $"apps/{slug}-{platform}.png", $"apps/{slug}-{prefix}.png",
             (platform, slug) switch
             {

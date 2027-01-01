@@ -2453,6 +2453,11 @@ density has one size), gives bare sectors to Greaseweazle (`occ1.sd`, `occ1.dd`)
 owner's disk (`OSBORNE_SYSTEM_DISK`), in which case the program is `AUTOST.COM`. The runner is `mame-osborne1` in
 `MachineRunners.cs`. See [the platform page](platforms/osborne-1.md) for what has not been run.
 
+The Commodore PET, Plus/4, Oric and BBC Micro are platform modules: `PetMachine.cs`, `Plus4Machine.cs`,
+`OricMachine.cs` and `BbcMachine.cs` hold each table entry together with its RetroBASIC target, code assistance
+traits, disk or run instructions and smoke-test project, and `BbcMachine.cs` also the extra build files and DFS disk.
+`RetroMachines` serves them through one `SourceRetroPlatform` subclass.
+
 ## Atari ST and STE
 
 `Platforms/Source/AtariSt.cs` holds the platform (`atari-st`): four profiles (ST and STE, colour and monochrome) and the
