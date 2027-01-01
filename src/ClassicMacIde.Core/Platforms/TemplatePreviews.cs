@@ -24,7 +24,6 @@ public static class TemplatePreviews
             ["mac"] = "apps/word-processor-mac-plus.png",
             ["amiga"] = "apps/word-processor-amiga-1200.png",
             ["dos-x86"] = "apps/word-processor-dos-hercules.png",
-            ["zx-spectrum"] = "apps/word-processor-zx-spectrum.png",
             ["atari-st"] = "apps/word-processor-atari-st.png",
             ["riscpc"] = "platforms/riscpc-word-processor.png",
             ["archimedes"] = "platforms/riscpc-word-processor.png",
@@ -34,7 +33,6 @@ public static class TemplatePreviews
             ["mac"] = "apps/spreadsheet-mac-plus.png",
             ["amiga"] = "apps/spreadsheet-amiga-1200.png",
             ["dos-x86"] = "apps/spreadsheet-dos-vga.png",
-            ["zx-spectrum"] = "apps/spreadsheet-zx-spectrum.png",
             ["atari-st"] = "apps/spreadsheet-atari-st.png",
             ["riscpc"] = "platforms/riscpc-spreadsheet.png",
             ["archimedes"] = "platforms/riscpc-spreadsheet.png",
@@ -45,7 +43,6 @@ public static class TemplatePreviews
         ["gfxwin-form"] = [],
         ["petwin-form"] = new()
         {
-            ["zx-spectrum"] = "apps/petwin-form-zx-spectrum.png",
         },
         ["lvgl-form"] = new() { ["mac"] = "mac-lvgl-form.png" },
     };

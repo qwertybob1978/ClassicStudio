@@ -106,10 +106,6 @@ public sealed record SourceBuildPlan(
                 (program, runner) = PlanDosDesktop(request, actions);
                 break;
 
-            case Source.ClassicComputers.SpectrumId:
-                program = Source.ClassicComputers.PlanBuild(profileId, name, sources, projectDirectory, repositoryRoot, environment, steps, missing);
-                break;
-
             case Source.Msx.Id:
                 program = Source.Msx.PlanBuild(profileId, name, sources, projectDirectory, repositoryRoot, environment, graphics,
                     steps, missing, post, ref runPath, ref runner);

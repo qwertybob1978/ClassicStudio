@@ -407,6 +407,13 @@ public class ArchitectureTests
         AssertZ88dkComparisonsStayInModule(nameof(CpmZ80), CpmZ80.PlatformId);
     }
 
+    [Fact]
+    public void TheSpectrumIdStaysInItsModule()
+    {
+        AssertZ88dkComparisonsStayInModule(nameof(Spectrum), Spectrum.Id,
+            nameof(ClassicComputers), nameof(ClassicComputers.SpectrumId));
+    }
+
     private static void AssertZ88dkComparisonsStayInModule(string module, string id, string? aliasOwner = null, string? alias = null)
     {
         AssertPlatformIdStaysInModule([$"src/ClassicMacIde.Core/Platforms/Source/{module}.cs"],

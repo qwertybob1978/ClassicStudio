@@ -56,20 +56,8 @@ public static class PetwinPalette
     /// the VIC-20 has eight colours, the Spectrum uses its own inks and BRIGHT, and the Atari text screen has one ink
     /// on one paper (black, the window shadow, is not drawn).
     /// </summary>
-    public static IReadOnlyList<int> For(string platformId) => platformId switch
-    {
-        ClassicComputers.SpectrumId => [.. ZxMap.Select(SpectrumColour)],
-        _ => SourceRetroPlatform.Find(platformId)?.SmallComputer?.PetwinColours() ?? Vic,
-    };
-
-    private static readonly int[] ZxMap = [0, 15, 2, 5, 3, 4, 1, 14, 6, 2, 10, 1, 1, 12, 9, 7];
-
-    /// <summary>A Spectrum colour: bit 0 blue, bit 1 red, bit 2 green, plus 8 for BRIGHT.</summary>
-    private static int SpectrumColour(int colour)
-    {
-        var level = colour >= 8 ? 0xFF : 0xC0;
-        return ((colour & 2) != 0 ? level << 16 : 0) | ((colour & 4) != 0 ? level << 8 : 0) | ((colour & 1) != 0 ? level : 0);
-    }
+    public static IReadOnlyList<int> For(string platformId) =>
+        SourceRetroPlatform.Find(platformId)?.SmallComputer?.PetwinColours() ?? Vic;
 
     /// <summary>The roles of the default theme in the order of the C library's <c>PW_R_*</c> constants (colour | 0x80 = reverse).</summary>
     public static IReadOnlyList<int> DefaultTheme { get; } =

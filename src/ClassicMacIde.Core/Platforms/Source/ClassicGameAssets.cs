@@ -21,31 +21,19 @@ public static partial class ClassicGameAssets
 {
     private const int Key = 16; // the transparent palette entry of the game art datasets
 
-    /// <summary>Logical colour to Spectrum colour (GRB bits, 64 = bright); the same table as retro_gfx_spectrum.c.</summary>
-    private static readonly int[] Spectrum = [0, 71, 66, 69, 67, 4, 65, 70, 6, 2, 67, 1, 7, 68, 5, 7];
-
-    public static bool Handles(string? platformId) => SourceRetroPlatform.Find(platformId)?.ClassicArt is { ConvertsArt: true } ||
-        platformId == ClassicComputers.SpectrumId;
+    public static bool Handles(string? platformId) => SourceRetroPlatform.Find(platformId)?.ClassicArt is { ConvertsArt: true };
 
     /// <summary>True when the platform's headers are made from editor documents here, whether or not its art is converted.</summary>
     internal static bool HasArt(string? platformId) =>
-        SourceRetroPlatform.Find(platformId)?.ClassicArt is not null || Handles(platformId);
+        SourceRetroPlatform.Find(platformId)?.ClassicArt is not null;
 
-    /// <summary>How the machine shows each of the 16 logical colours.</summary>
+    /// <summary>How the machine shows each of the 16 logical colours; a machine with no art of its own is shown as a Spectrum.</summary>
     public static IReadOnlyList<ClassicMacRgbColor> Palette(string platformId) =>
-        SourceRetroPlatform.Find(platformId)?.ClassicArt is { } art ? art.DefaultPalette.Colors.ToArray() : SpectrumPalette();
-
-    private static IReadOnlyList<ClassicMacRgbColor> SpectrumPalette() => [.. Enumerable.Range(0, 16).Select(colour =>
-    {
-        var value = Spectrum[colour];
-        var level = (byte)((value & 64) != 0 ? 255 : 215);
-        return new ClassicMacRgbColor((value & 2) != 0 ? level : (byte)0, (value & 4) != 0 ? level : (byte)0, (value & 1) != 0 ? level : (byte)0);
-    })];
+        SourceRetroPlatform.Find(platformId)?.ClassicArt is { } art ? art.DefaultPalette.Colors.ToArray() : SpectrumArt.Palette();
 
     internal static bool IsMachinePalette(IReadOnlyList<ClassicMacRgbColor> palette) => palette.Count >= 16 &&
         SourceRetroPlatform.Registered.Where(platform => platform.SmallComputer is not null && platform.ClassicArt is not null)
-            .Select(platform => platform.Id).Prepend(ClassicComputers.SpectrumId)
-            .Any(id => palette.Take(16).SequenceEqual(Palette(id)));
+            .Any(platform => palette.Take(16).SequenceEqual(Palette(platform.Id)));
 
     /// <summary>Art pixels per screen pixel of each sprite of a dataset (2 for the pictures the game shows doubled).</summary>
     private static int ScaleOf(string stem, int sprite) => stem switch
@@ -60,49 +48,15 @@ public static partial class ClassicGameAssets
     /// <summary>Redraws a picture the way the machine's backend would show it.</summary>
     public static void Reduce(string platformId, IndexedBitmap bitmap, int scale = 1)
     {
-        if (SourceRetroPlatform.Find(platformId)?.ClassicArt is { } art)
-        {
-            art.DefaultPalette.Reduce(bitmap, scale);
-            return;
-        }
-
-        foreach (var cell in Cells(bitmap, 8 / scale, 8 / scale))
-        {
-            var colours = cell.Select(p => (int)bitmap.Get(p.X, p.Y)).Where(c => c < Key).ToArray();
-            if (colours.Length == 0) continue;
-            var paper = colours.Contains(0) ? 0 : Most(colours);
-            var others = colours.Where(c => Spectrum[c] != Spectrum[paper]).ToArray();
-            var ink = others.Length == 0 ? paper : Most(others);
-            foreach (var (x, y) in cell)
-            {
-                var colour = bitmap.Get(x, y);
-                if (colour < Key) bitmap.Set(x, y, Spectrum[colour] == Spectrum[paper] ? paper : ink);
-            }
-        }
+        if (SourceRetroPlatform.Find(platformId)?.ClassicArt is { } art) art.DefaultPalette.Reduce(bitmap, scale);
+        else SpectrumArt.Reduce(bitmap, scale);
     }
 
     /// <summary>What of the picture the machine cannot show; empty when it can.</summary>
-    public static IReadOnlyList<string> Problems(string platformId, string name, IndexedBitmap bitmap, int scale = 1)
-    {
-        if (SourceRetroPlatform.Find(platformId)?.ClassicArt is { } art) return art.DefaultPalette.Problems(name, bitmap, scale);
-        var size = 8 / scale;
-        return Cells(bitmap, size, size)
-            .Where(cell => cell.Select(p => (int)bitmap.Get(p.X, p.Y)).Where(c => c < Key).Select(c => Spectrum[c]).Distinct().Count() > 2)
-            .Select(cell => $"{name}: the {size} x {size} cell at {cell[0].X},{cell[0].Y} uses more than two colours " +
-                "(a Spectrum screen cell has one ink and one paper).")
-            .ToArray();
-    }
-
-    private static int Most(int[] colours) => colours.GroupBy(c => c).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).First().Key;
-
-    private static IEnumerable<(int X, int Y)[]> Cells(IndexedBitmap bitmap, int width, int height)
-    {
-        for (var top = 0; top < bitmap.Height; top += height)
-            for (var left = 0; left < bitmap.Width; left += width)
-                yield return [.. from y in Enumerable.Range(top, Math.Min(height, bitmap.Height - top))
-                             from x in Enumerable.Range(left, Math.Min(width, bitmap.Width - left))
-                             select (x, y)];
-    }
+    public static IReadOnlyList<string> Problems(string platformId, string name, IndexedBitmap bitmap, int scale = 1) =>
+        SourceRetroPlatform.Find(platformId)?.ClassicArt is { } art
+            ? art.DefaultPalette.Problems(name, bitmap, scale)
+            : SpectrumArt.Problems(name, bitmap, scale);
 
     /// <summary>Reduces the art of a new game project to the machine and writes the headers from it.</summary>
     internal static void Convert(Dictionary<string, string> files, string platformId)
@@ -278,9 +232,9 @@ public static partial class ClassicGameAssets
     {
         var source = Path.Combine(projectDirectory, sourceFolder);
         bool Has(string file) => File.Exists(Path.Combine(source, file));
-        var graphics = Has("retro_gfx_spectrum.c") || SourceRetroPlatform.Registered.Any(platform =>
+        var graphics = SourceRetroPlatform.Registered.Any(platform =>
             platform.ClassicArt is not null && (platform.PortableGame?.Backend ?? platform.GraphicsBackendFile) is { } backend && Has(backend));
-        var textGame = Has("retro_game_spectrum.c") || SourceRetroPlatform.Registered.Any(platform =>
+        var textGame = SourceRetroPlatform.Registered.Any(platform =>
             platform.SmallComputer is not null && platform.TextBackendFile is { } backend && Has(backend));
         if (!graphics && !textGame) return null;
         bool Asset(string file) => GameWorkspace.FindData(projectDirectory, sourceFolder, file) is not null;

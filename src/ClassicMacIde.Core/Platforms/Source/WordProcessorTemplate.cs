@@ -28,7 +28,7 @@ public static class WordProcessorTemplate
 
     /// <summary>The platforms that have the example.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "zx-spectrum", "msx"],
+        ["mac", "dos-x86", "msx"],
         SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore)),
         id => id);
 
@@ -83,7 +83,6 @@ public static class WordProcessorTemplate
                  "Standard File dialogs, find and replace.",
         "dos-x86" => "An LVGL word processor with a toolbar, a page view and a status bar, built with Open Watcom. " +
                      "Hercules and CGA 640 profiles.",
-        "zx-spectrum" => "A 32-column word processor for the ZX Spectrum: word wrap, mark, copy and paste, find and replace, styles, alignment and word count; documents are saved to tape.",
         Msx.Id => "A WordStar-style word processor on the 40-column MSX screen, saving to the MSX-DOS disk.",
         _ => "A WordStar-style word processor for the CP/M terminal: menu bar, toolbar line, ruler, block commands and " +
              "find and replace.",
@@ -143,13 +142,6 @@ public static class WordProcessorTemplate
                 examples.AddWordProcessor?.Invoke(files, profile.Id);
                 controls = examples.Controls?.Invoke(files, profile) ?? controls;
                 break;
-            case "zx-spectrum":
-                SmallScreen(files, "ss_term_zx.c");
-                files["zx_tape.c"] = Read("zx_tape.c");
-                files["zx_tape.h"] = Read("zx_tape.h");
-                files.Remove("wp_selftest.h");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 6000", selfTest: false);
-                break;
             default:
                 throw new ArgumentException($"Platform '{platformId}' has no word processor example for '{profile.Id}'.", nameof(platformId));
         }
@@ -194,7 +186,6 @@ public static class WordProcessorTemplate
     {
         "mac" => "mac-plus-68k",
         "dos-x86" => "dos-8088-hercules",
-        "zx-spectrum" => ClassicComputers.Spectrum48,
         Msx.Id => Msx.Msx2Disk,
         _ => "c128-cpm",
     };

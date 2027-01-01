@@ -17,7 +17,7 @@ public static class SymbolCatalog
     private static readonly string[] Commodore =
         [.. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Commodore), "c128"];
     private static readonly string[] PetwinPlatforms =
-        ["c128", "zx-spectrum", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Petwin)];
+        ["c128", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Petwin)];
     private static readonly string[] Cc65 =
         ["c128", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Cc65)];
 

@@ -2397,9 +2397,11 @@ display modes AppleWin emulates. The AppleWin runner stays with the other runner
 (`cl65 -t atarixl|atari`), fixed art colours (`Atari8Art.cs`), editor and sound declarations, floppy, applications and
 tool entry. `Platforms/Source/Vic20.cs` is the module of the VIC-20 (`vic20`): its build steps (`cl65 -t vic20`) with
 the two linker configurations cc65 does not ship (+3 KB and +8 KB; +32 KB uses cc65's `vic20-32k.cfg`), and its VICE
-runner (`xvic -memory`). `Platforms/Source/ClassicComputers.cs` holds what the three machines share and the
-`zx-spectrum` platform: the text screen template, the game list and the Spectrum build (`zcc +zx -create-app`). The
-other runners are in `Emulators/ClassicComputerRunners.cs` (`AltirraRunner`, `FuseRunner`).
+runner (`xvic -memory`). `Platforms/Source/Spectrum.cs` is the module of the ZX Spectrum (`zx-spectrum`):
+its profiles, build (`zcc +zx -create-app`, which yields the `.tap`), Petwin runtime files, art colours
+(`SpectrumArt.cs`), editor, asset, sound and BASIC declarations, +3 disk export and applications.
+`Platforms/Source/ClassicComputers.cs` holds what the small computers share: the text screen template and the game list.
+The other runners are in `Emulators/ClassicComputerRunners.cs` (`AltirraRunner`, `FuseRunner`).
 `EditorLayouts.Capabilities` returns the editors the games compile plus the Designer for the profiles of
 `ClassicComputers.SupportsForms` (every Atari and Spectrum profile, the VIC-20 with 32 KB); `Resolve` gives the asset
 editors to game projects only and the Designer to form projects only. Adding a backend means declaring its editor there,

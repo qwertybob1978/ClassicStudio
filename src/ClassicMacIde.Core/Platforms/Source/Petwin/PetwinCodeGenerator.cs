@@ -30,22 +30,14 @@ public static class PetwinCodeGenerator
     public static int ColumnsOf(TargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
-        return profile.PlatformId switch
-        {
-            ClassicComputers.SpectrumId => 32,
-            _ => SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.Columns ?? (profile.ScreenWidth >= 640 ? 80 : 40),
-        };
+        return SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.Columns ?? (profile.ScreenWidth >= 640 ? 80 : 40);
     }
 
     /// <summary>Gets the text rows of a profile: 25 (Commodore 64 and 128), 24 (Atari, Spectrum) or 23 (VIC-20).</summary>
     public static int RowsOf(TargetProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
-        return profile.PlatformId switch
-        {
-            ClassicComputers.SpectrumId => 24,
-            _ => SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.Rows ?? 25,
-        };
+        return SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.Rows ?? 25;
     }
 
     /// <summary>Whether a profile is a text-mode display petwin can run on.</summary>

@@ -127,7 +127,7 @@ public sealed class ConfigDocument
         "keyboard" => EditorAssetExport.IsSupported(platformId),
         "joystick1" or "joystick2" =>
             Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.JoystickBindings == true ||
-            PlatformFamily.Base(platformId) is "dos-x86" or "c128" or "msx" or "zx-spectrum",
+            PlatformFamily.Base(platformId) is "dos-x86" or "c128" or "msx",
         "mouse" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.SupportsMouse == true || platformId == "dos-x86",
         "paddle" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.Paddle == true,
         _ => false,

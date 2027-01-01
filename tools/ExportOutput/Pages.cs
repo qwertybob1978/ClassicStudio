@@ -38,7 +38,6 @@ internal static class Pages
         "mac" => "Insert the disk in a Macintosh or emulator that has started from your own System disk, and open the application.",
         "dos-x86" => "The `.img` is a data floppy. Write it to a disk, or in DOSBox: `imgmount a <file>.img -t floppy`, `a:`, then run the `.EXE`.",
         "msx" => "Load the `.rom` as a cartridge in an MSX emulator or flash cartridge.",
-        "zx-spectrum" => "Use the `.dsk` in a Spectrum +3, or load the `.tap` tape with `LOAD \"\"`.",
         _ when (platform as SourceRetroPlatform)?.RunInstructionsFor(files) is { } instructions => instructions,
         _ when platform.UsesCartridgeImage => CartridgeInstructions,
         _ => "Load the image in the machine or its emulator.",
@@ -52,11 +51,7 @@ internal static class Pages
         if (TemplatePreviews.Find(platform, template, [images]) is { } preview) return preview;
         if ((RetroPlatformCatalog.FindBuiltIn(platform) as SourceRetroPlatform)?.Screenshot(slug) is { } screenshot &&
             File.Exists(Path.Combine(images, screenshot))) return Path.Combine(images, screenshot);
-        var prefix = platform switch
-        {
-            "zx-spectrum" => "zx",
-            _ => (RetroPlatformCatalog.FindBuiltIn(platform) as SourceRetroPlatform)?.ImagePrefix ?? platform,
-        };
+        var prefix = (RetroPlatformCatalog.FindBuiltIn(platform) as SourceRetroPlatform)?.ImagePrefix ?? platform;
         string[] names =
         [
             $"platforms/{prefix}-{slug}.png", $"platforms/{prefix}-{slug}-play.png",

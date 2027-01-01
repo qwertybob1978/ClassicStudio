@@ -71,7 +71,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         "mac" => Macintosh,
         "dos-x86" or "dos-desktop" => Dos,
         "msx" => Msx720,
-        "zx-spectrum" => SpectrumPlus3,
         _ => null,
     };
 
@@ -100,7 +99,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
                 ? Path.Combine(output, Sound.DosTrackerProject.ProgramName)
                 : Path.Combine(output, "FRTOSGUI.EXE"),
         "msx" => Path.Combine(output, name + ".com"),
-            "zx-spectrum" => Path.Combine(output, name + ".tap"),
             // The build writes the complete disc image with the application and its !Boot.
             _ => null,
         };
@@ -167,7 +165,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
                 medium == Dos360 ? Fat12Geometry.K360 :
                 medium == Dos720 ? Fat12Geometry.K720 :
                 medium == Dos1200 ? Fat12Geometry.K1200 : Fat12Geometry.K1440),
-            "zx-spectrum" => Plus3Disk.Create(data),
             "msx" => MsxDisk.Create(name, data, medium != Msx360,
                 MsxDisk.ReadSystemFiles(ToolDirectories.Environment(MsxDisk.SystemFilesVariable))),
             _ => data,

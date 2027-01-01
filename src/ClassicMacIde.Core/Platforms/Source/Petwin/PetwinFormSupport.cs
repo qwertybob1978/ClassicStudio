@@ -68,11 +68,7 @@ public sealed class PetwinFormSupport : ISourceFormSupport
         var narrow = width < 30;
         var left = (columns - width) / 2;
         const int Top = 3;
-        var menuKey = profile.PlatformId switch
-        {
-            ClassicComputers.SpectrumId => "BREAK",
-            _ => SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.MenuKey ?? "F1",
-        };
+        var menuKey = SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.MenuKey ?? "F1";
 
         DesignerControl At(string id, string type, int x, int y, int w, int h, string? text = null) =>
             registry.CreateControl(id, type, PetwinGeometry.ToPixels(x), PetwinGeometry.ToPixels(y), text)
@@ -144,9 +140,8 @@ public sealed class PetwinFormSupport : ISourceFormSupport
         var generated = PetwinCodeGenerator.Generate(profile, project.Controls.ToArray(), CreateRegistry());
         Directory.CreateDirectory(directory);
         var written = new List<string>();
-        foreach (var name in profile.PlatformId == ClassicComputers.SpectrumId
-                     ? PetwinRuntime.FileNames.Concat(PetwinRuntime.SpectrumFileNames)
-                     : PetwinRuntime.FileNames)
+        foreach (var name in PetwinRuntime.FileNames.Concat(
+                     SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.PetwinFiles ?? []))
         {
             if (MacProjectSourceWriter.WriteIfChanged(Path.Combine(directory, name), PetwinRuntime.Read(name)))
             {

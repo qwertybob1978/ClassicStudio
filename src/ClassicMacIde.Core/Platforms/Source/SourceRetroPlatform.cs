@@ -519,7 +519,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             ? PortableGameTemplate.GraphicsBackend(Id)
             : ProjectTextBackendFile ?? Id switch
             {
-                "zx-spectrum" => "retro_game_spectrum.c",
                 Msx.Id => "retro_game_msx.c",
                 _ => RetroMachines.Find(Id)?.TextBackend,
             };

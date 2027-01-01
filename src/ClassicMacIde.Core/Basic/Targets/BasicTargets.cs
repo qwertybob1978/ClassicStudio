@@ -55,7 +55,6 @@ public static class BasicTargets
     private static readonly Dictionary<string, Platform> Supported = IncludeModules<Platform>(new(StringComparer.Ordinal)
     {
         ["dos-x86"] = new("dos", ["dos-x86", "dos"], [Color, Sound, Timer, Files]),
-        ["zx-spectrum"] = new("spectrum", ["zx-spectrum", "spectrum"], [Color, Sound, Timer]),
         ["msx"] = new("msx", ["msx"], [Sound, Timer]),
     }, target => new(target.Backend, target.Names, target.Capabilities));
 
@@ -134,7 +133,6 @@ public static class BasicTargets
     private static readonly Dictionary<string, string> Names = IncludeModules<string>(new(StringComparer.Ordinal)
     {
         ["dos-x86"] = "MS-DOS",
-        ["zx-spectrum"] = "ZX Spectrum",
         ["msx"] = "MSX",
     }, target => target.DisplayName);
 

@@ -1,5 +1,4 @@
 using ClassicMacIde.Core.Designer;
-using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
 using ClassicMacIde.Core.Generation;
@@ -13,7 +12,6 @@ namespace ClassicMacIde.Core.Platforms.Source;
 /// </summary>
 public static partial class ClassicComputers
 {
-    public const string SpectrumId = "zx-spectrum";
     public const string Atari800XL = "atari-800xl";
     public const string Atari800 = "atari-800";
     public const string Spectrum48 = "zx-48k";
@@ -32,9 +30,8 @@ public static partial class ClassicComputers
     public static bool SupportsForms(string profileId) =>
         profileId is Atari800XL or Atari800 or Spectrum48 or Spectrum128 or Vic20Ram32K;
 
-    /// <summary>True for the small home computers: the modules that say so, and the Spectrum.</summary>
-    public static bool Includes(string? platformId) => platformId == SpectrumId ||
-        SourceRetroPlatform.Find(platformId)?.SmallComputer is not null;
+    /// <summary>True for the small home computers: the modules that say so.</summary>
+    public static bool Includes(string? platformId) => SourceRetroPlatform.Find(platformId)?.SmallComputer is not null;
 
     /// <summary>The editors whose documents the games of a machine with graphics compile (ClassicGameAssets).</summary>
     internal static IReadOnlyList<string> GraphicalGameEditors { get; } =
@@ -66,28 +63,9 @@ public static partial class ClassicComputers
         "A windowed form built in the designer: windows, buttons, check boxes, lists, a menu bar and more, drawn in text cells.",
         RetroSoftwareType.Desktop);
 
-    public static SourceRetroPlatform CreateSpectrum() => Create(
-        SpectrumId, "ZX Spectrum",
-        "Games, text programs, a spreadsheet and a word processor for the Sinclair ZX Spectrum, built with Z88DK into a TAP tape file.",
-        new RetroPlatformVersion("sinclair-basic", "Sinclair BASIC ROM", [
-            Hardware(Spectrum48, "ZX Spectrum 48K", "Zilog Z80A 3.5 MHz", 48, "32 x 24 text, 256 x 192, 15 colours", 256, 192, 4,
-                "Builds with Z88DK; runs in Fuse when you have installed it."),
-            Hardware(Spectrum128, "ZX Spectrum 128K", "Zilog Z80A 3.55 MHz", 128, "32 x 24 text, 256 x 192, 15 colours", 256, 192, 4,
-                "The same program as the 48K build (the extra memory is not used); runs in Fuse when you have installed it."),
-        ]),
-        MacArchitecture.Z80, SpectrumMain, 32, 24);
-
     internal static RetroHardwareSpec Hardware(
         string id, string name, string cpu, int ram, string video, int width, int height, int depth, string notes) =>
         new(id, name, cpu, ram, video, new GraphicsProfile(width, height, depth, PaletteModel.Fixed), CanBuildAndRun: true, Notes: notes);
-
-    private static SourceRetroPlatform Create(
-        string id, string name, string description, RetroPlatformVersion version, MacArchitecture architecture,
-        Func<string, string, string> mainSource, int columns, int rows)
-    {
-        var (meta, profiles) = Describe(id, name, description, version, architecture);
-        return new SourceRetroPlatform(meta, profiles, mainSource, new ClassicComputerForms(columns, rows));
-    }
 
     /// <summary>The wizard metadata and target profiles of a small home computer.</summary>
     internal static (DescribedRetroPlatform Meta, TargetProfile[] Profiles) Describe(
@@ -106,7 +84,7 @@ public static partial class ClassicComputers
     public static bool Offers(string platformId, string templateId, string? profileId) => ClassicGameFit.Offers(platformId, templateId, profileId);
 
     /// <summary>A C string literal of the project name in capitals that fits one screen line.</summary>
-    private static string Title(string projectName, int columns)
+    internal static string Title(string projectName, int columns)
     {
         var text = new string(projectName.ToUpperInvariant().Where(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-').ToArray());
         return text.Length > columns ? text[..columns] : text;
@@ -126,49 +104,6 @@ public static partial class ClassicComputers
             ["SCREEN_TITLE"] = Title(projectName, columns),
         });
 
-    public static string SpectrumMain(string templateId, string projectName) =>
-        templateId == Petwin.PetwinFormSupport.FormTemplateId ? FormMain(projectName) : SourceTemplate.Render("spectrum_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["COMMENT_TITLE"] = Title(projectName, 60),
-            ["SCREEN_TITLE"] = Title(projectName, 30),
-        });
-
-    /// <summary>The Spectrum build: the steps, the program they make, and the missing tool.</summary>
-    internal static string PlanBuild(
-        string profileId, string name, IReadOnlyList<string> sources, string projectDirectory,
-        string repositoryRoot, Func<string, string?>? environment, List<ToolCommand> steps, List<string> missing)
-    {
-        var buildDirectory = Path.Combine(projectDirectory, "build");
-        var baseName = Path.Combine(buildDirectory, name.ToLowerInvariant());
-        var tape = baseName + ".tap";
-        var graphicsBuild = sources.Any(source => Path.GetFileName(source) == "retro_gfx_spectrum.c");
-        if (Z88dkToolchain.Locate(repositoryRoot, environment) is { } z88dk)
-        {
-            // -create-app turns the binary into <name>.tap: a BASIC loader followed by the code.
-            // Games: code from 24576 (not the default 32768) with the stack at the top of memory, 8 KB more for the program.
-            var game = sources.Any(source => Path.GetFileName(source) is "retro_gfx_spectrum.c" or "retro_game_spectrum.c");
-            var compile = z88dk.CreateBuild("zx", sources, baseName + ".bin", projectDirectory, graphicsBuild);
-            string[] options = [];
-            if (game)
-            {
-                options = ["-zorg=24576", "-pragma-define:REGISTER_SP=65535", "-lndos"];
-                if (profileId == Spectrum128) options = [.. options, "-DRETRO_SPEC_128"];
-            }
-
-            // The spreadsheet and word processor need more than the 32 KB above $8000 too: they load at $6000 and
-            // keep the stack below the user-defined graphics.
-            string[] memory = sources.Any(source => Path.GetFileName(source) == "zx_tape.c")
-                ? ["-zorg=24576", "-pragma-define:REGISTER_SP=65368"]
-                : [];
-            steps.Add(compile with { Arguments = [compile.Arguments[0], .. options, .. compile.Arguments.Skip(1), .. memory, "-create-app"] });
-        }
-        else
-        {
-            missing.Add("Z88DK (extract it to .local-tools/z88dk or set Z88DK_HOME)");
-        }
-
-        return tape;
-    }
 }
 
 /// <summary>The form designer of the Atari 8-bit, ZX Spectrum and VIC-20: petwin, on their narrower screens.</summary>

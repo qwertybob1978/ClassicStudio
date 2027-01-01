@@ -16,7 +16,11 @@ internal sealed record SmallComputer(
     Func<IReadOnlyList<int>> PetwinColours,
     Func<string, bool> SupportsForms,
     Func<string, string?, bool> Fits,
-    IReadOnlyList<string> GameEditors);
+    IReadOnlyList<string> GameEditors)
+{
+    /// <summary>The files a form project needs besides petwin itself.</summary>
+    public IReadOnlyList<string> PetwinFiles { get; init; } = [];
+}
 
 /// <summary>The RetroBASIC target of a module. <paramref name="Before"/> keeps its place in the lists of targets.</summary>
 internal sealed record BasicTargetSupport(

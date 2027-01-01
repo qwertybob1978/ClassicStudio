@@ -31,13 +31,12 @@ public static class SpreadsheetApp
         "mac" => "A working spreadsheet in a System 7 window: menu bar, toolbar, formula bar, scroll bars and a QuickDraw bar chart. 26 x 100 cells, double precision.",
         "dos-x86" => "A working spreadsheet for 640x480 VGA: toolbar, formula bar, mouse selection and a bar chart. 26 x 100 cells, double precision.",
         "msx" => "A working spreadsheet on the 40-column MSX screen with VisiCalc-style slash commands, saving to the MSX-DOS disk.",
-        "zx-spectrum" => "A working spreadsheet for the Spectrum's 32-column screen with VisiCalc-style commands, a text bar chart and sheets saved to tape. Fixed-point numbers, 10 x 30 cells.",
         _ => "A working spreadsheet with formulas.",
     };
 
     public static bool AppliesTo(string platformId) =>
         SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples is { SpreadsheetDescription: not null } or { SpreadsheetTerminal: not null } ||
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "zx-spectrum" or "msx";
+        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "msx";
 
     /// <summary>The editable source files of the template for a platform, by project-relative name inside the source folder.</summary>
     public static Dictionary<string, string> SourceFiles(string platformId, TargetProfile? profile = null)
@@ -48,7 +47,6 @@ public static class SpreadsheetApp
         {
             "mac" => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h"), ("ss_mac.c", "ss_mac.c")],
             "dos-x86" => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h"), ("ss_dos.c", "ss_dos.c")],
-            "zx-spectrum" => [.. TextFiles("ss_term_zx.c"), ("zx_tape.c", "zx_tape.c"), ("zx_tape.h", "zx_tape.h"), ("ss_zx_file.c", "ss_zx_file.c")],
             "msx" => TextFiles("ss_term_msx.c"),
             _ when RetroMachines.Find(platformId) is { SpreadsheetTerminal: { } terminal } => TextFiles(terminal),
             _ when examples?.SpreadsheetTerminal is { } terminal => TextFiles(terminal),
@@ -79,7 +77,7 @@ public static class SpreadsheetApp
         }
 
         module?.AddSpreadsheetRuntime(result);
-        if (platformId != "zx-spectrum" && module?.SpreadsheetSelfTest != false) // the self-test reopens a file, which a tape cannot do by itself
+        if (module?.SpreadsheetSelfTest != false)
         {
             result["ss_selftest.h"] = Read("ss_selftest.h");
         }

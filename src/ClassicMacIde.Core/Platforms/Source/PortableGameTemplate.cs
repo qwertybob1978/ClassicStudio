@@ -177,7 +177,6 @@ internal static class PortableGameTemplate
     private static string? LegacyGraphicsBackend(string platformId, string? hardwareId) => PlatformFamily.Base(platformId) switch
     {
         "mac" => "retro_gfx_mac.c",
-        "zx-spectrum" => "retro_gfx_spectrum.c",
         "msx" => "retro_gfx_msx.c",
         "dos-x86" => hardwareId switch
         {
@@ -587,7 +586,6 @@ internal static class PortableGameTemplate
         "retro_gfx_mac.c" => "mac",
         "retro_gfx_msx.c" => "msx",
         "retro_gfx_dos.c" => "dos-x86",
-        "retro_gfx_spectrum.c" => "zx-spectrum",
         _ => "",
     };
 
