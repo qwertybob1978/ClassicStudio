@@ -35,6 +35,20 @@ public sealed class WizardProjectTests : IDisposable
     }
 
     [Fact]
+    public void GameBoyBuildNamesFilesFromTheProjectFolder()
+    {
+        var folder = Path.Combine(_folder, "My Project");
+        var step = new GbdkToolchain("lcc.exe").CreateBuild(
+            [Path.Combine(folder, "src", "main.c")], Path.Combine(folder, "build", "game.gb"), folder, "GAME", false, false, false);
+
+        Assert.DoesNotContain(step.Arguments, argument => argument.Contains("My Project", StringComparison.Ordinal));
+        Assert.Contains(Path.Combine("src", "main.c"), step.Arguments);
+    }
+}
+
+public sealed class WizardTemplateValidationTests
+{
+    [Fact]
     public void EveryOfferedTemplateHasAFormItsTargetAccepts()
     {
         var problems = new List<string>();
@@ -62,16 +76,5 @@ public sealed class WizardProjectTests : IDisposable
         }
 
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems.Distinct()));
-    }
-
-    [Fact]
-    public void GameBoyBuildNamesFilesFromTheProjectFolder()
-    {
-        var folder = Path.Combine(_folder, "My Project");
-        var step = new GbdkToolchain("lcc.exe").CreateBuild(
-            [Path.Combine(folder, "src", "main.c")], Path.Combine(folder, "build", "game.gb"), folder, "GAME", false, false, false);
-
-        Assert.DoesNotContain(step.Arguments, argument => argument.Contains("My Project", StringComparison.Ordinal));
-        Assert.Contains(Path.Combine("src", "main.c"), step.Arguments);
     }
 }

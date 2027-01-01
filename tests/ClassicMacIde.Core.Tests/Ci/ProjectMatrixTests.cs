@@ -33,6 +33,7 @@ namespace ClassicMacIde.Core.Tests;
 /// <item><c>CMS_PROJECT_MATRIX_CAPTURES</c>: optional directory for verified VICE captures.</item>
 /// </list>
 /// </summary>
+[Collection("Emulator")]
 public sealed class ProjectMatrixTests(ITestOutputHelper console)
 {
     private static readonly TimeSpan BuildLimit = TimeSpan.FromMinutes(15);

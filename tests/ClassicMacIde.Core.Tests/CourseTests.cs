@@ -7,7 +7,7 @@ using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Tests.Games;
-using Xunit;
+using static ClassicMacIde.Core.Tests.CourseExamples;
 
 namespace ClassicMacIde.Core.Tests;
 
@@ -31,34 +31,34 @@ namespace ClassicMacIde.Core.Tests;
 /// older renderers can draw.
 /// The compilers are optional on a machine: without them the text checks still run.
 /// </summary>
-public sealed class CourseTests
+internal static class CourseExamples
 {
-    private sealed record Program(string Id, List<(string Name, string Text)> Files, bool DosOnly, string Model, bool Rtos)
+    internal sealed record Program(string Id, List<(string Name, string Text)> Files, bool DosOnly, string Model, bool Rtos)
     {
         public string? Input { get; set; }
         public string? Output { get; set; }
     }
 
-    private sealed record Change(string File, string? Find, string Text);
+    internal sealed record Change(string File, string? Find, string Text);
 
-    private sealed record Basic(string Id, string Text, bool C64)
+    internal sealed record Basic(string Id, string Text, bool C64)
     {
         public string? Input { get; set; }
         public string? Output { get; set; }
     }
 
-    private sealed record Project(string Id, string TemplateId, string Profile, List<Change> Changes);
+    internal sealed record Project(string Id, string TemplateId, string Profile, List<Change> Changes);
 
-    private sealed record Course(
+    internal sealed record Course(
         List<Program> Programs, List<Project> Projects, List<(string Page, string Source, string Text)> Quotes, List<string> Pages)
     {
         public List<Basic> BasicPrograms { get; } = [];
     }
 
     private static readonly Regex Marker = new(@"^<!--\s*(quote|program|basic|input|output|project|edit|new)\s*:\s*(.*?)\s*-->$");
-    private static readonly Lazy<Course> Content = new(Read);
+    internal static readonly Lazy<Course> Content = new(Read);
 
-    private static string? Root
+    internal static string? Root
     {
         get
         {
@@ -72,7 +72,7 @@ public sealed class CourseTests
         }
     }
 
-    private static string Normalise(string text) => text.Replace("\r\n", "\n");
+    internal static string Normalise(string text) => text.Replace("\r\n", "\n");
 
     private static Course Read()
     {
@@ -202,71 +202,146 @@ public sealed class CourseTests
         return string.Join('\n', body) + "\n";
     }
 
-    public static TheoryData<string> ProgramIds()
+    internal static TheoryData<string> ProgramIds(Func<string, bool> include)
     {
         var data = new TheoryData<string>();
         foreach (var program in Content.Value.Programs)
         {
-            data.Add(program.Id);
+            if (include(program.Id))
+            {
+                data.Add(program.Id);
+            }
         }
 
         return data;
     }
 
-    public static TheoryData<string> BasicIds()
+    /// <summary>The output with Unix line ends and without spaces at the ends of lines.</summary>
+    internal static string TrimLines(string text) =>
+        string.Join('\n', Normalise(text).Split('\n').Select(line => line.TrimEnd())).TrimEnd();
+
+    internal static string? Gxx =>
+        GameHost.Gcc is { } gcc && Path.GetDirectoryName(gcc) is { } bin && File.Exists(Path.Combine(bin, "g++.exe"))
+            ? Path.Combine(bin, "g++.exe")
+            : null;
+
+    private static void BuildRtosProgram(string source, string directory)
     {
-        var data = new TheoryData<string>();
-        foreach (var program in Content.Value.BasicPrograms)
+        var kernel = DosToolchain.Locate([AppContext.BaseDirectory]).KernelDirectory;
+        if (Watcom is not { } watcom || kernel is null || !OperatingSystem.IsWindows())
         {
-            data.Add(program.Id);
+            return;
         }
 
-        return data;
+        var environment = WatcomEnvironment(watcom);
+        environment["FREERTOS_KERNEL"] = kernel;
+        var build = Run(Path.Combine(Environment.SystemDirectory, "cmd.exe"), directory,
+            ["/d", "/c", Path.Combine(Root!, "docs", "courses", "03-freertos", "code", "build.bat"), source], environment: environment);
+        Assert.True(build.ExitCode == 0, build.Output);
+        Assert.True(File.Exists(Path.Combine(directory, Path.ChangeExtension(source, ".exe"))), build.Output);
     }
 
-    [Theory]
-    [MemberData(nameof(BasicIds))]
-    public void CourseBasicProgramBuildsAndPrintsWhatThePageSays(string id)
+    internal static string? Watcom
     {
-        var program = Content.Value.BasicPrograms.Single(item => item.Id == id);
+        get
+        {
+            var home = Environment.GetEnvironmentVariable("WATCOM");
+            home = string.IsNullOrWhiteSpace(home) ? @"C:\WATCOM" : home;
+            return File.Exists(Path.Combine(home, "binnt64", "wcl.exe")) ? home : null;
+        }
+    }
+
+    internal static Dictionary<string, string> WatcomEnvironment(string watcom) => new()
+    {
+        ["WATCOM"] = watcom,
+        ["INCLUDE"] = Path.Combine(watcom, "h"),
+        ["PATH"] = Path.Combine(watcom, "binnt64") + Path.PathSeparator + Path.Combine(watcom, "binw") +
+            Path.PathSeparator + Environment.GetEnvironmentVariable("PATH"),
+    };
+
+    internal static (int ExitCode, string Output) Run(string file, string directory, string[] arguments,
+        string? input = null, Dictionary<string, string>? environment = null)
+    {
+        var info = new ProcessStartInfo(file)
+        {
+            WorkingDirectory = directory,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        foreach (var argument in arguments)
+        {
+            info.ArgumentList.Add(argument);
+        }
+
+        // MinGW's cc1 and the programs it builds load their DLLs from the compiler folder.
+        if (GameHost.Gcc is { } gcc && Path.GetDirectoryName(gcc) is { } bin)
+        {
+            info.Environment["PATH"] = bin + Path.PathSeparator + info.Environment["PATH"];
+        }
+
+        foreach (var (name, value) in environment ?? [])
+        {
+            info.Environment[name] = value;
+        }
+
+        using var process = Process.Start(info)!;
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEndAsync();
+        process.StandardInput.Write(input ?? "");
+        process.StandardInput.Close();
+        if (!process.WaitForExit(180_000))
+        {
+            process.Kill(entireProcessTree: true);
+            throw new TimeoutException(file);
+        }
+
+        return (process.ExitCode, output.Result + error.Result);
+    }
+
+    internal static void CheckProgram(string id)
+    {
+        var program = Content.Value.Programs.Single(item => item.Id == id);
         var directory = Directory.CreateTempSubdirectory("cms-course-").FullName;
         try
         {
-            Directory.CreateDirectory(Path.Combine(directory, "src"));
-            File.WriteAllText(BasicFrontEnd.MainPath(directory), program.Text);
-            var target = program.C64 ? BasicTargets.For("c64", "c64-pal") : BasicTargets.For("dos-x86", "");
-            var analysis = BasicFrontEnd.Analyze(directory, target);
-            Assert.True(analysis.Program is not null, string.Join(Environment.NewLine, analysis.Diagnostics));
-            var files = new Dictionary<string, string>(BasicBuild.Translate(analysis.Program, program.C64 ? "cbm" : "stdio"));
-            if (program.C64 || GameHost.Gcc is not { } gcc)
+            foreach (var (name, text) in program.Files)
             {
+                File.WriteAllText(Path.Combine(directory, name), text);
+            }
+
+            if (program.Rtos)
+            {
+                BuildRtosProgram(Assert.Single(program.Files).Name, directory);
                 return;
             }
 
-            var keys = (program.Input ?? "").Replace("\\e", "\u001b").Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n");
-            files["rcon_script.h"] = "static const char rcon_script[] = \"" + keys.Replace("\u001b", "\\033") + "\";\n";
-            var stage = BasicBuild.StageDirectory(directory);
-            BasicBuild.WriteStage(stage, files);
-            var source = Path.Combine(stage, "src");
-            var executable = Path.Combine(source, "program.exe");
-            var compile = Run(gcc, source, ["-std=c89", "-w", "-fwrapv", "-DRCON_SCRIPT=1", "-o", executable,
-                .. Directory.GetFiles(source, "*.c")]);
-            Assert.True(compile.ExitCode == 0, compile.Output);
-            if (program.Output is not null)
+            var cpp = program.Files.Any(file => file.Name.EndsWith(".cpp", StringComparison.Ordinal));
+            var extension = cpp ? ".cpp" : ".c";
+            var sources = program.Files.Select(file => file.Name).Where(name => name.EndsWith(extension, StringComparison.Ordinal))
+                .ToArray();
+            var host = cpp ? Gxx : GameHost.Gcc;
+            if (!program.DosOnly && host is { } compiler)
             {
-                var run = Run(executable, directory, []);
-                Assert.Equal(program.Output.TrimEnd(), TrimLines(run.Output));
+                string[] flags = cpp ? ["-std=c++98", "-Wall", "-Wextra", "-Werror", "-pedantic"] : ["-std=c99", "-Wall", "-Wextra", "-Werror"];
+                var compile = Run(compiler, directory, [.. flags, "-o", "host.exe", .. sources]);
+                Assert.True(compile.ExitCode == 0, compile.Output);
+                if (program.Output is not null)
+                {
+                    var run = Run(Path.Combine(directory, "host.exe"), directory, [], program.Input);
+                    Assert.Equal(program.Output.TrimEnd(), Normalise(run.Output).TrimEnd());
+                }
             }
 
-            if (Watcom is not null && OperatingSystem.IsWindows())
+            if (Watcom is { } watcom)
             {
-                var build = BasicBuild.Create("dos-x86", "dos-8088-hercules", "course", directory, Root!);
-                Assert.True(build.Plan is not null, build.Problem ?? string.Join(Environment.NewLine, build.Diagnostics));
-                if (build.Plan.CanBuild)
-                {
-                    var log = new List<string>();
-                    Assert.True(BasicBuildRunner.Execute(build.Plan, log.Add), string.Join(Environment.NewLine, log));
-                }
+                string[] language = cpp ? [] : ["-za99"];
+                var compile = Run(Path.Combine(watcom, "binnt64", "wcl.exe"), directory,
+                    ["-q", "-bt=dos", .. language, "-wx", "-we", "-m" + program.Model[1], "-fe=dos.exe", .. sources],
+                    environment: WatcomEnvironment(watcom));
+                Assert.True(compile.ExitCode == 0, compile.Output);
             }
         }
         finally
@@ -274,22 +349,10 @@ public sealed class CourseTests
             Directory.Delete(directory, recursive: true);
         }
     }
+}
 
-    /// <summary>The output with Unix line ends and without spaces at the ends of lines.</summary>
-    private static string TrimLines(string text) =>
-        string.Join('\n', Normalise(text).Split('\n').Select(line => line.TrimEnd())).TrimEnd();
-
-    public static TheoryData<string> ProjectIds()
-    {
-        var data = new TheoryData<string>();
-        foreach (var project in Content.Value.Projects)
-        {
-            data.Add(project.Id);
-        }
-
-        return data;
-    }
-
+public sealed class CourseTests
+{
     [Fact]
     public void QuotedCodeIsStillInTheRepository()
     {
@@ -351,49 +414,128 @@ public sealed class CourseTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
+    /// <summary>Only the diagram types and syntax that old Mermaid renderers draw.</summary>
+    [Fact]
+    public void MermaidDiagramsUseSimpleSyntax()
+    {
+        string[] types = ["flowchart", "graph", "classDiagram", "sequenceDiagram", "stateDiagram-v2"];
+        string[] banned = ["%%{", "classDef", "linkStyle", "style ", "namespace ", "note for", "click ", "~", "<br"];
+        var problems = new List<string>();
+        foreach (var page in Content.Value.Pages)
+        {
+            var lines = Normalise(File.ReadAllText(Path.Combine(Root!, "docs", "courses", page))).Split('\n');
+            for (var index = 0; index < lines.Length; index++)
+            {
+                if (lines[index].Trim() != "```mermaid")
+                {
+                    continue;
+                }
+
+                var block = lines.Skip(index + 1).TakeWhile(line => line.Trim() != "```").ToList();
+                index += block.Count + 1;
+                var first = block.Count > 0 ? block[0].Split(' ')[0] : "";
+                if (index >= lines.Length || !types.Contains(first))
+                {
+                    problems.Add($"{page}: a mermaid block is not closed or has the type '{first}'");
+                }
+
+                problems.AddRange(block
+                    .Where(line => banned.Any(word => line.TrimStart().StartsWith(word, StringComparison.Ordinal))
+                        || line.Contains('~') || line.Contains("<br", StringComparison.Ordinal) || line.Any(char.IsSurrogate))
+                    .Select(line => $"{page}: not simple enough: {line.Trim()}"));
+            }
+        }
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+}
+
+public sealed class CourseCProgramTests
+{
+    public static TheoryData<string> ProgramIds() =>
+        CourseExamples.ProgramIds(id => id.StartsWith("01-c/", StringComparison.Ordinal));
+
     [Theory]
     [MemberData(nameof(ProgramIds))]
-    public void CourseProgramBuildsAndPrintsWhatThePageSays(string id)
+    public void CourseProgramBuildsAndPrintsWhatThePageSays(string id) => CheckProgram(id);
+}
+
+public sealed class CourseFreeRtosProgramTests
+{
+    public static TheoryData<string> ProgramIds() =>
+        CourseExamples.ProgramIds(id => id.StartsWith("03-freertos/", StringComparison.Ordinal));
+
+    [Theory]
+    [MemberData(nameof(ProgramIds))]
+    public void CourseProgramBuildsAndPrintsWhatThePageSays(string id) => CheckProgram(id);
+}
+
+public sealed class CourseAdvancedProgramTests
+{
+    public static TheoryData<string> ProgramIds() =>
+        CourseExamples.ProgramIds(id => !id.StartsWith("01-c/", StringComparison.Ordinal) && !id.StartsWith("03-freertos/", StringComparison.Ordinal));
+
+    [Theory]
+    [MemberData(nameof(ProgramIds))]
+    public void CourseProgramBuildsAndPrintsWhatThePageSays(string id) => CheckProgram(id);
+}
+
+public sealed class CourseBasicProgramTests
+{
+    public static TheoryData<string> BasicIds()
     {
-        var program = Content.Value.Programs.Single(item => item.Id == id);
+        var data = new TheoryData<string>();
+        foreach (var program in Content.Value.BasicPrograms)
+        {
+            data.Add(program.Id);
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(BasicIds))]
+    public void CourseBasicProgramBuildsAndPrintsWhatThePageSays(string id)
+    {
+        var program = Content.Value.BasicPrograms.Single(item => item.Id == id);
         var directory = Directory.CreateTempSubdirectory("cms-course-").FullName;
         try
         {
-            foreach (var (name, text) in program.Files)
+            Directory.CreateDirectory(Path.Combine(directory, "src"));
+            File.WriteAllText(BasicFrontEnd.MainPath(directory), program.Text);
+            var target = program.C64 ? BasicTargets.For("c64", "c64-pal") : BasicTargets.For("dos-x86", "");
+            var analysis = BasicFrontEnd.Analyze(directory, target);
+            Assert.True(analysis.Program is not null, string.Join(Environment.NewLine, analysis.Diagnostics));
+            var files = new Dictionary<string, string>(BasicBuild.Translate(analysis.Program, program.C64 ? "cbm" : "stdio"));
+            if (program.C64 || GameHost.Gcc is not { } gcc)
             {
-                File.WriteAllText(Path.Combine(directory, name), text);
-            }
-
-            if (program.Rtos)
-            {
-                BuildRtosProgram(Assert.Single(program.Files).Name, directory);
                 return;
             }
 
-            var cpp = program.Files.Any(file => file.Name.EndsWith(".cpp", StringComparison.Ordinal));
-            var extension = cpp ? ".cpp" : ".c";
-            var sources = program.Files.Select(file => file.Name).Where(name => name.EndsWith(extension, StringComparison.Ordinal))
-                .ToArray();
-            var host = cpp ? Gxx : GameHost.Gcc;
-            if (!program.DosOnly && host is { } compiler)
+            var keys = (program.Input ?? "").Replace("\\e", "\u001b").Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n");
+            files["rcon_script.h"] = "static const char rcon_script[] = \"" + keys.Replace("\u001b", "\\033") + "\";\n";
+            var stage = BasicBuild.StageDirectory(directory);
+            BasicBuild.WriteStage(stage, files);
+            var source = Path.Combine(stage, "src");
+            var executable = Path.Combine(source, "program.exe");
+            var compile = Run(gcc, source, ["-std=c89", "-w", "-fwrapv", "-DRCON_SCRIPT=1", "-o", executable,
+                .. Directory.GetFiles(source, "*.c")]);
+            Assert.True(compile.ExitCode == 0, compile.Output);
+            if (program.Output is not null)
             {
-                string[] flags = cpp ? ["-std=c++98", "-Wall", "-Wextra", "-Werror", "-pedantic"] : ["-std=c99", "-Wall", "-Wextra", "-Werror"];
-                var compile = Run(compiler, directory, [.. flags, "-o", "host.exe", .. sources]);
-                Assert.True(compile.ExitCode == 0, compile.Output);
-                if (program.Output is not null)
-                {
-                    var run = Run(Path.Combine(directory, "host.exe"), directory, [], program.Input);
-                    Assert.Equal(program.Output.TrimEnd(), Normalise(run.Output).TrimEnd());
-                }
+                var run = Run(executable, directory, []);
+                Assert.Equal(program.Output.TrimEnd(), TrimLines(run.Output));
             }
 
-            if (Watcom is { } watcom)
+            if (Watcom is not null && OperatingSystem.IsWindows())
             {
-                string[] language = cpp ? [] : ["-za99"];
-                var compile = Run(Path.Combine(watcom, "binnt64", "wcl.exe"), directory,
-                    ["-q", "-bt=dos", .. language, "-wx", "-we", "-m" + program.Model[1], "-fe=dos.exe", .. sources],
-                    environment: WatcomEnvironment(watcom));
-                Assert.True(compile.ExitCode == 0, compile.Output);
+                var build = BasicBuild.Create("dos-x86", "dos-8088-hercules", "course", directory, Root!);
+                Assert.True(build.Plan is not null, build.Problem ?? string.Join(Environment.NewLine, build.Diagnostics));
+                if (build.Plan.CanBuild)
+                {
+                    var log = new List<string>();
+                    Assert.True(BasicBuildRunner.Execute(build.Plan, log.Add), string.Join(Environment.NewLine, log));
+                }
             }
         }
         finally
@@ -401,12 +543,10 @@ public sealed class CourseTests
             Directory.Delete(directory, recursive: true);
         }
     }
+}
 
-    private static string? Gxx =>
-        GameHost.Gcc is { } gcc && Path.GetDirectoryName(gcc) is { } bin && File.Exists(Path.Combine(bin, "g++.exe"))
-            ? Path.Combine(bin, "g++.exe")
-            : null;
-
+public sealed class CourseCppSolutionTests
+{
     public static TheoryData<string> CppSolutionNames()
     {
         var data = new TheoryData<string>();
@@ -463,56 +603,19 @@ public sealed class CourseTests
             Directory.Delete(directory, recursive: true);
         }
     }
+}
 
-    /// <summary>Only the diagram types and syntax that old Mermaid renderers draw.</summary>
-    [Fact]
-    public void MermaidDiagramsUseSimpleSyntax()
+public sealed class CourseProjectTests
+{
+    public static TheoryData<string> ProjectIds()
     {
-        string[] types = ["flowchart", "graph", "classDiagram", "sequenceDiagram", "stateDiagram-v2"];
-        string[] banned = ["%%{", "classDef", "linkStyle", "style ", "namespace ", "note for", "click ", "~", "<br"];
-        var problems = new List<string>();
-        foreach (var page in Content.Value.Pages)
+        var data = new TheoryData<string>();
+        foreach (var project in Content.Value.Projects)
         {
-            var lines = Normalise(File.ReadAllText(Path.Combine(Root!, "docs", "courses", page))).Split('\n');
-            for (var index = 0; index < lines.Length; index++)
-            {
-                if (lines[index].Trim() != "```mermaid")
-                {
-                    continue;
-                }
-
-                var block = lines.Skip(index + 1).TakeWhile(line => line.Trim() != "```").ToList();
-                index += block.Count + 1;
-                var first = block.Count > 0 ? block[0].Split(' ')[0] : "";
-                if (index >= lines.Length || !types.Contains(first))
-                {
-                    problems.Add($"{page}: a mermaid block is not closed or has the type '{first}'");
-                }
-
-                problems.AddRange(block
-                    .Where(line => banned.Any(word => line.TrimStart().StartsWith(word, StringComparison.Ordinal))
-                        || line.Contains('~') || line.Contains("<br", StringComparison.Ordinal) || line.Any(char.IsSurrogate))
-                    .Select(line => $"{page}: not simple enough: {line.Trim()}"));
-            }
+            data.Add(project.Id);
         }
 
-        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
-    }
-
-    private static void BuildRtosProgram(string source, string directory)
-    {
-        var kernel = DosToolchain.Locate([AppContext.BaseDirectory]).KernelDirectory;
-        if (Watcom is not { } watcom || kernel is null || !OperatingSystem.IsWindows())
-        {
-            return;
-        }
-
-        var environment = WatcomEnvironment(watcom);
-        environment["FREERTOS_KERNEL"] = kernel;
-        var build = Run(Path.Combine(Environment.SystemDirectory, "cmd.exe"), directory,
-            ["/d", "/c", Path.Combine(Root!, "docs", "courses", "03-freertos", "code", "build.bat"), source], environment: environment);
-        Assert.True(build.ExitCode == 0, build.Output);
-        Assert.True(File.Exists(Path.Combine(directory, Path.ChangeExtension(source, ".exe"))), build.Output);
+        return data;
     }
 
     [Theory]
@@ -603,65 +706,5 @@ public sealed class CourseTests
         {
             Directory.Delete(directory, recursive: true);
         }
-    }
-
-    private static string? Watcom
-    {
-        get
-        {
-            var home = Environment.GetEnvironmentVariable("WATCOM");
-            home = string.IsNullOrWhiteSpace(home) ? @"C:\WATCOM" : home;
-            return File.Exists(Path.Combine(home, "binnt64", "wcl.exe")) ? home : null;
-        }
-    }
-
-    private static Dictionary<string, string> WatcomEnvironment(string watcom) => new()
-    {
-        ["WATCOM"] = watcom,
-        ["INCLUDE"] = Path.Combine(watcom, "h"),
-        ["PATH"] = Path.Combine(watcom, "binnt64") + Path.PathSeparator + Path.Combine(watcom, "binw") +
-            Path.PathSeparator + Environment.GetEnvironmentVariable("PATH"),
-    };
-
-    private static (int ExitCode, string Output) Run(string file, string directory, string[] arguments,
-        string? input = null, Dictionary<string, string>? environment = null)
-    {
-        var info = new ProcessStartInfo(file)
-        {
-            WorkingDirectory = directory,
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
-        foreach (var argument in arguments)
-        {
-            info.ArgumentList.Add(argument);
-        }
-
-        // MinGW's cc1 and the programs it builds load their DLLs from the compiler folder.
-        if (GameHost.Gcc is { } gcc && Path.GetDirectoryName(gcc) is { } bin)
-        {
-            info.Environment["PATH"] = bin + Path.PathSeparator + info.Environment["PATH"];
-        }
-
-        foreach (var (name, value) in environment ?? [])
-        {
-            info.Environment[name] = value;
-        }
-
-        using var process = Process.Start(info)!;
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        process.StandardInput.Write(input ?? "");
-        process.StandardInput.Close();
-        if (!process.WaitForExit(180_000))
-        {
-            process.Kill(entireProcessTree: true);
-            throw new TimeoutException(file);
-        }
-
-        return (process.ExitCode, output.Result + error.Result);
     }
 }
