@@ -145,7 +145,7 @@ internal static partial class EditorSafetyNet
         var strip = script.Find<TileStripControl>(EditorIds.Tiles);
         script.Show(EditorIds.Tiles);
         strip.Select(0);
-        script.Reorder(strip, 0, 2);
+        ArtScript.Reorder(strip, 0, 2);
         script.Note("move tile 0 to 2", hero, first, second);
         script.Click(EditorIds.Level, "Undo");
         script.Note("level undo after the move", hero, first, second);
@@ -305,7 +305,7 @@ internal static partial class EditorSafetyNet
             SmokeTest.Pump();
         }
 
-        public void Reorder(TileStripControl strip, int from, int to)
+        public static void Reorder(TileStripControl strip, int from, int to)
         {
             Raise(strip, "ReorderRequested", from, to);
             SmokeTest.Pump();
@@ -329,14 +329,14 @@ internal static partial class EditorSafetyNet
         {
             Window.RefreshDirtyForSmoke();
             var number = (++_step).ToString("00", System.Globalization.CultureInfo.InvariantCulture);
-            _report.AppendLine($"{number} {label}; tabs marked changed: {Marked(Window)}");
+            _report.AppendLine(number + " " + label + "; tabs marked changed: " + Marked(Window));
             foreach (var path in paths)
             {
                 var name = Path.GetFileName(path);
                 if (Window.AssetTextForSmoke(path) is { } text)
                     Write(Path.Combine(actual, "text", number, name), Encoding.UTF8.GetBytes(text));
                 else
-                    _report.AppendLine($"  {name} is not tracked");
+                    _report.AppendLine("  " + name + " is not tracked");
             }
         }
 
@@ -362,7 +362,7 @@ internal static partial class EditorSafetyNet
 
         public void Dock(string label)
         {
-            _report.AppendLine($"{label}: editor in front: {Window.DockForSmoke.SelectedId}");
+            _report.AppendLine(label + ": editor in front: " + Window.DockForSmoke.SelectedId);
             _report.Append(Window.DockForSmoke.DescribeForSmoke());
         }
 
