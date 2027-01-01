@@ -807,8 +807,11 @@ that starts from a sample or from the project's own document reloads it in `Layo
 changes.
 
 Save Project and every editor's own **Save** button rewrite the C headers made from the saved documents, through
-`SavedAssetHeaders.Refresh`. A pane reaches it with `IEditorHost.MarkAssetSaved` (or `SaveAsset`) after writing its
-file; `DocumentPane.Save` does that for its panes. A new build-time exporter of editor documents is added to
+`SavedAssetHeaders.Refresh`. A pane reaches it through `PendingAssetHeaderExports` after writing its file via
+`IEditorHost.MarkAssetSaved` or `SaveAsset`. The workspace queue keeps saved paths pending after an export
+error so a later Save Project can retry. In workshop projects, `WorkshopGameAssets.RefreshSaved` selects
+outputs using the canonical asset paths. The controls C file and header belong to `controls.cmcfg`.
+A new build-time exporter of editor documents is added to
 `SavedAssetHeaders` as well, so a build outside the IDE sees the same headers. Among the exporters:
 `ClassicGameAssets.Refresh` on the machines whose art is reduced to the screen, `ClassicGameAssets.RefreshSaved` on
 those that show it as drawn (DOS, Amiga), and `PlainDataHeaders.Refresh` for data tables of games without an exporter
@@ -1001,10 +1004,12 @@ windows say that no feedback address is configured.
 
 For DOS games using the shared VGA index colours, `DosGraphicsSource` seeds `palette.cmspal` from the DAC
 levels of the original RGB table. Both VGA backends include the exported `dos_palette.h` in the same position
-as that table and still load the first 16 DAC entries. Workspace Save and DOS source generation call
-`DosRetroPlatform.RefreshGamePalette`, which reads the same palette the workspace editor opens. An older
-backend with the stock table gains the include when a palette is added. A backend with the include gets the
-stock table in the header when the palette is absent. Mars Conquest and HCM use their own colour exports.
+as that table and still load the first 16 DAC entries. Saving that palette regenerates the included header.
+During DOS source generation, an older backend with the stock table gains the include when a palette is added.
+A backend with the include gets the stock table in the header when the palette is absent. Workshop tile and
+sprite exports and Cellar Chase art preserve their logical indices with the VGA palette header in use.
+Cellar Chase's index 16 represents transparency in its sprite data. Its hardware palette file stores indices
+0 through 15. Mars Conquest and HCM use their own colour exports.
 
 `EditorLayouts` decides which editors a project shows:
 
@@ -1388,7 +1393,10 @@ The shared art dataset keeps tiles as sprite frames and optionally adds a `tile`
 and flags. Sprite names remain stable keys for engine exports and animation references. Older datasets infer a tile
 set from frames of common dimensions and colour count. The editor remaps the art indices in loaded levels on tile
 reorder or removal. Legacy expedition maps continue to keep their engine-specific map and tile IDs in `*.tiles.json`.
-Project save writes changed documents and refreshes the generated headers used by the workspace. The recovery timer
+Project save writes changed documents and refreshes the generated headers used by the workspace.
+`ArtDocument` records edited project palette entries by palette file. Art undo and redo restore those edits
+alongside the active dataset, and switching datasets leaves the pending project palette available for Save.
+The recovery timer
 copies modified assets into the project's ignored `build/asset-recovery` folder. Editors do not report their edits:
 after each mouse release, key release (outside the code editor) or drop, the window compares the tracked documents
 with their saved text once, when idle, and marks the changed tabs. A new editor only needs to track its document.

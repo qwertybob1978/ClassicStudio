@@ -95,6 +95,39 @@ public sealed class MazeRouteTests
     }
 
     [Fact]
+    public void AProjectSaveRetriesFailedMazeRoutesWithoutRewritingTheAsset()
+    {
+        var folder = Directory.CreateTempSubdirectory("cms-maze-retry-").FullName;
+        try
+        {
+            ExampleGames.Create("mac", "cellar-chase+gfx", folder);
+            var path = GameWorkspace.FindData(folder, "src", "maze.cments")!;
+            var header = Path.Combine(folder, "src", "maze_routes.h");
+            var before = File.ReadAllText(header);
+            var document = EntityDocument.Load(path);
+            document.Patrols[1].Chase = false;
+            document.Save(path);
+            var queue = new PendingAssetHeaderExports();
+
+            using (File.Open(header, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                Assert.ThrowsAny<IOException>(() => queue.Refresh(folder, "src", "mac", [path]));
+                Assert.Equal(before, File.ReadAllText(header));
+            }
+
+            queue.Refresh(folder, "src", "mac", []);
+            Assert.Contains("{6, 4, 48, 4}", File.ReadAllText(header));
+            File.WriteAllText(header, "No export queued");
+            queue.Refresh(folder, "src", "mac", []);
+            Assert.Equal("No export queued", File.ReadAllText(header));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [Fact]
     public void AProjectFromBeforeTheRoutesKeepsItsOwnWinningScript()
     {
         var game = GameTestGames.Find("cellar-chase")!;

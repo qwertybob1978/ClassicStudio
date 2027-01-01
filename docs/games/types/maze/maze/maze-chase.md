@@ -22,6 +22,9 @@ then **Build & Run**.
 
 ![Cellar Chase, ghosts fleeing](../../../../../tutorial/games/maze/maze/maze-chase/host/cellar-chase_2.png)
 
+On DOS VGA, edit the 16 hardware colours in **Palette** and choose **Save art** to update `src/dos_palette.h`.
+The last swatch in the sprite dataset is the transparency key.
+
 ## Ghost routes
 
 The ghosts' patrols are drawn in the **Entities** editor: `assets/entities/maze.cments`. The drawing is 216 x 136
@@ -39,7 +42,8 @@ A point's `Wait` (JSON) holds the ghost there for that many frames. The vision a
 and Bezier handles are not used by this game. A frightened ghost flees whatever its settings, and a ghost without a
 patrol always hunts. The routes are the same in all three cellars. A point in a wall of the first cellar is reported
 when you save or build and must be moved; where only the second or third cellar has a wall there, the ghost uses the
-nearest floor cell and `src/maze_routes.h` notes it. To get the old game, tick **Chase the player** and set the sight
+nearest floor cell and `src/maze_routes.h` notes it. If the header is locked when you save, unlock it and
+choose **File > Save Project** to retry the export. To get the old game, tick **Chase the player** and set the sight
 range of both ghosts to 0.
 
 ## How it is built

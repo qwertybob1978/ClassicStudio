@@ -84,6 +84,47 @@ public sealed class DosGamePaletteTests
     }
 
     [Fact]
+    public void CellarChaseLoadsAndSavesVgaColorsWithItsTransparencyKey()
+    {
+        var work = Directory.CreateTempSubdirectory("cms-dos-maze-palette-");
+        try
+        {
+            GameWorkspace.CreateProject(Platform, "cellar-chase+gfx", Profile(Vga), Path.Combine(work.FullName, "Maze.cmideproj"));
+            var palettePath = DosRetroPlatform.FindGamePalette(work.FullName, "src", Vga)!;
+            var text = File.ReadAllText(palettePath);
+            var palette = PaletteDocument.FromJson(text);
+            var sprites = GameWorkspace.FindData(work.FullName, "src", "maze.cmsprites")!;
+            var art = new ArtDocument();
+            art.LoadDataset(sprites, () => File.ReadAllText(sprites));
+            var transparencyKey = art.Dataset.Palette[16];
+
+            var colors = art.PaletteForArtwork(palette.Colors, palette.ModeId);
+            art.CheckPaletteSize(colors);
+            art.ReplacePalette(colors, overrideLegacy: false);
+            Assert.Equal(palette.Colors, art.Dataset.Palette.Take(16));
+            Assert.Equal(transparencyKey, art.Dataset.Palette[16]);
+
+            var header = Path.Combine(work.FullName, "src", Header);
+            var artHeader = Path.Combine(work.FullName, "src", "maze_art.h");
+            var before = File.ReadAllText(artHeader).ReplaceLineEndings();
+            art.TrackProjectPalette(palettePath, text, palette);
+            art.SetPaletteColor(art.Dataset.Palette, 6, new ClassicMacRgbColor(255, 0, 0), keep: true);
+            art.MirrorProjectPaletteEntry(palettePath, 6);
+            GameWorkspace.WriteAsset(palettePath, art.ProjectPaletteText(palettePath));
+            GameWorkspace.WriteAsset(sprites, art.Dataset.ToJson());
+            SavedAssetHeaders.Refresh(work.FullName, "src", "dos-x86", [sprites, palettePath], Vga);
+
+            Assert.Equal(16, PaletteDocument.FromJson(File.ReadAllText(palettePath)).Colors.Count);
+            Assert.Contains("{ 255, 0, 0 }", File.ReadAllText(header), StringComparison.Ordinal);
+            Assert.Equal(before, File.ReadAllText(artHeader).ReplaceLineEndings());
+        }
+        finally
+        {
+            work.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void ExistingBackendKeepsItsStockTableUntilAPaletteIsAdded()
     {
         const string template = "watershed-strategy+gfx";

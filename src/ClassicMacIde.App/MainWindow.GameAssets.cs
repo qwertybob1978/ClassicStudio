@@ -82,7 +82,7 @@ public sealed partial class MainWindow : IArtHost
         : null;
     bool IArtHost.MonochromeArt => IsMacMonoArt;
     void IArtHost.ImportPalette(IEnumerable<ClassicMacRgbColor> colors, bool overrideLegacy) => SetImportedPalette(colors, overrideLegacy);
-    void IArtHost.MirrorPaletteEntry(int index, ClassicMacRgbColor before) => MirrorPaletteEntry(index, before);
+    void IArtHost.MirrorPaletteEntry(int index) => MirrorPaletteEntry(index);
     void IArtHost.RefreshSpritePalette() => _spritesPane!.ShowPalette();
 
     private string? AssetsDirectory =>

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using ClassicMacIde.Core.Common;
 
@@ -13,6 +14,9 @@ public sealed class ArtDocument
     private readonly Dictionary<string, SpriteDataset> _datasets = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _saved = new(StringComparer.OrdinalIgnoreCase);
     private string? _emptyBaseline;
+    private readonly Dictionary<string, (string Text, PaletteDocument Document)> _projectPalettes = new(StringComparer.OrdinalIgnoreCase);
+    private ImmutableDictionary<string, ImmutableDictionary<int, ClassicMacRgbColor>> _paletteEdits =
+        ImmutableDictionary.Create<string, ImmutableDictionary<int, ClassicMacRgbColor>>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The map of a .tiles.json set aside while a .cmmap is the map shown.</summary>
     private string _heldMap = "";
@@ -21,7 +25,8 @@ public sealed class ArtDocument
     private readonly Stack<ArtState> _redo = new();
 
     private sealed record ArtState(string Dataset, string Map, string? MapPath, string? LegacyTiles,
-        Dictionary<OpenLevelFile, int[]> LevelArt);
+        Dictionary<OpenLevelFile, int[]> LevelArt,
+        ImmutableDictionary<string, ImmutableDictionary<int, ClassicMacRgbColor>> PaletteEdits);
 
     /// <summary>The dataset the editors draw on. It has no file while <see cref="LoadedSpritesPath"/> is null.</summary>
     public SpriteDataset Dataset { get; private set; } = new();
@@ -53,6 +58,8 @@ public sealed class ArtDocument
     {
         _datasets.Clear();
         _saved.Clear();
+        _projectPalettes.Clear();
+        _paletteEdits = _paletteEdits.Clear();
         LoadedSpritesPath = null;
         Dataset = new SpriteDataset();
         _emptyBaseline = null;
@@ -153,6 +160,54 @@ public sealed class ArtDocument
     public RetroPalette ArtPalette(RetroPalette? formatPalette) => Dataset.Palette.Count >= 2
         ? new RetroPalette(Dataset.Palette, false)
         : formatPalette ?? RetroPalette.Commodore64;
+
+    /// <summary>Remembers the original file so palette edits can follow art undo and redo across saves.</summary>
+    public void TrackProjectPalette(string path, string text, PaletteDocument document) =>
+        _projectPalettes.TryAdd(path, (text, document));
+
+    /// <summary>Copies the edited colour into the pending project palette, independent of the dataset shown later.</summary>
+    public void MirrorProjectPaletteEntry(string path, int index)
+    {
+        if (!_projectPalettes.TryGetValue(path, out var palette) ||
+            palette.Document.Colors.Count != PaletteEntryCount(palette.Document.ModeId, Dataset.Palette.Count) ||
+            (uint)index >= (uint)palette.Document.Colors.Count)
+        {
+            return;
+        }
+
+        var edits = _paletteEdits.GetValueOrDefault(path) ?? ImmutableDictionary<int, ClassicMacRgbColor>.Empty;
+        _paletteEdits = _paletteEdits.SetItem(path, edits.SetItem(index, Dataset.Palette[index]));
+    }
+
+    /// <summary>The project palette with its pending edits, preserving the original text when there is no colour change.</summary>
+    public string ProjectPaletteText(string path)
+    {
+        var (text, document) = _projectPalettes[path];
+        if (!_paletteEdits.TryGetValue(path, out var edits))
+        {
+            return text;
+        }
+
+        var colors = document.Colors.ToArray();
+        foreach (var (index, color) in edits)
+        {
+            colors[index] = color;
+        }
+        return colors.SequenceEqual(document.Colors) ? text : new PaletteDocument(document.PlatformId, document.ModeId, colors).ToJson();
+    }
+
+    /// <summary>Whether the dataset uses a trailing transparency key after VGA's sixteen hardware colours.</summary>
+    public bool HasVgaTransparencyKey(string modeId) =>
+        modeId == "vga" && Dataset.Palette.Count == 17 &&
+        Dataset.Sprites.Any(sprite => sprite.ColorCount == 17 && sprite.ColorMode == "indexed-16+key");
+
+    /// <summary>The number of entries to export or mirror into the hardware palette.</summary>
+    public int PaletteEntryCount(string modeId, int count) =>
+        HasVgaTransparencyKey(modeId) && count == 17 ? 16 : count;
+
+    /// <summary>Extends a VGA hardware palette with the transparency key from the current artwork.</summary>
+    public IReadOnlyList<ClassicMacRgbColor> PaletteForArtwork(IReadOnlyList<ClassicMacRgbColor> colors, string modeId) =>
+        colors.Count == 16 && HasVgaTransparencyKey(modeId) ? [.. colors, Dataset.Palette[16]] : colors;
 
     /// <summary>Throws when an imported palette is too short for a sprite of the active dataset.</summary>
     public void CheckPaletteSize(IReadOnlyCollection<ClassicMacRgbColor> colors)
@@ -314,7 +369,7 @@ public sealed class ArtDocument
     public bool Redo(string? mapPath) => Restore(_redo, _undo, mapPath);
 
     private ArtState Capture(string? mapPath) => new(Dataset.ToJson(), Map.ToJson(), mapPath, LegacyTiles?.ToJson(),
-        Levels.CaptureArt(LoadedSpritesPath));
+        Levels.CaptureArt(LoadedSpritesPath), _paletteEdits);
 
     private bool Restore(Stack<ArtState> from, Stack<ArtState> to, string? mapPath)
     {
@@ -322,6 +377,7 @@ public sealed class ArtDocument
         to.Push(Capture(mapPath));
         var state = from.Pop();
         Dataset = SpriteDataset.FromJson(state.Dataset);
+        _paletteEdits = state.PaletteEdits;
         if (LoadedSpritesPath is { } path) _datasets[path] = Dataset;
         // A step taken while another map was open must not put that map into this one's file.
         if (string.Equals(state.MapPath, mapPath, StringComparison.OrdinalIgnoreCase)) Map = TileMap.FromJson(state.Map);

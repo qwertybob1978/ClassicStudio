@@ -99,10 +99,64 @@ public static class WorkshopGameAssets
             .Select(file => file.Key).ToArray();
     }
 
-    internal static Dictionary<string, string> ExportProject(string game, string projectDirectory, string sourceFolder, string platform) =>
-        Export(game, platform, name => GameWorkspace.FindData(projectDirectory, sourceFolder, name) is { } path ? File.ReadAllText(path) : null);
+    internal static void RefreshSaved(string project, string sourceFolder, string platform, HashSet<string> saved)
+    {
+        if (GameTestGames.Detect(project, sourceFolder) is not { } entry || Stem(entry.Id) is null)
+        {
+            return;
+        }
 
-    internal static Dictionary<string, string> Export(string game, string platform, Func<string, string?> read)
+        bool Changed(string name) => GameWorkspace.FindData(project, sourceFolder, name) is { } path &&
+            saved.Contains(Path.GetFullPath(path));
+
+        var outputs = new HashSet<string>(StringComparer.Ordinal);
+        void Owns(string asset, params string[] files)
+        {
+            if (Changed(asset))
+            {
+                outputs.UnionWith(files);
+            }
+        }
+
+        Owns("controls.cmcfg", "cfg_controls.c", "cfg_controls.h");
+        Owns("game.cmdata", "expedition_data.h");
+        Owns(GameSoundLibrary.Stem(entry.Id) + SoundProject.Extension, GameSoundExporter.FileName);
+        Owns("bell_story.cmscene", "expedition_story.h");
+        Owns("guards.cments", "expedition_patrols.h");
+        Owns("rig.cmanim", "expedition_fight.h");
+        Owns("palette.cmspal", "expedition_art.h", "expedition_maps.h");
+        Owns("cast.cmsprites", "expedition_art.h", "expedition_maps.h");
+        if (entry.Id == PortableGameTemplate.KilnId)
+        {
+            Owns("cast.cmsprites", "expedition_fight.h");
+        }
+
+        foreach (var map in WorkshopGameContent.Maps(entry.Id, Compact(platform)).Keys)
+        {
+            Owns(map + ".tiles.json", "expedition_maps.h");
+        }
+
+        if (outputs.Count == 0)
+        {
+            return;
+        }
+
+        var source = Path.Combine(project, sourceFolder);
+        foreach (var (name, code) in ExportProject(entry.Id, project, sourceFolder, platform))
+        {
+            if (outputs.Contains(name))
+            {
+                MacProjectSourceWriter.WriteIfChanged(Path.Combine(source, name), code);
+            }
+        }
+    }
+
+    internal static Dictionary<string, string> ExportProject(string game, string projectDirectory, string sourceFolder, string platform) =>
+        Export(game, platform, name => GameWorkspace.FindData(projectDirectory, sourceFolder, name) is { } path ? File.ReadAllText(path) : null,
+            useVgaIndices: platform == Dos.DosRetroPlatform.PlatformId &&
+                DosGraphicsSource.UsesPaletteHeader(Path.Combine(projectDirectory, sourceFolder)));
+
+    internal static Dictionary<string, string> Export(string game, string platform, Func<string, string?> read, bool useVgaIndices = false)
     {
         string Read(string name) => read(name) ?? throw new InvalidDataException($"Missing game asset {name}.");
         var files = new Dictionary<string, string>();
@@ -151,7 +205,7 @@ public static class WorkshopGameAssets
         var palette = !sprites.PaletteOverridesLegacy && read("palette.cmspal") is { } ink
             ? PaletteDocument.FromJson(ink).Colors : sprites.Palette;
         if (palette.Count != 16) throw new InvalidDataException("The game palette needs 16 entries.");
-        var remap = WorkshopGameArt.Remap(palette);
+        var remap = WorkshopGameArt.Remap(palette, keepIndices: useVgaIndices);
         var maps = new CodeWriter(Environment.NewLine).Append("typedef struct { unsigned char width, height; const unsigned char *cells;\n" +
             "#if RETRO_GRAPHICS\nconst unsigned char (*pixels)[64];\n#endif\n} ExpeditionMap;\n");
         var mapRows = new CodeWriter(Environment.NewLine);

@@ -31,6 +31,7 @@ public partial class MainWindow
 
     private sealed record WorkspaceAsset(string Editor, string Saved, Func<string> Read);
     private readonly ArtDocument _art = new();
+    private readonly PendingAssetHeaderExports _assetHeaders = new();
     private readonly Dictionary<string, WorkspaceAsset> _workspaceAssets = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _activeAsset = new(StringComparer.Ordinal);
     private DispatcherTimer? _assetRecovery;
@@ -63,39 +64,29 @@ public partial class MainWindow
         RefreshArtEditors();
     }
 
-    // The entries of the sprite palette edited since the project's palette file was taken along, with their old colours.
-    private readonly Dictionary<int, ClassicMacRgbColor> _mirroredEntries = [];
-
-    /// <summary>
-    /// Some games build their colours from the project's .cmspal. An edited entry is saved there too, when
-    /// that file holds the same number of colours as the artwork; another size is another palette (Ridgefall's terrain).
-    /// </summary>
-    private void MirrorPaletteEntry(int index, ClassicMacRgbColor before)
+    private void MirrorPaletteEntry(int index)
     {
         if ((CurrentDosGamePalette ?? EditorAssetFiles(PaletteDocument.FileExtension).Order(StringComparer.OrdinalIgnoreCase).FirstOrDefault()) is not { } path)
-            return;
-        if (_workspaceAssets.ContainsKey(path))
         {
-            _mirroredEntries.TryAdd(index, before);
             return;
         }
 
-        var saved = File.ReadAllText(path);
-        PaletteDocument original;
-        try { original = PaletteDocument.FromJson(saved); }
-        catch (InvalidDataException) { return; }
-        if (original.Colors.Count != _art.Dataset.Palette.Count) return;
-        _mirroredEntries.Clear();
-        _mirroredEntries[index] = before;
-        _workspaceAssets[path] = new(EditorIds.Palette, saved, () =>
+        if (!_workspaceAssets.ContainsKey(path))
         {
-            var colors = original.Colors.ToArray();
-            foreach (var (entry, old) in _mirroredEntries)
-                if (entry < _art.Dataset.Palette.Count && _art.Dataset.Palette[entry] != old) colors[entry] = _art.Dataset.Palette[entry];
-            return colors.SequenceEqual(original.Colors)
-                ? saved
-                : new PaletteDocument(original.PlatformId, original.ModeId, colors).ToJson();
-        });
+            var saved = File.ReadAllText(path);
+            PaletteDocument original;
+            try { original = PaletteDocument.FromJson(saved); }
+            catch (InvalidDataException) { return; }
+            if (original.Colors.Count != _art.PaletteEntryCount(original.ModeId, _art.Dataset.Palette.Count))
+            {
+                return;
+            }
+
+            _art.TrackProjectPalette(path, saved, original);
+            _workspaceAssets[path] = new(EditorIds.Palette, saved, () => _art.ProjectPaletteText(path));
+        }
+
+        _art.MirrorProjectPaletteEntry(path, index);
     }
 
     private void SetImportedPalette(IEnumerable<ClassicMacRgbColor> colors, bool overrideLegacy = true)
@@ -146,6 +137,7 @@ public partial class MainWindow
         try
         {
             _art.Reset();
+            _assetHeaders.Clear();
             _workspaceAssets.Clear();
             _activeAsset.Clear();
             _previousAsset = null;
@@ -268,7 +260,7 @@ public partial class MainWindow
         if (ProjectFolder is not { } project || !IsWorkspaceFile(path)) return;
         try
         {
-            SavedAssetHeaders.Refresh(project, ProjectSourceFolder, _platform.Id, [path]);
+            _assetHeaders.Refresh(project, ProjectSourceFolder, _platform.Id, [path], AssetHardwareId);
         }
         catch (Exception error) when (AssetFileError(error))
         {
@@ -344,12 +336,18 @@ public partial class MainWindow
             var writes = WorkspaceWrites();
             var art = writes.Keys.Any(path => path.EndsWith(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase));
             WorkspaceTabs.SetDirty(EditorIds.Sprites, art);
-            WorkspaceTabs.SetDirty(EditorIds.Palette, art);
+            WorkspaceTabs.SetDirty(EditorIds.Palette, art ||
+                writes.Keys.Any(path => path.EndsWith(PaletteDocument.FileExtension, StringComparison.OrdinalIgnoreCase)));
             WorkspaceTabs.SetDirty(EditorIds.Tiles, art || writes.Keys.Any(path => path.EndsWith(".tiles.json", StringComparison.OrdinalIgnoreCase) ||
                 path.EndsWith(".cmmap", StringComparison.OrdinalIgnoreCase)));
             WorkspaceTabs.SetDirty(EditorIds.Level, _art.Levels.PendingDeletes.Count != 0 || writes.Keys.Any(path => path.EndsWith(".cmlevel", StringComparison.OrdinalIgnoreCase)));
             foreach (var group in _workspaceAssets.GroupBy(asset => asset.Value.Editor))
-                if (group.Key is not (EditorIds.Tiles or TileMapAsset)) WorkspaceTabs.SetDirty(group.Key, group.Any(asset => writes.ContainsKey(asset.Key)));
+            {
+                if (group.Key is not (EditorIds.Tiles or TileMapAsset or EditorIds.Palette))
+                {
+                    WorkspaceTabs.SetDirty(group.Key, group.Any(asset => writes.ContainsKey(asset.Key)));
+                }
+            }
         }
         catch (Exception error) when (AssetFileError(error))
         {
@@ -371,12 +369,7 @@ public partial class MainWindow
         string? warning = null;
         try
         {
-            if (_platform.Id == DosRetroPlatform.PlatformId && AssetHardwareId is { } hardware)
-            {
-                DosRetroPlatform.RefreshGamePalette(project, ProjectSourceFolder, hardware);
-            }
-
-            SavedAssetHeaders.Refresh(project, ProjectSourceFolder, _platform.Id, writes.Keys.Concat(_art.Levels.PendingDeletes));
+            _assetHeaders.Refresh(project, ProjectSourceFolder, _platform.Id, writes.Keys.Concat(_art.Levels.PendingDeletes), AssetHardwareId);
         }
         catch (Exception error) when (AssetFileError(error))
         {

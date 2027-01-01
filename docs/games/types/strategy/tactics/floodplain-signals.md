@@ -20,6 +20,10 @@ Reed Station and Beacon Weir require moving a unit onto the flag. At Sunken Caus
 4. Edit the unit art in **cast.cmsprites** and press **Save dataset**. Edit **floodplain.cmsound** in the Music designer for the reed signal loop and UI, strike, objective pickup, alarm, victory and defeat cues. Save it as **floodplain**. Edit and save **controls.cmcfg** for bindings and sound.
 5. Use **Build & Run** to regenerate the tables and play. Open **Window > Editors > Tests** and run the saved **win**, **lose** and **quit** scripts.
 
+On DOS VGA, edit a swatch in **Palette** and choose **Save art** to update the colour of the tiles and sprites
+using that index. Saving `floodplain.cmsound` refreshes `game_sound.h`. Saving `controls.cmcfg` refreshes the controls
+source and header.
+
 The 8-bit machines keep the first three battles with fewer units. CP/M uses text.
 
 ## Sound

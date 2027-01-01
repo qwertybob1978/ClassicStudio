@@ -146,7 +146,7 @@ editors that fit the project's platform and kind, and targets without a form des
 </tr>
 </table>
 
-- **Edit** levels, tiles, sprites, palettes, terrain, meshes, maps, rules and data without leaving the IDE.
+- **Edit** levels, tiles, sprites, palettes, terrain, meshes, maps, rules and data without leaving the IDE. Workshop asset saves refresh the corresponding generated source files. **Save Project** retries failed exports. DOS VGA palette edits persist across sprite datasets and set the colors for the existing art indices.
 - **Code** with completion, parameter help and project symbols, in C and [C++](docs/userManual.md#c-files)
   ([code assistance](docs/userManual.md#code-assistance)).
 - **Ask the assistant** (Claude, OpenAI or a local model); every change it makes needs your approval

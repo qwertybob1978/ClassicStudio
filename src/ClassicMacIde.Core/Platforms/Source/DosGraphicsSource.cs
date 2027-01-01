@@ -57,6 +57,12 @@ internal static class DosGraphicsSource
         files[FileName] = withPalette;
     }
 
+    internal static bool UsesPaletteHeader(string sourceFolder)
+    {
+        var path = Path.Combine(sourceFolder, FileName);
+        return File.Exists(path) && File.ReadAllText(path).Contains(PaletteInclude, StringComparison.Ordinal);
+    }
+
     public static string? FindPalette(string project, string sourceFolder)
     {
         var backendPath = Path.Combine(project, sourceFolder, FileName);
@@ -71,7 +77,7 @@ internal static class DosGraphicsSource
             ? FindPaletteAsset(project, sourceFolder) : null;
     }
 
-    public static IReadOnlyList<string> RefreshPalette(string project, string sourceFolder)
+    public static IReadOnlyList<string> RefreshPalette(string project, string sourceFolder, bool updateBackend = true)
     {
         var source = Path.Combine(project, sourceFolder);
         var backendPath = Path.Combine(source, FileName);
@@ -90,7 +96,7 @@ internal static class DosGraphicsSource
         var withPalette = backend;
         if (!backend.Contains(PaletteInclude, StringComparison.Ordinal))
         {
-            if (palettePath is null)
+            if (!updateBackend || palettePath is null)
             {
                 return [];
             }

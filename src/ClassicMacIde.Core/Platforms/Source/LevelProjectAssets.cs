@@ -30,7 +30,8 @@ public static class LevelProjectAssets
             {
                 var sprites = GameWorkspace.FindData(project, sourceFolder, "maze.cmsprites")
                     ?? throw new InvalidDataException("Missing the Cellar Chase sprite dataset.");
-                headers["maze_art.h"] = MazeArtHeader(level, SpriteDataset.FromJson(File.ReadAllText(sprites)));
+                headers["maze_art.h"] = MazeArtHeader(level, SpriteDataset.FromJson(File.ReadAllText(sprites)),
+                    useVgaIndices: platform == Dos.DosRetroPlatform.PlatformId && DosGraphicsSource.UsesPaletteHeader(source));
             }
         }
         // Engines of older projects have no routes: they keep the ghosts they were made with.
@@ -59,13 +60,13 @@ public static class LevelProjectAssets
         return LevelExporters.ToC(level, platform, includeLayers: false).Header;
     }
 
-    internal static string MazeArtHeader(LevelDocument level, SpriteDataset dataset)
+    internal static string MazeArtHeader(LevelDocument level, SpriteDataset dataset, bool useVgaIndices = false)
     {
         const string digits = "0123456789abcdef.";
         string[] actors = ["player_open", "player_closed", "ghost_a0", "ghost_a1", "ghost_b0", "ghost_b1", "fright0", "fright1"];
         var tiles = DatasetTiles.Items(dataset);
         if (dataset.Palette.Count < 16) throw new InvalidDataException("Cellar Chase needs 16 logical palette entries.");
-        var remap = WorkshopGameArt.Remap(dataset.Palette.Take(16).ToArray());
+        var remap = WorkshopGameArt.Remap(dataset.Palette.Take(16).ToArray(), keepIndices: useVgaIndices);
         var art = " #.o".Select(symbol =>
         {
             var id = level.Tiles.First(tile => tile.Value == symbol).Art;

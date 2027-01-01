@@ -30,7 +30,8 @@ The C64 and enhanced Apple IIe retain the same collision rules and use their nat
 
 ## Sound
 
-Open `kiln_circuit.cmsound` in the Music designer to preview or edit the **Firing Line** loop, the effects and the three ending jingles. Save the document under the same name. The next **Build & Run** regenerates `src/game_sound.h`. Menu changes, landed hits, the start of a fresh heat and the final seconds of the clock each have a cue. Victory, defeat and quitting each play a jingle.
+Open `kiln_circuit.cmsound` in the Music designer to preview or edit the **Firing Line** loop, the effects and the three ending jingles. Save the document under the same name. Save refreshes `src/game_sound.h`. To regenerate the controls source and header, save `controls.cmcfg`. On DOS VGA,
+edit a swatch in **Palette** and choose **Save art** to apply that colour to the art that uses its index. Menu changes, landed hits, the start of a fresh heat and the final seconds of the clock each have a cue. Victory, defeat and quitting each play a jingle.
 
 Press **V** in a graphical edition to toggle mute. **Sound** in Config sets the initial state. The Mac, DOS, Amiga and C64 graphical editions play the loop and cues. The Apple II speaker plays the cues.
 

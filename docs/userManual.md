@@ -1094,7 +1094,11 @@ right button. **Add frame** copies the current frame. The workspace loads game a
 ### Save and Export C
 
 **Save Project**, and the **Save** button of an editor, write the document and rewrite the headers in `src` that the
-game compiles from it (a Sorcerer character set, for example, goes into `sorcerer_glyphs.h`). In the music programs, saving a song rewrites the song data or disk songs the program plays.
+game compiles from it (a Sorcerer character set, for example, goes into `sorcerer_glyphs.h`). In the workshop
+games, saving a sound document updates `game_sound.h`. Saving `controls.cmcfg` in **Config** updates `cfg_controls.c`
+and `cfg_controls.h`. If a save reports a header export error, fix the reported problem and choose
+**File > Save Project** again to retry the export. In the music programs, saving a song rewrites the song data
+or disk songs the program plays.
 **Export C** is something else: it writes a copy for your own programs beside the document under
 `assets/` (a charset, an animation or a sprite, for example). A game template does not include that copy, so you do not
 need it to change the game. To use a copy, `#include` it from your own source.
@@ -1178,13 +1182,16 @@ key), and the mark goes away when the project is saved.
 
 On machines with programmable colours, select an entry and edit its RGB channels. Sprites and Tiles preview the
 same palette immediately. Save the project to store it in the sprite dataset. If the project has a `.cmspal` with the
-same number of colours, Save also writes the edited colour into it, so that the build reads it. Use palette import and
-export commands to exchange `.cmspal` and native palette files.
+same number of hardware colours, Save also writes the edited colour into it, even if you open another sprite
+dataset before saving. Use palette import and export commands to exchange `.cmspal` and native palette files.
 
-New DOS VGA editions of games such as Watershed Strategy, Flip Fields and Sunset Circuit start with their
+New DOS VGA editions of games such as Cellar Chase, Bellroot Caravan, Watershed Strategy, Flip Fields and
+Sunset Circuit start with their
 original 16 colours in `assets/palettes/palette.cmspal`. Edit the entries in **Palette** and save the workspace
 to regenerate `src/dos_palette.h`. The build also refreshes this header from the saved colours. This works
-in VGA 320 x 200 and 640 x 480. CGA and Hercules use their hardware colours.
+in VGA 320 x 200 and 640 x 480. In Cellar Chase, the artwork also has a seventeenth swatch for transparency.
+It stays with the sprite dataset. In VGA workshop games, changing a swatch changes the displayed colour of
+tiles and sprites that use that index. CGA and Hercules use their hardware colours.
 
 Opening a palette whose colours the artwork already has changes nothing. One with other colours replaces the
 artwork's palette and marks the art tabs with an asterisk until the project is saved.

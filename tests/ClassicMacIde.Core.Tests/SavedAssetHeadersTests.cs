@@ -130,6 +130,27 @@ public sealed class SavedAssetHeadersTests
         });
     }
 
+    [Fact]
+    public void SavingWorkshopSoundLeavesHandEditedControlsSourceIntact()
+    {
+        InProject("dos-x86", "bellroot-caravan+gfx", "dos-80386-vga", folder =>
+        {
+            var controlsSource = Path.Combine(folder, "src", "cfg_controls.c");
+            var soundHeader = Path.Combine(folder, "src", GameSoundExporter.FileName);
+            var projectPalette = Path.Combine(folder, "src", "dos_palette.h");
+            var editedSource = File.ReadAllText(controlsSource) + "\r\n/* User's controls change. */\r\n";
+            File.WriteAllText(controlsSource, editedSource);
+            File.WriteAllText(projectPalette, "Custom palette header");
+            File.WriteAllText(soundHeader, "Stale sound header");
+
+            SavedAssetHeaders.Refresh(folder, "src", "dos-x86", [Asset(folder, "bellroot.cmsound")], "dos-80386-vga");
+
+            Assert.Equal(editedSource, File.ReadAllText(controlsSource));
+            Assert.Equal("Custom palette header", File.ReadAllText(projectPalette));
+            Assert.NotEqual("Stale sound header", File.ReadAllText(soundHeader));
+        });
+    }
+
     private static string Asset(string folder, string name) => GameWorkspace.FindData(folder, "src", name)!;
 
     private static void InProject(string platform, string template, string profile, Action<string> test)

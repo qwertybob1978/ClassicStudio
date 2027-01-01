@@ -128,9 +128,9 @@ internal static class WorkshopGameArt
         return frames.ToArray();
     }
 
-    internal static byte[] Remap(IReadOnlyList<ClassicMacRgbColor> palette) =>
-        // The Atari and Spectrum datasets show each logical colour as the machine does: their indices are the colours.
-        ClassicGameAssets.IsMachinePalette(palette) ? Enumerable.Range(0, palette.Count).Select(i => (byte)i).ToArray() :
+    internal static byte[] Remap(IReadOnlyList<ClassicMacRgbColor> palette, bool keepIndices = false) =>
+        // A programmed VGA palette and the Atari/Spectrum machine palettes already give each index its screen colour.
+        keepIndices || ClassicGameAssets.IsMachinePalette(palette) ? Enumerable.Range(0, palette.Count).Select(i => (byte)i).ToArray() :
         palette.Select((color, i) => i == 0 ? (byte)0 : (byte)Enumerable.Range(1, 15).MinBy(j =>
         {
             var reference = RetroPalette.Commodore64.Colors[j];

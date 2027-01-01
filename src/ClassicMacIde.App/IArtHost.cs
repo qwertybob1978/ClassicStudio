@@ -34,7 +34,7 @@ internal interface IArtHost : IEditorHost
     void ImportPalette(IEnumerable<ClassicMacRgbColor> colors, bool overrideLegacy = true);
 
     /// <summary>Takes an edited colour of the artwork's palette to the project's palette file too.</summary>
-    void MirrorPaletteEntry(int index, ClassicMacRgbColor before);
+    void MirrorPaletteEntry(int index);
 
     /// <summary>Shows the sprite in the artwork's colours again.</summary>
     void RefreshSpritePalette();

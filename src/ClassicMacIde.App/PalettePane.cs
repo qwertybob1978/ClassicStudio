@@ -182,6 +182,8 @@ internal sealed class PalettePane : IEditorPane
         _paletteSelected = index;
         var color = _paletteColors[index];
         _paletteUpdating = true;
+        var editable = index < _host.Art.PaletteEntryCount(mode.ModeId, _paletteColors.Count);
+        _paletteRed.IsEnabled = _paletteGreen.IsEnabled = _paletteBlue.IsEnabled = editable;
         _paletteRed.Value = mode.Quantize(color.Red);
         _paletteGreen.Value = mode.Quantize(color.Green);
         _paletteBlue.Value = mode.Quantize(color.Blue);
@@ -191,14 +193,15 @@ internal sealed class PalettePane : IEditorPane
 
     private void PaletteSliderChanged()
     {
-        if (_paletteUpdating || CurrentPaletteMode is not { } mode || _paletteSelected >= _paletteColors.Count)
+        if (_paletteUpdating || CurrentPaletteMode is not { } mode ||
+            _paletteSelected >= _host.Art.PaletteEntryCount(mode.ModeId, _paletteColors.Count))
         {
             return;
         }
 
         var color = new ClassicMacRgbColor(mode.Expand((int)_paletteRed.Value), mode.Expand((int)_paletteGreen.Value), mode.Expand((int)_paletteBlue.Value));
-        (_paletteColors, var before) = _host.Art.SetPaletteColor(_paletteColors, _paletteSelected, color, keep: _host.AssetsDirectory is not null);
-        if (ReferenceEquals(_paletteColors, _host.Art.Dataset.Palette)) _host.MirrorPaletteEntry(_paletteSelected, before);
+        (_paletteColors, _) = _host.Art.SetPaletteColor(_paletteColors, _paletteSelected, color, keep: _host.AssetsDirectory is not null);
+        if (ReferenceEquals(_paletteColors, _host.Art.Dataset.Palette)) _host.MirrorPaletteEntry(_paletteSelected);
         RebuildPaletteSwatches();
         _host.RefreshSpritePalette();
         _host.RebindTiles();
@@ -223,7 +226,7 @@ internal sealed class PalettePane : IEditorPane
     {
         if (CurrentPaletteMode is { } mode && TryGetPalettePath(PaletteDocument.FileExtension, out var path))
         {
-            File.WriteAllText(path, new PaletteDocument(_host.AssetPlatformId, mode.ModeId, _paletteColors).ToJson());
+            File.WriteAllText(path, new PaletteDocument(_host.AssetPlatformId, mode.ModeId, ExportColors(mode)).ToJson());
             _paletteStatus.Text = "Saved " + Path.GetFileName(path);
             _host.RefreshProjectTree();
         }
@@ -258,8 +261,11 @@ internal sealed class PalettePane : IEditorPane
             }
 
             // Opening the colours the artwork already has changes nothing.
-            if (!document.Colors.SequenceEqual(_host.Art.Dataset.Palette))
-                _host.ImportPalette(document.Colors, overrideLegacy: !_host.ReadingWorkspace);
+            var colors = _host.Art.PaletteForArtwork(document.Colors, document.ModeId);
+            if (!colors.SequenceEqual(_host.Art.Dataset.Palette))
+            {
+                _host.ImportPalette(colors, overrideLegacy: !_host.ReadingWorkspace);
+            }
             SelectPaletteEntry(0);
             _host.Show(Id);
             _paletteStatus.Text = "Loaded " + Path.GetFileName(path);
@@ -281,6 +287,9 @@ internal sealed class PalettePane : IEditorPane
         _ => ".colors",
     };
 
+    private ClassicMacRgbColor[] ExportColors(PaletteCapabilities mode) =>
+        _paletteColors.Take(_host.Art.PaletteEntryCount(mode.ModeId, _paletteColors.Count)).ToArray();
+
     private void ExportPaletteNative_Click(object sender, RoutedEventArgs e)
     {
         if (CurrentPaletteMode is not { } mode || !TryGetPalettePath(PaletteNativeExtension, out var path))
@@ -288,11 +297,12 @@ internal sealed class PalettePane : IEditorPane
             return;
         }
 
-        var bytes = PaletteCapabilities.NativeMode(mode.ModeId)?.Encode(_paletteColors) ?? (mode.ModeId switch
+        var colors = ExportColors(mode);
+        var bytes = PaletteCapabilities.NativeMode(mode.ModeId)?.Encode(colors) ?? (mode.ModeId switch
         {
-            "vga" or "ega" => PaletteCapabilities.ToVgaDacBytes(_paletteColors),
-            "mac" => PaletteCapabilities.ToMacClut(_paletteColors),
-            _ => PaletteCapabilities.ToAmigaColorBytes(_paletteColors),
+            "vga" or "ega" => PaletteCapabilities.ToVgaDacBytes(colors),
+            "mac" => PaletteCapabilities.ToMacClut(colors),
+            _ => PaletteCapabilities.ToAmigaColorBytes(colors),
         });
         File.WriteAllBytes(path, bytes);
         _paletteStatus.Text = "Exported " + Path.GetFileName(path);
@@ -321,7 +331,7 @@ internal sealed class PalettePane : IEditorPane
                 "mac" => PaletteCapabilities.FromMacClut(bytes),
                 _ => PaletteCapabilities.FromAmigaColorBytes(bytes),
             });
-            _host.ImportPalette(colors.Take(mode.EntryCount));
+            _host.ImportPalette(_host.Art.PaletteForArtwork(colors.Take(mode.EntryCount).ToArray(), mode.ModeId));
             SelectPaletteEntry(0);
             _paletteStatus.Text = $"Imported {_paletteColors.Count} entries from {Path.GetFileName(path)}";
         }

@@ -7,15 +7,25 @@ namespace ClassicMacIde.Core.Platforms.Source;
 /// <summary>
 /// What a save in the IDE does after the editor documents are on disk: it rewrites the headers the game compiles from
 /// them, so a build outside the IDE sees the edit too. Save Project and every editor's own Save button go through here.
-/// Only headers that a project already has are written, by the exporters that own them.
+/// Each exporter determines the generated files it owns.
 /// </summary>
 public static class SavedAssetHeaders
 {
     /// <summary>Rewrites the headers made from <paramref name="savedAssets"/> (full paths of the saved documents).</summary>
-    public static void Refresh(string project, string sourceFolder, string platformId, IEnumerable<string> savedAssets)
+    public static void Refresh(string project, string sourceFolder, string platformId, IEnumerable<string> savedAssets, string? hardwareId = null)
     {
-        var saved = savedAssets.ToArray();
-        if (saved.Length == 0) return;
+        var saved = savedAssets.Select(Path.GetFullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (saved.Count == 0)
+        {
+            return;
+        }
+        if (platformId == Dos.DosRetroPlatform.PlatformId && hardwareId is not null &&
+            Dos.DosRetroPlatform.FindGamePalette(project, sourceFolder, hardwareId) is { } palette &&
+            saved.Contains(Path.GetFullPath(palette)))
+        {
+            DosGraphicsSource.RefreshPalette(project, sourceFolder, updateBackend: false);
+        }
+
         // A module with its own exporter (the handheld one) and an SGDK program: one exporter for everything, as a build does.
         if (RetroPlatformCatalog.FindBuiltIn(platformId) is SourceRetroPlatform module &&
             module.RefreshSavedSources(project, sourceFolder))
@@ -25,7 +35,7 @@ public static class SavedAssetHeaders
 
         // The games are exported for the same platform as a build exports them (see SourceRetroPlatform).
         var family = PlatformFamily.Base(platformId);
-        WorkshopGameAssets.Refresh(project, sourceFolder, RetroMachines.Includes(platformId) ? "cpm-z80" : family);
+        WorkshopGameAssets.RefreshSaved(project, sourceFolder, RetroMachines.Includes(platformId) ? "cpm-z80" : family, saved);
         RidgefallProject.Refresh(project, sourceFolder);
         var songs = saved.Any(path => path.EndsWith(SoundProject.Extension, StringComparison.OrdinalIgnoreCase));
         if (songs || saved.Any(path => DosTrackerProject.IsFontAsset(project, path)))

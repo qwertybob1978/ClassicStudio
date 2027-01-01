@@ -92,6 +92,30 @@ public class ArtDocumentTests
     }
 
     [Fact]
+    public void ProjectPaletteEditsSurviveSwitchingSpriteDatasets()
+    {
+        const string path = "palette.cmspal";
+        var art = new ArtDocument();
+        art.LoadDataset("hero.cmsprites", () => Dataset("hero"));
+        art.ReplacePalette([new(0, 0, 0), new(255, 255, 255)], overrideLegacy: false);
+        var original = new PaletteDocument("dos-x86", "vga", art.Dataset.Palette);
+        art.TrackProjectPalette(path, original.ToJson(), original);
+
+        art.RecordHistory(null);
+        art.SetPaletteColor(art.Dataset.Palette, 1, Red, keep: true);
+        art.MirrorProjectPaletteEntry(path, 1);
+        Assert.True(art.Undo(null));
+        Assert.Equal(original.ToJson(), art.ProjectPaletteText(path));
+        Assert.True(art.Redo(null));
+
+        art.LoadDataset("villain.cmsprites", () => Dataset("villain"));
+        art.ReplacePalette([new(0, 0, 0), new(0, 0, 255)], overrideLegacy: false);
+        Assert.NotEqual(Red, art.Dataset.Palette[1]);
+        var saved = PaletteDocument.FromJson(art.ProjectPaletteText(path));
+        Assert.Equal(Red, saved.Colors[1]);
+    }
+
+    [Fact]
     public void ProjectedTilesShareTheFramesAndADuplicateOwnsItsPixels()
     {
         var art = new ArtDocument();

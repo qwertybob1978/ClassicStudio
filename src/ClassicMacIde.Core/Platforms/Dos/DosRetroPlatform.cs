@@ -274,9 +274,9 @@ public sealed class DosRetroPlatform : IDesignerPlatform
         }
 
         if (GameWorkspace.IsGameProject(projectDirectory, sourceFolder))
-            return [.. Source.WorkshopGameAssets.Refresh(projectDirectory, sourceFolder, PlatformId),
+            return [.. RefreshGamePalette(projectDirectory, sourceFolder, project.TargetProfileId),
+                .. Source.WorkshopGameAssets.Refresh(projectDirectory, sourceFolder, PlatformId),
                 .. Source.MarsProjectAssets.Refresh(projectDirectory, sourceFolder),
-                .. RefreshGamePalette(projectDirectory, sourceFolder, project.TargetProfileId),
                 .. Source.MonoGameArt.Refresh(projectDirectory, sourceFolder),
                 .. Source.MonoGameArt.RefreshHires(projectDirectory, sourceFolder),
                 .. Source.LevelProjectAssets.Refresh(projectDirectory, sourceFolder, PlatformId),
