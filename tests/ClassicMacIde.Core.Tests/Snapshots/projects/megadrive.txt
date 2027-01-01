@@ -2,8 +2,8 @@ bellroot-caravan+gfx 6f0b6224a128c49a megadrive-ntsc
 bellroot-caravan+gfx 8fe29e8902b235e7 megadrive-pal
 canyon-strike+gfx 552976c6b2c1460d megadrive-ntsc
 canyon-strike+gfx f21b6e7268043d84 megadrive-pal
-cellar-chase+gfx ab93b08e19fbf0e0 megadrive-ntsc
-cellar-chase+gfx ec848bcef72888d3 megadrive-pal
+cellar-chase+gfx f78687644cdfa074 megadrive-ntsc
+cellar-chase+gfx fb2b58c8218bd460 megadrive-pal
 comet-courier+gfx dfe7af78d8524ba3 megadrive-ntsc
 comet-courier+gfx e32722bd1af974cc megadrive-pal
 crypt-delve+gfx 21884e9ca36d60a5 megadrive-pal

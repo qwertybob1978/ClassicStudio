@@ -20,6 +20,9 @@ public static class MegaDrive
     public const string TextTemplateId = "text-screen";
     public const string Backend = "retro_gfx_md.c";
 
+    /// <summary>The key other modules name to list their entries before the Mega Drive's.</summary>
+    internal const string ListPosition = Id;
+
     private const string ResourcePrefix = "ClassicMacIde.MegaDrive.";
 
     public static bool IsPal(string? profileId) => profileId == Pal;
@@ -55,7 +58,109 @@ public static class MegaDrive
             hardware.Id, hardware.DisplayName, MacArchitecture.M68k, 320, IsPal(hardware.Id) ? 240 : 224, DisplayColorMode.Color, 4,
             TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true)
         { PlatformId = Id }).ToArray();
-        return new SourceRetroPlatform(meta, profiles, Main);
+        return new Module(meta, profiles);
+    }
+
+    private sealed class Module(DescribedRetroPlatform meta, IReadOnlyList<TargetProfile> profiles)
+        : SourceRetroPlatform(meta, profiles, Main)
+    {
+        public override ISourceBuildPlanner BuildPlanner { get; } = new BuildPlannerStrategy();
+
+        public override bool UsesCartridgeImage => true;
+
+        public override PlatformSoundProfile SoundProfile { get; } = new("Sega Mega Drive", ["sn76496"], "sn76496", ExportsGameSound: true);
+
+        public override IReadOnlyList<SpriteEditorFormat> SpriteFormats => ArtFormats.Sprites;
+
+        public override IReadOnlyList<TileEditorFormat> TileFormats => ArtFormats.Tiles;
+
+        public override Func<string, IReadOnlyList<IndexedBitmap>, string> ExportTileArt => MegaDriveArtExporter.TilesC;
+
+        // Listed before the NES palette, as it was before the Mega Drive became a module.
+        internal override (PaletteCapabilities Value, string? Before)? DefaultPalette => (VdpPalette.Value, Nes.PaletteModeId);
+
+        internal override PlatformEditorSet EditorSet { get; } = new(Sprites: true, Tiles: true, Flow: false);
+
+        internal override int? StaticAssetBudget => 32 * 1024;
+
+        internal override SourceAssetOptions AssetOptions { get; } = new(
+            JoystickBindings: true, Meshes: true, Animation: true, HexMaps: true,
+            EntityScreen: (new(MegaDrive.Id, 256, 192), null),
+            WorkshopInput: new(ExtraFighterButtons: true, BindNonFighterController: false));
+
+        // The art is kept as drawn: 16 colours with any colour in any pixel, so nothing is converted or rejected.
+        internal override PortableGameSupport PortableGame { get; } = new(
+            Backend, Offers, MegaDriveProject.Add, new(
+                new(MegaDrivePalette.DefaultColors, static (_, _) => { }, static (_, _, _) => []),
+                MegaDrivePalette.PaletteFile, MegaDrivePalette.HeaderFile,
+                static text => MegaDrivePalette.Header(DataSet.FromJson(text)),
+                PaletteEditor: EditorIds.Data, ValidateWorkshop: false, ValidateSprites: false, ConvertsArt: false),
+            // The fill-based road of the racing game is too slow for the 68000: it is drawn from tiles.
+            ReducedRace: true);
+
+        internal override Func<string, string, GameProfile?> GameDetector => static (projectDirectory, sourceFolder) =>
+            MegaDriveSgdk.IsProject(projectDirectory, sourceFolder)
+                ? new GameProfile("sgdk", "SGDK program", [EditorIds.Sprites, EditorIds.Data, EditorIds.Sound])
+                : null;
+
+        internal override string BasicUnsupportedReason =>
+            "RetroBASIC has no Mega Drive console yet, and the Mega Drive has no keyboard.";
+
+        internal override bool HasWideInt => true;
+
+        internal override IReadOnlyList<ToolDirectoryDefinition> ToolDefinitions => Tools();
+
+        internal override string ToolDefinitionsBefore => "msxdos";
+
+        protected override void AddProgramRuntime(Dictionary<string, string> files) => MegaDriveProject.AddRuntime(files);
+
+        protected override IReadOnlyDictionary<string, string>? CreatePlatformSources(
+            string templateId, string projectName, TargetProfile profile) =>
+            templateId == MegaDriveSgdk.TemplateId ? MegaDriveSgdk.Files() : null;
+
+        protected override IReadOnlyList<string>? RefreshPlatformSources(StudioProject project, string projectDirectory) =>
+            MegaDriveSgdk.IsProject(projectDirectory, SourceFolderName)
+                ? MegaDriveSgdk.Refresh(projectDirectory, SourceFolderName)
+                : null;
+    }
+
+    private static readonly Lazy<PaletteCapabilities> VdpPalette = new(() =>
+        new(Id, "Sega Mega Drive (VDP)", PaletteKind.Fixed, 4, 16, 512, false,
+            "Four palettes of 16 colours from 512; the games use one, chosen in md.cmdata (Data editor) with red, green and blue levels of 0 to 7."));
+
+    private static class ArtFormats
+    {
+        internal static IReadOnlyList<SpriteEditorFormat> Sprites { get; } =
+        [
+            new(Id, "Mega Drive tile 8x8 (16 colours)", 8, 8, 16, RetroPalette.MegaDrive),
+            new(Id, "Mega Drive sprite 16x16 (four tiles)", 16, 16, 16, RetroPalette.MegaDrive),
+        ];
+
+        internal static IReadOnlyList<TileEditorFormat> Tiles { get; } =
+        [
+            new(Id, "Mega Drive patterns 8x8 (16 colours)", 8, 8, 16, 40, 28, RetroPalette.MegaDrive),
+        ];
+    }
+
+    private static ToolDirectoryDefinition[] Tools() =>
+    [
+        ToolDirectoryCatalog.Dir("sgdk", "SGDK (m68k GCC)", "Sega Mega Drive", "Folder of SGDK, with bin\\gcc.exe and lib\\libgcc.a (the Mega Drive compiler).", "SGDK_HOME",
+            dir => File.Exists(Path.Combine(dir, "bin", "gcc.exe")),
+            root => ToolDirectoryCatalog.NonEmpty(ToolDirectoryCatalog.Local(root, "sgdk"))),
+        ToolDirectoryCatalog.Dir("java", "Java runtime", "Sega Mega Drive", "Folder with bin\\java.exe (or with a JRE folder), for SGDK's resource compiler; empty uses JAVA_HOME or the PATH.", "JAVA_HOME",
+            dir => File.Exists(Path.Combine(dir, "bin", "java.exe")) ||
+                Directory.Exists(dir) && Directory.EnumerateDirectories(dir).Any(sub => File.Exists(Path.Combine(sub, "bin", "java.exe"))),
+            root => ToolDirectoryCatalog.NonEmpty(ToolDirectoryCatalog.Local(root, "java"))),
+        ToolDirectoryCatalog.Exe("blastem", "BlastEm", "Sega Mega Drive", "Folder with blastem.exe (the Mega Drive emulator; cartridges need no ROMs).", "BLASTEM", ["blastem.exe"],
+            root => ToolDirectoryCatalog.NonEmpty(ToolDirectoryCatalog.Local(root, "blastem"))),
+    ];
+
+    private sealed class BuildPlannerStrategy : ISourceBuildPlanner
+    {
+        public string Plan(string profileId, string name, IReadOnlyList<string> sources, string projectDirectory,
+            string repositoryRoot, Func<string, string?>? environment, List<string> missing,
+            List<BuildFile> files, List<ToolCommand> steps, List<Action> post) =>
+            PlanBuild(profileId, name, sources, projectDirectory, repositoryRoot, environment, files, steps, missing, post);
     }
 
     private static RetroHardwareSpec Hardware(string id, string name, string cpu, int height) =>

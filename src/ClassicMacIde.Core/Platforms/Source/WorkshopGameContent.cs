@@ -249,7 +249,7 @@ internal static class WorkshopGameContent
             cfg.Settings.Add(new() { Id = "opponent", Label = "Opponent", Values = ["CPU", "Player 2"], Default = 0 });
         }
         var input = SourceRetroPlatform.Find(platform)?.AssetOptions.WorkshopInput;
-        var extraFighterButtons = input?.ExtraFighterButtons ?? platform == MegaDrive.Id;
+        var extraFighterButtons = input?.ExtraFighterButtons == true;
         var bindNonFighterController = input?.BindNonFighterController == true;
         var device = platform == "apple2" ? "paddle" : "joystick1";
         if (extraFighterButtons && fighting)

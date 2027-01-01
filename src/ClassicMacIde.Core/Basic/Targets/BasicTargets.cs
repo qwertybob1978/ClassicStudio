@@ -82,7 +82,6 @@ public static class BasicTargets
         ["amiga-desktop"] = "RetroBASIC programs are not yet programs of Amiga Panels; build them for the Amiga.",
         ["trs80"] = "RetroBASIC has no TRS-80 console yet.",
         ["sorcerer"] = "RetroBASIC has no Exidy Sorcerer console yet.",
-        ["megadrive"] = "RetroBASIC has no Mega Drive console yet, and the Mega Drive has no keyboard.",
     };
 
     public static IReadOnlySet<string> KnownPlatformNames { get; } = new HashSet<string>(

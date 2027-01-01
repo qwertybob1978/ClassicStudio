@@ -19,6 +19,9 @@ public static class Nes
     public const string Pal = "nes-pal";
     public const string TextTemplateId = "text-screen";
 
+    /// <summary>The key another module names to list its palette before the NES palette.</summary>
+    internal const string PaletteModeId = Id;
+
     private const string ResourcePrefix = "ClassicMacIde.Nes.";
     private const string Backend = "retro_gfx_nes.c";
 
@@ -77,7 +80,7 @@ public static class Nes
 
         internal override SourceAssetOptions AssetOptions { get; } = new(
             ByteSizedAssets: true, CompactGenerator: true, JoystickBindings: true,
-            Meshes: true, Animation: true, HexMaps: true, EntityScreen: (new(Nes.Id, 256, 192), "megadrive"),
+            Meshes: true, Animation: true, HexMaps: true, EntityScreen: (new(Nes.Id, 256, 192), MegaDrive.ListPosition),
             WorkshopInput: new(ExtraFighterButtons: true, BindNonFighterController: true));
 
         internal override PortableGameSupport PortableGame { get; } = new(
@@ -94,7 +97,7 @@ public static class Nes
     }
 
     private static readonly Lazy<PaletteCapabilities> PpuPalette = new(() =>
-        new(Id, "Nintendo NES (2C02)", PaletteKind.Fixed, 2, 16, 64, false,
+        new(PaletteModeId, "Nintendo NES (2C02)", PaletteKind.Fixed, 2, 16, 64, false,
             "A fixed set of 64 colours; four palettes of three colours plus black are chosen per game in nes.cmdata (Data editor), and every 8 x 8 tile takes one of them."));
 
     private static ClassicGamePalette GamePalette(DataSet data) => new(

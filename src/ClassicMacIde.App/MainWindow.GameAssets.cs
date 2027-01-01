@@ -246,7 +246,7 @@ public sealed partial class MainWindow : IArtHost
         {
             var legacyPlatforms = WithPortableGameModules(
                 ["c64", "c64u", "amiga", "apple2", "dos-x86", "cpm-z80", "mac", "atari-st", "msx",
-                    "megadrive", "archimedes"]);
+                    "archimedes"]);
             return _soundPane!.SelfTestSound(legacyPlatforms, soundShot);
         }
         finally
@@ -271,7 +271,7 @@ public sealed partial class MainWindow : IArtHost
         {
             foreach (var id in WithPortableGameModules(
                 ["c64", "c64u", "amiga", "apple2", "atari-st", "archimedes", "dos-x86", "cpm-z80", "mac",
-                    "msx", "megadrive"]))
+                    "msx"]))
             {
                 ApplyPlatform(DesignerPlatforms.For(id));
                 var set = EditorLayouts.Capabilities(id);

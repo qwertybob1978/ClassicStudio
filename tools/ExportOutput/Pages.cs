@@ -54,7 +54,6 @@ internal static class Pages
         "zx-spectrum" => "Use the `.dsk` in a Spectrum +3, or load the `.tap` tape with `LOAD \"\"`.",
         "archimedes" or "riscpc" => "Insert the `.adf` disc and press Shift+Break, or open it and double-click the application.",
         "trs80" => "Insert the `.jv3` disk in drive 0 and reset.",
-        "megadrive" => CartridgeInstructions,
         _ when platform.UsesCartridgeImage => CartridgeInstructions,
         _ => "Load the image in the machine or its emulator.",
     };
@@ -76,7 +75,7 @@ internal static class Pages
                 ("c64" or "c64u", "sound-tracker") => "sid-tracker-c64.png",
                 ("amiga", "mod-tracker") => "mod-tracker-amiga.png",
                 ("dos-x86", "dos-tracker") => "dos-tracker-vga.png",
-                ("megadrive", "sgdk-program") => "platforms/megadrive-sgdk.png",
+                (_, ClassicMacIde.Core.Platforms.Source.MegaDriveSgdk.TemplateId) => "platforms/megadrive-sgdk.png",
                 ("c64" or "c64u", "gfxwin-form") => "gfxwin-c64-form.png",
                 ("trs80", "text-screen") => "platforms/trs80-text-program.png",
                 ("vic20", "text-screen") => "platforms/vic20-unexpanded.png",

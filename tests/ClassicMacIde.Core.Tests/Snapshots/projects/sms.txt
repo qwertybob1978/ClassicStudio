@@ -1,6 +1,6 @@
 bellroot-caravan+gfx f720db379418b51b sms-ntsc,sms-pal
 canyon-strike+gfx 21c6e674c8dcf5f4 sms-ntsc,sms-pal
-cellar-chase+gfx a6d0871c302f7712 sms-ntsc,sms-pal
+cellar-chase+gfx 5b14e1d8bcfdac0d sms-ntsc,sms-pal
 comet-courier+gfx aa544381723c5fab sms-ntsc,sms-pal
 depot-shift+gfx 898605e25d95dd59 sms-ntsc,sms-pal
 ember-ledges+gfx a2fc661a8d8d7f56 sms-ntsc,sms-pal

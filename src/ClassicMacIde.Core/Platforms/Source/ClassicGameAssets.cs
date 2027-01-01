@@ -35,8 +35,12 @@ public static partial class ClassicGameAssets
     private static readonly ClassicMacRgbColor[] AtariColors =
         [new(0, 0, 0), new(200, 120, 60), new(46, 158, 122), new(236, 236, 236)];
 
-    public static bool Handles(string? platformId) => SourceRetroPlatform.Find(platformId)?.PortableGame?.Art is not null ||
+    public static bool Handles(string? platformId) => SourceRetroPlatform.Find(platformId)?.PortableGame?.Art is { ConvertsArt: true } ||
         platformId is ClassicComputers.Atari8Id or ClassicComputers.SpectrumId;
+
+    /// <summary>True when the platform's headers are made from editor documents here, whether or not its art is converted.</summary>
+    internal static bool HasArt(string? platformId) =>
+        SourceRetroPlatform.Find(platformId)?.PortableGame?.Art is not null || Handles(platformId);
 
     /// <summary>How the machine shows each of the 16 logical colours.</summary>
     public static IReadOnlyList<ClassicMacRgbColor> Palette(string platformId) =>
@@ -225,7 +229,7 @@ public static partial class ClassicGameAssets
         IEnumerable<string> savedAssets)
     {
         var source = Path.Combine(projectDirectory, sourceFolder);
-        if (Handles(platformId) || platformId == MegaDrive.Id) return [];
+        if (HasArt(platformId)) return [];
         bool Has(string name) => File.Exists(Path.Combine(source, name));
         string? Read(string name) => Has(name) ? File.ReadAllText(Path.Combine(source, name)) : null;
         var written = new List<string>();
@@ -319,7 +323,7 @@ public static partial class ClassicGameAssets
         var source = Path.Combine(projectDirectory, sourceFolder);
         bool Has(string file) => File.Exists(Path.Combine(source, file));
         var graphics = Has("retro_gfx_atari.c") || Has("retro_gfx_spectrum.c") ||
-            Has(MegaDrive.Backend) || SourceRetroPlatform.Registered.Any(platform =>
+            SourceRetroPlatform.Registered.Any(platform =>
                 platform.PortableGame is { Art: not null } game && Has(game.Backend));
         if (!graphics && !Has("retro_game_atari.c") && !Has("retro_game_spectrum.c") && !Has("retro_game_vic20.c")) return null;
         bool Asset(string file) => GameWorkspace.FindData(projectDirectory, sourceFolder, file) is not null;
@@ -340,7 +344,7 @@ public static partial class ClassicGameAssets
         Add(EditorIds.Sprites, graphics && (art.Any(stem => Asset(stem + SpriteDataset.FileExtension)) || Has("expedition_art.h")));
         Add(EditorIds.Tiles, graphics && Has("expedition_maps.h"));
         Add(EditorIds.Data, Has("expedition_data.h") || art.Any(stem => Has(stem + "_data.h") && Asset(stem + ".cmdata")) ||
-            Has(MegaDrivePalette.HeaderFile) && Asset(MegaDrivePalette.PaletteFile) || paletteEditors.Contains(EditorIds.Data));
+            paletteEditors.Contains(EditorIds.Data));
         Add(EditorIds.Palette, paletteEditors.Contains(EditorIds.Palette));
         Add(EditorIds.Level, Has("maze_level.h") && Any(LevelDocument.FileExtension));
         Add(EditorIds.Rules, Has("flip_rules.h") || Has("twentyone_rules.h"));
@@ -362,7 +366,7 @@ public static partial class ClassicGameAssets
     /// </summary>
     public static IReadOnlyList<string> Refresh(string projectDirectory, string sourceFolder, string platformId)
     {
-        if (!ClassicComputers.Includes(platformId) && !Handles(platformId) && platformId != MegaDrive.Id) return [];
+        if (!ClassicComputers.Includes(platformId) && !HasArt(platformId)) return [];
         var source = Path.Combine(projectDirectory, sourceFolder);
         var written = new List<string>();
         string? Asset(string name) => GameWorkspace.FindData(projectDirectory, sourceFolder, name) is { } path ? File.ReadAllText(path) : null;
@@ -380,10 +384,10 @@ public static partial class ClassicGameAssets
 
         foreach (var stem in new[] { "depot", "touchline", "harbor", "watershed", "maze", "arcade", "ledge", "canyon", "crypt", "comet", "race", "pinball", "flip", "twentyone", "reels" })
         {
-            if ((Handles(platformId) || platformId == MegaDrive.Id) && Has("retro_gfx.h") && Asset(stem + SpriteDataset.FileExtension) is { } art)
+            if (HasArt(platformId) && Has("retro_gfx.h") && Asset(stem + SpriteDataset.FileExtension) is { } art)
             {
                 var set = SpriteDataset.FromJson(art);
-                if (moduleArt?.ValidateSprites != false && platformId != MegaDrive.Id)
+                if (moduleArt?.ValidateSprites != false)
                 {
                     var problems = set.Sprites.SelectMany((sprite, i) => sprite.Frames.SelectMany(frame =>
                         ValidateArt(sprite.Name, frame, ScaleOf(stem, i)))).ToArray();
@@ -395,9 +399,6 @@ public static partial class ClassicGameAssets
             if (Has(stem + "_data.h") && Asset(stem + ".cmdata") is { } data)
                 Write(stem + "_data.h", stem == "depot" ? DepotLevelPack.Export(DataSet.FromJson(data)) : DataTableExporters.ToC(DataSet.FromJson(data)));
         }
-
-        if (platformId == MegaDrive.Id && Asset(MegaDrivePalette.PaletteFile) is { } mdColours)
-            Write(MegaDrivePalette.HeaderFile, MegaDrivePalette.Header(DataSet.FromJson(mdColours)));
 
         if (Handles(platformId) && moduleArt?.ValidateWorkshop != false &&
             Has("retro_gfx.h") && Has("expedition_data.h"))

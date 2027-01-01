@@ -40,7 +40,6 @@ internal sealed partial class TilesPane : IEditorPane
         new("amiga", "Amiga tiles 16x16 (4 colors)", 16, 16, 4, 20, 16, RetroPalette.GrayRamp(4)),
         new("msx", "MSX1 screen 2 tiles 8x8 (2 colours per row)", 8, 8, 16, 32, 24, RetroPalette.Tms9918),
         new("msx", "MSX2 screen 5 tiles 8x8", 8, 8, 16, 32, 24, RetroPalette.Msx2Game),
-        new("megadrive", "Mega Drive patterns 8x8 (16 colours)", 8, 8, 16, 40, 28, RetroPalette.MegaDrive),
         new("portable", ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat, 8, 8, 16, 12, 8, RetroPalette.Commodore64),
     ];
 
@@ -327,8 +326,7 @@ internal sealed partial class TilesPane : IEditorPane
             var format = CurrentFormat.Name;
             var msx = CurrentFormat.PlatformId == "msx";
             var export = (RetroPlatformCatalog.FindBuiltIn(CurrentFormat.PlatformId) as SourceRetroPlatform)?.ExportTileArt;
-            var megaDrive = CurrentFormat.PlatformId == "megadrive";
-            var characters = msx || export is not null || megaDrive ? [] : format == ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat
+            var characters = msx || export is not null ? [] : format == ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat
                 ? Enumerable.Range(0, _host.Art.Tiles.Count).SelectMany(i => AssetExporters.ToChunky(_host.Art.Tiles[i])).ToArray()
                 : format.StartsWith("C64", StringComparison.Ordinal) ? TileExporters.ToCommodore64Charset(_host.Art.Tiles)
                 : format.StartsWith("Apple", StringComparison.Ordinal) ? TileExporters.ToAppleHiResShapes(_host.Art.Tiles)
@@ -338,9 +336,7 @@ internal sealed partial class TilesPane : IEditorPane
             text.AppendLine($"#define {name.ToUpperInvariant()}_TILES {_host.Art.Tiles.Count}");
             text.AppendLine($"#define {name.ToUpperInvariant()}_COLUMNS {_host.Art.Map.Columns}");
             text.AppendLine($"#define {name.ToUpperInvariant()}_ROWS {_host.Art.Map.Rows}");
-            text.Append(megaDrive
-                ? MegaDriveArtExporter.TilesC(name, [.. Enumerable.Range(0, _host.Art.Tiles.Count).Select(i => _host.Art.Tiles[i])])
-                : export is not null
+            text.Append(export is not null
                 ? export(name, [.. Enumerable.Range(0, _host.Art.Tiles.Count).Select(i => _host.Art.Tiles[i])])
                 : msx
                 ? MsxSpriteExporters.TilesC(name, [.. Enumerable.Range(0, _host.Art.Tiles.Count).Select(i => _host.Art.Tiles[i])], format.StartsWith("MSX2", StringComparison.Ordinal))

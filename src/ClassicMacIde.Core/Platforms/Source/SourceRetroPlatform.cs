@@ -82,6 +82,9 @@ public class SourceRetroPlatform : IDesignerPlatform
 
     internal virtual int? StaticAssetBudget => null;
 
+    /// <summary>Gets whether the platform's compiler has a 32-bit <c>int</c> (used by the code checkers).</summary>
+    internal virtual bool HasWideInt => false;
+
     internal static IEnumerable<PlatformPaletteMode> RegisteredPaletteModes => RetroPlatformCatalog.BuiltIn.All
         .OfType<SourceRetroPlatform>().SelectMany(platform => platform.PaletteModes);
 
@@ -158,7 +161,6 @@ public class SourceRetroPlatform : IDesignerPlatform
             .Where(template => _form?.OffersTemplate(template.Id, hardware.Id) ?? true)
             .Where(template => RetroMachines.Offers(Id, hardware.Id, template.Id))
             .Where(template => template.Id != AtariStPanels.TemplateId || AtariStPanels.Offers(hardware.Id))
-            .Where(template => Id != MegaDrive.Id || MegaDrive.Offers(template.Id))
             .Where(template => OffersTemplate(template.Id))
             // The MOD tracker draws its own 640-wide hires screen: offered for the two machines, not for single display modes.
             .Where(template => template.Id != Sound.ModTrackerProject.TemplateId || hardware.Id is "amiga-500" or "amiga-1200")
@@ -381,11 +383,6 @@ public class SourceRetroPlatform : IDesignerPlatform
             AddProgramRuntime(sourceFiles);
         }
 
-        if (Id == MegaDrive.Id && !PortableGameTemplate.IsGame(templateId))
-        {
-            MegaDriveProject.AddRuntime(sourceFiles);
-        }
-
         if (Id == "apple2" && AppleGraphics.Is128K(profile.Id) && PortableGameTemplate.IsGraphics(templateId))
         {
             // The auxiliary-memory store of the 128 KB profile (retro_aux.h) ships with the game for the program to use.
@@ -504,12 +501,6 @@ public class SourceRetroPlatform : IDesignerPlatform
             return new TemplateOutput(platformProject, platformSources);
         }
 
-        if (Id == MegaDrive.Id && templateId == MegaDriveSgdk.TemplateId)
-        {
-            var sgdk = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new TemplateOutput(sgdk, MegaDriveSgdk.Files());
-        }
-
         if (PlatformFamily.Base(Id) == "c64" && templateId == SplitScreenProject.TemplateId)
         {
             var split = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
@@ -553,11 +544,6 @@ public class SourceRetroPlatform : IDesignerPlatform
         if (RefreshPlatformSources(project, projectDirectory) is { } generated)
         {
             return generated;
-        }
-
-        if (Id == MegaDrive.Id && MegaDriveSgdk.IsProject(projectDirectory, SourceFolderName))
-        {
-            return MegaDriveSgdk.Refresh(projectDirectory, SourceFolderName);
         }
 
         var written = new List<string>(WorkshopGameAssets.Refresh(projectDirectory, SourceFolderName, RetroMachines.Includes(Id) ? "cpm-z80" : PlatformFamily.Base(Id)));

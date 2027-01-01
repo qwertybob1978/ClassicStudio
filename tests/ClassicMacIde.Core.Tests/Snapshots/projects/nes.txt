@@ -1,6 +1,6 @@
 bellroot-caravan+gfx f6fdd150f75cf0f9 nes-ntsc,nes-pal
 canyon-strike+gfx 55045e03aeeb5605 nes-ntsc,nes-pal
-cellar-chase+gfx 326b0725c3e412dc nes-ntsc,nes-pal
+cellar-chase+gfx d4ecefbdb8cf6ede nes-ntsc,nes-pal
 comet-courier+gfx ee57cfbfdb7ff84e nes-ntsc,nes-pal
 depot-shift+gfx e1bd7a72acc5e4e0 nes-ntsc,nes-pal
 ember-ledges+gfx 124310d4ad342dc1 nes-ntsc,nes-pal

@@ -76,7 +76,7 @@ public static class Lynx
 
         internal override SourceAssetOptions AssetOptions { get; } = new(
             ByteSizedAssets: true, CompactGenerator: true, JoystickBindings: true,
-            Meshes: true, Animation: true, HexMaps: true, EntityScreen: (new(Lynx.Id, 256, 192), "megadrive"));
+            Meshes: true, Animation: true, HexMaps: true, EntityScreen: (new(Lynx.Id, 256, 192), MegaDrive.ListPosition));
 
         internal override PortableGameSupport PortableGame { get; } = new(
             Backend, Offers, LynxProject.Add, new(new(LynxArt.DefaultColors, static (_, _) => { }, static (_, _, _) => []),

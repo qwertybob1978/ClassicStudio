@@ -214,11 +214,6 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
             }
         }
 
-        if (Source.MegaDriveSgdk.IsProject(projectDirectory, sourceFolder))
-        {
-            return new GameProfile("sgdk", "SGDK program", [EditorIds.Sprites, EditorIds.Data, EditorIds.Sound]);
-        }
-
         // Atari 8-bit, Spectrum and VIC-20 games: exactly the editors whose documents the program is built from.
         if (Source.ClassicGameAssets.CompiledEditors(projectDirectory, sourceFolder) is { } compiled)
         {
@@ -554,7 +549,7 @@ public static class EditorLayouts
         var standalone = Has("ss_config.h") || Has(MacProjectSourceWriter.SpreadsheetBackend) || Has("ss_dos.c") ||
             Has(MacProjectSourceWriter.WordProcessorBackend) || Has("wp_dos_text.c");
         var plainSource = (Source.SourceRetroPlatform.Find(platformId)?.UsesPortableGameTemplates == true ||
-            platformId is "amiga" or "c64" or "c64u" or "apple2" or "cpm-z80" or "atari-st" or "msx" or "megadrive" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
+            platformId is "amiga" or "c64" or "c64u" or "apple2" or "cpm-z80" or "atari-st" or "msx" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
             (Has("main.c") || Has("main.cpp")) && !Has("form.c") && !Has("petwin_form.c") && !Has("gfxwin_form.c");
         return standalone || plainSource ? ProjectKind.SourceApplication : ProjectKind.Application;
     }

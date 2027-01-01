@@ -135,7 +135,7 @@ public static partial class Sega
         internal override SourceAssetOptions AssetOptions { get; } = new(
             ByteSizedAssets: true, CompactGenerator: true, JoystickBindings: true,
             Meshes: true, Animation: true, HexMaps: true,
-            EntityScreen: (new(meta.Id, gameGear ? 160 : 256, gameGear ? 144 : 192), "megadrive"),
+            EntityScreen: (new(meta.Id, gameGear ? 160 : 256, gameGear ? 144 : 192), MegaDrive.ListPosition),
             WorkshopInput: new(ExtraFighterButtons: true, BindNonFighterController: true),
             FloodplainMapLimit: gameGear ? (8, 10) : null);
 
