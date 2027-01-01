@@ -69,7 +69,7 @@ public sealed class DosTrackerProjectTests
             var profile = platform.TargetProfiles.Single(p => p.Id == "dos-80386-vga");
             GameWorkspace.CreateProject(platform, DosTrackerProject.TemplateId, profile, Path.Combine(project, "Tune.cmideproj"));
 
-            var source = Path.Combine(project, platform.SourceFolderName);
+            var source = Path.Combine(project, GameWorkspace.SourceFolder);
             var header = Path.Combine(source, "screen_font.h");
             var original = File.ReadAllText(header);
             var fontPath = Path.Combine(project, DosTrackerProject.FontAsset);
@@ -79,9 +79,9 @@ public sealed class DosTrackerProjectTests
             font.Invert('A' - font.First);
             font.Save(fontPath);
 
-            Assert.Contains("screen_font.h", DosTrackerProject.Refresh(project, platform.SourceFolderName, platform.Id));
+            Assert.Contains("screen_font.h", DosTrackerProject.Refresh(project, GameWorkspace.SourceFolder, platform.Id));
             Assert.NotEqual(original, File.ReadAllText(header));
-            Assert.Empty(DosTrackerProject.Refresh(project, platform.SourceFolderName, platform.Id));
+            Assert.Empty(DosTrackerProject.Refresh(project, GameWorkspace.SourceFolder, platform.Id));
         }
         finally
         {

@@ -419,6 +419,8 @@ public static class HelpLibrary
         ("docs/amiga-panels.md", "amiga-panels", "Panels on the Amiga (design)", "Manuals"),
         ("docs/high-resolution-matrix.md", "high-resolution-matrix", "High-resolution editions", "Manuals"),
         ("docs/compatibility-matrix.md", "compatibility", "Compatibility matrix", "Manuals"),
+        ("docs/test-matrices.md", "test-matrices", "Test matrices", "Manuals"),
+        ("docs/ide-validators.md", "ide-validators", "IDE validators", "Manuals"),
         ("docs/serial-agent-deployment.md", "serial-agent-deployment", "Serial agent deployment", "Manuals"),
         ("docs/serial-agent-manual.md", "serial-agent-manual", "Serial agent connection manual", "Manuals"),
         ("docs/serial-agent-protocol.md", "serial-agent-protocol", "Serial agent protocol", "Manuals"),

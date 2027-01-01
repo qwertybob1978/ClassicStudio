@@ -151,7 +151,7 @@ public class MarsConquestTests
             var profile = platform.TargetProfiles.Single(p => p.Id == "dos-80386-vga");
             GameWorkspace.CreateProject(platform, Template, profile, Path.Combine(project, "Mars.cmideproj"));
 
-            var sourceFolder = platform.SourceFolderName;
+            var sourceFolder = GameWorkspace.SourceFolder;
             var source = Path.Combine(project, sourceFolder);
             var techPath = GameWorkspace.FindData(project, sourceFolder, "mars.cmtech")!;
             var tech = TechDocument.Load(techPath);
