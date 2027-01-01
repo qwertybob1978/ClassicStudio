@@ -359,7 +359,7 @@ public partial class MainWindow
 
     private IEnumerable<OpenLevelFile> LevelsUsingArt() => _levelFiles.Where(item =>
         string.IsNullOrEmpty(item.Document.TileSet) ||
-        string.Equals(item.Document.TileSet, Path.GetFileName(_loadedSpritesPath), StringComparison.OrdinalIgnoreCase));
+        string.Equals(item.Document.TileSet, Path.GetFileName(_art.LoadedSpritesPath), StringComparison.OrdinalIgnoreCase));
 
     partial void AddLevelTileUsage(int index, ref int count)
     {

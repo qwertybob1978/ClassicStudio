@@ -90,7 +90,7 @@ public sealed partial class MainWindow : IEditorHost
     SpriteDataset? IEditorHost.SpriteArt(string path) => SpriteArt(path);
 
     private SpriteDataset? SpriteArt(string path) =>
-        _workspaceSprites.GetValueOrDefault(Path.GetFullPath(path)) ??
+        _art.Datasets.GetValueOrDefault(Path.GetFullPath(path)) ??
         (File.Exists(path) ? SpriteDataset.FromJson(File.ReadAllText(path)) : null);
     void IEditorHost.Show(string paneId) => WorkspaceTabs.SelectedItem = _panes.First(pane => pane.Id == paneId).Tab;
 

@@ -19,9 +19,7 @@ public partial class MainWindow
     private TextBox? _testHeight;
     private int _previousTestTile;
 
-    private RetroPalette WorkspaceArtPalette => _spriteDataset.Palette.Count >= 2
-        ? new RetroPalette(_spriteDataset.Palette, false)
-        : (_tileFormatBox?.SelectedItem as TileEditorFormat)?.Palette ?? RetroPalette.Commodore64;
+    private RetroPalette WorkspaceArtPalette => _art.ArtPalette((_tileFormatBox?.SelectedItem as TileEditorFormat)?.Palette);
 
     private string TileDisplayName(int index) => !_editingLegacyTiles && index < _matrixTiles.Length
         ? _matrixTiles[index].Tile?.Name ?? _matrixTiles[index].Name : "";
@@ -43,7 +41,7 @@ public partial class MainWindow
     private void BindDatasetTiles()
     {
         if (_tileStrip is null) return;
-        _matrixTiles = DatasetTiles.Items(_spriteDataset);
+        _matrixTiles = DatasetTiles.Items(_art.Dataset);
         if (_editingLegacyTiles && _legacyTileSet is { } legacy)
             _tileSet = legacy;
         else if (_matrixTiles.Length != 0)
@@ -78,9 +76,9 @@ public partial class MainWindow
         if (_editingLegacyTiles) { _tileStatus!.Text = "Use Game tiles to add artwork to the sprite dataset."; return; }
         RecordArt();
         var tile = _tileSet[_tileStrip!.Selected];
-        if (_spriteDataset.Palette.Count == 0)
-            _spriteDataset.Palette.AddRange(WorkspaceArtPalette.Colors);
-        DatasetTiles.Add(_spriteDataset, image ?? (duplicate ? tile : new IndexedBitmap(tile.Width, tile.Height, tile.ColorCount)));
+        if (_art.Dataset.Palette.Count == 0)
+            _art.Dataset.Palette.AddRange(WorkspaceArtPalette.Colors);
+        DatasetTiles.Add(_art.Dataset, image ?? (duplicate ? tile : new IndexedBitmap(tile.Width, tile.Height, tile.ColorCount)));
         RefreshArtEditors();
         _tileStrip.Select(_matrixTiles.Length - 1);
     }
@@ -90,7 +88,7 @@ public partial class MainWindow
         if (_editingLegacyTiles || from == to || from >= _matrixTiles.Length || to >= _matrixTiles.Length) return;
         RecordArt();
         var selected = _tileStrip!.SelectedTiles.ToArray();
-        RemapTileMaps(DatasetTiles.Move(_spriteDataset, selected, to));
+        RemapTileMaps(DatasetTiles.Move(_art.Dataset, selected, to));
         RefreshArtEditors();
         _tileStrip!.Select(to);
     }
@@ -108,7 +106,7 @@ public partial class MainWindow
         body.Children.Add(box);
         if (!TileDialog("Remove tile", body)) return;
         RecordArt();
-        RemapTileMaps(DatasetTiles.Remove(_spriteDataset, selected, targets[box.SelectedIndex]));
+        RemapTileMaps(DatasetTiles.Remove(_art.Dataset, selected, targets[box.SelectedIndex]));
         RefreshArtEditors();
     }
 
@@ -127,8 +125,8 @@ public partial class MainWindow
             return;
         }
         RecordArt();
-        if (_spriteDataset.Palette.Count == 0) _spriteDataset.Palette.AddRange(WorkspaceArtPalette.Colors);
-        foreach (var tile in _tileClipboard) DatasetTiles.Add(_spriteDataset, tile);
+        if (_art.Dataset.Palette.Count == 0) _art.Dataset.Palette.AddRange(WorkspaceArtPalette.Colors);
+        foreach (var tile in _tileClipboard) DatasetTiles.Add(_art.Dataset, tile);
         RefreshArtEditors();
         _tileStrip!.Select(_matrixTiles.Length - 1);
     }
@@ -147,7 +145,7 @@ public partial class MainWindow
         if (_editingLegacyTiles || _tileStrip!.SelectedTiles.Count != 2) return;
         var selected = _tileStrip.SelectedTiles.ToArray();
         RecordArt();
-        RemapTileMaps(DatasetTiles.Swap(_spriteDataset, selected[0], selected[1]));
+        RemapTileMaps(DatasetTiles.Swap(_art.Dataset, selected[0], selected[1]));
         RefreshArtEditors();
     }
 

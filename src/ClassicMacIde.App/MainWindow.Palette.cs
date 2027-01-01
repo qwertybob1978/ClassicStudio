@@ -128,7 +128,7 @@ public partial class MainWindow
             return;
         }
 
-        _paletteColors = _spriteDataset.Palette.Count >= 2 ? _spriteDataset.Palette : Enumerable.Range(0, mode.EntryCount)
+        _paletteColors = _art.Dataset.Palette.Count >= 2 ? _art.Dataset.Palette : Enumerable.Range(0, mode.EntryCount)
             .Select(i => mode.Snap(RetroPalette.GrayRamp(Math.Min(mode.EntryCount, 256)).Colors[i]))
             .ToList();
         _paletteSelected = 0;
@@ -189,14 +189,8 @@ public partial class MainWindow
             return;
         }
 
-        if (!ReferenceEquals(_paletteColors, _spriteDataset.Palette) && AssetsDirectory is not null)
-        {
-            _spriteDataset.Palette.AddRange(_paletteColors);
-            _paletteColors = _spriteDataset.Palette;
-        }
-        _spriteDataset.PaletteOverridesLegacy = true;
-        var before = _paletteColors[_paletteSelected];
-        _paletteColors[_paletteSelected] = new ClassicMacRgbColor(mode.Expand((int)_paletteRed!.Value), mode.Expand((int)_paletteGreen!.Value), mode.Expand((int)_paletteBlue!.Value));
+        var color = new ClassicMacRgbColor(mode.Expand((int)_paletteRed!.Value), mode.Expand((int)_paletteGreen!.Value), mode.Expand((int)_paletteBlue!.Value));
+        (_paletteColors, var before) = _art.SetPaletteColor(_paletteColors, _paletteSelected, color, keep: AssetsDirectory is not null);
         MirrorPaletteEntry(_paletteSelected, before);
         RebuildPaletteSwatches();
         _pixelEditor!.Palette = WorkspaceArtPalette;
@@ -213,7 +207,7 @@ public partial class MainWindow
     /// </summary>
     private void MirrorPaletteEntry(int index, ClassicMacRgbColor before)
     {
-        if (!ReferenceEquals(_paletteColors, _spriteDataset.Palette) ||
+        if (!ReferenceEquals(_paletteColors, _art.Dataset.Palette) ||
             (CurrentDosGamePalette ?? EditorAssetFiles(PaletteDocument.FileExtension).Order(StringComparer.OrdinalIgnoreCase).FirstOrDefault()) is not { } path)
             return;
         if (_workspaceAssets.ContainsKey(path))
@@ -226,14 +220,14 @@ public partial class MainWindow
         PaletteDocument original;
         try { original = PaletteDocument.FromJson(saved); }
         catch (InvalidDataException) { return; }
-        if (original.Colors.Count != _spriteDataset.Palette.Count) return;
+        if (original.Colors.Count != _art.Dataset.Palette.Count) return;
         _mirroredEntries.Clear();
         _mirroredEntries[index] = before;
         _workspaceAssets[path] = new(EditorIds.Palette, saved, () =>
         {
             var colors = original.Colors.ToArray();
             foreach (var (entry, old) in _mirroredEntries)
-                if (entry < _spriteDataset.Palette.Count && _spriteDataset.Palette[entry] != old) colors[entry] = _spriteDataset.Palette[entry];
+                if (entry < _art.Dataset.Palette.Count && _art.Dataset.Palette[entry] != old) colors[entry] = _art.Dataset.Palette[entry];
             return colors.SequenceEqual(original.Colors)
                 ? saved
                 : new PaletteDocument(original.PlatformId, original.ModeId, colors).ToJson();
@@ -293,7 +287,7 @@ public partial class MainWindow
             }
 
             // Opening the colours the artwork already has changes nothing.
-            if (!document.Colors.SequenceEqual(_spriteDataset.Palette))
+            if (!document.Colors.SequenceEqual(_art.Dataset.Palette))
                 SetImportedPalette(document.Colors, overrideLegacy: !_readingWorkspace);
             SelectPaletteEntry(0);
             WorkspaceTabs.SelectedItem = _paletteTab;

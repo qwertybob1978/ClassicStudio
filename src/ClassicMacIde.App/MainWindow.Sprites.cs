@@ -223,26 +223,8 @@ public partial class MainWindow
         }
     }
 
-    private SpriteDataset _spriteDataset = new();
-
-    private DatasetSprite UpsertDatasetSprite()
-    {
-        var bitmap = _pixelEditor!.Bitmap;
-        _spriteDataset.PlatformId = AssetPlatformId;
-        if (_spriteDataset.Palette.Count == 0) _spriteDataset.Palette.AddRange(CurrentSpriteFormat.Palette.Colors);
-        if (_spriteDataset.Palette.Count < bitmap.ColorCount)
-            _spriteDataset.Palette.AddRange(CurrentSpriteFormat.Palette.Colors.Skip(_spriteDataset.Palette.Count).Take(bitmap.ColorCount - _spriteDataset.Palette.Count));
-        var sprite = _spriteDataset.Sprites.FirstOrDefault(item => item.Name == SpriteName && item.Width == bitmap.Width && item.Height == bitmap.Height && item.ColorCount == bitmap.ColorCount);
-        if (sprite is null)
-        {
-            _spriteDataset.Sprites.RemoveAll(item => item.Name == SpriteName);
-            sprite = new DatasetSprite(SpriteName, bitmap.Width, bitmap.Height, $"indexed-{bitmap.ColorCount}", bitmap.ColorCount);
-            _spriteDataset.Sprites.Add(sprite);
-        }
-
-        return sprite;
-    }
-
+    private DatasetSprite UpsertDatasetSprite() =>
+        _art.UpsertSprite(SpriteName, _pixelEditor!.Bitmap, AssetPlatformId, CurrentSpriteFormat.Palette.Colors);
 
     private void OpenSpriteDataset(string path)
     {
@@ -252,20 +234,10 @@ public partial class MainWindow
 
     private void LoadSpriteDataset(string path)
     {
-        if (!_workspaceSprites.TryGetValue(path, out var dataset))
-        {
-            dataset = SpriteDataset.FromJson(File.ReadAllText(path));
-            foreach (var tile in DatasetTiles.Items(dataset))
-                tile.Tile ??= new TileProperties(tile.Name);
-            _workspaceSprites.Add(path, dataset);
-            _savedArt[path] = dataset.ToJson();
-        }
-        if (!ReferenceEquals(dataset, _spriteDataset)) ClearArtHistory();
-        _spriteDataset = dataset;
-        _loadedSpritesPath = path;
+        if (_art.LoadDataset(path, () => File.ReadAllText(path))) ClearArtHistory();
         _editingSprite = null;
         RefreshArtEditors();
-        _spriteStatus!.Text = $"Loaded {Path.GetFileName(path)}: {dataset.Sprites.Count} sprites.";
+        _spriteStatus!.Text = $"Loaded {Path.GetFileName(path)}: {_art.Dataset.Sprites.Count} sprites.";
     }
 
     private void BindDatasetSprites()
@@ -273,7 +245,7 @@ public partial class MainWindow
         if (_datasetSpriteBox is null) return;
         var sprite = _editingSprite;
         var frame = _editingFrame;
-        var items = _spriteDataset.Sprites.Where(item => item.Frames.Count > 0).ToArray();
+        var items = _art.Dataset.Sprites.Where(item => item.Frames.Count > 0).ToArray();
         _changingDatasetFrame = true;
         _datasetSpriteBox.ItemsSource = items;
         _datasetSpriteBox.SelectedItem = items.Contains(sprite) ? sprite : items.FirstOrDefault();
@@ -321,8 +293,6 @@ public partial class MainWindow
         }
         RefreshWorkspaceDirty();
     }
-
-    private string? _loadedSpritesPath;
 
     private void SaveSpriteDataset_Click(object sender, RoutedEventArgs e)
     {

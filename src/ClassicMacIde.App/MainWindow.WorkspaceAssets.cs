@@ -25,20 +25,18 @@ public partial class MainWindow
     /// <summary>What the workspace would save for an asset it tracks, or null.</summary>
     internal string? AssetTextForSmoke(string path) =>
         _workspaceAssets.TryGetValue(path, out var asset) ? asset.Read()
-        : _workspaceSprites.TryGetValue(path, out var sprites) ? sprites.ToJson()
+        : _art.Datasets.TryGetValue(path, out var sprites) ? sprites.ToJson()
         : _levelFiles.FirstOrDefault(level => string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase))?.Document.ToJson();
 
     private sealed record ArtState(string Dataset, string Map, string? MapPath, string? LegacyTiles, object? Levels);
     private sealed record WorkspaceAsset(string Editor, string Saved, Func<string> Read);
-    private readonly Dictionary<string, SpriteDataset> _workspaceSprites = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, string> _savedArt = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ArtDocument _art = new();
     private readonly Dictionary<string, WorkspaceAsset> _workspaceAssets = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _activeAsset = new(StringComparer.Ordinal);
     private readonly Stack<ArtState> _artUndo = new();
     private readonly Stack<ArtState> _artRedo = new();
     private DispatcherTimer? _assetRecovery;
     private bool _readingWorkspace;
-    private string? _emptyArtBaseline;
     private (string Editor, string Path, string Contents)? _previousAsset;
 
     // The Tiles editor works on two documents at once: its tile set and, when a .cmmap is open, that map.
@@ -59,7 +57,7 @@ public partial class MainWindow
     {
         object? snapshot = null;
         CaptureLevelArtState(ref snapshot);
-        return new(_spriteDataset.ToJson(), _tileMap.ToJson(), OpenMapPath, _legacyTileSet?.ToJson(), snapshot);
+        return new(_art.Dataset.ToJson(), _tileMap.ToJson(), OpenMapPath, _legacyTileSet?.ToJson(), snapshot);
     }
 
     private void RecordArt()
@@ -84,8 +82,7 @@ public partial class MainWindow
         if (from.Count == 0) return;
         to.Push(CaptureArt());
         var state = from.Pop();
-        _spriteDataset = SpriteDataset.FromJson(state.Dataset);
-        if (_loadedSpritesPath is { } path) _workspaceSprites[path] = _spriteDataset;
+        _art.ReplaceDataset(SpriteDataset.FromJson(state.Dataset));
         // A step taken while another map was open must not put that map into this one's file.
         if (string.Equals(state.MapPath, OpenMapPath, StringComparison.OrdinalIgnoreCase)) _tileMap = TileMap.FromJson(state.Map);
         _legacyTileSet = state.LegacyTiles is { } legacy ? TileSet.FromJson(legacy) : null;
@@ -97,12 +94,9 @@ public partial class MainWindow
     private void SetImportedPalette(IEnumerable<ClassicMacRgbColor> colors, bool overrideLegacy = true)
     {
         var incoming = colors.ToArray();
-        if (incoming.Length < _spriteDataset.Sprites.Select(sprite => sprite.ColorCount).DefaultIfEmpty(2).Max())
-            throw new InvalidDataException("The palette has too few entries for the current artwork.");
+        _art.CheckPaletteSize(incoming);
         RecordArt();
-        _spriteDataset.Palette.Clear();
-        _spriteDataset.Palette.AddRange(incoming);
-        _spriteDataset.PaletteOverridesLegacy |= overrideLegacy;
+        _art.ReplacePalette(incoming, overrideLegacy);
         RefreshArtEditors();
     }
 
@@ -116,7 +110,7 @@ public partial class MainWindow
 
     private void RefreshWorkspaceArtAfterLayout()
     {
-        if (!_readingWorkspace && _loadedSpritesPath is not null) RefreshArtEditors();
+        if (!_readingWorkspace && _art.LoadedSpritesPath is not null) RefreshArtEditors();
     }
 
     private string? CurrentDosGamePalette => _platform.Id == DosRetroPlatform.PlatformId &&
@@ -144,27 +138,23 @@ public partial class MainWindow
         var front = WorkspaceTabs.SelectedItem;
         try
         {
-            _workspaceSprites.Clear();
-            _savedArt.Clear();
+            _art.Reset();
             _workspaceAssets.Clear();
             _activeAsset.Clear();
             _previousAsset = null;
-            _loadedSpritesPath = null;
             _dataPane!.Forget();
             _legacyTileSet = null;
             _editingLegacyTiles = false;
             _editingSprite = null;
-            _spriteDataset = new SpriteDataset();
             _tileSet = new TileSet(8, 8, 2, 1);
             _tileMap = new TileMap(8, 6);
-            _emptyArtBaseline = null;
             ClearArtHistory();
             ApplyTileFormat();
             var paths = WorkspaceAssetPaths().ToArray();
             foreach (var path in paths.Where(p => Path.GetExtension(p).Equals(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase)))
                 Load(path, () => LoadSpriteDataset(path));
             var source = Path.Combine(ProjectFolder ?? "", ProjectSourceFolder);
-            var primary = _workspaceSprites.Keys.OrderByDescending(path =>
+            var primary = _art.Datasets.Keys.OrderByDescending(path =>
             {
                 var stem = Path.GetFileNameWithoutExtension(path);
                 return stem == "cast" || File.Exists(Path.Combine(source, stem + "_gfx.h")) ||
@@ -179,18 +169,14 @@ public partial class MainWindow
 
             if (_dataPane.GameDataPath is { } primaryData) Load(primaryData, () => _dataPane.Open(primaryData));
             var palette = CurrentDosGamePalette;
-            if (palette is null && (_spriteDataset.Palette.Count == 0 ||
-                !_spriteDataset.PaletteOverridesLegacy && Path.GetFileName(_loadedSpritesPath) == "cast.cmsprites"))
+            if (palette is null && (_art.Dataset.Palette.Count == 0 ||
+                !_art.Dataset.PaletteOverridesLegacy && Path.GetFileName(_art.LoadedSpritesPath) == "cast.cmsprites"))
             {
                 palette = paths.FirstOrDefault(p => p.EndsWith(".cmspal", StringComparison.OrdinalIgnoreCase));
             }
 
-            if (palette is not null)
-            {
-                Load(palette, () => OpenPaletteAsset(palette));
-                if (_loadedSpritesPath is { } path) _savedArt[path] = _spriteDataset.ToJson();
-            }
-            if (_loadedSpritesPath is null) _emptyArtBaseline = _spriteDataset.ToJson();
+            if (palette is not null) Load(palette, () => OpenPaletteAsset(palette));
+            _art.CaptureLoadedBaseline(paletteApplied: palette is not null);
             LoadWorkspaceLevels(paths, errors);
             RefreshArtEditors();
         }
@@ -281,16 +267,10 @@ public partial class MainWindow
             var contents = asset.Read();
             if (contents != asset.Saved) writes[path] = contents;
         }
-        foreach (var (path, data) in _workspaceSprites)
+        var untitled = AssetsDirectory is { } assets ? Path.Combine(assets, "sprites", "art.cmsprites") : null;
+        foreach (var (path, contents) in _art.Changes(untitled))
         {
-            var contents = data.ToJson();
-            if (_savedArt.GetValueOrDefault(path) != contents) writes[path] = contents;
-        }
-        if (_loadedSpritesPath is null && AssetsDirectory is { } assets &&
-            (_spriteDataset.Sprites.Count != 0 || _spriteDataset.Palette.Count != 0))
-        {
-            var contents = _spriteDataset.ToJson();
-            if (contents != _emptyArtBaseline) writes[Path.Combine(assets, "sprites", "art.cmsprites")] = contents;
+            writes[path] = contents;
         }
         CollectLevelWrites(writes);
         return writes;
@@ -394,15 +374,7 @@ public partial class MainWindow
         foreach (var (path, contents) in writes)
         {
             if (_workspaceAssets.TryGetValue(path, out var asset)) _workspaceAssets[path] = asset with { Saved = contents };
-            if (path.EndsWith(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase))
-            {
-                _savedArt[path] = contents;
-                if (_loadedSpritesPath is null)
-                {
-                    _loadedSpritesPath = path;
-                    _workspaceSprites[path] = _spriteDataset;
-                }
-            }
+            if (path.EndsWith(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase)) _art.MarkSaved(path, contents);
         }
         MarkWorkspaceLevelsSaved();
         RefreshWorkspaceDirty();

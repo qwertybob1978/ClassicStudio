@@ -209,8 +209,7 @@ public partial class MainWindow
         RefreshLevelMinimap();
     }
 
-    private SpriteDataset LevelArtDataset() => _workspaceSprites.FirstOrDefault(pair =>
-        string.Equals(Path.GetFileName(pair.Key), Level.TileSet, StringComparison.OrdinalIgnoreCase)).Value ?? _spriteDataset;
+    private SpriteDataset LevelArtDataset() => _art.DatasetNamed(Level.TileSet) ?? _art.Dataset;
 
     private string? MatchingEntityPath() => _workspaceAssets.Keys.FirstOrDefault(path =>
         string.Equals(Path.GetFileName(path), Level.Name + EntityDocument.FileExtension, StringComparison.OrdinalIgnoreCase));
@@ -284,7 +283,7 @@ public partial class MainWindow
         doc.Order = _levelFiles.Count;
         if (!duplicate && _matrixTiles.Length > 0)
         {
-            doc.TileSet = Path.GetFileName(_loadedSpritesPath) ?? "";
+            doc.TileSet = Path.GetFileName(_art.LoadedSpritesPath) ?? "";
             doc.Tiles = _matrixTiles.Take(256).Select((tile, index) =>
                 new LevelTile(tile.Tile?.Name ?? tile.Name, (byte)index, index, tile.Tile?.Solid == true)).ToList();
             doc.Encoding = LevelEncoding.Bytes;

@@ -165,7 +165,7 @@ public partial class MainWindow
             return;
         }
 
-        if (_legacyTileSet is not null || DatasetTiles.Items(_spriteDataset).Length != 0) return;
+        if (_legacyTileSet is not null || DatasetTiles.Items(_art.Dataset).Length != 0) return;
         var format = CurrentTileFormat;
         DetachWorkspaceAsset(TileMapAsset);
         _tileSet = new TileSet(format.TileWidth, format.TileHeight, format.Colors, 64);
@@ -212,7 +212,7 @@ public partial class MainWindow
     /// </summary>
     private void TrackNewTiles() => TrackNewAsset("tiles1", ".tiles.json", EditorIds.Tiles, () =>
     {
-        if (_tileFormatBox?.SelectedItem is not TileEditorFormat format || DatasetTiles.Items(_spriteDataset).Length != 0) return "";
+        if (_tileFormatBox?.SelectedItem is not TileEditorFormat format || DatasetTiles.Items(_art.Dataset).Length != 0) return "";
         var map = OpenMapPath is null ? _tileMap.ToJson() : _heldTilesMap;
         var blank = _tileSet.ToJson() == new TileSet(_tileSet.TileWidth, _tileSet.TileHeight, _tileSet.ColorCount, _tileSet.Count).ToJson() &&
             (OpenMapPath is not null || map == new TileMap(_tileMap.Columns, _tileMap.Rows).ToJson());
@@ -274,7 +274,7 @@ public partial class MainWindow
             _tileFormatBox.SelectedItem = format;
             _legacyTileSet = tiles;
             // Without tile art in the sprite set, this file is the art: its map can be painted.
-            _editingLegacyTiles = !_readingWorkspace || DatasetTiles.Items(_spriteDataset).Length == 0;
+            _editingLegacyTiles = !_readingWorkspace || DatasetTiles.Items(_art.Dataset).Length == 0;
             DetachWorkspaceAsset(TileMapAsset);
             _tileSet = tiles;
             _tileMap = map;
