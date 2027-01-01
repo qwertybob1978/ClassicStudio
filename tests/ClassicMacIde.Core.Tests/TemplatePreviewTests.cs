@@ -26,6 +26,9 @@ public sealed class TemplatePreviewTests
         Assert.Equal("overview/hcm-mac.png", TemplatePreviews.RelativePath("mac", "hcm+gfx"));
         Assert.Null(TemplatePreviews.RelativePath("mac", "pong-duel+gfx"));
         Assert.Null(TemplatePreviews.RelativePath("cpm-z80", "hello"));
+        Assert.Equal("apps/spreadsheet-atari8.png", TemplatePreviews.RelativePath("atari8", "spreadsheet"));
+        Assert.Equal("apps/petwin-form-atari8.png", TemplatePreviews.RelativePath("atari8", "petwin-form"));
+        Assert.Equal("apps/word-processor-vic20.png", TemplatePreviews.RelativePath("vic20", "word-processor"));
     }
 
     [Fact]

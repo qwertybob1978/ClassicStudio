@@ -93,7 +93,9 @@ public static class TemplatePreviews
         templateId = Source.DesktopEditions.BaseTemplate(Source.CppEditions.BaseTemplate(templateId));
         if (Desktop.TryGetValue(templateId, out var byPlatform))
         {
-            return byPlatform.GetValueOrDefault(platformId);
+            // A module keeps the captures of its own applications.
+            return byPlatform.GetValueOrDefault(platformId) ??
+                Source.SourceRetroPlatform.Find(platformId)?.TemplatePreview?.Invoke(templateId);
         }
 
         var slug = templateId.EndsWith("+gfx", StringComparison.Ordinal) ? templateId[..^4] : templateId;
