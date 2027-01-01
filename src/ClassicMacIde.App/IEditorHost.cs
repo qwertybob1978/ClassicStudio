@@ -65,6 +65,9 @@ internal interface IEditorHost
     /// <summary>The colours of the project's palette.</summary>
     IReadOnlyList<ClassicMacRgbColor> PaletteColors { get; }
 
+    /// <summary>The tile pictures of the project's art.</summary>
+    TileSet Tiles { get; }
+
     /// <summary>Asks for one line of text; null when cancelled.</summary>
     string? Prompt(string title, string label, string value);
 

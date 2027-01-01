@@ -50,6 +50,7 @@ public sealed partial class MainWindow : IEditorHost
     bool IEditorHost.ShowWindow(string paneId) => ShowIdeWindow(paneId);
     IReadOnlyList<ClassicMacRgbColor> IEditorHost.PaletteColors => _paletteColors;
     string? IEditorHost.Prompt(string title, string label, string value) => PromptForText(title, label, value);
+    TileSet IEditorHost.Tiles => _tileSet;
     Window IEditorHost.Window => this;
     string? IEditorHost.HardwareId => AssetHardwareId;
     void IEditorHost.RegisterTool(string id, FrameworkElement pane) => RegisterAssetPane(id, pane);
@@ -89,7 +90,7 @@ public sealed partial class MainWindow : IEditorHost
         InitializeMarsEditors();
         AddPane(_charsetPane = new CharsetPane(this));
         AddPane(new MeshPane(this));
-        InitializeGeneratorEditor();
+        AddPane(new GeneratorPane(this));
         AddPane(new ConfigPane(this, () => _charsetPane!.Document));
         AddPane(new TerrainPane(this));
         AddPane(new SplitScreenPane(this));
@@ -108,7 +109,6 @@ public sealed partial class MainWindow : IEditorHost
         if (_levelTab is not null) _levelTab.Visibility = Show(layout.Level);
         if (_techTab is not null) _techTab.Visibility = Show(layout.Tech);
         if (_unitTab is not null) _unitTab.Visibility = Show(layout.Unit);
-        if (_generatorTab is not null) _generatorTab.Visibility = layout.Generator ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Selects the editor tab with this header (used by the smoke test's screenshots).</summary>
@@ -160,7 +160,6 @@ public sealed partial class MainWindow : IEditorHost
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case TechDocument.FileExtension: OpenTech(path); return true;
                 case UnitDocument.FileExtension: OpenUnit(path); return true;
-                case GeneratorDocument.FileExtension: OpenGenerator(path); return true;
                 case ".cmmap": OpenGeneratedMap(path); return true;
                 default: return false;
             }

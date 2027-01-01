@@ -35,13 +35,7 @@ public partial class MainWindow
         status.Text = "Saved " + Path.GetFileName(path);
     }
 
-    private void WriteEditorExport(string stem, (string Header, string Source) pair, TextBlock status, int bytes, params string[] runtime) =>
-        AssetEditorKit.WriteExport(this, stem, pair, status, bytes, runtime);
-
     private IEnumerable<string> EditorAssetFiles(string extension) => AssetEditorKit.Files(this, extension);
-
-    private void CheckEditorAssetSet(string extension, string? openPath, string name, int bytes, bool meshTable = false) =>
-        AssetEditorKit.CheckAssetSet(this, extension, openPath, name, bytes, meshTable);
 
     private void OpenGeneratedMap(string path)
     {
@@ -68,7 +62,6 @@ public partial class MainWindow
         var key = ProjectFolder + "|" + AssetPlatformId;
         if (_assetEditorProject == key) return;
         _assetEditorProject = key;
-        if (_generatorTab is not null) LoadGenerator(GeneratorDocument.Sample(), null);
         RefreshMarsEditorProject();
     }
 }

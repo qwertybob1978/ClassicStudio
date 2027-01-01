@@ -9,24 +9,27 @@ using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
 
-public partial class MainWindow
+/// <summary>The Generator editor: a level recipe's steps and checks, its seeded preview and the export of maps or C.</summary>
+internal sealed class GeneratorPane : IEditorPane
 {
+    private readonly IEditorHost _host;
     private GeneratorDocument _generator = GeneratorDocument.Sample();
-    private TabItem? _generatorTab;
     private string? _generatorPath;
-    private GeneratorEditorCanvas _generatorCanvas = null!;
-    private TextBlock _generatorStatus = null!;
-    private TextBlock _generatorBudget = null!;
-    private StackPanel _generatorInspector = null!, _stepFields = null!, _checkFields = null!;
-    private ListBox _generatorSteps = null!, _generatorChecks = null!;
-    private ComboBox _generatorOp = null!;
+    private string? _sampleProject;
+    private readonly GeneratorEditorCanvas _generatorCanvas;
+    private readonly TextBlock _generatorStatus;
+    private readonly TextBlock _generatorBudget;
+    private readonly StackPanel _generatorInspector, _stepFields, _checkFields;
+    private readonly ListBox _generatorSteps, _generatorChecks;
+    private readonly ComboBox _generatorOp;
     private List<byte[]> _generatorFrames = [];
     private int _generatorFrameIndex = -1;
     private int _generatorDragIndex = -1;
     private Point _generatorDragOrigin;
 
-    private void InitializeGeneratorEditor()
+    public GeneratorPane(IEditorHost host)
     {
+        _host = host;
         _generatorCanvas = new GeneratorEditorCanvas();
         _generatorStatus = GameStatus();
         _generatorBudget = GameStatus();
@@ -34,8 +37,8 @@ public partial class MainWindow
         bottom.Children.Add(_generatorBudget);
         var layout = AssetEditorLayout(_generatorCanvas, _generatorStatus,
             GameButton("New", (_, _) => LoadGenerator(GeneratorDocument.Sample(), null)),
-            GameButton("Load", (_, _) => AssetEditorAction(_generatorStatus, () => { if (PickAsset("Generator documents", GeneratorDocument.FileExtension) is { } p) OpenGenerator(p); })),
-            GameButton("Save", (_, _) => AssetEditorAction(_generatorStatus, () => SaveEditorAsset(GameAssetName(_generator.Name, "crypt"), GeneratorDocument.FileExtension, ref _generatorPath, _generator.ToJson(), _generatorStatus))),
+            GameButton("Load", (_, _) => AssetEditorAction(_generatorStatus, () => { if (AssetEditorKit.PickAsset(_host, "Generator documents", GeneratorDocument.FileExtension) is { } p) Open(p); })),
+            GameButton("Save", (_, _) => AssetEditorAction(_generatorStatus, () => _host.SaveAsset(GameAssetName(_generator.Name, "crypt"), GeneratorDocument.FileExtension, ref _generatorPath, _generator.ToJson(), _generatorStatus))),
             GameButton("Generate", (_, _) => RefreshGenerator()), GameButton("Previous seed", (_, _) => ChangeGeneratorSeed(_generator.Seed - 1)),
             GameButton("Next seed", (_, _) => ChangeGeneratorSeed(_generator.Seed + 1)),
             GameButton("Random seed", (_, _) => ChangeGeneratorSeed(System.Security.Cryptography.RandomNumberGenerator.GetInt32(65536))),
@@ -48,8 +51,7 @@ public partial class MainWindow
         DockPanel.SetDock(bottom, Dock.Bottom);
         layout.Children.Insert(1, bottom);
         bottom.Children.Add(new TextBlock { Text = "Wall · Floor · Door · Stairs · Water · Hill  |  Green start · Red enemy · Gold item", Margin = new Thickness(8, 3, 0, 3) });
-        _generatorTab = new TabItem { Header = "Generator", Content = layout, Visibility = Visibility.Collapsed };
-        WorkspaceTabs.Items.Add(_generatorTab);
+        Tab = new TabItem { Header = "Generator", Content = layout, Visibility = Visibility.Collapsed };
 
         var steps = AssetPane();
         _generatorOp = new ComboBox { Margin = new Thickness(2) };
@@ -110,7 +112,7 @@ public partial class MainWindow
         steps.Children.Add(commands);
         _stepFields = AssetPane();
         steps.Children.Add(_stepFields);
-        RegisterAssetPane(DockIds.GeneratorSteps, steps);
+        _host.RegisterTool(DockIds.GeneratorSteps, steps);
 
         _generatorInspector = AssetPane();
         AssetField(_generatorInspector, "Name", "Name", () => RefreshGenerator());
@@ -146,8 +148,25 @@ public partial class MainWindow
         _generatorInspector.Children.Add(checkCommands);
         _checkFields = AssetPane();
         _generatorInspector.Children.Add(_checkFields);
-        RegisterAssetPane(DockIds.GeneratorInspector, _generatorInspector);
+        _host.RegisterTool(DockIds.GeneratorInspector, _generatorInspector);
         LoadGenerator(_generator, null);
+    }
+
+    public string Id => EditorIds.Generator;
+
+    public IReadOnlyList<string> Extensions { get; } = [GeneratorDocument.FileExtension];
+
+    public TabItem Tab { get; }
+
+    public bool Shows(EditorLayout layout) => layout.Generator;
+
+    /// <summary>Another project or machine starts from the sample recipe.</summary>
+    public void LayoutApplied(EditorLayout layout)
+    {
+        var key = _host.ProjectFolder + "|" + _host.AssetPlatformId;
+        if (_sampleProject == key) return;
+        _sampleProject = key;
+        LoadGenerator(GeneratorDocument.Sample(), null);
     }
 
     private int StepIndex(object source) => source is DependencyObject dependency &&
@@ -164,12 +183,12 @@ public partial class MainWindow
         RefreshGenerator();
     }
 
-    private void OpenGenerator(string path)
+    public void Open(string path)
     {
-        var document = GeneratorDocument.FromJson(ReadWorkspaceAsset(path, EditorIds.Generator));
-        if (!_readingWorkspace && !ShowIdeWindow(EditorIds.Generator)) return;
+        var document = GeneratorDocument.FromJson(_host.ReadAsset(path, Id));
+        if (!_host.ReadingWorkspace && !_host.ShowWindow(Id)) return;
         LoadGenerator(document, path);
-        TrackWorkspaceAsset(path, EditorIds.Generator, () => _generator.ToJson());
+        _host.TrackAsset(path, Id, () => _generator.ToJson());
     }
 
     private void LoadGenerator(GeneratorDocument document, string? path)
@@ -273,10 +292,10 @@ public partial class MainWindow
     {
         _generatorFrames = [];
         _generatorFrameIndex = -1;
-        var runtime = !_generator.PrefersPreGenerated(AssetPlatformId);
-        var target = _generator.Validate(AssetPlatformId, runtime);
+        var runtime = !_generator.PrefersPreGenerated(_host.AssetPlatformId);
+        var target = _generator.Validate(_host.AssetPlatformId, runtime);
         _generatorBudget.Text = target.FirstOrDefault() ??
-            (runtime ? EditorAssetExport.SizeLine(_generator.StaticBytes(), AssetPlatformId) : $"Pre-generated maps recommended on {AssetPlatformId}.");
+            (runtime ? EditorAssetExport.SizeLine(_generator.StaticBytes(), _host.AssetPlatformId) : $"Pre-generated maps recommended on {_host.AssetPlatformId}.");
         if (_generator.Validate().FirstOrDefault() is { } error)
         {
             _generatorStatus.Text = error;
@@ -286,7 +305,7 @@ public partial class MainWindow
         {
             var frame = LevelGenerator.Generate(_generator, _generator.Seed);
             _generatorCanvas.Roles = _generator.Tiles;
-            _generatorCanvas.UpdateArt(_tileSet, RetroPalette.Commodore64);
+            _generatorCanvas.UpdateArt(_host.Tiles, RetroPalette.Commodore64);
             _generatorCanvas.Level = frame;
             _generatorStatus.Text = $"Seed {frame.Seed} · {_generator.Width} × {_generator.Height} · {frame.Objects.Count} objects · " +
                 (frame.Failed ? "Checks failed" : "Checks passed");
@@ -338,19 +357,19 @@ public partial class MainWindow
 
     private void ExportGeneratorMaps()
     {
-        if (!int.TryParse(PromptForText("Export levels", "Number of seeded maps (1–100)", "1"), out var count)) return;
-        var maps = GeneratorExporters.ToMaps(_generator, AssetPlatformId, count);
+        if (!int.TryParse(_host.Prompt("Export levels", "Number of seeded maps (1–100)", "1"), out var count)) return;
+        var maps = GeneratorExporters.ToMaps(_generator, _host.AssetPlatformId, count);
         foreach (var (name, data) in maps)
-            if (GameAssetPath(name, _generatorStatus) is { } path) File.WriteAllText(path, data);
-        RefreshProjectTree();
-        _generatorStatus.Text = $"Exported {maps.Count} tile maps. {EditorAssetExport.SizeLine(count * _generator.Width * _generator.Height * 2, AssetPlatformId)}.";
+            if (_host.AssetPath(name, _generatorStatus) is { } path) File.WriteAllText(path, data);
+        _host.RefreshProjectTree();
+        _generatorStatus.Text = $"Exported {maps.Count} tile maps. {EditorAssetExport.SizeLine(count * _generator.Width * _generator.Height * 2, _host.AssetPlatformId)}.";
     }
 
     private void ExportGenerator()
     {
-        if (_generator.PrefersPreGenerated(AssetPlatformId)) { ExportGeneratorMaps(); return; }
-        CheckEditorAssetSet(GeneratorDocument.FileExtension, _generatorPath, _generator.Name, _generator.StaticBytes());
-        WriteEditorExport("gen_" + _generator.Name, GeneratorExporters.ToC(_generator, AssetPlatformId), _generatorStatus,
+        if (_generator.PrefersPreGenerated(_host.AssetPlatformId)) { ExportGeneratorMaps(); return; }
+        AssetEditorKit.CheckAssetSet(_host, GeneratorDocument.FileExtension, _generatorPath, _generator.Name, _generator.StaticBytes());
+        AssetEditorKit.WriteExport(_host, "gen_" + _generator.Name, GeneratorExporters.ToC(_generator, _host.AssetPlatformId), _generatorStatus,
             _generator.StaticBytes(), "retro_gen.h", "retro_gen.c");
     }
 }
