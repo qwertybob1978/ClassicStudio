@@ -114,6 +114,8 @@ public sealed record EditorLayout(
 /// <summary>The kind of game a project holds, which decides the editors that make sense for it.</summary>
 public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> Editors)
 {
+    internal IReadOnlyList<string> HiddenByDefault { get; init; } = [];
+
     public static GameProfile Puzzle { get; } = new("puzzle-grid", "Grid puzzle",
         [EditorIds.Level, EditorIds.Rules, EditorIds.Sprites, EditorIds.Tiles, EditorIds.Palette, EditorIds.Data, EditorIds.Sound]);
 
@@ -242,20 +244,23 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
         bool Has(string file) => GameWorkspace.FindData(projectDirectory, sourceFolder, file) is not null;
         if (File.Exists(Path.Combine(projectDirectory, sourceFolder, "lantern_engine.h"))) return SpaceTrader;
         if (File.Exists(Path.Combine(projectDirectory, sourceFolder, "thistle_engine.h"))) return Bomber;
-        if (Has("watershed.cmhex")) return Strategy;
+        if (Has("watershed.cmhex")) return Strategy with { HiddenByDefault = [EditorIds.Level, EditorIds.Data] };
         if (Has("touchline.cmdata")) return Sports;
         if (Has("harbor.cmdata") || Has("metro.cmdata")) return Management;
         bool Engine(string file) => File.Exists(Path.Combine(projectDirectory, sourceFolder, file));
         if (Engine(Source.RidgefallProject.EngineFile) || Engine(Source.RidgefallProject.CppEngineFile)) return Terrain3D;
-        if (Engine("mars_engine.h") || HasAsset(projectDirectory, sourceFolder, TechDocument.FileExtension)) return Rts;
-        if (Engine("bellroot_engine.h")) return PartyRpg;
+        if (Engine("mars_engine.h") || Has("mars.cmtech"))
+            return Rts with { HiddenByDefault = [EditorIds.Animation, EditorIds.Entities] };
+        if (HasAsset(projectDirectory, sourceFolder, TechDocument.FileExtension)) return Rts;
+        if (Engine("bellroot_engine.h")) return PartyRpg with { HiddenByDefault = [EditorIds.Level] };
         if (Engine("floodplain_engine.h")) return GridTactics;
         if (Engine(Source.CraterProjectAssets.EngineFile)) return Artillery;
         if (Engine(Source.FordProjectAssets.EngineFile)) return HexWargame;
         if (Engine("kiln_circuit_engine.h")) return Fighting;
         if (Engine("glass_archive_engine.h")) return Stealth;
         if (Engine("hcm_engine.h")) return MuseumMystery;
-        if (Engine("maze_engine.h")) return RealTime;
+        // The shipped patrol document is a design aid. The engine handles ghost movement itself.
+        if (Engine("maze_engine.h")) return RealTime with { HiddenByDefault = [EditorIds.Data, EditorIds.Entities] };
         if (Engine("arcade_engine.h")) return Arcade;
         if (Engine("ledge_engine.h")) return Platform;
         if (Engine("canyon_engine.h")) return Scroller;
@@ -269,9 +274,11 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
         if (HasAsset(projectDirectory, sourceFolder, SceneDocument.FileExtension)) return Adventure;
         if (HasAsset(projectDirectory, sourceFolder, TrackDocument.FileExtension)) return Racing;
         if (HasAsset(projectDirectory, sourceFolder, CharsetDocument.FileExtension) && !HasAsset(projectDirectory, sourceFolder, RulesPack.FileExtension)) return TextGame;
-        if (HasAsset(projectDirectory, sourceFolder, RulesPack.FileExtension) && ProjectRulesKind(projectDirectory, sourceFolder) is RulesKind.Board or RulesKind.Cards) return Board;
+        if (HasAsset(projectDirectory, sourceFolder, RulesPack.FileExtension) && ProjectRulesKind(projectDirectory, sourceFolder) is RulesKind.Board or RulesKind.Cards)
+            return Engine("flip_engine.h") ? Board with { HiddenByDefault = [EditorIds.Data, EditorIds.Config] } : Board;
         if (mesh) return Vector;
-        if (generator) return Roguelike;
+        if (generator)
+            return Engine("crypt_delve_engine.h") ? Roguelike with { HiddenByDefault = [EditorIds.Level] } : Roguelike;
         return Puzzle;
     }
 
@@ -416,7 +423,15 @@ public static class EditorLayouts
     }
 
     /// <summary>What a project of this kind shows before the user customises it.</summary>
-    public static EditorLayout Defaults(string platformId, ProjectKind kind, GameProfile? game, string? hardwareId = null)
+    public static EditorLayout Defaults(string platformId, ProjectKind kind, GameProfile? game, string? hardwareId = null) =>
+        Defaults(platformId, kind, game, hardwareId, game?.HiddenByDefault ?? []);
+
+    /// <summary>The game layout used to create the template's asset folders and placeholder files.</summary>
+    internal static EditorLayout ScaffoldDefaults(string platformId, GameProfile? game) =>
+        Defaults(platformId, ProjectKind.Game, game, hardwareId: null, hiddenEditors: []);
+
+    private static EditorLayout Defaults(string platformId, ProjectKind kind, GameProfile? game, string? hardwareId,
+        IReadOnlyList<string> hiddenEditors)
     {
         var capable = Capabilities(platformId, hardwareId);
         IEnumerable<string> wanted = kind switch
@@ -442,7 +457,7 @@ public static class EditorLayouts
             }
         }
 
-        return EditorLayout.From(wanted.Where(capable.Has));
+        return EditorLayout.From(wanted.Where(id => capable.Has(id) && !hiddenEditors.Contains(id)));
     }
 
     /// <summary>The defaults adjusted by the project's preferences, never beyond what the platform can do.</summary>

@@ -998,6 +998,8 @@ windows say that no feedback address is configured.
   `GameProfile` (`Puzzle`, `Sports`, `Management`, `Strategy`, `RealTime`, `Arcade`, `Platform`, `Scroller`, `TopDown`).
   `GameProfile.Detect` recognises the game from workspace files (`watershed.cmhex`, `touchline.cmdata`, `harbor.cmdata`,
   `maze_engine.h`, `arcade_engine.h`, `ledge_engine.h`, `canyon_engine.h`, `crypt_engine.h`, `pinball_engine.h`, `comet_engine.h`).
+  Detected templates can set `HiddenByDefault` for editors their game does not use. `GameWorkspace.AssetFolders`
+  uses `ScaffoldDefaults` so workspace folders and their placeholder files are independent of editor visibility.
 - `Resolve(...)`: defaults adjusted by `EditorPrefs` (`editors.cmprefs`, written by Window > Editors).
 
 `IdeWindows.For(platformId, projectOpen)` (Core, `Platforms/IdeWindows.cs`) lists every editor and tool pane with whether the

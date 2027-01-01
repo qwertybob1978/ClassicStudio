@@ -577,6 +577,49 @@ public sealed class EditorLayoutTests
         }
     }
 
+    [Theory]
+    [InlineData("watershed-strategy", new[] { EditorIds.Level, EditorIds.Data }, new[] { EditorIds.Hex })]
+    [InlineData("watershed-strategy+gfx", new[] { EditorIds.Level, EditorIds.Data }, new[] { EditorIds.Hex })]
+    [InlineData("bellroot-caravan", new[] { EditorIds.Level }, new[] { EditorIds.Tiles, EditorIds.Data, EditorIds.Scene, EditorIds.Config })]
+    [InlineData("bellroot-caravan+gfx", new[] { EditorIds.Level }, new[] { EditorIds.Tiles, EditorIds.Data, EditorIds.Scene, EditorIds.Config })]
+    [InlineData("crypt-delve", new[] { EditorIds.Level }, new[] { EditorIds.Generator })]
+    [InlineData("crypt-delve+gfx", new[] { EditorIds.Level }, new[] { EditorIds.Generator })]
+    [InlineData("cellar-chase+gfx", new[] { EditorIds.Data, EditorIds.Entities }, new[] { EditorIds.Level })]
+    [InlineData("flip-fields", new[] { EditorIds.Data, EditorIds.Config }, new[] { EditorIds.Rules })]
+    [InlineData("flip-fields+gfx", new[] { EditorIds.Data, EditorIds.Config }, new[] { EditorIds.Rules })]
+    [InlineData("mars-conquest+gfx", new[] { EditorIds.Animation, EditorIds.Entities }, new[] { EditorIds.Level, EditorIds.Data, EditorIds.Tech, EditorIds.Unit, EditorIds.Config })]
+    public void TemplateDefaultsAllowSavedEditorChoices(string template, string[] hidden, string[] shown)
+    {
+        const string platform = "c64";
+        const string hardware = "c64-pal";
+        var folder = Directory.CreateTempSubdirectory("cms-template-layout-");
+        try
+        {
+            ExampleGames.Create(platform, template, folder.FullName, hardware);
+            var profile = GameProfile.Detect(folder.FullName, "src");
+            var fromFiles = EditorLayouts.ProjectEditors(folder.FullName);
+            Assert.NotNull(profile);
+
+            var defaults = EditorLayouts.Resolve(platform, ProjectKind.Game, profile, EditorPrefs.Empty, hardware, fromFiles);
+            Assert.All(hidden, id => Assert.DoesNotContain(id, defaults.Ids));
+            Assert.All(shown, id => Assert.Contains(id, defaults.Ids));
+
+            var prefs = EditorPrefs.Empty.With(shown[0], visible: false, visibleByDefault: defaults.Has(shown[0]));
+            foreach (var id in hidden)
+                prefs = prefs.With(id, visible: true, visibleByDefault: defaults.Has(id));
+            prefs.Save(folder.FullName);
+
+            var saved = EditorPrefs.Load(folder.FullName);
+            var restored = EditorLayouts.Resolve(platform, ProjectKind.Game, profile, saved, hardware, fromFiles);
+            Assert.All(hidden, id => Assert.Contains(id, restored.Ids));
+            Assert.DoesNotContain(shown[0], restored.Ids);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     [Fact]
     public void MarsConquestShowsLevelTechAndUnitsOnItsGamePlatforms()
     {
@@ -673,7 +716,8 @@ public sealed class EditorLayoutTests
 
                     var layout = EditorLayouts.Resolve(platform, ProjectKind.Game, profile, EditorPrefs.Empty);
                     Assert.False(layout.Designer, label);
-                    Assert.Equal(expected.Editors.Contains(EditorIds.Entities) && EditorLayouts.Capabilities(platform).Entities, layout.Entities);
+                    var showsEntities = expected != GameProfile.RealTime && expected != GameProfile.Rts && expected.Editors.Contains(EditorIds.Entities);
+                    Assert.Equal(showsEntities && EditorLayouts.Capabilities(platform).Entities, layout.Entities);
                     if (expected == GameProfile.MuseumMystery)
                     {
                         Assert.True(layout.Data && layout.Tests);
@@ -693,7 +737,7 @@ public sealed class EditorLayoutTests
                         Assert.True(File.Exists(GameWorkspace.FindData(directory, source, "race.cmtrack")), label);
                     }
 
-                    // Every visible asset editor has a folder in the workspace.
+                    // The example keeps the profile's scaffolded asset folders.
                     foreach (var folder in GameWorkspace.AssetFolders(platform, profile))
                     {
                         Assert.True(Directory.Exists(Path.Combine(directory, folder)), label + " " + folder);

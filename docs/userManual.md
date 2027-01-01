@@ -210,7 +210,7 @@ regenerated from the documents.
 |---|---|
 | Harbor, reels, Depot Shift | Data |
 | HCM | Scene, Data |
-| Watershed Councils | Hex map, Data |
+| Watershed Councils | Hex map |
 | Flip Fields, Twenty-One | Rules |
 | Touchline Cup, Pong Duel | Data, Options |
 | Bellroot Caravan, Floodplain Signals | Tiles (maps), Data, Options, Scene (Bellroot) |
@@ -342,19 +342,22 @@ for profiles that support the listed editors.
 | Source-based application | Code |
 | Grid puzzle game | Rules, Sprites, Tiles, Palette, Data, Sound |
 | Board or card game | Rules, Sprites, Palette, Data, Sound |
+| Flip Fields | Rules, Sprites, Palette, Sound |
 | Graphic adventure | Scenes, Sprites, Palette, Data, Sound |
 | Racing game | Track, Sprites, Palette, Data, Sound |
 | Vector arena | Mesh, Palette, Sound |
 | City simulation (Metro Planner) | Sprites, Palette, Data, Sound |
-| Party RPG | Tiles, Sprites, Palette, Data, Scenes, Sound, Config |
+| Bellroot Caravan | Tiles, Sprites, Palette, Data, Scenes, Sound, Config |
 | Grid tactics | Tiles, Sprites, Palette, Data, Sound, Config |
 | Fighting | Sprites, Palette, Data, Animation, Sound, Config |
 | Stealth | Tiles, Sprites, Palette, Data, Entities, Sound, Config |
-| Roguelike | Generator, Tiles, Charset, Palette, Sound |
+| Crypt Delve | Generator, Tiles, Charset, Palette, Sound |
 | Text or character game with charset graphics | Charset, Tiles, Palette, Data, Sound |
 | Turn-based sports, management game | Sprites, Palette, Data, Sound |
-| Map strategy game | Sprites, Palette, Data, Sound, Map strategy |
+| Watershed Councils | Map strategy (hex map), Sprites, Palette, Sound |
 | Real-time action game | Sprites, Tiles, Palette, Data, Animation, Entities, Sound |
+| Cellar Chase | Level, Sprites, Tiles, Palette, Animation, Sound |
+| Mars Conquest | Level, Tiles, Sprites, Palette, Data, Tech tree, Units, Sound, Config |
 
 Every game also shows the **Tests** pane (below the editors, see section 7); applications do not.
 
@@ -1616,8 +1619,8 @@ For the C64, C128, Apple II and Amiga: the sheet of characters on the left, the 
 
 ### Config
 
-1. Create **Pong Duel**, or open **Config** in an Arcade, Sports or Board game. **Window > Editors** also lets you enable
-   Config in another game. Set the player limits and mode in **Config inspector**. On Mac the inspector also exposes serial
+1. Create **Pong Duel** or use **Window > Editors** to enable **Config** in your game. Set the player limits and mode
+   in **Config inspector**. On Mac the inspector also exposes serial
    setup for games that supply a link protocol.
 2. Add an action by ID. Click its player and device cell, then press a key or move an XInput stick. Right-click a
    controller cell to choose a direction or button directly. **Test input** displays the actions received from the Windows
@@ -1832,7 +1835,7 @@ Each real-time game opens the editors that fit it (Window > Editors changes that
 
 | Template | Sprites | Tiles | Data | Entities | What you can change |
 |---|---|---|---|---|---|
-| Cellar Chase (maze) | yes | yes | yes | yes | art and the cellar in `assets/levels/maze.cmlevel` |
+| Cellar Chase (maze) | yes | yes | no | no | art and the mazes in Level (`assets/levels/maze*.cmlevel`) |
 | Starfall Guard (fixed shooter) | yes | no | yes | yes | art; tuning table (lives, speeds, bombs) in Data |
 | Ember Ledges (platformer) | yes | yes | yes | no | art; tuning table (jump, gravity, speed) in Data; levels in `src/ledge_engine.h` |
 | Comet Courier (side-scrolling platformer) | yes | yes | yes | yes | art; `tuning`, `foes` and the 96-column `level` table in Data; enemy types in Entities |
