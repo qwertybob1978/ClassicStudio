@@ -56,7 +56,7 @@ public partial class MainWindow
             {
                 before = index;
             }
-            else if (RetroPlatformCatalog.FindBuiltIn(id) is SourceRetroPlatform { UsesPortableGameTemplates: true })
+            else if (RetroPlatformCatalog.FindBuiltIn(id) is SourceRetroPlatform module && (module.UsesPortableGameTemplates || module.SelfTestsEditors))
             {
                 ids.Insert(before, id);
             }
@@ -69,7 +69,7 @@ public partial class MainWindow
     internal string? SelfTestGameTests(string dataDirectory, string? shot)
     {
         foreach (var platform in WithPortableGameModules(
-            ["c64", "c64u", "mac", "dos-x86", "amiga", "apple2", "cpm-z80", "atari-st", "msx",
+            ["c64", "c64u", "mac", "dos-x86", "amiga", "cpm-z80", "atari-st", "msx",
                 "archimedes"]))
         {
             if (!EditorLayouts.Defaults(platform, ProjectKind.Game, GameProfile.Arcade).Tests) return $"{platform}: a game does not show the Tests pane.";

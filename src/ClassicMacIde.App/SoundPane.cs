@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Sound;
 
@@ -763,7 +764,9 @@ internal sealed partial class SoundPane : IEditorPane, IDisposable
         SoundUndo();
         if (_sound.ToJson() != before) { return "Sound undo did not restore the song."; }
         if (SoundGridCellCount() == 0) { return "Sound grid is empty."; }
-        foreach (var id in new[] { "c64", "amiga", "apple2", "dos-x86", "mac" })
+        var modules = RetroPlatformCatalog.BuiltInPlatforms.OfType<SourceRetroPlatform>()
+            .Where(platform => platform.PlaysImportedTunes).Select(platform => platform.Id);
+        foreach (var id in (string[])["c64", "amiga", .. modules, "dos-x86", "mac"])
         {
             _host.ApplyPlatformForSmoke(id);
             ApplyImportedSound(SoundDefaultTunes.ForPlatform(id), keepEffects: true);

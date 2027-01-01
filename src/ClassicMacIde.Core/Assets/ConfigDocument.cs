@@ -129,7 +129,7 @@ public sealed class ConfigDocument
             Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.JoystickBindings == true ||
             PlatformFamily.Base(platformId) is "dos-x86" or "amiga" or "c64" or "c128" or "msx" or "zx-spectrum" or "atari-st",
         "mouse" => platformId is "dos-x86" or "amiga",
-        "paddle" => platformId == "apple2",
+        "paddle" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.Paddle == true,
         _ => false,
     };
 
@@ -239,9 +239,15 @@ public sealed class ConfigDocument
         _ => false,
     };
 
+    private static IReadOnlyList<string> PortabilityTargets() => Platforms.Source.SourceRetroPlatform.IncludeModuleEntries<string>(
+        ["mac", "dos-x86", "amiga", "c64", "cpm-z80", "atari-st", "msx", "archimedes"],
+        Platforms.Source.SourceRetroPlatform.RegisteredEntries(platform => platform.AssetOptions.PortabilityListedBefore is { } before
+            ? ((string Value, string? Before)?)(platform.Id, before) : null),
+        id => id);
+
     public IReadOnlyList<string> PortabilityWarnings(string selectedTarget) =>
         Bindings.Select(b => b.Device).Where(d => d != "keyboard").Distinct(StringComparer.Ordinal)
-            .Select(d => (Device: d, Targets: new[] { "mac", "dos-x86", "amiga", "c64", "apple2", "cpm-z80", "atari-st", "msx", "archimedes" }
+            .Select(d => (Device: d, Targets: PortabilityTargets()
                 .Where(p => p != selectedTarget && !SupportsDevice(p, d)).ToArray()))
             .Where(item => item.Targets.Length > 0)
             .Select(item => $"{item.Device} is unavailable on {string.Join(", ", item.Targets)}.").ToArray();

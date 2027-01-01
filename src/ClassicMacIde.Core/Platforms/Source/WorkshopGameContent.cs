@@ -251,7 +251,7 @@ internal static class WorkshopGameContent
         var input = SourceRetroPlatform.Find(platform)?.AssetOptions.WorkshopInput;
         var extraFighterButtons = input?.ExtraFighterButtons == true;
         var bindNonFighterController = input?.BindNonFighterController == true;
-        var device = platform == "apple2" ? "paddle" : "joystick1";
+        var device = SourceRetroPlatform.Find(platform)?.AssetOptions.Paddle == true ? "paddle" : "joystick1";
         if (extraFighterButtons && fighting)
         {
             cfg.Bindings.Add(new() { Device = device, Action = "kick", Button = 2 });

@@ -3,6 +3,7 @@ using System.Text.Json;
 using ClassicMacIde.Core.Basic;
 using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
@@ -63,10 +64,10 @@ internal static class Exporter
 
             if (!plan.CanBuild) throw new InvalidOperationException("missing " + string.Join("; ", plan.Missing));
             Directory.CreateDirectory(Path.Combine(work, "build"));
-            var apple = platformId == "apple2";
+            var needsSystem = (RetroPlatformCatalog.FindBuiltIn(platformId) as SourceRetroPlatform)?.DiskNeedsUserSystem == true;
             foreach (var copy in plan.Copies)
             {
-                if (apple && Path.GetFileName(copy.Source).StartsWith("ProDOS", StringComparison.OrdinalIgnoreCase))
+                if (needsSystem && Path.GetFileName(copy.Source).StartsWith("ProDOS", StringComparison.OrdinalIgnoreCase))
                 {
                     BlankProDosDisk(plan, copy.Destination);
                 }
@@ -80,12 +81,12 @@ internal static class Exporter
             foreach (var step in plan.Steps)
             {
                 // The blank disk has no system files for the plan to delete.
-                if (apple && step.Arguments.Contains("-d")) continue;
+                if (needsSystem && step.Arguments.Contains("-d")) continue;
                 Run(step);
             }
 
             foreach (var action in plan.PostSteps ?? []) action();
-            if (apple)
+            if (needsSystem)
             {
                 // AppleCommander writes a boot block; a data disk needs none.
                 var disk = File.ReadAllBytes(plan.ProgramPath);
@@ -106,7 +107,7 @@ internal static class Exporter
         }
         else
         {
-            if (ProjectDiskImage.ForPlatform(platformId) is { } medium && platformId != "apple2")
+            if (ProjectDiskImage.ForPlatform(platformId) is { } medium && (RetroPlatformCatalog.FindBuiltIn(platformId) as SourceRetroPlatform)?.DiskNeedsUserSystem != true)
             {
                 var image = ProjectDiskImage.Create(platformId, program, medium);
                 published.Add((job.Slug + medium.Extension, image.Data));

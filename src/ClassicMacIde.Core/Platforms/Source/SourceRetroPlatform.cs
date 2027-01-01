@@ -147,6 +147,38 @@ public class SourceRetroPlatform : IDesignerPlatform
 
     internal virtual DiskSupport? Disk => null;
 
+    /// <summary>Plans the build of a module that needs more than <see cref="BuildPlanner"/> is given.</summary>
+    internal virtual Func<SourceBuildPlan.BuildRequest, SourceBuildPlan.BuildActions, string>? PlanProgram => null;
+
+    internal virtual CharsetTraits? Charset => null;
+
+    internal virtual LinkSupport? Link => null;
+
+    /// <summary>Which portable games fit the hardware, for a module that does not use <see cref="PortableGame"/>.</summary>
+    internal virtual Func<string, string?, bool>? GameFit => null;
+
+    /// <summary>A text-game backend the module shares with another platform.</summary>
+    internal virtual string? SharedTextBackendFile => null;
+
+    /// <summary>Gets whether a project with only a <c>main.c</c> is a program written in C.</summary>
+    internal virtual bool HasPlainSourceProjects => false;
+
+    /// <summary>Keeps the module's place in the platforms with example games; null when it has none.</summary>
+    internal virtual string? ExampleGamesListedBefore => null;
+
+    /// <summary>Gets whether the editors shown depend on the selected hardware profile.</summary>
+    public virtual bool EditorsDependOnProfile => false;
+
+    /// <summary>Gets whether the IDE's editor self tests include the module.</summary>
+    public virtual bool SelfTestsEditors => false;
+
+    /// <summary>Gets whether the IDE's sound self test loads an imported tune for the module.</summary>
+    public virtual bool PlaysImportedTunes => false;
+
+    /// <summary>Gets whether an exported disk is a data disk that needs the user's own system.</summary>
+    public virtual bool DiskNeedsUserSystem => false;
+
+
     internal virtual ApplicationExamples? Examples => null;
 
     /// <summary>The module's VICE program, whose runner is listed before the runner it names.</summary>
@@ -159,7 +191,7 @@ public class SourceRetroPlatform : IDesignerPlatform
     public virtual (string ProfileId, string TemplateId, string File)? SmokeSample => null;
 
     /// <summary>Gets how to run the module's exported disk, or null when the general text fits.</summary>
-    public string? RunInstructions => Disk?.RunInstructions;
+    public virtual string? RunInstructions => Disk?.RunInstructions;
 
     /// <summary>Gets the prefix of the platform's screenshot file names.</summary>
     public virtual string ImagePrefix => Id;
@@ -172,11 +204,18 @@ public class SourceRetroPlatform : IDesignerPlatform
     internal static SourceRetroPlatform? ForBackend(string backend) => Registered.FirstOrDefault(platform =>
         platform.GraphicsBackendFile == backend || platform.TextBackendFile == backend);
 
+    /// <summary>The module that shares the text backend and has the hardware profile.</summary>
+    internal static SourceRetroPlatform? ForSharedBackend(string backend, string? hardwareId) => Registered.FirstOrDefault(platform =>
+        platform.SharedTextBackendFile == backend && platform.TargetProfiles.Any(profile => profile.Id == hardwareId));
+
     internal virtual IReadOnlyList<ToolDirectoryDefinition> ToolDefinitions => [];
 
     internal virtual string? ToolDefinitionsBefore => null;
 
     protected virtual void AddProgramRuntime(Dictionary<string, string> files) { }
+
+    /// <summary>Adds the runtime files one edition of a template needs.</summary>
+    protected virtual void AddEditionRuntime(Dictionary<string, string> files, string templateId, TargetProfile profile) { }
 
     protected virtual bool OffersTemplate(string templateId) => PortableGame?.Offers(templateId) ?? true;
 
@@ -376,9 +415,9 @@ public class SourceRetroPlatform : IDesignerPlatform
             templateId == GfxWinForm.TemplateId ? GfxWinForm.FormTypeName : "MainForm", null, form, null, Id);
         var gameBackend = PortableGameTemplate.IsGraphics(templateId)
             ? PortableGameTemplate.GraphicsBackend(Id)
-            : TextBackendFile ?? Id switch
+            : TextBackendFile ?? SharedTextBackendFile ?? Id switch
             {
-                "c64" or "c64u" or "apple2" => "retro_game_cc65.c",
+                "c64" or "c64u" => "retro_game_cc65.c",
                 "cpm-z80" => "retro_game_cpm.c",
                 "amiga" => "retro_game_amiga.c",
                 "atari-st" => "retro_game_atarist.c",
@@ -428,13 +467,7 @@ public class SourceRetroPlatform : IDesignerPlatform
             AddProgramRuntime(sourceFiles);
         }
 
-        if (Id == "apple2" && AppleGraphics.Is128K(profile.Id) && PortableGameTemplate.IsGraphics(templateId))
-        {
-            // The auxiliary-memory store of the 128 KB profile (retro_aux.h) ships with the game for the program to use.
-            using var aux = typeof(SourceRetroPlatform).Assembly.GetManifestResourceStream("ClassicMacIde.Games.retro_aux.h")!;
-            using var reader = new StreamReader(aux);
-            sourceFiles["retro_aux.h"] = reader.ReadToEnd();
-        }
+        AddEditionRuntime(sourceFiles, templateId, profile);
 
         if (HiResEditions.IsHiResRiscOs(profile.Id) && PortableGameTemplate.IsGraphics(templateId))
         {
@@ -638,7 +671,7 @@ public class SourceRetroPlatform : IDesignerPlatform
         }
     }
 
-    private static TargetProfile Profile(
+    internal static TargetProfile Profile(
         string id, string name, MacArchitecture architecture, int width, int height,
         DisplayColorMode color, int depth, string platformId) =>
         new(id, name, architecture, width, height, color, depth, TargetVerificationState.Candidate,
@@ -671,14 +704,7 @@ public class SourceRetroPlatform : IDesignerPlatform
         SourceTemplates.Commodore64,
         new Gfxwin.C64FormSupport());
 
-    public static SourceRetroPlatform CreateAppleII() => new(
-        DescribedRetroPlatform.CreateAppleII(),
-        [
-            Profile("apple-iie", "Apple IIe (enhanced) — Hi-Res 280 × 192", MacArchitecture.Mos6502, 280, 192, DisplayColorMode.Color, 3, "apple2"),
-            Profile(AppleGraphics.Enhanced128Id, "Apple IIe (enhanced), 128 KB + Language Card — Hi-Res 280 × 192", MacArchitecture.Mos6502, 280, 192, DisplayColorMode.Color, 3, "apple2"),
-            .. AppleGraphics.CreateTargetProfiles(),
-        ],
-        SourceTemplates.AppleII);
+    public static SourceRetroPlatform CreateAppleII() => AppleII.Create();
 
     public static SourceRetroPlatform CreateAmiga() => new(
         DescribedRetroPlatform.CreateAmiga(),

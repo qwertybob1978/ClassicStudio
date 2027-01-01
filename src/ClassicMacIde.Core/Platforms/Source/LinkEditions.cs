@@ -30,7 +30,8 @@ public static class LinkEditions
 
     /// <summary>The platforms with a serial driver in cslink_port.c.</summary>
     public static bool Supports(string platformId) =>
-        platformId is "dos-x86" or "c64" or "c64u" or "apple2" or "amiga" or "atari-st" or "mac";
+        SourceRetroPlatform.Find(platformId)?.Link is not null ||
+        platformId is "dos-x86" or "c64" or "c64u" or "amiga" or "atari-st" or "mac";
 
     public static bool Handles(string templateId) =>
         templateId.StartsWith(Prefix, StringComparison.Ordinal) && Games.ContainsKey(PortableGameTemplate.BaseId(templateId[Prefix.Length..]));
@@ -63,7 +64,7 @@ public static class LinkEditions
         var graphics = PortableGameTemplate.IsGraphics(templateId);
         if (game == FordProjectAssets.Id) return platformId == "c64" && !graphics;
         if (game == PortableGameTemplate.KilnId && !graphics) return false;
-        if (platformId == "apple2" && graphics) return false;
+        if (graphics && SourceRetroPlatform.Find(platformId)?.Link is { Graphics: false }) return false;
         return game != PortableGameTemplate.MarsId || platformId is "dos-x86" or "amiga" or "atari-st" or "mac";
     }
 

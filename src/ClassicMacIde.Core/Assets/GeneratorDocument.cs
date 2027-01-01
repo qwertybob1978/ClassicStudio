@@ -94,7 +94,7 @@ public sealed class GeneratorDocument
     public int StaticBytes() => Math.Max(1, Steps.Count) * 7 + Math.Max(1, Checks.Count) * 3 + 32;
     private static bool UsesCompactRuntime(string? platformId) =>
         Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.CompactGenerator == true ||
-        platformId is "apple2" or "cpm-z80" or "msx";
+        platformId is "cpm-z80" or "msx";
 
     public bool PrefersPreGenerated(string platformId) => UsesCompactRuntime(platformId) ||
         (GameAssetJson.IsEightBit(platformId) && Steps.Any(s => s.Op == "cellular" && s.Iterations > 4));

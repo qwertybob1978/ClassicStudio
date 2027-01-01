@@ -384,6 +384,13 @@ with the stored platform ID. Keep IDs stable for project and asset files.
    hooks of `SourceModuleHooks.cs` give shared code the module's classic art, game backends (`GraphicsBackendFile`,
    `TextBackendFile`), RetroBASIC target, code assistance traits, floppy, application examples and smoke-test
    project.
+   A module whose build needs the copies, graphics and frame-rate settings of the whole plan declares `PlanProgram`
+   instead of `BuildPlanner`. Further hooks cover its character set (`Charset`), two-machine editions (`Link`), game
+   limits (`GameFit`), a text backend shared with another platform (`SharedTextBackendFile`), runtime files of one
+   edition (`AddEditionRuntime`) and the IDE behaviour it needs (`EditorsDependOnProfile`, `SelfTestsEditors`,
+   `PlaysImportedTunes`).
+   Create editor formats on first use (a nested static class): `RetroPalette` reads the catalog, which does not
+   exist while the modules are being made.
 4. Verify the wizard, editor and toolchain paths for each hardware profile. Compare the project and build-plan
    snapshots, and lower the architecture comparison limit when the migration removes platform ID comparisons.
    Extend the architecture guard to keep the new module's platform ID out of production callers.
@@ -2323,6 +2330,13 @@ are inline assembler.
 generators (fractal, thermal erosion, terraces, island, river), resampling and the reachability check are in
 `TerrainMath`. Undo keeps whole documents. The specification's ramp, plateau, region copy, mirror, minimap, contour
 lines, material ramp editor, tile export and billboards in the 3D view are not implemented.
+
+## Apple II
+
+`Platforms/Source/AppleII.cs` is the platform module of the Apple II family (`apple2`): its wizard description and
+profiles, build planner (`cl65 -t apple2|apple2enh`, AppleCommander and the ProDOS disk), game limits, character set,
+editor, palette and sound declarations, disk, applications and previews. `AppleGraphics.cs` lists the machines and
+display modes AppleWin emulates. The AppleWin runner stays with the other runners in `Emulators/EmulatorRunners.cs`.
 
 ## Atari 8-bit, ZX Spectrum and VIC-20
 

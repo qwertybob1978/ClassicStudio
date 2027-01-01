@@ -21,7 +21,6 @@ internal static class GameSoundLibrary
         "archimedes" => "vidc",
         "dos-x86" => "pcspeaker",
         "mac" => "macsnd",
-        "apple2" => "applespk",
         "zx-spectrum" => "ay8910",
         "msx" => "msxpsg",
         _ => string.Empty,

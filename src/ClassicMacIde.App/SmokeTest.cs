@@ -305,7 +305,6 @@ internal static class SmokeTest
                 ("riscpc", "riscpc-610", "text-screen", "main.c"),
                 ("c64", "c128-native-80", "spreadsheet", "main.c"),
                 ("c64u", "c64u-elite2", "spreadsheet", "main.c"),
-                ("apple2", "apple-iie", "spreadsheet", "main.c"),
                 ("cpm-z80", "c128-cpm", "spreadsheet", "main.c"),
                 ("zx-spectrum", "zx-48k", "text-screen", "main.c"),
                 ("atari-st", "atari-st-color", "tos-program", "main.c"),

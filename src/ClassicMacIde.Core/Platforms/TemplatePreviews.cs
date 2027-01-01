@@ -16,7 +16,6 @@ public static class TemplatePreviews
         ["amiga"] = "amiga",
         ["c64"] = "c64",
         ["c64u"] = "c64", // the Ultimate runs the same VIC-II picture
-        ["apple2"] = "apple2",
         ["atari-st"] = "atari-st",
     };
 
@@ -43,7 +42,6 @@ public static class TemplatePreviews
             ["c64u"] = "apps/spreadsheet-c64.png",
             ["amiga"] = "apps/spreadsheet-amiga-1200.png",
             ["dos-x86"] = "apps/spreadsheet-dos-vga.png",
-            ["apple2"] = "apps/spreadsheet-apple2e.png",
             ["zx-spectrum"] = "apps/spreadsheet-zx-spectrum.png",
             ["atari-st"] = "apps/spreadsheet-atari-st.png",
             ["riscpc"] = "platforms/riscpc-spreadsheet.png",
@@ -81,7 +79,6 @@ public static class TemplatePreviews
         [("mars-conquest", "mac")] = "overview/mars-conquest-mac-preview.png",
         [("mars-conquest", "dos-vga")] = "overview/mars-conquest-dos-vga-preview.png",
         [("mars-conquest", "amiga")] = "overview/mars-conquest-amiga-preview.png",
-        [("mars-conquest", "apple2")] = "overview/mars-conquest-apple2-preview.png",
     };
 
     // Games whose capture is withheld because it did not show the game (see docs/games-overview.md).

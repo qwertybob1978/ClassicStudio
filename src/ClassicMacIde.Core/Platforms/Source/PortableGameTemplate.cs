@@ -180,7 +180,6 @@ internal static class PortableGameTemplate
         "amiga" => "retro_gfx_amiga.c",
         AcornComputers.ArchimedesId => "retro_gfx_riscos.c",
         "c64" when hardwareId != Petwin.C128Native.Vdc80 => "retro_gfx_c64.c",
-        "apple2" => "retro_gfx_apple2.c",
         "atari-st" => "retro_gfx_atarist.c",
         "zx-spectrum" => "retro_gfx_spectrum.c",
         "msx" => "retro_gfx_msx.c",
@@ -208,12 +207,7 @@ internal static class PortableGameTemplate
             : [];
 
     /// <summary>
-    /// False for the games whose code and tables do not fit a platform. The Apple II has about 21 KB for the program
-    /// between the Hi-Res page and HIMEM; the graphics backend alone takes 16 KB, so the three biggest games (checked
-    /// with cc65: Watershed Councils, Canyon Strike, Torchlight Crypt) are not offered on the 64 KB machines. The
-    /// enhanced IIe with 128 KB (<see cref="AppleGraphics.Enhanced128Id"/>) moves part of the backend into the
-    /// Language Card, so those three fit there. HCM needs about 3 KB more than the Hi-Res edition has left with seven
-    /// rooms, 25 topics and the computer sub-screens; the Apple II plays its text edition.
+    /// False for the games whose code and tables do not fit a platform; a module with its own limits declares them.
     /// </summary>
     internal static bool Fits(string templateId, string platformId, string? hardwareId = null)
     {
@@ -230,9 +224,10 @@ internal static class PortableGameTemplate
 
         if (ClassicComputers.Includes(platformId)) return ClassicComputers.Offers(platformId, templateId, hardwareId);
         if (SourceRetroPlatform.Find(platformId)?.PortableGame is { } game) return game.Offers(templateId);
+        if (SourceRetroPlatform.Find(platformId)?.GameFit is { } fit && !FlightGameAssets.Handles(BaseId(templateId)))
+            return fit(templateId, hardwareId);
         if (BaseId(templateId) == MarsId)
-            return IsGraphics(templateId) && PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "apple2" or "atari-st" &&
-                (platformId != "apple2" || AppleGraphics.Is128K(hardwareId));
+            return IsGraphics(templateId) && PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "atari-st";
         if (FlightGameAssets.Handles(BaseId(templateId))) return IsGraphics(templateId) && FlightGameAssets.Runs(platformId, hardwareId);
         // HCM with graphics overflows the Z80's 64 KB address space with Z88DK (checked on every MSX profile).
         if (platformId == "msx" && BaseId(templateId) == HcmId && IsGraphics(templateId)) return false;
@@ -241,22 +236,13 @@ internal static class PortableGameTemplate
         if (WorkshopGameAssets.Stem(BaseId(templateId)) is not null)
         {
             if (!IsGraphics(templateId)) return WorkshopGameAssets.IsTextGame(templateId);
-            return platformId != "cpm-z80" && (platformId != "apple2" || AppleGraphics.Is128K(hardwareId));
+            return platformId != "cpm-z80";
         }
 
-        // Three graphics games leave no memory for their variables on the 64 KB Apple II (checked with cc65); the 128 KB
-        // profile runs them.
-        if (platformId == "apple2" && !AppleGraphics.Is128K(hardwareId) && IsGraphics(templateId) &&
-            (BaseId(templateId) is ArcadeBaseId or LedgeBaseId || templateId == MazeId)) return false;
-
-        return (platformId is not ("c64" or "apple2") || BaseId(templateId) is not MetroId) && // code and tables exceed the C64 ($8800) and Apple II (128K profile) memory
+        return (platformId != "c64" || BaseId(templateId) is not MetroId) && // code and tables exceed the C64 ($8800)
         // Orbit Pinball keeps 32-bit fixed point physics and a 24 x 72 tile map: its code and tables alone are about 27 KB, so it
-        // overflows the C64 (program and tables must end below $8800) and the Apple II 128 KB layout (checked with cc65).
-        (BaseId(templateId) != PinballBaseId || platformId is not ("apple2" or "c64")) &&
-        (platformId != "apple2" || BaseId(templateId) != RaceBaseId) && // the racing game needs about 1.7 KB more than the 128 KB profile's program memory holds
-        (platformId != "apple2" ||
-        (AppleGraphics.Is128K(hardwareId) ? BaseId(templateId) is not HcmId
-            : BaseId(templateId) is not (WatershedId or CanyonBaseId or CryptBaseId or CometBaseId or PinballBaseId or HcmId or VectorArenaId or CryptDelveId or PongDuelId)));
+        // overflows the C64 (program and tables must end below $8800) (checked with cc65).
+        (BaseId(templateId) != PinballBaseId || platformId != "c64");
     }
 
     /// <summary>The embedded runtime files of the given names.</summary>
@@ -612,7 +598,6 @@ internal static class PortableGameTemplate
         "retro_gfx_amiga.c" => "amiga",
         "retro_gfx_riscos.c" => AcornComputers.ArchimedesId,
         "retro_gfx_c64.c" => "c64",
-        "retro_gfx_apple2.c" => "apple2",
         "retro_gfx_msx.c" => "msx",
         "retro_gfx_dos.c" => "dos-x86",
         "retro_gfx_atarist.c" => "atari-st",
@@ -624,8 +609,7 @@ internal static class PortableGameTemplate
     private static string TrackPlatform(string backend) => backend switch
     {
         "retro_gfx_c64.c" => "c64",
-        "retro_gfx_apple2.c" => "apple2",
-        _ => "generic",
+        _ => SourceRetroPlatform.ForBackend(backend) is { AssetOptions.TrackTarget: true } module ? module.Id : "generic",
     };
 
     private static string[] GraphicsFiles(string baseId) => baseId switch

@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.App;
@@ -143,7 +144,7 @@ public partial class MainWindow
 
         ApplyTargetProfile(profile);
         UpdateDosCompilerMenu(_platform.Id);   // the default processor follows the screen (Hercules: V20 and 8087)
-        if (_platform.Id == "apple2") ApplyPlatformEditors();
+        if (RetroPlatformCatalog.FindBuiltIn(_platform.Id) is SourceRetroPlatform { EditorsDependOnProfile: true }) ApplyPlatformEditors();
         if (!_loadingProject && e.RemovedItems.Count > 0)
         {
             MarkProjectDirty();

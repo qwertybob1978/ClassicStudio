@@ -14,7 +14,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 285;
+    private const int PlatformIdComparisons = 254;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -209,6 +209,21 @@ public class ArchitectureTests
         AssertPlatformIdStaysInModule(["src/ClassicMacIde.Core/Platforms/Source/Vic20.cs"], static expression =>
             IsPlatformId(expression, nameof(Vic20), Vic20.Id) ||
             IsPlatformId(expression, nameof(ClassicComputers), ClassicComputers.Vic20Id, nameof(ClassicComputers.Vic20Id)));
+    }
+
+    [Fact]
+    public void TheAppleIIIdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Source/AppleII.cs",
+            "src/ClassicMacIde.Core/Platforms/Source/AppleGraphics.cs",
+        ], static expression => IsPlatformId(expression, nameof(AppleII), AppleII.Id),
+            // AppleWin declares which platform it serves so the runner registry can match profiles.
+            static (path, expression) =>
+                path == "src/ClassicMacIde.Core/Platforms/Emulators/EmulatorRunners.cs" &&
+                expression is MemberAccessExpressionSyntax &&
+                expression.Parent is ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax { Identifier.ValueText: "PlatformId" } });
     }
 
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>

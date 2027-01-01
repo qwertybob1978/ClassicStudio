@@ -29,16 +29,7 @@ public static class SourceTemplates
             ["UPPER_PROJECT_NAME"] = projectName.ToUpperInvariant(),
         });
 
-    public static string AppleII(string templateId, string projectName) => templateId == "hires-game"
-        ? SourceTemplate.Render("apple2_hires_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["PROJECT_NAME"] = projectName,
-        })
-        : SourceTemplate.Render("apple2_text_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["PROJECT_NAME"] = projectName,
-            ["UPPER_PROJECT_NAME"] = projectName.ToUpperInvariant(),
-        });
+    public static string AppleII(string templateId, string projectName) => global::ClassicMacIde.Core.Platforms.Source.AppleII.Main(templateId, projectName);
 
     public static string Amiga(string templateId, string projectName) => templateId == "game-loop"
         ? SourceTemplate.Render("amiga_game_main.c", new Dictionary<string, string>(StringComparer.Ordinal)

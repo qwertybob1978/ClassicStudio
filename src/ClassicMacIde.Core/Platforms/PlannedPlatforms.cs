@@ -186,40 +186,7 @@ public sealed class DescribedRetroPlatform : IRetroPlatform
         [RetroEditorIds.Palette, RetroEditorIds.Sprite, RetroEditorIds.Tile, RetroEditorIds.Level, RetroEditorIds.Map, RetroEditorIds.TextGameGraph]);
 
     /// <summary>Apple II family: the enhanced Apple IIe under ProDOS.</summary>
-    public static DescribedRetroPlatform CreateAppleII() => new(
-        "apple2",
-        "Apple II / IIe",
-        "Text-mode tools and Hi-Res games for the Apple II family under ProDOS, built with cc65.",
-        [
-            new RetroPlatformVersion("prodos-2.4", "ProDOS 2.4", [
-                new RetroHardwareSpec(
-                    "apple-iie", "Apple IIe (enhanced)", "WDC 65C02 1.02 MHz", 128,
-                    "Hi-Res 280x192, 6 fixed colors, 80-column text",
-                    new GraphicsProfile(280, 192, 3, PaletteModel.Fixed),
-                    CanBuildAndRun: true,
-                    Notes: "Builds with cc65, makes a ProDOS disk with AppleCommander and runs in AppleWin."),
-                new RetroHardwareSpec(
-                    Source.AppleGraphics.Enhanced128Id, "Apple IIe (enhanced), 128 KB + Language Card", "WDC 65C02 1.02 MHz", 128,
-                    "Hi-Res 280x192, 6 fixed colors; Language Card code, auxiliary-memory data",
-                    new GraphicsProfile(280, 192, 3, PaletteModel.Fixed),
-                    CanBuildAndRun: true,
-                    Notes: "Links the 65C02 cc65 target with a custom configuration: part of the program runs from Language Card bank 2 (GAME.LCX on the disk) " +
-                           "and the auxiliary 64 KB is a data store, so Canyon Strike, Torchlight Crypt and graphical Watershed Councils fit. Runs in AppleWin."),
-            ]),
-            .. Source.AppleGraphics.CreateVersions(Source.AppleGraphics.CreateTargetProfiles()),
-        ],
-        [
-            new RetroProjectTemplate("text-app", "Text application", "An 80-column text program.", RetroSoftwareType.Desktop),
-            new RetroProjectTemplate("hires-game", "Hi-Res game", "A Hi-Res page-flipping game loop.", RetroSoftwareType.Game),
-            new RetroProjectTemplate("portable-puzzle", "Switchboard puzzle", "A turn-based grid puzzle with portable C rules and a cc65 text backend.", RetroSoftwareType.Game),
-            Source.PortableGameTemplate.Harbor,
-            Source.PortableGameTemplate.Watershed,
-            Source.PortableGameTemplate.Touchline,
-            Source.PortableGameTemplate.Depot,
-            Source.PortableGameTemplate.Hcm,
-            .. Source.PortableGameTemplate.TableGames,
-        ],
-        [RetroEditorIds.Palette, RetroEditorIds.Tile, RetroEditorIds.Map, RetroEditorIds.TextGameGraph]);
+    public static DescribedRetroPlatform CreateAppleII() => Source.AppleII.Describe();
 
     /// <summary>CP/M on the Z80, as in the Commodore 128's Z80 mode (CP/M 3); built with Z88DK.</summary>
     public static DescribedRetroPlatform CreateCpmZ80() => new(

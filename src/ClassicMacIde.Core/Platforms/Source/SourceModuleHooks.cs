@@ -22,7 +22,16 @@ internal sealed record BasicTargetSupport(
     bool WindowTemplate = true, Func<string?, string?>? Unsupported = null);
 
 /// <summary>What the code assistance knows about the module's compiler.</summary>
-internal sealed record CodeAssistTraits(bool Cc65 = false, bool Petwin = false);
+internal sealed record CodeAssistTraits(bool Cc65 = false, bool Petwin = false, bool Poke = false);
+
+/// <summary>
+/// The character set of a module whose glyphs are not the Commodore ones: its default range and cell width, the bytes
+/// its hardware expects and the comment the export describes them with.
+/// </summary>
+internal sealed record CharsetTraits(int First, int Count, int CellWidth, Func<byte[], byte[]> Encode, string CComment);
+
+/// <summary>A module with a serial driver for the two-machine editions of the games.</summary>
+internal sealed record LinkSupport(bool Graphics = true);
 
 /// <summary>The floppy a module's built program is put on.</summary>
 internal sealed record DiskSupport(

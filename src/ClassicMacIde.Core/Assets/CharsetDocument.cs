@@ -15,12 +15,14 @@ public enum CharsetMode
 /// <summary>Which platforms have an editable character set, and each one's character cell facts.</summary>
 public static class CharsetPlatforms
 {
-    public static bool Supports(string platformId) => PlatformFamily.Base(platformId) is "c64" or "c128" or "apple2" or "amiga" or "dos-x86" or "sorcerer";
+    public static bool Supports(string platformId) =>
+        Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Charset is not null ||
+        PlatformFamily.Base(platformId) is "c64" or "c128" or "amiga" or "dos-x86" or "sorcerer";
 
     /// <summary>First character code and number of characters the platform's charset covers by default.</summary>
     public static (int First, int Count) DefaultRange(string platformId) => platformId switch
     {
-        "apple2" => (0, 128),
+        _ when Platforms.Source.SourceRetroPlatform.Find(platformId)?.Charset is { } charset => (charset.First, charset.Count),
         "amiga" => (32, 224),
         "dos-x86" => (0, 128),
         "sorcerer" => (192, 64), // the codes the monitor leaves to the program
@@ -28,7 +30,7 @@ public static class CharsetPlatforms
     };
 
     /// <summary>Visible pixel columns of a cell (the Apple II hi-res cell is 7 pixels wide).</summary>
-    public static int CellWidth(string platformId) => platformId == "apple2" ? 7 : 8;
+    public static int CellWidth(string platformId) => Platforms.Source.SourceRetroPlatform.Find(platformId)?.Charset?.CellWidth ?? 8;
 
     public static bool SupportsMulticolor(string platformId) => PlatformFamily.Base(platformId) is "c64" or "c128";
 }
@@ -192,19 +194,8 @@ public sealed class CharsetDocument
     {
         var problems = Validate();
         if (problems.Count > 0) throw new InvalidOperationException(problems[0]);
-        if (Platform != "apple2") return (byte[])Data.Clone();
-
-        // Apple II hi-res shapes: pixel 0 is bit 0 and bit 7 only selects the colour group, so we keep it clear.
-        var output = new byte[Data.Length];
-        for (var i = 0; i < Data.Length; i++)
-        {
-            var row = Data[i] >> 1;
-            var reversed = 0;
-            for (var bit = 0; bit < 7; bit++) reversed |= ((row >> (6 - bit)) & 1) << bit;
-            output[i] = (byte)reversed;
-        }
-
-        return output;
+        return Platforms.Source.SourceRetroPlatform.Find(Platform)?.Charset is { } charset
+            ? charset.Encode(Data) : (byte[])Data.Clone();
     }
 
     public string ToC()
@@ -219,7 +210,7 @@ public sealed class CharsetDocument
         text.AppendLine($"#define {prefix}_MULTICOLOR {(Mode == CharsetMode.Multicolor ? 1 : 0)}");
         text.AppendLine(Platform switch
         {
-            "apple2" => "/* eight bytes per glyph, seven pixels each, leftmost pixel in bit 0 (Apple II hi-res shape order) */",
+            _ when Platforms.Source.SourceRetroPlatform.Find(Platform)?.Charset is { } charset => charset.CComment,
             "amiga" => "/* eight bytes per glyph, leftmost pixel in bit 7 (one bitplane font strip) */",
             "dos-x86" => "/* eight bytes per glyph, leftmost pixel in bit 7 (Hercules graphics) */",
             "sorcerer" => "/* eight bytes per glyph, leftmost pixel in bit 7; copied to the character RAM from FC00h */",

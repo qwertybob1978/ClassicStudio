@@ -28,7 +28,7 @@ public static class WordProcessorTemplate
 
     /// <summary>The platforms that have the example.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "zx-spectrum", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
+        ["mac", "dos-x86", "amiga", "c64", "c64u", "cpm-z80", "zx-spectrum", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
         SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore)),
         id => id);
 
@@ -91,8 +91,6 @@ public static class WordProcessorTemplate
         "c64" => "A petwin PETSCII word processor: menu bar, toolbar buttons, colour styles and a status line. " +
                  "The 80-column C128 profile shows a wider page and more statistics.",
         "zx-spectrum" => "A 32-column word processor for the ZX Spectrum: word wrap, mark, copy and paste, find and replace, styles, alignment and word count; documents are saved to tape.",
-        "apple2" => "An 80-column word processor for the enhanced IIe: MouseText menu bar and toolbar, dropdown menus and " +
-                    "Open-Apple shortcuts.",
         Msx.Id => "A WordStar-style word processor on the 40-column MSX screen, saving to the MSX-DOS disk.",
         RetroMachines.OsborneId => "A WordStar-style word processor on the 52-column Osborne 1 screen, saving to the CP/M disk.",
         _ => "A WordStar-style word processor for the CP/M terminal: menu bar, toolbar line, ruler, block commands and " +
@@ -173,12 +171,6 @@ public static class WordProcessorTemplate
                     break;
                 }
 
-            case "apple2":
-                files["main.c"] = Read("wp_apple2_main.c");
-                // The ProDOS open() of cc65 needs a 1 KB page-aligned buffer from the heap; with the 8000 byte buffer nothing
-                // was left below HIMEM and Save and Open failed with ENOMEM, so the document holds 6000 bytes.
-                files["wp_config.h"] = Config("#define WP_CAPACITY 6000");
-                break;
             case "cpm-z80":
                 files["main.c"] = Read("wp_cpm_main.c");
                 files["wp_config.h"] = Config("#define WP_CAPACITY 10000\r\n/* The Commodore 128 CP/M console is an ADM-31; remove this line for an ANSI/VT100 terminal. */\r\n#define WP_TERM_ADM31");
@@ -270,7 +262,6 @@ public static class WordProcessorTemplate
         "amiga" => "amiga-1200",
         "atari-st" => AtariSt.StColor,
         "c64" => "c64-pal",
-        "apple2" => "apple-iie",
         "zx-spectrum" => ClassicComputers.Spectrum48,
         Msx.Id => Msx.Msx2Disk,
         RetroMachines.OsborneId => RetroMachines.OsborneSingle,
@@ -315,7 +306,7 @@ public static class WordProcessorTemplate
             : "") +
         "#endif\r\n";
 
-    private static string Read(string fileName)
+    internal static string Read(string fileName)
     {
         var assembly = typeof(WordProcessorTemplate).Assembly;
         using var stream = assembly.GetManifestResourceStream("ClassicMacIde.Apps." + fileName)

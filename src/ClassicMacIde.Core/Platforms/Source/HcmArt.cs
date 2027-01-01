@@ -37,7 +37,8 @@ internal static class HcmArt
             case "retro_gfx_mac.c":
                 return Mono(master, sources, names, 128, 72, "mac", "mac");
             case "retro_gfx_apple2.c":
-                return Mono(master, sources, names, 64, 40, "apple2", "apple2");
+                var small = SourceRetroPlatform.ForBackend(backend)!.Id;
+                return Mono(master, sources, names, 64, 40, small, small);
             case "retro_gfx_c64.c":
                 return C64(master, sources, names);
             case "retro_gfx_amiga.c":

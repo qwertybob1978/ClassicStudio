@@ -13,7 +13,8 @@ public static class SoundEditorAvailability
         var baseId = PlatformFamily.Base(platformId);
         if (PlatformAudio.Find(baseId) is { } sound)
         {
-            return sound.ExportsGameSound ? [SoundExportFormat.GameSound] : [];
+            return sound.ExportFormats is { } formats ? [.. formats.Select(Enum.Parse<SoundExportFormat>)]
+                : sound.ExportsGameSound ? [SoundExportFormat.GameSound] : [];
         }
 
         return LegacyFormats(baseId);
@@ -24,7 +25,6 @@ public static class SoundEditorAvailability
         "c64" => [SoundExportFormat.Sid, SoundExportFormat.SidPlayer, SoundExportFormat.GameSound],
         "amiga" => [SoundExportFormat.Paula, SoundExportFormat.GameSound],
         "zx-spectrum" => [SoundExportFormat.GameSound],
-        "apple2" => [SoundExportFormat.AppleSpeaker, SoundExportFormat.Psg, SoundExportFormat.GameSound],
         "msx" => [SoundExportFormat.Psg, SoundExportFormat.GameSound],
         // MS-DOS Panels: the songs its Tracker and Tune Deck play.
         "dos-x86" or "dos-desktop" => [SoundExportFormat.PcSpeaker, SoundExportFormat.AdLib, SoundExportFormat.OplStream, SoundExportFormat.GameSound],

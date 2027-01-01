@@ -80,7 +80,7 @@ public sealed record Cc65Toolchain(string Home)
     {
         "c64" or "c64u" => "c64",
         "c128" => "c128",
-        "apple2" => enhanced ? "apple2enh" : "apple2",
+        Source.AppleII.Cc65TargetName => enhanced ? "apple2enh" : Source.AppleII.Cc65TargetName,
         _ => throw new ArgumentException($"cc65 has no target for platform '{platformId}'.", nameof(platformId)),
     };
 
@@ -107,10 +107,10 @@ public sealed record Cc65Toolchain(string Home)
         // The Apple II graphics backend owns Hi-Res page 1 ($2000-$3FFF), so the program must link above it.
         // The graphical games also run with a 768-byte C stack instead of 2 KB: the memory below HIMEM ($9600, BASIC.SYSTEM
         // sits above) is the limit, and the games are shallow (no recursion).
-        IReadOnlyList<string> origin = graphics && target == "apple2"
+        IReadOnlyList<string> origin = graphics && target == Source.AppleII.Cc65TargetName
             ? ["--start-addr", "0x4000", "-Wl", "-D,__STACKSIZE__=0x0300"]
             : [];
-        if ((target is "apple2" or "apple2enh") && sources.Any(source => Path.GetFileName(source) == "ss_term_cc65.c"))
+        if ((target is Source.AppleII.Cc65TargetName or "apple2enh") && sources.Any(source => Path.GetFileName(source) == "ss_term_cc65.c"))
         {
             // The spreadsheet wants the 80-column card of the enhanced IIe and a small C stack to fit below HIMEM.
             target = "apple2enh";

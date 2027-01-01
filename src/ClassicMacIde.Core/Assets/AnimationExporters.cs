@@ -7,7 +7,7 @@ namespace ClassicMacIde.Core.Assets;
 /// <summary>Where the animation editor is offered and which tick rate each platform exports by default.</summary>
 public static class AnimationEditorAvailability
 {
-    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "c64", "apple2", "zx-spectrum", "atari-st", "msx", "archimedes"];
+    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "c64", "zx-spectrum", "atari-st", "msx", "archimedes"];
 
     public static bool IsAvailable(string platformId) => SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.Animation == true ||
         Platforms.Contains(PlatformFamily.Base(platformId));
@@ -18,7 +18,7 @@ public static class AnimationEditorAvailability
 
 /// <summary>
 /// Compact C89 tables for an animation character: boxes, attacks, frames, states, transitions and a move list.
-/// 8-bit targets (c64, apple2) use signed/unsigned char for coordinates and durations and reject values that do not fit.
+/// 8-bit targets use signed/unsigned char for coordinates and durations and reject values that do not fit.
 /// </summary>
 public static class AnimationExporters
 {
@@ -36,7 +36,7 @@ public static class AnimationExporters
 
         set.Validate();
         var eight = SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.ByteSizedAssets == true ||
-            PlatformFamily.Base(platformId) is "c64" or "apple2" or "msx" or "zx-spectrum";
+            PlatformFamily.Base(platformId) is "c64" or "msx" or "zx-spectrum";
         var prefix = Ident(character.Name).ToLowerInvariant();
         var upper = prefix.ToUpperInvariant();
 

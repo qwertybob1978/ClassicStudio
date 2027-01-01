@@ -41,8 +41,6 @@ internal static class Pages
         "c64" or "c64u" or "pet" or "plus4" => files.Any(f => f.EndsWith(".crt"))
             ? "Attach the `.crt` cartridge, or `LOAD\"*\",8,1` from the `.d64` and `RUN`."
             : "`LOAD\"*\",8,1` from the `.d64` and `RUN`, or start the `.prg` in an emulator.",
-        "apple2" => "The `.po` is a ProDOS data disk without ProDOS (Apple's system is not redistributed). Boot your own ProDOS with BASIC.SYSTEM, " +
-                    "copy these files to it (or use it from drive 2) and start the program with `-NAME`, or `BRUN` it.",
         "cpm-z80" => "Boot your own C128 CP/M system disk, put the `.d81` in the second drive (or the same drive after boot) and type the program's name.",
         "osborne1" => "The disk has no CP/M system tracks. Boot your own CP/M disk in drive A, put this disk in drive B and type `B:` and the program's name.",
         "msx" => "Load the `.rom` as a cartridge in an MSX emulator or flash cartridge.",

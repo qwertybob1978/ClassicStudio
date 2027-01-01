@@ -76,7 +76,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         "dos-x86" or "dos-desktop" => Dos,
         "amiga" or "amiga-desktop" => Amiga,
         "c64" or "c64u" or "pet" or "plus4" => Commodore,
-        "apple2" => Apple,
         "cpm-z80" => Cpm,
         "osborne1" => Osborne,
         "bbc" => Bbc,
@@ -117,7 +116,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
             "amiga" => Path.Combine(output, name),
             "amiga-desktop" => Path.Combine(output, name + ".adf"),
             "c64" or "c64u" or "pet" or "plus4" => Path.Combine(output, name + ".prg"),
-            "apple2" => Path.Combine(output, name + ".po"),
             "bbc" => Path.Combine(output, name + ".bin"),
             // The build writes the complete bootable disk.
             "trs80" => Path.Combine(output, name + ".jv3"),

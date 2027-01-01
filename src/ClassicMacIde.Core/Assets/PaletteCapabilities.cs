@@ -42,7 +42,6 @@ public sealed record PaletteCapabilities(
     public static IReadOnlyList<PaletteCapabilities> All { get; } = SourceRetroPlatform.IncludeModuleEntries<PaletteCapabilities>(
     [
         new("c64", "C64 VIC-II", PaletteKind.Fixed, 8, 16, 16, false, "Fixed 16 colours."),
-        new("apple2", "Apple II", PaletteKind.Fixed, 8, 16, 16, false, "Fixed colours (Hi-Res 6 + black/white, Lo-Res/Double Hi-Res 16)."),
         new("vidc", "Acorn VIDC", PaletteKind.Fixed, 8, 16, 16, false, "The games draw with 16 logical colours, shown as the nearest colours of the VIDC default 256-colour palette."),
         new("msx", "MSX1 / MSX2", PaletteKind.Fixed, 3, 16, 16, false, "The runtime uses the fixed TMS9918A colours (MSX1) or its own 16-colour screen 5 palette (MSX2)."),
         new("mda", "MDA", PaletteKind.None, 1, 2, 2, false, "Monochrome text, no colour."),
@@ -80,7 +79,6 @@ public sealed record PaletteCapabilities(
         var defaultMode = baseId switch
         {
             "c64" or "c128" => "c64",
-            "apple2" => "apple2",
             "amiga" => "amiga-ocs",
             "atari-st" => "atari-st",
             "archimedes" => "vidc",

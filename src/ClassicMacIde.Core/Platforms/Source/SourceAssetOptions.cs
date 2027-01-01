@@ -12,6 +12,21 @@ internal sealed record SourceAssetOptions(
     WorkshopInputOptions? WorkshopInput = null,
     (int Columns, int Rows)? FloodplainMapLimit = null)
 {
+    /// <summary>The Options editor binds paddles, and the generated games read them.</summary>
+    public bool Paddle { get; init; }
+
+    /// <summary>The Track editor names the module in the header of a race track, so it gets the module's limits.</summary>
+    public bool TrackTarget { get; init; }
+
+    /// <summary>The hardware profiles the Mesh editor serves, when not every one of them.</summary>
+    public Func<string?, bool>? MeshHardware { get; init; }
+
+    /// <summary>The bytes of one row of a tile of the given width.</summary>
+    public Func<int, int>? TileRowBytes { get; init; }
+
+    /// <summary>Keeps the module's place in the platforms the Options editor warns about; null leaves it out.</summary>
+    public string? PortabilityListedBefore { get; init; }
+
     internal static SourceAssetOptions Default { get; } = new();
 }
 

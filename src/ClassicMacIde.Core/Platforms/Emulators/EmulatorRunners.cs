@@ -547,7 +547,7 @@ public sealed class AppleWinRunner : IEmulatorRunner
 
     public string DisplayName => "AppleWin";
 
-    public string PlatformId => "apple2";
+    public string PlatformId => Source.AppleII.Id;
 
     public string? Locate(string repositoryRoot, Func<string, string?>? environment = null)
     {

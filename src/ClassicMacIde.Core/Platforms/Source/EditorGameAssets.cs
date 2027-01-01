@@ -38,7 +38,7 @@ internal static class EditorGameAssets
                 var config = ConfigDocument.Sample(platform);
                 config.Bindings.Add(new() { Player = 2, Action = "up", Key = "I" });
                 config.Bindings.Add(new() { Player = 2, Action = "down", Key = "K" });
-                if (platform == "apple2")
+                if (SourceRetroPlatform.Find(platform)?.AssetOptions.Paddle == true)
                 {
                     config.Bindings.Add(new() { Player = 1, Action = "up", Device = "paddle", Button = 5 });
                     config.Bindings.Add(new() { Player = 1, Action = "down", Device = "paddle", Button = 6 });

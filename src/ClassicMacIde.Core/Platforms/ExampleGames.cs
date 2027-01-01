@@ -49,7 +49,11 @@ public static class ExampleGames
         ?? platform.TargetProfiles[0];
 
     /// <summary>Platforms that can create the example (those with a game backend).</summary>
-    public static IReadOnlyList<string> PlatformIds { get; } = ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "atari-st", "archimedes", "riscpc"];
+    public static IReadOnlyList<string> PlatformIds { get; } = Source.SourceRetroPlatform.IncludeModuleEntries<string>(
+        ["mac", "dos-x86", "amiga", "c64", "c64u", "cpm-z80", "atari-st", "archimedes", "riscpc"],
+        Source.SourceRetroPlatform.RegisteredEntries(platform => platform.ExampleGamesListedBefore is { } before
+            ? ((string Value, string? Before)?)(platform.Id, before) : null),
+        id => id);
 
     /// <summary>Creates the example as a workspace in <paramref name="directory"/> and returns the project file path.</summary>
     public static string Create(string platformId, string templateId, string directory, string? profileId = null)
