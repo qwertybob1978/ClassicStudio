@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Common;
 
 namespace ClassicMacIde.App;
 
@@ -60,6 +61,12 @@ internal interface IEditorHost
 
     /// <summary>Shows the pane's window, turning the editor on when the project hides it; false when there is none.</summary>
     bool ShowWindow(string paneId);
+
+    /// <summary>The colours of the project's palette.</summary>
+    IReadOnlyList<ClassicMacRgbColor> PaletteColors { get; }
+
+    /// <summary>Asks for one line of text; null when cancelled.</summary>
+    string? Prompt(string title, string label, string value);
 
     /// <summary>The window that owns the dialogs an editor opens.</summary>
     Window Window { get; }

@@ -68,7 +68,6 @@ public partial class MainWindow
         var key = ProjectFolder + "|" + AssetPlatformId;
         if (_assetEditorProject == key) return;
         _assetEditorProject = key;
-        if (_meshTab is not null) LoadMesh(MeshDocument.Sample(), null);
         if (_generatorTab is not null) LoadGenerator(GeneratorDocument.Sample(), null);
         RefreshMarsEditorProject();
     }

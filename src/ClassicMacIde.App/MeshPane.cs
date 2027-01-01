@@ -11,31 +11,34 @@ using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
 
-public partial class MainWindow
+/// <summary>The Mesh editor: vertices, edges, faces and scene instances of a wireframe or filled model, and its C export.</summary>
+internal sealed class MeshPane : IEditorPane
 {
+    private readonly IEditorHost _host;
     private MeshDocument _mesh = MeshDocument.Sample();
-    private TabItem? _meshTab;
     private string? _meshPath;
-    private MeshEditorCanvas _meshCanvas = null!;
-    private TextBlock _meshStatus = null!;
-    private TextBlock _meshLines = null!;
-    private StackPanel _meshInspector = null!;
-    private DataGrid _meshVertices = null!, _meshEdges = null!, _meshFaces = null!, _meshScene = null!;
+    private string? _sampleProject;
+    private readonly MeshEditorCanvas _meshCanvas;
+    private readonly TextBlock _meshStatus;
+    private readonly TextBlock _meshLines;
+    private readonly StackPanel _meshInspector;
+    private readonly DataGrid _meshVertices, _meshEdges, _meshFaces, _meshScene;
     private readonly List<int> _meshSelection = [];
     private readonly List<string> _meshHistory = [];
     private int _meshHistoryIndex;
     private readonly Dictionary<string, MeshDocument> _meshParts = new(StringComparer.Ordinal);
     private string _meshBoundName = "";
-    private ComboBox _meshColor = null!;
+    private readonly ComboBox _meshColor;
 
-    private void InitializeMeshEditor()
+    public MeshPane(IEditorHost host)
     {
+        _host = host;
         _meshCanvas = new() { Selected = _meshSelection };
         _meshStatus = GameStatus();
         _meshLines = GameStatus();
         _meshCanvas.LineCount = lines =>
         {
-            var budget = MeshDocument.RecommendedLines(AssetPlatformId);
+            var budget = MeshDocument.RecommendedLines(_host.AssetPlatformId);
             var text = $"{lines}/{budget} lines/frame" + (lines > budget ? " · over recommended budget" : "");
             if (_meshLines.Text != text) _meshLines.Text = text;
         };
@@ -63,13 +66,13 @@ public partial class MainWindow
         render.SelectionChanged += (_, _) => { _meshCanvas.Mode = (MeshRenderMode)render.SelectedItem; _meshCanvas.InvalidateVisual(); };
         _meshColor = new ComboBox { ItemsSource = Enumerable.Range(0, 16), SelectedIndex = 1, Margin = new Thickness(2), ToolTip = "Palette colour for new edges and faces" };
 
-        _meshTab = new TabItem
+        Tab = new TabItem
         {
             Header = "Mesh",
             Visibility = Visibility.Collapsed,
             Content = AssetEditorLayout(_meshCanvas, _meshStatus,
                 GameButton("New", (_, _) => LoadMesh(MeshDocument.Sample(), null)),
-                GameButton("Load", (_, _) => AssetEditorAction(_meshStatus, () => { if (PickAsset("Mesh documents", MeshDocument.FileExtension) is { } p) OpenMesh(p); })),
+                GameButton("Load", (_, _) => AssetEditorAction(_meshStatus, () => { if (AssetEditorKit.PickAsset(_host, "Mesh documents", MeshDocument.FileExtension) is { } p) Open(p); })),
                 GameButton("Save", (_, _) => AssetEditorAction(_meshStatus, SaveMesh)),
                 GameButton("Export C", (_, _) => AssetEditorAction(_meshStatus, ExportMesh)),
                 GameButton("Import OBJ", (_, _) => AssetEditorAction(_meshStatus, ImportMesh)),
@@ -84,7 +87,6 @@ public partial class MainWindow
                 GameButton("Rotate Y", (_, _) => RotateMesh()),
                 _meshLines),
         };
-        WorkspaceTabs.Items.Add(_meshTab);
         _meshInspector = AssetPane();
         AssetField(_meshInspector, "Name", nameof(MeshDocument.Name), MeshChanged);
         AssetField(_meshInspector, "Field of view", "Camera.Fov", MeshChanged, "30–150 degrees");
@@ -129,7 +131,7 @@ public partial class MainWindow
             _meshSelection.Add(_meshVertices.SelectedIndex);
             _meshCanvas.InvalidateVisual();
         };
-        RegisterAssetPane(DockIds.MeshInspector, _meshInspector);
+        _host.RegisterTool(DockIds.MeshInspector, _meshInspector);
 
         var parts = AssetPane();
         var sides = new TextBox { Text = "8", Width = 45, HorizontalAlignment = HorizontalAlignment.Left, ToolTip = "Cylinder or asteroid sides, 3–32" };
@@ -137,23 +139,40 @@ public partial class MainWindow
         foreach (var part in new[] { "cube", "pyramid", "prism", "cylinder", "ship", "tank", "asteroid" })
             parts.Children.Add(GameButton(CultureInfo.InvariantCulture.TextInfo.ToTitleCase(part), (_, _) =>
                 AddMeshPart(MeshDocument.Primitive(part, int.TryParse(sides.Text, out var n) ? n : 8))));
-        RegisterAssetPane(DockIds.MeshParts, parts);
+        _host.RegisterTool(DockIds.MeshParts, parts);
         LoadMesh(_mesh, null);
     }
 
-    private void OpenMesh(string path)
+    public string Id => EditorIds.Mesh;
+
+    public IReadOnlyList<string> Extensions { get; } = [MeshDocument.FileExtension];
+
+    public TabItem Tab { get; }
+
+    public bool Shows(EditorLayout layout) => layout.Mesh;
+
+    /// <summary>Another project or machine starts from the sample model.</summary>
+    public void LayoutApplied(EditorLayout layout)
     {
-        var mesh = MeshDocument.FromJson(ReadWorkspaceAsset(path, EditorIds.Mesh));
-        if (!_readingWorkspace && !ShowIdeWindow(EditorIds.Mesh)) return;
+        var key = _host.ProjectFolder + "|" + _host.AssetPlatformId;
+        if (_sampleProject == key) return;
+        _sampleProject = key;
+        LoadMesh(MeshDocument.Sample(), null);
+    }
+
+    public void Open(string path)
+    {
+        var mesh = MeshDocument.FromJson(_host.ReadAsset(path, Id));
+        if (!_host.ReadingWorkspace && !_host.ShowWindow(Id)) return;
         LoadMesh(mesh, path);
-        TrackWorkspaceAsset(path, EditorIds.Mesh, () => _mesh.ToJson());
+        _host.TrackAsset(path, Id, () => _mesh.ToJson());
     }
 
     private void LoadMesh(MeshDocument mesh, string? path)
     {
         _meshPath = path;
         _meshParts.Clear();
-        foreach (var file in EditorAssetFiles(MeshDocument.FileExtension))
+        foreach (var file in AssetEditorKit.Files(_host, MeshDocument.FileExtension))
         {
             if (string.Equals(file, path, StringComparison.OrdinalIgnoreCase)) continue;
             try { var item = MeshDocument.Load(file); _meshParts.TryAdd(item.Name, item); }
@@ -182,13 +201,13 @@ public partial class MainWindow
         _meshEdges.ItemsSource = _mesh.Edges.Select(e => new MeshEdgeRow { A = e.A, B = e.B, Color = e.Color }).ToArray();
         _meshFaces.ItemsSource = _mesh.Faces.Select(f => new MeshFaceRow(f)).ToArray();
         _meshScene.ItemsSource = _mesh.Scene.ToArray();
-        _meshCanvas.Colors = _paletteColors.Count >= 16 ? _paletteColors : RetroPalette.Commodore64.Colors;
-        _meshCanvas.Reduced = MeshDocument.VertexLimit(AssetPlatformId) == 64;
+        _meshCanvas.Colors = _host.PaletteColors.Count >= 16 ? _host.PaletteColors : RetroPalette.Commodore64.Colors;
+        _meshCanvas.Reduced = MeshDocument.VertexLimit(_host.AssetPlatformId) == 64;
         _meshCanvas.InvalidateVisual();
-        var errors = _mesh.Validate(AssetPlatformId, AssetHardwareId, _meshParts.Keys);
+        var errors = _mesh.Validate(_host.AssetPlatformId, _host.HardwareId, _meshParts.Keys);
         var warning = _mesh.Warnings().FirstOrDefault();
         _meshStatus.Text = errors.FirstOrDefault() ?? warning ??
-            $"{_mesh.Vertices.Count} vertices · {_mesh.Edges.Count} edges · {_mesh.Faces.Count} faces · {EditorAssetExport.SizeLine(_mesh.StaticBytes() + 512, AssetPlatformId)}";
+            $"{_mesh.Vertices.Count} vertices · {_mesh.Edges.Count} edges · {_mesh.Faces.Count} faces · {EditorAssetExport.SizeLine(_mesh.StaticBytes() + 512, _host.AssetPlatformId)}";
     }
 
     private void MeshChanged()
@@ -222,7 +241,7 @@ public partial class MainWindow
     {
         if (_meshCanvas.Tool == "Add vertex")
         {
-            if (_mesh.Vertices.Count >= MeshDocument.VertexLimit(AssetPlatformId)) return;
+            if (_mesh.Vertices.Count >= MeshDocument.VertexLimit(_host.AssetPlatformId)) return;
             _mesh.Vertices.Add(position);
             MeshChanged();
             return;
@@ -281,20 +300,20 @@ public partial class MainWindow
 
     private void ScaleMesh()
     {
-        if (int.TryParse(PromptForText("Scale mesh", "Scale percent (1–800)", "100"), out var percent) && percent is >= 1 and <= 800)
+        if (int.TryParse(_host.Prompt("Scale mesh", "Scale percent (1–800)", "100"), out var percent) && percent is >= 1 and <= 800)
             TransformMesh(v => new(v.X * percent / 100, v.Y * percent / 100, v.Z * percent / 100));
     }
 
     private void RotateMesh()
     {
-        if (int.TryParse(PromptForText("Rotate mesh", "Yaw in 256ths of a turn (0–255)", "32"), out var angle) && angle is >= 0 and <= 255)
+        if (int.TryParse(_host.Prompt("Rotate mesh", "Yaw in 256ths of a turn (0–255)", "32"), out var angle) && angle is >= 0 and <= 255)
             TransformMesh(v => MeshProjection.Transform(v, new MeshInstance { Ay = angle, Z = 0 }));
     }
 
     private void AddMeshPart(MeshDocument part)
     {
         var offset = _mesh.Vertices.Count;
-        if (offset + part.Vertices.Count > MeshDocument.VertexLimit(AssetPlatformId) ||
+        if (offset + part.Vertices.Count > MeshDocument.VertexLimit(_host.AssetPlatformId) ||
             _mesh.Edges.Count + part.Edges.Count > 512 || _mesh.Faces.Count + part.Faces.Count > 256)
         {
             _meshStatus.Text = "This part would exceed the mesh limits on this target.";
@@ -308,10 +327,10 @@ public partial class MainWindow
 
     private void ImportMesh()
     {
-        if (PickAsset("OBJ models", ".obj") is not { } path) return;
+        if (AssetEditorKit.PickAsset(_host, "OBJ models", ".obj") is not { } path) return;
         var result = MeshDocument.ImportObj(GameAssetName(Path.GetFileNameWithoutExtension(path), "imported"), File.ReadAllText(path));
         LoadMesh(result.Mesh, null);
-        if (result.Warnings.Count > 0) MessageBox.Show(this, string.Join(Environment.NewLine, result.Warnings), "OBJ import");
+        if (result.Warnings.Count > 0) MessageBox.Show(_host.Window, string.Join(Environment.NewLine, result.Warnings), "OBJ import");
     }
 
     private void CommitMeshTables()
@@ -329,34 +348,34 @@ public partial class MainWindow
     private void SaveMesh()
     {
         CommitMeshTables();
-        SaveEditorAsset(GameAssetName(_mesh.Name, "ship"), MeshDocument.FileExtension, ref _meshPath, _mesh.ToJson(), _meshStatus);
+        _host.SaveAsset(GameAssetName(_mesh.Name, "ship"), MeshDocument.FileExtension, ref _meshPath, _mesh.ToJson(), _meshStatus);
     }
 
     private void ExportMesh()
     {
-        if (ProjectFolder is not { } folder) return;
+        if (_host.ProjectFolder is not { } folder) return;
         CommitMeshTables();
-        CheckEditorAssetSet(MeshDocument.FileExtension, _meshPath, _mesh.Name, _mesh.StaticBytes(), meshTable: true);
-        var platform = AssetPlatformId;
-        var output = MeshExporters.ToC(_mesh, platform, AssetHardwareId, _meshParts.Keys);
-        var directory = Path.Combine(folder, ProjectSourceFolder);
+        AssetEditorKit.CheckAssetSet(_host, MeshDocument.FileExtension, _meshPath, _mesh.Name, _mesh.StaticBytes(), meshTable: true);
+        var platform = _host.AssetPlatformId;
+        var output = MeshExporters.ToC(_mesh, platform, _host.HardwareId, _meshParts.Keys);
+        var directory = Path.Combine(folder, _host.SourceFolder);
         var exports = new Dictionary<string, (string Header, string Source)>(StringComparer.Ordinal) { [_mesh.Name] = output };
         var pending = new Queue<string>(_mesh.Scene.Select(i => i.Mesh));
         while (pending.TryDequeue(out var name))
         {
             if (exports.ContainsKey(name)) continue;
             var part = _meshParts[name];
-            exports.Add(name, MeshExporters.ToC(part, platform, AssetHardwareId, _meshParts.Keys.Append(_mesh.Name)));
+            exports.Add(name, MeshExporters.ToC(part, platform, _host.HardwareId, _meshParts.Keys.Append(_mesh.Name)));
             foreach (var instance in part.Scene) pending.Enqueue(instance.Mesh);
         }
-        WriteEditorExport("mesh_" + _mesh.Name, output, _meshStatus, _mesh.StaticBytes() + 512, "retro_mesh.h", "retro_mesh.c", "retro_gfx.h");
+        AssetEditorKit.WriteExport(_host, "mesh_" + _mesh.Name, output, _meshStatus, _mesh.StaticBytes() + 512, "retro_mesh.h", "retro_mesh.c", "retro_gfx.h");
         foreach (var (name, pair) in exports.Where(pair => pair.Key != _mesh.Name))
         {
             File.WriteAllText(Path.Combine(directory, "mesh_" + name + ".h"), pair.Header);
             File.WriteAllText(Path.Combine(directory, "mesh_" + name + ".c"), pair.Source);
         }
         File.WriteAllText(Path.Combine(directory, "retro_mesh_tables.c"), MeshExporters.TablesToC());
-        RefreshProjectTree();
+        _host.RefreshProjectTree();
     }
 
     private sealed class MeshVertexRow

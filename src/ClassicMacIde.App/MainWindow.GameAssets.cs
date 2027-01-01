@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
 
 using static ClassicMacIde.App.PaneControls;
@@ -47,6 +48,8 @@ public sealed partial class MainWindow : IEditorHost
     void IEditorHost.TrackNewAsset(string stem, string extension, string paneId, Func<string> read) =>
         TrackNewAsset(stem, extension, paneId, read);
     bool IEditorHost.ShowWindow(string paneId) => ShowIdeWindow(paneId);
+    IReadOnlyList<ClassicMacRgbColor> IEditorHost.PaletteColors => _paletteColors;
+    string? IEditorHost.Prompt(string title, string label, string value) => PromptForText(title, label, value);
     Window IEditorHost.Window => this;
     string? IEditorHost.HardwareId => AssetHardwareId;
     void IEditorHost.RegisterTool(string id, FrameworkElement pane) => RegisterAssetPane(id, pane);
@@ -85,7 +88,7 @@ public sealed partial class MainWindow : IEditorHost
         InitializeLevelEditor();
         InitializeMarsEditors();
         AddPane(_charsetPane = new CharsetPane(this));
-        InitializeMeshEditor();
+        AddPane(new MeshPane(this));
         InitializeGeneratorEditor();
         AddPane(new ConfigPane(this, () => _charsetPane!.Document));
         AddPane(new TerrainPane(this));
@@ -105,7 +108,6 @@ public sealed partial class MainWindow : IEditorHost
         if (_levelTab is not null) _levelTab.Visibility = Show(layout.Level);
         if (_techTab is not null) _techTab.Visibility = Show(layout.Tech);
         if (_unitTab is not null) _unitTab.Visibility = Show(layout.Unit);
-        if (_meshTab is not null) _meshTab.Visibility = layout.Mesh ? Visibility.Visible : Visibility.Collapsed;
         if (_generatorTab is not null) _generatorTab.Visibility = layout.Generator ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -158,7 +160,6 @@ public sealed partial class MainWindow : IEditorHost
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case TechDocument.FileExtension: OpenTech(path); return true;
                 case UnitDocument.FileExtension: OpenUnit(path); return true;
-                case MeshDocument.FileExtension: OpenMesh(path); return true;
                 case GeneratorDocument.FileExtension: OpenGenerator(path); return true;
                 case ".cmmap": OpenGeneratedMap(path); return true;
                 default: return false;
