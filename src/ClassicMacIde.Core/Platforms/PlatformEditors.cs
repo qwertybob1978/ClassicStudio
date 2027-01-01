@@ -27,7 +27,7 @@ public static class PlatformEditors
         "dos-desktop" => new(Sprites: false, Tiles: false, Flow: false),
         "amiga-desktop" => new(Sprites: false, Tiles: false, Flow: false),
         "mac" => new(Sprites: true, Tiles: false, Flow: true),
-        "atari8" or "zx-spectrum" => new(Sprites: true, Tiles: true, Flow: false),
+        "zx-spectrum" => new(Sprites: true, Tiles: true, Flow: false),
         "msx" => new(Sprites: true, Tiles: true, Flow: true),
         _ => new(Sprites: false, Tiles: false, Flow: true),
     };

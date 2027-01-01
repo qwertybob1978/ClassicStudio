@@ -7,6 +7,7 @@ using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Projects;
+using ClassicMacIde.Core.Platforms.Source;
 
 namespace ClassicMacIde.App;
 
@@ -306,7 +307,6 @@ internal static class SmokeTest
                 ("c64u", "c64u-elite2", "spreadsheet", "main.c"),
                 ("apple2", "apple-iie", "spreadsheet", "main.c"),
                 ("cpm-z80", "c128-cpm", "spreadsheet", "main.c"),
-                ("atari8", "atari-800xl", "text-screen", "main.c"),
                 ("zx-spectrum", "zx-48k", "text-screen", "main.c"),
                 ("vic20", "vic20-unexpanded", "text-screen", "main.c"),
                 ("atari-st", "atari-st-color", "tos-program", "main.c"),
@@ -318,7 +318,7 @@ internal static class SmokeTest
                 ("trs80", "trs80-model4p", "text-screen", "main.c"),
                 ("sorcerer", "sorcerer-48k", "text-screen", "main.c"),
                 ("osborne1", "osborne1-sd", "spreadsheet", "main.c"),
-            })
+            }.Concat(ModuleSmokeSamples()))
             {
                 Checkpoint($"{platformId}/{template}");
                 var platform = DesignerPlatforms.For(platformId);
@@ -631,5 +631,14 @@ internal static class SmokeTest
         catch (IOException)
         {
         }
+    }    // The project each platform module names for the editor check.
+    private static IEnumerable<(string, string, string, string?)> ModuleSmokeSamples()
+    {
+        foreach (var platform in RetroPlatformCatalog.BuiltInPlatforms.OfType<SourceRetroPlatform>())
+        {
+            if (platform.SmokeSample is { } sample) yield return (platform.Id, sample.ProfileId, sample.TemplateId, sample.File);
+        }
     }
+
+
 }

@@ -131,6 +131,41 @@ public class SourceRetroPlatform : IDesignerPlatform
 
     internal virtual Func<string, string?>? TemplatePreview => null;
 
+    internal virtual SmallComputer? SmallComputer => null;
+
+    /// <summary>The graphics backend source of a module whose games do not use <see cref="PortableGame"/>.</summary>
+    internal virtual string? GraphicsBackendFile => null;
+
+    /// <summary>The text-game backend source of the module.</summary>
+    internal virtual string? TextBackendFile => null;
+
+    internal virtual ClassicGameArt? ClassicArt => PortableGame?.Art;
+
+    internal virtual BasicTargetSupport? BasicTarget => null;
+
+    internal virtual CodeAssistTraits CodeAssist => new();
+
+    internal virtual DiskSupport? Disk => null;
+
+    internal virtual ApplicationExamples? Examples => null;
+
+    /// <summary>Gets the project the IDE smoke test creates and builds for the module, when it has one of its own.</summary>
+    public virtual (string ProfileId, string TemplateId, string File)? SmokeSample => null;
+
+    /// <summary>Gets how to run the module's exported disk, or null when the general text fits.</summary>
+    public string? RunInstructions => Disk?.RunInstructions;
+
+    /// <summary>Gets the prefix of the platform's screenshot file names.</summary>
+    public virtual string ImagePrefix => Id;
+
+    /// <summary>The modules whose code assistance has a trait.</summary>
+    internal static IEnumerable<string> ModuleIds(Func<CodeAssistTraits, bool> has) =>
+        Registered.Where(platform => has(platform.CodeAssist)).Select(platform => platform.Id);
+
+    // Null while the catalog is being built: the modules are made before it exists.
+    internal static SourceRetroPlatform? ForBackend(string backend) => Registered.FirstOrDefault(platform =>
+        platform.GraphicsBackendFile == backend || platform.TextBackendFile == backend);
+
     internal virtual IReadOnlyList<ToolDirectoryDefinition> ToolDefinitions => [];
 
     internal virtual string? ToolDefinitionsBefore => null;
@@ -335,13 +370,12 @@ public class SourceRetroPlatform : IDesignerPlatform
             templateId == GfxWinForm.TemplateId ? GfxWinForm.FormTypeName : "MainForm", null, form, null, Id);
         var gameBackend = PortableGameTemplate.IsGraphics(templateId)
             ? PortableGameTemplate.GraphicsBackend(Id)
-            : Id switch
+            : TextBackendFile ?? Id switch
             {
                 "c64" or "c64u" or "apple2" => "retro_game_cc65.c",
                 "cpm-z80" => "retro_game_cpm.c",
                 "amiga" => "retro_game_amiga.c",
                 "atari-st" => "retro_game_atarist.c",
-                "atari8" => "retro_game_atari.c",
                 "zx-spectrum" => "retro_game_spectrum.c",
                 "vic20" => "retro_game_vic20.c",
                 AcornComputers.ArchimedesId or AcornComputers.RiscPcId => "retro_game_riscos.c",

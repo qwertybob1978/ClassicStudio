@@ -380,6 +380,10 @@ with the stored platform ID. Keep IDs stable for project and asset files.
    core through the module when it runs the cartridge. For a shared runner such as Mesen, declare its ID in
    `SharedEmulatorIds`. The shared entry owns executable discovery and the tool settings row.
    The shell and ExportOutput use the source build and cartridge capabilities.
+   A small home computer also declares `SmallComputer` (petwin screen, template fit and game editors). The other
+   hooks of `SourceModuleHooks.cs` give shared code the module's classic art, game backends (`GraphicsBackendFile`,
+   `TextBackendFile`), RetroBASIC target, code assistance traits, floppy, application examples and smoke-test
+   project.
 4. Verify the wizard, editor and toolchain paths for each hardware profile. Compare the project and build-plan
    snapshots, and lower the architecture comparison limit when the migration removes platform ID comparisons.
    Extend the architecture guard to keep the new module's platform ID out of production callers.
@@ -2322,8 +2326,11 @@ lines, material ramp editor, tile export and billboards in the 3D view are not i
 
 ## Atari 8-bit, ZX Spectrum and VIC-20
 
-`Platforms/Source/ClassicComputers.cs` holds the three platforms (`atari8`, `zx-spectrum`, `vic20`): profiles, the
-text screen template, the game list, the build steps (`cl65 -t atarixl|atari|vic20`, `zcc +zx -create-app`) and the two VIC-20 linker
+`Platforms/Source/Atari8.cs` is the platform module of the Atari 8-bit (`atari8`): its profiles, build planner
+(`cl65 -t atarixl|atari`), fixed art colours (`Atari8Art.cs`), editor and sound declarations, floppy, applications and
+tool entry. `Platforms/Source/ClassicComputers.cs` holds what the three machines share and the `zx-spectrum` and
+`vic20` platforms: the text screen template, the game list, their build steps (`zcc +zx -create-app`, `cl65 -t vic20`)
+and the two VIC-20 linker
 configurations cc65 does not ship (+3 KB and +8 KB; +32 KB uses cc65's `vic20-32k.cfg`). The runners are in
 `Emulators/ClassicComputerRunners.cs` (`AltirraRunner`, `FuseRunner`) and `ViceRunner("vic20")` (`xvic -memory`).
 `EditorLayouts.Capabilities` returns the editors the games compile plus the Designer for the profiles of

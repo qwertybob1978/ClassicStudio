@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Profiles;
+using ClassicMacIde.Core.Platforms.Source;
 
 namespace ExportOutput;
 
@@ -49,11 +50,11 @@ internal static class Pages
         "oric" => "Load the `.tap` tape with `CLOAD\"\"`.",
         "sorcerer" => "In MAME, start the `-quick.bin` with `-quik`; or load the `.srr` cassette file and type `LOG` at the monitor's prompt.",
         "bbc" => "Insert the `.ssd` in drive 0 and press Shift+Break.",
-        "atari8" => "Boot the computer with the `.atr` in drive 1 and BASIC disabled, or load the `.xex` in an emulator.",
         "atari-st" => "Insert the `.st` disk and start the computer; a GEM application is opened from the desktop.",
         "zx-spectrum" => "Use the `.dsk` in a Spectrum +3, or load the `.tap` tape with `LOAD \"\"`.",
         "archimedes" or "riscpc" => "Insert the `.adf` disc and press Shift+Break, or open it and double-click the application.",
         "trs80" => "Insert the `.jv3` disk in drive 0 and reset.",
+        _ when (platform as SourceRetroPlatform)?.RunInstructions is { } instructions => instructions,
         _ when platform.UsesCartridgeImage => CartridgeInstructions,
         _ => "Load the image in the machine or its emulator.",
     };
@@ -64,7 +65,11 @@ internal static class Pages
     {
         var images = Path.Combine(repository, "docs", "images");
         if (TemplatePreviews.Find(platform, template, [images]) is { } preview) return preview;
-        var prefix = platform switch { "atari-st" => "atari-st", "atari8" => "atari", "zx-spectrum" => "zx", _ => platform };
+        var prefix = platform switch
+        {
+            "zx-spectrum" => "zx",
+            _ => (RetroPlatformCatalog.FindBuiltIn(platform) as SourceRetroPlatform)?.ImagePrefix ?? platform,
+        };
         string[] names =
         [
             $"platforms/{prefix}-{slug}.png", $"platforms/{prefix}-{slug}-play.png",

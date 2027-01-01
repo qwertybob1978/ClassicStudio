@@ -23,7 +23,10 @@ public static class SpreadsheetApp
     public static RetroProjectTemplate Template(string platformId) => new(
         TemplateId, DisplayName, Description(platformId), RetroSoftwareType.Desktop);
 
-    public static string Description(string platformId) => PlatformFamily.Base(platformId) switch
+    public static string Description(string platformId) =>
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples?.SpreadsheetDescription ?? LegacyDescription(platformId);
+
+    private static string LegacyDescription(string platformId) => PlatformFamily.Base(platformId) switch
     {
         "mac" => "A working spreadsheet in a System 7 window: menu bar, toolbar, formula bar, scroll bars and a QuickDraw bar chart. 26 x 100 cells, double precision.",
         "dos-x86" => "A working spreadsheet for 640x480 VGA: toolbar, formula bar, mouse selection and a bar chart. 26 x 100 cells, double precision.",
@@ -31,7 +34,6 @@ public static class SpreadsheetApp
         "c64" => "A working spreadsheet for the 40-column screen (Commodore 64) or the 80-column screen (Commodore 128): VisiCalc-style commands and a text bar chart.",
         "apple2" => "A working spreadsheet for the Apple II 80-column screen with MouseText toolbar, formula bar and a text bar chart.",
         "msx" => "A working spreadsheet on the 40-column MSX screen with VisiCalc-style slash commands, saving to the MSX-DOS disk.",
-        "atari8" => "A working spreadsheet for the Atari 40-column screen: VisiCalc-style commands and a text bar chart. Fixed-point numbers, 12 x 40 cells (800XL, 130XE) or 10 x 30 (Atari 800).",
         "zx-spectrum" => "A working spreadsheet for the Spectrum's 32-column screen with VisiCalc-style commands, a text bar chart and sheets saved to tape. Fixed-point numbers, 10 x 30 cells.",
         "atari-st" => "A working spreadsheet for TOS: the 80-column screen of the monochrome or medium-resolution monitor, VisiCalc-style slash commands and a text bar chart.",
         RetroMachines.OsborneId => "A working spreadsheet on the 52-column Osborne 1 screen with VisiCalc-style slash commands, saving to the CP/M disk.",
@@ -42,7 +44,8 @@ public static class SpreadsheetApp
     };
 
     public static bool AppliesTo(string platformId) =>
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "apple2" or "cpm-z80" or "atari8" or "zx-spectrum" or "atari-st" or "msx" or "archimedes";
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples is not null ||
+        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "apple2" or "cpm-z80" or "zx-spectrum" or "atari-st" or "msx" or "archimedes";
 
     /// <summary>The editable source files of the template for a platform, by project-relative name inside the source folder.</summary>
     public static Dictionary<string, string> SourceFiles(string platformId, TargetProfile? profile = null)
@@ -53,7 +56,7 @@ public static class SpreadsheetApp
             "dos-x86" => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h"), ("ss_dos.c", "ss_dos.c")],
             "amiga" when AmigaWorkbench.IsWorkbench(profile?.Id) => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h")],
             "amiga" => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h"), ("ss_amiga.c", "main.c")],
-            "c64" or "apple2" or "atari8" => TextFiles("ss_term_cc65.c"),
+            "c64" or "apple2" => TextFiles("ss_term_cc65.c"),
             "zx-spectrum" => [.. TextFiles("ss_term_zx.c"), ("zx_tape.c", "zx_tape.c"), ("zx_tape.h", "zx_tape.h"), ("ss_zx_file.c", "ss_zx_file.c")],
             "cpm-z80" => TextFiles("ss_term_cpm.c"),
             "atari-st" => TextFiles("ss_term_st.c"),
@@ -61,6 +64,7 @@ public static class SpreadsheetApp
             "msx" => TextFiles("ss_term_msx.c"),
             RetroMachines.Trs80Id => [.. TextFiles("ss_term_trs80.c"), ("ss_trs80_file.c", "ss_trs80_file.c")],
             _ when RetroMachines.Find(platformId) is { SpreadsheetTerminal: { } terminal } => TextFiles(terminal),
+            _ when SourceRetroPlatform.Find(platformId)?.Examples is { } examples => TextFiles(examples.SpreadsheetTerminal),
             _ => throw new ArgumentException($"There is no spreadsheet for '{platformId}'.", nameof(platformId)),
         };
         var result = new Dictionary<string, string>();

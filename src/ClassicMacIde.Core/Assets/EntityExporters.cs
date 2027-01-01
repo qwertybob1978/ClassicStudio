@@ -20,7 +20,6 @@ public static class EntityExporters
         new("archimedes", 320, 256),
         new("c64", 320, 200),
         new("apple2", 280, 192),
-        new("atari8", 256, 192),
         new("zx-spectrum", 256, 192),
         new("msx", 256, 192),
     ], SourceRetroPlatform.RegisteredEntries(platform => platform.AssetOptions.EntityScreen), screen => screen.PlatformId);

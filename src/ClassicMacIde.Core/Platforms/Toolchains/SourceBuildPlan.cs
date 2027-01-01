@@ -112,7 +112,6 @@ public sealed record SourceBuildPlan(
                 program = PlanAmiga(request, actions);
                 break;
 
-            case Source.ClassicComputers.Atari8Id:
             case Source.ClassicComputers.SpectrumId:
             case Source.ClassicComputers.Vic20Id:
                 program = Source.ClassicComputers.PlanBuild(platformId, profileId, name, sources, projectDirectory, repositoryRoot, environment, files, steps, missing);

@@ -27,7 +27,10 @@ public static class WordProcessorTemplate
     public static bool Handles(string templateId) => templateId is TemplateId or TextTemplateId;
 
     /// <summary>The platforms that have the example.</summary>
-    public static IReadOnlyList<string> PlatformIds { get; } = ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "atari8", "zx-spectrum", "vic20", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId];
+    public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
+        ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "zx-spectrum", "vic20", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
+        SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, "zx-spectrum")),
+        id => id);
 
     /// <summary>The wizard entries for a platform (empty when the hardware cannot run the example).</summary>
     public static IReadOnlyList<RetroProjectTemplate> For(string platformId, RetroHardwareSpec hardware, RetroSoftwareType softwareType)
@@ -74,7 +77,10 @@ public static class WordProcessorTemplate
         _ => PlatformIds.Contains(platformId),
     };
 
-    public static string Describe(string platformId) => PlatformFamily.Base(platformId) switch
+    public static string Describe(string platformId) =>
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples?.WordProcessorDescription ?? LegacyDescribe(platformId);
+
+    private static string LegacyDescribe(string platformId) => PlatformFamily.Base(platformId) switch
     {
         "archimedes" => "A WordStar-style word processor as a RISC OS desktop task: an 80-column window with menu bar, ruler, block commands and find and replace.",
         "mac" => "A System 7 word processor: menu bar, toolbar of icon buttons, TextEdit styles, fonts and sizes, scroll bar, " +
@@ -85,7 +91,6 @@ public static class WordProcessorTemplate
         "atari-st" => "A WordStar-style word processor for TOS on 80 columns (monochrome, or medium resolution on a colour monitor): menu bar, ruler, block commands and find and replace.",
         "c64" => "A petwin PETSCII word processor: menu bar, toolbar buttons, colour styles and a status line. " +
                  "The 80-column C128 profile shows a wider page and more statistics.",
-        "atari8" => "A 40-column word processor for the Atari 8-bit: word wrap, mark, copy and paste, find and replace, styles, alignment and word count.",
         "zx-spectrum" => "A 32-column word processor for the ZX Spectrum: word wrap, mark, copy and paste, find and replace, styles, alignment and word count; documents are saved to tape.",
         "vic20" => "A 22-column word processor for a VIC-20 with the 32 KB RAM cartridge: word wrap, mark, copy and paste, find and replace and word count.",
         "apple2" => "An 80-column word processor for the enhanced IIe: MouseText menu bar and toolbar, dropdown menus and " +
@@ -203,16 +208,13 @@ public static class WordProcessorTemplate
                 files["main.c"] = Read("wp_cpm_main.c");
                 files["wp_config.h"] = Config("#define WP_CAPACITY 10000\r\n#define WP_TERM_OSBORNE");
                 break;
-            case "atari8":
+            case var _ when SourceRetroPlatform.Find(platformId)?.Examples is { } examples:
+                examples.AddWordProcessor(files, profile.Id);
+                break;
             case "vic20" when profile.Id == ClassicComputers.Vic20Ram32K:
                 SmallScreen(files, "ss_term_cc65.c");
                 // Document bytes; each also has a style byte. The limits are what is left of each machine's RAM.
-                files["wp_config.h"] = Config("#define WP_CAPACITY " + profile.Id switch
-                {
-                    ClassicComputers.Atari800XL => "12000",
-                    ClassicComputers.Atari800 => "8000",
-                    _ => "4000",
-                });
+                files["wp_config.h"] = Config("#define WP_CAPACITY 4000");
                 break;
             case "zx-spectrum":
                 SmallScreen(files, "ss_term_zx.c");
@@ -262,7 +264,10 @@ public static class WordProcessorTemplate
     }
 
     /// <summary>The target profile the tests and the live runs use for a platform.</summary>
-    public static string DefaultProfileId(string platformId) => platformId switch
+    public static string DefaultProfileId(string platformId) =>
+        SourceRetroPlatform.Find(platformId)?.Examples?.DefaultProfileId ?? LegacyDefaultProfileId(platformId);
+
+    private static string LegacyDefaultProfileId(string platformId) => platformId switch
     {
         "c64u" => PlatformFamily.UltimateU64,
         "archimedes" => AcornComputers.A3000,
@@ -273,7 +278,6 @@ public static class WordProcessorTemplate
         "atari-st" => AtariSt.StColor,
         "c64" => "c64-pal",
         "apple2" => "apple-iie",
-        "atari8" => ClassicComputers.Atari800XL,
         "zx-spectrum" => ClassicComputers.Spectrum48,
         "vic20" => ClassicComputers.Vic20Ram32K,
         Msx.Id => Msx.Msx2Disk,
@@ -303,14 +307,14 @@ public static class WordProcessorTemplate
         }
         """;
 
-    private static void SmallScreen(Dictionary<string, string> files, string terminal)
+    internal static void SmallScreen(Dictionary<string, string> files, string terminal)
     {
         files["main.c"] = Read("wp_small.c");
         files["ss_term.h"] = Read("ss_term.h");
         files[terminal] = Read(terminal);
     }
 
-    private static string Config(string body, bool selfTest = true) =>
+    internal static string Config(string body, bool selfTest = true) =>
         "/* Per-target settings of the word processor, written by the New Project wizard. */\r\n" +
         "#ifndef WP_CONFIG_H\r\n#define WP_CONFIG_H\r\n" + body + "\r\n" +
         (selfTest

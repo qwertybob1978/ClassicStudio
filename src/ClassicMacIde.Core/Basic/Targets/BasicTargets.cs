@@ -52,7 +52,7 @@ public static class BasicTargets
 
     private sealed record Platform(string Backend, string[] Names, string[] Capabilities);
 
-    private static readonly Dictionary<string, Platform> Supported = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, Platform> Supported = IncludeModules<Platform>(new(StringComparer.Ordinal)
     {
         ["dos-x86"] = new("dos", ["dos-x86", "dos"], [Color, Sound, Timer, Files]),
         ["amiga"] = new("amiga", ["amiga"], [Sound, Timer, Files]),
@@ -60,7 +60,6 @@ public static class BasicTargets
         ["c64u"] = new("cbm", ["c64u", "c64"], [Color, Sound, Timer, Files]),
         ["apple2"] = new("apple", ["apple2", "apple"], [Sound, Files]),
         ["cpm-z80"] = new("cpm", ["cpm-z80", "cpm"], [Sound, Files]),
-        ["atari8"] = new("atari", ["atari8", "atari"], [Sound, Timer, Files]),
         ["zx-spectrum"] = new("spectrum", ["zx-spectrum", "spectrum"], [Color, Sound, Timer]),
         ["vic20"] = new("cbm", ["vic20", "vic"], [Color, Timer, Files]),
         ["msx"] = new("msx", ["msx"], [Sound, Timer]),
@@ -73,7 +72,7 @@ public static class BasicTargets
         ["atari-st"] = new("st", ["atari-st"], [Timer, Files]),
         ["archimedes"] = new("riscos", ["archimedes", "riscos"], [Timer]),
         ["riscpc"] = new("riscos", ["riscpc", "riscos"], [Timer]),
-    };
+    }, target => new(target.Backend, target.Names, target.Capabilities));
 
     private static readonly Dictionary<string, string> UnsupportedPlatforms = new(StringComparer.Ordinal)
     {
@@ -83,6 +82,15 @@ public static class BasicTargets
         ["trs80"] = "RetroBASIC has no TRS-80 console yet.",
         ["sorcerer"] = "RetroBASIC has no Exidy Sorcerer console yet.",
     };
+
+    // Adds the targets that modules declare, each before the one it names, so the order of the lists stays.
+    private static Dictionary<string, T> IncludeModules<T>(Dictionary<string, T> entries, Func<BasicTargetSupport, T> create) =>
+        SourceRetroPlatform.IncludeModuleEntries<KeyValuePair<string, T>>(
+            [.. entries],
+            SourceRetroPlatform.RegisteredEntries(platform => platform.BasicTarget is { } target
+                ? ((KeyValuePair<string, T> Value, string? Before)?)(new(platform.Id, create(target)), target.Before)
+                : null),
+            entry => entry.Key).ToDictionary(StringComparer.Ordinal);
 
     public static IReadOnlySet<string> KnownPlatformNames { get; } = new HashSet<string>(
         Supported.Values.SelectMany(platform => platform.Names)
@@ -144,7 +152,7 @@ public static class BasicTargets
         platformId is "c64" or "c64u" &&
         (SplitScreenProject.Offers(profileId) || profileId.StartsWith("c64-vic", StringComparison.Ordinal));
 
-    private static readonly Dictionary<string, string> Names = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> Names = IncludeModules<string>(new(StringComparer.Ordinal)
     {
         ["dos-x86"] = "MS-DOS",
         ["amiga"] = "Amiga",
@@ -152,7 +160,6 @@ public static class BasicTargets
         ["c64u"] = "Commodore 64 Ultimate",
         ["apple2"] = "Apple II",
         ["cpm-z80"] = "CP/M",
-        ["atari8"] = "Atari 8-bit",
         ["zx-spectrum"] = "ZX Spectrum",
         ["vic20"] = "VIC-20",
         ["msx"] = "MSX",
@@ -165,7 +172,7 @@ public static class BasicTargets
         ["bbc"] = "BBC Micro",
         ["cpc"] = "Amstrad CPC",
         ["osborne1"] = "Osborne 1",
-    };
+    }, target => target.DisplayName);
 
     public static string PlatformsWith(string capability) =>
         string.Join(", ", Supported.Where(pair => pair.Value.Capabilities.Contains(capability)).Select(pair => Names[pair.Key]));

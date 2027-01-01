@@ -171,7 +171,8 @@ internal static class PortableGameTemplate
     /// selected hardware profile (VGA mode 13h, CGA 320 or 640, Hercules); the other platforms have one.
     /// </summary>
     internal static string? GraphicsBackend(string platformId, string? hardwareId = null) =>
-        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.PortableGame?.Backend ?? LegacyGraphicsBackend(platformId, hardwareId);
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.PortableGame?.Backend ??
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.GraphicsBackendFile ?? LegacyGraphicsBackend(platformId, hardwareId);
 
     private static string? LegacyGraphicsBackend(string platformId, string? hardwareId) => PlatformFamily.Base(platformId) switch
     {
@@ -181,7 +182,6 @@ internal static class PortableGameTemplate
         "c64" when hardwareId != Petwin.C128Native.Vdc80 => "retro_gfx_c64.c",
         "apple2" => "retro_gfx_apple2.c",
         "atari-st" => "retro_gfx_atarist.c",
-        "atari8" => "retro_gfx_atari.c",
         "zx-spectrum" => "retro_gfx_spectrum.c",
         "msx" => "retro_gfx_msx.c",
         "dos-x86" => hardwareId switch
@@ -602,7 +602,9 @@ internal static class PortableGameTemplate
     }
 
     internal static string PlatformOfBackend(string backend, string? hardwareId = null) =>
-        PortableGameSupport.PlatformForBackend(backend, hardwareId)?.Id ?? LegacyPlatformOfBackend(backend, hardwareId);
+        PortableGameSupport.PlatformForBackend(backend, hardwareId)?.Id ??
+        SourceRetroPlatform.Registered.FirstOrDefault(platform => platform.GraphicsBackendFile == backend)?.Id ??
+        LegacyPlatformOfBackend(backend, hardwareId);
 
     private static string LegacyPlatformOfBackend(string backend, string? hardwareId) => backend switch
     {
@@ -614,7 +616,6 @@ internal static class PortableGameTemplate
         "retro_gfx_msx.c" => "msx",
         "retro_gfx_dos.c" => "dos-x86",
         "retro_gfx_atarist.c" => "atari-st",
-        "retro_gfx_atari.c" => "atari8",
         "retro_gfx_spectrum.c" => "zx-spectrum",
         _ => "",
     };

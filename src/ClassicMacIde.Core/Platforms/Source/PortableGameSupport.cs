@@ -28,12 +28,14 @@ internal sealed record PortableGameSupport(
     }
 }
 
-/// <summary>Art data and generated palette assets for the classic game pipeline.</summary>
+/// <summary>
+/// Art data and generated palette assets for the classic game pipeline. A machine with fixed colours has no palette asset.
+/// </summary>
 internal sealed record ClassicGameArt(
     ClassicGamePalette DefaultPalette,
-    string PaletteFile,
-    string PaletteHeader,
-    Func<string, string> ExportPalette,
+    string? PaletteFile = null,
+    string? PaletteHeader = null,
+    Func<string, string>? ExportPalette = null,
     Func<string, ClassicGamePalette>? ReadWorkspacePalette = null,
     string PaletteEditor = EditorIds.Palette,
     bool ValidateWorkshop = true,
@@ -42,7 +44,7 @@ internal sealed record ClassicGameArt(
 {
     internal ClassicGamePalette PaletteForWorkspace(Func<string, string?> readAsset) =>
         ReadWorkspacePalette is { } read
-            ? read(readAsset(PaletteFile) ?? throw new InvalidDataException($"Missing {PaletteFile}."))
+            ? read(readAsset(PaletteFile!) ?? throw new InvalidDataException($"Missing {PaletteFile}."))
             : DefaultPalette;
 }
 

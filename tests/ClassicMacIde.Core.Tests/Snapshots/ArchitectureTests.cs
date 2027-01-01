@@ -14,7 +14,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 304;
+    private const int PlatformIdComparisons = 291;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -182,6 +182,23 @@ public class ArchitectureTests
             // BlastEm declares which platform it serves so the runner registry can match profiles.
             static (path, expression) =>
                 path == "src/ClassicMacIde.Core/Platforms/Emulators/BlastEmRunner.cs" &&
+                expression is MemberAccessExpressionSyntax &&
+                expression.Parent is ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax { Identifier.ValueText: "PlatformId" } });
+    }
+
+    [Fact]
+    public void TheAtari8IdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Source/Atari8.cs",
+            "src/ClassicMacIde.Core/Platforms/Source/Atari8Art.cs",
+        ], static expression =>
+            IsPlatformId(expression, nameof(Atari8), Atari8.Id) ||
+            IsPlatformId(expression, nameof(ClassicComputers), ClassicComputers.Atari8Id, nameof(ClassicComputers.Atari8Id)),
+            // Altirra declares which platform it serves so the runner registry can match profiles.
+            static (path, expression) =>
+                path == "src/ClassicMacIde.Core/Platforms/Emulators/ClassicComputerRunners.cs" &&
                 expression is MemberAccessExpressionSyntax &&
                 expression.Parent is ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax { Identifier.ValueText: "PlatformId" } });
     }

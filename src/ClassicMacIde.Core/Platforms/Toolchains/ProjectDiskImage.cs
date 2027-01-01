@@ -67,8 +67,11 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
     public static readonly FloppyMedium OsborneDoubleDensity = new("Osborne 1 double density (185 KB CP/M)", ".imd",
         OsborneDisk.ImageSize(true), "occ1.dd", 40, 1, Drive: FloppyDriveType.FiveAndQuarterDd, RawSize: OsborneDisk.DoubleDensitySize);
 
+    private static Source.DiskSupport? ModuleDisk(string platformId) => Source.SourceRetroPlatform.Find(platformId)?.Disk;
+
     public static FloppyMedium? ForPlatform(string platformId) => platformId switch
     {
+        _ when ModuleDisk(platformId) is { } disk => disk.Medium,
         "mac" => Macintosh,
         "dos-x86" or "dos-desktop" => Dos,
         "amiga" or "amiga-desktop" => Amiga,
@@ -80,7 +83,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         "trs80" => Trs80,
         "atari-st" => AtariSt,
         "msx" => Msx720,
-        "atari8" => Atari,
         "zx-spectrum" => SpectrumPlus3,
         "archimedes" or "riscpc" => Acorn,
         _ => null,
@@ -104,6 +106,7 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         var name = SourceBuildPlan.ProgramNameFor(Path.GetFileNameWithoutExtension(projectFile)).ToLowerInvariant();
         var program = platformId switch
         {
+            _ when ModuleDisk(platformId) is { } disk => Path.Combine(output, name + disk.ProgramExtension),
             "mac" => Path.Combine(output, "DesignerForm.dsk"),
             "dos-desktop" => Path.Combine(output, "DWM.EXE"),
             "dos-x86" => File.Exists(Path.Combine(output, Source.RidgefallProject.ProgramName))
@@ -120,7 +123,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
             "trs80" => Path.Combine(output, name + ".jv3"),
             "cpm-z80" or "msx" or "osborne1" => Path.Combine(output, name + ".com"),
             "atari-st" => Path.Combine(output, Source.AtariSt.ProgramName(Path.GetFileNameWithoutExtension(projectFile)).ToLowerInvariant() + ".prg"),
-            "atari8" => Path.Combine(output, name + ".xex"),
             "zx-spectrum" => Path.Combine(output, name + ".tap"),
             // The build writes the complete disc image with the application and its !Boot.
             "archimedes" or "riscpc" => Path.Combine(output, name + ".adf"),
@@ -195,6 +197,7 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         var label = platformId is "c64" or "c64u" or "vic20" or "pet" or "plus4" ? diskLabel ?? CommodoreDiskLabel.DefaultFor(name) : null;
         var image = platformId switch
         {
+            _ when ModuleDisk(platformId) is { } disk => disk.Create(name, data),
             "dos-x86" or "dos-desktop" => Fat12Floppy.Create("CLASSICSTUD", DosFiles(compiledPath, data, medium.Size),
                 medium == Dos360 ? Fat12Geometry.K360 :
                 medium == Dos720 ? Fat12Geometry.K720 :
@@ -203,7 +206,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
             "amiga" => AmigaBootMedia.CreateBootDisk("ClassicStudio", AmigaFiles(compiledPath, data, medium.Size)),
             "c64" or "c64u" or "vic20" or "pet" or "plus4" => CommodoreFloppy.Create(medium, label!, name, data),
             "bbc" => DfsDisk.CreateBootDisk(name, data, Source.BbcRuntime.LoadAddress),
-            "atari8" => AtariDisk.Create(data),
             "zx-spectrum" => Plus3Disk.Create(data),
             "cpm-z80" => Cpm1581DataDisk.Build([(name[..Math.Min(name.Length, 8)] + ".COM", data)]),
             "atari-st" => AtariStDisk.Create(name.Length > 8 ? name[..8] : name, data, autoStart: !IsGemProgram(compiledPath),

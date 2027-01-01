@@ -34,8 +34,7 @@ public static class PetwinCodeGenerator
         {
             ClassicComputers.SpectrumId => 32,
             ClassicComputers.Vic20Id => 22,
-            ClassicComputers.Atari8Id => 40,
-            _ => profile.ScreenWidth >= 640 ? 80 : 40,
+            _ => SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.Columns ?? (profile.ScreenWidth >= 640 ? 80 : 40),
         };
     }
 
@@ -45,9 +44,9 @@ public static class PetwinCodeGenerator
         ArgumentNullException.ThrowIfNull(profile);
         return profile.PlatformId switch
         {
-            ClassicComputers.SpectrumId or ClassicComputers.Atari8Id => 24,
+            ClassicComputers.SpectrumId => 24,
             ClassicComputers.Vic20Id => 23,
-            _ => 25,
+            _ => SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.Rows ?? 25,
         };
     }
 

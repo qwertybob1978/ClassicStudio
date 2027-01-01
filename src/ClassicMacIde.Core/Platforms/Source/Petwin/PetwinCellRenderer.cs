@@ -58,10 +58,9 @@ public static class PetwinPalette
     /// </summary>
     public static IReadOnlyList<int> For(string platformId) => platformId switch
     {
-        ClassicComputers.Atari8Id => [.. Enumerable.Range(0, 16).Select(colour => colour is 0 or Blue ? 0x005E8A : 0x5FC0EA)],
         ClassicComputers.SpectrumId => [.. ZxMap.Select(SpectrumColour)],
         ClassicComputers.Vic20Id => [.. VicMap.Select(colour => Vic20[colour])],
-        _ => Vic,
+        _ => SourceRetroPlatform.Find(platformId)?.SmallComputer?.PetwinColours() ?? Vic,
     };
 
     private static readonly int[] Vic20 = [0x000000, 0xFFFFFF, 0xB62F2F, 0x80F0FF, 0xA040E0, 0x60F090, 0x6535F5, 0xF8F870];

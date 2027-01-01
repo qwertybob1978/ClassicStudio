@@ -366,11 +366,9 @@ public static class EditorLayouts
         {
             // The editors whose documents these machines' games compile (ClassicGameAssets), and the text-mode form designer
             // where its library fits. The VIC-20 games are character games with data tables only.
-            string[] games = platformId == Source.ClassicComputers.Vic20Id
+            IReadOnlyList<string> games = platformId == Source.ClassicComputers.Vic20Id
                 ? [EditorIds.Data, EditorIds.Tests]
-                : [EditorIds.Sprites, EditorIds.Tiles, EditorIds.Data, EditorIds.Rules, EditorIds.Hex, EditorIds.Level,
-                    EditorIds.Sound, EditorIds.Animation, EditorIds.Entities, EditorIds.Scene, EditorIds.Track,
-                    EditorIds.Config, EditorIds.Mesh, EditorIds.Generator, EditorIds.Tests];
+                : Source.SourceRetroPlatform.Find(platformId)?.SmallComputer?.GameEditors ?? Source.ClassicComputers.GraphicalGameEditors;
             return EditorLayout.From(hardwareId is null || Source.ClassicComputers.SupportsForms(hardwareId)
                 ? [EditorIds.Designer, .. games]
                 : games);

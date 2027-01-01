@@ -70,9 +70,8 @@ public sealed class PetwinFormSupport : ISourceFormSupport
         const int Top = 3;
         var menuKey = profile.PlatformId switch
         {
-            ClassicComputers.Atari8Id => "ESC",
             ClassicComputers.SpectrumId => "BREAK",
-            _ => "F1",
+            _ => SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.MenuKey ?? "F1",
         };
 
         DesignerControl At(string id, string type, int x, int y, int w, int h, string? text = null) =>

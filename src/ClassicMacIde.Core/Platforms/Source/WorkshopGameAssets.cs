@@ -30,12 +30,13 @@ public static class WorkshopGameAssets
     internal static bool IsTextGame(string id) => id is PortableGameTemplate.BellrootId or PortableGameTemplate.FloodplainId;
 
     private static bool Compact(string platform) => SourceRetroPlatform.Find(platform)?.AssetOptions.ByteSizedAssets == true ||
-        platform is "c64" or "apple2" or "cpm-z80" or "msx" or "atari8" or "zx-spectrum";
+        platform is "c64" or "apple2" or "cpm-z80" or "msx" or "zx-spectrum";
 
     internal static string PlatformFor(string backend, string? hardware)
     {
         var graphicsPlatform = PortableGameTemplate.PlatformOfBackend(backend, hardware);
-        return graphicsPlatform.Length > 0 ? graphicsPlatform : backend switch
+        if (graphicsPlatform.Length > 0) return graphicsPlatform;
+        return SourceRetroPlatform.ForBackend(backend)?.Id ?? backend switch
         {
             "retro_game_cc65.c" when hardware?.StartsWith("apple-", StringComparison.Ordinal) == true => "apple2",
             "retro_game_cc65.c" => "c64",
@@ -44,7 +45,6 @@ public static class WorkshopGameAssets
             "retro_game_atarist.c" => "atari-st",
             "retro_game_cpm.c" or "retro_game_mcc65.c" or "retro_game_z88dk.c" or "retro_game_bbc.c" or "retro_game_cpc.c" or
                 "retro_game_trs80.c" or "retro_game_sorcerer.c" or "retro_game_osborne.c" => "cpm-z80",
-            "retro_game_atari.c" => "atari8",
             "retro_game_spectrum.c" => "zx-spectrum",
             "retro_game_vic20.c" => "vic20",
             "retro_game_riscos.c" => AcornComputers.ArchimedesId,

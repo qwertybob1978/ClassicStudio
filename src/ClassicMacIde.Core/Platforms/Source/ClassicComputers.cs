@@ -11,9 +11,8 @@ namespace ClassicMacIde.Core.Platforms.Source;
 /// the build of that program into a loadable file (.xex, .tap, .prg). They have no asset editors, sound model or game
 /// backends yet, so <see cref="EditorLayouts"/> offers no editors for them.
 /// </summary>
-public static class ClassicComputers
+public static partial class ClassicComputers
 {
-    public const string Atari8Id = "atari8";
     public const string SpectrumId = "zx-spectrum";
     public const string Vic20Id = "vic20";
 
@@ -35,8 +34,17 @@ public static class ClassicComputers
     public static bool SupportsForms(string profileId) =>
         profileId is Atari800XL or Atari800 or Spectrum48 or Spectrum128 or Vic20Ram32K;
 
-    /// <summary>True for the platforms of this module.</summary>
-    public static bool Includes(string? platformId) => platformId is Atari8Id or SpectrumId or Vic20Id;
+    /// <summary>True for the small home computers: the modules that say so, the Spectrum and the VIC-20.</summary>
+    public static bool Includes(string? platformId) => platformId is SpectrumId or Vic20Id ||
+        SourceRetroPlatform.Find(platformId)?.SmallComputer is not null;
+
+    /// <summary>The editors whose documents the games of a machine with graphics compile (ClassicGameAssets).</summary>
+    internal static IReadOnlyList<string> GraphicalGameEditors { get; } =
+    [
+        EditorIds.Sprites, EditorIds.Tiles, EditorIds.Data, EditorIds.Rules, EditorIds.Hex, EditorIds.Level,
+        EditorIds.Sound, EditorIds.Animation, EditorIds.Entities, EditorIds.Scene, EditorIds.Track,
+        EditorIds.Config, EditorIds.Mesh, EditorIds.Generator, EditorIds.Tests,
+    ];
 
     private static readonly RetroProjectTemplate TextScreen =
         new(TextTemplateId, "Text screen program", "A character-mode program in C.", RetroSoftwareType.Desktop);
@@ -60,17 +68,6 @@ public static class ClassicComputers
         "A windowed form built in the designer: windows, buttons, check boxes, lists, a menu bar and more, drawn in text cells.",
         RetroSoftwareType.Desktop);
 
-    public static SourceRetroPlatform CreateAtari8() => Create(
-        Atari8Id, "Atari 8-bit",
-        "Games, text programs, a spreadsheet and a word processor for the Atari 400/800, XL and XE computers, built with cc65 into an XEX file.",
-        new RetroPlatformVersion("atari-os", "Atari OS", [
-            Hardware(Atari800XL, "Atari 800XL / 130XE (64 KB)", "MOS 6502C 1.77 MHz (PAL)", 64, "40 x 24 text (ANTIC/GTIA)", 320, 192, 2,
-                "Builds with cc65 (atarixl) and runs in Altirra with its built-in replacement OS."),
-            Hardware(Atari800, "Atari 800 (48 KB)", "MOS 6502 1.79 MHz (NTSC)", 48, "40 x 24 text (ANTIC/GTIA)", 320, 192, 2,
-                "Builds with cc65 (atari) and runs in Altirra with its built-in replacement OS."),
-        ]),
-        MacArchitecture.Mos6502, Atari8Main);
-
     public static SourceRetroPlatform CreateSpectrum() => Create(
         SpectrumId, "ZX Spectrum",
         "Games, text programs, a spreadsheet and a word processor for the Sinclair ZX Spectrum, built with Z88DK into a TAP tape file.",
@@ -80,7 +77,7 @@ public static class ClassicComputers
             Hardware(Spectrum128, "ZX Spectrum 128K", "Zilog Z80A 3.55 MHz", 128, "32 x 24 text, 256 x 192, 15 colours", 256, 192, 4,
                 "The same program as the 48K build (the extra memory is not used); runs in Fuse when you have installed it."),
         ]),
-        MacArchitecture.Z80, SpectrumMain);
+        MacArchitecture.Z80, SpectrumMain, 32, 24);
 
     public static SourceRetroPlatform CreateVic20() => Create(
         Vic20Id, "Commodore VIC-20",
@@ -91,18 +88,26 @@ public static class ClassicComputers
             Vic(Vic20Ram8K, "VIC-20 + 8 KB RAM", 13, "Loads at $1201; also runs with 16 KB or more."),
             Vic(Vic20Ram32K, "VIC-20 + 32 KB RAM cartridge", 37, "Loads at $1201; program memory up to $7FFF."),
         ]),
-        MacArchitecture.Mos6502, Vic20Main);
+        MacArchitecture.Mos6502, Vic20Main, 22, 23);
 
     private static RetroHardwareSpec Vic(string id, string name, int ram, string notes) =>
         Hardware(id, name, "MOS 6502 1.11 MHz (PAL)", ram, "22 x 23 text (VIC)", 176, 184, 4, "Builds with cc65 and runs in VICE (xvic). " + notes);
 
-    private static RetroHardwareSpec Hardware(
+    internal static RetroHardwareSpec Hardware(
         string id, string name, string cpu, int ram, string video, int width, int height, int depth, string notes) =>
         new(id, name, cpu, ram, video, new GraphicsProfile(width, height, depth, PaletteModel.Fixed), CanBuildAndRun: true, Notes: notes);
 
     private static SourceRetroPlatform Create(
         string id, string name, string description, RetroPlatformVersion version, MacArchitecture architecture,
-        Func<string, string, string> mainSource)
+        Func<string, string, string> mainSource, int columns, int rows)
+    {
+        var (meta, profiles) = Describe(id, name, description, version, architecture);
+        return new SourceRetroPlatform(meta, profiles, mainSource, new ClassicComputerForms(columns, rows));
+    }
+
+    /// <summary>The wizard metadata and target profiles of a small home computer.</summary>
+    internal static (DescribedRetroPlatform Meta, TargetProfile[] Profiles) Describe(
+        string id, string name, string description, RetroPlatformVersion version, MacArchitecture architecture)
     {
         var meta = new DescribedRetroPlatform(id, name, description, [version], [TextScreen, TextForm, .. Games], []);
         var profiles = version.Hardware.Select(hardware => new TargetProfile(
@@ -110,9 +115,7 @@ public static class ClassicComputers
             DisplayColorMode.Color, hardware.Graphics.ColorDepthBits, TargetVerificationState.Candidate,
             graphicsBackendId: "text", isFullScreen: true)
         { PlatformId = id }).ToArray();
-        var columns = Petwin.PetwinCodeGenerator.ColumnsOf(profiles[0]);
-        var rows = Petwin.PetwinCodeGenerator.RowsOf(profiles[0]);
-        return new SourceRetroPlatform(meta, profiles, mainSource, new ClassicComputerForms(columns, rows));
+        return (meta, profiles);
     }
 
     /// <summary>True when the game template builds and works on the machine (measured; see docs/platforms).</summary>
@@ -125,20 +128,17 @@ public static class ClassicComputers
         return text.Length > columns ? text[..columns] : text;
     }
 
-    public static string Atari8Main(string templateId, string projectName) =>
-        templateId == Petwin.PetwinFormSupport.FormTemplateId ? FormMain(projectName) : Cc65Main(projectName, "Atari 8-bit", 36);
-
     /// <summary>No printf and no stdio: the unexpanded VIC-20 has about 3.3 KB.</summary>
     public static string Vic20Main(string templateId, string projectName) =>
         templateId == Petwin.PetwinFormSupport.FormTemplateId ? FormMain(projectName) : Cc65Main(projectName, "Commodore VIC-20", 20);
 
-    private static string FormMain(string projectName) =>
+    internal static string FormMain(string projectName) =>
         SourceTemplate.Render("small_petwin_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["COMMENT_TITLE"] = Title(projectName, 60),
         });
 
-    private static string Cc65Main(string projectName, string machine, int columns) =>
+    internal static string Cc65Main(string projectName, string machine, int columns) =>
         SourceTemplate.Render("small_cc65_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["COMMENT_TITLE"] = Title(projectName, 60),
@@ -152,9 +152,6 @@ public static class ClassicComputers
             ["COMMENT_TITLE"] = Title(projectName, 60),
             ["SCREEN_TITLE"] = Title(projectName, 30),
         });
-
-    /// <summary>The cc65 target of an Atari profile.</summary>
-    public static string AtariTarget(string profileId) => profileId == Atari800 ? "atari" : "atarixl";
 
     /// <summary>The name of xvic's <c>-memory</c> setting for a VIC-20 profile.</summary>
     public static string ViceMemory(string profileId) => profileId switch
@@ -222,14 +219,13 @@ public static class ClassicComputers
             return tape;
         }
 
-        var program = baseName + (platformId == Atari8Id ? ".xex" : ".prg");
+        var program = baseName + ".prg";
         if (Cc65Toolchain.Locate(repositoryRoot, environment) is not { } cc65)
         {
             missing.Add("cc65 (extract it to .local-tools/cc65 or set CC65_HOME)");
             return program;
         }
 
-        var target = platformId == Atari8Id ? AtariTarget(profileId) : "vic20";
         string[] config = [];
         if (profileId == Vic20Ram32K)
         {
@@ -242,15 +238,7 @@ public static class ClassicComputers
             config = ["-C", path];
         }
 
-        var graphics = sources.Any(source => Path.GetFileName(source) == "retro_gfx_atari.c");
-        if (graphics)
-        {
-            // The graphics screen and display list sit at $A000, below the OS text screen; a 1 KB C stack is enough.
-            target = "atari";
-            config = ["-Wl", "-D__RESERVED_MEMORY__=0x1C20", "-Wl", "-D__STACKSIZE__=0x400"];
-        }
-
-        var build = cc65.CreateBuild(target, sources, program, projectDirectory, graphics);
+        var build = cc65.CreateBuild("vic20", sources, program, projectDirectory);
         steps.Add(build with { Arguments = [.. build.Arguments.Take(2), .. config, .. build.Arguments.Skip(2)] });
         return program;
     }
