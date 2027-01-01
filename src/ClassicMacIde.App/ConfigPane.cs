@@ -15,24 +15,29 @@ using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
 
-public partial class MainWindow
+/// <summary>The Input &amp; Config editor: actions and their bindings per player, the option settings and their export.</summary>
+internal sealed class ConfigPane : IEditorPane
 {
+    private readonly IEditorHost _host;
+    private readonly Func<CharsetDocument> _charset;
     private ConfigDocument _config = ConfigDocument.Sample();
-    private TabItem? _configTab;
     private string? _configPath;
-    private TextBlock _configStatus = null!, _configTestStatus = null!;
-    private StackPanel _configInspector = null!;
-    private Grid _configMatrix = null!;
-    private DataGrid _configSettings = null!;
-    private ConfigOptionsCanvas _configPreview = null!;
-    private TextBox _configAction = null!;
+    private string? _sampleProject;
+    private readonly TextBlock _configStatus, _configTestStatus;
+    private readonly StackPanel _configInspector;
+    private readonly Grid _configMatrix;
+    private readonly DataGrid _configSettings;
+    private readonly ConfigOptionsCanvas _configPreview;
+    private readonly TextBox _configAction;
     private (int Player, string Action, string Device)? _configCapture;
     private bool _configTesting;
     private uint _activeControllerButtons;
     private bool _configBuilding;
 
-    private void InitializeConfigEditor()
+    public ConfigPane(IEditorHost host, Func<CharsetDocument> charset)
     {
+        _host = host;
+        _charset = charset;
         _configStatus = GameStatus();
         _configTestStatus = GameStatus();
         _configMatrix = new Grid { Margin = new Thickness(4) };
@@ -96,14 +101,14 @@ public partial class MainWindow
         body.Children.Add(settings);
         body.Children.Add(_configSettings);
         body.Children.Add(_configPreview);
-        _configTab = new TabItem
+        Tab = new TabItem
         {
             Header = "Config",
             Visibility = Visibility.Collapsed,
             Content = AssetEditorLayout(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, _configStatus,
-                GameButton("New", (_, _) => LoadConfig(ConfigDocument.Sample(AssetPlatformId), null)),
-                GameButton("Load", (_, _) => AssetEditorAction(_configStatus, () => { if (PickAsset("Config documents", ConfigDocument.FileExtension) is { } path) OpenConfig(path); })),
-                GameButton("Save", (_, _) => AssetEditorAction(_configStatus, () => SaveEditorAsset(GameAssetName(_config.Name, "options"), ConfigDocument.FileExtension, ref _configPath, _config.ToJson(), _configStatus))),
+                GameButton("New", (_, _) => LoadConfig(ConfigDocument.Sample(_host.AssetPlatformId), null)),
+                GameButton("Load", (_, _) => AssetEditorAction(_configStatus, () => { if (AssetEditorKit.PickAsset(_host, "Config documents", ConfigDocument.FileExtension) is { } path) Open(path); })),
+                GameButton("Save", (_, _) => AssetEditorAction(_configStatus, () => _host.SaveAsset(GameAssetName(_config.Name, "options"), ConfigDocument.FileExtension, ref _configPath, _config.ToJson(), _configStatus))),
                 GameButton("Validate", (_, _) => ValidateConfig()),
                 GameButton("Export C", (_, _) => AssetEditorAction(_configStatus, ExportConfig)),
                 GameButton("WASD + arrows", (_, _) => ApplyConfigPreset("WASD + arrows")),
@@ -122,12 +127,11 @@ public partial class MainWindow
                     }
                 }), _configTestStatus),
         };
-        _configTab.PreviewKeyDown += (_, e) => { if (_configTesting) ConfigKeyDown(_configTab, e); };
-        WorkspaceTabs.Items.Add(_configTab);
+        Tab.PreviewKeyDown += (_, e) => { if (_configTesting) ConfigKeyDown(Tab, e); };
 
         _configInspector = AssetPane();
         BuildConfigInspector();
-        RegisterAssetPane(DockIds.ConfigInspector, _configInspector);
+        _host.RegisterTool(DockIds.ConfigInspector, _configInspector);
         var poll = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(35) };
         poll.Tick += (_, _) => PollConfigControllers();
         _configMatrix.IsVisibleChanged += (_, _) =>
@@ -138,32 +142,49 @@ public partial class MainWindow
         LoadConfig(_config, null);
     }
 
+    public string Id => EditorIds.Config;
+
+    public IReadOnlyList<string> Extensions { get; } = [ConfigDocument.FileExtension];
+
+    public TabItem Tab { get; }
+
+    public bool Shows(EditorLayout layout) => layout.Config;
+
+    /// <summary>Another project or machine starts from that machine's sample configuration.</summary>
+    public void LayoutApplied(EditorLayout layout)
+    {
+        var key = _host.ProjectFolder + "|" + _host.AssetPlatformId;
+        if (_sampleProject == key) return;
+        _sampleProject = key;
+        LoadConfig(ConfigDocument.Sample(_host.AssetPlatformId), null);
+    }
+
     private void BuildConfigInspector()
     {
         _configInspector.Children.Clear();
         var modes = ConfigDocument.Modes.Where(mode => mode switch
         {
-            "split" => ConfigDocument.SupportsSplit(AssetPlatformId),
-            "link" => ConfigDocument.MaxBaud(AssetPlatformId) > 0,
+            "split" => ConfigDocument.SupportsSplit(_host.AssetPlatformId),
+            "link" => ConfigDocument.MaxBaud(_host.AssetPlatformId) > 0,
             _ => true,
         }).ToArray();
         AssetField(_configInspector, "Name", "Name", RefreshConfig);
         AssetField(_configInspector, "Min players", "Players.Min", RefreshConfig, "1–4");
         AssetField(_configInspector, "Max players", "Players.Max", RefreshConfig, "1–4");
         AssetField(_configInspector, "Mode", "Players.Mode", RefreshConfig, options: modes);
-        if (ConfigDocument.MaxBaud(AssetPlatformId) == 0) return;
+        if (ConfigDocument.MaxBaud(_host.AssetPlatformId) == 0) return;
         AssetHeading(_configInspector, "Serial");
         AssetField(_configInspector, "Enabled", "Serial.Enabled", RefreshConfig, toggle: true);
         AssetField(_configInspector, "Port", "Serial.Port", RefreshConfig, "1 Modem, 2 Printer");
         AssetField(_configInspector, "Baud", "Serial.Baud", RefreshConfig, string.Join(", ", ConfigDocument.BaudRates));
     }
 
-    private void OpenConfig(string path)
+    public void Open(string path)
     {
-        var config = ConfigDocument.FromJson(ReadWorkspaceAsset(path, EditorIds.Config));
-        if (!_readingWorkspace && !ShowIdeWindow(EditorIds.Config)) return;
+        var config = ConfigDocument.FromJson(_host.ReadAsset(path, Id));
+        if (!_host.ReadingWorkspace && !_host.ShowWindow(Id)) return;
         LoadConfig(config, path);
-        TrackWorkspaceAsset(path, EditorIds.Config, () => _config.ToJson());
+        _host.TrackAsset(path, Id, () => _config.ToJson());
     }
 
     private void LoadConfig(ConfigDocument config, string? path)
@@ -188,11 +209,11 @@ public partial class MainWindow
         {
             BuildConfigMatrix();
             _configPreview.Settings = _config.Settings;
-            _configPreview.Charset = _charsetPane!.Document;
+            _configPreview.Charset = _charset();
             _configPreview.InvalidateVisual();
-            var errors = _config.Validate(AssetPlatformId);
-            var warnings = _config.PortabilityWarnings(AssetPlatformId);
-            _configStatus.Text = errors.FirstOrDefault() ?? warnings.FirstOrDefault() ?? EditorAssetExport.SizeLine(_config.StaticBytes(), AssetPlatformId);
+            var errors = _config.Validate(_host.AssetPlatformId);
+            var warnings = _config.PortabilityWarnings(_host.AssetPlatformId);
+            _configStatus.Text = errors.FirstOrDefault() ?? warnings.FirstOrDefault() ?? EditorAssetExport.SizeLine(_config.StaticBytes(), _host.AssetPlatformId);
         }
         finally { _configBuilding = false; }
     }
@@ -209,7 +230,7 @@ public partial class MainWindow
         Put(new TextBlock { Text = "Action / device", Margin = new Thickness(4), FontWeight = FontWeights.SemiBold }, 0, 0);
         for (var p = 1; p <= players; p++) Put(new TextBlock { Text = $"Player {p}", Margin = new Thickness(4), FontWeight = FontWeights.SemiBold }, 0, p);
         var conflicts = _config.Conflicts();
-        var devices = ConfigDocument.Devices.Where(d => ConfigDocument.SupportsDevice(AssetPlatformId, d) || _config.Bindings.Any(b => b.Device == d)).ToArray();
+        var devices = ConfigDocument.Devices.Where(d => ConfigDocument.SupportsDevice(_host.AssetPlatformId, d) || _config.Bindings.Any(b => b.Device == d)).ToArray();
         foreach (var action in _config.Actions.Select(a => a.Id).Distinct(StringComparer.Ordinal))
             foreach (var device in devices)
             {
@@ -238,10 +259,10 @@ public partial class MainWindow
                         button.BorderThickness = new Thickness(2);
                         button.ToolTip = conflicts[bad.index];
                     }
-                    else if (!ConfigDocument.SupportsDevice(AssetPlatformId, device))
+                    else if (!ConfigDocument.SupportsDevice(_host.AssetPlatformId, device))
                     {
                         button.BorderBrush = Brushes.DarkOrange;
-                        button.ToolTip = $"{device} is unavailable on {AssetPlatformId}. Right-click to remove the binding.";
+                        button.ToolTip = $"{device} is unavailable on {_host.AssetPlatformId}. Right-click to remove the binding.";
                     }
                     if (device != "keyboard")
                     {
@@ -360,7 +381,7 @@ public partial class MainWindow
 
     private void ImportConfigPreset()
     {
-        if (PickAsset("Binding presets", ".json") is not { } path) return;
+        if (AssetEditorKit.PickAsset(_host, "Binding presets", ".json") is not { } path) return;
         _config.Bindings = JsonSerializer.Deserialize<List<ConfigBinding>>(File.ReadAllText(path),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("The preset is empty.");
         RefreshConfig();
@@ -369,22 +390,22 @@ public partial class MainWindow
     private void ExportConfigPreset()
     {
         var dialog = new SaveFileDialog { Filter = "Binding presets|*.json", DefaultExt = ".json", FileName = _config.Name + "-bindings.json" };
-        if (dialog.ShowDialog(this) != true) return;
+        if (dialog.ShowDialog(_host.Window) != true) return;
         File.WriteAllText(dialog.FileName, JsonSerializer.Serialize(_config.Bindings, new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
         _configStatus.Text = "Saved " + Path.GetFileName(dialog.FileName);
     }
 
     private void ValidateConfig()
     {
-        var lines = _config.Validate(AssetPlatformId).Concat(_config.PortabilityWarnings(AssetPlatformId)).ToList();
+        var lines = _config.Validate(_host.AssetPlatformId).Concat(_config.PortabilityWarnings(_host.AssetPlatformId)).ToList();
         if (lines.Count == 0) lines.Add("Configuration is valid.");
-        MessageBox.Show(this, string.Join(Environment.NewLine, lines), "Config validation");
+        MessageBox.Show(_host.Window, string.Join(Environment.NewLine, lines), "Config validation");
     }
 
     private void ExportConfig()
     {
-        CheckEditorAssetSet(ConfigDocument.FileExtension, _configPath, _config.Name, _config.StaticBytes());
-        WriteEditorExport("cfg_" + _config.Name, ConfigExporters.ToC(_config, AssetPlatformId), _configStatus,
+        AssetEditorKit.CheckAssetSet(_host, ConfigDocument.FileExtension, _configPath, _config.Name, _config.StaticBytes());
+        AssetEditorKit.WriteExport(_host, "cfg_" + _config.Name, ConfigExporters.ToC(_config, _host.AssetPlatformId), _configStatus,
             _config.StaticBytes(), "retro_input.h", "retro_input.c", "retro_options.c");
     }
 

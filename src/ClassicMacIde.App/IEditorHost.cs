@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 using ClassicMacIde.Core.Assets;
 
@@ -57,8 +58,23 @@ internal interface IEditorHost
     /// <summary>Brings the pane's tab to the front.</summary>
     void Show(string paneId);
 
-    /// <summary>Shows the pane's window, turning the editor on when the project hides it.</summary>
-    void ShowWindow(string paneId);
+    /// <summary>Shows the pane's window, turning the editor on when the project hides it; false when there is none.</summary>
+    bool ShowWindow(string paneId);
+
+    /// <summary>The window that owns the dialogs an editor opens.</summary>
+    Window Window { get; }
+
+    /// <summary>The project's target profile, or null.</summary>
+    string? HardwareId { get; }
+
+    /// <summary>Adds a docked side pane that belongs to an editor.</summary>
+    void RegisterTool(string id, FrameworkElement pane);
+
+    /// <summary>
+    /// Saves an editor's document to <paramref name="openPath"/>, or to the named asset when it has no file yet, and
+    /// applies the editor layout again since the project's documents changed.
+    /// </summary>
+    void SaveAsset(string name, string extension, ref string? openPath, string document, TextBlock status);
 
     /// <summary>Marks changed tabs now, for an edit no mouse or key release follows.</summary>
     void RefreshDirty();

@@ -15,6 +15,16 @@ internal static class PaneControls
     internal static bool AssetFileError(Exception error) => error is IOException or UnauthorizedAccessException or
         InvalidDataException or ArgumentException or FormatException or System.Text.Json.JsonException or InvalidOperationException or OverflowException;
 
+    internal static void AssetEditorAction(TextBlock status, Action action)
+    {
+        try { action(); }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or
+            System.Text.Json.JsonException or FormatException or OverflowException)
+        {
+            status.Text = error.Message;
+        }
+    }
+
     /// <summary>A label beside a control.</summary>
     internal static TextBlock PaneLabel(string text) => new() { Text = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 0) };
 

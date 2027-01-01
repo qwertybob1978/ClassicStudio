@@ -46,7 +46,12 @@ public sealed partial class MainWindow : IEditorHost
     void IEditorHost.MarkAssetSaved(string path, string paneId, Func<string> read) => MarkAssetSaved(path, paneId, read);
     void IEditorHost.TrackNewAsset(string stem, string extension, string paneId, Func<string> read) =>
         TrackNewAsset(stem, extension, paneId, read);
-    void IEditorHost.ShowWindow(string paneId) => ShowIdeWindow(paneId);
+    bool IEditorHost.ShowWindow(string paneId) => ShowIdeWindow(paneId);
+    Window IEditorHost.Window => this;
+    string? IEditorHost.HardwareId => AssetHardwareId;
+    void IEditorHost.RegisterTool(string id, FrameworkElement pane) => RegisterAssetPane(id, pane);
+    void IEditorHost.SaveAsset(string name, string extension, ref string? openPath, string document, TextBlock status) =>
+        SaveEditorAsset(name, extension, ref openPath, document, status);
     void IEditorHost.RefreshDirty() => RefreshWorkspaceDirty();
     void IEditorHost.DetachAsset(string paneId) => DetachWorkspaceAsset(paneId);
     void IEditorHost.RefreshProjectTree() => RefreshProjectTree();
@@ -82,7 +87,7 @@ public sealed partial class MainWindow : IEditorHost
         AddPane(_charsetPane = new CharsetPane(this));
         InitializeMeshEditor();
         InitializeGeneratorEditor();
-        InitializeConfigEditor();
+        AddPane(new ConfigPane(this, () => _charsetPane!.Document));
         AddPane(new TerrainPane(this));
         AddPane(new SplitScreenPane(this));
         AddPane(new ManualPane(this));
@@ -102,7 +107,6 @@ public sealed partial class MainWindow : IEditorHost
         if (_unitTab is not null) _unitTab.Visibility = Show(layout.Unit);
         if (_meshTab is not null) _meshTab.Visibility = layout.Mesh ? Visibility.Visible : Visibility.Collapsed;
         if (_generatorTab is not null) _generatorTab.Visibility = layout.Generator ? Visibility.Visible : Visibility.Collapsed;
-        if (_configTab is not null) _configTab.Visibility = layout.Config ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Selects the editor tab with this header (used by the smoke test's screenshots).</summary>
@@ -156,7 +160,6 @@ public sealed partial class MainWindow : IEditorHost
                 case UnitDocument.FileExtension: OpenUnit(path); return true;
                 case MeshDocument.FileExtension: OpenMesh(path); return true;
                 case GeneratorDocument.FileExtension: OpenGenerator(path); return true;
-                case ConfigDocument.FileExtension: OpenConfig(path); return true;
                 case ".cmmap": OpenGeneratedMap(path); return true;
                 default: return false;
             }

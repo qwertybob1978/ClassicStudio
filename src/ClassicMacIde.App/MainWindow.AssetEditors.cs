@@ -22,27 +22,7 @@ public partial class MainWindow
         WorkspaceTabs.RegisterTool(id, PanelPlacement.Info(id).Title, scrolling);
     }
 
-    private void AssetEditorAction(TextBlock status, Action action)
-    {
-        try { action(); }
-        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or
-            System.Text.Json.JsonException or FormatException or OverflowException)
-        {
-            status.Text = error.Message;
-        }
-    }
-
-    private string? PickAsset(string title, string extension)
-    {
-        var dialog = new OpenFileDialog
-        {
-            Title = title,
-            Filter = $"{title}|*{extension}|All files|*.*",
-            DefaultExt = extension.Split(';')[0],
-            InitialDirectory = AssetsDirectory ?? ProjectFolder ?? "",
-        };
-        return dialog.ShowDialog(this) == true ? dialog.FileName : null;
-    }
+    private string? PickAsset(string title, string extension) => AssetEditorKit.PickAsset(this, title, extension);
 
     private void SaveEditorAsset(string name, string extension, ref string? openPath, string document, TextBlock status)
     {
@@ -55,60 +35,13 @@ public partial class MainWindow
         status.Text = "Saved " + Path.GetFileName(path);
     }
 
-    private void WriteEditorExport(string stem, (string Header, string Source) pair, TextBlock status, int bytes, params string[] runtime)
-    {
-        if (ProjectFolder is not { } project) { status.Text = "Open a game project first."; return; }
-        var directory = Path.Combine(project, ProjectSourceFolder);
-        Directory.CreateDirectory(directory);
-        foreach (var file in runtime)
-        {
-            var path = Path.Combine(directory, file);
-            if (!File.Exists(path)) File.WriteAllText(path, EditorAssetExport.RuntimeFile(file));
-        }
-        File.WriteAllText(Path.Combine(directory, stem + ".h"), pair.Header);
-        File.WriteAllText(Path.Combine(directory, stem + ".c"), pair.Source);
-        RefreshProjectTree();
-        status.Text = $"Exported {stem}.h and {stem}.c. {EditorAssetExport.SizeLine(bytes, AssetPlatformId)}.";
-    }
+    private void WriteEditorExport(string stem, (string Header, string Source) pair, TextBlock status, int bytes, params string[] runtime) =>
+        AssetEditorKit.WriteExport(this, stem, pair, status, bytes, runtime);
 
-    private IEnumerable<string> EditorAssetFiles(string extension)
-    {
-        if (AssetsDirectory is { } folder && Directory.Exists(folder))
-            return Directory.EnumerateFiles(folder, "*" + extension, SearchOption.AllDirectories);
-        return [];
-    }
+    private IEnumerable<string> EditorAssetFiles(string extension) => AssetEditorKit.Files(this, extension);
 
-    private void CheckEditorAssetSet(string extension, string? openPath, string name, int bytes, bool meshTable = false)
-    {
-        var includesMesh = meshTable;
-        var total = bytes;
-        var kinds = new[] { MeshDocument.FileExtension, GeneratorDocument.FileExtension, ConfigDocument.FileExtension };
-        foreach (var kind in kinds)
-            foreach (var path in EditorAssetFiles(kind).Where(p => !string.Equals(p, openPath, StringComparison.OrdinalIgnoreCase)))
-            {
-                if (kind == MeshDocument.FileExtension)
-                {
-                    if (!MeshDocument.Supports(AssetPlatformId, AssetHardwareId)) continue;
-                    includesMesh = true;
-                }
-                var (otherName, size) = kind switch
-                {
-                    MeshDocument.FileExtension => ReadMesh(path),
-                    GeneratorDocument.FileExtension => ReadGenerator(path),
-                    _ => ReadConfig(path),
-                };
-                if (kind == extension && otherName == name)
-                    throw new InvalidDataException($"The asset name '{name}' is also used in {Path.GetFileName(path)}.");
-                total += size;
-            }
-        if (includesMesh) total += 512;
-        if (total > EditorAssetExport.StaticBudget(AssetPlatformId))
-            throw new InvalidDataException(EditorAssetExport.SizeLine(total, AssetPlatformId) + " for this asset set exceeds the target budget.");
-
-        static (string, int) ReadMesh(string path) { var d = MeshDocument.Load(path); return (d.Name, d.StaticBytes()); }
-        static (string, int) ReadGenerator(string path) { var d = GeneratorDocument.Load(path); return (d.Name, d.StaticBytes()); }
-        static (string, int) ReadConfig(string path) { var d = ConfigDocument.Load(path); return (d.Name, d.StaticBytes()); }
-    }
+    private void CheckEditorAssetSet(string extension, string? openPath, string name, int bytes, bool meshTable = false) =>
+        AssetEditorKit.CheckAssetSet(this, extension, openPath, name, bytes, meshTable);
 
     private void OpenGeneratedMap(string path)
     {
@@ -137,7 +70,6 @@ public partial class MainWindow
         _assetEditorProject = key;
         if (_meshTab is not null) LoadMesh(MeshDocument.Sample(), null);
         if (_generatorTab is not null) LoadGenerator(GeneratorDocument.Sample(), null);
-        if (_configTab is not null) LoadConfig(ConfigDocument.Sample(AssetPlatformId), null);
         RefreshMarsEditorProject();
     }
 }
