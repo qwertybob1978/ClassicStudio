@@ -325,7 +325,7 @@ internal sealed partial class TilesPane : IEditorPane
             var export = (RetroPlatformCatalog.FindBuiltIn(CurrentFormat.PlatformId) as SourceRetroPlatform)?.ExportTileArt;
             var characters = msx || export is not null ? [] : format == ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat
                 ? Enumerable.Range(0, _host.Art.Tiles.Count).SelectMany(i => AssetExporters.ToChunky(_host.Art.Tiles[i])).ToArray()
-                : format.StartsWith("C64", StringComparison.Ordinal) ? TileExporters.ToCommodore64Charset(_host.Art.Tiles)
+                : PlatformFamily.IsCommodore64(CurrentFormat.PlatformId) ? TileExporters.ToCommodore64Charset(_host.Art.Tiles)
                 : format.StartsWith("Apple", StringComparison.Ordinal) ? TileExporters.ToAppleHiResShapes(_host.Art.Tiles)
                 : TileExporters.ToAmigaInterleavedTiles(_host.Art.Tiles, 2);
             var text = new StringBuilder();
