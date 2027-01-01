@@ -1172,6 +1172,12 @@ On machines with programmable colours, select an entry and edit its RGB channels
 same palette immediately. Save the project to store it in the sprite dataset. If the project has a `.cmspal` with the
 same number of colours, Save also writes the edited colour into it, so that the build reads it. Use palette import and
 export commands to exchange `.cmspal` and native palette files.
+
+New DOS VGA editions of games such as Watershed Strategy, Flip Fields and Sunset Circuit start with their
+original 16 colours in `assets/palettes/palette.cmspal`. Edit the entries in **Palette** and save the workspace
+to regenerate `src/dos_palette.h`. The build also refreshes this header from the saved colours. This works
+in VGA 320 x 200 and 640 x 480. CGA and Hercules use their hardware colours.
+
 Opening a palette whose colours the artwork already has changes nothing. One with other colours replaces the
 artwork's palette and marks the art tabs with an asterisk until the project is saved.
 

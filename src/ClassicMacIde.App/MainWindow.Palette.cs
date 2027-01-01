@@ -208,13 +208,13 @@ public partial class MainWindow
     private readonly Dictionary<int, ClassicMacRgbColor> _mirroredEntries = [];
 
     /// <summary>
-    /// Some games build their colours from the project's .cmspal (Mars Conquest). An edited entry is saved there too, when
+    /// Some games build their colours from the project's .cmspal. An edited entry is saved there too, when
     /// that file holds the same number of colours as the artwork; another size is another palette (Ridgefall's terrain).
     /// </summary>
     private void MirrorPaletteEntry(int index, ClassicMacRgbColor before)
     {
         if (!ReferenceEquals(_paletteColors, _spriteDataset.Palette) ||
-            EditorAssetFiles(PaletteDocument.FileExtension).Order(StringComparer.OrdinalIgnoreCase).FirstOrDefault() is not { } path)
+            (CurrentDosGamePalette ?? EditorAssetFiles(PaletteDocument.FileExtension).Order(StringComparer.OrdinalIgnoreCase).FirstOrDefault()) is not { } path)
             return;
         if (_workspaceAssets.ContainsKey(path))
         {

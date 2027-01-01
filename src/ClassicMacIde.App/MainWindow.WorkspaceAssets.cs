@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Source;
 using ICSharpCode.AvalonEdit.Editing;
 
@@ -118,6 +119,10 @@ public partial class MainWindow
         if (!_readingWorkspace && _loadedSpritesPath is not null) RefreshArtEditors();
     }
 
+    private string? CurrentDosGamePalette => _platform.Id == DosRetroPlatform.PlatformId &&
+        ProjectFolder is { } project && AssetHardwareId is { } hardware
+        ? DosRetroPlatform.FindGamePalette(project, ProjectSourceFolder, hardware) : null;
+
     private IEnumerable<string> WorkspaceAssetPaths()
     {
         if (ProjectFolder is not { } project) return [];
@@ -173,9 +178,14 @@ public partial class MainWindow
                 Load(path, () => OpenGameAsset(path));
 
             if (_dataPane.GameDataPath is { } primaryData) Load(primaryData, () => _dataPane.Open(primaryData));
-            if ((_spriteDataset.Palette.Count == 0 ||
-                !_spriteDataset.PaletteOverridesLegacy && Path.GetFileName(_loadedSpritesPath) == "cast.cmsprites") &&
-                paths.FirstOrDefault(p => p.EndsWith(".cmspal", StringComparison.OrdinalIgnoreCase)) is { } palette)
+            var palette = CurrentDosGamePalette;
+            if (palette is null && (_spriteDataset.Palette.Count == 0 ||
+                !_spriteDataset.PaletteOverridesLegacy && Path.GetFileName(_loadedSpritesPath) == "cast.cmsprites"))
+            {
+                palette = paths.FirstOrDefault(p => p.EndsWith(".cmspal", StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (palette is not null)
             {
                 Load(palette, () => OpenPaletteAsset(palette));
                 if (_loadedSpritesPath is { } path) _savedArt[path] = _spriteDataset.ToJson();
@@ -349,20 +359,38 @@ public partial class MainWindow
     private string? SaveWorkspaceAssets()
     {
         var writes = WorkspaceWrites();
-        if ((writes.Count == 0 && _deletedLevels.Count == 0) || ProjectFolder is not { } project) return null;
+        if (ProjectFolder is not { } project)
+        {
+            return null;
+        }
+
+        var assetsChanged = writes.Count != 0 || _deletedLevels.Count != 0;
         foreach (var (path, contents) in writes) GameWorkspace.WriteAsset(path, contents);
         foreach (var path in _deletedLevels) File.Delete(path);
         string? warning = null;
         try
         {
-            WorkshopGameAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
-            RidgefallProject.Refresh(project, ProjectSourceFolder);
-            ExportWorkspaceHeaders(project, writes.Keys.Concat(_deletedLevels));
+            if (_platform.Id == DosRetroPlatform.PlatformId && AssetHardwareId is { } hardware)
+            {
+                DosRetroPlatform.RefreshGamePalette(project, ProjectSourceFolder, hardware);
+            }
+
+            if (assetsChanged)
+            {
+                WorkshopGameAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
+                RidgefallProject.Refresh(project, ProjectSourceFolder);
+                ExportWorkspaceHeaders(project, writes.Keys.Concat(_deletedLevels));
+            }
         }
         catch (Exception error) when (AssetFileError(error))
         {
             warning = "Assets saved. Header export needs attention. " + error.Message;
         }
+        if (!assetsChanged)
+        {
+            return warning;
+        }
+
         foreach (var (path, contents) in writes)
         {
             if (_workspaceAssets.TryGetValue(path, out var asset)) _workspaceAssets[path] = asset with { Saved = contents };

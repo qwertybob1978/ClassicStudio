@@ -986,6 +986,13 @@ windows say that no feedback address is configured.
 `.gitignore`. Asset files in a template's source set move to their folder by extension (`AssetFolderFor`). Editors use
 `GameWorkspace.ResolveAssetPath` so projects with a flat `assets/` folder keep working.
 
+For DOS games using the shared VGA index colours, `DosGraphicsSource` seeds `palette.cmspal` from the DAC
+levels of the original RGB table. Both VGA backends include the exported `dos_palette.h` in the same position
+as that table and still load the first 16 DAC entries. Workspace Save and DOS source generation call
+`DosRetroPlatform.RefreshGamePalette`, which reads the same palette the workspace editor opens. An older
+backend with the stock table gains the include when a palette is added. A backend with the include gets the
+stock table in the header when the palette is absent. Mars Conquest and HCM use their own colour exports.
+
 `EditorLayouts` decides which editors a project shows:
 
 - `Capabilities(platform)`: what the platform can do (designer, flow, sprites, tiles, palette, data, animation,

@@ -235,6 +235,11 @@ public sealed class DosRetroPlatform : IDesignerPlatform
             throw new ArgumentException($"'{templateId}' has no 640 x 400 one-bit edition.", nameof(templateId));
         }
 
+        if (IsVga(profile.Id))
+        {
+            DosGraphicsSource.AddPalette(files);
+        }
+
         return new TemplateOutput(project, files);
     }
 
@@ -243,6 +248,14 @@ public sealed class DosRetroPlatform : IDesignerPlatform
 
     /// <summary>The 386 VGA profiles: mode 13h and 640 x 480.</summary>
     private static bool IsVga(string profileId) => profileId is "dos-80386-vga" or Source.HiResEditions.DosVga;
+
+    /// <summary>The palette asset read by a game using the shared VGA colours.</summary>
+    public static string? FindGamePalette(string project, string sourceFolder, string profileId) =>
+        IsVga(profileId) ? DosGraphicsSource.FindPalette(project, sourceFolder) : null;
+
+    /// <summary>Exports the palette used by the shared VGA backends.</summary>
+    public static IReadOnlyList<string> RefreshGamePalette(string project, string sourceFolder, string profileId) =>
+        IsVga(profileId) ? DosGraphicsSource.RefreshPalette(project, sourceFolder) : [];
 
     public IReadOnlyList<string> WriteGeneratedSources(StudioProject project, string projectDirectory)
     {
@@ -263,6 +276,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
         if (GameWorkspace.IsGameProject(projectDirectory, sourceFolder))
             return [.. Source.WorkshopGameAssets.Refresh(projectDirectory, sourceFolder, PlatformId),
                 .. Source.MarsProjectAssets.Refresh(projectDirectory, sourceFolder),
+                .. RefreshGamePalette(projectDirectory, sourceFolder, project.TargetProfileId),
                 .. Source.MonoGameArt.Refresh(projectDirectory, sourceFolder),
                 .. Source.MonoGameArt.RefreshHires(projectDirectory, sourceFolder),
                 .. Source.LevelProjectAssets.Refresh(projectDirectory, sourceFolder, PlatformId),
