@@ -194,11 +194,49 @@ public partial class MainWindow
             _paletteColors = _spriteDataset.Palette;
         }
         _spriteDataset.PaletteOverridesLegacy = true;
+        var before = _paletteColors[_paletteSelected];
         _paletteColors[_paletteSelected] = new ClassicMacRgbColor(mode.Expand((int)_paletteRed!.Value), mode.Expand((int)_paletteGreen!.Value), mode.Expand((int)_paletteBlue!.Value));
+        MirrorPaletteEntry(_paletteSelected, before);
         RebuildPaletteSwatches();
         _pixelEditor!.Palette = WorkspaceArtPalette;
         BindDatasetTiles();
         RefreshWorkspaceDirty();
+    }
+
+    // The entries of the sprite palette edited since the project's palette file was taken along, with their old colours.
+    private readonly Dictionary<int, ClassicMacRgbColor> _mirroredEntries = [];
+
+    /// <summary>
+    /// Some games build their colours from the project's .cmspal (Mars Conquest). An edited entry is saved there too, when
+    /// that file holds the same number of colours as the artwork; another size is another palette (Ridgefall's terrain).
+    /// </summary>
+    private void MirrorPaletteEntry(int index, ClassicMacRgbColor before)
+    {
+        if (!ReferenceEquals(_paletteColors, _spriteDataset.Palette) ||
+            EditorAssetFiles(PaletteDocument.FileExtension).Order(StringComparer.OrdinalIgnoreCase).FirstOrDefault() is not { } path)
+            return;
+        if (_workspaceAssets.ContainsKey(path))
+        {
+            _mirroredEntries.TryAdd(index, before);
+            return;
+        }
+
+        var saved = File.ReadAllText(path);
+        PaletteDocument original;
+        try { original = PaletteDocument.FromJson(saved); }
+        catch (InvalidDataException) { return; }
+        if (original.Colors.Count != _spriteDataset.Palette.Count) return;
+        _mirroredEntries.Clear();
+        _mirroredEntries[index] = before;
+        _workspaceAssets[path] = new(EditorIds.Palette, saved, () =>
+        {
+            var colors = original.Colors.ToArray();
+            foreach (var (entry, old) in _mirroredEntries)
+                if (entry < _spriteDataset.Palette.Count && _spriteDataset.Palette[entry] != old) colors[entry] = _spriteDataset.Palette[entry];
+            return colors.SequenceEqual(original.Colors)
+                ? saved
+                : new PaletteDocument(original.PlatformId, original.ModeId, colors).ToJson();
+        });
     }
 
     private bool TryGetPalettePath(string extension, out string path)
