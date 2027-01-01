@@ -2552,8 +2552,14 @@ costs almost nothing; one that clears the screen every step does not profit. Tes
 
 ## Sega Mega Drive
 
-`Platforms/Source/MegaDrive.cs` holds the platform `megadrive` (profiles `megadrive-ntsc`, `megadrive-pal`), the offered
-games, the build plan and `md.cmdata` (`MegaDrivePalette`).
+`Platforms/Source/MegaDrive.cs` registers the platform module `megadrive` (profiles `megadrive-ntsc`, `megadrive-pal`).
+The module supplies the wizard templates, the build planner, editor formats and limits, the fixed VDP palette mode, the
+PSG sound profile, the SGDK, Java and BlastEm tool entries, the BASIC diagnostic, SGDK project detection and refresh, and
+`md.cmdata` (`MegaDrivePalette`). Its art integration writes `md_palette.h` but leaves the art as drawn
+(`ConvertsArt: false`), and `ReducedRace` selects the tile-drawn road of the racing game. Shared code asks the module
+for all of this; `ArchitectureTests` rejects the Mega Drive IDs outside `MegaDrive.cs`, `MegaDriveProject.cs` and
+`MegaDriveSgdk.cs` (`BlastEmRunner` only declares which platform it serves). Lists that keep an established order name
+`MegaDrive.ListPosition` or `Nes.PaletteModeId` as their anchor.
 
 | File | Content |
 |---|---|

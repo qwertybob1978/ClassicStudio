@@ -14,7 +14,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 63;
-    private const int PlatformIdComparisons = 311;
+    private const int PlatformIdComparisons = 304;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -165,6 +165,25 @@ public class ArchitectureTests
             IsPlatformId(expression, nameof(Sega), Sega.GameGearProfile, nameof(Sega.GameGearProfile)) ||
             IsPlatformId(expression, nameof(Sega), Sega.SmsNtsc, nameof(Sega.SmsNtsc)) ||
             IsPlatformId(expression, nameof(Sega), Sega.SmsPal, nameof(Sega.SmsPal)));
+    }
+
+    [Fact]
+    public void TheMegaDriveIdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Source/MegaDrive.cs",
+            "src/ClassicMacIde.Core/Platforms/Source/MegaDriveProject.cs",
+            "src/ClassicMacIde.Core/Platforms/Source/MegaDriveSgdk.cs",
+        ], static expression =>
+            IsPlatformId(expression, nameof(MegaDrive), MegaDrive.Id, nameof(MegaDrive.Id)) ||
+            IsPlatformId(expression, nameof(MegaDrive), MegaDrive.Ntsc, nameof(MegaDrive.Ntsc)) ||
+            IsPlatformId(expression, nameof(MegaDrive), MegaDrive.Pal, nameof(MegaDrive.Pal)),
+            // BlastEm declares which platform it serves so the runner registry can match profiles.
+            static (path, expression) =>
+                path == "src/ClassicMacIde.Core/Platforms/Emulators/BlastEmRunner.cs" &&
+                expression is MemberAccessExpressionSyntax &&
+                expression.Parent is ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax { Identifier.ValueText: "PlatformId" } });
     }
 
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>
