@@ -796,6 +796,15 @@ including those that implement `IEditorPane` through a base class, reach the win
 An editor of one named document derives from `DocumentPane`: it has the tab and status line, and its `Save`,
 `LoadNamed` and `Open` call the derived class for the name, the saved text and reading a file.
 
+The asset editors with C exports (`ConfigPane`, `MeshPane`, `GeneratorPane`) share `AssetEditorKit` (choosing a file,
+exporting C, the size budget of the set); the strategy game's `TechPane` and `UnitPane` share `MarsEditorParts`. A pane
+that starts from a sample or from the project's own document reloads it in `LayoutApplied` when the project or machine
+changes.
+
+Saving the workspace rewrites the C headers made from the saved documents: `ClassicGameAssets.Refresh` on the machines
+whose art is reduced to the screen, `ClassicGameAssets.RefreshSaved` on those that show it as drawn (DOS, Amiga), and
+`PlainDataHeaders.Refresh` for data tables of games without an exporter of their own.
+
 Panes are registered with `AddPane`, from the window's constructor and from `InitializeGameEditors`
 (`MainWindow.GameAssets.cs`); the order of the calls, among the editors that are still partial classes, is the tab
 order. `OpenGameAsset` asks the registered panes before its own extension switch, and `ApplyGameEditorTabs` calls
