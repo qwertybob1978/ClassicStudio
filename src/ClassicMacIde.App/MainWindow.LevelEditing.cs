@@ -350,9 +350,7 @@ public partial class MainWindow
         RefreshWorkspaceDirty();
     }
 
-    partial void AddLevelTileUsage(int index, ref int count) => count += _art.Levels.CountTileUsage(_art.LoadedSpritesPath, index);
 
-    partial void RemapLevelTiles(int[] map) => _art.Levels.RemapArt(_art.LoadedSpritesPath, map);
 
     private void LoadWorkspaceLevels(IEnumerable<string> paths, List<string> errors)
     {

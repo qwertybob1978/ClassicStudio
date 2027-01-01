@@ -825,7 +825,7 @@ window.
 To move an editor, add to `IEditorHost` only what it needs, implement it in `MainWindow.GameAssets.cs`, lower
 `MainWindowFiles` and run the editor records after each editor.
 
-The art editors (`SpritesPane`, `PalettePane`) take `IArtHost`, which adds to `IEditorHost` the shared `ArtDocument`, its undo
+The art editors (`SpritesPane`, `PalettePane`, `TilesPane`) take `IArtHost`, which adds to `IEditorHost` the shared `ArtDocument`, its undo
 history and the redraw of the other art editors. The window keeps what needs the workspace: reading and writing the
 art files.
 

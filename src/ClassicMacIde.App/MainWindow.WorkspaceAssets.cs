@@ -38,7 +38,7 @@ public partial class MainWindow
     private (string Editor, string Path, string Contents)? _previousAsset;
 
     // The Tiles editor works on two documents at once: its tile set and, when a .cmmap is open, that map.
-    private const string TileMapAsset = EditorIds.Tiles + ".map";
+    private const string TileMapAsset = TilesPane.MapAsset;
 
     private string? OpenMapPath => _activeAsset.GetValueOrDefault(TileMapAsset);
 
@@ -111,7 +111,7 @@ public partial class MainWindow
     {
         _spritesPane?.BindDataset();
         _palettePane?.ApplyMode();
-        BindDatasetTiles();
+        _tilesPane?.BindDataset();
         RefreshWorkspaceDirty();
     }
 
@@ -151,7 +151,7 @@ public partial class MainWindow
             _previousAsset = null;
             _dataPane!.Forget();
             _spritesPane!.ForgetEditing();
-            ApplyTileFormat();
+            _tilesPane!.ApplyTileFormat();
             var paths = WorkspaceAssetPaths().ToArray();
             foreach (var path in paths.Where(p => Path.GetExtension(p).Equals(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase)))
                 Load(path, () => _spritesPane.LoadDataset(path));
@@ -188,7 +188,7 @@ public partial class MainWindow
             WorkspaceTabs.SelectedItem = front;
         }
 
-        TrackNewTiles();
+        _tilesPane!.TrackNewTiles();
         foreach (var pane in _panes) pane.WorkspaceLoaded();
         if (errors.Count != 0) StatusText.Text = string.Join(" | ", errors);
         RefreshWorkspaceDirty();

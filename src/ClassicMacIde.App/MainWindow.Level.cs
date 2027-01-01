@@ -178,7 +178,7 @@ public partial class MainWindow
             _levelRecent.Children.Add(GameButton(Level.Tiles[item].Name, (_, _) => _levelTiles.Select(item)));
     }
 
-    partial void RefreshLevelArt()
+    private void RefreshLevelArt()
     {
         if (_levelCanvas is null || _levelTiles is null) return;
         var dataset = LevelArtDataset();
@@ -269,10 +269,10 @@ public partial class MainWindow
             doc.Name = stem + "_" + ++id;
         doc.ArrayName = doc.Name + "_rows";
         doc.Order = _art.Levels.Files.Count;
-        if (!duplicate && _matrixTiles.Length > 0)
+        if (!duplicate && _tilesPane!.MatrixTiles.Count > 0)
         {
             doc.TileSet = Path.GetFileName(_art.LoadedSpritesPath) ?? "";
-            doc.Tiles = _matrixTiles.Take(256).Select((tile, index) =>
+            doc.Tiles = _tilesPane.MatrixTiles.Take(256).Select((tile, index) =>
                 new LevelTile(tile.Tile?.Name ?? tile.Name, (byte)index, index, tile.Tile?.Solid == true)).ToList();
             doc.Encoding = LevelEncoding.Bytes;
         }

@@ -21,6 +21,19 @@ public sealed partial class MainWindow : IArtHost
     /// <summary>Kept for the workspace, which loads the palette and shows the artwork's colours again.</summary>
     private readonly PalettePane? _palettePane;
 
+    /// <summary>Kept for the workspace, which loads the tile maps, and for the editor check.</summary>
+    private readonly TilesPane? _tilesPane;
+
+    /// <summary>The colours the artwork is shown in.</summary>
+    private RetroPalette WorkspaceArtPalette => _tilesPane?.ArtPalette ?? _art.ArtPalette(null);
+
+    private bool IsMacMonoArt => _platform.Id == "mac" &&
+        TargetProfileSelector.SelectedItem is Core.Profiles.TargetProfile { IsColor: false };
+
+    private bool TileDialog(string title, Panel body) => ArtControls.Dialog(this, title, body);
+
+    private Func<byte, int, int, bool>? TileDither(RetroPalette palette) => ArtControls.Dither(IsMacMonoArt, palette);
+
     /// <summary>Kept for the workspace, which loads the game data after the other assets.</summary>
     private readonly DataPane? _dataPane;
 
@@ -51,7 +64,11 @@ public sealed partial class MainWindow : IArtHost
     void IArtHost.RedoArt() => RedoArt();
     string? IArtHost.SaveArt() => SaveWorkspaceAssets();
     void IArtHost.RefreshArtEditors() => RefreshArtEditors();
-    void IArtHost.RebindTiles() => BindDatasetTiles();
+    void IArtHost.RebindTiles() => _tilesPane?.BindDataset();
+    string? IArtHost.OpenMapPath => OpenMapPath;
+    void IArtHost.OpenGeneratedMap(string path) => OpenGeneratedMap(path);
+    void IArtHost.RefreshLevelArt() => RefreshLevelArt();
+    bool IArtHost.MonochromeArt => IsMacMonoArt;
     void IArtHost.ImportPalette(IEnumerable<ClassicMacRgbColor> colors, bool overrideLegacy) => SetImportedPalette(colors, overrideLegacy);
     void IArtHost.MirrorPaletteEntry(int index, ClassicMacRgbColor before) => MirrorPaletteEntry(index, before);
     void IArtHost.RefreshSpritePalette() => _spritesPane!.ShowPalette();
@@ -187,15 +204,7 @@ public sealed partial class MainWindow : IArtHost
     {
         try
         {
-            if (path.EndsWith(".tiles.json", StringComparison.OrdinalIgnoreCase))
-            {
-                LoadTiles(path);
-                if (!_readingWorkspace) WorkspaceTabs.SelectedItem = _tilesTab;
-                return true;
-            }
-
-            var extension = Path.GetExtension(path);
-            if (_panes.FirstOrDefault(pane => pane.Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase)) is { } owner)
+            if (_panes.FirstOrDefault(pane => pane.Extensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase))) is { } owner)
             {
                 owner.Open(path);
                 return true;
@@ -204,7 +213,6 @@ public sealed partial class MainWindow : IArtHost
             switch (Path.GetExtension(path).ToLowerInvariant())
             {
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
-                case ".cmmap": OpenGeneratedMap(path); return true;
                 default: return false;
             }
         }
@@ -243,4 +251,89 @@ public sealed partial class MainWindow : IArtHost
     internal void SmokePrepareMusicShot(bool tune, int view) => _soundPane!.SmokePrepareMusicShot(tune, view);
 
     internal bool OpenGameAssetForSmoke(string path) => OpenGameAsset(path);
+
+    /// <summary>Smoke-test check: every platform shows only its own editors and formats.</summary>
+    internal string? SelfTestEditors(string dataDirectory)
+    {
+        var original = _platform;
+        var originalTab = WorkspaceTabs.SelectedItem;
+        _editorsShowAll = true;
+        try
+        {
+            foreach (var id in WithPortableGameModules(
+                ["c64", "c64u", "amiga", "apple2", "atari-st", "archimedes", "dos-x86", "cpm-z80", "mac",
+                    "msx", "megadrive"]))
+            {
+                ApplyPlatform(DesignerPlatforms.For(id));
+                var set = EditorLayouts.Capabilities(id);
+                if ((_spritesPane!.Tab.Visibility == Visibility.Visible) != set.Sprites || (_tilesPane!.Tab.Visibility == Visibility.Visible) != set.Tiles)
+                {
+                    return $"{id}: wrong editor tabs visible.";
+                }
+
+                if (_spritesPane.Formats.Any(format => format.PlatformId != AssetPlatformId && format.PlatformId != "portable")
+                    || _tilesPane!.Formats.Any(format => format.PlatformId != AssetPlatformId && format.PlatformId != "portable"))
+                {
+                    return $"{id}: formats of another platform are offered.";
+                }
+
+                if (set.Sprites && !_spritesPane.Formats.Any() || set.Tiles && !_tilesPane.Formats.Any())
+                {
+                    return $"{id}: an editor has no formats.";
+                }
+
+                if (set.Tiles)
+                {
+                    WorkspaceTabs.SelectedItem = _tilesPane!.Tab;
+                    UpdateLayout();
+                    if (!_tilesPane.MapView.IsVisible || _tilesPane.MapView.ActualWidth <= 0)
+                    {
+                        return $"{id}: the Tiles tab did not lay out its map.";
+                    }
+
+                    var before = RenderTileMapPixel(_tilesPane.MapView);
+                    _art.Tiles[0].Set(0, 0, (byte)(_art.Tiles[0].Get(0, 0) == 1 ? 0 : 1));
+                    _tilesPane.RefreshViews();
+                    if (RenderTileMapPixel(_tilesPane.MapView) == before)
+                    {
+                        return $"{id}: the Tiles tab did not redraw an edited tile.";
+                    }
+
+                    var path = Path.Combine(dataDirectory, $"{id}.tiles.json");
+                    var map = new TileMap(3, 2);
+                    map.Set(2, 1, 1);
+                    File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        Format = _tilesPane.CurrentFormat.Name,
+                        Tiles = _art.Tiles.ToJson(),
+                        Map = map.ToJson(),
+                    }));
+                    _tilesPane.Load(path);
+                    if (_art.Map.Columns != 3 || _art.Map.Get(2, 1) != 1)
+                    {
+                        return $"{id}: loading the saved tile map failed.";
+                    }
+                }
+            }
+
+            return null;
+        }
+        finally
+        {
+            _editorsShowAll = false;
+            ApplyPlatform(original);
+            WorkspaceTabs.SelectedItem = originalTab;
+        }
+    }
+
+    private static int RenderTileMapPixel(TileMapControl view)
+    {
+        view.UpdateLayout();
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            4, 4, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(view);
+        var pixel = new int[1];
+        bitmap.CopyPixels(new Int32Rect(1, 1, 1, 1), pixel, sizeof(int), 0);
+        return pixel[0];
+    }
 }

@@ -64,8 +64,8 @@ public partial class MainWindow
 
         var map = TileMap.FromJson(ReadWorkspaceAsset(path, TileMapAsset));
         _art.ShowMap(map, OpenMapPath is not null);
-        BindTileModel();
+        _tilesPane!.BindTileModel();
         TrackWorkspaceAsset(path, TileMapAsset, () => _art.Map.ToJson());
-        if (ShowIdeWindow(EditorIds.Tiles)) _tileStatus!.Text = $"Loaded {Path.GetFileName(path)}.";
+        if (ShowIdeWindow(EditorIds.Tiles)) _tilesPane.Say($"Loaded {Path.GetFileName(path)}.");
     }
 }

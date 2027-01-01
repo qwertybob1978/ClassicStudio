@@ -38,4 +38,16 @@ internal interface IArtHost : IEditorHost
 
     /// <summary>Shows the sprite in the artwork's colours again.</summary>
     void RefreshSpritePalette();
+
+    /// <summary>The .cmmap file of the map shown, or null.</summary>
+    string? OpenMapPath { get; }
+
+    /// <summary>Reads a .cmmap into the map, as a document of the workspace.</summary>
+    void OpenGeneratedMap(string path);
+
+    /// <summary>Shows the artwork again in the Level editor.</summary>
+    void RefreshLevelArt();
+
+    /// <summary>True for a machine whose screen has 1 bit, where tiles are previewed dithered.</summary>
+    bool MonochromeArt { get; }
 }

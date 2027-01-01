@@ -48,7 +48,7 @@ public partial class MainWindow
             LiveNativeToggle.IsChecked = false;
         }
 
-        if (_spritesPane is null || _tilesTab is null)
+        if (_spritesPane is null || _tilesPane is null)
         {
             return;
         }
@@ -58,9 +58,7 @@ public partial class MainWindow
         _editorLayout = layout;
         var module = RetroPlatformCatalog.FindBuiltIn(platformId) as SourceRetroPlatform;
         _spritesPane.OfferFormats(platformId, module, layout);
-        _tileFormatBox!.ItemsSource = (module?.TileFormats ?? []).Concat(TileFormats.Where(format => format.PlatformId == platformId ||
-            (format.PlatformId == "portable" && layout.Tiles))).ToArray();
-        _tileFormatBox.SelectedIndex = _tileFormatBox.Items.Count > 0 ? 0 : -1;
+        _tilesPane.OfferFormats(platformId, module, layout);
         _palettePane?.ApplyLayout(layout.Palette);
         if (_hexPane is not null)
         {
@@ -70,7 +68,7 @@ public partial class MainWindow
 
         // The per-editor Apply methods set up platform formats; visibility comes from the layout alone.
         _spritesPane.Tab.Visibility = Show(layout.Sprites);
-        _tilesTab.Visibility = Show(layout.Tiles);
+        _tilesPane.Tab.Visibility = Show(layout.Tiles);
         if (_palettePane is not null) _palettePane.Tab.Visibility = Show(layout.Palette);
         ApplyGameEditorTabs(layout);
         ApplyGameTests(layout);
