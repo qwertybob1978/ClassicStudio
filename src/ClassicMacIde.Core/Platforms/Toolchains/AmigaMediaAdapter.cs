@@ -26,6 +26,15 @@ internal static class AmigaMediaAdapter
 
     /// <summary>Expects song paths from the project build folder when the project includes the music players.</summary>
     public static byte[] CreatePanelsFloppy(byte[] program, string? settings, IEnumerable<(string Path, byte[] Data)> songs)
+        => CreatePanelsFloppy(program, settings, songs.Select(static song =>
+            (song.Path, (long)song.Data.Length, new Func<byte[]>(() => song.Data))));
+
+    public static byte[] CreatePanelsFloppy(byte[] program, string? settings, IEnumerable<FileInfo> songs) =>
+        CreatePanelsFloppy(program, settings, songs.Select(static song =>
+            (song.FullName, song.Length, new Func<byte[]>(() => File.ReadAllBytes(song.FullName)))));
+
+    private static byte[] CreatePanelsFloppy(byte[] program, string? settings,
+        IEnumerable<(string Path, long Size, Func<byte[]> Read)> songs)
     {
         ArgumentNullException.ThrowIfNull(program);
         var files = new Dictionary<string, byte[]>
@@ -35,8 +44,9 @@ internal static class AmigaMediaAdapter
             ["s/Startup-Sequence"] = Encoding.ASCII.GetBytes(AmigaBootMedia.StartupSequence("Panels", "SYS")),
         };
         var room = 400 * 1024;
-        foreach (var (path, data) in songs.OrderBy(song => song.Data.Length).ThenBy(song => song.Path, StringComparer.Ordinal))
+        foreach (var (path, _, read) in songs.OrderBy(song => song.Size).ThenBy(song => song.Path, StringComparer.Ordinal))
         {
+            var data = read();
             if (data.Length + 1024 > room)
             {
                 break;

@@ -357,6 +357,11 @@ the shared widget generator and links to the Macintosh and Amiga drivers.
 | `Tooling/` | Git and static analysis |
 | `Video/` | Recording of games and tracker videos |
 
+Amiga Panels uses the designer platform's source build hook. Its module allows a workspace with no
+local C sources, delegates the WSL command to the Amiga GCC adapter and packages the compiled
+desktop, settings and optional songs into a bootable floppy. Its runner policy tells WinUAE to
+mount that floppy directly.
+
 ### Add a platform module
 
 Use [Game Boy](../src/ClassicMacIde.Core/Platforms/Source/GameBoy.cs) for a platform with its own project sources

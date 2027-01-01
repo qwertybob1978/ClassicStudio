@@ -15,7 +15,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 182;
+    private const int PlatformIdComparisons = 181;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -320,6 +320,16 @@ public class ArchitectureTests
             "src/ClassicMacIde.App/SoundPane.cs",
         ];
         return defaultsAndSelfTests.Contains(path, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void TheAmigaPanelsIdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/AmigaPanelsPlatform.cs",
+            "src/ClassicMacIde.Core/Platforms/Source/AmigaPanelsModule.cs",
+        ], static expression => IsPlatformId(expression, nameof(AmigaPanelsPlatform), AmigaPanelsPlatform.PlatformId, nameof(AmigaPanelsPlatform.PlatformId)));
     }
 
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>

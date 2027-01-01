@@ -69,7 +69,6 @@ public static class BasicTargets
     {
         ["mac"] = "RetroBASIC has no Macintosh console yet.",
         ["dos-desktop"] = "RetroBASIC programs are not yet programs of the DOS desktop; build them for MS-DOS.",
-        ["amiga-desktop"] = "RetroBASIC programs are not yet programs of Amiga Panels; build them for the Amiga.",
         ["trs80"] = "RetroBASIC has no TRS-80 console yet.",
         ["sorcerer"] = "RetroBASIC has no Exidy Sorcerer console yet.",
     };
@@ -104,7 +103,7 @@ public static class BasicTargets
     {
         if (!Supported.ContainsKey(platformId))
         {
-            return SourceRetroPlatform.Find(platformId)?.BasicUnsupportedReason ??
+            return RetroPlatformCatalog.FindBuiltIn(platformId)?.BasicUnsupportedReason ??
                 UnsupportedPlatforms.GetValueOrDefault(platformId, $"RetroBASIC does not know the platform '{platformId}'.");
         }
 

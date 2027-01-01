@@ -638,7 +638,7 @@ public sealed class WinUaeRunner : IEmulatorRunner
     }
 
     public bool Supports(TargetProfile profile) =>
-        profile.PlatformId == PlatformId || profile.PlatformId == AmigaPanelsPlatform.PlatformId;
+        profile.PlatformId == PlatformId || RetroPlatformCatalog.FindBuiltIn(profile.PlatformId)?.SharedRunnerPlatformId == PlatformId;
 
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request)
     {
@@ -650,7 +650,7 @@ public sealed class WinUaeRunner : IEmulatorRunner
         var playsMusic = File.Exists(Path.Combine(request.ProjectDirectory, "src", "game_sound.h")) ||
             Sound.ModTrackerProject.IsSoundProject(Path.Combine(request.ProjectDirectory, "src"));
         var machine = Source.AmigaGraphics.MachineForProfile(request.Profile.Id);
-        if (request.Profile.PlatformId == AmigaPanelsPlatform.PlatformId)
+        if (RetroPlatformCatalog.FindBuiltIn(request.Profile.PlatformId)?.BootsFromBuiltFloppy == true)
         {
             // Amiga Panels boots its own floppy (the build wrote it) on every machine: no folder, no Workbench.
             // The desktop has sounds of its own and may carry the Tracker and Tune Deck: always to the PC's speakers.

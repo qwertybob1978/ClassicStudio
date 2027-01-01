@@ -27,11 +27,11 @@ public static partial class CodeAnalysis
     /// <summary>Platforms whose compiler has a 32-bit int; all others are checked with a 16-bit int.</summary>
     private static readonly HashSet<string> WideInt = new(StringComparer.OrdinalIgnoreCase)
     {
-        "mac", "amiga", "amiga-desktop", "atari-st", "archimedes", "riscpc", "dos-desktop",
+        "mac", "amiga", "atari-st", "archimedes", "riscpc", "dos-desktop",
     };
 
     // A platform module says this itself.
-    private static bool HasWideInt(string platformId) => Platforms.Source.SourceRetroPlatform.Registered.Any(platform =>
+    private static bool HasWideInt(string platformId) => RetroPlatformCatalog.BuiltInPlatforms.Any(platform =>
         platform.HasWideInt && platform.Id.Equals(platformId, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The checks clang-tidy runs when the project has no <c>.clang-tidy</c> file of its own.</summary>

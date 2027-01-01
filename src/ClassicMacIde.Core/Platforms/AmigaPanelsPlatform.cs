@@ -1,4 +1,3 @@
-using System.Text;
 using ClassicMacIde.Core.Designer;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
@@ -23,6 +22,15 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
 
     public string Id => PlatformId;
     public bool UsesSourceBuildPlan => true;
+
+    SourceModuleBuild IDesignerPlatform.ModuleBuild => AmigaPanelsModule.Build;
+    DiskSupport IRetroPlatform.ModuleDisk => AmigaPanelsModule.Disk;
+    PlatformEditorSet IRetroPlatform.ModuleEditors => new(Sprites: false, Tiles: false, Flow: false);
+    bool IRetroPlatform.HasWideInt => true;
+    string IRetroPlatform.BasicUnsupportedReason =>
+        "RetroBASIC programs are not yet programs of Amiga Panels; build them for the Amiga.";
+    string IRetroPlatform.SharedRunnerPlatformId => AmigaPanelsModule.RunnerPlatformId;
+    bool IRetroPlatform.BootsFromBuiltFloppy => true;
 
     public string DisplayName => "Amiga Panels";
 
@@ -120,34 +128,6 @@ public sealed class AmigaPanelsPlatform : IDesignerPlatform
         Sound.DosPanelsMusic.Refresh(projectDirectory, SourceFolderName);
 
     /// <summary>The bootable floppy: the program, a startup script that runs it, and the project's settings.</summary>
-    public static byte[] CreateFloppy(byte[] program, string projectDirectory)
-    {
-        ArgumentNullException.ThrowIfNull(program);
-        var settingsPath = Path.Combine(projectDirectory, SettingsFile);
-        var settings = File.Exists(settingsPath) ? File.ReadAllText(settingsPath) : DefaultSettings;
-        var files = new Dictionary<string, byte[]>
-        {
-            ["Panels"] = program,
-            ["DWM.CFG"] = Encoding.Latin1.GetBytes(settings.ReplaceLineEndings("\n")),
-            ["s/Startup-Sequence"] = Encoding.ASCII.GetBytes(AmigaBootMedia.StartupSequence("Panels", "SYS")),
-        };
-        var build = Path.Combine(projectDirectory, "build");
-        if (Sound.DosPanelsMusic.IsMusicProject(Path.Combine(projectDirectory, "src")) && Directory.Exists(build))
-        {
-            // As many songs as the 880 KB floppy holds beside the program, smallest first.
-            var room = SongRoom;
-            foreach (var song in Directory.GetFiles(build, "*.CTS").OrderBy(file => new FileInfo(file).Length).ThenBy(file => file, StringComparer.Ordinal))
-            {
-                var data = File.ReadAllBytes(song);
-                if (data.Length + 1024 > room) break;
-                room -= data.Length + 1024;
-                files[Path.GetFileName(song).ToUpperInvariant()] = data;
-            }
-        }
-
-        return AmigaBootMedia.CreateBootDisk("Panels", files);
-    }
-
-    /// <summary>The floppy space left for songs beside the program and the system files.</summary>
-    private const int SongRoom = 400 * 1024;
+    public static byte[] CreateFloppy(byte[] program, string projectDirectory) =>
+        AmigaPanelsModule.CreateFloppy(program, projectDirectory);
 }

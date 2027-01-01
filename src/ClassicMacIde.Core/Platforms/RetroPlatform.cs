@@ -72,6 +72,13 @@ public interface IRetroPlatform
     /// <summary>Gets the module's sound hardware and export capabilities, if supplied.</summary>
     PlatformSoundProfile? SoundProfile => null;
 
+    internal Source.DiskSupport? ModuleDisk => null;
+    internal PlatformEditorSet? ModuleEditors => null;
+    internal string? BasicUnsupportedReason => null;
+    internal bool HasWideInt => false;
+    internal string? SharedRunnerPlatformId => null;
+    internal bool BootsFromBuiltFloppy => false;
+
     /// <summary>Gets whether the module builds cartridge images.</summary>
     bool UsesCartridgeImage => false;
 }

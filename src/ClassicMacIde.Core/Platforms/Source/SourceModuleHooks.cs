@@ -49,6 +49,13 @@ internal sealed record CharsetTraits(int First, int Count, int CellWidth, Func<b
 /// <summary>A module with a serial driver for the two-machine editions of the games.</summary>
 internal sealed record LinkSupport(bool Graphics = true);
 
+/// <summary>Build planning for a designer platform that needs the full source context.</summary>
+internal sealed record SourceModuleBuild(
+    Func<SourceBuildPlan.BuildRequest, SourceBuildPlan.BuildActions, ModuleBuildResult> Plan,
+    bool AllowsEmptySources = false);
+
+internal sealed record ModuleBuildResult(string ProgramPath, string? RunPath = null, string? RunnerPlatformId = null);
+
 /// <summary>The floppy a module's built program is put on.</summary>
 internal sealed record DiskSupport(
     FloppyMedium Medium, string ProgramExtension,

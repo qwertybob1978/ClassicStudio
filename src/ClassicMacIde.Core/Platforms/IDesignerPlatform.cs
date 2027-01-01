@@ -20,6 +20,8 @@ public interface IDesignerPlatform : IRetroPlatform
     /// <summary>Gets whether Build and Run uses the source build planner.</summary>
     bool UsesSourceBuildPlan => false;
 
+    internal SourceModuleBuild? ModuleBuild => null;
+
     /// <summary>Creates the registry of widgets the designer can place.</summary>
     DesignerWidgetRegistry CreateWidgetRegistry();
 

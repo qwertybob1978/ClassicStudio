@@ -9,7 +9,7 @@ public sealed record PlatformEditorSet(bool Sprites, bool Tiles, bool Flow, bool
 public static class PlatformEditors
 {
     public static PlatformEditorSet For(string platformId) =>
-        WithPalette(platformId, Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.EditorSet ?? Base(PlatformFamily.Base(platformId)));
+        WithPalette(platformId, RetroPlatformCatalog.FindBuiltIn(PlatformFamily.Base(platformId))?.ModuleEditors ?? Base(PlatformFamily.Base(platformId)));
 
     private static PlatformEditorSet WithPalette(string platformId, PlatformEditorSet set) =>
         set with { Palette = Assets.PaletteCapabilities.For(platformId).CanEditColors };
@@ -23,7 +23,6 @@ public static class PlatformEditors
         "cpm-z80" => new(Sprites: false, Tiles: false, Flow: true),
         // The DOS desktop is plain C: no form, no flow chart. Its games are edited in their own DOS projects.
         "dos-desktop" => new(Sprites: false, Tiles: false, Flow: false),
-        "amiga-desktop" => new(Sprites: false, Tiles: false, Flow: false),
         "mac" => new(Sprites: true, Tiles: false, Flow: true),
         "zx-spectrum" => new(Sprites: true, Tiles: true, Flow: false),
         "msx" => new(Sprites: true, Tiles: true, Flow: true),

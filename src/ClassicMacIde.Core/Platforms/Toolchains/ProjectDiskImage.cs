@@ -67,14 +67,14 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
     public static readonly FloppyMedium OsborneDoubleDensity = new("Osborne 1 double density (185 KB CP/M)", ".imd",
         OsborneDisk.ImageSize(true), "occ1.dd", 40, 1, Drive: FloppyDriveType.FiveAndQuarterDd, RawSize: OsborneDisk.DoubleDensitySize);
 
-    private static Source.DiskSupport? ModuleDisk(string platformId) => Source.SourceRetroPlatform.Find(platformId)?.Disk;
+    private static Source.DiskSupport? ModuleDisk(string platformId) => RetroPlatformCatalog.FindBuiltIn(platformId)?.ModuleDisk;
 
     public static FloppyMedium? ForPlatform(string platformId) => platformId switch
     {
         _ when ModuleDisk(platformId) is { } disk => disk.Medium,
         "mac" => Macintosh,
         "dos-x86" or "dos-desktop" => Dos,
-        "amiga" or "amiga-desktop" => Amiga,
+        "amiga" => Amiga,
         "cpm-z80" => Cpm,
         "osborne1" => Osborne,
         "trs80" => Trs80,
@@ -112,7 +112,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
                 ? Path.Combine(output, Sound.DosTrackerProject.ProgramName)
                 : Path.Combine(output, "FRTOSGUI.EXE"),
             "amiga" => Path.Combine(output, name),
-            "amiga-desktop" => Path.Combine(output, name + ".adf"),
             // The build writes the complete bootable disk.
             "trs80" => Path.Combine(output, name + ".jv3"),
             "cpm-z80" or "msx" or "osborne1" => Path.Combine(output, name + ".com"),
@@ -196,7 +195,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
                 medium == Dos360 ? Fat12Geometry.K360 :
                 medium == Dos720 ? Fat12Geometry.K720 :
                 medium == Dos1200 ? Fat12Geometry.K1200 : Fat12Geometry.K1440),
-            "amiga-desktop" => data,           // the build already wrote the bootable floppy
             "amiga" => AmigaBootMedia.CreateBootDisk("ClassicStudio", AmigaFiles(compiledPath, data, medium.Size)),
             "zx-spectrum" => Plus3Disk.Create(data),
             "cpm-z80" => Cpm1581DataDisk.Build([(name[..Math.Min(name.Length, 8)] + ".COM", data)]),

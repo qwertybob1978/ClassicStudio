@@ -59,6 +59,14 @@ public partial class SourceRetroPlatform : IDesignerPlatform
 
     public virtual bool UsesCartridgeImage => false;
 
+    SourceModuleBuild? IDesignerPlatform.ModuleBuild => ModuleBuild;
+    DiskSupport? IRetroPlatform.ModuleDisk => Disk;
+    PlatformEditorSet? IRetroPlatform.ModuleEditors => EditorSet;
+    bool IRetroPlatform.HasWideInt => HasWideInt;
+    string? IRetroPlatform.BasicUnsupportedReason => BasicUnsupportedReason;
+
+    internal virtual SourceModuleBuild? ModuleBuild => null;
+
     internal virtual SourceAssetOptions AssetOptions => SourceAssetOptions.Default;
 
     internal virtual (PaletteCapabilities Value, string? Before)? DefaultPalette => null;
@@ -127,7 +135,7 @@ public partial class SourceRetroPlatform : IDesignerPlatform
     internal virtual string? BasicUnsupportedReason => null;
 
     internal static IEnumerable<string> BasicUnsupportedPlatformIds => RetroPlatformCatalog.BuiltIn.All
-        .OfType<SourceRetroPlatform>().Where(platform => platform.BasicUnsupportedReason is not null).Select(platform => platform.Id);
+        .Where(platform => platform.BasicUnsupportedReason is not null).Select(platform => platform.Id);
 
     internal virtual Func<string, string?>? TemplatePreview => null;
 

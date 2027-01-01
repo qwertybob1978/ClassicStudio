@@ -81,13 +81,22 @@ public sealed record SourceBuildPlan(
         var request = new BuildRequest(platformId, profileId, name, projectDirectory, repositoryRoot, sourceDirectory,
             buildDirectory, sources, cppSources, graphics, fps, environment, settings);
         var actions = new BuildActions(copies, files, steps, missing, post);
+        var module = RetroPlatformCatalog.FindBuiltIn(platformId);
+        var moduleBuild = (module as IDesignerPlatform)?.ModuleBuild;
         switch (platformId)
         {
-            case var _ when (RetroPlatformCatalog.FindBuiltIn(platformId) as Source.SourceRetroPlatform)?.BuildPlanner is { } planner:
+            case var _ when moduleBuild is not null:
+                var planned = moduleBuild.Plan(request, actions);
+                program = planned.ProgramPath;
+                runPath = planned.RunPath;
+                runner = planned.RunnerPlatformId ?? runner;
+                break;
+
+            case var _ when (module as Source.SourceRetroPlatform)?.BuildPlanner is { } planner:
                 program = planner.Plan(profileId, name, sources, projectDirectory, repositoryRoot, environment, missing, files, steps, post);
                 break;
 
-            case var _ when (RetroPlatformCatalog.FindBuiltIn(platformId) as Source.SourceRetroPlatform)?.PlanProgram is { } plan:
+            case var _ when (module as Source.SourceRetroPlatform)?.PlanProgram is { } plan:
                 program = plan(request, actions);
                 (runPath, cartridge, runner) = (actions.RunPath, actions.Cartridge, actions.Runner ?? runner);
                 break;
@@ -96,8 +105,8 @@ public sealed record SourceBuildPlan(
                 (program, runner) = PlanDosDesktop(request, actions);
                 break;
 
-            case AmigaPanelsPlatform.PlatformId:
-                (program, runner) = PlanAmigaPanels(request, actions);
+                break;
+
                 break;
 
             case "cpm-z80":
@@ -136,9 +145,7 @@ public sealed record SourceBuildPlan(
                 throw new ArgumentException($"Platform '{platformId}' has no source build.", nameof(platformId));
         }
 
-        // MS-DOS Panels lists its programs in apps.cfg and Amiga Panels is built from the runtime's sources: a project of
-        // either may have no C sources of its own.
-        if (sources.Length == 0 && platformId != Dos.DosDesktopRetroPlatform.PlatformId && platformId != AmigaPanelsPlatform.PlatformId)
+        if (sources.Length == 0 && moduleBuild?.AllowsEmptySources != true && platformId != Dos.DosDesktopRetroPlatform.PlatformId)
         {
             missing.Add("a C source file in the src folder");
         }
@@ -381,38 +388,6 @@ public sealed record SourceBuildPlan(
 
 
         return program;
-    }
-
-    private static (string Program, string? Runner) PlanAmigaPanels(BuildRequest request, BuildActions actions)
-    {
-        var name = request.Name;
-        var projectDirectory = request.ProjectDirectory;
-        var repositoryRoot = request.RepositoryRoot;
-        var buildDirectory = request.BuildDirectory;
-        var environment = request.Environment;
-        var steps = actions.Steps;
-        var missing = actions.Missing;
-        var post = actions.Post;
-        string program;
-        string? runner;
-
-        program = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".adf");
-        runner = "amiga";                   // WinUAE, booting the floppy the build writes
-        if (AmigaGccToolchain.Locate(environment) is { } compiler)
-        {
-            var objects = Path.Combine(buildDirectory, "panels");
-            steps.Add(AmigaPanelsBuild.CreateBuild(compiler, repositoryRoot, objects, projectDirectory));
-            var floppy = program;
-            post.Add(() => File.WriteAllBytes(floppy,
-                AmigaPanelsPlatform.CreateFloppy(File.ReadAllBytes(Path.Combine(objects, "Panels")), projectDirectory)));
-        }
-        else
-        {
-            missing.Add("amiga-gcc in WSL (run .local-tools/amiga-build.sh to build it into ~/amiga/opt)");
-        }
-
-
-        return (program, runner);
     }
 
     private static (string Program, string? Runner) PlanDosDesktop(BuildRequest request, BuildActions actions)
