@@ -1,3 +1,4 @@
+using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 
@@ -59,10 +60,29 @@ public static class SavedAssetHeaders
         ClassicGameAssets.Refresh(project, sourceFolder, platformId);
         ClassicGameAssets.RefreshSaved(project, sourceFolder, platformId, saved);
         PlainDataHeaders.Refresh(project, sourceFolder, saved);
+        var names = saved.Select(path => Path.GetFileName(path)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (RetroMachines.Find(platformId) is { } machine)
         {
-            var names = saved.Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
             RetroMachineAssets.Refresh(project, sourceFolder, machine, names.Contains);
         }
+
+        if (saved.Any(path => path.EndsWith(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase)))
+        {
+            MonoGameArt.Refresh(project, sourceFolder);
+            MonoGameArt.RefreshHires(project, sourceFolder);
+        }
+
+        if (names.Overlaps([CraterProjectAssets.DataFile, CraterProjectAssets.LevelFile, CraterProjectAssets.ArtFile]))
+        {
+            CraterProjectAssets.Refresh(project, sourceFolder);
+        }
+
+        if (names.Overlaps([.. FordProjectAssets.Maps, FordProjectAssets.DataFile, FordProjectAssets.ArtFile]))
+        {
+            FordProjectAssets.Refresh(project, sourceFolder, platformId);
+        }
+
+        // The flight games: controls, meshes and art from their documents.
+        FlightGameAssets.Refresh(project, sourceFolder, platformId);
     }
 }

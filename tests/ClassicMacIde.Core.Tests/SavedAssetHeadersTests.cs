@@ -110,6 +110,26 @@ public sealed class SavedAssetHeadersTests
         });
     }
 
+    [Theory]
+    [InlineData("dos-x86", "depot-shift+gfx", "dos-8088-hercules", "depot_herc.cmsprites", "mono_art.h")]
+    [InlineData("c64", "crater-duel+gfx", "c64-pal", "crater.cmsprites", "crater_art.h")]
+    [InlineData("c64", "ford-and-ridge+gfx", "c64-pal", "ford_willow.cmhex", "ford_maps.h")]
+    [InlineData("dos-x86", "lantern-reach+gfx", "dos-80386-vga", "controls.cmcfg", "cfg_controls.c")]
+    public void SavingReachesTheGamesWithExportersOfTheirOwn(string platform, string template, string profile, string name, string output)
+    {
+        InProject(platform, template, profile, folder =>
+        {
+            var asset = Asset(folder, name);
+            var target = Path.Combine(folder, "src", output);
+            var generated = File.ReadAllText(target);
+            File.WriteAllText(target, "stale");
+
+            SavedAssetHeaders.Refresh(folder, "src", platform, [asset]);
+
+            Assert.Equal(generated.ReplaceLineEndings(), File.ReadAllText(target).ReplaceLineEndings());
+        });
+    }
+
     private static string Asset(string folder, string name) => GameWorkspace.FindData(folder, "src", name)!;
 
     private static void InProject(string platform, string template, string profile, Action<string> test)
