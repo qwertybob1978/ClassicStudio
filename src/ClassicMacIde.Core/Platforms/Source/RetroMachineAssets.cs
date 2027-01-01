@@ -30,9 +30,9 @@ internal static class RetroMachineAssets
         Export("hcm_rooms.cmscene", "hcm_rooms.scene.h", text => SceneDocument.FromJson(text).ToC(machine.TextBackend));
         Pair("crypt" + GeneratorDocument.FileExtension, "gen_crypt", text => GeneratorExporters.ToC(GeneratorDocument.FromJson(text), machine.PlatformId));
         Pair("options" + ConfigDocument.FileExtension, "cfg_options", text => ConfigExporters.ToC(ConfigDocument.FromJson(text), machine.PlatformId));
-        if (Read(RetroMachines.SorcererCharset + CharsetDocument.FileExtension, RetroMachines.SorcererCharset + ".h") is { } charset)
+        if (machine.ExtraAsset is { } asset)
         {
-            Write(RetroMachines.SorcererCharset + ".h", RetroMachines.SorcererGlyphHeader(charset));
+            Export(asset.File, asset.Header, asset.Export);
         }
 
         return written;

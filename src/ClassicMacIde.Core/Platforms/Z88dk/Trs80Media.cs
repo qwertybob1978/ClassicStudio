@@ -24,7 +24,14 @@ internal static class Trs80Media
 
     internal static byte[] ToFlux(byte[] image) => image[Trs80Disk.HeaderSize..];
 
+    internal static (IReadOnlyList<string> Arguments, string Directory) LaunchOptions(
+        string executable, string projectDirectory, string diskPath, IReadOnlyList<string> profileArguments) =>
+        ([.. profileArguments, diskPath], projectDirectory);
+
     internal static EmulatorLaunch CreateLaunch(string executable, string projectDirectory, string diskPath,
-        IReadOnlyList<string> profileArguments) =>
-        new(executable, [.. profileArguments, diskPath], projectDirectory);
+        IReadOnlyList<string> profileArguments)
+    {
+        var (arguments, directory) = LaunchOptions(executable, projectDirectory, diskPath, profileArguments);
+        return new(executable, arguments, directory);
+    }
 }

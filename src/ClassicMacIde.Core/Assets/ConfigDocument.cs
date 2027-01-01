@@ -240,7 +240,7 @@ public sealed class ConfigDocument
     };
 
     private static IReadOnlyList<string> PortabilityTargets() => Platforms.Source.SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "amiga", "cpm-z80", "atari-st", "msx", "archimedes"],
+        ["mac", "dos-x86", "amiga", "atari-st", "msx", "archimedes"],
         Platforms.Source.SourceRetroPlatform.RegisteredEntries(platform => platform.AssetOptions.PortabilityListedBefore is { } before
             ? ((string Value, string? Before)?)(platform.Id, before) : null),
         id => id);

@@ -36,7 +36,7 @@ public static class AnimationExporters
         }
 
         set.Validate();
-        var eight = SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.ByteSizedAssets == true ||
+        var eight = SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions is { Animation: true, ByteSizedAssets: true } ||
             PlatformFamily.Base(platformId) is "msx" or "zx-spectrum";
         var prefix = Ident(character.Name).ToLowerInvariant();
         var upper = prefix.ToUpperInvariant();

@@ -376,6 +376,55 @@ public class ArchitectureTests
         ], expression => IsPlatformIdDispatch(expression) && IsPlatformId(expression, nameof(AcornComputers), id, name));
     }
 
+    [Fact]
+    public void TheCpcIdStaysInItsModule()
+    {
+        AssertZ88dkIdStaysInItsModule(nameof(Cpc), Cpc.PlatformId, nameof(RetroMachines.CpcId));
+    }
+
+    [Fact]
+    public void TheSorcererIdStaysInItsModule()
+    {
+        AssertZ88dkIdStaysInItsModule(nameof(Sorcerer), Sorcerer.PlatformId, nameof(RetroMachines.SorcererId),
+            "src/ClassicMacIde.Core/Platforms/Z88dk/SorcererMedia.cs");
+    }
+
+    [Fact]
+    public void TheTrs80IdStaysInItsModule()
+    {
+        AssertZ88dkIdStaysInItsModule("Trs80", Trs80.PlatformId, nameof(RetroMachines.Trs80Id));
+    }
+
+    [Fact]
+    public void TheOsborneIdStaysInItsModule()
+    {
+        AssertZ88dkIdStaysInItsModule(nameof(Osborne), Osborne.PlatformId, nameof(RetroMachines.OsborneId));
+    }
+
+    [Fact]
+    public void TheCpmZ80IdStaysInItsModule()
+    {
+        AssertZ88dkComparisonsStayInModule(nameof(CpmZ80), CpmZ80.PlatformId);
+    }
+
+    private static void AssertZ88dkComparisonsStayInModule(string module, string id, string? aliasOwner = null, string? alias = null)
+    {
+        AssertPlatformIdStaysInModule([$"src/ClassicMacIde.Core/Platforms/Source/{module}.cs"],
+            expression => (IsPlatformId(expression, module, id, "PlatformId") ||
+                aliasOwner is not null && IsPlatformId(expression, aliasOwner, id, alias)) &&
+                expression.Parent is ConstantPatternSyntax or CaseSwitchLabelSyntax or
+                    BinaryExpressionSyntax { RawKind: (int)SyntaxKind.EqualsExpression or (int)SyntaxKind.NotEqualsExpression });
+    }
+
+    private static void AssertZ88dkIdStaysInItsModule(string module, string id, string? alias = null, params string[] otherFiles)
+    {
+        AssertPlatformIdStaysInModule([$"src/ClassicMacIde.Core/Platforms/Source/{module}.cs", .. otherFiles],
+            expression => IsPlatformId(expression, module, id, "PlatformId") ||
+                alias is not null && IsPlatformId(expression, nameof(RetroMachines), id, alias),
+            static (path, expression) => path == "src/ClassicMacIde.Core/Platforms/Source/RetroMachines.cs" &&
+                expression.Parent is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax });
+    }
+
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>
         expression is LiteralExpressionSyntax literal && literal.IsKind(SyntaxKind.StringLiteralExpression) &&
             string.Equals(literal.Token.ValueText, id, StringComparison.OrdinalIgnoreCase) ||

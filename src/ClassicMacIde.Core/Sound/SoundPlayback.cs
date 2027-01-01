@@ -29,14 +29,14 @@ public sealed record SoundPlaybackAssessment(string IntendedDevice, string Previ
 public static class SoundPlaybackAdvisor
 {
     private static string PlatformName(string platformId) =>
-        PlatformAudio.Find(PlatformFamily.Base(platformId))?.DisplayName ?? LegacyPlatformName(platformId);
+        PlatformAudio.Find(PlatformFamily.Base(platformId))?.DisplayName ??
+        PlatformAudio.DisplayName(platformId) ?? LegacyPlatformName(platformId);
 
     private static string LegacyPlatformName(string platformId) => PlatformFamily.Base(platformId) switch
     {
         "c128" => "Commodore 64/128",
         "dos-x86" => "DOS PC",
         "mac" => "Macintosh",
-        "cpm-z80" => "CP/M",
         "msx" => "MSX",
         _ => platformId,
     };

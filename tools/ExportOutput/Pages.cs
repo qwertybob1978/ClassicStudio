@@ -37,13 +37,8 @@ internal static class Pages
     {
         "mac" => "Insert the disk in a Macintosh or emulator that has started from your own System disk, and open the application.",
         "dos-x86" => "The `.img` is a data floppy. Write it to a disk, or in DOSBox: `imgmount a <file>.img -t floppy`, `a:`, then run the `.EXE`.",
-        "cpm-z80" => "Boot your own C128 CP/M system disk, put the `.d81` in the second drive (or the same drive after boot) and type the program's name.",
-        "osborne1" => "The disk has no CP/M system tracks. Boot your own CP/M disk in drive A, put this disk in drive B and type `B:` and the program's name.",
         "msx" => "Load the `.rom` as a cartridge in an MSX emulator or flash cartridge.",
-        "cpc" => "Insert the `.dsk` and type `run\"game`.",
-        "sorcerer" => "In MAME, start the `-quick.bin` with `-quik`; or load the `.srr` cassette file and type `LOG` at the monitor's prompt.",
         "zx-spectrum" => "Use the `.dsk` in a Spectrum +3, or load the `.tap` tape with `LOAD \"\"`.",
-        "trs80" => "Insert the `.jv3` disk in drive 0 and reset.",
         _ when (platform as SourceRetroPlatform)?.RunInstructionsFor(files) is { } instructions => instructions,
         _ when platform.UsesCartridgeImage => CartridgeInstructions,
         _ => "Load the image in the machine or its emulator.",
@@ -71,7 +66,6 @@ internal static class Pages
             {
                 ("dos-x86", "dos-tracker") => "dos-tracker-vga.png",
                 (_, ClassicMacIde.Core.Platforms.Source.MegaDriveSgdk.TemplateId) => "platforms/megadrive-sgdk.png",
-                ("trs80", "text-screen") => "platforms/trs80-text-program.png",
                 _ => "none",
             },
         ];

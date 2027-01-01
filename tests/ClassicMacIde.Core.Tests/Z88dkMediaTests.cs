@@ -217,12 +217,29 @@ public sealed class Z88dkMediaTests : IDisposable
         Assert.True(vice.Supports(profile));
         Assert.Equal(vice.Supports(profile), CpmMedia.Supports(profile));
         var request = new EmulatorRunRequest(_root.FullName, "program.D81", profile, "system.d71");
-        var launch = CpmMedia.TryCreateLaunch("x128.exe", request);
+        var launch = CpmMedia.TryCreateLaunch("x128.exe", request, C128Graphics.OptionsForProfile(request.Profile.Id));
         Assert.NotNull(launch);
         AssertLaunch(vice.CreateLaunch("x128.exe", request), launch);
 
-        Assert.Null(CpmMedia.TryCreateLaunch("x128.exe", request with { SystemDiskPath = null }));
-        Assert.Null(CpmMedia.TryCreateLaunch("x128.exe", request with { ProgramPath = "program.com" }));
+        Assert.Null(CpmMedia.TryCreateLaunch("x128.exe", request with { SystemDiskPath = null }, C128Graphics.OptionsForProfile(request.Profile.Id)));
+        Assert.Null(CpmMedia.TryCreateLaunch("x128.exe", request with { ProgramPath = "program.com" }, C128Graphics.OptionsForProfile(request.Profile.Id)));
+    }
+
+    [Theory]
+    [InlineData("c128-cpm")]
+    [InlineData("c128-dcr-ntsc-vdcmono")]
+    public void CpmSystemImageBootsByItselfAsTheSharedRunnerDoes(string profileId)
+    {
+        var profile = TargetProfileCatalog.Find(profileId)!;
+        var request = new EmulatorRunRequest(_root.FullName, "cpm.D71", profile);
+        var launch = CpmMedia.TryCreateLaunch("x128.exe", request, C128Graphics.OptionsForProfile(profileId));
+
+        Assert.NotNull(launch);
+        Assert.Equal(
+            ["-default", .. C128Graphics.OptionsForProfile(profileId), "-8", "cpm.D71", "-drive8type", "1571", "-drive8truedrive",
+                "-keybuf", "boot\n"],
+            launch.Arguments);
+        AssertLaunch(new ViceRunner("c128").CreateLaunch("x128.exe", request), launch);
     }
 
     private SourceBuildPlan Plan(string platformId, string profileId, string name = "Probe",

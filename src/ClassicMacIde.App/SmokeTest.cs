@@ -305,13 +305,8 @@ internal static class SmokeTest
                 ("riscpc", "riscpc-610", "text-screen", "main.c"),
                 ("c64", "c128-native-80", "spreadsheet", "main.c"),
                 ("c64u", "c64u-elite2", "spreadsheet", "main.c"),
-                ("cpm-z80", "c128-cpm", "spreadsheet", "main.c"),
                 ("zx-spectrum", "zx-48k", "text-screen", "main.c"),
                 ("atari-st", "atari-st-color", "tos-program", "main.c"),
-                ("cpc", "cpc6128", "spreadsheet", "main.c"),
-                ("trs80", "trs80-model4p", "text-screen", "main.c"),
-                ("sorcerer", "sorcerer-48k", "text-screen", "main.c"),
-                ("osborne1", "osborne1-sd", "spreadsheet", "main.c"),
             }.Concat(ModuleSmokeSamples()))
             {
                 Checkpoint($"{platformId}/{template}");

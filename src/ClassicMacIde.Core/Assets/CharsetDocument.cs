@@ -18,14 +18,13 @@ public static class CharsetPlatforms
     public static bool Supports(string platformId) =>
         Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Charset is not null ||
         Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.HasCommodoreCharset == true ||
-        PlatformFamily.Base(platformId) is "c128" or "dos-x86" or "sorcerer";
+        PlatformFamily.Base(platformId) is "c128" or "dos-x86";
 
     /// <summary>First character code and number of characters the platform's charset covers by default.</summary>
     public static (int First, int Count) DefaultRange(string platformId) => platformId switch
     {
         _ when Platforms.Source.SourceRetroPlatform.Find(platformId)?.Charset is { } charset => (charset.First, charset.Count),
         "dos-x86" => (0, 128),
-        "sorcerer" => (192, 64), // the codes the monitor leaves to the program
         _ => (0, 256),
     };
 
@@ -213,7 +212,6 @@ public sealed class CharsetDocument
         {
             _ when Platforms.Source.SourceRetroPlatform.Find(Platform)?.Charset is { } charset => charset.CComment,
             "dos-x86" => "/* eight bytes per glyph, leftmost pixel in bit 7 (Hercules graphics) */",
-            "sorcerer" => "/* eight bytes per glyph, leftmost pixel in bit 7; copied to the character RAM from FC00h */",
             _ => "/* eight bytes per glyph, leftmost pixel in bit 7; load at the VIC-II character base (a multiple of 2048) */",
         });
         text.Append(GameAssetJson.Bytes(name + "_glyphs", bytes, GlyphBytes));

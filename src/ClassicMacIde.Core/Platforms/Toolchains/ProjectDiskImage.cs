@@ -42,13 +42,12 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
     public static readonly FloppyMedium Commodore1581 = new("Commodore 1581", ".d81", 819_200, "commodore.1581", 80, IecBlocks: 3200);
     public static readonly FloppyMedium Apple = new("Apple II 140 KB ProDOS", ".po", 143_360, "apple2.prodos.140", 35, 1,
         Drive: FloppyDriveType.FiveAndQuarterDd);
-    public static readonly FloppyMedium Cpm = new("C128 CP/M 1581 data disk", ".d81", 819_200, "commodore.1581", 80, IecBlocks: 3200);
+    public static readonly FloppyMedium Cpm = Source.CpmZ80.Floppy;
 
     public static readonly FloppyMedium Bbc = new("BBC Micro 100 KB DFS", ".ssd", DfsDisk.Size, "acorn.dfs.ss", 40, 1,
         Drive: FloppyDriveType.FiveAndQuarterDd);
     /// <summary>A JV3 image; the flux writer gets its sectors (40 tracks of 18 x 256 bytes, numbered from 0).</summary>
-    public static readonly FloppyMedium Trs80 = new("TRS-80 Model 4 180 KB (bootable)", ".jv3", Trs80Disk.ImageSize, "zx.opus.ss40", 40, 1,
-        Drive: FloppyDriveType.FiveAndQuarterDd, RawSize: Trs80Disk.RawSize);
+    public static readonly FloppyMedium Trs80 = Source.Trs80.Floppy;
     public static readonly FloppyMedium AtariSt = AtariStMediaAdapter.Medium;
     /// <summary>The compressed image of the same disk, for emulators and tools that read MSA; its size varies.</summary>
     public static readonly FloppyMedium AtariStMsa = AtariStMediaAdapter.Msa;
@@ -61,10 +60,8 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
 
     public static readonly FloppyMedium Acorn = AcornMediaAdapter.Medium;
 
-    public static readonly FloppyMedium Osborne = new("Osborne 1 single density (92 KB CP/M)", ".imd",
-        OsborneDisk.ImageSize(false), "occ1.sd", 40, 1, Drive: FloppyDriveType.FiveAndQuarterDd, RawSize: OsborneDisk.SingleDensitySize);
-    public static readonly FloppyMedium OsborneDoubleDensity = new("Osborne 1 double density (185 KB CP/M)", ".imd",
-        OsborneDisk.ImageSize(true), "occ1.dd", 40, 1, Drive: FloppyDriveType.FiveAndQuarterDd, RawSize: OsborneDisk.DoubleDensitySize);
+    public static readonly FloppyMedium Osborne = Source.Osborne.SingleFloppy;
+    public static readonly FloppyMedium OsborneDoubleDensity = Source.Osborne.DoubleFloppy;
 
     private static Source.DiskSupport? ModuleDisk(string platformId) => RetroPlatformCatalog.FindBuiltIn(platformId)?.ModuleDisk;
 
@@ -73,9 +70,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         _ when ModuleDisk(platformId) is { } disk => disk.Medium,
         "mac" => Macintosh,
         "dos-x86" or "dos-desktop" => Dos,
-        "cpm-z80" => Cpm,
-        "osborne1" => Osborne,
-        "trs80" => Trs80,
         "msx" => Msx720,
         "zx-spectrum" => SpectrumPlus3,
         _ => null,
@@ -87,7 +81,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         "dos-x86" or "dos-desktop" => [Dos, Dos720, Dos1200, Dos360],
         "mac" => [Macintosh, Macintosh400, Macintosh1440],
         "msx" => [Msx720, Msx360],
-        "osborne1" => [Osborne, OsborneDoubleDensity],
         _ => ForPlatform(platformId) is { } medium ? [medium] : [],
     };
 
@@ -106,9 +99,7 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
                 : File.Exists(Path.Combine(output, Sound.DosTrackerProject.ProgramName))
                 ? Path.Combine(output, Sound.DosTrackerProject.ProgramName)
                 : Path.Combine(output, "FRTOSGUI.EXE"),
-            // The build writes the complete bootable disk.
-            "trs80" => Path.Combine(output, name + ".jv3"),
-            "cpm-z80" or "msx" or "osborne1" => Path.Combine(output, name + ".com"),
+        "msx" => Path.Combine(output, name + ".com"),
             "zx-spectrum" => Path.Combine(output, name + ".tap"),
             // The build writes the complete disc image with the application and its !Boot.
             _ => null,
@@ -177,9 +168,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
                 medium == Dos720 ? Fat12Geometry.K720 :
                 medium == Dos1200 ? Fat12Geometry.K1200 : Fat12Geometry.K1440),
             "zx-spectrum" => Plus3Disk.Create(data),
-            "cpm-z80" => Cpm1581DataDisk.Build([(name[..Math.Min(name.Length, 8)] + ".COM", data)]),
-            "osborne1" => Toolchains.OsborneDisk.Create(name, data, medium == OsborneDoubleDensity,
-                OsborneDisk.ReadSystemTracks(ToolDirectories.Environment(OsborneDisk.SystemDiskVariable), medium == OsborneDoubleDensity)),
             "msx" => MsxDisk.Create(name, data, medium != Msx360,
                 MsxDisk.ReadSystemFiles(ToolDirectories.Environment(MsxDisk.SystemFilesVariable))),
             _ => data,

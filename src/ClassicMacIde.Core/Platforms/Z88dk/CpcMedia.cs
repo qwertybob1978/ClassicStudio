@@ -13,8 +13,15 @@ internal static class CpcMedia
     internal static void CheckSize(IEnumerable<string> mapLines) =>
         Z88dkLinkerMap.CheckSize(mapLines, MemoryTop, "an Amstrad CPC with AMSDOS", CultureInfo.CurrentCulture);
 
-    internal static EmulatorLaunch CreateLaunch(string executable, string projectDirectory, string diskPath,
-        IReadOnlyList<string> profileArguments) =>
-        new(executable, [.. profileArguments, "-a", "run\"game", diskPath],
+    internal static (IReadOnlyList<string> Arguments, string Directory) LaunchOptions(
+        string executable, string projectDirectory, string diskPath, IReadOnlyList<string> profileArguments) =>
+        ([.. profileArguments, "-a", "run\"game", diskPath],
             Path.GetDirectoryName(executable) is { Length: > 0 } directory ? directory : projectDirectory);
+
+    internal static EmulatorLaunch CreateLaunch(string executable, string projectDirectory, string diskPath,
+        IReadOnlyList<string> profileArguments)
+    {
+        var (arguments, directory) = LaunchOptions(executable, projectDirectory, diskPath, profileArguments);
+        return new(executable, arguments, directory);
+    }
 }

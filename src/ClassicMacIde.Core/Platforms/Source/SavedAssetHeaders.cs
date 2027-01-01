@@ -35,7 +35,7 @@ public static class SavedAssetHeaders
 
         // The games are exported for the same platform as a build exports them (see SourceRetroPlatform).
         var family = PlatformFamily.Base(platformId);
-        WorkshopGameAssets.RefreshSaved(project, sourceFolder, RetroMachines.Includes(platformId) ? "cpm-z80" : family, saved);
+        WorkshopGameAssets.RefreshSaved(project, sourceFolder, WorkshopGameAssets.ForProject(platformId), saved);
         RidgefallProject.Refresh(project, sourceFolder);
         var songs = saved.Any(path => path.EndsWith(SoundProject.Extension, StringComparison.OrdinalIgnoreCase));
         if (songs || saved.Any(path => DosTrackerProject.IsFontAsset(project, path)))

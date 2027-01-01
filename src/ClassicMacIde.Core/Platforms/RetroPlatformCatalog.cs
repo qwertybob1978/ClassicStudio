@@ -36,7 +36,7 @@ public sealed class RetroPlatformCatalog
         catalog.Register(Source.SourceRetroPlatform.CreateCommodore64());
         catalog.Register(Source.SourceRetroPlatform.CreateCommodore64Ultimate());
         catalog.Register(Source.SourceRetroPlatform.CreateAppleII());
-        catalog.Register(Source.SourceRetroPlatform.CreateCpmZ80());
+        catalog.Register(Source.CpmZ80.Create());
         catalog.Register(Source.ClassicComputers.CreateAtari8());
         catalog.Register(Source.ClassicComputers.CreateSpectrum());
         catalog.Register(Source.ClassicComputers.CreateVic20());
@@ -52,9 +52,9 @@ public sealed class RetroPlatformCatalog
         catalog.Register(Source.Sega.CreateGameGear(), shellOffset: -2);
         catalog.Register(Source.Lynx.Create(), shellOffset: -1);
 
-        foreach (var machine in Source.RetroMachines.All)
+        foreach (var platform in Source.RetroMachines.Platforms)
         {
-            catalog.Register(Source.RetroMachines.Create(machine));
+            catalog.Register(platform);
         }
         return catalog;
     }

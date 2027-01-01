@@ -90,6 +90,15 @@ public partial class SourceRetroPlatform : IDesignerPlatform
 
     internal virtual IReadOnlyList<string> SharedEmulatorIds => [];
 
+    internal virtual (string PlatformId, Func<string, string, string?, IReadOnlyList<string>?> Arguments)? SharedRunnerMedia => null;
+
+    public virtual bool SoundEditorWithoutExports => false;
+
+    /// <summary>The name the sound advice uses for a module without a sound profile.</summary>
+    public virtual string? SoundDisplayName => null;
+
+    internal virtual bool UsesTextWorkshop => false;
+
     public virtual IReadOnlyList<SpriteEditorFormat> SpriteFormats => [];
 
     public virtual IReadOnlyList<TileEditorFormat> TileFormats => [];
@@ -122,7 +131,8 @@ public partial class SourceRetroPlatform : IDesignerPlatform
         }
     }
 
-    // Preserve established list positions while built-in data moves out of shared tables.
+    // Preserve established list positions while built-in data moves out of shared tables. An entry that names the entry
+    // of a module registered later waits until that one is in the list.
     internal static IReadOnlyList<T> IncludeModuleEntries<T>(
         IReadOnlyList<T> entries, IEnumerable<(T Value, string? Before)> contributions, Func<T, string> key)
     {
@@ -265,6 +275,14 @@ public partial class SourceRetroPlatform : IDesignerPlatform
 
     internal virtual ApplicationExamples? Examples => null;
 
+    internal virtual string? SpreadsheetDescription => Examples?.SpreadsheetDescription;
+
+    internal virtual IReadOnlyList<(string Resource, string Name)> SpreadsheetFiles => [];
+
+    internal virtual bool SpreadsheetSelfTest => true;
+
+    internal virtual void AddSpreadsheetRuntime(Dictionary<string, string> files) { }
+
     /// <summary>The module's VICE program, whose runner is listed before the runner it names.</summary>
     internal virtual (ViceMachine Value, string? Before)? Vice => null;
 
@@ -282,6 +300,10 @@ public partial class SourceRetroPlatform : IDesignerPlatform
 
     /// <summary>Gets a screenshot to use when none follows the usual pattern.</summary>
     public virtual string? FallbackScreenshot(string templateSlug) => null;
+
+    /// <summary>Selects the downloadable files for a built program.</summary>
+    public virtual IReadOnlyList<(string Name, byte[] Data)> SelectPublishedFiles(
+        string program, string slug, IReadOnlyList<(string Name, byte[] Data)> files) => files;
 
     /// <summary>Gets the prefix of the platform's screenshot file names.</summary>
     public virtual string ImagePrefix => Id;
@@ -497,7 +519,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             ? PortableGameTemplate.GraphicsBackend(Id)
             : ProjectTextBackendFile ?? Id switch
             {
-                "cpm-z80" => "retro_game_cpm.c",
                 "zx-spectrum" => "retro_game_spectrum.c",
                 Msx.Id => "retro_game_msx.c",
                 _ => RetroMachines.Find(Id)?.TextBackend,
@@ -521,16 +542,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             {
                 sourceFiles[fileName] = content;
             }
-        }
-
-        if (Id == RetroMachines.SorcererId && !PortableGameTemplate.IsGame(templateId))
-        {
-            foreach (var (fileName, content) in PortableGameTemplate.Resources("sorcerer_screen.h"))
-            {
-                sourceFiles[fileName] = content;
-            }
-
-            RetroMachines.AddSorcererGlyphs(sourceFiles);
         }
 
         if (!PortableGameTemplate.IsGame(templateId))
@@ -648,7 +659,7 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             return generated;
         }
 
-        var written = new List<string>(WorkshopGameAssets.Refresh(projectDirectory, SourceFolderName, RetroMachines.Includes(Id) ? "cpm-z80" : PlatformFamily.Base(Id)));
+        var written = new List<string>(WorkshopGameAssets.Refresh(projectDirectory, SourceFolderName, WorkshopGameAssets.ForProject(Id)));
         written.AddRange(Sound.SidTrackerProject.Refresh(projectDirectory, SourceFolderName, Id));
         written.AddRange(Sound.ModTrackerProject.Refresh(projectDirectory, SourceFolderName, Id));
         written.AddRange(RiscOsWimpApps.Refresh(projectDirectory, SourceFolderName));
@@ -712,11 +723,5 @@ public partial class SourceRetroPlatform : IDesignerPlatform
 
     public static SourceRetroPlatform CreateAmiga() => Amiga.Create();
 
-    public static SourceRetroPlatform CreateCpmZ80() => new(
-        DescribedRetroPlatform.CreateCpmZ80(),
-        [
-            Profile("c128-cpm", "Commodore 128 (Z80, CP/M 3) — 80-column text", MacArchitecture.Z80, 640, 200, DisplayColorMode.Color, 4, "cpm-z80"),
-            .. C128Graphics.CreateTargetProfiles(),
-        ],
-        SourceTemplates.Cpm);
+    public static SourceRetroPlatform CreateCpmZ80() => CpmZ80.Create();
 }

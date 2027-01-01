@@ -7,7 +7,7 @@ public static class EditorAssetExport
 {
     public static bool IsSupported(string platformId) =>
         Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.StaticAssetBudget is not null ||
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "c128" or "cpm-z80" or "zx-spectrum" or "msx" || Platforms.Source.RetroMachines.Includes(platformId);
+        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "c128" or "zx-spectrum" or "msx" || Platforms.Source.RetroMachines.Includes(platformId);
 
     public static int StaticBudget(string platformId) =>
         Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.StaticAssetBudget ?? LegacyBudget(PlatformFamily.Base(platformId));
@@ -18,7 +18,6 @@ public static class EditorAssetExport
         "dos-x86" => 128 * 1024,
         "c128" => 16 * 1024,
         "msx" => 8 * 1024,
-        "cpm-z80" => 12 * 1024,
         "zx-spectrum" => 12 * 1024,
         var other => Platforms.Source.RetroMachines.Find(other)?.AssetBudget ?? 0,
     };

@@ -32,7 +32,7 @@ internal sealed record BasicTargetSupport(
 }
 
 /// <summary>What the code assistance knows about the module's compiler.</summary>
-internal sealed record CodeAssistTraits(bool Cc65 = false, bool Petwin = false, bool Poke = false)
+internal sealed record CodeAssistTraits(bool Cc65 = false, bool Petwin = false, bool Poke = false, bool Cpm = false)
 {
     /// <summary>The graphical window toolkit and its text-mode twin.</summary>
     public bool GfxWin { get; init; }
@@ -90,7 +90,7 @@ internal sealed record DiskSupport(
 internal sealed record ApplicationExamples(
     string WordProcessorDescription,
     string DefaultProfileId,
-    string ListedBefore,
+    string? ListedBefore,
     Action<Dictionary<string, string>, string>? AddWordProcessor,
     string? SpreadsheetDescription = null,
     string? SpreadsheetTerminal = null,
@@ -101,3 +101,8 @@ internal sealed record ApplicationExamples(
     internal bool RequiresBuildableHardware { get; init; }
     internal Action<Dictionary<string, string>, Profiles.TargetProfile?>? ConfigureSpreadsheet { get; init; }
 }
+
+/// <summary>Executable discovery and launch options for a text-stage machine.</summary>
+internal sealed record MachineEmulator(string DisplayName, string Variable, string Folder, string[] Executables,
+    Func<string, string, string, IReadOnlyList<string>, (IReadOnlyList<string> Arguments, string Directory)> Launch,
+    bool VariableIsFolder = false);

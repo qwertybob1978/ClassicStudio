@@ -91,6 +91,13 @@ public sealed record RetroMachine(
     /// <summary>The disk the emulator starts (program, post steps), when the build does not write it itself.</summary>
     internal Func<string, List<Action>, string>? CreateDiskImage { get; init; }
 
+    internal Func<string, string>? ReadRuntime { get; init; }
+    internal IReadOnlyList<string> GameResources { get; init; } = [];
+    internal Action<IDictionary<string, string>>? AddGameResources { get; init; }
+    internal (string File, string Header, Func<string, string> Export)? ExtraAsset { get; init; }
+
+    internal MachineEmulator? Runner { get; init; }
+
     public bool HasSpreadsheet => SpreadsheetTerminal is not null;
 
     /// <summary>The character-cell backend of the portable games.</summary>
@@ -103,33 +110,27 @@ public sealed record RetroMachine(
 /// <summary>The table of the text-stage machines and what the rest of the IDE needs to know about them.</summary>
 public static partial class RetroMachines
 {
-    public const string CpcId = "cpc";
-    public const string SorcererId = "sorcerer";
+    public const string CpcId = Cpc.PlatformId;
+    public const string SorcererId = Sorcerer.PlatformId;
 
     /// <summary>The character set of an Exidy Sorcerer project: the shapes of codes 192-255.</summary>
-    public const string SorcererCharset = "sorcerer_glyphs";
+    public const string SorcererCharset = Sorcerer.CharsetName;
 
     /// <summary>Bytes the monitor's work area and the stack need at the top of an Exidy Sorcerer's RAM.</summary>
-    public const int SorcererReserve = 0x200;
-    public const string Trs80Id = "trs80";
-    public const string OsborneId = "osborne1";
-    public const string OsborneSingle = "osborne1-sd";
-    public const string OsborneDouble = "osborne1-dd";
+    public const int SorcererReserve = Sorcerer.MemoryReserve;
+    public const string Trs80Id = Trs80.PlatformId;
+    public const string OsborneId = Osborne.PlatformId;
+    public const string OsborneSingle = Osborne.SingleProfile;
+    public const string OsborneDouble = Osborne.DoubleProfile;
 
     /// <summary>
     /// Highest address an Osborne 1 program may reach: a 60 KB CP/M 2.2 has its BDOS near 0xDC00 (assumed, not read
     /// from a machine), and the stack grows down from there.
     /// </summary>
-    public const int OsborneMemoryTop = 0xD000;
+    public const int OsborneMemoryTop = Osborne.MemoryTop;
 
     /// <summary>Highest address a CPC program may use: AMSDOS keeps its workspace above this.</summary>
-    public const int CpcMemoryTop = 0xA6FC;
-
-    private static readonly string[] CpcArguments =
-        ["-subtype=dsk", "-create-app", "-m", "-Cz--blockname", "-CzGAME", "-lm"];
-
-    private static readonly string[] Trs80Arguments =
-        ["-clib=classic", "-subtype=none", "-pragma-define:CRT_ORG_CODE=0x3000", "-pragma-define:REGISTER_SP=0xF400", "-D__TRS80M4__", "-m"];
+    public const int CpcMemoryTop = Cpc.MemoryTop;
 
     public const string SpreadsheetNote = "The spreadsheet is offered where it fits.";
 
@@ -142,73 +143,29 @@ public static partial class RetroMachines
         .. WorkshopGameAssets.TextTemplates, .. PortableGameTemplate.TableGames,
     ];
 
-    public static IReadOnlyList<RetroMachine> All { get; } =
+    internal static IReadOnlyList<SourceRetroPlatform> Platforms =>
+        [.. Legacy.Select(Create), Cpc.Create(), Sorcerer.Create(), Trs80.Create(), Osborne.Create()];
+
+    private static IReadOnlyList<RetroMachine> Legacy { get; } =
     [
         PetMachine.Machine,
         Plus4Machine.Machine,
         OricMachine.Machine,
         BbcMachine.Machine,
-        new(CpcId, "Amstrad CPC",
-            "Mode 1 text programs, games and a spreadsheet for the Amstrad CPC, built with Z88DK into an AMSDOS disk image.",
-            "AMSDOS / Locomotive BASIC", MachineToolchain.Z88dk, MacArchitecture.Z80, "caprice32",
-            [
-                new("cpc6128", "Amstrad CPC6128 (128 KB, disc)", "Z80A 4 MHz", 128, "Mode 1: 40 x 25, 4 colours", 320, 200, 40, 25,
-                    "cpc", ".bin", CpcArguments, ["--override=system.model=2"], "Builds with Z88DK and runs in Caprice32 from a disk image."),
-                new("cpc464", "Amstrad CPC464 (64 KB, DDI-1 disc)", "Z80A 4 MHz", 64, "Mode 1: 40 x 25, 4 colours", 320, 200, 40, 25,
-                    "cpc", ".bin", CpcArguments, ["--override=system.model=0"], "The same program as the CPC6128 build, loaded from disc."),
-            ])
-        { TextBackendOverride = "retro_game_cpc.c", SpreadsheetTerminal = "ss_term_cpc.c" },
-        new(SorcererId, "Exidy Sorcerer",
-            "Character programs, games and a spreadsheet for the Exidy Sorcerer (64 x 30, programmable characters), built with Z88DK into a cassette file.",
-            "Power-on Monitor 1.0", MachineToolchain.Z88dk, MacArchitecture.Z80, "mame-sorcerer",
-            [
-                new("sorcerer-48k", "Exidy Sorcerer (48 KB)", "Z80 2.1 MHz", 48, "64 x 30 characters, monochrome", 512, 240, 64, 30,
-                    "srr", ".bin", ["-create-app", "-m"], ["-ramsize", "48K"], "Builds with Z88DK into a tape file; runs in MAME."),
-                new("sorcerer-32k", "Exidy Sorcerer (32 KB)", "Z80 2.1 MHz", 32, "64 x 30 characters, monochrome", 512, 240, 64, 30,
-                    "srr", ".bin", ["-create-app", "-m"], ["-ramsize", "32K"], "Builds with Z88DK into a tape file; runs in MAME.")
-                { Excluded = [SpreadsheetApp.TemplateId] },
-            ])
-        { TextBackendOverride = "retro_game_sorcerer.c", SpreadsheetTerminal = "ss_term_sorcerer.c", ExtraEditors = [EditorIds.Charset] },
-        new(Trs80Id, "TRS-80 Model 4 and 4P",
-            "Text and block-graphics programs, games and a spreadsheet for the TRS-80 Model 4 and 4P, built with Z88DK into a self-booting disk and a /CMD file.",
-            "Model 4 native mode (no DOS)", MachineToolchain.Z88dk, MacArchitecture.Z80, "trs80gp",
-            [
-                new("trs80-model4", "TRS-80 Model 4 (64 KB, disk)", "Z80A 4 MHz", 64, "80 x 24 text, 160 x 72 block graphics, monochrome", 640, 240, 80, 24,
-                    "z80", ".bin", Trs80Arguments, ["-m4"], "Builds with Z88DK and boots from its own disk in trs80gp."),
-                new("trs80-model4p", "TRS-80 Model 4P (64 KB, disk)", "Z80A 4 MHz", 64, "80 x 24 text, 160 x 72 block graphics, monochrome", 640, 240, 80, 24,
-                    "z80", ".bin", Trs80Arguments, ["-m4p"], "The same disk as the Model 4; boots in trs80gp as a Model 4P."),
-            ])
-        {
-            TextBackendOverride = "retro_game_trs80.c",
-            SpreadsheetTerminal = "ss_term_trs80.c",
-            RuntimeSources = ["trs80m4.h", "trs80m4.c", "trs80m4_disk.c"],
-            AssetBudget = 12 * 1024,
-        },
-        new(OsborneId, "Osborne 1",
-            "Text programs, games and applications for the Osborne 1 under CP/M 2.2, built with Z88DK into a COM file and an Osborne floppy image.",
-            "CP/M 2.2", MachineToolchain.Z88dk, MacArchitecture.Z80, "mame-osborne1",
-            [
-                new(OsborneSingle, "Osborne 1 (single density)", "Z80A 4 MHz", 64, "52 x 24 text", 416, 240, 52, 24,
-                    "cpm", ".com", ["-m"], ["osborne1"], "Builds with Z88DK into a single-density (92 KB) disk; runs in MAME with your own ROMs."),
-                new(OsborneDouble, "Osborne 1 (double-density upgrade)", "Z80A 4 MHz", 64, "52 x 24 text", 416, 240, 52, 24,
-                    "cpm", ".com", ["-m"], ["osborne1"], "The same program on a double-density (185 KB) disk, for machines with the upgrade."),
-            ])
-        { TextBackendOverride = "retro_game_osborne.c", SpreadsheetTerminal = "ss_term_osborne.c" },
     ];
+
+    public static IReadOnlyList<RetroMachine> All { get; } = [.. Legacy, Cpc.Machine, Sorcerer.Definition, Trs80.Definition, Osborne.Definition];
 
     /// <summary>The runtime sources of a machine by file name, to be copied into a new project.</summary>
     public static IReadOnlyDictionary<string, string> Runtime(string platformId) =>
-        (Find(platformId)?.RuntimeSources ?? []).ToDictionary(name => name, Trs80Resource);
-
-    private static string Trs80Resource(string name)
-    {
-        using var stream = typeof(RetroMachines).Assembly.GetManifestResourceStream("ClassicMacIde.Trs80." + name)
-            ?? throw new InvalidOperationException($"Missing TRS-80 runtime resource '{name}'.");
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
-    }
+        Find(platformId) is { ReadRuntime: { } read } machine
+            ? machine.RuntimeSources.ToDictionary(name => name, read)
+            : new Dictionary<string, string>();
 
     public static RetroMachine? Find(string? platformId) => All.FirstOrDefault(machine => machine.PlatformId == platformId);
+
+    internal static RetroMachine? ForTextBackend(string backend) =>
+        All.FirstOrDefault(machine => machine.TextBackend == backend);
 
     public static bool Includes(string? platformId) => Find(platformId) is not null;
 
@@ -247,6 +204,12 @@ public static partial class RetroMachines
 
     public static SourceRetroPlatform Create(RetroMachine machine)
     {
+        var (meta, profiles) = Describe(machine);
+        return new MachineModule(meta, profiles, machine);
+    }
+
+    internal static (DescribedRetroPlatform Meta, TargetProfile[] Profiles) Describe(RetroMachine machine)
+    {
         var hardware = machine.Profiles.Select(profile => new RetroHardwareSpec(
             profile.Id, profile.Name, profile.Cpu, profile.RamKilobytes, profile.Video,
             new GraphicsProfile(profile.Width, profile.Height, 4, PaletteModel.Fixed), CanBuildAndRun: true, Notes: profile.Notes)).ToArray();
@@ -262,7 +225,7 @@ public static partial class RetroMachines
             profile.Id, profile.Name, machine.Architecture, profile.Width, profile.Height, DisplayColorMode.Color, 4,
             TargetVerificationState.Candidate, graphicsBackendId: "text", isFullScreen: true)
         { PlatformId = machine.PlatformId }).ToArray();
-        return new MachineModule(meta, profiles, machine);
+        return (meta, profiles);
     }
 
     private static bool IsAppended(string id) =>
@@ -280,24 +243,6 @@ public static partial class RetroMachines
             return main(title);
         }
 
-        if (machine.PlatformId == SorcererId)
-        {
-            return SorcererMainSource(title);
-        }
-
-        if (machine.PlatformId == OsborneId)
-        {
-            return SourceTemplate.Render("osborne_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["TITLE"] = title,
-            });
-        }
-
-        if (machine.PlatformId == Trs80Id)
-        {
-            return Trs80MainSource(title);
-        }
-
         return machine.Toolchain == MachineToolchain.Cc65
             ? SourceTemplate.Render("retro_cc65_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -311,39 +256,6 @@ public static partial class RetroMachines
             });
     }
 
-    /// <summary>Adds the header of the Sorcerer character set (and the set itself when the project has none yet).</summary>
-    internal static void AddSorcererGlyphs(IDictionary<string, string> sources)
-    {
-        var name = SorcererCharset + CharsetDocument.FileExtension;
-        if (!sources.TryGetValue(name, out var json))
-        {
-            json = PortableGameTemplate.Resources(name)[name];
-            sources[name] = json;
-        }
-
-        sources[SorcererCharset + ".h"] = SorcererGlyphHeader(json);
-    }
-
-    /// <summary>The header of a Sorcerer character set. The C names do not follow the set's own name, so a set made
-    /// anew in the editor still builds.</summary>
-    internal static string SorcererGlyphHeader(string json)
-    {
-        var document = CharsetDocument.FromJson(json);
-        document.Name = "sorc";
-        return document.ToC();
-    }
-
-    /// <summary>The Sorcerer starter: it loads the project's character set and draws with it.</summary>
-    private static string SorcererMainSource(string title) => SourceTemplate.Render("sorcerer_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["TITLE"] = title,
-    });
-
-    private static string Trs80MainSource(string title) => SourceTemplate.Render("trs80_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["TITLE"] = title,
-    });
-
     /// <summary>The build of a machine project: the steps and the program they make, or the missing compiler.</summary>
     internal static string PlanBuild(
         RetroMachine machine, string profileId, string name, IReadOnlyList<string> sources, string projectDirectory,
@@ -354,175 +266,44 @@ public static partial class RetroMachines
         var buildDirectory = Path.Combine(projectDirectory, "build");
         var baseName = Path.Combine(buildDirectory, name.ToLowerInvariant());
         var program = baseName + profile.Extension;
-        if (machine.PlatformId == Trs80Id)
+        if (Cc65Toolchain.Locate(repositoryRoot, environment) is { } cc65)
         {
-            PlanTrs80(profile, baseName, sources, projectDirectory, repositoryRoot, environment, files, steps, missing);
-            return program;
-        }
-
-        if (machine.Toolchain == MachineToolchain.Cc65)
-        {
-            if (Cc65Toolchain.Locate(repositoryRoot, environment) is { } cc65)
+            IReadOnlyList<string> extra = profile.CompilerArguments;
+            if (machine.PrepareCc65Build is { } prepare)
             {
-                IReadOnlyList<string> extra = profile.CompilerArguments;
-                if (machine.PrepareCc65Build is { } prepare)
-                {
-                    var prepared = prepare(buildDirectory, sources, files);
-                    sources = prepared.Sources;
-                    extra = [.. extra, .. prepared.Arguments];
-                }
+                var prepared = prepare(buildDirectory, sources, files);
+                sources = prepared.Sources;
+                extra = [.. extra, .. prepared.Arguments];
+            }
 
-                var build = cc65.CreateBuild(profile.Target, sources, program, projectDirectory);
-                steps.Add(build with { Arguments = [.. build.Arguments.Take(2), .. extra, .. build.Arguments.Skip(2)] });
-            }
-            else
-            {
-                missing.Add("cc65 (extract it to .local-tools/cc65 or set CC65_HOME)");
-            }
-        }
-        else if (Z88dkToolchain.Locate(repositoryRoot, environment) is { } z88dk)
-        {
-            // With -subtype=... -create-app Z88DK names its own files; a plain CP/M build writes the COM file itself.
-            var build = z88dk.CreateBuild(profile.Target, sources, profile.Extension == ".com" ? program : baseName + ".bin", projectDirectory);
-            steps.Add(build with { Arguments = [.. build.Arguments.Take(1), .. profile.CompilerArguments, .. build.Arguments.Skip(1)] });
+            var build = cc65.CreateBuild(profile.Target, sources, program, projectDirectory);
+            steps.Add(build with { Arguments = [.. build.Arguments.Take(2), .. extra, .. build.Arguments.Skip(2)] });
         }
         else
         {
-            missing.Add("Z88DK (extract it to .local-tools/z88dk or set Z88DK_HOME)");
+            missing.Add("cc65 (extract it to .local-tools/cc65 or set CC65_HOME)");
         }
 
         return program;
     }
 
-    /// <summary>The program with the bare Z80 startup of Z88DK, and the boot sector that loads it.</summary>
-    private static void PlanTrs80(
-        MachineProfile profile, string baseName, IReadOnlyList<string> sources, string projectDirectory,
-        string repositoryRoot, Func<string, string?>? environment, List<BuildFile> files, List<ToolCommand> steps,
-        List<string> missing)
-    {
-        if (Z88dkToolchain.Locate(repositoryRoot, environment) is not { } z88dk)
-        {
-            missing.Add("Z88DK (extract it to .local-tools/z88dk or set Z88DK_HOME)");
-            return;
-        }
-
-        var build = z88dk.CreateBuild(profile.Target, sources, baseName + ".bin", projectDirectory);
-        steps.Add(build with { Arguments = [.. build.Arguments.Take(1), .. profile.CompilerArguments, .. build.Arguments.Skip(1)] });
-
-        var boot = Path.Combine(projectDirectory, "build", "trs80m4_boot.asm");
-        files.Add(new BuildFile(boot, Trs80Resource("trs80m4_boot.asm").ReplaceLineEndings("\n")));
-        var assembler = Path.Combine(z88dk.Home, "bin", OperatingSystem.IsWindows() ? "z88dk-z80asm.exe" : "z88dk-z80asm");
-        steps.Add(new ToolCommand(assembler, ["-b", "-o" + Path.ChangeExtension(boot, ".boot"), boot], projectDirectory, build.Environment));
-    }
-
     /// <summary>Fails when the linker map shows static data above <see cref="CpcMemoryTop"/>.</summary>
     public static void CheckCpcSize(string mapFile) =>
-        CheckMemoryTop(mapFile, CpcMemoryTop, "an Amstrad CPC with AMSDOS");
+        Cpc.CheckSize(mapFile);
 
     /// <summary>Fails when the linker map shows static data above <see cref="OsborneMemoryTop"/>.</summary>
     public static void CheckOsborneSize(string mapFile) =>
-        CheckMemoryTop(mapFile, OsborneMemoryTop, "an Osborne 1 with 60 KB CP/M");
+        Osborne.CheckSize(mapFile);
 
-    private static void CheckMemoryTop(string mapFile, int top, string machine)
-    {
-        foreach (var line in File.ReadLines(mapFile))
-        {
-            if (!line.StartsWith("__BSS_END_tail ", StringComparison.Ordinal))
-            {
-                continue;
-            }
+    public static int SorcererMemoryTop(string profileId) => Sorcerer.MemoryTop(profileId);
 
-            var end = Convert.ToInt32(line.Split('$')[1].Split(' ', ';')[0], 16);
-            if (end > top)
-            {
-                throw new InvalidDataException($"The program needs {end - top} bytes more than {machine} has free.");
-            }
+    public static void CheckSorcererSize(string mapFile, string profileId) => Sorcerer.CheckSize(mapFile, profileId);
 
-            return;
-        }
-    }
-
-    /// <summary>The RAM size of an Exidy Sorcerer profile ends the program's memory.</summary>
-    public static int SorcererMemoryTop(string profileId) =>
-        Find(SorcererId)!.Profile(profileId).RamKilobytes * 1024 - SorcererReserve;
-
-    /// <summary>Fails when the linker map shows static data above what the machine has free.</summary>
-    public static void CheckSorcererSize(string mapFile, string profileId) =>
-        CheckMemoryTop(mapFile, SorcererMemoryTop(profileId), "this Exidy Sorcerer");
-
-    /// <summary>
-    /// The quickload file MAME reads (its "Z80 binary" format): seven bytes that are skipped, a name ended by 1Ah, the
-    /// start address to run, the first and last address to fill, then the program. It loads at once; the cassette file
-    /// beside it is what a real Sorcerer loads.
-    /// </summary>
-    public static byte[] SorcererQuickload(string name, byte[] program)
-    {
-        ArgumentNullException.ThrowIfNull(program);
-        const int Origin = 0x100;
-        var bytes = new List<byte>("CLSTUD\0"u8.ToArray());
-        bytes.AddRange(System.Text.Encoding.ASCII.GetBytes(name));
-        bytes.Add(0x1A);
-        foreach (var address in new[] { Origin, Origin, Origin + program.Length - 1 })
-        {
-            bytes.Add((byte)address);
-            bytes.Add((byte)(address >> 8));
-        }
-
-        bytes.AddRange(program);
-        return [.. bytes];
-    }
+    public static byte[] SorcererQuickload(string name, byte[] program) => Sorcerer.Quickload(name, program);
 
     /// <summary>The file the emulator starts when it is not the program itself, and the step that makes it.</summary>
     internal static string? DiskImage(RetroMachine machine, string profileId, string program, List<Action> post)
     {
-        if (machine.PlatformId == SorcererId)
-        {
-            // Z88DK writes the cassette file (.srr) and its audio (.wav); MAME gets the quickload copy of the program.
-            var quick = Path.ChangeExtension(program, null) + "-quick.bin";
-            post.Add(() =>
-            {
-                CheckSorcererSize(Path.ChangeExtension(program, ".map"), profileId);
-                File.WriteAllBytes(quick, SorcererQuickload(Path.GetFileNameWithoutExtension(program), File.ReadAllBytes(program)));
-            });
-            return quick;
-        }
-
-        if (machine.PlatformId == OsborneId)
-        {
-            var image = Path.ChangeExtension(program, ".imd");
-            var dense = profileId == OsborneDouble;
-            post.Add(() =>
-            {
-                CheckOsborneSize(Path.ChangeExtension(program, ".map"));
-                var system = OsborneDisk.ReadSystemTracks(ToolDirectories.Environment(OsborneDisk.SystemDiskVariable), dense);
-                File.WriteAllBytes(image, OsborneDisk.Create(Path.GetFileNameWithoutExtension(program),
-                    File.ReadAllBytes(program), dense, system));
-            });
-            return image;
-        }
-
-        if (machine.PlatformId == Trs80Id)
-        {
-            var image = Path.ChangeExtension(program, ".jv3");
-            post.Add(() =>
-            {
-                Trs80Disk.CheckSize(Path.ChangeExtension(program, ".map"));
-                var code = File.ReadAllBytes(program);
-                var boot = File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(program)!, "trs80m4_boot.boot"));
-                // Sheets the emulator saved on the previous build's disk stay on the new one.
-                File.WriteAllBytes(image, Trs80Disk.Create(boot, code, File.Exists(image) ? File.ReadAllBytes(image) : null));
-                File.WriteAllBytes(Path.ChangeExtension(program, ".cmd"), Trs80Disk.CommandFile(code));
-            });
-            return image;
-        }
-
-        if (machine.PlatformId == CpcId)
-        {
-            // Z88DK writes the disk image itself and does not notice a program that does not fit.
-            post.Add(() => CheckCpcSize(Path.ChangeExtension(program, ".map")));
-            return Path.ChangeExtension(program, ".dsk");
-        }
-
         return machine.CreateDiskImage?.Invoke(program, post);
     }
 

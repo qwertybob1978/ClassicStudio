@@ -32,13 +32,19 @@ internal static class SorcererMedia
         return [.. bytes];
     }
 
-    internal static EmulatorLaunch CreateLaunch(string executable, string projectDirectory, string quickloadPath,
+    internal static (IReadOnlyList<string> Arguments, string Directory) LaunchOptions(
+        string executable, string projectDirectory, string quickloadPath,
         IReadOnlyList<string> profileArguments, string? romsDirectory) =>
-        new(executable,
-            [
-                "sorcerer", .. profileArguments, "-window", "-nomaximize", "-resolution", "640x480", "-skip_gameinfo",
-                .. string.IsNullOrWhiteSpace(romsDirectory) ? Array.Empty<string>() : ["-rompath", romsDirectory],
-                "-quik", quickloadPath,
-            ],
-            Path.GetDirectoryName(executable) is { Length: > 0 } directory ? directory : projectDirectory);
+        ([
+            "sorcerer", .. profileArguments, "-window", "-nomaximize", "-resolution", "640x480", "-skip_gameinfo",
+            .. string.IsNullOrWhiteSpace(romsDirectory) ? Array.Empty<string>() : ["-rompath", romsDirectory],
+            "-quik", quickloadPath,
+        ], Path.GetDirectoryName(executable) is { Length: > 0 } directory ? directory : projectDirectory);
+
+    internal static EmulatorLaunch CreateLaunch(string executable, string projectDirectory, string quickloadPath,
+        IReadOnlyList<string> profileArguments, string? romsDirectory)
+    {
+        var (arguments, directory) = LaunchOptions(executable, projectDirectory, quickloadPath, profileArguments, romsDirectory);
+        return new(executable, arguments, directory);
+    }
 }

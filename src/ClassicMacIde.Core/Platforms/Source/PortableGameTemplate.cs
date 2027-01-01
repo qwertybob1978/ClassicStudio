@@ -232,7 +232,7 @@ internal static class PortableGameTemplate
         if (WorkshopGameAssets.Stem(BaseId(templateId)) is not null)
         {
             if (!IsGraphics(templateId)) return WorkshopGameAssets.IsTextGame(templateId);
-            return platformId != "cpm-z80";
+            return SourceRetroPlatform.Find(platformId)?.UsesTextWorkshop != true;
         }
 
         return SourceRetroPlatform.Find(platformId)?.LeavesOut(BaseId(templateId)) != true;
@@ -345,16 +345,13 @@ internal static class PortableGameTemplate
             common = [.. common, "retro_msx.h", "retro_msx_keys.h", "retro_hgr_font.h", .. graphics ? [] : new[] { "retro_msx_text.h" }];
         }
 
-        if (backend == "retro_game_sorcerer.c")
-        {
-            common = [.. common, "sorcerer_screen.h", RetroMachines.SorcererCharset + CharsetDocument.FileExtension];
-        }
-
         if (backend is "retro_game_dos.c" or "retro_gfx_dos.c")
         {
             // The DOS backends read the mouse through the shared INT 33h module.
             common = [.. common, "dos_mouse.h"];
         }
+
+        common = [.. common, .. RetroMachines.ForTextBackend(backend)?.GameResources ?? []];
 
         var classic = PlatformOfBackend(backend, hardwareId);
         foreach (var fileName in gameFiles.Concat(common))
@@ -538,7 +535,7 @@ internal static class PortableGameTemplate
         }
         if (baseId == MetroId) MetroTemplateAssets.Add(sources, backend);
         if (baseId == MarsId) MarsProjectAssets.Add(sources, backend, hardwareId);
-        if (backend == "retro_game_sorcerer.c") RetroMachines.AddSorcererGlyphs(sources);
+        RetroMachines.ForTextBackend(backend)?.AddGameResources?.Invoke(sources);
         EditorGameAssets.Add(sources, baseId, backend, hardwareId);
         MonoGameArt.Add(sources, baseId, backend, hardwareId);
         WorkshopGameAssets.Add(sources, baseId, backend, hardwareId);

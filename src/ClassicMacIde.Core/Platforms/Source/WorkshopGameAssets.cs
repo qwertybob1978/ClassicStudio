@@ -29,19 +29,26 @@ public static class WorkshopGameAssets
 
     internal static bool IsTextGame(string id) => id is PortableGameTemplate.BellrootId or PortableGameTemplate.FloodplainId;
 
+    private static string TextPlatform => SourceRetroPlatform.Registered.First(platform => platform.UsesTextWorkshop).Id;
+
+    private static bool UsesTextWorkshop(string platformId) => SourceRetroPlatform.Find(platformId)?.UsesTextWorkshop == true;
+
+    internal static string ForProject(string platformId) =>
+        RetroMachines.Includes(platformId) ? TextPlatform : Profiles.PlatformFamily.Base(platformId);
+
     private static bool Compact(string platform) => SourceRetroPlatform.Find(platform)?.AssetOptions.ByteSizedAssets == true ||
-        platform is "cpm-z80" or "msx" or "zx-spectrum";
+        platform is "msx" or "zx-spectrum";
 
     internal static string PlatformFor(string backend, string? hardware)
     {
         var graphicsPlatform = PortableGameTemplate.PlatformOfBackend(backend, hardware);
         if (graphicsPlatform.Length > 0) return graphicsPlatform;
+        if (RetroMachines.ForTextBackend(backend) is not null) return TextPlatform;
         return SourceRetroPlatform.ForBackend(backend)?.Id ?? SourceRetroPlatform.ForSharedBackend(backend, hardware)?.Id ??
             SourceRetroPlatform.ForDefaultTextBackend(backend)?.Id ?? backend switch
         {
             "retro_game_dos.c" => "dos-x86",
-            "retro_game_cpm.c" or "retro_game_mcc65.c" or "retro_game_z88dk.c" or "retro_game_bbc.c" or "retro_game_cpc.c" or
-                "retro_game_trs80.c" or "retro_game_sorcerer.c" or "retro_game_osborne.c" => "cpm-z80",
+            "retro_game_cpm.c" or "retro_game_mcc65.c" or "retro_game_z88dk.c" => "cpm-z80",
             "retro_game_spectrum.c" => "zx-spectrum",
             "retro_game_msx.c" => "msx",
             _ => "mac",
@@ -73,7 +80,7 @@ public static class WorkshopGameAssets
                 Map = map.ToJson(),
             });
         }
-        if (platform != "cpm-z80") files["cast.cmsprites"] = WorkshopGameArt.Cast(game).ToJson();
+        if (!UsesTextWorkshop(platform)) files["cast.cmsprites"] = WorkshopGameArt.Cast(game).ToJson();
         if (game == PortableGameTemplate.BellrootId) files["bell_story.cmscene"] = WorkshopGameContent.Story().ToJson();
         if (game == PortableGameTemplate.KilnId) files["rig.cmanim"] = WorkshopGameContent.Animation().ToJson();
         if (game == PortableGameTemplate.GlassId) files["guards.cments"] = WorkshopGameContent.Patrols().ToJson();
@@ -249,7 +256,7 @@ public static class WorkshopGameAssets
             var spots = story.Scenes.SelectMany(scene => scene.Hotspots).ToArray();
             if (story.Name != "bell_story" || spots.Length != 3 || spots.Any(s => s.Use.Length > 30 || s.Use.Any(c => c is < ' ' or > '~')))
                 throw new InvalidDataException("The quest needs three ASCII dialogue lines of up to 30 characters.");
-            Header("expedition_story.h", story.ToC(platform == "cpm-z80" ? "mac" : platform));
+            Header("expedition_story.h", story.ToC(UsesTextWorkshop(platform) ? "mac" : platform));
             bytes += 512;
         }
         if (game == PortableGameTemplate.KilnId)

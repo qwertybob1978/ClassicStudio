@@ -55,19 +55,14 @@ public static class BasicTargets
     private static readonly Dictionary<string, Platform> Supported = IncludeModules<Platform>(new(StringComparer.Ordinal)
     {
         ["dos-x86"] = new("dos", ["dos-x86", "dos"], [Color, Sound, Timer, Files]),
-        ["cpm-z80"] = new("cpm", ["cpm-z80", "cpm"], [Sound, Files]),
         ["zx-spectrum"] = new("spectrum", ["zx-spectrum", "spectrum"], [Color, Sound, Timer]),
         ["msx"] = new("msx", ["msx"], [Sound, Timer]),
-        ["cpc"] = new("cpc", ["cpc"], [Sound, Timer]),
-        ["osborne1"] = new("osborne", ["osborne1", "osborne", "cpm"], [Sound, Files]),
     }, target => new(target.Backend, target.Names, target.Capabilities));
 
     private static readonly Dictionary<string, string> UnsupportedPlatforms = new(StringComparer.Ordinal)
     {
         ["mac"] = "RetroBASIC has no Macintosh console yet.",
         ["dos-desktop"] = "RetroBASIC programs are not yet programs of the DOS desktop; build them for MS-DOS.",
-        ["trs80"] = "RetroBASIC has no TRS-80 console yet.",
-        ["sorcerer"] = "RetroBASIC has no Exidy Sorcerer console yet.",
     };
 
     // Adds the targets that modules declare, each before the one it names, so the order of the lists stays.
@@ -139,11 +134,8 @@ public static class BasicTargets
     private static readonly Dictionary<string, string> Names = IncludeModules<string>(new(StringComparer.Ordinal)
     {
         ["dos-x86"] = "MS-DOS",
-        ["cpm-z80"] = "CP/M",
         ["zx-spectrum"] = "ZX Spectrum",
         ["msx"] = "MSX",
-        ["cpc"] = "Amstrad CPC",
-        ["osborne1"] = "Osborne 1",
     }, target => target.DisplayName);
 
     public static string PlatformsWith(string capability) =>

@@ -27,6 +27,10 @@ internal sealed record SourceAssetOptions(
     /// <summary>The bytes of one row of a tile of the given width and bits per pixel.</summary>
     public Func<int, int, int>? TileRowBytes { get; init; }
 
+    public bool HexGlyphMap { get; init; }
+
+    public bool TextGameEditors { get; init; }
+
     /// <summary>Keeps the module's place in the platforms the Options editor warns about; null leaves it out.</summary>
     public string? PortabilityListedBefore { get; init; }
 

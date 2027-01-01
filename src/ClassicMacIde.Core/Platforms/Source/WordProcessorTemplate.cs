@@ -28,7 +28,7 @@ public static class WordProcessorTemplate
 
     /// <summary>The platforms that have the example.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "cpm-z80", "zx-spectrum", "msx", RetroMachines.OsborneId],
+        ["mac", "dos-x86", "zx-spectrum", "msx"],
         SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore)),
         id => id);
 
@@ -85,7 +85,6 @@ public static class WordProcessorTemplate
                      "Hercules and CGA 640 profiles.",
         "zx-spectrum" => "A 32-column word processor for the ZX Spectrum: word wrap, mark, copy and paste, find and replace, styles, alignment and word count; documents are saved to tape.",
         Msx.Id => "A WordStar-style word processor on the 40-column MSX screen, saving to the MSX-DOS disk.",
-        RetroMachines.OsborneId => "A WordStar-style word processor on the 52-column Osborne 1 screen, saving to the CP/M disk.",
         _ => "A WordStar-style word processor for the CP/M terminal: menu bar, toolbar line, ruler, block commands and " +
              "find and replace.",
     };
@@ -127,10 +126,6 @@ public static class WordProcessorTemplate
             case "dos-x86":
                 controls = AddDosFiles(files, templateId, profile);
                 break;
-            case "cpm-z80":
-                files["main.c"] = Read("wp_cpm_main.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 10000\r\n/* The Commodore 128 CP/M console is an ADM-31; remove this line for an ANSI/VT100 terminal. */\r\n#define WP_TERM_ADM31");
-                break;
             case Msx.Id:
                 files["main.c"] = Read("wp_cpm_main.c");
                 files["wp_config.h"] = Config("#define WP_CAPACITY 8000");
@@ -138,10 +133,6 @@ public static class WordProcessorTemplate
                 {
                     files[name] = content;
                 }
-                break;
-            case RetroMachines.OsborneId:
-                files["main.c"] = Read("wp_cpm_main.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 10000\r\n#define WP_TERM_OSBORNE");
                 break;
             case var _ when SourceRetroPlatform.Find(platformId)?.Examples is { } examples:
                 if (examples.OffersWordProcessor?.Invoke(profile.Id) == false)
@@ -205,7 +196,6 @@ public static class WordProcessorTemplate
         "dos-x86" => "dos-8088-hercules",
         "zx-spectrum" => ClassicComputers.Spectrum48,
         Msx.Id => Msx.Msx2Disk,
-        RetroMachines.OsborneId => RetroMachines.OsborneSingle,
         _ => "c128-cpm",
     };
 

@@ -379,6 +379,7 @@ public static class EditorLayouts
         }
 
         var platform = PlatformEditors.For(platformId);
+        var textGameEditors = Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.TextGameEditors == true;
         var hasDesigner = false;
         try
         {
@@ -395,7 +396,7 @@ public static class EditorLayouts
             Designer: hasDesigner,
             Flow: platform.Flow,
             Sprites: platform.Sprites,
-            Tiles: platform.Tiles || platformId is "mac" or "dos-x86" or "cpm-z80",
+            Tiles: platform.Tiles || textGameEditors || platformId is "mac" or "dos-x86",
             // The ST's monochrome monitor shows black and white only: there is no colour to edit.
             Palette: platform.Palette && Source.SourceRetroPlatform.Find(platformId)?.AllowsPalette(hardwareId) != false,
             Data: DataEditorVisibility.IsVisible(platformId),
@@ -404,7 +405,7 @@ public static class EditorLayouts
             Sound: SoundEditorAvailability.IsVisible(platformId),
             Hex: HexEditorPlatforms.IsVisible(platformId),
             Rules: DataEditorVisibility.IsVisible(platformId),
-            Scene: platform.Sprites || platformId == "cpm-z80",
+            Scene: platform.Sprites || textGameEditors,
             Track: platform.Sprites,
             Charset: CharsetPlatforms.Supports(platformId),
             Tests: true,
@@ -412,8 +413,8 @@ public static class EditorLayouts
             Generator: EditorAssetExport.IsSupported(platformId),
             Config: EditorAssetExport.IsSupported(platformId),
             Level: EditorAssetExport.IsSupported(platformId),
-            Tech: platformId is not "cpm-z80" && EditorAssetExport.IsSupported(platformId),
-            Unit: platform.Sprites && platformId is not "cpm-z80",
+            Tech: !textGameEditors && EditorAssetExport.IsSupported(platformId),
+            Unit: platform.Sprites && !textGameEditors,
             Terrain: platformId == "dos-x86",
             // The VIC-II raster split: the C64, the C64 Ultimate and the C128 (not its 80 column VDC display).
             Split: Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.HasRasterSplit(hardwareId) == true,
@@ -547,7 +548,7 @@ public static class EditorLayouts
         var standalone = Has("ss_config.h") || Has(MacProjectSourceWriter.SpreadsheetBackend) || Has("ss_dos.c") ||
             Has(MacProjectSourceWriter.WordProcessorBackend) || Has("wp_dos_text.c");
         var plainSource = (module?.UsesPortableGameTemplates == true || module?.HasPlainSourceProjects == true ||
-            platformId is "cpm-z80" or "msx" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId)) &&
+            platformId is "msx" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId)) &&
             (Has("main.c") || Has("main.cpp")) && !Has("form.c") && !Has("petwin_form.c") && !Has("gfxwin_form.c");
         return standalone || plainSource ? ProjectKind.SourceApplication : ProjectKind.Application;
     }

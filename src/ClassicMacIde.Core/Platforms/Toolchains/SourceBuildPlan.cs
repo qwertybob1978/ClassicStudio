@@ -98,15 +98,12 @@ public sealed record SourceBuildPlan(
 
             case var _ when (module as Source.SourceRetroPlatform)?.PlanProgram is { } plan:
                 program = plan(request, actions);
-                (runPath, cartridge, runner) = (actions.RunPath, actions.Cartridge, actions.Runner ?? runner);
+                (runPath, cartridge, systemDisk) = (actions.RunPath, actions.Cartridge, actions.SystemDisk);
+                runner = actions.NoRunner ? null : actions.Runner ?? runner;
                 break;
 
             case Dos.DosDesktopRetroPlatform.PlatformId:
                 (program, runner) = PlanDosDesktop(request, actions);
-                break;
-
-            case "cpm-z80":
-                (program, runPath, systemDisk, runner) = PlanCpm(request, actions);
                 break;
 
             case Source.ClassicComputers.SpectrumId:
@@ -154,50 +151,12 @@ public sealed record SourceBuildPlan(
 
         /// <summary>The emulator platform, when it is not the project's.</summary>
         public string? Runner { get; set; }
-    }
 
-    private static (string Program, string? RunPath, string? SystemDisk, string? Runner) PlanCpm(BuildRequest request, BuildActions actions)
-    {
-        var name = request.Name;
-        var projectDirectory = request.ProjectDirectory;
-        var repositoryRoot = request.RepositoryRoot;
-        var buildDirectory = request.BuildDirectory;
-        var sources = request.Sources;
-        var graphics = request.Graphics;
-        var environment = request.Environment;
-        var steps = actions.Steps;
-        var missing = actions.Missing;
-        var post = actions.Post;
-        string program;
-        string? runPath = null;
-        string? systemDisk = null;
-        string? runner;
+        /// <summary>The system disk the emulator boots from.</summary>
+        public string? SystemDisk { get; set; }
 
-        program = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".com");
-        runner = null;
-        if (Z88dkToolchain.Locate(repositoryRoot, environment) is { } z88dk)
-        {
-            steps.Add(z88dk.CreateBuild("cpm", sources, program, projectDirectory, graphics));
-
-            // The C128 boots the owner's CP/M 3 system disk (never shipped) in drive A and the program sits on a
-            // generated 1581 data disk in drive B: run it with  B:  then the program name.
-            systemDisk = LocateCpmSystemDisk(repositoryRoot, environment);
-            if (systemDisk is not null)
-            {
-                var dataDisk = Path.Combine(buildDirectory, name.ToLowerInvariant() + ".d81");
-                var cpmName = (name.Length > 8 ? name[..8] : name).ToUpperInvariant() + ".COM";
-                post.Add(() => Cpm1581DataDisk.Create(dataDisk, [(cpmName, File.ReadAllBytes(program))]));
-                runPath = dataDisk;
-                runner = "c128";
-            }
-        }
-        else
-        {
-            missing.Add("Z88DK (extract it to .local-tools/z88dk or set Z88DK_HOME)");
-        }
-
-
-        return (program, runPath, systemDisk, runner);
+        /// <summary>Nothing can be launched: firmware or a system disk is missing.</summary>
+        public bool NoRunner { get; set; }
     }
 
     private static (string Program, string? Runner) PlanDosDesktop(BuildRequest request, BuildActions actions)
@@ -242,18 +201,7 @@ public sealed record SourceBuildPlan(
     /// <summary>
     /// Finds the CP/M 3 system disk (a .d71 image the owner supplies) via CPM128_SYSTEM_DISK or <c>.local-tools/cpm128</c>.
     /// </summary>
-    public static string? LocateCpmSystemDisk(string repositoryRoot, Func<string, string?>? environment = null)
-    {
-        environment ??= ToolDirectories.Environment;
-        var configured = environment("CPM128_SYSTEM_DISK");
-        if (!string.IsNullOrWhiteSpace(configured) && File.Exists(configured))
-        {
-            return configured;
-        }
+    public static string? LocateCpmSystemDisk(string repositoryRoot, Func<string, string?>? environment = null) =>
+        Source.CpmZ80.LocateSystemDisk(repositoryRoot, environment);
 
-        var folder = Path.Combine(repositoryRoot, ".local-tools", "cpm128");
-        return Directory.Exists(folder)
-            ? Directory.EnumerateFiles(folder, "*.d71", SearchOption.TopDirectoryOnly).OrderBy(path => path, StringComparer.OrdinalIgnoreCase).FirstOrDefault()
-            : null;
-    }
 }

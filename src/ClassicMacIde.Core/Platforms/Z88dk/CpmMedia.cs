@@ -1,5 +1,4 @@
 using ClassicMacIde.Core.Platforms.Emulators;
-using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
@@ -32,16 +31,23 @@ internal static class CpmMedia
 
     internal static bool Supports(TargetProfile profile) => profile.PlatformId == PlatformId;
 
-    internal static EmulatorLaunch? TryCreateLaunch(string executable, EmulatorRunRequest request)
-    {
-        if (!request.ProgramPath.EndsWith(".d81", StringComparison.OrdinalIgnoreCase) || request.SystemDiskPath is not { } system)
-        {
-            return null;
-        }
+    /// <summary>A .d71 given as the program is a system disk to boot by itself.</summary>
+    private static bool IsSystemImage(string program) => program.EndsWith(".d71", StringComparison.OrdinalIgnoreCase);
 
-        return new(executable,
-            ["-default", .. C128Graphics.OptionsForProfile(request.Profile.Id), "-8", system, "-drive8type", "1571", "-drive8truedrive",
-                "-9", request.ProgramPath, "-drive9type", "1581", "-drive9truedrive", "-keybuf", "boot\n"],
-            request.ProjectDirectory);
+    internal static bool HasRunMedia(string program, string? system) =>
+        IsSystemImage(program) || program.EndsWith(".d81", StringComparison.OrdinalIgnoreCase) && system is not null;
+
+    // CP/M needs a true 1571 drive (fast serial) for its system disk; a program data disk goes in a second drive (1581).
+    internal static IReadOnlyList<string> LaunchArguments(string program, string? system, IReadOnlyList<string> profileOptions)
+    {
+        var systemImage = IsSystemImage(program);
+        return ["-default", .. profileOptions, "-8", systemImage ? program : system!, "-drive8type", "1571", "-drive8truedrive",
+            .. systemImage ? Array.Empty<string>() : ["-9", program, "-drive9type", "1581", "-drive9truedrive"],
+            "-keybuf", "boot\n"];
     }
+
+    internal static EmulatorLaunch? TryCreateLaunch(string executable, EmulatorRunRequest request, IReadOnlyList<string> profileOptions) =>
+        HasRunMedia(request.ProgramPath, request.SystemDiskPath)
+            ? new(executable, LaunchArguments(request.ProgramPath, request.SystemDiskPath, profileOptions), request.ProjectDirectory)
+            : null;
 }

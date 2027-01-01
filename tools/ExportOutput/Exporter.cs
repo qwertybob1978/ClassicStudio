@@ -127,25 +127,12 @@ internal static class Exporter
         {
             published = [(job.Slug + ".rom", File.ReadAllBytes(program))];
         }
-        else if (platformId == "cpc")
-        {
-            published.RemoveAll(item => !item.Name.EndsWith(".dsk", StringComparison.OrdinalIgnoreCase));
-        }
-        else if (platformId == "sorcerer")
-        {
-            var stem = Path.Combine(Path.GetDirectoryName(program)!, Path.GetFileNameWithoutExtension(program));
-            published =
-            [
-                (job.Slug + ".srr", File.ReadAllBytes(stem + ".srr")),
-                (job.Slug + "-quick.bin", File.ReadAllBytes(stem + "-quick.bin")),
-            ];
-        }
-
-        if (published.Count == 0) throw new InvalidOperationException("nothing to publish");
+        var selected = (job.Platform as SourceRetroPlatform)?.SelectPublishedFiles(program, job.Slug, published) ?? published;
+        if (selected.Count == 0) throw new InvalidOperationException("nothing to publish");
         if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
         Directory.CreateDirectory(target);
-        foreach (var (file, data) in published) File.WriteAllBytes(Path.Combine(target, file), data);
-        return [.. published.Select(item => item.Name)];
+        foreach (var (file, data) in selected) File.WriteAllBytes(Path.Combine(target, file), data);
+        return [.. selected.Select(item => item.Name)];
     }
 
     /// <summary>A new, empty ProDOS volume instead of the copy of Apple's ProDOS disk that the IDE runs programs from.</summary>

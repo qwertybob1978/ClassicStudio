@@ -24,7 +24,7 @@ public static class SpreadsheetApp
         TemplateId, DisplayName, Description(platformId), RetroSoftwareType.Desktop);
 
     public static string Description(string platformId) =>
-        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples?.SpreadsheetDescription ?? LegacyDescription(platformId);
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.SpreadsheetDescription ?? LegacyDescription(platformId);
 
     private static string LegacyDescription(string platformId) => PlatformFamily.Base(platformId) switch
     {
@@ -32,35 +32,31 @@ public static class SpreadsheetApp
         "dos-x86" => "A working spreadsheet for 640x480 VGA: toolbar, formula bar, mouse selection and a bar chart. 26 x 100 cells, double precision.",
         "msx" => "A working spreadsheet on the 40-column MSX screen with VisiCalc-style slash commands, saving to the MSX-DOS disk.",
         "zx-spectrum" => "A working spreadsheet for the Spectrum's 32-column screen with VisiCalc-style commands, a text bar chart and sheets saved to tape. Fixed-point numbers, 10 x 30 cells.",
-        RetroMachines.OsborneId => "A working spreadsheet on the 52-column Osborne 1 screen with VisiCalc-style slash commands, saving to the CP/M disk.",
-        "cpm-z80" => "A working spreadsheet for a CP/M terminal (ANSI/VT100 or the C128 CP/M ADM-31 terminal) with VisiCalc-style slash commands.",
-        "trs80" => "A working spreadsheet on the 80 x 24 screen of the Model 4 with VisiCalc-style slash commands, a text bar chart and sheets saved on the boot disk.",
         _ => "A working spreadsheet with formulas.",
     };
 
     public static bool AppliesTo(string platformId) =>
         SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples is { SpreadsheetDescription: not null } or { SpreadsheetTerminal: not null } ||
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "cpm-z80" or "zx-spectrum" or "msx";
+        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "zx-spectrum" or "msx";
 
     /// <summary>The editable source files of the template for a platform, by project-relative name inside the source folder.</summary>
     public static Dictionary<string, string> SourceFiles(string platformId, TargetProfile? profile = null)
     {
-        var examples = SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples;
+        var module = SourceRetroPlatform.Find(PlatformFamily.Base(platformId));
+        var examples = module?.Examples;
         (string Resource, string Name)[] files = PlatformFamily.Base(platformId) switch
         {
             "mac" => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h"), ("ss_mac.c", "ss_mac.c")],
             "dos-x86" => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h"), ("ss_dos.c", "ss_dos.c")],
             "zx-spectrum" => [.. TextFiles("ss_term_zx.c"), ("zx_tape.c", "zx_tape.c"), ("zx_tape.h", "zx_tape.h"), ("ss_zx_file.c", "ss_zx_file.c")],
-            "cpm-z80" => TextFiles("ss_term_cpm.c"),
             "msx" => TextFiles("ss_term_msx.c"),
-            RetroMachines.Trs80Id => [.. TextFiles("ss_term_trs80.c"), ("ss_trs80_file.c", "ss_trs80_file.c")],
             _ when RetroMachines.Find(platformId) is { SpreadsheetTerminal: { } terminal } => TextFiles(terminal),
             _ when examples?.SpreadsheetTerminal is { } terminal => TextFiles(terminal),
             _ when examples?.ConfigureSpreadsheet is not null => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h")],
             _ => throw new ArgumentException($"There is no spreadsheet for '{platformId}'.", nameof(platformId)),
         };
         var result = new Dictionary<string, string>();
-        foreach (var (resource, name) in files)
+        foreach (var (resource, name) in files.Concat(module?.SpreadsheetFiles ?? []))
         {
             result[name] = resource == "ss_term_riscos.c" ? AcornComputers.Read(resource) : Read(resource);
         }
@@ -82,13 +78,8 @@ public static class SpreadsheetApp
             result["ss_config.h"] = TextConfig(compaq: result.ContainsKey("cpq_screen.c"));
         }
 
-        if (platformId == RetroMachines.SorcererId)
-        {
-            result["ss_sorcerer_file.c"] = Read("ss_sorcerer_file.c");
-            result["sorcerer_screen.h"] = PortableGameTemplate.Resources("sorcerer_screen.h")["sorcerer_screen.h"];
-        }
-
-        if (platformId is not ("zx-spectrum" or RetroMachines.SorcererId)) // the self-test reopens a file, which a tape cannot do by itself
+        module?.AddSpreadsheetRuntime(result);
+        if (platformId != "zx-spectrum" && module?.SpreadsheetSelfTest != false) // the self-test reopens a file, which a tape cannot do by itself
         {
             result["ss_selftest.h"] = Read("ss_selftest.h");
         }
