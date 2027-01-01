@@ -2,8 +2,25 @@ using ClassicMacIde.Core.Platforms.Source;
 
 namespace ClassicMacIde.Core.Tests.Games;
 
-/// <summary>The native 1-bit screens of the games with their own art, rendered by the host backend. Set CMS_RENDER_OUT to keep the pictures.</summary>
 public sealed class MonoScreenTests
+{
+    [Fact]
+    public void ProjectsCarryBothPictureSetsAndTheExportedHeader()
+    {
+        foreach (var backend in new[] { "retro_gfx_dos.c", "retro_gfx_mac.c" })
+        {
+            var sources = PortableGameTemplate.ReadSourceFiles(backend, "depot-shift" + PortableGameTemplate.GraphicsSuffix);
+            Assert.Contains("depot_mac.cmsprites", sources.Keys);
+            Assert.Contains("depot_herc.cmsprites", sources.Keys);
+            Assert.Contains("static void mono_art_register(void)", sources["mono_art.h"]);
+        }
+
+        Assert.DoesNotContain("mono_art.h", PortableGameTemplate.ReadSourceFiles("retro_gfx_amiga.c", "depot-shift" + PortableGameTemplate.GraphicsSuffix).Keys);
+    }
+}
+
+/// <summary>The native 1-bit screens of the games with their own art, rendered by the host backend. Set CMS_RENDER_OUT to keep the pictures.</summary>
+public sealed class MonoScreenRenderingTests
 {
     [GameHostFact]
     public void GamesUseTheWholeNativeScreenWithTheirOwnArt()
@@ -53,19 +70,5 @@ public sealed class MonoScreenTests
                 }
             }
         }
-    }
-
-    [Fact]
-    public void ProjectsCarryBothPictureSetsAndTheExportedHeader()
-    {
-        foreach (var backend in new[] { "retro_gfx_dos.c", "retro_gfx_mac.c" })
-        {
-            var sources = PortableGameTemplate.ReadSourceFiles(backend, "depot-shift" + PortableGameTemplate.GraphicsSuffix);
-            Assert.Contains("depot_mac.cmsprites", sources.Keys);
-            Assert.Contains("depot_herc.cmsprites", sources.Keys);
-            Assert.Contains("static void mono_art_register(void)", sources["mono_art.h"]);
-        }
-
-        Assert.DoesNotContain("mono_art.h", PortableGameTemplate.ReadSourceFiles("retro_gfx_amiga.c", "depot-shift" + PortableGameTemplate.GraphicsSuffix).Keys);
     }
 }

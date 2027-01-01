@@ -34,12 +34,15 @@ public sealed partial class ReferenceTests
 
         Assert.True(analysis.Program is not null && analysis.Diagnostics.Count == 0, $"Example {number}:\n{string.Join("\n", analysis.Diagnostics)}");
     }
+}
 
+public sealed class ReferenceExampleExecutionTests
+{
     [BasicFact(BasicHost.Gcc)]
     public void ExamplesCompileAndRun()
     {
         var failures = new List<string>();
-        foreach (var row in Examples())
+        foreach (var row in ReferenceTests.Examples())
         {
             var directory = BasicTestTools.NewProject((string)row[1]);
             using var cleanup = BasicTestTools.Cleanup(directory);

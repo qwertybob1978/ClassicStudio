@@ -41,6 +41,20 @@ public sealed class GameWorkspaceTests
     }
 
     [Fact]
+    public void MacGameTilesExportAsLogicalColourBytes()
+    {
+        var bitmap = new ClassicMacIde.Core.Assets.IndexedBitmap(8, 8, 16);
+        bitmap.Set(1, 0, 7);
+        var text = ClassicMacIde.Core.Assets.RetroSpriteExporters.GameArtC("tile", bitmap);
+        Assert.Contains("tile", text);
+        Assert.Contains("0x07", text, StringComparison.OrdinalIgnoreCase);
+        Assert.Throws<ArgumentException>(() => ClassicMacIde.Core.Assets.RetroSpriteExporters.GameArtC("x", new ClassicMacIde.Core.Assets.IndexedBitmap(7, 8, 16)));
+    }
+}
+
+public sealed class ExampleGameWorkspaceTests
+{
+    [Fact]
     public void EveryExampleBecomesAGameWorkspace()
     {
         var root = Path.Combine(Path.GetTempPath(), "ex-" + Guid.NewGuid());
@@ -65,18 +79,10 @@ public sealed class GameWorkspaceTests
             Directory.Delete(root, true);
         }
     }
+}
 
-    [Fact]
-    public void MacGameTilesExportAsLogicalColourBytes()
-    {
-        var bitmap = new ClassicMacIde.Core.Assets.IndexedBitmap(8, 8, 16);
-        bitmap.Set(1, 0, 7);
-        var text = ClassicMacIde.Core.Assets.RetroSpriteExporters.GameArtC("tile", bitmap);
-        Assert.Contains("tile", text);
-        Assert.Contains("0x07", text, StringComparison.OrdinalIgnoreCase);
-        Assert.Throws<ArgumentException>(() => ClassicMacIde.Core.Assets.RetroSpriteExporters.GameArtC("x", new ClassicMacIde.Core.Assets.IndexedBitmap(7, 8, 16)));
-    }
-
+public sealed class RealTimeGameWorkspaceTests
+{
     [Fact]
     public void TheRealTimeGameBringsItsEntityAnimationAndSoundAssets()
     {

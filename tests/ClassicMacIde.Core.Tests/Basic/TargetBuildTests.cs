@@ -80,23 +80,7 @@ public sealed class TargetBuildTests
     [MemberData(nameof(Cc65))]
     public void TheRuntimeBuildsWithCc65(string platformId) => Build(platformId);
 
-    [BasicTheory(BasicHost.Z88dk)]
-    [MemberData(nameof(Z88dk))]
-    public void TheRuntimeBuildsWithZ88dk(string platformId) => Build(platformId);
-
-    // Open Watcom and amiga-gcc: a missing compiler is reported in the failure, never counted as a pass.
-    [ToolTheory]
-    [InlineData("dos-x86")]
-    [InlineData("amiga")]
-    public void TheRuntimeBuildsForDosAndAmiga(string platformId) => Build(platformId);
-
-    [NativeDesktopTheory]
-    [InlineData("atari-st")]
-    [InlineData("archimedes")]
-    [InlineData("riscpc")]
-    public void TheRuntimeBuildsForTheDesktops(string platformId) => Build(platformId);
-
-    private static void Build(string platformId)
+    internal static void Build(string platformId)
     {
         var platform = (IDesignerPlatform)RetroPlatformCatalog.CreateDefault().All.First(item => item.Id == platformId);
         var usable = platform.TargetProfiles.Where(profile => BasicTargets.Unsupported(platformId, profile.Id) is null).ToArray();
@@ -187,4 +171,29 @@ public sealed class NativeDesktopTheoryAttribute : TheoryAttribute
             Skip = "The Atari ST and RISC OS compilers are not installed.";
         }
     }
+}
+
+public sealed class Z88dkTargetBuildTests
+{
+    [BasicTheory(BasicHost.Z88dk)]
+    [MemberData(nameof(TargetBuildTests.Z88dk), MemberType = typeof(TargetBuildTests))]
+    public void TheRuntimeBuildsWithZ88dk(string platformId) => TargetBuildTests.Build(platformId);
+}
+
+public sealed class DosAndAmigaTargetBuildTests
+{
+    // Open Watcom and amiga-gcc: a missing compiler is reported in the failure, never counted as a pass.
+    [ToolTheory]
+    [InlineData("dos-x86")]
+    [InlineData("amiga")]
+    public void TheRuntimeBuildsForDosAndAmiga(string platformId) => TargetBuildTests.Build(platformId);
+}
+
+public sealed class NativeDesktopTargetBuildTests
+{
+    [NativeDesktopTheory]
+    [InlineData("atari-st")]
+    [InlineData("archimedes")]
+    [InlineData("riscpc")]
+    public void TheRuntimeBuildsForTheDesktops(string platformId) => TargetBuildTests.Build(platformId);
 }

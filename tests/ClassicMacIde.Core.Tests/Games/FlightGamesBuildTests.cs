@@ -7,15 +7,8 @@ using ClassicMacIde.Core.Profiles;
 namespace ClassicMacIde.Core.Tests.Games;
 
 /// <summary>Builds the flight games with the real cross compilers, each as the wizard creates it; skipped without the tool.</summary>
-public class FlightGamesBuildTests
+public sealed class FlightGamesBuildTests
 {
-    private static string Work(string name)
-    {
-        var work = Path.Combine(RetroCompileTests.RepoRoot(), ".local-tools", "compile-tests", "flight", name);
-        if (Directory.Exists(work)) Directory.Delete(work, true);
-        return work;
-    }
-
     [Theory]
     [InlineData("lantern-reach", "dos-80386-vga", "vga")]
     [InlineData("lantern-reach", "dos-8088-hercules", "hercules")]
@@ -25,7 +18,7 @@ public class FlightGamesBuildTests
     {
         var watcom = Environment.GetEnvironmentVariable("WATCOM") ?? @"C:\WATCOM";
         if (!OperatingSystem.IsWindows() || !File.Exists(Path.Combine(watcom, "binnt64", "wcl.exe"))) return;
-        var work = Work(game + "-" + mode);
+        var work = FlightGamesBuildFolder.For(game + "-" + mode);
         ExampleGames.Create("dos-x86", game + "+gfx", work, profile);
         var info = new ProcessStartInfo(Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe")
         {
@@ -52,7 +45,10 @@ public class FlightGamesBuildTests
         // The frame counter build of the shared backend has a warning of its own; the normal build must be clean.
         if (info.Environment["RETRO_FPS"] == "0") Assert.DoesNotContain("Warning!", log);
     }
+}
 
+public sealed class FlightGamesAmigaBuildTests
+{
     [Theory]
     [InlineData("lantern-reach")]
     [InlineData("thistle-raid")]
@@ -60,7 +56,7 @@ public class FlightGamesBuildTests
     {
         if (AmigaGccToolchain.Locate() is null) return;
         var repository = Environment.GetEnvironmentVariable("CMS_REPO_ROOT") ?? RetroCompileTests.RepoRoot();
-        var work = Work(game + "-amiga");
+        var work = FlightGamesBuildFolder.For(game + "-amiga");
         var profile = ExampleGames.ProfileOf("amiga");
         var project = ExampleGames.Create("amiga", game + "+gfx", work, profile.Id);
         var plan = SourceBuildPlan.Create("amiga", profile.Id, Path.GetFileNameWithoutExtension(project), work, repository);
@@ -81,7 +77,10 @@ public class FlightGamesBuildTests
             Assert.DoesNotContain("warning:", errors);
         }
     }
+}
 
+public sealed class FlightGamesMacBuildTests
+{
     [RetroTheory]
     [InlineData("lantern-reach", "mac-plus-68k")]
     [InlineData("lantern-reach", "mac-ii-68k")]
@@ -89,7 +88,7 @@ public class FlightGamesBuildTests
     [InlineData("thistle-raid", "mac-ii-68k")]
     public void MacBuildsWithRetro68(string game, string profile)
     {
-        var work = Work(game + "-" + profile);
+        var work = FlightGamesBuildFolder.For(game + "-" + profile);
         ExampleGames.Create("mac", game + "+gfx", work, profile);
         var source = Path.Combine(work, "src");
         MacProjectSourceWriter.WriteStandaloneGameBuild(source, "Flight");
@@ -99,5 +98,15 @@ public class FlightGamesBuildTests
             "' -DCMAKE_TOOLCHAIN_FILE=$HOME/retro68-build/toolchain/m68k-apple-macos/cmake/retro68.toolchain.cmake" +
             " && cmake --build '" + RetroToolchain.ToWslPath(build) + "' --parallel");
         Assert.True(code == 0 && Directory.GetFiles(build, "*.dsk").Length > 0, output);
+    }
+}
+
+internal static class FlightGamesBuildFolder
+{
+    internal static string For(string name)
+    {
+        var work = Path.Combine(RetroCompileTests.RepoRoot(), ".local-tools", "compile-tests", "flight", name);
+        if (Directory.Exists(work)) Directory.Delete(work, true);
+        return work;
     }
 }

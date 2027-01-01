@@ -12,9 +12,9 @@ public sealed class DosHiResTests
     private const string Profile = "dos-80386-vga-hires";
     private static readonly DosRetroPlatform Platform = new();
 
-    private static TargetProfile Target => Platform.TargetProfiles.Single(item => item.Id == Profile);
+    internal static TargetProfile Target => Platform.TargetProfiles.Single(item => item.Id == Profile);
 
-    private static string[] Offered()
+    internal static string[] Offered()
     {
         var version = Platform.Versions.Single(item => item.Hardware.Any(hardware => hardware.Id == Profile));
         var hardware = version.Hardware.Single(item => item.Id == Profile);
@@ -24,9 +24,6 @@ public sealed class DosHiResTests
 
     public static TheoryData<string> Games =>
         [.. Offered().Where(id => id.EndsWith("+gfx", StringComparison.Ordinal))];
-
-    public static TheoryData<string> Programs =>
-        [.. Offered().Where(id => id.EndsWith("+gfx", StringComparison.Ordinal)), SpreadsheetApp.TemplateId, WordProcessorTemplate.TextTemplateId];
 
     [Fact]
     public void TheProfileOffersTheGamesWithNativeArtAndTheApplications()
@@ -86,10 +83,46 @@ public sealed class DosHiResTests
             Directory.Delete(directory, true);
         }
     }
+}
+
+public sealed class DosHiResBuildGroupOneTests
+{
+    public static TheoryData<string> Programs => DosHiResBuild.Programs(0);
 
     [Theory]
     [MemberData(nameof(Programs))]
-    public async Task EveryProgramBuildsWithOpenWatcom(string id)
+    public Task EveryProgramBuildsWithOpenWatcom(string id) => DosHiResBuild.Compile(id);
+}
+
+public sealed class DosHiResBuildGroupTwoTests
+{
+    public static TheoryData<string> Programs => DosHiResBuild.Programs(1);
+
+    [Theory]
+    [MemberData(nameof(Programs))]
+    public Task EveryProgramBuildsWithOpenWatcom(string id) => DosHiResBuild.Compile(id);
+}
+
+public sealed class DosHiResBuildGroupThreeTests
+{
+    public static TheoryData<string> Programs => DosHiResBuild.Programs(2);
+
+    [Theory]
+    [MemberData(nameof(Programs))]
+    public Task EveryProgramBuildsWithOpenWatcom(string id) => DosHiResBuild.Compile(id);
+}
+
+internal static class DosHiResBuild
+{
+    // Each program writes to its own directory named for its template ID.
+    internal static TheoryData<string> Programs(int group)
+    {
+        string[] ids = [.. DosHiResTests.Offered().Where(id => id.EndsWith("+gfx", StringComparison.Ordinal)),
+            SpreadsheetApp.TemplateId, WordProcessorTemplate.TextTemplateId];
+        return [.. ids.Where((_, index) => index % 3 == group)];
+    }
+
+    internal static async Task Compile(string id)
     {
         var watcom = Environment.GetEnvironmentVariable("WATCOM") is { Length: > 0 } set ? set : @"C:\WATCOM";
         if (!OperatingSystem.IsWindows() || !Directory.Exists(watcom)) return;
@@ -97,7 +130,7 @@ public sealed class DosHiResTests
         while (!File.Exists(Path.Combine(root!.FullName, "ClassicMacIde.slnx"))) root = root.Parent;
         var work = Path.Combine(root.FullName, ".local-tools", "compile-tests", "hires-" + id.Replace('+', '-'));
         if (Directory.Exists(work)) Directory.Delete(work, true);
-        ExampleGames.Create("dos-x86", id, work, Profile);
+        ExampleGames.Create("dos-x86", id, work, DosHiResTests.Target.Id);
         var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe")
         {
             WorkingDirectory = work,
@@ -109,7 +142,7 @@ public sealed class DosHiResTests
         foreach (var argument in new[] { "/d", "/c", Path.Combine(root.FullName, "platforms", "dos", "runtime", "build.bat"), work })
             start.ArgumentList.Add(argument);
         start.Environment["WATCOM"] = watcom;
-        start.Environment["FREERTOSX86_DISPLAY"] = PcemInstall.DisplayBackendFor(Target);
+        start.Environment["FREERTOSX86_DISPLAY"] = PcemInstall.DisplayBackendFor(DosHiResTests.Target);
         using var process = Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync();
         var errors = process.StandardError.ReadToEndAsync();

@@ -12,6 +12,7 @@ namespace ClassicMacIde.Core.Tests.RetroLink;
 /// named anywhere: every port of the emulator is pointed at the test's loopback listener or switched off.
 /// Passes without doing anything when the compiler or the emulator is not installed.
 /// </summary>
+[Collection("Emulator")]
 public sealed class RetroLinkEmulatorTests
 {
     private static string? FindUpwards(Func<string, string?> locate)

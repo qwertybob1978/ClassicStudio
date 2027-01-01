@@ -7,20 +7,8 @@ using ClassicMacIde.Core.Testing;
 namespace ClassicMacIde.Core.Tests.Games;
 
 /// <summary>Flip Fields (board), Twenty-One Table (cards) and Lucky Reels (casino): the assets they ship and how they play on the host.</summary>
-public sealed class TableGamesTests
+public sealed class TableGamesTests : TableGameWorkspace
 {
-    private static readonly string Root = Path.Combine(Path.GetTempPath(), "cms-table-games-" + Environment.ProcessId);
-
-    static TableGamesTests() =>
-        AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { Directory.Delete(Root, true); } catch (IOException) { } };
-
-    private static HostGameTestDriver Driver(string gameId, string name) =>
-        new(GameTestGames.TemplateSources(gameId), Path.Combine(Root, name));
-
-    private static GameTestSnapshot Play(string gameId, string keys, string? name = null) =>
-        Driver(gameId, name ?? gameId + "-" + Math.Abs(keys.GetHashCode())).Play(
-            new GameTestScript { Name = "probe", Game = gameId, Steps = GameTestStep.FromKeyScript(GameKeyScript.Decode(keys)) }, int.MaxValue);
-
     private static string Read(string file) => File.ReadAllText(Path.Combine(GameArtDatasetTests.GamesDirectory, file));
 
     [Fact]
@@ -127,7 +115,7 @@ public sealed class TableGamesTests
         Assert.Equal(GameProfile.Management.Id, ProfileOf("amiga", PortableGameTemplate.ReelsId));
     }
 
-    private static string ProfileOf(string platform, string template)
+    private string ProfileOf(string platform, string template)
     {
         var directory = Path.Combine(Root, "ws-" + platform + "-" + template.Replace('+', '_'));
         ExampleGames.Create(platform, template, directory);
@@ -136,7 +124,10 @@ public sealed class TableGamesTests
         Assert.NotEmpty(Directory.GetFiles(Path.Combine(directory, "assets", "tests"), "*.cmtest").Concat(Directory.GetFiles(Path.Combine(directory, "assets", "tests"), ".gitkeep")));
         return profile.Id;
     }
+}
 
+public sealed class FlipFieldsPlayTests : TableGameWorkspace
+{
     [GameHostFact]
     public void FlipFieldsFollowsTheRulesAndTheComputerAnswersDeterministically()
     {
@@ -157,7 +148,10 @@ public sealed class TableGamesTests
         var answers = new[] { "1", "2", "3" }.Select(level => Play("flip-fields", level + "w ", "flip-level" + level).State["light"]).ToArray();
         Assert.All(answers, light => Assert.True(int.Parse(light) >= 1));
     }
+}
 
+public sealed class TwentyOneTablePlayTests : TableGameWorkspace
+{
     [GameHostFact]
     public void TwentyOneDealsTheSameCardsFromTheSameSeedAndDoublesTheStake()
     {
@@ -175,7 +169,10 @@ public sealed class TableGamesTests
         Assert.Contains(chips, new[] { 95, 100, 105, 107 });
         Assert.Equal("1", stand.State["rounds"]);
     }
+}
 
+public sealed class LuckyReelsPlayTests : TableGameWorkspace
+{
     [GameHostFact]
     public void LuckyReelsHoldKeepsOneReelAfterALosingSpinAtTheSameStake()
     {
@@ -201,4 +198,22 @@ public sealed class TableGamesTests
         // A bet above the credits or the maximum is clamped.
         Assert.Equal("5", Run(" wwwwwwwww").State["bet"]);
     }
+}
+
+public abstract class TableGameWorkspace : IDisposable
+{
+    protected string Root { get; } = Path.Combine(Path.GetTempPath(), "cms-table-games-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        try { Directory.Delete(Root, recursive: true); } catch (IOException) { }
+        GC.SuppressFinalize(this);
+    }
+
+    protected HostGameTestDriver Driver(string gameId, string name) =>
+        new(GameTestGames.TemplateSources(gameId), Path.Combine(Root, name));
+
+    protected GameTestSnapshot Play(string gameId, string keys, string? name = null) =>
+        Driver(gameId, name ?? gameId + "-" + Math.Abs(keys.GetHashCode())).Play(
+            new GameTestScript { Name = "probe", Game = gameId, Steps = GameTestStep.FromKeyScript(GameKeyScript.Decode(keys)) }, int.MaxValue);
 }
