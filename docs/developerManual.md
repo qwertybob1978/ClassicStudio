@@ -389,6 +389,10 @@ with the stored platform ID. Keep IDs stable for project and asset files.
    limits (`GameFit`), a text backend shared with another platform (`SharedTextBackendFile`), runtime files of one
    edition (`AddEditionRuntime`) and the IDE behaviour it needs (`EditorsDependOnProfile`, `SelfTestsEditors`,
    `PlaysImportedTunes`).
+   The Commodore hooks cover the character screen (`UsesVicDesktop`, `HasRasterSplit`, `HasManualPages`,
+   `HasCommodoreCharset`), games (`HasTacticsGames`, `RunsMarsConquest`, `LeavesOut`), petwin profiles
+   (`SupportsPetwin`), the emulator and hardware (`ViceHardwareArguments`, `EmulatorNote`, `RunsOnHardware`,
+   `HasRetroLinkAgent`) and the sound profile's SID facts (`SidTracker`, `Sids`, `SidCounts`).
    Create editor formats on first use (a nested static class): `RetroPalette` reads the catalog, which does not
    exist while the modules are being made.
 4. Verify the wizard, editor and toolchain paths for each hardware profile. Compare the project and build-plan
@@ -2333,6 +2337,21 @@ are inline assembler.
 generators (fractal, thermal erosion, terraces, island, river), resampling and the reachability check are in
 `TerrainMath`. Undo keeps whole documents. The specification's ramp, plateau, region copy, mirror, minimap, contour
 lines, material ramp editor, tile export and billboards in the 3D view are not implemented.
+
+## Commodore 64 and Commodore 64 Ultimate
+
+`Platforms/Source/C64Machine.cs` is the platform module of the Commodore 64 and the C128 in native mode (`c64`):
+its wizard description and profiles, game limits, editor formats, palette, sound profile, disk, applications,
+RetroBASIC target and previews. `C64UltimateMachine.cs` is the module of the Commodore 64 Ultimate (`c64u`): its
+three profiles, runtime modules, VICE expansion hardware and hardware runs. Both derive from
+`C64Machine.CommodoreModule`, and `CommodoreBuild.cs` plans their cc65 builds (PRG, cartridges, REU loaders).
+
+The facts of the VIC-II and the SID are declared by the `c64` module only. Shared code reaches them with
+`SourceRetroPlatform.Find(PlatformFamily.Base(platformId))`, so the Ultimate gets them too, while a lookup with the
+raw ID means the C64 alone. `PlatformFamily` declares the two IDs; `Core.Sound` and `Core.Video` read the SID facts
+from the sound profile (`PlatformAudio`) because `Core.Sound` must not depend on the platform modules. The
+architecture guard keeps both IDs in the modules; its only exceptions are the VICE runner declarations, document
+default platforms and the IDE's self tests.
 
 ## Apple II
 

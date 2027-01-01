@@ -4,6 +4,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Tests.Snapshots;
 
@@ -14,7 +15,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 245;
+    private const int PlatformIdComparisons = 182;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -256,6 +257,69 @@ public class ArchitectureTests
         AssertPlatformIdStaysInModule(["src/ClassicMacIde.Core/Platforms/Source/BbcMachine.cs"], static expression =>
             IsPlatformId(expression, nameof(BbcMachine), BbcMachine.Id) ||
             IsPlatformId(expression, nameof(RetroMachines), RetroMachines.BbcId, nameof(RetroMachines.BbcId)));
+    }
+
+    [Fact]
+    public void TheC64IdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Source/C64Machine.cs",
+            // The Ultimate is a C64: its RetroBASIC target answers to both names.
+            "src/ClassicMacIde.Core/Platforms/Source/C64UltimateMachine.cs",
+            // Declares the id: the base of the C64 family.
+            "src/ClassicMacIde.Core/Profiles/PlatformFamily.cs",
+        ], static expression =>
+            IsPlatformId(expression, nameof(C64Machine), C64Machine.Id) ||
+            IsPlatformId(expression, nameof(PlatformFamily), PlatformFamily.C64Id, nameof(PlatformFamily.C64Id)),
+            IsCommodoreCompatibilityReference);
+    }
+
+    [Fact]
+    public void TheC64UltimateIdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Source/C64UltimateMachine.cs",
+            "src/ClassicMacIde.Core/Profiles/PlatformFamily.cs",
+        ], static expression =>
+            IsPlatformId(expression, nameof(C64UltimateMachine), C64UltimateMachine.Id) ||
+            IsPlatformId(expression, nameof(PlatformFamily), PlatformFamily.UltimateId, nameof(PlatformFamily.UltimateId)),
+            IsCommodoreCompatibilityReference);
+    }
+
+    // The VICE runners declare which platform they serve, documents have a default platform and the IDE's self tests
+    // open projects of a named platform. None of these may compare with the id.
+    private static bool IsCommodoreCompatibilityReference(string path, ExpressionSyntax expression)
+    {
+        if (expression.Parent is BinaryExpressionSyntax or ConstantPatternSyntax or CaseSwitchLabelSyntax)
+        {
+            return false;
+        }
+
+        if (path == "src/ClassicMacIde.Core/Platforms/Emulators/EmulatorRunners.cs")
+        {
+            return expression.Parent is ArgumentSyntax { Parent.Parent: ObjectCreationExpressionSyntax creation } &&
+                    creation.Type.ToString() == "ViceRunner" ||
+                expression.Parent is EqualsValueClauseSyntax { Parent: ParameterSyntax { Parent.Parent: ConstructorDeclarationSyntax } };
+        }
+
+        string[] defaultsAndSelfTests =
+        [
+            "src/ClassicMacIde.Core/Assets/CharsetDocument.cs",
+            "src/ClassicMacIde.Core/Platforms/SoundTutorialWorkspace.cs",
+            "src/ClassicMacIde.Core/Sound/SoundTutorialProject.cs",
+            "src/ClassicMacIde.App/CharsetPane.cs",
+            "src/ClassicMacIde.App/EditorSafetyNet.cs",
+            "src/ClassicMacIde.App/EditorSafetyNet.Art.cs",
+            "src/ClassicMacIde.App/MainWindow.GameAssets.cs",
+            "src/ClassicMacIde.App/MainWindow.GameTests.cs",
+            "src/ClassicMacIde.App/MainWindow.ThemeTest.cs",
+            "src/ClassicMacIde.App/MainWindow.Tiles.cs",
+            "src/ClassicMacIde.App/SmokeTest.cs",
+            "src/ClassicMacIde.App/SoundPane.cs",
+        ];
+        return defaultsAndSelfTests.Contains(path, StringComparer.Ordinal);
     }
 
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>
