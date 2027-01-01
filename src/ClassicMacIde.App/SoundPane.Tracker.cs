@@ -8,7 +8,7 @@ using ClassicMacIde.Core.Sound;
 namespace ClassicMacIde.App;
 
 /// <summary>Tracker pattern grid: keyboard piano entry, per-row effect column, selection/clipboard/transpose, mute/solo, playhead, undo/redo.</summary>
-public partial class MainWindow
+internal sealed partial class SoundPane
 {
     private const int SoundSegments = 5; // note, instrument, volume, effect letter, parameter
 

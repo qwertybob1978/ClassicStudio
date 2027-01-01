@@ -16,10 +16,10 @@ namespace ClassicMacIde.App;
 /// <summary>
 /// The Music designer shell of the Sound editor: a document with Pattern / Piano roll / Waveform views, the contextual
 /// "Music" ribbon tab, the Music Inspector, Instruments and Mixer panes (shown while the document is the active one) and the
-/// MIDI keyboard input. The tracker grid is in MainWindow.SoundTracker.cs, the per-chip instrument editors in
-/// MainWindow.SoundInstruments.cs, playback and files in MainWindow.Sound.cs.
+/// MIDI keyboard input. The tracker grid is in SoundPane.Tracker.cs, the per-chip instrument editors in
+/// SoundPane.Instruments.cs, playback and files in SoundPane.cs.
 /// </summary>
-public partial class MainWindow
+internal sealed partial class SoundPane
 {
     private TabItem? _musicRibbonTab;
     private bool _musicActive;
@@ -82,7 +82,7 @@ public partial class MainWindow
         var content = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
         content.Children.Add(new MaterialIcon { Kind = icon, Size = 22, HorizontalAlignment = HorizontalAlignment.Center });
         content.Children.Add(new TextBlock { Text = text, FontSize = 10, HorizontalAlignment = HorizontalAlignment.Center });
-        var button = new Button { Style = (Style)FindResource("RibbonCommandButtonStyle"), MinWidth = minWidth, Margin = new Thickness(0), Padding = new Thickness(3, 3, 3, 3), Content = content, ToolTip = tip };
+        var button = new Button { Style = (Style)_host.Window.FindResource("RibbonCommandButtonStyle"), MinWidth = minWidth, Margin = new Thickness(0), Padding = new Thickness(3, 3, 3, 3), Content = content, ToolTip = tip };
         AutomationProperties.SetName(button, text);
         button.Click += (_, _) => click();
         return button;
@@ -115,7 +115,7 @@ public partial class MainWindow
         caption.HorizontalAlignment = HorizontalAlignment.Center;
         Grid.SetRow(caption, 1);
         grid.Children.Add(caption);
-        return new Border { Style = (Style)FindResource("RibbonGroupStyle"), Padding = new Thickness(5, 3, 5, 3), Child = grid };
+        return new Border { Style = (Style)_host.Window.FindResource("RibbonGroupStyle"), Padding = new Thickness(5, 3, 5, 3), Child = grid };
     }
 
     private static void FormRow(Panel parent, string label, UIElement control, double labelWidth = 84)
@@ -150,7 +150,7 @@ public partial class MainWindow
 
     // ---------------------------------------------------------------- building the designer
 
-    /// <summary>Builds the document, the Music ribbon tab and the three panes around the controls created in InitializeSoundEditor.</summary>
+    /// <summary>Builds the document, the Music ribbon tab and the three panes around the controls created in the pane constructor.</summary>
     private void BuildMusicDesigner()
     {
         _midiSettings = MidiInputSettings.Load(MidiInputSettings.DefaultPath());
@@ -162,12 +162,10 @@ public partial class MainWindow
         foreach (var box in new Control[] { _soundLoopBox, _soundEntryBox }) { AutomationProperties.SetName(box, ((CheckBox)box).Content!.ToString()!); }
         InitializeSoundMidi();
 
-        WorkspaceTabs.RegisterTool(DockIds.MusicInspector, "Music Inspector", BuildMusicInspector());
-        WorkspaceTabs.RegisterTool(DockIds.Instruments, "Instruments", BuildInstrumentsPane());
-        WorkspaceTabs.RegisterTool(DockIds.Mixer, "Mixer", BuildMixerPane());
+        _host.RegisterTool(DockIds.MusicInspector, "Music Inspector", BuildMusicInspector());
+        _host.RegisterTool(DockIds.Instruments, "Instruments", BuildInstrumentsPane());
+        _host.RegisterTool(DockIds.Mixer, "Mixer", BuildMixerPane());
         BuildMusicRibbon();
-        WorkspaceTabs.SelectionChanged += (_, _) => ApplyMusicDesignerState(force: false);
-        WorkspaceTabs.ToolVisibilityChanged += (_, _) => RefreshMusicPaneMenu();
     }
 
     /// <summary>The document: pattern strip on top, the views in the middle, status and key help below.</summary>
@@ -296,7 +294,7 @@ public partial class MainWindow
         _soundInstrumentBox.Margin = new Thickness(4, 0, 4, 4);
         pane.Children.Add(_soundInstrumentBox);
         _soundInstrumentBox.SelectionChanged += (_, _) => { if (!_soundUpdating) { BuildInstrumentFields(); } };
-        _soundInstrumentPanel!.AddHandler(LostFocusEvent, new RoutedEventHandler((_, _) => UpdateEnvelopePreview()));
+        _soundInstrumentPanel!.AddHandler(UIElement.LostFocusEvent, new RoutedEventHandler((_, _) => UpdateEnvelopePreview()));
         return pane;
     }
 
@@ -454,7 +452,7 @@ public partial class MainWindow
         panel.Children.Add(BuildMidiRibbonGroup());
 
         _musicRibbonTab.Content = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = panel };
-        RibbonTabs.Items.Add(_musicRibbonTab);
+        _host.RegisterRibbon(_musicRibbonTab);
     }
 
     private UIElement ExportRow()
@@ -551,50 +549,32 @@ public partial class MainWindow
     // ---------------------------------------------------------------- activation (ribbon tab and panes follow the document)
 
     /// <summary>The Music ribbon tab and the three panes are present while the Sound document is the active one.</summary>
-    private void ApplyMusicDesignerState(bool force)
+    public void ApplyMusicDesignerState(bool force)
     {
         if (_musicRibbonTab is null) { return; }
-        var active = _soundTab is { Visibility: Visibility.Visible } && ReferenceEquals(WorkspaceTabs.SelectedItem, _soundTab);
+        var active = Tab.Visibility == Visibility.Visible && _host.IsSelected(Id);
         if (!force && active == _musicActive) { return; }
         var wasActive = _musicActive;
         _musicActive = active;
-        _musicRibbonTab.Visibility = Show(active);
-        foreach (var id in DockIds.MusicPanes) { WorkspaceTabs.SetToolVisible(id, active || WorkspaceTabs.IsPinned(id)); }
-        WorkspaceTabs.SetDocumentEmphasis(EditorIds.Sound, active);
+        _musicRibbonTab.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var id in DockIds.MusicPanes) { _host.SetContextToolVisible(id, active); }
+        _host.SetDocumentEmphasis(Id, active);
         if (active)
         {
-            if (!wasActive) { RibbonTabs.SelectedItem = _musicRibbonTab; }
-            WorkspaceTabs.ActivateTool(DockIds.Instruments, byUser: false);
+            if (!wasActive) { _host.SelectRibbon(_musicRibbonTab); }
+            _host.ActivateTool(DockIds.Instruments);
             OpenMidi();
             UpdateEnvelopePreview();
         }
         else
         {
-            if (RibbonTabs.SelectedItem is TabItem { Visibility: Visibility.Collapsed }) { RibbonTabs.SelectedIndex = 0; }
+            _host.SelectRibbon(null);
             if (_midiRecording) { StopSound(); }
             CloseMidi();
         }
 
-        RefreshMusicPaneMenu();
+        _host.RefreshMusicPaneMenu();
     }
-
-    private void RefreshMusicPaneMenu()
-    {
-        var enabled = _soundTab is { Visibility: Visibility.Visible };
-        MusicInspectorPaneMenuItem.IsChecked = WorkspaceTabs.IsShown(DockIds.MusicInspector);
-        InstrumentsPaneMenuItem.IsChecked = WorkspaceTabs.IsShown(DockIds.Instruments);
-        MixerPaneMenuItem.IsChecked = WorkspaceTabs.IsShown(DockIds.Mixer);
-        MusicInspectorPaneMenuItem.IsEnabled = InstrumentsPaneMenuItem.IsEnabled = MixerPaneMenuItem.IsEnabled = enabled;
-    }
-
-    private void MusicInspectorPaneMenuItem_Click(object sender, RoutedEventArgs e) =>
-        WorkspaceTabs.SetToolVisible(DockIds.MusicInspector, MusicInspectorPaneMenuItem.IsChecked, byUser: true);
-
-    private void InstrumentsPaneMenuItem_Click(object sender, RoutedEventArgs e) =>
-        WorkspaceTabs.SetToolVisible(DockIds.Instruments, InstrumentsPaneMenuItem.IsChecked, byUser: true);
-
-    private void MixerPaneMenuItem_Click(object sender, RoutedEventArgs e) =>
-        WorkspaceTabs.SetToolVisible(DockIds.Mixer, MixerPaneMenuItem.IsChecked, byUser: true);
 
     // ---------------------------------------------------------------- mixer
 
@@ -797,7 +777,7 @@ public partial class MainWindow
     private void InitializeSoundMidi()
     {
         _midi = new WinmmMidiInput();
-        _midi.MessageReceived += message => Dispatcher.BeginInvoke(() => HandleMidiMessage(message));
+        _midi.MessageReceived += message => _host.Window.Dispatcher.BeginInvoke(() => HandleMidiMessage(message));
         _midiRescan = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _midiRescan.Tick += (_, _) => { if (_musicActive) { RescanMidi(); } };
         _midiLedTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(140) };
@@ -969,9 +949,9 @@ public partial class MainWindow
     }
 
     /// <summary>One incoming message (UI thread): monitoring, step entry, recording, program change and controllers.</summary>
-    internal void HandleMidiMessage(MidiMessage message)
+    private void HandleMidiMessage(MidiMessage message)
     {
-        if (!_midiSettings.Enabled || !_midiSettings.Accepts(message)) { return; }
+        if (_midi is null || !_midiSettings.Enabled || !_midiSettings.Accepts(message)) { return; }
         SetMidiLeds(true);
         _midiLedTimer?.Stop();
         _midiLedTimer?.Start();
@@ -988,7 +968,7 @@ public partial class MainWindow
             case MidiKind.NoteOn:
                 var instrument = Math.Clamp(_soundInstrumentBox!.SelectedIndex, 0, Math.Max(0, _sound.Instruments.Count - 1));
                 var volume = _midiSettings.VelocityToVolume ? MidiRecorder.VolumeOf(message.Data2) : 15;
-                if (pattern is not null && _midiSettings.StepEntry && _sEntry && _soundTab is not null && ReferenceEquals(WorkspaceTabs.SelectedItem, _soundTab))
+                if (pattern is not null && _midiSettings.StepEntry && _sEntry && _host.IsSelected(Id))
                 {
                     if (_midiStep.HeldCount == 0) { PushSoundUndo(); }
                     var step = _midiStep.NoteOn(pattern, _sRow, _sChan, message.Data1, message.Data2, instrument, _midiSettings, _sound.ChannelCount);
@@ -1074,25 +1054,25 @@ public partial class MainWindow
     // ---------------------------------------------------------------- self-test helpers
 
     /// <summary>Screenshot helper: loads the chip's test tune and picks the document view.</summary>
-    internal void SmokePrepareMusicShot(bool tune, int view)
+    public void SmokePrepareMusicShot(bool tune, int view)
     {
         if (tune) { ApplyImportedSound(SoundDefaultTunes.Create(SoundChipId), keepEffects: true); }
         if (Environment.GetEnvironmentVariable("CLASSICSTUDIO_SMOKE_MUSICWARN") == "1") { _soundGenericBox!.IsChecked = true; UpdatePlaybackWarning(); }
         _soundViews!.SelectedIndex = Math.Clamp(view, 0, 2);
-        UpdateLayout();
+        _host.Window.UpdateLayout();
         RefreshSoundView();
     }
 
     /// <summary>Smoke-test check of the Music designer shell: the ribbon tab and the panes follow the document and the mixer, recorder and MIDI paths work.</summary>
-    internal string? SelfTestMusicDesigner()
+    private string? SelfTestMusicDesigner()
     {
-        if (_musicRibbonTab is null || _soundTab is null || !SoundEditorAvailability.IsVisible(AssetPlatformId)) { return "the Music designer is not available on this platform."; }
-        WorkspaceTabs.SelectedItem = _soundTab;
-        UpdateLayout();
+        if (_musicRibbonTab is null || !SoundEditorAvailability.IsVisible(_host.AssetPlatformId)) { return "the Music designer is not available on this platform."; }
+        _host.Show(Id);
+        _host.Window.UpdateLayout();
         if (_musicRibbonTab.Visibility != Visibility.Visible) { return "the Music ribbon tab is not shown for the Sound document."; }
         foreach (var id in DockIds.MusicPanes)
         {
-            if (!WorkspaceTabs.IsShown(id)) { return $"the {id} pane is not shown with the Sound document."; }
+            if (!_host.IsToolShown(id)) { return $"the {id} pane is not shown with the Sound document."; }
         }
 
         if (_mixerStrips!.Children.Count != _sound.ChannelCount) { return "the mixer has no strip per channel."; }
@@ -1135,19 +1115,18 @@ public partial class MainWindow
         foreach (var view in new[] { 1, 2, 0 })
         {
             _soundViews!.SelectedIndex = view;
-            UpdateLayout();
+            _host.Window.UpdateLayout();
         }
 
-        var other = WorkspaceTabs.Items.First(tab => tab != _soundTab && tab.Visibility == Visibility.Visible);
-        WorkspaceTabs.SelectedItem = other;
-        UpdateLayout();
+        _host.SelectOtherEditorForSmoke(Tab);
+        _host.Window.UpdateLayout();
         if (_musicRibbonTab.Visibility == Visibility.Visible) { return "the Music ribbon tab stays after leaving the Sound document."; }
         foreach (var id in DockIds.MusicPanes)
         {
-            if (WorkspaceTabs.IsShown(id)) { return $"the {id} pane stays after leaving the Sound document."; }
+            if (_host.IsToolShown(id)) { return $"the {id} pane stays after leaving the Sound document."; }
         }
 
-        WorkspaceTabs.SelectedItem = _soundTab;
+        _host.Show(Id);
         return null;
     }
 }

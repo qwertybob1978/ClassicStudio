@@ -20,6 +20,9 @@ public sealed partial class MainWindow : IEditorHost
 
     internal bool GameDataLoaded => _dataPane!.GameDataLoaded;
 
+    /// <summary>Kept for the contextual ribbon and emulator sound card selection.</summary>
+    private readonly SoundPane? _soundPane;
+
     /// <summary>Kept for the project, which opens its strategy map.</summary>
     private readonly HexPane? _hexPane;
 
@@ -56,6 +59,31 @@ public sealed partial class MainWindow : IEditorHost
     void IEditorHost.RegisterTool(string id, FrameworkElement pane) => RegisterAssetPane(id, pane);
     void IEditorHost.SaveAsset(string name, string extension, ref string? openPath, string document, TextBlock status) =>
         SaveEditorAsset(name, extension, ref openPath, document, status);
+    void IEditorHost.RegisterTool(string id, string title, UIElement pane) => WorkspaceTabs.RegisterTool(id, title, pane);
+    bool IEditorHost.IsSelected(string paneId) => WorkspaceTabs.SelectedId == paneId;
+    bool IEditorHost.IsToolShown(string id) => WorkspaceTabs.IsShown(id);
+    void IEditorHost.SetContextToolVisible(string id, bool visible) =>
+        WorkspaceTabs.SetToolVisible(id, visible || WorkspaceTabs.IsPinned(id));
+    void IEditorHost.SetDocumentEmphasis(string paneId, bool on) => WorkspaceTabs.SetDocumentEmphasis(paneId, on);
+    void IEditorHost.ActivateTool(string id) => WorkspaceTabs.ActivateTool(id, byUser: false);
+    void IEditorHost.RegisterRibbon(TabItem tab) => RibbonTabs.Items.Add(tab);
+    void IEditorHost.SelectRibbon(TabItem? tab)
+    {
+        if (tab is not null) RibbonTabs.SelectedItem = tab;
+        else if (RibbonTabs.SelectedItem is TabItem { Visibility: Visibility.Collapsed }) RibbonTabs.SelectedIndex = 0;
+    }
+    void IEditorHost.RefreshMusicPaneMenu() => RefreshMusicPaneMenu();
+    string? IEditorHost.RepositoryRoot => FindRepositoryRoot();
+    string IEditorHost.SoundOutputDevice
+    {
+        get => _settings.SoundOutputDevice;
+        set
+        {
+            _settings = _settings with { SoundOutputDevice = value };
+            PersistSettings();
+        }
+    }
+
     void IEditorHost.RefreshDirty() => RefreshWorkspaceDirty();
     void IEditorHost.DetachAsset(string paneId) => DetachWorkspaceAsset(paneId);
     void IEditorHost.RefreshProjectTree() => RefreshProjectTree();
@@ -154,7 +182,6 @@ public sealed partial class MainWindow : IEditorHost
             {
                 case ".cmsprites": OpenSpriteDataset(path); return true;
                 case ".cmspal": OpenPaletteAsset(path); return true;
-                case ".cmsound": OpenSoundAsset(path); return true;
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case ".cmmap": OpenGeneratedMap(path); return true;
                 default: return false;
@@ -166,6 +193,33 @@ public sealed partial class MainWindow : IEditorHost
             return true;
         }
     }
+
+    void IEditorHost.ApplyPlatformForSmoke(string platformId) => ApplyPlatform(DesignerPlatforms.For(platformId));
+
+    void IEditorHost.SelectOtherEditorForSmoke(TabItem tab) =>
+        WorkspaceTabs.SelectedItem = WorkspaceTabs.Items.First(other => other != tab && other.Visibility == Visibility.Visible);
+
+    internal string? SelfTestSound(string? soundShot = null)
+    {
+        var original = _platform;
+        var originalTab = WorkspaceTabs.SelectedItem;
+        _editorsShowAll = true;
+        try
+        {
+            var legacyPlatforms = WithPortableGameModules(
+                ["c64", "c64u", "amiga", "apple2", "dos-x86", "cpm-z80", "mac", "atari-st", "msx",
+                    "megadrive", "archimedes"]);
+            return _soundPane!.SelfTestSound(legacyPlatforms, soundShot);
+        }
+        finally
+        {
+            _editorsShowAll = false;
+            ApplyPlatform(original);
+            WorkspaceTabs.SelectedItem = originalTab;
+        }
+    }
+
+    internal void SmokePrepareMusicShot(bool tune, int view) => _soundPane!.SmokePrepareMusicShot(tune, view);
 
     internal bool OpenGameAssetForSmoke(string path) => OpenGameAsset(path);
 }

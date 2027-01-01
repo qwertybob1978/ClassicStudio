@@ -584,16 +584,14 @@ Unchanged generated sources retain their timestamps, so CMake reuses each projec
 The same build directory holds the HFS disk, MacBinary and linked ELF for deploy and memory reporting.
 `MacBuildCleaner` removes the workspace cache as part of Clean Build Output.
 
-**Music designer.** The Sound editor (id `sound`, document `MainWindow.SoundDesigner.cs`) is integrated like the Form and
-Flow designers. Core: `DockIds.MusicInspector`, `DockIds.Instruments` and `DockIds.Mixer` (`DockIds.MusicPanes`) are tool panes
-in `DockLayouts.DefaultPlan` (right, left and bottom, hidden by default); the editor still belongs to
-`PanelGroup.Behaviour`. App: `ApplyMusicDesignerState` (run on every document selection change and from
-`EnforceToolRules`) shows the contextual `Music` ribbon tab and the three panes while the Sound document is the active one,
-hides them otherwise, gives the document's pane most of the width (`DockWorkspace.SetDocumentEmphasis`) and opens or closes the
-MIDI device. The Window menu has an entry per pane; Window > Layout and the remembered project layout include the panes. The
-panes are registered with `RegisterTool` in `BuildMusicDesigner`; the old controls (`_soundChipBox`, `_soundTempoBox`, ...)
-keep their names and are only re-parented, so the playback, file and export code did not change. Views: pattern grid
-(`MainWindow.SoundTracker.cs`), piano roll and waveform (canvas drawings in `SoundDesigner.cs`). Mixer state lives in the
+**Music designer.** The Sound editor (id `sound`) is a `SoundPane` registered in `AddPane` at its original tab position.
+`OpenGameAsset` routes `.cmsound` files through the pane registry. `SoundPane.cs` owns the song, playback and export.
+`SoundPane.MusicDesigner.cs` builds the document views, the contextual Music ribbon and the Music Inspector, Instruments and Mixer
+tool panes. Those panes use `DockIds.MusicPanes` and are registered through `IEditorHost`. `ApplyMusicDesignerState` runs on
+document selection changes and from `EnforceToolRules` to update the ribbon, side panes, document emphasis and MIDI input.
+The window owns the XAML menu handlers for the Music tool panes. Layout and the remembered project arrangement include
+the tool panes. The tracker grid is in `SoundPane.Tracker.cs`, the per-chip fields are in `SoundPane.Instruments.cs`, and the
+voice controls are in `SoundPane.Voices.cs`. Mixer state lives in the
 song: `SoundMixer` (`Sound/SoundMixer.cs`: mute, solo, `ChannelVolumes` 0-15, `Gain`, applied by `SoundSequencer`).
 Pattern edits that are independent of WPF are in `SoundPatternOps` (transpose, volume interpolation, insert/delete row, resize).
 Tests: `MusicDesignerTests`, `DockLayoutTests`; `SelfTestMusicDesigner` runs in the smoke test.

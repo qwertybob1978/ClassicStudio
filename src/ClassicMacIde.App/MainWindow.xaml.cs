@@ -146,7 +146,10 @@ public partial class MainWindow : Window
         AddPane(_dataPane = new DataPane(this));
         AddPane(new AnimationPane(this));
         AddPane(_entitiesPane = new EntitiesPane(this));
-        InitializeSoundEditor();
+        _soundPane = new SoundPane(this);
+        Closed += (_, _) => _soundPane.Dispose();
+        WorkspaceTabs.SelectionChanged += (_, _) => _soundPane.ApplyMusicDesignerState(force: false);
+        AddPane(_soundPane);
         AddPane(_hexPane = new HexPane(this));
         InitializeGameEditors();
         InitializeGameTests();

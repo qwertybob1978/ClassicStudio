@@ -78,7 +78,7 @@ public partial class MainWindow
         {
             var programName = DosBuildCommands.GetProgramName(Path.Combine(projectDirectory, ProjectSourceFolder));
             var launch = runner.CreateLaunch(executable, new EmulatorRunRequest(
-                projectDirectory, Path.Combine(projectDirectory, "build", programName), profile, SoundCardId: SelectedSoundCardId));
+                projectDirectory, Path.Combine(projectDirectory, "build", programName), profile, SoundCardId: _soundPane?.SelectedSoundCardId));
             var start = new ProcessStartInfo(launch.FileName) { WorkingDirectory = launch.WorkingDirectory, UseShellExecute = false };
             foreach (var argument in launch.Arguments)
             {

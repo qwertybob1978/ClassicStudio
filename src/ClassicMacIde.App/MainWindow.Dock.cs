@@ -120,7 +120,7 @@ public partial class MainWindow
         var front = WorkspaceTabs.SelectedId;
         WorkspaceTabs.ApplyRelevance(front == EditorIds.Designer && !_editorLayout.Designer ? "review" : front, force);
         _dockDesigner = _editorLayout.Designer;
-        ApplyMusicDesignerState(force: true);
+        _soundPane?.ApplyMusicDesignerState(force: true);
     }
 
     /// <summary>Writes the layout beside the project's editor preferences when the user changed it.</summary>
@@ -154,6 +154,24 @@ public partial class MainWindow
         BuildOutputMenuItem.IsChecked = WorkspaceTabs.IsShown(DockIds.Output);
         RefreshMusicPaneMenu();
     }
+
+    private void RefreshMusicPaneMenu()
+    {
+        var enabled = _soundPane?.Tab is { Visibility: Visibility.Visible };
+        MusicInspectorPaneMenuItem.IsChecked = WorkspaceTabs.IsShown(DockIds.MusicInspector);
+        InstrumentsPaneMenuItem.IsChecked = WorkspaceTabs.IsShown(DockIds.Instruments);
+        MixerPaneMenuItem.IsChecked = WorkspaceTabs.IsShown(DockIds.Mixer);
+        MusicInspectorPaneMenuItem.IsEnabled = InstrumentsPaneMenuItem.IsEnabled = MixerPaneMenuItem.IsEnabled = enabled;
+    }
+
+    private void MusicInspectorPaneMenuItem_Click(object sender, RoutedEventArgs e) =>
+        WorkspaceTabs.SetToolVisible(DockIds.MusicInspector, MusicInspectorPaneMenuItem.IsChecked, byUser: true);
+
+    private void InstrumentsPaneMenuItem_Click(object sender, RoutedEventArgs e) =>
+        WorkspaceTabs.SetToolVisible(DockIds.Instruments, InstrumentsPaneMenuItem.IsChecked, byUser: true);
+
+    private void MixerPaneMenuItem_Click(object sender, RoutedEventArgs e) =>
+        WorkspaceTabs.SetToolVisible(DockIds.Mixer, MixerPaneMenuItem.IsChecked, byUser: true);
 
     private void RestoreDefaultLayout_Click(object sender, RoutedEventArgs e) => ResetDockLayout();
 

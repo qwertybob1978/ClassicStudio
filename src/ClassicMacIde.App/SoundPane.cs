@@ -12,39 +12,39 @@ namespace ClassicMacIde.App;
 
 /// <summary>
 /// The Sound tab: a chip-aware tracker. This file holds the toolbar, lists, playback, files and export; the pattern grid and keyboard
-/// entry are in MainWindow.SoundTracker.cs and the per-chip instrument editors in MainWindow.SoundInstruments.cs.
+/// entry are in SoundPane.Tracker.cs and the per-chip instrument editors in SoundPane.Instruments.cs.
 /// </summary>
-public partial class MainWindow
+internal sealed partial class SoundPane : IEditorPane, IDisposable
 {
+    private readonly IEditorHost _host;
     private SoundProject _sound = SoundProject.CreateDefault();
-    private TabItem? _soundTab;
-    private ComboBox? _soundFormatBox;
-    private ComboBox? _soundChipBox;
-    private ComboBox? _soundCardBox;
-    private ComboBox? _soundPatternBox;
+    private readonly ComboBox? _soundFormatBox;
+    private readonly ComboBox? _soundChipBox;
+    private readonly ComboBox? _soundCardBox;
+    private readonly ComboBox? _soundPatternBox;
     private ListBox? _soundInstrumentBox;
-    private ComboBox? _soundEffectBox;
-    private TextBox? _soundNameBox;
-    private TextBox? _soundOrderBox;
-    private TextBox? _soundTempoBox;
-    private TextBox? _soundRowsBox;
-    private TextBox? _soundSpeedBox;
-    private TextBlock? _soundStatus;
-    private TextBlock? _soundCardInfo;
-    private CheckBox? _soundGenericBox;
-    private StackPanel? _soundInstrumentPanel;
-    private WrapPanel? _soundEffectPanel;
+    private readonly ComboBox? _soundEffectBox;
+    private readonly TextBox? _soundNameBox;
+    private readonly TextBox? _soundOrderBox;
+    private readonly TextBox? _soundTempoBox;
+    private readonly TextBox? _soundRowsBox;
+    private readonly TextBox? _soundSpeedBox;
+    private readonly TextBlock? _soundStatus;
+    private readonly TextBlock? _soundCardInfo;
+    private readonly CheckBox? _soundGenericBox;
+    private readonly StackPanel? _soundInstrumentPanel;
+    private readonly WrapPanel? _soundEffectPanel;
     private readonly WaveOutPlayer _soundOut = new();
     private readonly SoundTransport _soundTransport = new();
     private (short[] Pcm, int Rate)? _soundBuffer;
     private IReadOnlyList<AudioOutputDevice> _soundDevices = [];
-    private ComboBox? _soundDeviceBox;
-    private TextBlock? _soundTimeText;
-    private Border? _soundWarningBanner;
-    private TextBlock? _soundWarningText;
+    private readonly ComboBox? _soundDeviceBox;
+    private readonly TextBlock? _soundTimeText;
+    private readonly Border? _soundWarningBanner;
+    private readonly TextBlock? _soundWarningText;
     private bool _soundUpdating;
     private string _soundPlatformId = string.Empty;
-    private DispatcherTimer? _soundTimer;
+    private readonly DispatcherTimer? _soundTimer;
     private IReadOnlyList<TickFrame>? _soundPlayFrames;
     /// <summary>Pattern numbers of the order list that is playing, so the grid can follow the song.</summary>
     private List<int>? _soundPlayOrder;
@@ -55,10 +55,11 @@ public partial class MainWindow
         : SoundChips.For(_soundPlatformId).FirstOrDefault()?.Id ?? string.Empty;
 
     /// <summary>The sound card chosen for the Sound tab (pass it as <c>EmulatorRunRequest.SoundCardId</c> when starting an emulator).</summary>
-    internal string? SelectedSoundCardId => string.IsNullOrEmpty(_sound.SoundCardId) ? null : _sound.SoundCardId;
+    public string? SelectedSoundCardId => string.IsNullOrEmpty(_sound.SoundCardId) ? null : _sound.SoundCardId;
 
-    private void InitializeSoundEditor()
+    public SoundPane(IEditorHost host)
     {
+        _host = host;
         _soundFormatBox = new ComboBox { MinWidth = 150, Margin = new Thickness(4) };
         _soundChipBox = new ComboBox { MinWidth = 200, Margin = new Thickness(4), DisplayMemberPath = "Name", ToolTip = "Sound chip the song is written for" };
         _soundCardBox = new ComboBox { MinWidth = 200, Margin = new Thickness(4), DisplayMemberPath = "Name", ToolTip = "Sound card presented to the emulator" };
@@ -96,8 +97,7 @@ public partial class MainWindow
         _soundDeviceBox.SelectionChanged += (_, _) =>
         {
             if (_soundUpdating || _soundDeviceBox.SelectedItem is not AudioOutputDevice device) { return; }
-            _settings = _settings with { SoundOutputDevice = device.Index == AudioOutputDevice.DefaultIndex ? string.Empty : device.Name };
-            PersistSettings();
+            _host.SoundOutputDevice = device.Index == AudioOutputDevice.DefaultIndex ? string.Empty : device.Name;
             UpdatePlaybackWarning();
             if (_soundTransport.State == SoundTransportState.Playing && !_midiRecording) { StartSoundOutput(_soundTransport.Position); }
         };
@@ -111,9 +111,26 @@ public partial class MainWindow
         _soundTimer.Tick += (_, _) => SoundPlayheadTick();
         RefreshSoundDevices();
 
-        _soundTab = new TabItem { Header = "Sound", Content = layout, Visibility = Visibility.Collapsed };
-        WorkspaceTabs.Items.Add(_soundTab);
+        Tab = new TabItem { Header = "Sound", Content = layout, Visibility = Visibility.Collapsed };
         RefreshSoundLists();
+    }
+
+    public string Id => EditorIds.Sound;
+
+    public IReadOnlyList<string> Extensions { get; } = [SoundProject.Extension];
+
+    public TabItem Tab { get; }
+
+    public bool Shows(EditorLayout layout) => layout.Sound;
+
+    public void Dispose()
+    {
+        _soundTimer?.Stop();
+        _midiRescan?.Stop();
+        _midiLedTimer?.Stop();
+        _midi?.Dispose();
+        _midi = null;
+        _soundOut.Dispose();
     }
 
     private SoundInstrument NewInstrument()
@@ -123,26 +140,20 @@ public partial class MainWindow
         return ins;
     }
 
-    /// <summary>Shows the Sound tab and the platform's export formats and chips; called from ApplyPlatformEditors.</summary>
-    private void ApplySoundEditor()
+    /// <summary>Refreshes the platform's export formats and chips when the editor layout is applied.</summary>
+    public void LayoutApplied(EditorLayout layout)
     {
-        if (_soundTab is null)
-        {
-            return;
-        }
-
-        _soundPlatformId = AssetPlatformId;
-        var formats = SoundEditorAvailability.Formats(AssetPlatformId);
+        _soundPlatformId = _host.AssetPlatformId;
+        var formats = SoundEditorAvailability.Formats(_soundPlatformId);
         _soundUpdating = true;
         _soundFormatBox!.ItemsSource = formats;
         _soundFormatBox.SelectedIndex = formats.Count > 0 ? 0 : -1;
-        var chips = SoundChips.For(AssetPlatformId);
+        var chips = SoundChips.For(_soundPlatformId);
         _soundChipBox!.ItemsSource = chips;
         _soundChipBox.SelectedItem = chips.FirstOrDefault(c => c.Id == _sound.ChipId) ?? chips.FirstOrDefault();
         _soundUpdating = false;
         if (_soundChipBox.SelectedItem is SoundChip chip && _sound.ChipId != chip.Id) { _sound.ChipId = chip.Id; }
         RefreshCardList();
-        _soundTab.Visibility = SoundEditorAvailability.IsVisible(AssetPlatformId) ? Visibility.Visible : Visibility.Collapsed;
         BuildInstrumentFields();
         BuildSoundGrid();
     }
@@ -300,7 +311,7 @@ public partial class MainWindow
         items.AddRange(_soundDevices);
         _soundUpdating = true;
         _soundDeviceBox!.ItemsSource = items;
-        _soundDeviceBox.SelectedItem = SoundOutputSelection.Resolve(_soundDevices, _settings.SoundOutputDevice).Device;
+        _soundDeviceBox.SelectedItem = SoundOutputSelection.Resolve(_soundDevices, _host.SoundOutputDevice).Device;
         _soundUpdating = false;
     }
 
@@ -310,7 +321,7 @@ public partial class MainWindow
     private void UpdatePlaybackWarning()
     {
         if (_soundWarningBanner is null) { return; }
-        var (_, available) = SoundOutputSelection.Resolve(_soundDevices, _settings.SoundOutputDevice);
+        var (_, available) = SoundOutputSelection.Resolve(_soundDevices, _host.SoundOutputDevice);
         var engine = _soundGenericBox?.IsChecked == true ? SoundPreviewEngine.GenericSynth : SoundPreviewEngine.ChipModel;
         var assessment = SoundPlaybackAdvisor.Assess(_soundPlatformId, _sound.SoundCardId, SoundChipId, engine, SelectedSoundDevice, available);
         _soundWarningText!.Text = "Warning: " + assessment.Banner;
@@ -525,7 +536,7 @@ public partial class MainWindow
     private bool TryGetSoundPath(string extension, out string path)
     {
         path = string.Empty;
-        if (AssetsDirectory is not { } directory)
+        if (_host.AssetsDirectory is not { } directory)
         {
             _soundStatus!.Text = "Open or save a project first; assets are stored beside it.";
             return false;
@@ -543,7 +554,7 @@ public partial class MainWindow
             Title = "Import MIDI or MOD",
             Filter = "MIDI and ProTracker files (*.mid;*.midi;*.mod)|*.mid;*.midi;*.mod|All files (*.*)|*.*",
         };
-        if (dialog.ShowDialog(this) != true)
+        if (dialog.ShowDialog(_host.Window) != true)
         {
             return;
         }
@@ -580,7 +591,7 @@ public partial class MainWindow
         }
     }
 
-    internal bool OpenSoundExample(SoundExample example)
+    private bool OpenSoundExample(SoundExample example)
     {
         try
         {
@@ -619,7 +630,7 @@ public partial class MainWindow
         {
             _sound.Save(path);
             _soundStatus!.Text = "Saved " + Path.GetFileName(path);
-            RefreshProjectTree();
+            _host.RefreshProjectTree();
         }
     }
 
@@ -631,26 +642,26 @@ public partial class MainWindow
             return;
         }
 
-        OpenSoundAsset(path);
+        Open(path);
     }
 
-    private void OpenSoundAsset(string path)
+    public void Open(string path)
     {
         try
         {
-            var sound = SoundProject.FromJson(ReadWorkspaceAsset(path, EditorIds.Sound));
+            var sound = SoundProject.FromJson(_host.ReadAsset(path, Id));
             PushSoundUndo();
             _sound = sound;
             // The editor fills in the chip, the card and the instruments' chip settings; that is not a change.
             RefreshSoundLists(0);
-            TrackWorkspaceAsset(path, EditorIds.Sound, () => _sound.ToJson());
-            WorkspaceTabs.SelectedItem = _soundTab;
-            RefreshWorkspaceDirty();
+            _host.TrackAsset(path, Id, () => _sound.ToJson());
+            _host.Show(Id);
+            _host.RefreshDirty();
             _soundStatus!.Text = "Loaded " + Path.GetFileName(path);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or System.Text.Json.JsonException)
         {
-            if (_readingWorkspace) throw;
+            if (_host.ReadingWorkspace) throw;
             _soundStatus!.Text = "Could not load: " + error.Message;
         }
     }
@@ -658,7 +669,7 @@ public partial class MainWindow
     private void ExportSound_Click(object sender, RoutedEventArgs e)
     {
         ReadOrderBox();
-        if (_soundFormatBox!.SelectedItem is not SoundExportFormat format || AssetsDirectory is not { } directory)
+        if (_soundFormatBox!.SelectedItem is not SoundExportFormat format || _host.AssetsDirectory is not { } directory)
         {
             _soundStatus!.Text = "Open or save a project first; assets are stored beside it.";
             return;
@@ -667,9 +678,9 @@ public partial class MainWindow
         try
         {
             // The game sound header belongs next to the game's code, where the build finds it.
-            if (format == SoundExportFormat.GameSound && ProjectFolder is { } folder)
+            if (format == SoundExportFormat.GameSound && _host.ProjectFolder is { } folder)
             {
-                directory = Path.Combine(folder, ProjectSourceFolder);
+                directory = Path.Combine(folder, _host.SourceFolder);
             }
 
             Directory.CreateDirectory(directory);
@@ -694,7 +705,7 @@ public partial class MainWindow
             }
 
             _soundStatus!.Text = "Exported " + string.Join(", ", files.Select(f => f.FileName));
-            RefreshProjectTree();
+            _host.RefreshProjectTree();
         }
         catch (ArgumentException error)
         {
@@ -705,10 +716,10 @@ public partial class MainWindow
     private void BuildSid_Click(object sender, RoutedEventArgs e)
     {
         ReadOrderBox();
-        if (AssetsDirectory is not { } directory) { _soundStatus!.Text = "Open or save a project first; assets are stored beside it."; return; }
+        if (_host.AssetsDirectory is not { } directory) { _soundStatus!.Text = "Open or save a project first; assets are stored beside it."; return; }
         try
         {
-            var cc65 = Cc65Toolchain.LocateCc65(FindRepositoryRoot());
+            var cc65 = Cc65Toolchain.LocateCc65(_host.RepositoryRoot);
             if (cc65 is null) { _soundStatus!.Text = "cc65 (ca65/ld65) was not found under .local-tools."; return; }
             var chip = _sound.ChipId == "sid8580" ? "sid8580" : "sid6581";
             var files = SoundExporters.Export(_sound, SoundExportFormat.SidPlayer);
@@ -718,7 +729,7 @@ public partial class MainWindow
             File.WriteAllBytes(Path.Combine(directory, _sound.Name + ".prg"), prg);
             File.WriteAllBytes(Path.Combine(directory, _sound.Name + ".sid"), sid);
             _soundStatus!.Text = $"Built {_sound.Name}.prg ({prg.Length} bytes) and {_sound.Name}.sid ({sid.Length} bytes).";
-            RefreshProjectTree();
+            _host.RefreshProjectTree();
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or IOException)
         {
@@ -727,101 +738,86 @@ public partial class MainWindow
     }
 
     /// <summary>Smoke-test check for tab visibility, instrument editing, cursor and undo.</summary>
-    internal string? SelfTestSound(string? soundShot = null)
+    public string? SelfTestSound(IEnumerable<string> legacyPlatforms, string? soundShot)
     {
-        var original = _platform;
-        var originalTab = WorkspaceTabs.SelectedItem;
-        _editorsShowAll = true;
-        try
+        var modulePlatforms = RetroPlatformCatalog.BuiltInPlatforms.Where(platform => platform.SoundProfile is not null).Select(platform => platform.Id);
+        foreach (var id in legacyPlatforms.Concat(modulePlatforms).Distinct(StringComparer.Ordinal))
         {
-            var legacyPlatforms = WithPortableGameModules(
-                ["c64", "c64u", "amiga", "apple2", "dos-x86", "cpm-z80", "mac", "atari-st", "msx",
-                    "megadrive", "archimedes"]);
-            var modulePlatforms = RetroPlatformCatalog.BuiltInPlatforms.Where(platform => platform.SoundProfile is not null).Select(platform => platform.Id);
-            foreach (var id in legacyPlatforms.Concat(modulePlatforms).Distinct(StringComparer.Ordinal))
+            _host.ApplyPlatformForSmoke(id);
+            if ((Tab.Visibility == Visibility.Visible) != SoundEditorAvailability.IsVisible(id))
             {
-                ApplyPlatform(DesignerPlatforms.For(id));
-                if ((_soundTab!.Visibility == Visibility.Visible) != SoundEditorAvailability.IsVisible(id))
-                {
-                    return $"{id}: wrong Sound tab visibility.";
-                }
-
-                if (_soundChipBox!.Items.Count != SoundChips.For(id).Count || _soundInstrumentPanel!.Children.Count == 0)
-                {
-                    return $"{id}: Sound tab has the wrong chips or no instrument editor.";
-                }
+                return $"{id}: wrong Sound tab visibility.";
             }
 
-            ApplyPlatform(DesignerPlatforms.For("c64"));
-            var before = _sound.ToJson();
-            SoundTrackerSelfEdit();
-            if (_sound.ToJson() == before) { return "Sound tracker edit changed nothing."; }
-            SoundUndo();
-            if (_sound.ToJson() != before) { return "Sound undo did not restore the song."; }
-            if (SoundGridCellCount() == 0) { return "Sound grid is empty."; }
-            foreach (var id in new[] { "c64", "amiga", "apple2", "dos-x86", "mac" })
+            if (_soundChipBox!.Items.Count != SoundChips.For(id).Count || _soundInstrumentPanel!.Children.Count == 0)
             {
-                ApplyPlatform(DesignerPlatforms.For(id));
-                ApplyImportedSound(SoundDefaultTunes.ForPlatform(id), keepEffects: true);
-                if (_sound.Validate().Count > 0 || _sound.ChipId != SoundImporter.DefaultChipFor(id) || SoundGridCellCount() == 0)
-                {
-                    return $"{id}: the test tune did not load into the Sound tab.";
-                }
+                return $"{id}: Sound tab has the wrong chips or no instrument editor.";
             }
-
-            ApplyPlatform(DesignerPlatforms.For("c64"));
-            ApplyImportedSound(SoundDefaultTunes.ForPlatform("c64"), keepEffects: true);
-            foreach (var example in SoundExamples.All)
-            {
-                if (!OpenSoundExample(example) || SoundGridCellCount() == 0) { return $"Example '{example.Id}' did not open in the Sound tab."; }
-            }
-
-            _soundGenericBox!.IsChecked = true;
-            UpdatePlaybackWarning();
-            var warned = _soundWarningBanner!.Visibility == Visibility.Visible;
-            _soundGenericBox.IsChecked = false;
-            UpdatePlaybackWarning();
-            if (!warned || _soundWarningBanner.Visibility == Visibility.Visible) { return "The playback-device warning did not follow the generic-synth switch."; }
-            if (_soundDeviceBox!.Items.Count == 0) { return "The playback device list is empty."; }
-            _soundTransport.Load(1);
-            _soundTransport.Play();
-            _soundTransport.Pause();
-            _soundTransport.Rewind();
-            if (_soundTransport.State != SoundTransportState.Paused || _soundTransport.Position != 0) { return "The Sound transport did not pause and rewind."; }
-            StopSound();
-            ApplyImportedSound(SoundDefaultTunes.ForPlatform("c64"), keepEffects: true);
-            if (SelfTestMusicDesigner() is { } musicProblem) { return musicProblem; }
-            if (Environment.GetEnvironmentVariable("CLASSICSTUDIO_SMOKE_SID8_SHOT") is { Length: > 0 } sid8Shot)
-            {
-                // Documentation screenshot: the original example song arranged over eight SIDs on a Commodore 64 Ultimate.
-                ApplyPlatform(DesignerPlatforms.For("c64u"));
-                var song = SoundTutorialProject.Arrange(SoundExamples.All.Single(e => e.Id == "neon-horizon"));
-                ApplyImportedSound(new SoundImportResult(song, []), keepEffects: false);
-                _soundPatternBox!.SelectedIndex = Math.Min(3, _soundPatternBox.Items.Count - 1);
-                BuildSoundGrid();
-                RefreshSoundView();
-                WorkspaceTabs.SelectedItem = _soundTab;
-                Width = 2000;
-                Height = 1000;
-                UpdateLayout();
-                SmokeTest.SaveScreenshot(this, sid8Shot);
-            }
-
-            if (soundShot is not null)
-            {
-                if (Environment.GetEnvironmentVariable("CLASSICSTUDIO_SMOKE_MUSICWARN") == "1") { _soundGenericBox!.IsChecked = true; UpdatePlaybackWarning(); }
-                WorkspaceTabs.SelectedItem = _soundTab;
-                UpdateLayout();
-                SmokeTest.SaveScreenshot(this, soundShot);
-            }
-
-            return null;
         }
-        finally
+
+        _host.ApplyPlatformForSmoke("c64");
+        var before = _sound.ToJson();
+        SoundTrackerSelfEdit();
+        if (_sound.ToJson() == before) { return "Sound tracker edit changed nothing."; }
+        SoundUndo();
+        if (_sound.ToJson() != before) { return "Sound undo did not restore the song."; }
+        if (SoundGridCellCount() == 0) { return "Sound grid is empty."; }
+        foreach (var id in new[] { "c64", "amiga", "apple2", "dos-x86", "mac" })
         {
-            _editorsShowAll = false;
-            ApplyPlatform(original);
-            WorkspaceTabs.SelectedItem = originalTab;
+            _host.ApplyPlatformForSmoke(id);
+            ApplyImportedSound(SoundDefaultTunes.ForPlatform(id), keepEffects: true);
+            if (_sound.Validate().Count > 0 || _sound.ChipId != SoundImporter.DefaultChipFor(id) || SoundGridCellCount() == 0)
+            {
+                return $"{id}: the test tune did not load into the Sound tab.";
+            }
         }
+
+        _host.ApplyPlatformForSmoke("c64");
+        ApplyImportedSound(SoundDefaultTunes.ForPlatform("c64"), keepEffects: true);
+        foreach (var example in SoundExamples.All)
+        {
+            if (!OpenSoundExample(example) || SoundGridCellCount() == 0) { return $"Example '{example.Id}' did not open in the Sound tab."; }
+        }
+
+        _soundGenericBox!.IsChecked = true;
+        UpdatePlaybackWarning();
+        var warned = _soundWarningBanner!.Visibility == Visibility.Visible;
+        _soundGenericBox.IsChecked = false;
+        UpdatePlaybackWarning();
+        if (!warned || _soundWarningBanner.Visibility == Visibility.Visible) { return "The playback-device warning did not follow the generic-synth switch."; }
+        if (_soundDeviceBox!.Items.Count == 0) { return "The playback device list is empty."; }
+        _soundTransport.Load(1);
+        _soundTransport.Play();
+        _soundTransport.Pause();
+        _soundTransport.Rewind();
+        if (_soundTransport.State != SoundTransportState.Paused || _soundTransport.Position != 0) { return "The Sound transport did not pause and rewind."; }
+        StopSound();
+        ApplyImportedSound(SoundDefaultTunes.ForPlatform("c64"), keepEffects: true);
+        if (SelfTestMusicDesigner() is { } musicProblem) { return musicProblem; }
+        if (Environment.GetEnvironmentVariable("CLASSICSTUDIO_SMOKE_SID8_SHOT") is { Length: > 0 } sid8Shot)
+        {
+            // Documentation screenshot: the original example song arranged over eight SIDs on a Commodore 64 Ultimate.
+            _host.ApplyPlatformForSmoke("c64u");
+            var song = SoundTutorialProject.Arrange(SoundExamples.All.Single(e => e.Id == "neon-horizon"));
+            ApplyImportedSound(new SoundImportResult(song, []), keepEffects: false);
+            _soundPatternBox!.SelectedIndex = Math.Min(3, _soundPatternBox.Items.Count - 1);
+            BuildSoundGrid();
+            RefreshSoundView();
+            _host.Show(Id);
+            _host.Window.Width = 2000;
+            _host.Window.Height = 1000;
+            _host.Window.UpdateLayout();
+            SmokeTest.SaveScreenshot(_host.Window, sid8Shot);
+        }
+
+        if (soundShot is not null)
+        {
+            if (Environment.GetEnvironmentVariable("CLASSICSTUDIO_SMOKE_MUSICWARN") == "1") { _soundGenericBox!.IsChecked = true; UpdatePlaybackWarning(); }
+            _host.Show(Id);
+            _host.Window.UpdateLayout();
+            SmokeTest.SaveScreenshot(_host.Window, soundShot);
+        }
+
+        return null;
     }
 }

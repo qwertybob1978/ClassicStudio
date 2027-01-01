@@ -66,7 +66,6 @@ public partial class MainWindow
             (format.PlatformId == "portable" && layout.Tiles))).ToArray();
         _tileFormatBox.SelectedIndex = _tileFormatBox.Items.Count > 0 ? 0 : -1;
         ApplyPaletteEditor(layout.Palette);
-        ApplySoundEditor();
         if (_hexPane is not null)
         {
             _hexPane.ApplyPlatform(platformId);
@@ -77,7 +76,6 @@ public partial class MainWindow
         _spritesTab.Visibility = Show(layout.Sprites);
         _tilesTab.Visibility = Show(layout.Tiles);
         if (_paletteTab is not null) _paletteTab.Visibility = Show(layout.Palette);
-        if (_soundTab is not null) _soundTab.Visibility = Show(layout.Sound);
         ApplyGameEditorTabs(layout);
         ApplyGameTests(layout);
 

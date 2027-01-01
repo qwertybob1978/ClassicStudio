@@ -7,7 +7,7 @@ using ClassicMacIde.Core.Sound;
 namespace ClassicMacIde.App;
 
 /// <summary>Per-chip instrument editors: SID, OPL2/OPL3 operators, Paula samples, AY, speaker and Mac snd.</summary>
-public partial class MainWindow
+internal sealed partial class SoundPane
 {
     private void BuildInstrumentFields()
     {

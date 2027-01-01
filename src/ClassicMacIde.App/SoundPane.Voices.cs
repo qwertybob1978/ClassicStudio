@@ -12,7 +12,7 @@ namespace ClassicMacIde.App;
 /// track, marked as music, stealable or reserved for sound effects, with its balance level and a headroom meter. The rules
 /// are in <see cref="VoiceBudgets"/> and <see cref="MixBalance"/>; this file is the UI for them.
 /// </summary>
-public partial class MainWindow
+internal sealed partial class SoundPane
 {
     private CheckBox? _voiceReserveBox;
     private ComboBox? _voiceSidBox;
@@ -20,7 +20,7 @@ public partial class MainWindow
     private ProgressBar? _voiceMeter;
     private TextBlock? _voiceMeterText;
 
-    private bool UsesSidCount => SoundEditorAvailability.SidCounts(_platform.Id).Count > 1 && SoundInstrumentConversion.ChipFamily(SoundChipId) == "sid";
+    private bool UsesSidCount => SoundEditorAvailability.SidCounts(_host.PlatformId).Count > 1 && SoundInstrumentConversion.ChipFamily(SoundChipId) == "sid";
 
     private VoiceBudget CurrentVoiceBudget => VoiceBudgets.For(SoundChipId.Length == 0 ? "sid6581" : SoundChipId, UsesSidCount ? _sound.SidCount : 1);
 

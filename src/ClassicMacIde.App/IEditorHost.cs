@@ -80,6 +80,32 @@ internal interface IEditorHost
     /// <summary>Adds a docked side pane that belongs to an editor.</summary>
     void RegisterTool(string id, FrameworkElement pane);
 
+    /// <summary>Adds tool content with its own layout to the dock.</summary>
+    void RegisterTool(string id, string title, UIElement pane);
+
+    bool IsSelected(string paneId);
+
+    bool IsToolShown(string id);
+
+    /// <summary>Shows a contextual tool while its editor is active or the user has pinned it.</summary>
+    void SetContextToolVisible(string id, bool visible);
+
+    void SetDocumentEmphasis(string paneId, bool on);
+
+    void ActivateTool(string id);
+
+    void RegisterRibbon(TabItem tab);
+
+    /// <summary>Selects a contextual ribbon tab, or returns to the first tab if the current one is hidden.</summary>
+    void SelectRibbon(TabItem? tab);
+
+    void RefreshMusicPaneMenu();
+
+    string? RepositoryRoot { get; }
+
+    /// <summary>The saved preview device. Setting it persists the selection.</summary>
+    string SoundOutputDevice { get; set; }
+
     /// <summary>
     /// Saves an editor's document to <paramref name="openPath"/>, or to the named asset when it has no file yet, and
     /// applies the editor layout again since the project's documents changed.
@@ -88,4 +114,10 @@ internal interface IEditorHost
 
     /// <summary>Marks changed tabs now, for an edit no mouse or key release follows.</summary>
     void RefreshDirty();
+
+    /// <summary>Changes the platform during the sound editor smoke test.</summary>
+    void ApplyPlatformForSmoke(string platformId);
+
+    /// <summary>Selects another visible editor to exercise contextual controls in the smoke test.</summary>
+    void SelectOtherEditorForSmoke(TabItem tab);
 }
