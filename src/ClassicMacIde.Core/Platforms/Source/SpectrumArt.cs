@@ -50,9 +50,13 @@ internal static class SpectrumArt
     private static IEnumerable<(int X, int Y)[]> Cells(IndexedBitmap bitmap, int width, int height)
     {
         for (var top = 0; top < bitmap.Height; top += height)
+        {
             for (var left = 0; left < bitmap.Width; left += width)
+            {
                 yield return [.. from y in Enumerable.Range(top, Math.Min(height, bitmap.Height - top))
                              from x in Enumerable.Range(left, Math.Min(width, bitmap.Width - left))
                              select (x, y)];
+            }
+        }
     }
 }
