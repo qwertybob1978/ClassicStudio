@@ -6,6 +6,7 @@ using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Testing;
 
 using static ClassicMacIde.App.PaneControls;
