@@ -42,9 +42,6 @@ public partial class MainWindow
     // The Tiles editor works on two documents at once: its tile set and, when a .cmmap is open, that map.
     private const string TileMapAsset = EditorIds.Tiles + ".map";
 
-    /// <summary>The map of a .tiles.json set aside while the Tiles editor shows a .cmmap.</summary>
-    private string _heldTilesMap = "";
-
     private string? OpenMapPath => _activeAsset.GetValueOrDefault(TileMapAsset);
 
     partial void CaptureLevelArtState(ref object? snapshot);
@@ -57,7 +54,7 @@ public partial class MainWindow
     {
         object? snapshot = null;
         CaptureLevelArtState(ref snapshot);
-        return new(_art.Dataset.ToJson(), _tileMap.ToJson(), OpenMapPath, _legacyTileSet?.ToJson(), snapshot);
+        return new(_art.Dataset.ToJson(), _art.Map.ToJson(), OpenMapPath, _art.LegacyTiles?.ToJson(), snapshot);
     }
 
     private void RecordArt()
@@ -84,8 +81,8 @@ public partial class MainWindow
         var state = from.Pop();
         _art.ReplaceDataset(SpriteDataset.FromJson(state.Dataset));
         // A step taken while another map was open must not put that map into this one's file.
-        if (string.Equals(state.MapPath, OpenMapPath, StringComparison.OrdinalIgnoreCase)) _tileMap = TileMap.FromJson(state.Map);
-        _legacyTileSet = state.LegacyTiles is { } legacy ? TileSet.FromJson(legacy) : null;
+        if (string.Equals(state.MapPath, OpenMapPath, StringComparison.OrdinalIgnoreCase)) _art.ReplaceMap(TileMap.FromJson(state.Map));
+        _art.ReplaceLegacyTiles(state.LegacyTiles is { } legacy ? TileSet.FromJson(legacy) : null);
         _editingSprite = null;
         RestoreLevelArtState(state.Levels);
         RefreshArtEditors();
@@ -143,11 +140,7 @@ public partial class MainWindow
             _activeAsset.Clear();
             _previousAsset = null;
             _dataPane!.Forget();
-            _legacyTileSet = null;
-            _editingLegacyTiles = false;
             _editingSprite = null;
-            _tileSet = new TileSet(8, 8, 2, 1);
-            _tileMap = new TileMap(8, 6);
             ClearArtHistory();
             ApplyTileFormat();
             var paths = WorkspaceAssetPaths().ToArray();

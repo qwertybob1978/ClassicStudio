@@ -195,7 +195,7 @@ public partial class MainWindow
         if (_levelCanvas is null || _levelTiles is null) return;
         var dataset = LevelArtDataset();
         var tiles = DatasetTiles.Items(dataset);
-        var art = tiles.Length > 0 ? new TileSet(tiles.Select(tile => tile.Frames[0])) : _tileSet;
+        var art = tiles.Length > 0 ? new TileSet(tiles.Select(tile => tile.Frames[0])) : _art.Tiles;
         var palette = dataset.Palette.Count > 1 ? new RetroPalette(dataset.Palette, false) : WorkspaceArtPalette;
         var dither = TileDither(palette);
         var fallback = new IndexedBitmap(art.TileWidth, art.TileHeight, art.ColorCount);

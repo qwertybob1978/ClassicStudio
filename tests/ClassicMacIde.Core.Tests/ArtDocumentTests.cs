@@ -91,6 +91,75 @@ public class ArtDocumentTests
         Assert.Equal(Red, art.ArtPalette(null).Colors[0]);
     }
 
+    [Fact]
+    public void ProjectedTilesShareTheFramesAndADuplicateOwnsItsPixels()
+    {
+        var art = new ArtDocument();
+        art.LoadDataset("hero.cmsprites", () => Dataset("hero"));
+        Assert.True(art.ProjectTiles(out var items));
+        Assert.Same(items[0].Frames[0], art.Tiles[0]);
+        Assert.False(art.TilesFollowTheFormat);
+
+        art.AddTiles([art.Tiles[0]], RetroPalette.Commodore64.Colors);
+        Assert.True(art.ProjectTiles(out items));
+        Assert.NotSame(art.Tiles[0], art.Tiles[1]);
+        Assert.NotEmpty(art.Dataset.Palette);
+    }
+
+    [Fact]
+    public void AMapFileSetsTheOwnMapAsideAndGrowsTheSet()
+    {
+        var art = new ArtDocument();
+        art.Reset();
+        Assert.False(art.ProjectTiles(out _));
+        var tiles = new TileSet(8, 8, 2, 2);
+        art.LoadLegacyTiles(tiles, new TileMap(4, 4), edit: true);
+        art.Map.Set(0, 0, 1);
+        Assert.True(art.ProjectTiles(out _));
+        Assert.Same(tiles, art.Tiles);
+        var own = art.Map.ToJson();
+
+        var generated = new TileMap(2, 2);
+        generated.Set(1, 1, 5);
+        art.ShowMap(generated, mapFileShown: false);
+        art.ShowMap(generated, mapFileShown: true);
+
+        Assert.Same(tiles, art.LegacyTiles);
+        Assert.Equal(6, art.Tiles.Count);
+        art.Tiles[1].Set(0, 0, 1);
+        Assert.Contains(System.Text.Json.JsonEncodedText.Encode(own).ToString(), art.LegacyTilesText("f", tiles, mapFileShown: true));
+        Assert.Contains(System.Text.Json.JsonEncodedText.Encode(own).ToString(), art.NewTilesText("f", mapFileShown: true));
+        art.RemapMap([0, 1, 2, 3, 4, 0]);
+        Assert.Equal(5, art.Map.Get(1, 1));
+    }
+
+    [Fact]
+    public void BlankTilesAndMapAreNotWorthAFile()
+    {
+        var art = new ArtDocument();
+        art.Reset();
+        Assert.Equal("", art.NewTilesText("f", mapFileShown: false));
+        Assert.Equal("", art.NewTilesText(null, mapFileShown: false));
+
+        art.Map.Set(0, 0, 0);
+        art.Tiles[0].Set(1, 1, 1);
+        Assert.Contains("\"Format\":\"f\"", art.NewTilesText("f", mapFileShown: false));
+    }
+
+    [Fact]
+    public void RemappingRenumbersOnlyCellsInRange()
+    {
+        var art = new ArtDocument();
+        art.Reset();
+        art.Map.Set(0, 0, 1);
+        art.Map.Set(1, 0, 7);
+        art.RemapMap([1, 0]);
+
+        Assert.Equal(0, art.Map.Get(0, 0));
+        Assert.Equal(7, art.Map.Get(1, 0));
+        Assert.Equal(1, art.MapCells(7));
+    }
+
     private static string Dataset(string name)
     {
         var dataset = new SpriteDataset { PlatformId = "dos-x86" };

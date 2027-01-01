@@ -31,10 +31,6 @@ public partial class MainWindow
         new("portable", ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat, 8, 8, 16, 12, 8, RetroPalette.Commodore64),
     ];
 
-    private TileSet _tileSet = new(8, 8, 2, 64);
-    private TileSet? _legacyTileSet;
-    private bool _editingLegacyTiles;
-    private TileMap _tileMap = new(40, 25);
     private TabItem? _tilesTab;
     private TileStripControl? _tileStrip;
     private TileMapControl? _tileMapView;
@@ -81,13 +77,13 @@ public partial class MainWindow
             Make("Swap tiles", (_, _) => SwapDatasetTiles()),
             Make("Remove tile", (_, _) => RemoveDatasetTile()),
             Make("Tile properties", (_, _) => EditTileProperties()),
-            Make("Game tiles", (_, _) => { _editingLegacyTiles = false; BindDatasetTiles(); }),
-            Make("Legacy map", (_, _) => { _editingLegacyTiles = _legacyTileSet is not null; BindDatasetTiles(); }),
+            Make("Game tiles", (_, _) => { _art.EditingLegacyTiles = false; BindDatasetTiles(); }),
+            Make("Legacy map", (_, _) => { _art.EditingLegacyTiles = _art.LegacyTiles is not null; BindDatasetTiles(); }),
             Make("Import PNG", (_, _) => ImportDatasetTile()),
             Make("Undo art", (_, _) => UndoArt()),
             Make("Redo art", (_, _) => RedoArt()),
             Make("Clear tile", (_, _) => { RecordArt(); _tileEditor.Bitmap.Fill(0); _tileEditor.InvalidateVisual(); RefreshTileViews(); }),
-            Make("Clear map", (_, _) => { if (_tileMapView.CanPaint) { RecordArt(); _tileMap.Fill(0); _tileMapView.InvalidateVisual(); RefreshWorkspaceDirty(); } }),
+            Make("Clear map", (_, _) => { if (_tileMapView.CanPaint) { RecordArt(); _art.Map.Fill(0); _tileMapView.InvalidateVisual(); RefreshWorkspaceDirty(); } }),
             Make("Save art", (_, _) => AssetEditorAction(_tileStatus, () => SaveWorkspaceAssets())),
             Make("Export .tiles.json", SaveTiles_Click),
             Make("Import .tiles.json", LoadTiles_Click),
@@ -102,8 +98,8 @@ public partial class MainWindow
         _tileFormatBox.SelectionChanged += (_, _) => ApplyTileFormat();
         _tileStrip.SelectionChanged += (_, _) =>
         {
-            _tileEditor.Bitmap = _tileSet[_tileStrip.Selected];
-            _tileMapView.SelectedTile = Math.Min(_tileStrip.Selected, (_legacyTileSet ?? _tileSet).Count - 1);
+            _tileEditor.Bitmap = _art.Tiles[_tileStrip.Selected];
+            _tileMapView.SelectedTile = Math.Min(_tileStrip.Selected, (_art.LegacyTiles ?? _art.Tiles).Count - 1);
             RefreshTileTest();
         };
         _tileEditor.PreviewMouseDown += (_, _) => RecordArt();
@@ -165,11 +161,11 @@ public partial class MainWindow
             return;
         }
 
-        if (_legacyTileSet is not null || DatasetTiles.Items(_art.Dataset).Length != 0) return;
+        if (!_art.TilesFollowTheFormat) return;
         var format = CurrentTileFormat;
         DetachWorkspaceAsset(TileMapAsset);
-        _tileSet = new TileSet(format.TileWidth, format.TileHeight, format.Colors, 64);
-        _tileMap = new TileMap(format.Columns * (_tileLevelBox!.IsChecked == true ? 3 : 1), format.Rows);
+        _art.NewTiles(format.TileWidth, format.TileHeight, format.Colors,
+            format.Columns * (_tileLevelBox!.IsChecked == true ? 3 : 1), format.Rows);
         BindTileModel();
         _tileSwatches!.Children.Clear();
         for (var index = 0; index < Math.Min(format.Colors, format.Palette.Colors.Count); index++)
@@ -193,14 +189,14 @@ public partial class MainWindow
 
     private void BindTileModel()
     {
-        var palette = _editingLegacyTiles && _tileFormatBox?.SelectedItem is TileEditorFormat format ? format.Palette : WorkspaceArtPalette;
+        var palette = _art.EditingLegacyTiles && _tileFormatBox?.SelectedItem is TileEditorFormat format ? format.Palette : WorkspaceArtPalette;
         _tileStrip!.Palette = palette;
-        _tileStrip.Columns = Math.Max(4, 280 / (int)(TileDrawing.TileDrawWidth(_tileSet, _tileStrip.Scale) + 2));
-        _tileStrip.Tiles = _tileSet;
+        _tileStrip.Columns = Math.Max(4, 280 / (int)(TileDrawing.TileDrawWidth(_art.Tiles, _tileStrip.Scale) + 2));
+        _tileStrip.Tiles = _art.Tiles;
         _tileMapView!.Palette = palette;
-        _tileMapView.Tiles = _legacyTileSet ?? _tileSet;
-        _tileMapView.CanPaint = _legacyTileSet is null || _editingLegacyTiles;
-        _tileMapView.Map = _tileMap;
+        _tileMapView.Tiles = _art.LegacyTiles ?? _art.Tiles;
+        _tileMapView.CanPaint = _art.LegacyTiles is null || _art.EditingLegacyTiles;
+        _tileMapView.Map = _art.Map;
         _tileEditor!.Palette = palette;
         _tileEditor.CurrentColor = 1;
         _tileStrip.Select(_tileStrip.Selected);
@@ -211,13 +207,7 @@ public partial class MainWindow
     /// is not lost. Nothing is written while the tiles and the map are blank.
     /// </summary>
     private void TrackNewTiles() => TrackNewAsset("tiles1", ".tiles.json", EditorIds.Tiles, () =>
-    {
-        if (_tileFormatBox?.SelectedItem is not TileEditorFormat format || DatasetTiles.Items(_art.Dataset).Length != 0) return "";
-        var map = OpenMapPath is null ? _tileMap.ToJson() : _heldTilesMap;
-        var blank = _tileSet.ToJson() == new TileSet(_tileSet.TileWidth, _tileSet.TileHeight, _tileSet.ColorCount, _tileSet.Count).ToJson() &&
-            (OpenMapPath is not null || map == new TileMap(_tileMap.Columns, _tileMap.Rows).ToJson());
-        return blank ? "" : System.Text.Json.JsonSerializer.Serialize(new { Format = format.Name, Tiles = _tileSet.ToJson(), Map = map });
-    });
+        _art.NewTilesText((_tileFormatBox?.SelectedItem as TileEditorFormat)?.Name, OpenMapPath is not null));
 
     private bool TryGetTilePath(string extension, out string path)
     {
@@ -237,8 +227,7 @@ public partial class MainWindow
     {
         if (TryGetTilePath(".tiles.json", out var path))
         {
-            var document = System.Text.Json.JsonSerializer.Serialize(new { Format = CurrentTileFormat.Name, Tiles = _tileSet.ToJson(), Map = _tileMap.ToJson() });
-            File.WriteAllText(path, document);
+            File.WriteAllText(path, _art.ShownTilesText(CurrentTileFormat.Name));
             _tileStatus!.Text = "Saved " + Path.GetFileName(path);
             RefreshProjectTree();
         }
@@ -272,15 +261,11 @@ public partial class MainWindow
             if (path.EndsWith(".tiles.json", StringComparison.OrdinalIgnoreCase))
                 _tileNameBox!.Text = Path.GetFileName(path)[..^".tiles.json".Length];
             _tileFormatBox.SelectedItem = format;
-            _legacyTileSet = tiles;
-            // Without tile art in the sprite set, this file is the art: its map can be painted.
-            _editingLegacyTiles = !_readingWorkspace || DatasetTiles.Items(_art.Dataset).Length == 0;
             DetachWorkspaceAsset(TileMapAsset);
-            _tileSet = tiles;
-            _tileMap = map;
+            // Without tile art in the sprite set, this file is the art: its map can be painted.
+            _art.LoadLegacyTiles(tiles, map, edit: !_readingWorkspace || DatasetTiles.Items(_art.Dataset).Length == 0);
             BindTileModel();
-            TrackWorkspaceAsset(path, EditorIds.Tiles, () => System.Text.Json.JsonSerializer.Serialize(
-                new { Format = format.Name, Tiles = (_legacyTileSet ?? tiles).ToJson(), Map = OpenMapPath is null ? _tileMap.ToJson() : _heldTilesMap }));
+            TrackWorkspaceAsset(path, EditorIds.Tiles, () => _art.LegacyTilesText(format.Name, tiles, OpenMapPath is not null));
             _tileStatus!.Text = "Loaded " + Path.GetFileName(path);
         }
         catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or FormatException or KeyNotFoundException or InvalidOperationException or ArgumentException or OverflowException)
@@ -305,24 +290,24 @@ public partial class MainWindow
             var export = (RetroPlatformCatalog.FindBuiltIn(CurrentTileFormat.PlatformId) as SourceRetroPlatform)?.ExportTileArt;
             var megaDrive = CurrentTileFormat.PlatformId == "megadrive";
             var characters = msx || export is not null || megaDrive ? [] : format == ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat
-                ? Enumerable.Range(0, _tileSet.Count).SelectMany(i => AssetExporters.ToChunky(_tileSet[i])).ToArray()
-                : format.StartsWith("C64", StringComparison.Ordinal) ? TileExporters.ToCommodore64Charset(_tileSet)
-                : format.StartsWith("Apple", StringComparison.Ordinal) ? TileExporters.ToAppleHiResShapes(_tileSet)
-                : TileExporters.ToAmigaInterleavedTiles(_tileSet, 2);
+                ? Enumerable.Range(0, _art.Tiles.Count).SelectMany(i => AssetExporters.ToChunky(_art.Tiles[i])).ToArray()
+                : format.StartsWith("C64", StringComparison.Ordinal) ? TileExporters.ToCommodore64Charset(_art.Tiles)
+                : format.StartsWith("Apple", StringComparison.Ordinal) ? TileExporters.ToAppleHiResShapes(_art.Tiles)
+                : TileExporters.ToAmigaInterleavedTiles(_art.Tiles, 2);
             var text = new StringBuilder();
-            text.AppendLine($"/* {format}: {_tileSet.Count} tiles, map {_tileMap.Columns}x{_tileMap.Rows} (generated by the Tiles editor) */");
-            text.AppendLine($"#define {name.ToUpperInvariant()}_TILES {_tileSet.Count}");
-            text.AppendLine($"#define {name.ToUpperInvariant()}_COLUMNS {_tileMap.Columns}");
-            text.AppendLine($"#define {name.ToUpperInvariant()}_ROWS {_tileMap.Rows}");
+            text.AppendLine($"/* {format}: {_art.Tiles.Count} tiles, map {_art.Map.Columns}x{_art.Map.Rows} (generated by the Tiles editor) */");
+            text.AppendLine($"#define {name.ToUpperInvariant()}_TILES {_art.Tiles.Count}");
+            text.AppendLine($"#define {name.ToUpperInvariant()}_COLUMNS {_art.Map.Columns}");
+            text.AppendLine($"#define {name.ToUpperInvariant()}_ROWS {_art.Map.Rows}");
             text.Append(megaDrive
-                ? MegaDriveArtExporter.TilesC(name, [.. Enumerable.Range(0, _tileSet.Count).Select(i => _tileSet[i])])
+                ? MegaDriveArtExporter.TilesC(name, [.. Enumerable.Range(0, _art.Tiles.Count).Select(i => _art.Tiles[i])])
                 : export is not null
-                ? export(name, [.. Enumerable.Range(0, _tileSet.Count).Select(i => _tileSet[i])])
+                ? export(name, [.. Enumerable.Range(0, _art.Tiles.Count).Select(i => _art.Tiles[i])])
                 : msx
-                ? MsxSpriteExporters.TilesC(name, [.. Enumerable.Range(0, _tileSet.Count).Select(i => _tileSet[i])], format.StartsWith("MSX2", StringComparison.Ordinal))
+                ? MsxSpriteExporters.TilesC(name, [.. Enumerable.Range(0, _art.Tiles.Count).Select(i => _art.Tiles[i])], format.StartsWith("MSX2", StringComparison.Ordinal))
                 : AssetExporters.ToCArray(name + "_chars", characters, 8));
-            text.Append(AssetExporters.ToCArray(name + "_map", TileExporters.ToScreenBytes(_tileMap), _tileMap.Columns));
-            text.Append(AssetExporters.ToCArray(name + "_map_columns", TileExporters.ToColumnMajorBytes(_tileMap), _tileMap.Rows));
+            text.Append(AssetExporters.ToCArray(name + "_map", TileExporters.ToScreenBytes(_art.Map), _art.Map.Columns));
+            text.Append(AssetExporters.ToCArray(name + "_map_columns", TileExporters.ToColumnMajorBytes(_art.Map), _art.Map.Rows));
             File.WriteAllText(path, text.ToString());
             _tileStatus!.Text = "Exported " + Path.GetFileName(path);
             RefreshProjectTree();
@@ -373,7 +358,7 @@ public partial class MainWindow
                     }
 
                     var before = RenderTileMapPixel(_tileMapView);
-                    _tileSet[0].Set(0, 0, (byte)(_tileSet[0].Get(0, 0) == 1 ? 0 : 1));
+                    _art.Tiles[0].Set(0, 0, (byte)(_art.Tiles[0].Get(0, 0) == 1 ? 0 : 1));
                     RefreshTileViews();
                     if (RenderTileMapPixel(_tileMapView) == before)
                     {
@@ -386,11 +371,11 @@ public partial class MainWindow
                     File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(new
                     {
                         Format = CurrentTileFormat.Name,
-                        Tiles = _tileSet.ToJson(),
+                        Tiles = _art.Tiles.ToJson(),
                         Map = map.ToJson(),
                     }));
                     LoadTiles(path);
-                    if (_tileMap.Columns != 3 || _tileMap.Get(2, 1) != 1)
+                    if (_art.Map.Columns != 3 || _art.Map.Get(2, 1) != 1)
                     {
                         return $"{id}: loading the saved tile map failed.";
                     }

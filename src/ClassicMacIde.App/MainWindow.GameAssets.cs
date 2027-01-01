@@ -53,7 +53,7 @@ public sealed partial class MainWindow : IEditorHost
     bool IEditorHost.ShowWindow(string paneId) => ShowIdeWindow(paneId);
     IReadOnlyList<ClassicMacRgbColor> IEditorHost.PaletteColors => _paletteColors;
     string? IEditorHost.Prompt(string title, string label, string value) => PromptForText(title, label, value);
-    TileSet IEditorHost.Tiles => _tileSet;
+    TileSet IEditorHost.Tiles => _art.Tiles;
     Window IEditorHost.Window => this;
     string? IEditorHost.HardwareId => AssetHardwareId;
     void IEditorHost.RegisterTool(string id, FrameworkElement pane) => RegisterAssetPane(id, pane);

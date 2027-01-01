@@ -63,12 +63,9 @@ public partial class MainWindow
         }
 
         var map = TileMap.FromJson(ReadWorkspaceAsset(path, TileMapAsset));
-        var last = map.MaxTile();
-        while (_tileSet.Count <= last) _tileSet.Add();
-        if (OpenMapPath is null) _heldTilesMap = _tileMap.ToJson();
-        _tileMap = map;
+        _art.ShowMap(map, OpenMapPath is not null);
         BindTileModel();
-        TrackWorkspaceAsset(path, TileMapAsset, () => _tileMap.ToJson());
+        TrackWorkspaceAsset(path, TileMapAsset, () => _art.Map.ToJson());
         if (ShowIdeWindow(EditorIds.Tiles)) _tileStatus!.Text = $"Loaded {Path.GetFileName(path)}.";
     }
 }
