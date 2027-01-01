@@ -11,20 +11,8 @@ namespace ClassicMacIde.App;
 
 public partial class MainWindow
 {
-    private sealed class OpenLevelFile(string? path, LevelDocument document, string? saved)
-    {
-        public string? Path = path;
-        public LevelDocument Document = document;
-        public string? Saved = saved;
-        public Stack<string> Undo { get; } = new();
-        public Stack<string> Redo { get; } = new();
-        public override string ToString() => Document.Name;
-    }
-
     private enum LevelTool { Pencil, Line, Rectangle, FilledRectangle, Fill, Select, Move, Stamp, Eyedropper }
 
-    private readonly List<OpenLevelFile> _levelFiles = [];
-    private readonly List<string> _deletedLevels = [];
     private OpenLevelFile _activeLevel = new(null, LevelDocument.Sample(), null);
     private TabItem? _levelTab;
     private LevelCanvas? _levelCanvas;
@@ -251,21 +239,21 @@ public partial class MainWindow
 
     private void ListLevels(OpenLevelFile selected)
     {
-        _levelList!.ItemsSource = _levelFiles.ToArray();
-        _levelList.SelectedItem = _levelFiles.Contains(selected) ? selected : null;
+        _levelList!.ItemsSource = _art.Levels.Files.ToArray();
+        _levelList.SelectedItem = _art.Levels.Files.Contains(selected) ? selected : null;
         BindLevel(selected);
     }
 
     private void OpenLevel(string path)
     {
-        var item = _levelFiles.FirstOrDefault(item => string.Equals(item.Path, path, StringComparison.OrdinalIgnoreCase));
+        var item = _art.Levels.Files.FirstOrDefault(item => string.Equals(item.Path, path, StringComparison.OrdinalIgnoreCase));
         if (item is null)
         {
             var doc = LevelDocument.Load(path);
             var errors = doc.Validate(checkReachability: false);
             if (errors.Count != 0) throw new InvalidDataException(string.Join(" ", errors));
             item = new(path, doc, doc.ToJson());
-            _levelFiles.Add(item);
+            _art.Levels.Add(item);
         }
         ListLevels(item);
         ShowIdeWindow(EditorIds.Level);
@@ -277,10 +265,10 @@ public partial class MainWindow
         var stem = duplicate ? Level.Name + "_copy" : "level";
         var id = 1;
         doc.Name = stem;
-        while (_levelFiles.Any(item => string.Equals(item.Document.Name, doc.Name, StringComparison.OrdinalIgnoreCase)))
+        while (_art.Levels.Files.Any(item => string.Equals(item.Document.Name, doc.Name, StringComparison.OrdinalIgnoreCase)))
             doc.Name = stem + "_" + ++id;
         doc.ArrayName = doc.Name + "_rows";
-        doc.Order = _levelFiles.Count;
+        doc.Order = _art.Levels.Files.Count;
         if (!duplicate && _matrixTiles.Length > 0)
         {
             doc.TileSet = Path.GetFileName(_art.LoadedSpritesPath) ?? "";
@@ -289,33 +277,28 @@ public partial class MainWindow
             doc.Encoding = LevelEncoding.Bytes;
         }
         var entry = new OpenLevelFile(null, doc, null);
-        _levelFiles.Add(entry);
+        _art.Levels.Add(entry);
         ListLevels(entry);
         RefreshWorkspaceDirty();
     }
 
     private void DeleteLevel()
     {
-        if (!_levelFiles.Contains(_activeLevel) || IsPilot(Level)) return;
+        if (!_art.Levels.Files.Contains(_activeLevel) || IsPilot(Level)) return;
         if (MessageBox.Show(this, $"Remove {Level.Name} on the next workspace save?", "Delete level",
             MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         if (_activeLevel.Path is { } path)
         {
             if (!IsWorkspaceFile(path)) { _levelStatus!.Text = "Remove the file from its own workspace."; return; }
-            _deletedLevels.Add(path);
         }
-        _levelFiles.Remove(_activeLevel);
-        ListLevels(_levelFiles.FirstOrDefault() ?? new(null, LevelDocument.Sample(), null));
+        _art.Levels.Remove(_activeLevel);
+        ListLevels(_art.Levels.Files.FirstOrDefault() ?? new(null, LevelDocument.Sample(), null));
         RefreshWorkspaceDirty();
     }
 
     private void MoveLevel(int direction)
     {
-        var from = _levelFiles.IndexOf(_activeLevel);
-        var to = from + direction;
-        if (from < 0 || to < 0 || to >= _levelFiles.Count) return;
-        (_levelFiles[from], _levelFiles[to]) = (_levelFiles[to], _levelFiles[from]);
-        for (var i = 0; i < _levelFiles.Count; i++) _levelFiles[i].Document.Order = i;
+        if (!_art.Levels.Move(_activeLevel, direction)) return;
         ListLevels(_activeLevel);
         RefreshWorkspaceDirty();
     }
@@ -353,7 +336,7 @@ public partial class MainWindow
             var levelName = name.Text.Trim();
             var arrayName = array.Text.Trim();
             if (GameAssetName(levelName, "") == "" || GameAssetName(arrayName, "") == "" ||
-                _levelFiles.Any(item => item != _activeLevel && string.Equals(item.Document.Name, levelName, StringComparison.OrdinalIgnoreCase)))
+                _art.Levels.Files.Any(item => item != _activeLevel && string.Equals(item.Document.Name, levelName, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidDataException("Use unique level and C identifier names.");
             if (!int.TryParse(width.Text, out var w) || !int.TryParse(height.Text, out var h) || !LevelDocument.FitsDimensions(w, h))
                 throw new InvalidDataException("The level dimensions are out of range.");
@@ -489,11 +472,11 @@ public partial class MainWindow
             if (!TileDialog("Import C map", body)) return;
             var doc = LevelExporters.Import(source, ((LevelArray)choice.SelectedItem).Name,
                 int.TryParse(width.Text, out var w) ? w : null);
-            if (_levelFiles.Any(item => string.Equals(item.Document.Name, doc.Name, StringComparison.OrdinalIgnoreCase)))
+            if (_art.Levels.Files.Any(item => string.Equals(item.Document.Name, doc.Name, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidDataException("A level with this name is already open.");
-            doc.Order = _levelFiles.Count;
+            doc.Order = _art.Levels.Files.Count;
             var entry = new OpenLevelFile(null, doc, null);
-            _levelFiles.Add(entry);
+            _art.Levels.Add(entry);
             ListLevels(entry);
             RefreshWorkspaceDirty();
         });

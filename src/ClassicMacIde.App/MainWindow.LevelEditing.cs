@@ -328,13 +328,10 @@ public partial class MainWindow
 
     private void CommitLevelEdit(string before)
     {
-        if (before == Level.ToJson()) return;
-        _activeLevel.Undo.Push(before);
-        _activeLevel.Redo.Clear();
-        if (!_levelFiles.Contains(_activeLevel))
+        if (!_art.Levels.Commit(_activeLevel, before, out var joined)) return;
+        if (joined)
         {
-            _levelFiles.Add(_activeLevel);
-            _levelList!.ItemsSource = _levelFiles.ToArray();
+            _levelList!.ItemsSource = _art.Levels.Files.ToArray();
             _levelList.SelectedItem = _activeLevel;
         }
         _levelObjects!.ItemsSource = Level.Objects.ToArray();
@@ -345,11 +342,7 @@ public partial class MainWindow
 
     private void LevelHistory(bool redo)
     {
-        var from = redo ? _activeLevel.Redo : _activeLevel.Undo;
-        var to = redo ? _activeLevel.Undo : _activeLevel.Redo;
-        if (from.Count == 0) return;
-        to.Push(Level.ToJson());
-        _activeLevel.Document = LevelDocument.FromJson(from.Pop());
+        if (!LevelWorkspace.Step(_activeLevel, redo)) return;
         LevelView.Selection = null;
         _levelObjects!.ItemsSource = Level.Objects.ToArray();
         RefreshLevelArt();
@@ -357,58 +350,13 @@ public partial class MainWindow
         RefreshWorkspaceDirty();
     }
 
-    private IEnumerable<OpenLevelFile> LevelsUsingArt() => _levelFiles.Where(item =>
-        string.IsNullOrEmpty(item.Document.TileSet) ||
-        string.Equals(item.Document.TileSet, Path.GetFileName(_art.LoadedSpritesPath), StringComparison.OrdinalIgnoreCase));
+    partial void AddLevelTileUsage(int index, ref int count) => count += _art.Levels.CountTileUsage(_art.LoadedSpritesPath, index);
 
-    partial void AddLevelTileUsage(int index, ref int count)
+    partial void RemapLevelTiles(int[] map) => _art.Levels.RemapArt(_art.LoadedSpritesPath, map);
+
+    private void LoadWorkspaceLevels(IEnumerable<string> paths, List<string> errors)
     {
-        foreach (var item in LevelsUsingArt())
-        {
-            var level = item.Document;
-            count += level.Cells.Count(id => level.Tiles[id].Art == index);
-            count += level.Foreground.Count(id => id < level.Tiles.Count && id != 255 && level.Tiles[id].Art == index);
-        }
-    }
-
-    partial void CaptureLevelArtState(ref object? snapshot) =>
-        snapshot = LevelsUsingArt().ToDictionary(item => item, item => item.Document.Tiles.Select(tile => tile.Art).ToArray());
-
-    partial void RestoreLevelArtState(object? snapshot)
-    {
-        if (snapshot is not Dictionary<OpenLevelFile, int[]> art) return;
-        foreach (var (item, indexes) in art)
-            for (var i = 0; i < Math.Min(item.Document.Tiles.Count, indexes.Length); i++)
-                item.Document.Tiles[i] = item.Document.Tiles[i] with { Art = indexes[i] };
-    }
-
-    partial void RemapLevelTiles(int[] map)
-    {
-        foreach (var item in LevelsUsingArt())
-        {
-            item.Document.RemapArt(map);
-            // History stores complete documents. Apply the same remapping to earlier tile references.
-            RemapHistory(item.Undo);
-            RemapHistory(item.Redo);
-        }
-
-        void RemapHistory(Stack<string> history)
-        {
-            var entries = history.Reverse().Select(json =>
-            {
-                var doc = LevelDocument.FromJson(json);
-                doc.RemapArt(map);
-                return doc.ToJson();
-            }).ToArray();
-            history.Clear();
-            foreach (var entry in entries) history.Push(entry);
-        }
-    }
-
-    partial void LoadWorkspaceLevels(IEnumerable<string> paths, List<string> errors)
-    {
-        _levelFiles.Clear();
-        _deletedLevels.Clear();
+        _art.Levels.Clear();
         foreach (var path in paths.Where(p => p.EndsWith(LevelDocument.FileExtension, StringComparison.OrdinalIgnoreCase)))
         {
             try
@@ -416,52 +364,17 @@ public partial class MainWindow
                 var doc = LevelDocument.Load(path);
                 var faults = doc.Validate(checkReachability: false);
                 if (faults.Count != 0) throw new InvalidDataException(string.Join(" ", faults));
-                _levelFiles.Add(new(path, doc, doc.ToJson()));
+                _art.Levels.Add(new(path, doc, doc.ToJson()));
             }
             catch (Exception error) when (AssetFileError(error)) { errors.Add($"{Path.GetFileName(path)}: {error.Message}"); }
         }
-        _levelFiles.Sort((left, right) => left.Document.Order.CompareTo(right.Document.Order));
-        if (_levelTab is not null) ListLevels(_levelFiles.FirstOrDefault() ?? new(null, LevelDocument.Sample(), null));
+        _art.Levels.SortByOrder();
+        if (_levelTab is not null) ListLevels(_art.Levels.Files.FirstOrDefault() ?? new(null, LevelDocument.Sample(), null));
     }
 
     private string? LevelPath(OpenLevelFile item)
     {
         if (item.Path is { } path && IsWorkspaceFile(path)) return path;
         return AssetsDirectory is { } assets ? Path.Combine(assets, "levels", item.Document.Name + LevelDocument.FileExtension) : null;
-    }
-
-    partial void CollectLevelWrites(Dictionary<string, string> writes)
-    {
-        foreach (var item in _levelFiles)
-        {
-            var json = item.Document.ToJson();
-            if (item.Saved != json && LevelPath(item) is { } path) writes[path] = json;
-        }
-    }
-
-    partial void MarkWorkspaceLevelsSaved()
-    {
-        foreach (var item in _levelFiles)
-        {
-            item.Path = LevelPath(item);
-            item.Saved = item.Document.ToJson();
-        }
-        _deletedLevels.Clear();
-    }
-
-    partial void ExportWorkspaceHeaders(string project, IEnumerable<string> modified)
-    {
-        if (modified.Any(path => DosTrackerProject.IsFontAsset(project, path)))
-        {
-            DosTrackerProject.Refresh(project, ProjectSourceFolder, _platform.Id);
-        }
-
-        MarsProjectAssets.RefreshSaved(project, ProjectSourceFolder, modified);
-        LevelProjectAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
-        ClassicMacIde.Core.Platforms.Source.SplitScreenProject.Refresh(project, ProjectSourceFolder);
-        // Atari 8-bit, Spectrum and VIC-20: art, tables, rules, map, sound and track; art outside the machine's limits is reported.
-        ClassicMacIde.Core.Platforms.Source.ClassicGameAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
-        ClassicMacIde.Core.Platforms.Source.ClassicGameAssets.RefreshSaved(project, ProjectSourceFolder, _platform.Id, modified);
-        ClassicMacIde.Core.Platforms.Source.PlainDataHeaders.Refresh(project, ProjectSourceFolder, modified);
     }
 }

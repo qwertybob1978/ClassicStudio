@@ -35,6 +35,9 @@ public sealed class ArtDocument
 
     public TileMap Map { get; private set; } = new(40, 25);
 
+    /// <summary>The workspace's levels, which take their tile art from the datasets. Reading levels replaces them.</summary>
+    public LevelWorkspace Levels { get; } = new();
+
     /// <summary>Forgets the artwork, before another workspace is read.</summary>
     public void Reset()
     {

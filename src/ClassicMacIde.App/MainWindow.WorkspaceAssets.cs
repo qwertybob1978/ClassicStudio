@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Sound;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Source;
@@ -26,9 +27,9 @@ public partial class MainWindow
     internal string? AssetTextForSmoke(string path) =>
         _workspaceAssets.TryGetValue(path, out var asset) ? asset.Read()
         : _art.Datasets.TryGetValue(path, out var sprites) ? sprites.ToJson()
-        : _levelFiles.FirstOrDefault(level => string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase))?.Document.ToJson();
+        : _art.Levels.Files.FirstOrDefault(level => string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase))?.Document.ToJson();
 
-    private sealed record ArtState(string Dataset, string Map, string? MapPath, string? LegacyTiles, object? Levels);
+    private sealed record ArtState(string Dataset, string Map, string? MapPath, string? LegacyTiles, Dictionary<OpenLevelFile, int[]> Levels);
     private sealed record WorkspaceAsset(string Editor, string Saved, Func<string> Read);
     private readonly ArtDocument _art = new();
     private readonly Dictionary<string, WorkspaceAsset> _workspaceAssets = new(StringComparer.OrdinalIgnoreCase);
@@ -44,17 +45,10 @@ public partial class MainWindow
 
     private string? OpenMapPath => _activeAsset.GetValueOrDefault(TileMapAsset);
 
-    partial void CaptureLevelArtState(ref object? snapshot);
-    partial void RestoreLevelArtState(object? snapshot);
-    partial void LoadWorkspaceLevels(IEnumerable<string> paths, List<string> errors);
-    partial void CollectLevelWrites(Dictionary<string, string> writes);
-    partial void MarkWorkspaceLevelsSaved();
-
     private ArtState CaptureArt()
     {
-        object? snapshot = null;
-        CaptureLevelArtState(ref snapshot);
-        return new(_art.Dataset.ToJson(), _art.Map.ToJson(), OpenMapPath, _art.LegacyTiles?.ToJson(), snapshot);
+        return new(_art.Dataset.ToJson(), _art.Map.ToJson(), OpenMapPath, _art.LegacyTiles?.ToJson(),
+            _art.Levels.CaptureArt(_art.LoadedSpritesPath));
     }
 
     private void RecordArt()
@@ -84,7 +78,7 @@ public partial class MainWindow
         if (string.Equals(state.MapPath, OpenMapPath, StringComparison.OrdinalIgnoreCase)) _art.ReplaceMap(TileMap.FromJson(state.Map));
         _art.ReplaceLegacyTiles(state.LegacyTiles is { } legacy ? TileSet.FromJson(legacy) : null);
         _editingSprite = null;
-        RestoreLevelArtState(state.Levels);
+        LevelWorkspace.RestoreArt(state.Levels);
         RefreshArtEditors();
     }
 
@@ -265,13 +259,17 @@ public partial class MainWindow
         {
             writes[path] = contents;
         }
-        CollectLevelWrites(writes);
+        foreach (var (path, contents) in _art.Levels.Changes(LevelPath))
+        {
+            writes[path] = contents;
+        }
+
         return writes;
     }
 
     private bool HasWorkspaceChanges()
     {
-        try { return _deletedLevels.Count != 0 || WorkspaceWrites().Count != 0; }
+        try { return _art.Levels.PendingDeletes.Count != 0 || WorkspaceWrites().Count != 0; }
         catch (Exception error) when (AssetFileError(error)) { return true; }
     }
 
@@ -319,7 +317,7 @@ public partial class MainWindow
             WorkspaceTabs.SetDirty(EditorIds.Palette, art);
             WorkspaceTabs.SetDirty(EditorIds.Tiles, art || writes.Keys.Any(path => path.EndsWith(".tiles.json", StringComparison.OrdinalIgnoreCase) ||
                 path.EndsWith(".cmmap", StringComparison.OrdinalIgnoreCase)));
-            WorkspaceTabs.SetDirty(EditorIds.Level, _deletedLevels.Count != 0 || writes.Keys.Any(path => path.EndsWith(".cmlevel", StringComparison.OrdinalIgnoreCase)));
+            WorkspaceTabs.SetDirty(EditorIds.Level, _art.Levels.PendingDeletes.Count != 0 || writes.Keys.Any(path => path.EndsWith(".cmlevel", StringComparison.OrdinalIgnoreCase)));
             foreach (var group in _workspaceAssets.GroupBy(asset => asset.Value.Editor))
                 if (group.Key is not (EditorIds.Tiles or TileMapAsset)) WorkspaceTabs.SetDirty(group.Key, group.Any(asset => writes.ContainsKey(asset.Key)));
         }
@@ -337,9 +335,9 @@ public partial class MainWindow
             return null;
         }
 
-        var assetsChanged = writes.Count != 0 || _deletedLevels.Count != 0;
+        var assetsChanged = writes.Count != 0 || _art.Levels.PendingDeletes.Count != 0;
         foreach (var (path, contents) in writes) GameWorkspace.WriteAsset(path, contents);
-        foreach (var path in _deletedLevels) File.Delete(path);
+        foreach (var path in _art.Levels.PendingDeletes) File.Delete(path);
         string? warning = null;
         try
         {
@@ -352,7 +350,7 @@ public partial class MainWindow
             {
                 WorkshopGameAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
                 RidgefallProject.Refresh(project, ProjectSourceFolder);
-                ExportWorkspaceHeaders(project, writes.Keys.Concat(_deletedLevels));
+                ExportWorkspaceHeaders(project, writes.Keys.Concat(_art.Levels.PendingDeletes));
             }
         }
         catch (Exception error) when (AssetFileError(error))
@@ -369,14 +367,28 @@ public partial class MainWindow
             if (_workspaceAssets.TryGetValue(path, out var asset)) _workspaceAssets[path] = asset with { Saved = contents };
             if (path.EndsWith(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase)) _art.MarkSaved(path, contents);
         }
-        MarkWorkspaceLevelsSaved();
+        _art.Levels.MarkSaved(LevelPath);
         RefreshWorkspaceDirty();
         RefreshProjectTree();
         if (warning is not null) StatusText.Text = warning;
         return warning;
     }
 
-    partial void ExportWorkspaceHeaders(string project, IEnumerable<string> modified);
+    private void ExportWorkspaceHeaders(string project, IEnumerable<string> modified)
+    {
+        if (modified.Any(path => DosTrackerProject.IsFontAsset(project, path)))
+        {
+            DosTrackerProject.Refresh(project, ProjectSourceFolder, _platform.Id);
+        }
+
+        MarsProjectAssets.RefreshSaved(project, ProjectSourceFolder, modified);
+        LevelProjectAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
+        ClassicMacIde.Core.Platforms.Source.SplitScreenProject.Refresh(project, ProjectSourceFolder);
+        // Atari 8-bit, Spectrum and VIC-20: art, tables, rules, map, sound and track; art outside the machine's limits is reported.
+        ClassicMacIde.Core.Platforms.Source.ClassicGameAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
+        ClassicMacIde.Core.Platforms.Source.ClassicGameAssets.RefreshSaved(project, ProjectSourceFolder, _platform.Id, modified);
+        ClassicMacIde.Core.Platforms.Source.PlainDataHeaders.Refresh(project, ProjectSourceFolder, modified);
+    }
 
     private void WriteAssetRecovery()
     {
