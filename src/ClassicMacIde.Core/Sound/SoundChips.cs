@@ -92,7 +92,6 @@ public static class SoundChips
         "zx-spectrum" => ["ay8910"],
         "dos-x86" or "dos-desktop" => ["pcspeaker", "opl2", "opl3", "sbpcm", "gus", "midi", "saa1099", "sn76496", "ay8910", "sid6581", "lptdac"],
         "mac" => ["macsnd"],
-        "archimedes" => ["vidc"],
         "msx" => ["msxpsg"],
         _ => [],
     };

@@ -371,6 +371,10 @@ The Atari ST/STE module supplies its mono and colour game rules, GEM/TOS starter
 exports and ST/MSA media. Its GCC adapter receives the MinGW runtime and sysroot, compiler flags,
 and the timestamps of cached LVGL objects.
 
+The Archimedes has its platform module in `AcornComputers`, shared with the Risc PC/A7000. It supplies the Wimp desktop and
+LVGL runtime, editors, palette, sound, BASIC target, examples, the ADFS disc and the GCCSDK build through the prepared
+adapter, which packages the linked program into the application folder and a bootable disc after the build.
+
 ### Add a platform module
 
 Use [Game Boy](../src/ClassicMacIde.Core/Platforms/Source/GameBoy.cs) for a platform with its own project sources

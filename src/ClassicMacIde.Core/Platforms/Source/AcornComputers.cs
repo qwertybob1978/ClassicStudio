@@ -1,5 +1,7 @@
-﻿using ClassicMacIde.Core.Platforms.Toolchains;
+﻿using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
+using ClassicMacIde.Core.Sound;
 
 using ClassicMacIde.Core.Generation;
 
@@ -93,7 +95,7 @@ public static class AcornComputers
         new(id, name, cpu, ram, video, new GraphicsProfile(320, 256, 8, PaletteModel.Fixed), CanBuildAndRun: true,
             Notes: "Games use a 320 x 256 screen in 256 colours; desktop applications are Wimp tasks.");
 
-    private static SourceRetroPlatform Create(
+    private static Module Create(
         string id, string name, string description, RetroPlatformVersion version, MacArchitecture architecture)
     {
         var meta = new DescribedRetroPlatform(id, name, description, [version], [
@@ -112,7 +114,103 @@ public static class AcornComputers
             DisplayColorMode.Color, hardware.Graphics.ColorDepthBits, TargetVerificationState.Candidate,
             graphicsBackendId: "text", isFullScreen: true)
         { PlatformId = id }).ToArray();
-        return new SourceRetroPlatform(meta, profiles, MainSource);
+        return new Module(meta, profiles);
+    }
+
+    private static ModuleBuildResult Plan(SourceBuildPlan.BuildRequest request, SourceBuildPlan.BuildActions actions)
+    {
+        var root = request.RepositoryRoot;
+        var prefix = AcornToolchain.Locate(request.Environment)?.Prefix;
+        var usesLvgl = prefix is not null && AmigaGccToolchain.UsesLvgl(request.Sources);
+        var lvgl = usesLvgl && Directory.Exists(Path.Combine(LvglForms.LvglDirectory(root), "src"))
+            ? new AcornLvglInputs(LvglForms.LvglSources(root), LvglForms.DriverSources(request.PlatformId, request.Sources, root))
+            : null;
+        var (commands, disc, package) = AcornBuildAdapter.Plan(prefix, request.PlatformId, request.ProfileId, request.Name,
+            request.ProjectDirectory, root, request.Sources, request.Graphics,
+            File.Exists(Path.Combine(request.SourceDirectory, "cms_main.h")), usesLvgl, lvgl);
+        commands.AddTo(actions);
+        if (package is not null)
+        {
+            var music = RiscOsWimpApps.IsMusicProject(request.SourceDirectory);
+            actions.Post.Add(() => AcornPackage.Write(package.LinkOutputPath, request.BuildDirectory, disc, package.ProgramName,
+                package.Desktop, DateTime.Now, package.SlotKb, music ? RiscOsWimpApps.SongFiles(request.ProjectDirectory) : null));
+        }
+
+        return new(commands.ProgramPath, disc);
+    }
+
+    /// <summary>The word processor of the CP/M edition (ANSI sequences) in the console window of the desktop.</summary>
+    private static void AddWordProcessor(Dictionary<string, string> files, string profileId)
+    {
+        files["main.c"] = "#include \"riscos_console.h\"\n#undef main\n#define main wp_program\n" + WordProcessorTemplate.Read("wp_cpm_main.c") +
+            "\n#undef main\n#define main cms_main\nint main(void)\n{\n    riscos_console_open(\"Word Processor\");\n" +
+            "    wp_program();\n    riscos_console_close();\n    return 0;\n}\n";
+        files["wp_config.h"] = WordProcessorTemplate.Config("#define WP_CAPACITY 30000");
+        foreach (var (name, content) in RuntimeFiles(console: true))
+        {
+            files[name] = content;
+        }
+    }
+
+    private sealed class Module(DescribedRetroPlatform meta, IReadOnlyList<TargetProfile> profiles)
+        : SourceRetroPlatform(meta, profiles, MainSource)
+    {
+        internal override SourceModuleBuild ModuleBuild { get; } = new(Plan);
+        internal override string GraphicsBackendFile => "retro_gfx_riscos.c";
+        internal override string TextBackendFile => "retro_game_riscos.c";
+        internal override bool HasPlainSourceProjects => true;
+        internal override bool HasWideInt => true;
+        internal override bool SupportsCpp => true;
+        internal override int? StaticAssetBudget => 128 * 1024;
+        internal override PlatformEditorSet EditorSet { get; } = new(Sprites: true, Tiles: true, Flow: true);
+        internal override SourceAssetOptions AssetOptions { get; } = new(Meshes: true)
+        {
+            WideLevelPointers = true,
+            PalTicks = true,
+        };
+
+        internal override string DefaultPaletteModeId => "vidc";
+
+        public override PlatformSoundProfile SoundProfile { get; } = new("Acorn RISC OS", ["vidc"], "vidc", true)
+        {
+            ExportFormats = [nameof(SoundExportFormat.GameSound)],
+        };
+
+        internal override SourceDesktop Desktop => AcornComputers.Desktop;
+
+        protected override void AddEditionRuntime(Dictionary<string, string> files, string templateId, TargetProfile profile)
+        {
+            if (PortableGameTemplate.IsGame(templateId))
+            {
+                return;
+            }
+
+            foreach (var (fileName, content) in RuntimeFiles(wimp: templateId == HelloWindowTemplateId))
+            {
+                files[fileName] = content;
+            }
+        }
+
+        public override string? Screenshot(string templateSlug) => templateSlug switch
+        {
+            "wimp-music" => "apps/riscos-tune-deck.png",
+            "wimp-retrolink" => "apps/riscos-retrolink.png",
+            _ => null,
+        };
+
+        internal override BasicTargetSupport BasicTarget => Id == ArchimedesId
+            ? new("riscos", [ArchimedesId, "riscos"], ["timer"], "Archimedes", null)
+            : new("riscos", [RiscPcId, "riscos"], ["timer"], "Risc PC", null);
+
+        internal override DiskSupport Disk { get; } = new(AcornMediaAdapter.Medium, ".adf",
+            static (_, _, _, data) => data,
+            "Insert the `.adf` disc and press Shift+Break, or open it and double-click the application.");
+
+        internal override ApplicationExamples Examples => new(
+            "A WordStar-style word processor as a RISC OS desktop task: an 80-column window with menu bar, ruler, block commands and find and replace.",
+            Id == ArchimedesId ? A3000 : RiscPc610, RetroMachines.OsborneId, AddWordProcessor,
+            "A working spreadsheet as a RISC OS desktop task: an 80-column window, VisiCalc-style commands, 26 x 100 cells with two decimals.",
+            "ss_term_riscos.c");
     }
 
     /// <summary>The main.c of the two desktop templates (any other id gets the text program).</summary>

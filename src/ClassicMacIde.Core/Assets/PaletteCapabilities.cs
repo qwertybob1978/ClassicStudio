@@ -78,7 +78,6 @@ public sealed record PaletteCapabilities(
         var defaultMode = SourceRetroPlatform.Find(baseId)?.DefaultPaletteModeId ?? (baseId switch
         {
             "c128" => Platforms.Source.C64Machine.PaletteModeId,
-            "archimedes" => "vidc",
             "dos-x86" => "vga",
             "msx" => "msx",
             "mac" => "mac",

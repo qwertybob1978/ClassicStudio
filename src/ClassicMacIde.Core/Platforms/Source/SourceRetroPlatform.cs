@@ -499,7 +499,7 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             {
                 "cpm-z80" => "retro_game_cpm.c",
                 "zx-spectrum" => "retro_game_spectrum.c",
-                AcornComputers.ArchimedesId or AcornComputers.RiscPcId => "retro_game_riscos.c",
+                AcornComputers.RiscPcId => "retro_game_riscos.c",
                 Msx.Id => "retro_game_msx.c",
                 _ => RetroMachines.Find(Id)?.TextBackend,
             };
@@ -544,14 +544,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
         if (HiResEditions.IsHiResRiscOs(profile.Id) && PortableGameTemplate.IsGraphics(templateId))
         {
             HiResEditions.ConvertRiscOsGame(sourceFiles, templateId);
-        }
-
-        if (AcornComputers.Includes(Id) && !PortableGameTemplate.IsGame(templateId))
-        {
-            foreach (var (fileName, content) in AcornComputers.RuntimeFiles(wimp: templateId == AcornComputers.HelloWindowTemplateId))
-            {
-                sourceFiles[fileName] = content;
-            }
         }
 
         foreach (var (fileName, content) in RetroMachines.Runtime(Id))

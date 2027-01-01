@@ -547,7 +547,7 @@ public static class EditorLayouts
         var standalone = Has("ss_config.h") || Has(MacProjectSourceWriter.SpreadsheetBackend) || Has("ss_dos.c") ||
             Has(MacProjectSourceWriter.WordProcessorBackend) || Has("wp_dos_text.c");
         var plainSource = (module?.UsesPortableGameTemplates == true || module?.HasPlainSourceProjects == true ||
-            platformId is "cpm-z80" or "msx" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
+            platformId is "cpm-z80" or "msx" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId)) &&
             (Has("main.c") || Has("main.cpp")) && !Has("form.c") && !Has("petwin_form.c") && !Has("gfxwin_form.c");
         return standalone || plainSource ? ProjectKind.SourceApplication : ProjectKind.Application;
     }

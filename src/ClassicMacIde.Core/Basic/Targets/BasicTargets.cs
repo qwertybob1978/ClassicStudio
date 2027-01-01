@@ -60,8 +60,6 @@ public static class BasicTargets
         ["msx"] = new("msx", ["msx"], [Sound, Timer]),
         ["cpc"] = new("cpc", ["cpc"], [Sound, Timer]),
         ["osborne1"] = new("osborne", ["osborne1", "osborne", "cpm"], [Sound, Files]),
-        ["archimedes"] = new("riscos", ["archimedes", "riscos"], [Timer]),
-        ["riscpc"] = new("riscos", ["riscpc", "riscos"], [Timer]),
     }, target => new(target.Backend, target.Names, target.Capabilities));
 
     private static readonly Dictionary<string, string> UnsupportedPlatforms = new(StringComparer.Ordinal)
@@ -144,8 +142,6 @@ public static class BasicTargets
         ["cpm-z80"] = "CP/M",
         ["zx-spectrum"] = "ZX Spectrum",
         ["msx"] = "MSX",
-        ["archimedes"] = "Archimedes",
-        ["riscpc"] = "Risc PC",
         ["cpc"] = "Amstrad CPC",
         ["osborne1"] = "Osborne 1",
     }, target => target.DisplayName);

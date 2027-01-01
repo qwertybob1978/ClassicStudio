@@ -15,7 +15,6 @@ internal static class GameSoundLibrary
 
     private static string LegacyChipFor(string platformId) => platformId switch
     {
-        "archimedes" => "vidc",
         "dos-x86" => "pcspeaker",
         "mac" => "macsnd",
         "zx-spectrum" => "ay8910",

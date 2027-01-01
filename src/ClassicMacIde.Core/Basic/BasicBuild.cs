@@ -131,9 +131,9 @@ public static class BasicBuild
     {
         var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var platform = SourceRetroPlatform.Registered.FirstOrDefault(module => module.BasicTarget?.Backend == backend && module.Desktop is not null);
-        if (platform is not null || backend == "riscos")
+        if (platform is not null)
         {
-            DesktopEditions.AddLibrary(platform?.Id ?? AcornComputers.ArchimedesId, files);
+            DesktopEditions.AddLibrary(platform.Id, files);
         }
         return files;
     }

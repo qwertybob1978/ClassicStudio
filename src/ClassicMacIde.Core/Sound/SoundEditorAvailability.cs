@@ -26,7 +26,6 @@ public static class SoundEditorAvailability
         "msx" => [SoundExportFormat.Psg, SoundExportFormat.GameSound],
         // MS-DOS Panels: the songs its Tracker and Tune Deck play.
         "dos-x86" or "dos-desktop" => [SoundExportFormat.PcSpeaker, SoundExportFormat.AdLib, SoundExportFormat.OplStream, SoundExportFormat.GameSound],
-        "archimedes" => [SoundExportFormat.GameSound],
         "mac" => [SoundExportFormat.MacSndNotes, SoundExportFormat.MacSndSampled, SoundExportFormat.GameSound],
         _ => [],
     };

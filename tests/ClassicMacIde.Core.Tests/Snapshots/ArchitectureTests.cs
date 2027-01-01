@@ -15,7 +15,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 132;
+    private const int PlatformIdComparisons = 123;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -356,6 +356,21 @@ public class ArchitectureTests
             "src/ClassicMacIde.Core/Platforms/Source/AtariSt.cs",
             "src/ClassicMacIde.Core/Platforms/Toolchains/AtariStBuildAdapter.cs",
         ], static expression => IsPlatformIdDispatch(expression) && IsPlatformId(expression, nameof(AtariSt), AtariSt.Id));
+    }
+
+    [Fact]
+    public void TheArchimedesIdStaysInItsModule() => AssertAcornIdStaysInModule(AcornComputers.ArchimedesId, nameof(AcornComputers.ArchimedesId));
+
+    /// <summary>The two Acorn platforms share a module, their compiler adapters and the platform family table.</summary>
+    private static void AssertAcornIdStaysInModule(string id, string name)
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Source/AcornComputers.cs",
+            "src/ClassicMacIde.Core/Platforms/Toolchains/AcornBuildAdapter.cs",
+            "src/ClassicMacIde.Core/Platforms/Toolchains/AcornToolchain.cs",
+            "src/ClassicMacIde.Core/Profiles/PlatformFamily.cs",
+        ], expression => IsPlatformIdDispatch(expression) && IsPlatformId(expression, nameof(AcornComputers), id, name));
     }
 
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>

@@ -14,8 +14,7 @@ public static class DesktopEditions
 {
     public const string Suffix = "+win";
 
-    internal static SourceDesktop? Find(string? platformId) =>
-        SourceRetroPlatform.Find(platformId)?.Desktop ?? (AcornComputers.Includes(platformId) ? AcornComputers.Desktop : null);
+    internal static SourceDesktop? Find(string? platformId) => SourceRetroPlatform.Find(platformId)?.Desktop;
 
     public static bool Supports(string platformId) => Find(platformId) is not null;
 

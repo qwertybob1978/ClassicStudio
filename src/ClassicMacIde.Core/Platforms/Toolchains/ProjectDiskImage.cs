@@ -59,7 +59,7 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
     public static readonly FloppyMedium SpectrumPlus3 = new("ZX Spectrum +3 180 KB", ".dsk", Plus3Disk.ImageSize, "zx.3dos.ss40", 40, 1,
         RawSize: Plus3Disk.RawSize);
 
-    public static readonly FloppyMedium Acorn = new("Acorn ADFS D 800 KB (bootable)", ".adf", AdfsImage.Size, "acorn.adfs.800", 80);
+    public static readonly FloppyMedium Acorn = AcornMediaAdapter.Medium;
 
     public static readonly FloppyMedium Osborne = new("Osborne 1 single density (92 KB CP/M)", ".imd",
         OsborneDisk.ImageSize(false), "occ1.sd", 40, 1, Drive: FloppyDriveType.FiveAndQuarterDd, RawSize: OsborneDisk.SingleDensitySize);
@@ -78,7 +78,7 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         "trs80" => Trs80,
         "msx" => Msx720,
         "zx-spectrum" => SpectrumPlus3,
-        "archimedes" or "riscpc" => Acorn,
+        "riscpc" => Acorn,
         _ => null,
     };
 
@@ -112,7 +112,7 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
             "cpm-z80" or "msx" or "osborne1" => Path.Combine(output, name + ".com"),
             "zx-spectrum" => Path.Combine(output, name + ".tap"),
             // The build writes the complete disc image with the application and its !Boot.
-            "archimedes" or "riscpc" => Path.Combine(output, name + ".adf"),
+            "riscpc" => Path.Combine(output, name + ".adf"),
             _ => null,
         };
         if (File.Exists(program))

@@ -14,7 +14,7 @@ public static class AnimationEditorAvailability
 
     /// <summary>50 Hz PAL for the Amiga and C64, 60 Hz for the others; both rates are selectable.</summary>
     public static int DefaultHz(string platformId) => SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.PalTicks == true ||
-        PlatformFamily.Base(platformId) is "msx" or "archimedes" ? 50 : 60;
+        PlatformFamily.Base(platformId) is "msx" ? 50 : 60;
 }
 
 /// <summary>

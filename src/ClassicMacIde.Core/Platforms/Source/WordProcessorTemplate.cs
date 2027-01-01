@@ -28,7 +28,7 @@ public static class WordProcessorTemplate
 
     /// <summary>The platforms that have the example.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "cpm-z80", "zx-spectrum", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
+        ["mac", "dos-x86", "cpm-z80", "zx-spectrum", "msx", RetroMachines.OsborneId],
         SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore)),
         id => id);
 
@@ -79,7 +79,6 @@ public static class WordProcessorTemplate
 
     private static string LegacyDescribe(string platformId) => PlatformFamily.Base(platformId) switch
     {
-        "archimedes" => "A WordStar-style word processor as a RISC OS desktop task: an 80-column window with menu bar, ruler, block commands and find and replace.",
         "mac" => "A System 7 word processor: menu bar, toolbar of icon buttons, TextEdit styles, fonts and sizes, scroll bar, " +
                  "Standard File dialogs, find and replace.",
         "dos-x86" => "An LVGL word processor with a toolbar, a page view and a status bar, built with Open Watcom. " +
@@ -143,17 +142,6 @@ public static class WordProcessorTemplate
             case "cpm-z80":
                 files["main.c"] = Read("wp_cpm_main.c");
                 files["wp_config.h"] = Config("#define WP_CAPACITY 10000\r\n/* The Commodore 128 CP/M console is an ADM-31; remove this line for an ANSI/VT100 terminal. */\r\n#define WP_TERM_ADM31");
-                break;
-            case "archimedes":
-                // The terminal program of the CP/M edition (ANSI sequences) in the console window of the desktop.
-                files["main.c"] = "#include \"riscos_console.h\"\n#undef main\n#define main wp_program\n" + Read("wp_cpm_main.c") +
-                    "\n#undef main\n#define main cms_main\nint main(void)\n{\n    riscos_console_open(\"Word Processor\");\n" +
-                    "    wp_program();\n    riscos_console_close();\n    return 0;\n}\n";
-                files["wp_config.h"] = Config("#define WP_CAPACITY 30000");
-                foreach (var (name, content) in AcornComputers.RuntimeFiles(console: true))
-                {
-                    files[name] = content;
-                }
                 break;
             case Msx.Id:
                 files["main.c"] = Read("wp_cpm_main.c");
@@ -225,7 +213,6 @@ public static class WordProcessorTemplate
 
     private static string LegacyDefaultProfileId(string platformId) => platformId switch
     {
-        "archimedes" => AcornComputers.A3000,
         "riscpc" => AcornComputers.RiscPc610,
         "mac" => "mac-plus-68k",
         "dos-x86" => "dos-8088-hercules",
