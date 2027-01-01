@@ -77,7 +77,6 @@ public sealed record PaletteCapabilities(
         var defaultMode = SourceRetroPlatform.Find(baseId)?.DefaultPaletteModeId ?? (baseId switch
         {
             "c128" => Platforms.Source.C64Machine.PaletteModeId,
-            "mac" => "mac",
             _ => DesignerModules.Find(baseId)?.PaletteModeId,
         });
         return defaultMode is null

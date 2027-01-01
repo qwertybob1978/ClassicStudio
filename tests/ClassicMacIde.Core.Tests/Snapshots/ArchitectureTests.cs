@@ -16,7 +16,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 34;
+    private const int PlatformIdComparisons = 3;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -316,6 +316,41 @@ public class ArchitectureTests
             IsPlatformId(expression, nameof(DosRetroPlatform), DosRetroPlatform.PlatformId, nameof(DosRetroPlatform.PlatformId)),
             IsValueOnly);
     }
+
+    [Fact]
+    public void TheMacIdIsNotDispatchedOnOutsideItsModule()
+    {
+        const string source = "src/ClassicMacIde.Core/Platforms/Source/";
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/MacRetroPlatform.cs",
+            source + "MacModule.cs",
+            source + "MacDesktopApps.cs",
+            source + "MacGuestTestRunner.cs",
+            source + "MacLvglForm.cs",
+            source + "MacProjectSourceWriter.cs",
+            source + "MacProjectTemplates.cs",
+            // The names of the Mars Conquest editions, one of which is spelled like the id.
+            source + "MarsArt.cs",
+            source + "MarsContent.cs",
+            source + "MarsProjectAssets.cs",
+            // The square pixels of Mac screens; Profiles cannot ask a platform module.
+            "src/ClassicMacIde.Core/Profiles/DisplayGeometry.cs",
+        ], static expression =>
+            IsPlatformId(expression, nameof(MacRetroPlatform), StudioProject.DefaultPlatformId, nameof(MacRetroPlatform.Id)) ||
+            expression is MemberAccessExpressionSyntax
+            {
+                Name.Identifier.ValueText: nameof(StudioProject.DefaultPlatformId),
+            },
+            static (path, expression) => IsValueOnly(path, expression) || IsBackendOrPaletteModeName(expression));
+    }
+
+    // "mac" is also a RetroBASIC backend and a palette mode.
+    private static bool IsBackendOrPaletteModeName(ExpressionSyntax expression) =>
+        expression.FirstAncestorOrSelf<SwitchExpressionSyntax>()?.GoverningExpression.ToString() == "modeId" ||
+        expression.FirstAncestorOrSelf<IsPatternExpressionSyntax>()?.Expression.ToString() == "Backend" ||
+        expression.FirstAncestorOrSelf<SwitchExpressionArmSyntax>() is
+            { Parent: SwitchExpressionSyntax { GoverningExpression: var governing } } && governing.ToString() == "mode.ModeId";
 
     // The id as data: a default, a sample or a declaration. A comparison, a pattern, a switch arm and, in Core, an entry
     // of a list or a table decide something by the id and belong to the module.

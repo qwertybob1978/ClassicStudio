@@ -74,7 +74,7 @@ public static class CppEditions
 
     /// <summary>The platforms with a C++ compiler.</summary>
     public static bool Supports(string platformId) =>
-        SourceRetroPlatform.Find(platformId)?.SupportsCpp == true || DesignerModules.Find(platformId)?.HasCppEditions == true || platformId is "mac";
+        SourceRetroPlatform.Find(platformId)?.SupportsCpp == true || DesignerModules.Find(platformId)?.HasCppEditions == true;
 
     /// <summary>
     /// The game behind a template id: without the graphics suffix and the one of a windowed (GEM or Wimp) edition. The

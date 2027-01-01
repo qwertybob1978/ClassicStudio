@@ -135,10 +135,10 @@ public sealed class ConfigDocument
     };
 
     public static bool SupportsSplit(string platformId) => Platforms.Source.SourceRetroPlatform.Find(platformId)?.SupportsSplit == true ||
-        Platforms.Source.DesignerModules.Find(platformId)?.SupportsSplit == true || platformId is "mac";
+        Platforms.Source.DesignerModules.Find(platformId)?.SupportsSplit == true;
 
     // The guest serial component in this IDE currently targets the Macintosh Modem and Printer ports.
-    public static int MaxBaud(string platformId) => platformId == "mac" ? 38400 : 0;
+    public static int MaxBaud(string platformId) => Platforms.Source.DesignerModules.Find(platformId)?.MaxBaud ?? 0;
 
     public int StaticBytes() =>
         Math.Max(1, Bindings.Count) * 6 + Math.Max(1, Settings.Count) * 20 + Settings.Sum(s =>
@@ -242,7 +242,7 @@ public sealed class ConfigDocument
     };
 
     private static IReadOnlyList<string> PortabilityTargets() => Platforms.Source.SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "amiga", "atari-st", "archimedes"],
+        ["amiga", "atari-st", "archimedes"],
         Platforms.Source.SourceRetroPlatform.RegisteredEntries(platform => platform.AssetOptions.PortabilityListedBefore is { } before
             ? ((string Value, string? Before)?)(platform.Id, before) : null)
             .Concat(Platforms.Source.DesignerModules.Listed(module => module.AssetOptions.PortabilityListedBefore)),

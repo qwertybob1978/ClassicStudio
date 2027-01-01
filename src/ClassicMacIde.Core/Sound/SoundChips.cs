@@ -89,7 +89,6 @@ public static class SoundChips
 
     private static IReadOnlyList<string> LegacyChipIds(string platformId) => platformId switch
     {
-        "mac" => ["macsnd"],
         _ => [],
     };
 }

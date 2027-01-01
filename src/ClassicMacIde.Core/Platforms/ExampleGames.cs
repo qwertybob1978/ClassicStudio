@@ -50,7 +50,7 @@ public static class ExampleGames
 
     /// <summary>Platforms that can create the example (those with a game backend).</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = Source.SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "amiga", "atari-st", "archimedes", "riscpc"],
+        ["amiga", "atari-st", "archimedes", "riscpc"],
         Source.SourceRetroPlatform.RegisteredEntries(platform => platform.ExampleGamesListedBefore is { } before
             ? ((string Value, string? Before)?)(platform.Id, before) : null)
             .Concat(Source.DesignerModules.Listed(module => module.ExampleGamesListedBefore)),

@@ -420,15 +420,17 @@ with the stored platform ID. Keep IDs stable for project and asset files.
 #### Designer platforms
 
 A platform with its own `IDesignerPlatform` class (not a `SourceRetroPlatform`) keeps the wizard behaviour in that class
-and declares the rest as a `DesignerModule` record, registered in `Platforms/Source/DesignerModules.cs` (`DosModule.cs`,
-`DosDesktopModule.cs`): the editor set and defaults, asset editors and limits (`SourceAssetOptions`, budget, character
-set, palette mode), the floppy (`DesignerMedia`), the C and RetroBASIC build planners, the word processor and
-spreadsheet examples, game backends and editions, captures, and the emulator choice. Sound chips, export formats, sound
-cards and trackers come from `IRetroPlatform.SoundProfile`.
+and implements the same module hooks of `IRetroPlatform` as other platforms: `ModuleDisk` (the floppy), `ModuleEditors`,
+`BasicUnsupportedReason`, `HasWideInt`, `SharedRunnerPlatformId` and, through `IDesignerPlatform`, `ModuleBuild`. The rest is
+a `DesignerModule` record, registered in `Platforms/Source/DesignerModules.cs` (`MacModule.cs`, `DosModule.cs`,
+`DosDesktopModule.cs`): asset editors and limits (`SourceAssetOptions`, budget, character set, palette mode), the
+RetroBASIC target and build planner, the word processor and spreadsheet examples, game backends and editions, captures and
+the emulator choice. Sound chips, export formats, sound cards and trackers come from `IRetroPlatform.SoundProfile`.
 
 The WPF shell and the tools cannot see those records. They ask the platform class through public interfaces: `IDosShell`
 (compiler choices, the Watcom IDE build, native preview, extended PC, game palettes, emulator choice),
-`IPaletteModeChoices` and `IExportInstructions`.
+`IMacShell` (forms, menu bar, guest tests and big-endian data of the Macintosh), `IPaletteModeChoices` and
+`IExportInstructions`.
 
 ### Build plan execution
 

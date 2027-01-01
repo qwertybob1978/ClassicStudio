@@ -64,39 +64,27 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
 
     private static Source.DiskSupport? ModuleDisk(string platformId) => RetroPlatformCatalog.FindBuiltIn(platformId)?.ModuleDisk;
 
-    public static FloppyMedium? ForPlatform(string platformId) => platformId switch
-    {
-        _ when ModuleDisk(platformId) is { } disk => disk.Medium,
-        "mac" => Macintosh,
-        _ => null,
-    };
+    public static FloppyMedium? ForPlatform(string platformId) => ModuleDisk(platformId)?.Medium;
 
-    public static IReadOnlyList<FloppyMedium> ChoicesForPlatform(string platformId) => platformId switch
-    {
-        _ when ModuleDisk(platformId)?.Choices is { } choices => choices,
-        "mac" => [Macintosh, Macintosh400, Macintosh1440],
-        _ => ForPlatform(platformId) is { } medium ? [medium] : [],
-    };
+    public static IReadOnlyList<FloppyMedium> ChoicesForPlatform(string platformId) =>
+        ModuleDisk(platformId)?.Choices ?? (ForPlatform(platformId) is { } medium ? [medium] : []);
 
     public static string? FindBuild(string projectFile, string platformId)
     {
         var root = Path.GetDirectoryName(Path.GetFullPath(projectFile))!;
         var output = Path.Combine(root, "build");
         var name = SourceBuildPlan.ProgramNameFor(Path.GetFileNameWithoutExtension(projectFile)).ToLowerInvariant();
-        var program = platformId switch
-        {
-            _ when ModuleDisk(platformId) is { } disk => disk.FindProgram?.Invoke(output, name) ?? Path.Combine(output, name + disk.ProgramExtension),
-            "mac" => Path.Combine(output, "DesignerForm.dsk"),
-            // The build writes the complete disc image with the application and its !Boot.
-            _ => null,
-        };
+        var program = ModuleDisk(platformId) is { } disk
+            ? disk.FindProgram?.Invoke(output, name) ?? Path.Combine(output, name + disk.ProgramExtension)
+            : null;
         if (File.Exists(program))
         {
             return program;
         }
 
-        var legacyMac = Path.Combine(root, ".build", "DesignerForm.dsk");
-        return platformId == "mac" && File.Exists(legacyMac) ? legacyMac : null;
+        return ModuleDisk(platformId)?.LegacyBuiltFile is { } legacy && File.Exists(Path.Combine(root, legacy))
+            ? Path.Combine(root, legacy)
+            : null;
     }
 
     public static ProjectDiskImage Create(string platformId, string compiledPath, FloppyMedium? format = null,
@@ -119,19 +107,16 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
 
         var name = SourceBuildPlan.ProgramNameFor(Path.GetFileNameWithoutExtension(compiledPath)).ToUpperInvariant();
         var label = ModuleDisk(platformId)?.Labelled == true ? diskLabel ?? CommodoreDiskLabel.DefaultFor(name) : null;
-        var image = platformId switch
-        {
-            _ when ModuleDisk(platformId) is { } disk => disk.CreateFromProgram is { } create
-                ? create(medium, compiledPath, name, data) : disk.Create(medium, label, name, data),
-            _ => data,
-        };
+        var image = ModuleDisk(platformId) is not { } disk ? data
+            : disk.CreateFromProgram is { } create ? create(medium, compiledPath, name, data)
+            : disk.Create(medium, label, name, data);
         if (ModuleDisk(platformId)?.VariableSize?.Invoke(medium) == true)
         {
             return new ProjectDiskImage(medium, image, name);
         }
 
         if (image.Length != medium.Size ||
-            platformId == "mac" && !image.AsSpan(1024, 2).SequenceEqual("BD"u8) ||
+            ModuleDisk(platformId)?.IsImage?.Invoke(image) == false ||
             medium == Apple && (image[1028] >> 4 != 0xf || (image[1028] & 0xf) == 0))
         {
             throw new InvalidDataException($"The build is not a {medium.Name} disk image ({medium.Size} bytes).");
@@ -143,31 +128,10 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
     public static async Task<ProjectDiskImage> CreateFromBuildAsync(string platformId, string compiledPath,
         FloppyMedium medium, CommodoreDiskLabel? diskLabel = null, CancellationToken token = default)
     {
-        if (platformId != "mac" || medium == Macintosh)
+        if (ModuleDisk(platformId) is not { ConvertAsync: { } convert } disk || medium == disk.Medium)
             return Create(platformId, compiledPath, medium, diskLabel);
         token.ThrowIfCancellationRequested();
-        if (medium == Macintosh400)
-        {
-            var original = Create(platformId, compiledPath, Macintosh);
-            return new ProjectDiskImage(medium, HfsImageDeployer.CompactFloppy(original.Data, medium.Size), original.ProgramName);
-        }
-        if (medium != Macintosh1440)
-            throw new ArgumentException("Select a Macintosh floppy format.", nameof(medium));
-
-        var binary = Path.ChangeExtension(Path.GetFullPath(compiledPath), ".bin");
-        if (!File.Exists(binary))
-            throw new FileNotFoundException("Build the Macintosh application to create its MacBinary file before changing the disk size.", binary);
-        var folder = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(binary)!, ".floppy-" + Guid.NewGuid().ToString("N")));
-        try
-        {
-            var path = Path.Combine(folder.FullName, "Application.dsk");
-            await HfsImageDeployer.CreateApplicationImageAsync(path, binary, medium.Size / 1024, token);
-            return Create(platformId, path, medium);
-        }
-        finally
-        {
-            folder.Delete(recursive: true);
-        }
+        return await convert(medium, compiledPath, token);
     }
 
     public void Save(string path)

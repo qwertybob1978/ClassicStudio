@@ -122,7 +122,6 @@ internal sealed class PalettePane : IEditorPane
 
     private IEnumerable<PaletteCapabilities> LegacyPaletteModes() => _host.AssetPlatformId switch
     {
-        "mac" => PaletteCapabilities.All.Where(c => c.ModeId == "mac"),
         _ => [],
     };
 

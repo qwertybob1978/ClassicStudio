@@ -9,13 +9,28 @@ namespace ClassicMacIde.Core.Platforms;
 /// The Macintosh platform module. It wraps the existing target profile table and
 /// project templates, so the wizard sees the same machines the IDE already builds for.
 /// </summary>
-public sealed class MacRetroPlatform : IDesignerPlatform
+public sealed class MacRetroPlatform : IDesignerPlatform, IMacShell, IPaletteModeChoices, IExportInstructions
 {
     private static readonly string[] MonochromeFamily = ["mac-plus-68k", "mac-se-68k"];
 
     public string Id => StudioProject.DefaultPlatformId;
+    DiskSupport IRetroPlatform.ModuleDisk => MacModule.Disk;
+    PlatformEditorSet IRetroPlatform.ModuleEditors => new(Sprites: true, Tiles: false, Flow: true);
+    string IRetroPlatform.BasicUnsupportedReason => "RetroBASIC has no Macintosh console yet.";
+    bool IRetroPlatform.HasWideInt => true;
 
     public string SourceFolderName => "src";
+
+    public Profiles.PlatformSoundProfile? SoundProfile { get; } = new("Macintosh", ["macsnd"], "macsnd", true)
+    {
+        ExportFormats = ["MacSndNotes", "MacSndSampled", "GameSound"],
+        CardEmulator = "basilisk",
+    };
+
+    public IReadOnlyList<string> PaletteModeIds { get; } = ["mac"];
+
+    public string ExportInstructions =>
+        "Insert the disk in a Macintosh or emulator that has started from your own System disk, and open the application.";
 
     public IReadOnlyList<TargetProfile> TargetProfiles => MacTargetProfiles.All;
 

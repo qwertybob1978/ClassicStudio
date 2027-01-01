@@ -15,7 +15,6 @@ internal static class GameSoundLibrary
 
     private static string LegacyChipFor(string platformId) => platformId switch
     {
-        "mac" => "macsnd",
         _ => string.Empty,
     };
 

@@ -22,7 +22,6 @@ public static class SoundEditorAvailability
 
     private static IReadOnlyList<SoundExportFormat> LegacyFormats(string platformId) => platformId switch
     {
-        "mac" => [SoundExportFormat.MacSndNotes, SoundExportFormat.MacSndSampled, SoundExportFormat.GameSound],
         _ => [],
     };
 

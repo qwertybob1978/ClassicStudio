@@ -14,3 +14,11 @@ public interface IExportInstructions
 {
     string ExportInstructions { get; }
 }
+
+/// <summary>
+/// The platform whose projects are System 7 applications built with Retro68: the IDE shows their forms, menu bar and
+/// guest tests, and their data is big endian.
+/// </summary>
+public interface IMacShell
+{
+}

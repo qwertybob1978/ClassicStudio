@@ -59,7 +59,6 @@ public enum PlatformCommandState
 /// </summary>
 public static class PlatformRelevance
 {
-    public const string MacId = "mac";
     /// <summary>The platforms the shell knows.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } =
         Array.AsReadOnly(RetroPlatformCatalog.BuiltIn.InShellOrder.Select(platform => platform.Id).ToArray());
@@ -77,14 +76,14 @@ public static class PlatformRelevance
             };
         }
 
-        var mac = platformId == MacId;
+        var mac = Source.DesignerModules.Find(platformId)?.HasMacCommands == true;
         return command switch
         {
             PlatformCommand.MacEmulatorChoice or PlatformCommand.DeployDiskImage or PlatformCommand.CheckCode
                 or PlatformCommand.BuildAndTest or PlatformCommand.SerialAgentConnection =>
                 mac ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             PlatformCommand.RetroLink =>
-                mac || Source.DesignerModules.Find(platformId)?.HasRetroLinkAgent == true || Source.SourceRetroPlatform.Find(platformId)?.HasRetroLinkAgent == true || Source.AcornComputers.Includes(platformId)
+                Source.DesignerModules.Find(platformId)?.HasRetroLinkAgent == true || Source.SourceRetroPlatform.Find(platformId)?.HasRetroLinkAgent == true || Source.AcornComputers.Includes(platformId)
                     ? PlatformCommandState.Shown : PlatformCommandState.Hidden,
             PlatformCommand.DosEmulatorChoice => Source.DesignerModules.Find(platformId)?.ChoosesDosEmulator == true
                 ? PlatformCommandState.Shown : PlatformCommandState.Hidden,

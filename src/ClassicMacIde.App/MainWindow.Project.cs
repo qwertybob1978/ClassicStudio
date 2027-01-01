@@ -202,7 +202,7 @@ public partial class MainWindow
             {
                 Language = _projectLanguage,
             };
-            if (_platform.Id == "mac" && !CurrentProjectIsLvglForm &&
+            if (_platform is Core.Platforms.IMacShell && !CurrentProjectIsLvglForm &&
                 MacProjectSourceWriter.FindStandaloneBackend(Path.Combine(ProjectFolder!, ProjectSourceFolder)) is null)
             {
                 EnsureUserSourceFiles(
@@ -276,7 +276,7 @@ public partial class MainWindow
         var projectDirectory = Path.GetDirectoryName(fullPath)!;
         var sourceFolder = GameWorkspace.ResolveSourceFolder(projectDirectory, _platform.SourceFolderName);
         var sourceDirectory = Path.Combine(projectDirectory, sourceFolder);
-        if (_platform.Id == "mac" && !ClassicMacIde.Core.Platforms.Source.MacLvglForm.IsLvglProject(project) &&
+        if (_platform is Core.Platforms.IMacShell && !ClassicMacIde.Core.Platforms.Source.MacLvglForm.IsLvglProject(project) &&
             MacProjectSourceWriter.FindStandaloneBackend(sourceDirectory) is null)
         {
             EnsureUserSourceFiles(sourceDirectory);
@@ -314,7 +314,7 @@ public partial class MainWindow
             _projectLanguage = project.Language;
             TargetProfileSelector.SelectedItem = _platform.TargetProfiles.Single(
                 profile => profile.Id == project.TargetProfileId);
-            if (_platform.Id == "mac" && TargetProfileSelector.SelectedItem is TargetProfile target &&
+            if (_platform is Core.Platforms.IMacShell && TargetProfileSelector.SelectedItem is TargetProfile target &&
                 !MacBuildRunCommand.IsSupportedCombination(target, _selectedEmulator))
             {
                 var compatible = _selectedEmulator == MacEmulator.MiniVmac ? MacEmulator.BasiliskII : MacEmulator.MiniVmac;

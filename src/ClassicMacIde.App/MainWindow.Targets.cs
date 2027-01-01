@@ -28,7 +28,7 @@ public partial class MainWindow
             : Brushes.LightGray;
         MenuBar.Width = profile.ScreenWidth;
         // The menu bar with the Apple logo only exists on the Mac.
-        MenuBar.Visibility = profile.PlatformId == "mac" ? Visibility.Visible : Visibility.Collapsed;
+        MenuBar.Visibility = Core.Platforms.RetroPlatformCatalog.FindBuiltIn(profile.PlatformId) is Core.Platforms.IMacShell ? Visibility.Visible : Visibility.Collapsed;
         UpdateFormPreview(profile);
         UpdateGridAppearance();
         ApplyZoom();
@@ -72,7 +72,7 @@ public partial class MainWindow
     /// </summary>
     internal string? SelfTestProfiles()
     {
-        if (_platform.Id != "mac")
+        if (_platform is not Core.Platforms.IMacShell)
         {
             return null;
         }

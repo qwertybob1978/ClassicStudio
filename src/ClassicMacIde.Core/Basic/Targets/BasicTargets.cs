@@ -58,7 +58,6 @@ public static class BasicTargets
 
     private static readonly Dictionary<string, string> UnsupportedPlatforms = new(StringComparer.Ordinal)
     {
-        ["mac"] = "RetroBASIC has no Macintosh console yet.",
     };
 
     // Adds the targets that modules declare, each before the one it names, so the order of the lists stays.

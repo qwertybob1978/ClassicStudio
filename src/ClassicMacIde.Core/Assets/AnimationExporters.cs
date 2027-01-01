@@ -7,7 +7,7 @@ namespace ClassicMacIde.Core.Assets;
 /// <summary>Where the animation editor is offered and which tick rate each platform exports by default.</summary>
 public static class AnimationEditorAvailability
 {
-    private static readonly string[] Platforms = ["mac", "amiga", "atari-st", "archimedes"];
+    private static readonly string[] Platforms = ["amiga", "atari-st", "archimedes"];
 
     public static bool IsAvailable(string platformId) => SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.Animation == true ||
         DesignerModules.Assets(platformId).Animation ||

@@ -16,7 +16,6 @@ public static class PlatformEditors
 
     private static PlatformEditorSet Base(string platformId) => platformId switch
     {
-        "mac" => new(Sprites: true, Tiles: false, Flow: true),
         _ => new(Sprites: false, Tiles: false, Flow: true),
     };
 }

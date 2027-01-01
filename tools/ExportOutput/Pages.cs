@@ -35,7 +35,6 @@ internal static class Pages
 
     private static string HowToRun(IRetroPlatform platform, List<string> files) => platform.Id switch
     {
-        "mac" => "Insert the disk in a Macintosh or emulator that has started from your own System disk, and open the application.",
         _ when platform is IExportInstructions exported => exported.ExportInstructions,
         _ when (platform as SourceRetroPlatform)?.RunInstructionsFor(files) is { } instructions => instructions,
         _ when platform.UsesCartridgeImage => CartridgeInstructions,

@@ -75,7 +75,6 @@ public static class SoundCardConfig
     public static IReadOnlyList<SoundCard> CardsFor(string platformId) => PlatformFamily.Base(platformId) switch
     {
         "c128" => SoundCardCatalog.ForEmulator("vice").ToList(),
-        "mac" => SoundCardCatalog.ForEmulator("basilisk").ToList(),
         var other => PlatformAudio.Find(other) is { CardEmulator: { } emulator } sound
             ? SoundCardCatalog.ForEmulator(emulator)
                 .Concat(sound.SecondCardEmulator is { } second ? SoundCardCatalog.ForEmulator(second) : []).ToList()

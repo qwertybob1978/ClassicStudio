@@ -85,6 +85,15 @@ internal sealed record DiskSupport(
     internal Func<string, string, string>? FindProgram { get; init; }
     internal Func<FloppyMedium, bool>? VariableSize { get; init; }
     internal Func<FloppyMedium, string, string, byte[], byte[]>? CreateFromProgram { get; init; }
+
+    /// <summary>Where older builds left the program, relative to the project folder.</summary>
+    internal string? LegacyBuiltFile { get; init; }
+
+    /// <summary>Whether the bytes are a disk image of the platform's file system.</summary>
+    internal Func<byte[], bool>? IsImage { get; init; }
+
+    /// <summary>Makes the image of a medium other than <see cref="Medium"/> from the built program.</summary>
+    internal Func<FloppyMedium, string, CancellationToken, Task<ProjectDiskImage>>? ConvertAsync { get; init; }
 }
 
 /// <summary>

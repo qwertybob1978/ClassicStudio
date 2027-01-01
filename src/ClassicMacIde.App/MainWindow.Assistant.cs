@@ -40,7 +40,7 @@ public partial class MainWindow
             PlatformName = () => _platform.DisplayName,
             SaveProject = () => !_projectDirty || SaveCurrentProject(),
             Tools = CreateAiTools,
-            ToolGuidelines = () => _platform.Id == ClassicMacIde.Core.Platforms.StudioProject.DefaultPlatformId ? McpTools.Guidelines : null,
+            ToolGuidelines = () => _platform is ClassicMacIde.Core.Platforms.IMacShell ? McpTools.Guidelines : null,
             Approve = ApproveAiToolAsync,
         };
 

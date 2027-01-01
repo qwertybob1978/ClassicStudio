@@ -28,7 +28,7 @@ public static class WordProcessorTemplate
 
     /// <summary>The platforms that have the example.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac"],
+        [],
         SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore))
             .Concat(DesignerModules.Listed(module => module.WordProcessor?.ListedBefore)),
         id => id);
@@ -51,7 +51,6 @@ public static class WordProcessorTemplate
 
     private static bool Offered(string platformId, string hardwareId, bool canBuild) => platformId switch
     {
-        "mac" => canBuild,
         _ when SourceRetroPlatform.Find(platformId)?.Examples is { RequiresBuildableHardware: true } => canBuild,
         _ when SourceRetroPlatform.Find(platformId)?.Examples?.OffersWordProcessor is { } offers => offers(hardwareId),
         _ => PlatformIds.Contains(platformId),
@@ -63,8 +62,6 @@ public static class WordProcessorTemplate
 
     private static string LegacyDescribe(string platformId) => PlatformFamily.Base(platformId) switch
     {
-        "mac" => "A System 7 word processor: menu bar, toolbar of icon buttons, TextEdit styles, fonts and sizes, scroll bar, " +
-                 "Standard File dialogs, find and replace.",
         _ => "A WordStar-style word processor for the CP/M terminal: menu bar, toolbar line, ruler, block commands and " +
              "find and replace.",
     };
@@ -96,13 +93,6 @@ public static class WordProcessorTemplate
         var formTitle = projectName;
         switch (PlatformFamily.Base(platformId))
         {
-            case "mac":
-                files["wp_mac.c"] = Read("wp_mac.c");
-                files["wp_mac.r"] = Read("wp_mac.r");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 30000");
-                form = new MacFormProperties();
-                formTitle = "Word Processor";
-                break;
             case var _ when DesignerModules.Find(platformId)?.WordProcessor is { } designer:
                 var created = designer.Create(files, templateId, profile);
                 controls = created.Controls;
@@ -161,7 +151,6 @@ public static class WordProcessorTemplate
 
     private static string LegacyDefaultProfileId(string platformId) => platformId switch
     {
-        "mac" => "mac-plus-68k",
         _ => "c128-cpm",
     };
 

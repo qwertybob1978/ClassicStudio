@@ -13,7 +13,6 @@ public static class EntityExporters
 {
     public static IReadOnlyList<EntityScreen> SupportedScreens { get; } = SourceRetroPlatform.IncludeModuleEntries<EntityScreen>(
     [
-        new("mac", 512, 342),
         new("amiga", 320, 256),
         new("atari-st", 320, 200),
         new("archimedes", 320, 256),

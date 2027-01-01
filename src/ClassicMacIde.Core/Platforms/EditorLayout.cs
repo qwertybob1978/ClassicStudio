@@ -396,7 +396,7 @@ public static class EditorLayouts
             Designer: hasDesigner,
             Flow: platform.Flow,
             Sprites: platform.Sprites,
-            Tiles: platform.Tiles || textGameEditors || Source.DesignerModules.Find(platformId)?.TilesAlways == true || platformId is "mac",
+            Tiles: platform.Tiles || textGameEditors || Source.DesignerModules.Find(platformId)?.TilesAlways == true,
             // The ST's monochrome monitor shows black and white only: there is no colour to edit.
             Palette: platform.Palette && Source.SourceRetroPlatform.Find(platformId)?.AllowsPalette(hardwareId) != false,
             Data: DataEditorVisibility.IsVisible(platformId),

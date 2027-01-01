@@ -98,7 +98,7 @@ public partial class MainWindow
 
     private async Task BuildFormAsync(bool runTests)
     {
-        if (_platform.Id != "mac")
+        if (_platform is not Core.Platforms.IMacShell)
         {
             await BuildNonMacAsync(runTests);
             return;
@@ -680,7 +680,7 @@ public partial class MainWindow
 
     private void UpdateBuildRunAvailabilityCore()
     {
-        if (_platform.Id != "mac")
+        if (_platform is not Core.Platforms.IMacShell)
         {
             BuildRunButton.IsEnabled = _projectFilePath is not null &&
                 (IsSourcePlatform || IsBasicProject || TargetProfileSelector.SelectedItem is TargetProfile { BuildSupported: true } ||

@@ -87,6 +87,18 @@ internal sealed record DesignerModule(string Id)
     public bool HasRetroLinkAgent { get; init; }
 
     public bool HasNativePreview { get; init; }
+
+    /// <summary>The highest baud rate of the serial link; 0 without one.</summary>
+    public int MaxBaud { get; init; }
+
+    /// <summary>Gets whether monochrome tiles are stored with one bit per pixel.</summary>
+    public bool PacksMonochromeTiles { get; init; }
+
+    /// <summary>The size of a row pointer of a level stored as strings, when not that of the 8-bit machines.</summary>
+    public int? LevelRowPointerBytes { get; init; }
+
+    /// <summary>Gets whether Run offers the Macintosh emulator, deployment, check and guest test commands.</summary>
+    public bool HasMacCommands { get; init; }
 }
 
 /// <summary>The word processor example of a designer platform.</summary>
@@ -112,7 +124,7 @@ internal sealed record DesignerSpreadsheet(string Description, IReadOnlyList<(st
 /// <summary>The designer platforms' hooks.</summary>
 internal static class DesignerModules
 {
-    internal static IReadOnlyList<DesignerModule> All { get; } = [DosModule.Create(), DosDesktopModule.Create()];
+    internal static IReadOnlyList<DesignerModule> All { get; } = [DosModule.Create(), DosDesktopModule.Create(), MacModule.Create()];
 
     internal static DesignerModule? Find(string? platformId) => All.FirstOrDefault(module => module.Id == platformId);
 

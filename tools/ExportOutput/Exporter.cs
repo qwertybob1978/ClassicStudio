@@ -40,7 +40,7 @@ internal static class Exporter
         var platformId = job.Platform.Id;
 
         var built = new List<string>();
-        if (platformId == "mac" && !basic)
+        if (job.Platform is IMacShell && !basic)
         {
             Run(MacBuildCommands.CreateExportCommand(repository, work, profile,
                 ToolDirectories.Retro68Toolchain, ToolDirectories.MacScriptEnvironment()));
@@ -101,7 +101,7 @@ internal static class Exporter
         // What Create Disk Image in the IDE would take: the program, or the disk the build already wrote.
         var program = ProjectDiskImage.FindBuild(projectFile, platformId) ?? built.FirstOrDefault()
             ?? throw new InvalidOperationException("the build left no program");
-        if (platformId == "mac")
+        if (job.Platform is IMacShell)
         {
             published.Add((job.Slug + ".dsk", File.ReadAllBytes(program)));
         }

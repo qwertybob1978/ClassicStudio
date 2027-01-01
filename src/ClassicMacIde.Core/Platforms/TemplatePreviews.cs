@@ -9,7 +9,6 @@ public static class TemplatePreviews
 {
     private static readonly Dictionary<string, string> GameSuffix = new(StringComparer.Ordinal)
     {
-        ["mac"] = "mac",
         ["amiga"] = "amiga",
         ["atari-st"] = "atari-st",
     };
@@ -20,7 +19,6 @@ public static class TemplatePreviews
         ["st-panels"] = new() { ["atari-st"] = "apps/panels-atari-st.png" },
         ["word-processor"] = new()
         {
-            ["mac"] = "apps/word-processor-mac-plus.png",
             ["amiga"] = "apps/word-processor-amiga-1200.png",
             ["atari-st"] = "apps/word-processor-atari-st.png",
             ["riscpc"] = "platforms/riscpc-word-processor.png",
@@ -28,7 +26,6 @@ public static class TemplatePreviews
         },
         ["spreadsheet"] = new()
         {
-            ["mac"] = "apps/spreadsheet-mac-plus.png",
             ["amiga"] = "apps/spreadsheet-amiga-1200.png",
             ["atari-st"] = "apps/spreadsheet-atari-st.png",
             ["riscpc"] = "platforms/riscpc-spreadsheet.png",
@@ -41,7 +38,7 @@ public static class TemplatePreviews
         ["petwin-form"] = new()
         {
         },
-        ["lvgl-form"] = new() { ["mac"] = "mac-lvgl-form.png" },
+        ["lvgl-form"] = [],
     };
 
     // The game templates that have captures in docs/images/overview.

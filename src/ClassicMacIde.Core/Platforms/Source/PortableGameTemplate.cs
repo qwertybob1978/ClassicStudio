@@ -177,7 +177,6 @@ internal static class PortableGameTemplate
 
     private static string? LegacyGraphicsBackend(string platformId, string? hardwareId) => PlatformFamily.Base(platformId) switch
     {
-        "mac" => "retro_gfx_mac.c",
         _ => null,
     };
 
@@ -214,7 +213,7 @@ internal static class PortableGameTemplate
         if (SourceRetroPlatform.Find(platformId)?.GameFit is { } fit && !FlightGameAssets.Handles(BaseId(templateId)))
             return fit(templateId, hardwareId);
         if (BaseId(templateId) == MarsId)
-            return IsGraphics(templateId) && (PlatformFamily.Base(platformId) is "mac" ||
+            return IsGraphics(templateId) && (
                 DesignerModules.Find(PlatformFamily.Base(platformId))?.RunsMarsConquest == true ||
                 SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.RunsMarsConquest == true);
         if (FlightGameAssets.Handles(BaseId(templateId))) return IsGraphics(templateId) && FlightGameAssets.Runs(platformId, hardwareId);

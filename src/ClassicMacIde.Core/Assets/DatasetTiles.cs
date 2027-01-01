@@ -82,7 +82,7 @@ public static class DatasetTiles
         var stride = platform switch
         {
             _ when Platforms.Source.SourceRetroPlatform.Find(platform)?.AssetOptions.TileRowBytes is { } rowBytes => rowBytes(width, bits),
-            "mac" when monochrome => (width + 7) / 8,
+            _ when monochrome && Platforms.Source.DesignerModules.Find(platform)?.PacksMonochromeTiles == true => (width + 7) / 8,
             "c128" => Platforms.Source.C64Machine.TileRowBytes(width, bits),
             _ => width,
         };

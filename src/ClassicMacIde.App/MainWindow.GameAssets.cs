@@ -27,7 +27,7 @@ public sealed partial class MainWindow : IArtHost
     /// <summary>The colours the artwork is shown in.</summary>
     private RetroPalette WorkspaceArtPalette => _tilesPane?.ArtPalette ?? _art.ArtPalette(null);
 
-    private bool IsMacMonoArt => _platform.Id == "mac" &&
+    private bool IsMacMonoArt => _platform is Core.Platforms.IMacShell &&
         TargetProfileSelector.SelectedItem is Core.Profiles.TargetProfile { IsColor: false };
 
     /// <summary>Kept for the workspace, which loads the levels, and for the editors that change their artwork.</summary>
