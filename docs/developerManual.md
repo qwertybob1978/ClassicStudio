@@ -31,6 +31,7 @@
 - [Macintosh desktop applications (`platforms/mac/apps`)](#macintosh-desktop-applications-platformsmacapps)
 - [Adding a widget](#adding-a-widget)
 - [Testing](#testing)
+- [Test matrices](test-matrices.md)
 - [Themes](#themes)
 - [Help system](#help-system)
 - [Performance work](#performance-work)
@@ -2082,6 +2083,11 @@ a preview renderer and event bindings. Exercise the generated form on the intend
 See the [Macintosh generator](platforms/macintosh.md#adding-a-widget) for a native resource-backed example.
 
 ## Testing
+
+ClassicStudio uses output snapshots, raw-byte snapshots, build-plan snapshots and the native New Project build matrix
+for different levels of coverage. Their combinations, commands, report formats and interpretation are documented in
+the [test matrices guide](test-matrices.md). The [compatibility matrix](compatibility-matrix.md) records emulator and
+hardware evidence separately.
 
 See [Development and validation](development.md) for host, cross-build and guest test scopes.
 `StudioProjectTests` checks the project model and round trips. `EditorLayoutTests` and
