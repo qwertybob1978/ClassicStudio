@@ -1,9 +1,9 @@
-using ClassicMacIde.Core.Building;
+using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 
-namespace ClassicMacIde.Core.Platforms.Dos;
+namespace ClassicMacIde.Core.Building;
 
 internal static class WatcomBuildAdapter
 {

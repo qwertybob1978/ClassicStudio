@@ -1,9 +1,9 @@
 using ClassicMacIde.Core.Ide;
+using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Source;
-using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Sound;
 
-namespace ClassicMacIde.Core.Platforms.Dos;
+namespace ClassicMacIde.Core.Platforms.Toolchains;
 
 internal static class WatcomMediaAdapter
 {
