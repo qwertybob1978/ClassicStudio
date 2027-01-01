@@ -68,7 +68,7 @@ public sealed class DosboxXRunner : IEmulatorRunner
 
     public bool Supports(TargetProfile profile) =>
         (profile.PlatformId == PlatformId && profile.Architecture == MacArchitecture.Intel8088) ||
-        profile.PlatformId == Dos.DosDesktopRetroPlatform.PlatformId;
+        RetroPlatformCatalog.FindBuiltIn(profile.PlatformId)?.SharedRunnerPlatformId == PlatformId;
 
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request)
     {
@@ -183,7 +183,7 @@ public sealed class PcemRunner : IEmulatorRunner
     }
 
     public bool Supports(TargetProfile profile) =>
-        profile.PlatformId == PlatformId || profile.PlatformId == Dos.DosDesktopRetroPlatform.PlatformId;
+        profile.PlatformId == PlatformId || RetroPlatformCatalog.FindBuiltIn(profile.PlatformId)?.SharedRunnerPlatformId == PlatformId;
 
     /// <summary>
     /// Writes a boot floppy with the program and a machine configuration into <c>build/pcem/</c> and starts PCem with it.
@@ -324,7 +324,7 @@ public sealed class Box86Runner : IEmulatorRunner
     }
 
     public bool Supports(TargetProfile profile) =>
-        (profile.PlatformId == PlatformId || profile.PlatformId == Dos.DosDesktopRetroPlatform.PlatformId) &&
+        (profile.PlatformId == PlatformId || RetroPlatformCatalog.FindBuiltIn(profile.PlatformId)?.SharedRunnerPlatformId == PlatformId) &&
         profile.GraphicsBackendId == "compaq";
 
     /// <summary>

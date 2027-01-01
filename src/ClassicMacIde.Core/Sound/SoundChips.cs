@@ -89,7 +89,7 @@ public static class SoundChips
 
     private static IReadOnlyList<string> LegacyChipIds(string platformId) => platformId switch
     {
-        "dos-x86" or "dos-desktop" => ["pcspeaker", "opl2", "opl3", "sbpcm", "gus", "midi", "saa1099", "sn76496", "ay8910", "sid6581", "lptdac"],
+        "dos-x86" => ["pcspeaker", "opl2", "opl3", "sbpcm", "gus", "midi", "saa1099", "sn76496", "ay8910", "sid6581", "lptdac"],
         "mac" => ["macsnd"],
         _ => [],
     };

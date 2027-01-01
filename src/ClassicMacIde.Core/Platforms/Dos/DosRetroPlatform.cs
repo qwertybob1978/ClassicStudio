@@ -11,7 +11,7 @@ namespace ClassicMacIde.Core.Platforms.Dos;
 /// Open Watcom. It comes from the owner's x86Studio project; the widget catalog, code generator and
 /// display preview are used unchanged.
 /// </summary>
-public sealed class DosRetroPlatform : IDesignerPlatform
+public sealed class DosRetroPlatform : IDesignerPlatform, IDosCompilerChoices
 {
     public const string PlatformId = "dos-x86";
 
@@ -28,6 +28,10 @@ public sealed class DosRetroPlatform : IDesignerPlatform
     public string? KernelLayer => "FreeRTOS";
 
     public string SourceFolderName => "generated";
+
+    public bool OffersProcessor(TargetProfile? profile) => true;
+
+    public bool OffersCoprocessor => true;
 
     public IReadOnlyList<string> SupportedEditors { get; } = [RetroEditorIds.Designer];
 

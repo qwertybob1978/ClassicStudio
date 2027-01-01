@@ -21,7 +21,7 @@ public sealed class WatcomAdapterTests : IDisposable
         var project = Path.Combine(repository, "test project");
         var build = Path.Combine(project, "build");
         Touch(Path.Combine(project, "src", DosDesktopRetroPlatform.AppsFile));
-        var script = WatcomBuildAdapter.DesktopScriptPath(repository);
+        var script = WatcomDesktopBuild.DesktopScriptPath(repository);
         var watcom = Path.Combine(repository, "Open Watcom");
         var kernel = Path.Combine(repository, "FreeRTOS Kernel");
         if (installed)
@@ -41,7 +41,7 @@ public sealed class WatcomAdapterTests : IDisposable
 
         var tools = DosToolchain.Locate([repository], ReadEnvironment);
         var expected = SourceBuildPlan.Create("dos-desktop", profileId, "Desk", project, repository, ReadEnvironment);
-        var actual = WatcomBuildAdapter.PlanDesktopBuild(profileId, project, build, script, tools, File.Exists(script));
+        var actual = WatcomDesktopBuild.PlanDesktopBuild(profileId, project, build, script, tools, File.Exists(script));
 
         Assert.Equal(installed, expected.CanBuild);
         Assert.Equal(expected, actual with

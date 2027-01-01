@@ -69,14 +69,14 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
     {
         _ when ModuleDisk(platformId) is { } disk => disk.Medium,
         "mac" => Macintosh,
-        "dos-x86" or "dos-desktop" => Dos,
+        "dos-x86" => Dos,
         _ => null,
     };
 
     public static IReadOnlyList<FloppyMedium> ChoicesForPlatform(string platformId) => platformId switch
     {
         _ when ModuleDisk(platformId)?.Choices is { } choices => choices,
-        "dos-x86" or "dos-desktop" => [Dos, Dos720, Dos1200, Dos360],
+        "dos-x86" => [Dos, Dos720, Dos1200, Dos360],
         "mac" => [Macintosh, Macintosh400, Macintosh1440],
         _ => ForPlatform(platformId) is { } medium ? [medium] : [],
     };
@@ -90,7 +90,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         {
             _ when ModuleDisk(platformId) is { } disk => disk.FindProgram?.Invoke(output, name) ?? Path.Combine(output, name + disk.ProgramExtension),
             "mac" => Path.Combine(output, "DesignerForm.dsk"),
-            "dos-desktop" => Path.Combine(output, "DWM.EXE"),
             "dos-x86" => File.Exists(Path.Combine(output, Source.RidgefallProject.ProgramName))
                 ? Path.Combine(output, Source.RidgefallProject.ProgramName)
                 : File.Exists(Path.Combine(output, Sound.DosTrackerProject.ProgramName))
@@ -158,7 +157,7 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         {
             _ when ModuleDisk(platformId) is { } disk => disk.CreateFromProgram is { } create
                 ? create(medium, compiledPath, name, data) : disk.Create(medium, label, name, data),
-            "dos-x86" or "dos-desktop" => Fat12Floppy.Create("CLASSICSTUD", DosFiles(compiledPath, data, medium.Size),
+            "dos-x86" => Fat12Floppy.Create("CLASSICSTUD", DosFiles(compiledPath, data, medium.Size),
                 medium == Dos360 ? Fat12Geometry.K360 :
                 medium == Dos720 ? Fat12Geometry.K720 :
                 medium == Dos1200 ? Fat12Geometry.K1200 : Fat12Geometry.K1440),

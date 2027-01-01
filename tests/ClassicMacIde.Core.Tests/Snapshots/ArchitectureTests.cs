@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
 
@@ -15,7 +16,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 77;
+    private const int PlatformIdComparisons = 72;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -289,6 +290,17 @@ public class ArchitectureTests
             IsPlatformId(expression, nameof(C64UltimateMachine), C64UltimateMachine.Id) ||
             IsPlatformId(expression, nameof(PlatformFamily), PlatformFamily.UltimateId, nameof(PlatformFamily.UltimateId)),
             IsCommodoreCompatibilityReference);
+    }
+
+    [Fact]
+    public void TheDosPanelsIdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Dos/DosDesktopRetroPlatform.cs",
+            "src/ClassicMacIde.Core/Platforms/Source/DosDesktopModule.cs",
+        ], static expression =>
+            IsPlatformId(expression, nameof(DosDesktopRetroPlatform), DosDesktopRetroPlatform.PlatformId, nameof(DosDesktopRetroPlatform.PlatformId)));
     }
 
     // The VICE runners declare which platform they serve, documents have a default platform and the IDE's self tests

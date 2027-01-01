@@ -11,12 +11,10 @@ public partial class MainWindow
 {
     private void UpdateDosCompilerMenu(string? platformId)
     {
-        // MS-DOS Panels takes the processor only (its 386 build is a target profile of its own, not a processor choice).
-        var panels = platformId == Core.Platforms.Dos.DosDesktopRetroPlatform.PlatformId
-            && TargetProfileSelector.SelectedItem is TargetProfile { Architecture: MacArchitecture.Intel8088 };
-        var shown = (platformId == DosRetroPlatform.PlatformId || panels) && _projectFilePath is not null;
+        var choices = Core.Platforms.RetroPlatformCatalog.FindBuiltIn(platformId) as IDosCompilerChoices;
+        var shown = choices?.OffersProcessor(TargetProfileSelector.SelectedItem as TargetProfile) == true && _projectFilePath is not null;
         DosProcessorMenuItem.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-        DosCoprocessorMenuItem.Visibility = shown && !panels ? Visibility.Visible : Visibility.Collapsed;
+        DosCoprocessorMenuItem.Visibility = shown && choices!.OffersCoprocessor ? Visibility.Visible : Visibility.Collapsed;
         if (!shown) return;
         var options = DosCompilerOptions.Load(Path.GetDirectoryName(_projectFilePath!)!, DosDisplayBackend());
         foreach (var item in DosProcessorMenuItem.Items.OfType<MenuItem>())

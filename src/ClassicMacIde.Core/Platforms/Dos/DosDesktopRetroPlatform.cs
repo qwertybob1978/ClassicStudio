@@ -10,7 +10,7 @@ namespace ClassicMacIde.Core.Platforms.Dos;
 /// task in its own window. A project holds <c>src/apps.cfg</c>, the list of its programs; games are compiled from their
 /// ordinary sources with a window backend. See docs/dos-multitasking.md.
 /// </summary>
-public sealed class DosDesktopRetroPlatform : IDesignerPlatform
+public sealed class DosDesktopRetroPlatform : IDesignerPlatform, IDosCompilerChoices
 {
     public const string PlatformId = "dos-desktop";
     public const string HerculesProfileId = "dos-desktop-8088-hercules";
@@ -32,6 +32,27 @@ public sealed class DosDesktopRetroPlatform : IDesignerPlatform
 
     public string Id => PlatformId;
     public bool UsesSourceBuildPlan => true;
+    SourceModuleBuild IDesignerPlatform.ModuleBuild => DosDesktopModule.Build;
+    DiskSupport IRetroPlatform.ModuleDisk => DosDesktopModule.Disk;
+    // The DOS desktop is plain C: no form, no flow chart. Its games are edited in their own DOS projects.
+    PlatformEditorSet IRetroPlatform.ModuleEditors => new(Sprites: false, Tiles: false, Flow: false);
+    string IRetroPlatform.BasicUnsupportedReason =>
+        "RetroBASIC programs are not yet programs of the DOS desktop; build them for MS-DOS.";
+    bool IRetroPlatform.HasWideInt => true;
+    // DOSBox-X or PCem, as for the other DOS programs.
+    string IRetroPlatform.SharedRunnerPlatformId => DosRetroPlatform.PlatformId;
+
+    public PlatformSoundProfile? SoundProfile { get; } = new(PlatformId,
+        ["pcspeaker", "opl2", "opl3", "sbpcm", "gus", "midi", "saa1099", "sn76496", "ay8910", "sid6581", "lptdac"], "", false)
+    {
+        // The songs its Tracker and Tune Deck play.
+        ExportFormats = ["PcSpeaker", "AdLib", "OplStream", "GameSound"],
+    };
+
+    // The 386 build is a target profile of its own, not a processor choice.
+    public bool OffersProcessor(TargetProfile? profile) => profile is { Architecture: MacArchitecture.Intel8088 };
+
+    public bool OffersCoprocessor => false;
 
     public string DisplayName => "MS-DOS Panels (FreeRTOS multitasking)";
 

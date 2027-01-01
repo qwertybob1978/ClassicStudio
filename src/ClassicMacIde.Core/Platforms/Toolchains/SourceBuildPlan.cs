@@ -102,10 +102,6 @@ public sealed record SourceBuildPlan(
                 runner = actions.NoRunner ? null : actions.Runner ?? runner;
                 break;
 
-            case Dos.DosDesktopRetroPlatform.PlatformId:
-                (program, runner) = PlanDosDesktop(request, actions);
-                break;
-
             default:
                 if (Source.RetroMachines.Find(platformId) is { } machine)
                 {
@@ -117,7 +113,9 @@ public sealed record SourceBuildPlan(
                 throw new ArgumentException($"Platform '{platformId}' has no source build.", nameof(platformId));
         }
 
-        if (sources.Length == 0 && moduleBuild?.AllowsEmptySources != true && platformId != Dos.DosDesktopRetroPlatform.PlatformId)
+        // MS-DOS Panels lists its programs in apps.cfg and Amiga Panels is built from the runtime's sources: a project of
+        // either may have no C sources of its own.
+        if (sources.Length == 0 && moduleBuild?.AllowsEmptySources != true)
         {
             missing.Add("a C source file in the src folder");
         }
@@ -148,39 +146,6 @@ public sealed record SourceBuildPlan(
 
         /// <summary>Nothing can be launched: firmware or a system disk is missing.</summary>
         public bool NoRunner { get; set; }
-    }
-
-    private static (string Program, string? Runner) PlanDosDesktop(BuildRequest request, BuildActions actions)
-    {
-        var profileId = request.ProfileId;
-        var projectDirectory = request.ProjectDirectory;
-        var repositoryRoot = request.RepositoryRoot;
-        var buildDirectory = request.BuildDirectory;
-        var environment = request.Environment;
-        var steps = actions.Steps;
-        var missing = actions.Missing;
-        string program;
-        string? runner;
-
-        program = Path.Combine(buildDirectory, "DWM.EXE");
-        runner = "dos-x86";                 // DOSBox-X or PCem, as for the other DOS programs
-        var script = Path.Combine(repositoryRoot, "platforms", "dos", "desktop", "build-desktop.ps1");
-        var tools = Dos.DosToolchain.Locate([repositoryRoot], environment);
-        missing.AddRange(tools.GetMissing(requiresKernel: true));
-        if (!File.Exists(script)) missing.Add("the DOS desktop runtime (platforms/dos/desktop)");
-        if (missing.Count == 0)
-        {
-            // "hercules" builds the drivers for every card, chosen at start; the 386 profile adds the 32-bit build.
-            string[] processor = profileId == Dos.DosDesktopRetroPlatform.ProtectedProfileId ? ["-Cpu", "386"] : [];
-            steps.Add(new ToolCommand("powershell.exe",
-                ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-ProjectDirectory", projectDirectory,
-                "-Display", profileId == Dos.DosDesktopRetroPlatform.CgaProfileId ? "cga640" : "hercules", .. processor],
-                projectDirectory,
-                new Dictionary<string, string> { ["WATCOM"] = tools.WatcomDirectory!, ["FREERTOS_KERNEL"] = tools.KernelDirectory! }));
-        }
-
-
-        return (program, runner);
     }
 
     private const string MissingLvglSources =

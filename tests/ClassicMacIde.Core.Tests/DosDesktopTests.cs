@@ -200,4 +200,15 @@ public sealed class DosDesktopTests
             Directory.Delete(output, recursive: true);
         }
     }
+
+    [Fact]
+    public void TheDosEmulatorsAlsoServeTheDesktop()
+    {
+        var platform = DesignerPlatforms.For(DosDesktopRetroPlatform.PlatformId);
+        var profile = platform.TargetProfiles.First(item => item.Id == DosDesktopRetroPlatform.HerculesProfileId);
+
+        Assert.True(new Platforms.Emulators.DosboxXRunner().Supports(profile));
+        Assert.True(new Platforms.Emulators.PcemRunner().Supports(profile));
+        Assert.Equal(profile.GraphicsBackendId == "compaq", new Platforms.Emulators.Box86Runner().Supports(profile));
+    }
 }
