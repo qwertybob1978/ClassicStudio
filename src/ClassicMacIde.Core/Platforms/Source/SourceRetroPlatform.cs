@@ -622,12 +622,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             return new TemplateOutput(platformProject, platformSources);
         }
 
-        {
-        }
-
-        {
-        }
-
         return null;
     }
 

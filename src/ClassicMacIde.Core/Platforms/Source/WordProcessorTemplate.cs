@@ -127,18 +127,6 @@ public static class WordProcessorTemplate
             case "dos-x86":
                 controls = AddDosFiles(files, templateId, profile);
                 break;
-                {
-                }
-                break;
-                {
-                }
-
-                break;
-                break;
-                {
-                    break;
-                }
-
             case "cpm-z80":
                 files["main.c"] = Read("wp_cpm_main.c");
                 files["wp_config.h"] = Config("#define WP_CAPACITY 10000\r\n/* The Commodore 128 CP/M console is an ADM-31; remove this line for an ANSI/VT100 terminal. */\r\n#define WP_TERM_ADM31");
