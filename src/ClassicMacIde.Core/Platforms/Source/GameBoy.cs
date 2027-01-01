@@ -123,6 +123,12 @@ public static class GameBoy
                 ? new Dictionary<string, string> { ["main.c"] = Main(templateId, projectName) }
                 : GameFiles(templateId, profile.Id);
 
+        internal override bool RefreshSavedSources(string projectDirectory, string sourceFolder)
+        {
+            Refresh(projectDirectory, sourceFolder);
+            return true;
+        }
+
         protected override IReadOnlyList<string> RefreshPlatformSources(StudioProject project, string projectDirectory)
         {
             var generated = new List<string>(Refresh(projectDirectory, SourceFolderName));

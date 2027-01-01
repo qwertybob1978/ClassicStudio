@@ -92,6 +92,24 @@ public sealed class SavedAssetHeadersTests
         });
     }
 
+    [Theory]
+    [InlineData("gameboy", "depot-shift+gfx", "gb", "depot.cmdata", "src/depot_data.h")]
+    [InlineData("megadrive", MegaDriveSgdk.TemplateId, "megadrive-ntsc", "tune.cmsound", "src/tune.h")]
+    public void SavingReachesAGameBoyGameAndAnSgdkProgram(string platform, string template, string profile, string name, string output)
+    {
+        InProject(platform, template, profile, folder =>
+        {
+            var asset = Asset(folder, name);
+            var target = Path.Combine(folder, output);
+            var generated = File.ReadAllText(target);
+            File.WriteAllText(target, "stale");
+
+            SavedAssetHeaders.Refresh(folder, "src", platform, [asset]);
+
+            Assert.Equal(generated.ReplaceLineEndings(), File.ReadAllText(target).ReplaceLineEndings());
+        });
+    }
+
     private static string Asset(string folder, string name) => GameWorkspace.FindData(folder, "src", name)!;
 
     private static void InProject(string platform, string template, string profile, Action<string> test)

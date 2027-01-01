@@ -144,6 +144,12 @@ public class SourceRetroPlatform : IDesignerPlatform
 
     protected virtual IReadOnlyList<string>? RefreshPlatformSources(StudioProject project, string projectDirectory) => null;
 
+    /// <summary>
+    /// Rewrites, after a save in the IDE, what a module with an exporter of its own compiles from the editor documents.
+    /// False when the module has no such exporter: the shared ones run.
+    /// </summary>
+    internal virtual bool RefreshSavedSources(string projectDirectory, string sourceFolder) => false;
+
     public IReadOnlyList<RetroSoftwareType> GetSoftwareTypes(RetroHardwareSpec hardware)
     {
         var types = _meta.GetSoftwareTypes(hardware);
