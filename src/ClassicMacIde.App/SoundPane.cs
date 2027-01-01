@@ -629,6 +629,7 @@ internal sealed partial class SoundPane : IEditorPane, IDisposable
         if (TryGetSoundPath(SoundProject.Extension, out var path))
         {
             _sound.Save(path);
+            _host.MarkAssetSaved(path, Id, () => _sound.ToJson());
             _soundStatus!.Text = "Saved " + Path.GetFileName(path);
             _host.RefreshProjectTree();
         }

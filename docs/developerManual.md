@@ -806,9 +806,13 @@ exporting C, the size budget of the set); the strategy game's `TechPane` and `Un
 that starts from a sample or from the project's own document reloads it in `LayoutApplied` when the project or machine
 changes.
 
-Saving the workspace rewrites the C headers made from the saved documents: `ClassicGameAssets.Refresh` on the machines
-whose art is reduced to the screen, `ClassicGameAssets.RefreshSaved` on those that show it as drawn (DOS, Amiga), and
-`PlainDataHeaders.Refresh` for data tables of games without an exporter of their own.
+Save Project and every editor's own **Save** button rewrite the C headers made from the saved documents, through
+`SavedAssetHeaders.Refresh`. A pane reaches it with `IEditorHost.MarkAssetSaved` (or `SaveAsset`) after writing its
+file; `DocumentPane.Save` does that for its panes. A new build-time exporter of editor documents is added to
+`SavedAssetHeaders` as well, so a build outside the IDE sees the same headers. Among the exporters:
+`ClassicGameAssets.Refresh` on the machines whose art is reduced to the screen, `ClassicGameAssets.RefreshSaved` on
+those that show it as drawn (DOS, Amiga), and `PlainDataHeaders.Refresh` for data tables of games without an exporter
+of their own.
 
 Panes are registered with `AddPane`, from the window's constructor and from `InitializeGameEditors`
 (`MainWindow.GameAssets.cs`); the order of the calls, among the editors that are still partial classes, is the tab

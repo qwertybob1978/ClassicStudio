@@ -56,6 +56,7 @@ internal abstract class DocumentPane(IEditorHost host, string id, string header,
         if (NamedPath(extension) is { } path)
         {
             Write(path);
+            Host.MarkAssetSaved(path, Id, DocumentText);
             Status.Text = "Saved " + FileDescription(path);
             Host.RefreshProjectTree();
         }

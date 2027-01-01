@@ -224,6 +224,21 @@ public partial class MainWindow
         _workspaceAssets[path] = new(editor, read(), read);
         _activeAsset[editor] = path;
         RefreshWorkspaceDirty();
+        ExportSavedAssetHeaders(path);
+    }
+
+    /// <summary>Rewrites the headers the game compiles from a document an editor has just saved.</summary>
+    private void ExportSavedAssetHeaders(string path)
+    {
+        if (ProjectFolder is not { } project || !IsWorkspaceFile(path)) return;
+        try
+        {
+            SavedAssetHeaders.Refresh(project, ProjectSourceFolder, _platform.Id, [path]);
+        }
+        catch (Exception error) when (AssetFileError(error))
+        {
+            StatusText.Text = "Assets saved. Header export needs attention. " + error.Message;
+        }
     }
 
     private Dictionary<string, string> WorkspaceWrites()
@@ -326,12 +341,7 @@ public partial class MainWindow
                 DosRetroPlatform.RefreshGamePalette(project, ProjectSourceFolder, hardware);
             }
 
-            if (assetsChanged)
-            {
-                WorkshopGameAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
-                RidgefallProject.Refresh(project, ProjectSourceFolder);
-                ExportWorkspaceHeaders(project, writes.Keys.Concat(_art.Levels.PendingDeletes));
-            }
+            SavedAssetHeaders.Refresh(project, ProjectSourceFolder, _platform.Id, writes.Keys.Concat(_art.Levels.PendingDeletes));
         }
         catch (Exception error) when (AssetFileError(error))
         {
@@ -352,22 +362,6 @@ public partial class MainWindow
         RefreshProjectTree();
         if (warning is not null) StatusText.Text = warning;
         return warning;
-    }
-
-    private void ExportWorkspaceHeaders(string project, IEnumerable<string> modified)
-    {
-        if (modified.Any(path => DosTrackerProject.IsFontAsset(project, path)))
-        {
-            DosTrackerProject.Refresh(project, ProjectSourceFolder, _platform.Id);
-        }
-
-        MarsProjectAssets.RefreshSaved(project, ProjectSourceFolder, modified);
-        LevelProjectAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
-        ClassicMacIde.Core.Platforms.Source.SplitScreenProject.Refresh(project, ProjectSourceFolder);
-        // Atari 8-bit, Spectrum and VIC-20: art, tables, rules, map, sound and track; art outside the machine's limits is reported.
-        ClassicMacIde.Core.Platforms.Source.ClassicGameAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
-        ClassicMacIde.Core.Platforms.Source.ClassicGameAssets.RefreshSaved(project, ProjectSourceFolder, _platform.Id, modified);
-        ClassicMacIde.Core.Platforms.Source.PlainDataHeaders.Refresh(project, ProjectSourceFolder, modified);
     }
 
     private void WriteAssetRecovery()

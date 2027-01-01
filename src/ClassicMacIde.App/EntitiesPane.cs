@@ -359,6 +359,7 @@ internal sealed class EntitiesPane : IEditorPane
         {
             _document.Name = Path.GetFileNameWithoutExtension(path);
             _document.Save(path);
+            _host.MarkAssetSaved(path, Id, () => _document.ToJson());
             _status.Text = "Saved " + Path.GetFileName(path);
             _host.RefreshProjectTree();
         }

@@ -35,19 +35,7 @@ public partial class MainWindow
         openPath = path;
         ApplyPlatformEditors();
         status.Text = "Saved " + Path.GetFileName(path);
-        if (extension is TechDocument.FileExtension or UnitDocument.FileExtension &&
-            ProjectFolder is { } project && IsWorkspaceFile(path))
-        {
-            try
-            {
-                MarsProjectAssets.RefreshSaved(project, ProjectSourceFolder, [path]);
-            }
-            catch (Exception error) when (AssetFileError(error))
-            {
-                StatusText.Text = status.Text = "Assets saved. Header export needs attention. " + error.Message;
-            }
-        }
-
+        ExportSavedAssetHeaders(path);
         RefreshProjectTree();
     }
 

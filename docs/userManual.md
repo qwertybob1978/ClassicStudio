@@ -1091,6 +1091,13 @@ Choose a sprite and frame from the dataset at the top of the editor. Draw with t
 right button. **Add frame** copies the current frame. The workspace loads game art from `assets/sprites`, and
 **Save Project** saves edits from the Sprites, Tiles and Palette tabs. **Export C** writes a native sprite representation.
 
+### Save and Export C
+
+**Save Project**, and the **Save** button of an editor, write the document and rewrite the headers in `src` that the
+game compiles from it. **Export C** is something else: it writes a copy for your own programs beside the document under
+`assets/` (a charset, an animation or a sprite, for example). A game template does not include that copy, so you do not
+need it to change the game. To use a copy, `#include` it from your own source.
+
 ### Data
 
 Edit tables (levels, teams, goods) in a grid; *Validate* checks them (the Depot Shift level pack is solved

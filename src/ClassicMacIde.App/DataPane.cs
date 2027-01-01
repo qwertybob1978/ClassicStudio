@@ -86,7 +86,7 @@ internal sealed class DataPane : IEditorPane
             Make("Row up", (_, _) => DataRowOp((t, i) => t.MoveRow(i, i - 1), -1)),
             Make("Row down", (_, _) => DataRowOp((t, i) => t.MoveRow(i, i + 1), 1)),
             Make("Validate", async (sender, _) => await ValidateDataAsync((Button)sender)),
-            Make("Save", (_, _) => DataFile(".cmdata", path => { _document.Save(path); return "Saved " + Path.GetFileName(path); }, useGameSource: true)),
+            Make("Save", (_, _) => DataFile(".cmdata", path => { _document.Save(path); _host.MarkAssetSaved(path, Id, () => _document.ToJson()); return "Saved " + Path.GetFileName(path); }, useGameSource: true)),
             Make("Load", (_, _) => LoadData()),
             Make("Sample", (_, _) => { _loadedPath = null; _document = DataSet.CreateSample(); BindDataSet(null); }),
             Make("Import CSV", (_, _) => DataFile(".csv", path => { DataTableExporters.ImportCsv(_document, CurrentDataTable!, File.ReadAllText(path)); RebindGrid(); return "Imported " + Path.GetFileName(path); }, CurrentDataTable?.Name)),

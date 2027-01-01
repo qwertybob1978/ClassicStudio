@@ -422,7 +422,9 @@ internal sealed class AnimationPane : IEditorPane
 
         try
         {
-            File.WriteAllText(AnimationFilePath(AnimationSet.FileExtension), _set.ToJson());
+            var path = AnimationFilePath(AnimationSet.FileExtension);
+            File.WriteAllText(path, _set.ToJson());
+            _host.MarkAssetSaved(path, Id, () => _set.ToJson());
             _status.Text = "Saved " + AnimCharacter.Name + AnimationSet.FileExtension;
             _host.RefreshProjectTree();
         }
