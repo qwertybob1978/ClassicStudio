@@ -35,6 +35,7 @@ internal sealed class AnimationPane : IEditorPane
 
     private AnimationSet _set = AnimationSamples.Fighter();
     private SpriteDataset _sprites = AnimationSamples.FighterSprites();
+    private string? _spritePath;
     private readonly AnimationCanvasControl _canvas;
     private readonly ListBox _states;
     private readonly ListBox _frames;
@@ -165,6 +166,15 @@ internal sealed class AnimationPane : IEditorPane
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1000.0 / 60) };
         _timer.Tick += (_, _) => TickAnimationPlayback();
 
+        // The art may have been edited in the Sprites editor since the animation was opened.
+        layout.IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true && _spritePath is not null && _host.SpriteArt(_spritePath) is { } art)
+            {
+                _sprites = art;
+                RefreshAnimationCanvas();
+            }
+        };
         Tab = new TabItem { Header = "Animation", Content = layout };
         LoadAnimationSample();
         _hz.SelectedItem = AnimationEditorAvailability.DefaultHz(_host.AssetPlatformId);
@@ -190,6 +200,7 @@ internal sealed class AnimationPane : IEditorPane
     {
         _set = AnimationSamples.Fighter();
         _sprites = AnimationSamples.FighterSprites();
+        _spritePath = null;
         BindAnimationSet();
     }
 
@@ -444,9 +455,10 @@ internal sealed class AnimationPane : IEditorPane
             _set = set;
             _host.TrackAsset(path, Id, () => _set.ToJson());
             var spritePath = GameWorkspace.ResolveAssetPath(_host.AssetsDirectory!, set.SpriteDataset);
-            if (set.SpriteDataset.Length > 0 && File.Exists(spritePath))
+            _spritePath = set.SpriteDataset.Length > 0 ? spritePath : null;
+            if (_spritePath is not null && _host.SpriteArt(_spritePath) is { } art)
             {
-                _sprites = SpriteDataset.FromJson(File.ReadAllText(spritePath));
+                _sprites = art;
             }
 
             BindAnimationSet();

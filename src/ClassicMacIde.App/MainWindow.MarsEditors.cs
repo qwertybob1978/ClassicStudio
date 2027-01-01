@@ -86,6 +86,8 @@ public partial class MainWindow
                     _unitStatus.Text = errors.Count == 0 ? "Unit definitions are valid." : string.Join(Environment.NewLine, errors);
                 }))),
         };
+        // The art may have been edited in the Sprites editor since the unit was opened.
+        ((FrameworkElement)_unitTab.Content).IsVisibleChanged += (_, e) => { if (e.NewValue is true) RefreshUnitPreview(); };
         WorkspaceTabs.Items.Add(_unitTab);
     }
 
@@ -249,7 +251,7 @@ public partial class MainWindow
     private SpriteDataset? MarsSpriteSource()
     {
         var file = EditorAssetFiles(".cmsprites").FirstOrDefault(path => Path.GetFileName(path) == _unit.SpriteSet);
-        return file is null ? null : SpriteDataset.FromJson(File.ReadAllText(file));
+        return file is null ? null : SpriteArt(file);
     }
 
     private void RefreshUnitInspector()

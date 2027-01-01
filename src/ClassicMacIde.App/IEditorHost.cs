@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using ClassicMacIde.Core.Assets;
 
 namespace ClassicMacIde.App;
 
@@ -46,6 +47,12 @@ internal interface IEditorHost
     void DetachAsset(string paneId);
 
     void RefreshProjectTree();
+
+    /// <summary>
+    /// The sprite dataset at <paramref name="path"/> as the Sprites editor holds it, unsaved edits included, else as the
+    /// file has it; null when there is neither.
+    /// </summary>
+    SpriteDataset? SpriteArt(string path);
 
     /// <summary>Brings the pane's tab to the front.</summary>
     void Show(string paneId);

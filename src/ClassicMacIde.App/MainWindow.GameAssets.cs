@@ -50,6 +50,11 @@ public sealed partial class MainWindow : IEditorHost
     void IEditorHost.RefreshDirty() => RefreshWorkspaceDirty();
     void IEditorHost.DetachAsset(string paneId) => DetachWorkspaceAsset(paneId);
     void IEditorHost.RefreshProjectTree() => RefreshProjectTree();
+    SpriteDataset? IEditorHost.SpriteArt(string path) => SpriteArt(path);
+
+    private SpriteDataset? SpriteArt(string path) =>
+        _workspaceSprites.GetValueOrDefault(Path.GetFullPath(path)) ??
+        (File.Exists(path) ? SpriteDataset.FromJson(File.ReadAllText(path)) : null);
     void IEditorHost.Show(string paneId) => WorkspaceTabs.SelectedItem = _panes.First(pane => pane.Id == paneId).Tab;
 
     private FlowPane? _flow;
