@@ -8,11 +8,12 @@ namespace ClassicMacIde.Core.Platforms.Source;
 /// Regenerates the C headers of the portable text games from their editor documents before a build on a
 /// <see cref="RetroMachine"/>, so what was edited in the Data, Rules, Scene, Hex map, Generator or Options editor is
 /// what the program compiles. Only headers the project already has are written. The workshop games (Bellroot,
-/// Floodplain) are refreshed by <see cref="WorkshopGameAssets"/>.
+/// Floodplain) are refreshed by <see cref="WorkshopGameAssets"/>. A save in the IDE passes which documents it wrote.
 /// </summary>
 internal static class RetroMachineAssets
 {
-    public static IReadOnlyList<string> Refresh(string projectDirectory, string sourceFolder, RetroMachine machine)
+    public static IReadOnlyList<string> Refresh(string projectDirectory, string sourceFolder, RetroMachine machine,
+        Func<string, bool>? saved = null)
     {
         var source = Path.Combine(projectDirectory, sourceFolder);
         var written = new List<string>();
@@ -37,7 +38,7 @@ internal static class RetroMachineAssets
         return written;
 
         string? Read(string document, string target) =>
-            File.Exists(Path.Combine(source, target)) && GameWorkspace.FindData(projectDirectory, sourceFolder, document) is { } path
+            (saved?.Invoke(document) ?? true) && File.Exists(Path.Combine(source, target)) && GameWorkspace.FindData(projectDirectory, sourceFolder, document) is { } path
                 ? File.ReadAllText(path)
                 : null;
 

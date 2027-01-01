@@ -74,6 +74,24 @@ public sealed class SavedAssetHeadersTests
         });
     }
 
+    [Fact]
+    public void SavingTheSorcererCharsetReachesItsGlyphHeader()
+    {
+        InProject("sorcerer", "portable-puzzle", "sorcerer-48k", folder =>
+        {
+            var glyphs = Asset(folder, "sorcerer_glyphs" + CharsetDocument.FileExtension);
+            var header = Path.Combine(folder, "src", "sorcerer_glyphs.h");
+            var before = File.ReadAllText(header);
+            var charset = CharsetDocument.Load(glyphs);
+            charset.Invert(0);
+            charset.Save(glyphs);
+
+            SavedAssetHeaders.Refresh(folder, "src", "sorcerer", [glyphs]);
+
+            Assert.NotEqual(before, File.ReadAllText(header));
+        });
+    }
+
     private static string Asset(string folder, string name) => GameWorkspace.FindData(folder, "src", name)!;
 
     private static void InProject(string platform, string template, string profile, Action<string> test)

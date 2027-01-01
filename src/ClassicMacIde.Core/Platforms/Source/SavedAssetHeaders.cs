@@ -46,5 +46,10 @@ public static class SavedAssetHeaders
         ClassicGameAssets.Refresh(project, sourceFolder, platformId);
         ClassicGameAssets.RefreshSaved(project, sourceFolder, platformId, saved);
         PlainDataHeaders.Refresh(project, sourceFolder, saved);
+        if (RetroMachines.Find(platformId) is { } machine)
+        {
+            var names = saved.Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            RetroMachineAssets.Refresh(project, sourceFolder, machine, names.Contains);
+        }
     }
 }
