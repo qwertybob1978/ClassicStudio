@@ -206,6 +206,19 @@ public partial class MainWindow
         _tileStrip.Select(_tileStrip.Selected);
     }
 
+    /// <summary>
+    /// A project with no tile art of its own: what is drawn in the Tiles editor is saved as a new .tiles.json, so that it
+    /// is not lost. Nothing is written while the tiles and the map are blank.
+    /// </summary>
+    private void TrackNewTiles() => TrackNewAsset("tiles1", ".tiles.json", EditorIds.Tiles, () =>
+    {
+        if (_tileFormatBox?.SelectedItem is not TileEditorFormat format || DatasetTiles.Items(_spriteDataset).Length != 0) return "";
+        var map = OpenMapPath is null ? _tileMap.ToJson() : _heldTilesMap;
+        var blank = _tileSet.ToJson() == new TileSet(_tileSet.TileWidth, _tileSet.TileHeight, _tileSet.ColorCount, _tileSet.Count).ToJson() &&
+            (OpenMapPath is not null || map == new TileMap(_tileMap.Columns, _tileMap.Rows).ToJson());
+        return blank ? "" : System.Text.Json.JsonSerializer.Serialize(new { Format = format.Name, Tiles = _tileSet.ToJson(), Map = map });
+    });
+
     private bool TryGetTilePath(string extension, out string path)
     {
         path = string.Empty;
@@ -260,7 +273,8 @@ public partial class MainWindow
                 _tileNameBox!.Text = Path.GetFileName(path)[..^".tiles.json".Length];
             _tileFormatBox.SelectedItem = format;
             _legacyTileSet = tiles;
-            _editingLegacyTiles = !_readingWorkspace;
+            // Without tile art in the sprite set, this file is the art: its map can be painted.
+            _editingLegacyTiles = !_readingWorkspace || DatasetTiles.Items(_spriteDataset).Length == 0;
             DetachWorkspaceAsset(TileMapAsset);
             _tileSet = tiles;
             _tileMap = map;
