@@ -193,7 +193,7 @@ public partial class MainWindow
         (_paletteColors, var before) = _art.SetPaletteColor(_paletteColors, _paletteSelected, color, keep: AssetsDirectory is not null);
         MirrorPaletteEntry(_paletteSelected, before);
         RebuildPaletteSwatches();
-        _pixelEditor!.Palette = WorkspaceArtPalette;
+        _spritesPane!.ShowPalette();
         BindDatasetTiles();
         RefreshWorkspaceDirty();
     }

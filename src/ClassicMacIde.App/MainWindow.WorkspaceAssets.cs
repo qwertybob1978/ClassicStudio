@@ -59,7 +59,7 @@ public partial class MainWindow
 
     private void ShowRestoredArt()
     {
-        _editingSprite = null;
+        _spritesPane?.ForgetEditing();
         RefreshArtEditors();
     }
 
@@ -74,7 +74,7 @@ public partial class MainWindow
 
     private void RefreshArtEditors()
     {
-        BindDatasetSprites();
+        _spritesPane?.BindDataset();
         if (_paletteModeBox is not null) ApplyPaletteMode();
         BindDatasetTiles();
         RefreshWorkspaceDirty();
@@ -115,11 +115,11 @@ public partial class MainWindow
             _activeAsset.Clear();
             _previousAsset = null;
             _dataPane!.Forget();
-            _editingSprite = null;
+            _spritesPane!.ForgetEditing();
             ApplyTileFormat();
             var paths = WorkspaceAssetPaths().ToArray();
             foreach (var path in paths.Where(p => Path.GetExtension(p).Equals(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase)))
-                Load(path, () => LoadSpriteDataset(path));
+                Load(path, () => _spritesPane.LoadDataset(path));
             var source = Path.Combine(ProjectFolder ?? "", ProjectSourceFolder);
             var primary = _art.Datasets.Keys.OrderByDescending(path =>
             {
@@ -127,7 +127,7 @@ public partial class MainWindow
                 return stem == "cast" || File.Exists(Path.Combine(source, stem + "_gfx.h")) ||
                     File.Exists(Path.Combine(source, stem + "_art.h"));
             }).FirstOrDefault();
-            if (primary is not null) LoadSpriteDataset(primary);
+            if (primary is not null) _spritesPane.LoadDataset(primary);
 
             foreach (var path in paths.Where(p => !p.EndsWith(SpriteDataset.FileExtension, StringComparison.OrdinalIgnoreCase) &&
                 !p.EndsWith(".cmspal", StringComparison.OrdinalIgnoreCase) && !p.EndsWith(".cmlevel", StringComparison.OrdinalIgnoreCase) &&

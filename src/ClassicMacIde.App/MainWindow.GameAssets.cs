@@ -10,10 +10,13 @@ using static ClassicMacIde.App.PaneControls;
 namespace ClassicMacIde.App;
 
 /// <summary>Setting up the game asset editors, their asset paths and opening asset files.</summary>
-public sealed partial class MainWindow : IEditorHost
+public sealed partial class MainWindow : IArtHost
 {
     /// <summary>The editors that are classes of their own, in tab order.</summary>
     private readonly List<IEditorPane> _panes = [];
+
+    /// <summary>Kept for the workspace, which loads the datasets, and for the other art editors.</summary>
+    private readonly SpritesPane? _spritesPane;
 
     /// <summary>Kept for the workspace, which loads the game data after the other assets.</summary>
     private readonly DataPane? _dataPane;
@@ -37,6 +40,18 @@ public sealed partial class MainWindow : IEditorHost
         WorkspaceTabs.Items.Add(pane.Tab);
         _panes.Add(pane);
     }
+
+    ArtDocument IArtHost.Art => _art;
+    RetroPalette IArtHost.ArtPalette => WorkspaceArtPalette;
+    void IArtHost.RecordArt() => RecordArt();
+    void IArtHost.UndoArt() => UndoArt();
+    void IArtHost.RedoArt() => RedoArt();
+    string? IArtHost.SaveArt() => SaveWorkspaceAssets();
+    void IArtHost.RefreshArtEditors() => RefreshArtEditors();
+    void IArtHost.RebindTiles() => BindDatasetTiles();
+
+    private string? AssetsDirectory =>
+        _projectFilePath is null ? null : Path.Combine(Path.GetDirectoryName(_projectFilePath)!, "assets");
 
     string? IEditorHost.ProjectFolder => ProjectFolder;
     string? IEditorHost.AssetsDirectory => AssetsDirectory;
@@ -182,7 +197,6 @@ public sealed partial class MainWindow : IEditorHost
 
             switch (Path.GetExtension(path).ToLowerInvariant())
             {
-                case ".cmsprites": OpenSpriteDataset(path); return true;
                 case ".cmspal": OpenPaletteAsset(path); return true;
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case ".cmmap": OpenGeneratedMap(path); return true;

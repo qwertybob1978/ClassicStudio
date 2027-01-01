@@ -1,0 +1,31 @@
+using ClassicMacIde.Core.Assets;
+
+namespace ClassicMacIde.App;
+
+/// <summary>
+/// What the art editors borrow from the window on top of <see cref="IEditorHost"/>: the artwork they share, its
+/// history and the editors that show it.
+/// </summary>
+internal interface IArtHost : IEditorHost
+{
+    ArtDocument Art { get; }
+
+    /// <summary>The colours the artwork is shown in: the dataset palette, else the tile format's.</summary>
+    RetroPalette ArtPalette { get; }
+
+    /// <summary>Keeps the art as it is now for undo. Call it before a change.</summary>
+    void RecordArt();
+
+    void UndoArt();
+
+    void RedoArt();
+
+    /// <summary>The workspace save, without the project's code and design. Returns its warning.</summary>
+    string? SaveArt();
+
+    /// <summary>Shows the artwork again in every art editor.</summary>
+    void RefreshArtEditors();
+
+    /// <summary>Shows the artwork again in the Tiles and Level editors.</summary>
+    void RebindTiles();
+}

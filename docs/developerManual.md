@@ -825,6 +825,10 @@ window.
 To move an editor, add to `IEditorHost` only what it needs, implement it in `MainWindow.GameAssets.cs`, lower
 `MainWindowFiles` and run the editor records after each editor.
 
+The art editors (`SpritesPane`) take `IArtHost`, which adds to `IEditorHost` the shared `ArtDocument`, its undo
+history and the redraw of the other art editors. The window keeps what needs the workspace: reading and writing the
+art files.
+
 ## MCP server for AI assistants
 
 `ClassicStudio.Mcp` (project `src/ClassicMacIde.Mcp`) is a small Model Context

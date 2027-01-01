@@ -332,18 +332,18 @@ public partial class MainWindow
             {
                 ApplyPlatform(DesignerPlatforms.For(id));
                 var set = EditorLayouts.Capabilities(id);
-                if ((_spritesTab!.Visibility == Visibility.Visible) != set.Sprites || (_tilesTab!.Visibility == Visibility.Visible) != set.Tiles)
+                if ((_spritesPane!.Tab.Visibility == Visibility.Visible) != set.Sprites || (_tilesTab!.Visibility == Visibility.Visible) != set.Tiles)
                 {
                     return $"{id}: wrong editor tabs visible.";
                 }
 
-                if (_spriteFormatBox!.Items.Cast<SpriteEditorFormat>().Any(format => format.PlatformId != AssetPlatformId && format.PlatformId != "portable")
+                if (_spritesPane.Formats.Any(format => format.PlatformId != AssetPlatformId && format.PlatformId != "portable")
                     || _tileFormatBox!.Items.Cast<TileEditorFormat>().Any(format => format.PlatformId != AssetPlatformId && format.PlatformId != "portable"))
                 {
                     return $"{id}: formats of another platform are offered.";
                 }
 
-                if (set.Sprites && _spriteFormatBox.Items.Count == 0 || set.Tiles && _tileFormatBox.Items.Count == 0)
+                if (set.Sprites && !_spritesPane.Formats.Any() || set.Tiles && _tileFormatBox.Items.Count == 0)
                 {
                     return $"{id}: an editor has no formats.";
                 }
