@@ -10,9 +10,9 @@ c-console 7b2ae08e836399fa arc-a3000,arc-a440
 canyon-strike+gfx 4752dda15a44fe85 arc-a440-vga
 canyon-strike+gfx a5ea19b3dacc81d8 arc-a3000,arc-a440
 canyon-strike+gfx+win ac0a6d3590eade8e arc-a3000,arc-a440
-cellar-chase+gfx 4f19b05cc2921732 arc-a3000,arc-a440
-cellar-chase+gfx 9fc0a0d04079d112 arc-a440-vga
-cellar-chase+gfx+win ccb2a2f6ca0bdef9 arc-a3000,arc-a440
+cellar-chase+gfx b7590b126805e109 arc-a3000,arc-a440
+cellar-chase+gfx d632177c48931977 arc-a440-vga
+cellar-chase+gfx+win 7a48b4b1f26796e7 arc-a3000,arc-a440
 comet-courier+gfx 25eb2385074373b5 arc-a3000,arc-a440
 comet-courier+gfx 9fc1fa6b8fd2524c arc-a440-vga
 comet-courier+gfx+win 4c333f43a2b8ff9f arc-a3000,arc-a440
@@ -22,8 +22,8 @@ cpp-bellroot-caravan+gfx+win 0ccfc496e6c90b2e arc-a3000,arc-a440
 cpp-bellroot-caravan+win f465ffa546164ab1 arc-a3000,arc-a440
 cpp-canyon-strike+gfx c70669d2d379ddfb arc-a3000,arc-a440
 cpp-canyon-strike+gfx+win c4f644fd6c1ab1f2 arc-a3000,arc-a440
-cpp-cellar-chase+gfx 9274a237cbe8fa2b arc-a3000,arc-a440
-cpp-cellar-chase+gfx+win 27264d6fd30eada0 arc-a3000,arc-a440
+cpp-cellar-chase+gfx d3d4dbaf2cdde1ed arc-a3000,arc-a440
+cpp-cellar-chase+gfx+win f8f8cd92e73813e1 arc-a3000,arc-a440
 cpp-comet-courier+gfx 90fa3940878055c5 arc-a3000,arc-a440
 cpp-comet-courier+gfx+win 240132626a19ffcc arc-a3000,arc-a440
 cpp-crypt-delve 4e921a4ddb8e050b arc-a3000,arc-a440

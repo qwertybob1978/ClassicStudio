@@ -10,9 +10,9 @@ c-console aa35a215a06fa32c a7000,riscpc-610,riscpc-sa
 canyon-strike+gfx 2a797b40b2482338 riscpc-hires
 canyon-strike+gfx f30935559e08e8a2 a7000,riscpc-610,riscpc-sa
 canyon-strike+gfx+win 84aa505879010356 a7000,riscpc-610,riscpc-sa
-cellar-chase+gfx 5ca525f8add3599a a7000,riscpc-610,riscpc-sa
-cellar-chase+gfx d064b61dbbd1e310 riscpc-hires
-cellar-chase+gfx+win 212c4632d746b5f4 a7000,riscpc-610,riscpc-sa
+cellar-chase+gfx 76aae3916cd1f220 riscpc-hires
+cellar-chase+gfx af737ddffc30767f a7000,riscpc-610,riscpc-sa
+cellar-chase+gfx+win 2adc4a20a675a007 a7000,riscpc-610,riscpc-sa
 comet-courier+gfx d068ea4c62c59cec riscpc-hires
 comet-courier+gfx e6ffc253aa3979e1 a7000,riscpc-610,riscpc-sa
 comet-courier+gfx+win a9c120a366489047 a7000,riscpc-610,riscpc-sa
@@ -22,8 +22,8 @@ cpp-bellroot-caravan+gfx+win 1bdc68c2c1a288a7 a7000,riscpc-610,riscpc-sa
 cpp-bellroot-caravan+win b00e24c66b7c0ed4 a7000,riscpc-610,riscpc-sa
 cpp-canyon-strike+gfx 7fd8ed384e88523a a7000,riscpc-610,riscpc-sa
 cpp-canyon-strike+gfx+win 8e29a2b71da0c106 a7000,riscpc-610,riscpc-sa
-cpp-cellar-chase+gfx 9719634a8bebd043 a7000,riscpc-610,riscpc-sa
-cpp-cellar-chase+gfx+win 8f9110a59cc241f1 a7000,riscpc-610,riscpc-sa
+cpp-cellar-chase+gfx 77ec1adf9cffb5bf a7000,riscpc-610,riscpc-sa
+cpp-cellar-chase+gfx+win 54c37e49b664ecff a7000,riscpc-610,riscpc-sa
 cpp-comet-courier+gfx b52b6fafc00e3b8c a7000,riscpc-610,riscpc-sa
 cpp-comet-courier+gfx+win 51c71d246f39a43c a7000,riscpc-610,riscpc-sa
 cpp-crypt-delve fc018ef434a2f326 a7000,riscpc-610,riscpc-sa

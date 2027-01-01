@@ -13,8 +13,8 @@ blank 990c5b4e6f75d0fc mac-color-classic-68k
 blank ef5b4f1344073dbd mac-plus-68k,mac-se-68k
 canyon-strike+gfx 9284050fee4d20c1 mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
 canyon-strike+gfx da6f753a9837288a mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
-cellar-chase+gfx 827ec7d433e56aca mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
-cellar-chase+gfx c9e814c3f76d7f5c mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
+cellar-chase+gfx 99cafe98d6714831 mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
+cellar-chase+gfx ef2c645502cf3bf4 mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
 comet-courier+gfx 0327de90b060fbb5 mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
 comet-courier+gfx 38a35b42c2dbade5 mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
 counter 105092d3f2977e47 mac-plus-68k,mac-se-68k
@@ -27,8 +27,8 @@ cpp-bellroot-caravan+gfx 490956c1010bfb25 mac-color-classic-68k,mac-plus-68k,mac
 cpp-bellroot-caravan+gfx 50adb6bf3143c13b mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
 cpp-canyon-strike+gfx ab8d2049496fe0d3 mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
 cpp-canyon-strike+gfx bf02e70579afb3b3 mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
-cpp-cellar-chase+gfx 7966dca2a89c0001 mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
-cpp-cellar-chase+gfx bc0c976328a0dbce mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
+cpp-cellar-chase+gfx 47087033098c3b45 mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
+cpp-cellar-chase+gfx 5701e84c98fb5085 mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
 cpp-comet-courier+gfx 32d166a43304f95f mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k
 cpp-comet-courier+gfx bb59ff22625a63d5 mac-color-classic-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
 cpp-crypt-delve c9c56e2ff39bcdae mac-color-classic-68k,mac-ii-16in-68k,mac-ii-68k,mac-lc-iii-68k,mac-plus-68k,mac-powerbook-165c-68k,mac-se-68k
