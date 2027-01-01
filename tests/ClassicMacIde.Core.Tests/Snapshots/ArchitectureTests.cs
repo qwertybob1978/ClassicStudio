@@ -15,7 +15,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 123;
+    private const int PlatformIdComparisons = 122;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -360,6 +360,9 @@ public class ArchitectureTests
 
     [Fact]
     public void TheArchimedesIdStaysInItsModule() => AssertAcornIdStaysInModule(AcornComputers.ArchimedesId, nameof(AcornComputers.ArchimedesId));
+
+    [Fact]
+    public void TheRiscPcIdStaysInItsModule() => AssertAcornIdStaysInModule(AcornComputers.RiscPcId, nameof(AcornComputers.RiscPcId));
 
     /// <summary>The two Acorn platforms share a module, their compiler adapters and the platform family table.</summary>
     private static void AssertAcornIdStaysInModule(string id, string name)

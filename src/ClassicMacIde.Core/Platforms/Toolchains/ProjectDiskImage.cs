@@ -78,7 +78,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         "trs80" => Trs80,
         "msx" => Msx720,
         "zx-spectrum" => SpectrumPlus3,
-        "riscpc" => Acorn,
         _ => null,
     };
 
@@ -112,7 +111,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
             "cpm-z80" or "msx" or "osborne1" => Path.Combine(output, name + ".com"),
             "zx-spectrum" => Path.Combine(output, name + ".tap"),
             // The build writes the complete disc image with the application and its !Boot.
-            "riscpc" => Path.Combine(output, name + ".adf"),
             _ => null,
         };
         if (File.Exists(program))

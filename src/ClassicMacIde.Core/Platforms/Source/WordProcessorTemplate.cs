@@ -213,7 +213,6 @@ public static class WordProcessorTemplate
 
     private static string LegacyDefaultProfileId(string platformId) => platformId switch
     {
-        "riscpc" => AcornComputers.RiscPc610,
         "mac" => "mac-plus-68k",
         "dos-x86" => "dos-8088-hercules",
         "zx-spectrum" => ClassicComputers.Spectrum48,

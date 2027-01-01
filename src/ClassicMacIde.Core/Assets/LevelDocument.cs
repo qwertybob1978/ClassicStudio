@@ -94,7 +94,7 @@ public sealed class LevelDocument
     /// <summary>C storage including NULs, row pointers and the five bytes of each object record.</summary>
     public int StaticBytes(string platformId)
     {
-        var rowPointer = Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.WideLevelPointers == true || platformId is "mac" or "riscpc" ? 4 : 2;
+        var rowPointer = Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.WideLevelPointers == true || platformId == "mac" ? 4 : 2;
         return Cells.Length + Foreground.Length + Collision.Length +
             (Encoding == LevelEncoding.StringRows ? Height * (1 + rowPointer) : 0) + Objects.Count * 5;
     }

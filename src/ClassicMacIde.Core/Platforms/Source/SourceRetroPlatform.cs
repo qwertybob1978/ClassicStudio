@@ -499,7 +499,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             {
                 "cpm-z80" => "retro_game_cpm.c",
                 "zx-spectrum" => "retro_game_spectrum.c",
-                AcornComputers.RiscPcId => "retro_game_riscos.c",
                 Msx.Id => "retro_game_msx.c",
                 _ => RetroMachines.Find(Id)?.TextBackend,
             };
