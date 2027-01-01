@@ -48,7 +48,7 @@ internal sealed class FlowPane
             _loadedFor = path;
             ShowProblems(_editor.Graph);
         }
-        catch (Exception error) when (error is InvalidDataException or NotSupportedException or IOException)
+        catch (Exception error) when (PaneControls.AssetFileError(error) || error is NotSupportedException)
         {
             _status.Text = "Could not load flow graph: " + error.Message;
         }
@@ -88,22 +88,29 @@ internal sealed class FlowPane
 
     public void AddNode(string kind) => _editor.AddNode(kind);
 
-    /// <summary>Writes the graph as C into the project. No button calls this today.</summary>
+    /// <summary>Writes the graph as C into the project's source folder.</summary>
     public void Generate()
     {
         if (_host.ProjectFolder is not { } folder)
         {
-            _status.Text = "Open a project first; the code is written into its src folder.";
+            _status.Text = "Open a project to generate C from the flow graph.";
+            return;
+        }
+
+        Load();
+        if (!string.Equals(_loadedFor, FlowPath, StringComparison.OrdinalIgnoreCase))
+        {
             return;
         }
 
         try
         {
             var code = TextGameCodeGenerator.Generate(_editor.Graph);
-            var directory = Path.Combine(folder, "src");
+            var directory = Path.Combine(folder, _host.SourceFolder);
+            var path = Path.Combine(directory, "flow_game.c");
             Directory.CreateDirectory(directory);
-            File.WriteAllText(Path.Combine(directory, "flow_game.c"), code);
-            _status.Text = "Wrote src/flow_game.c: call flow_game_run() from main().";
+            File.WriteAllText(path, code);
+            _status.Text = $"Wrote {Path.GetRelativePath(folder, path)}. Call flow_game_run() from main().";
             _host.RefreshProjectTree();
         }
         catch (Exception error) when (error is InvalidOperationException or IOException or UnauthorizedAccessException)

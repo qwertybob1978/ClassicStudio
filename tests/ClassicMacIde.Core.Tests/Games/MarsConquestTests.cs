@@ -141,6 +141,60 @@ public class MarsConquestTests
     }
 
     [Fact]
+    public void SavedTechAndUnitAssetsRefreshTheGameHeaders()
+    {
+        var directory = Directory.CreateTempSubdirectory("mars-assets-");
+        try
+        {
+            var project = directory.FullName;
+            var platform = DesignerPlatforms.For("dos-x86");
+            var profile = platform.TargetProfiles.Single(p => p.Id == "dos-80386-vga");
+            GameWorkspace.CreateProject(platform, Template, profile, Path.Combine(project, "Mars.cmideproj"));
+
+            var sourceFolder = platform.SourceFolderName;
+            var source = Path.Combine(project, sourceFolder);
+            var techPath = GameWorkspace.FindData(project, sourceFolder, "mars.cmtech")!;
+            var tech = TechDocument.Load(techPath);
+            (tech.Nodes[1], tech.Nodes[2]) = (tech.Nodes[2], tech.Nodes[1]);
+            tech.Save(techPath);
+
+            var techHeader = Path.Combine(source, "tech_table.h");
+            var originalTech = File.ReadAllBytes(techHeader);
+            Assert.Empty(MarsProjectAssets.RefreshSaved(project, sourceFolder, [Path.Combine(project, "extra.cmtech")]));
+            Assert.Equal(originalTech, File.ReadAllBytes(techHeader));
+            Assert.Contains("tech_table.h", MarsProjectAssets.RefreshSaved(project, sourceFolder, [techPath]));
+            Assert.NotEqual(originalTech, File.ReadAllBytes(techHeader));
+
+            var unitPath = GameWorkspace.FindData(project, sourceFolder, "mars.cmunit")!;
+            var units = UnitDocument.Load(unitPath);
+            var legionary = units.Units.Single(unit => unit.Id == "legionary");
+            legionary.Members = 1;
+            units.Save(unitPath);
+            Assert.Contains("mars_data.h", MarsProjectAssets.RefreshSaved(project, sourceFolder, [unitPath]));
+            Assert.Empty(MarsProjectAssets.RefreshSaved(project, sourceFolder, [techPath, unitPath]));
+
+            var savedTech = File.ReadAllBytes(techHeader);
+            tech.Nodes.Add(null!);
+            tech.Save(techPath);
+            Assert.Throws<InvalidDataException>(() => MarsProjectAssets.RefreshSaved(project, sourceFolder, [techPath]));
+            Assert.Equal(savedTech, File.ReadAllBytes(techHeader));
+            tech.Nodes.RemoveAt(tech.Nodes.Count - 1);
+            tech.Save(techPath);
+
+            var unitHeader = Path.Combine(source, "mars_data.h");
+            var savedUnits = File.ReadAllBytes(unitHeader);
+            legionary.Members = 0;
+            units.Save(unitPath);
+            Assert.Throws<InvalidDataException>(() => MarsProjectAssets.RefreshSaved(project, sourceFolder, [unitPath]));
+            Assert.Equal(savedUnits, File.ReadAllBytes(unitHeader));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void TechTreeReportsCyclesAndDependenciesLockedByTheMission()
     {
         var doc = MarsContent.Tech(MarsEdition.For("retro_gfx_dos.c", "dos-80386-vga"));

@@ -1078,7 +1078,9 @@ The preview draws the form like the target machine does.
 
 A node graph for text games: **Start**, **Room**, **Choice** and **Ending** nodes joined by links. Pick a node type in
 the Flow ribbon, click on the canvas, drag from a node's output to another node. The graph is saved in
-`flow.graph.json` beside the project file on every edit, and **Generate** turns it into the C code of the text game.
+`flow.graph.json` beside the project file on every edit. Click **Generate C** on the Flow tab to write
+`flow_game.c` in the project's source folder. Declare `void flow_game_run(void);` and call
+`flow_game_run()` from the project's `main()`.
 
 ### Sprites
 
@@ -1251,6 +1253,9 @@ On **VGA** it uses the 640 x 480 graphics mode in sixteen colours: eight tracks 
 effect in their own colours, and the same level and wave panel for every track. On other adapters it uses an 80 x 25 text
 screen (colour, or monochrome on MDA) with six tracks and a level meter per track. `/V:text` gives the text screen on a
 Hercules or VGA card; `/V:herc` or `/V:vga` forces that graphics screen when the card is not recognised.
+
+Edit `assets/charsets/tracker.cmchars` in **Charset** to change the graphics font used on Hercules and VGA.
+**Save Project** updates `screen_font.h` from the saved font, and **Build** also uses it.
 
 ![The DOS tracker on a Hercules card](images/dos-tracker-hercules.png)
 
@@ -1812,14 +1817,16 @@ for display limits and controls.
 1. Open **Tech tree** or double-click the project's **mars.cmtech** file. Select a node to see its cost, build time and mission availability.
 2. Drag **Unlocks** from a prerequisite to the receiving node's **AND** or **OR** port. Use **Produces** to connect a unit to its factory or barracks.
 3. Drag nodes to rearrange the diagram or choose **Auto-layout**. Use **Validate** to check for cycles, missing producers and unreachable entries, then **Save** and build.
-Changes to the tree mark its tab with an asterisk, and saving the project writes them like **Save** does.
+Changes to the tree mark its tab with an asterisk. From the Tech tab, **Save** updates the game headers from
+`mars.cmtech`. **Save Project** does the same for pending edits. Export errors appear in the status bar.
 
 ### Assembling a unit
 
 1. Open **Units** or double-click **mars.cmunit**. Select a blueprint and set its tile footprint and squad size.
 2. Choose **Add layer**, pick a sprite from the artwork, and enter its X and Y offset. Use the preview frame slider to check how the layers line up.
 3. Choose **Validate** and **Save**. Open a mission in **Level** and choose the unit in the object dialog. Set **side** to **0** for the Aurelian force or **1** for the Syndicate.
-Changes to blueprints mark the tab with an asterisk, and saving the project writes them like **Save** does.
+Changes to blueprints mark the tab with an asterisk. From the Unit tab, **Save** updates the game headers from
+`mars.cmunit`. **Save Project** does the same for pending edits.
 
 Each real-time game opens the editors that fit it (Window > Editors changes that):
 

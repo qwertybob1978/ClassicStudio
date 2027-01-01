@@ -31,6 +31,7 @@ public sealed class TextGameCodeGeneratorTests
         Assert.Contains("{ KIND_CHOICE, \"Open the door?\", { 2, -1, -1, -1 } }", code);
         Assert.Contains("{ KIND_ENDING, \"You win!\", { -1, -1, -1, -1 } }", code);
         Assert.Contains("void flow_game_run(void)", code);
+        Assert.DoesNotContain("main(", code);
     }
 
     [Fact]

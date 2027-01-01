@@ -4,8 +4,11 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
 using Microsoft.Win32;
+
+using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
 
@@ -31,8 +34,21 @@ public partial class MainWindow
         File.WriteAllText(path, document);
         openPath = path;
         ApplyPlatformEditors();
-        RefreshProjectTree();
         status.Text = "Saved " + Path.GetFileName(path);
+        if (extension is TechDocument.FileExtension or UnitDocument.FileExtension &&
+            ProjectFolder is { } project && IsWorkspaceFile(path))
+        {
+            try
+            {
+                MarsProjectAssets.RefreshSaved(project, ProjectSourceFolder, [path]);
+            }
+            catch (Exception error) when (AssetFileError(error))
+            {
+                StatusText.Text = status.Text = "Assets saved. Header export needs attention. " + error.Message;
+            }
+        }
+
+        RefreshProjectTree();
     }
 
     private IEnumerable<string> EditorAssetFiles(string extension) => AssetEditorKit.Files(this, extension);

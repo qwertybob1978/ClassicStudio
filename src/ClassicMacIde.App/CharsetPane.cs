@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Sound;
 using static ClassicMacIde.App.PaneControls;
 
 namespace ClassicMacIde.App;
@@ -132,6 +133,18 @@ internal sealed class CharsetPane : DocumentPane
         }
 
         Load(document);
+    }
+
+    protected override string FileDescription(string path)
+    {
+        var name = base.FileDescription(path);
+        if (Host.ProjectFolder is { } project && DosTrackerProject.Supports(Host.PlatformId) &&
+            DosTrackerProject.IsFontAsset(project, path) && DosTrackerProject.IsSoundProject(Path.Combine(project, Host.SourceFolder)))
+        {
+            return name + ". This is the tracker's graphics font. Save Project and Build use it.";
+        }
+
+        return name;
     }
 
     private void Export()

@@ -4,6 +4,7 @@ using System.Windows.Input;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Sound;
 
 using static ClassicMacIde.App.PaneControls;
 
@@ -450,7 +451,12 @@ public partial class MainWindow
 
     partial void ExportWorkspaceHeaders(string project, IEnumerable<string> modified)
     {
-        var source = Path.Combine(project, ProjectSourceFolder);
+        if (modified.Any(path => DosTrackerProject.IsFontAsset(project, path)))
+        {
+            DosTrackerProject.Refresh(project, ProjectSourceFolder, _platform.Id);
+        }
+
+        MarsProjectAssets.RefreshSaved(project, ProjectSourceFolder, modified);
         LevelProjectAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
         ClassicMacIde.Core.Platforms.Source.SplitScreenProject.Refresh(project, ProjectSourceFolder);
         // Atari 8-bit, Spectrum and VIC-20: art, tables, rules, map, sound and track; art outside the machine's limits is reported.

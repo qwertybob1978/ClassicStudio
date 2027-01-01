@@ -194,7 +194,8 @@ The DOS LVGL generator emits basic and advanced widgets through separate methods
 geometry and style emission after the widget-specific lines, including when Amiga calls the form writer.
 `Platforms/Dos/Templates` contains the task, task header and shared form shell. The generator inserts
 widget includes, event declarations and ordered draw calls. `Designer/Templates/flow_game.c` holds the
-portable interpreter. The Flow editor inserts the node table and starting index after validating the graph.
+portable interpreter. **Generate C** in the Flow tab validates the graph, inserts the node table and starting
+index, and writes `flow_game.c` to the source folder resolved by the editor host.
 
 `Platforms/Source/Templates` holds the C starters, linker configuration and CMake fragments for the source
 platforms. `SourceTemplate` reads their LF resources, preserves the checkout line ending used by the former
@@ -704,7 +705,8 @@ ticked from the timer interrupt at the song rate) and `dospcm.c` (mixer, DMA rin
 `WriteGeneratedSources` calls `DosTrackerProject.Refresh`, which writes `src/song_data.h`, `src/song_data.c` (patterns of 5-byte
 cells, instruments with OPL, SID and MIDI settings and a sample; large arrays are `__far`) and `build/tracker-sound.conf`
 (the DOSBox-X sound sections for the song's card), plus `src/screen_font.h` from `assets/charsets/tracker.cmchars` (the
-bundled `tracker.cmchars` is written there when the project has none). The charset platform `dos-x86` exists for this: the
+bundled `tracker.cmchars` is written there when the project has none). The workspace save also calls
+`DosTrackerProject.Refresh` when it saves that font. The charset platform `dos-x86` exists for this: the
 Charset editor is shown by default in DOS sound projects only, not in DOS games. `platforms/dos/runtime/build.bat` builds `TRACKER.EXE` (16-bit, large model,
 8086 code) and `build-and-run.ps1` starts it, on a Hercules, CGA or SVGA machine
 to match the profile. The graphics screens draw in small pieces and call
@@ -1063,7 +1065,7 @@ A `c64u` build links only the Ultimate runtime modules whose header a source inc
 
 The Hercules and Macintosh 1-bit editions (`MarsEdition.Native`) share mars_mono.h, which draws the whole screen into a one-bit bitmap using the dedicated art from MarsMonoArt.cs. mars_herc.c writes that bitmap to the Hercules graphics page and mars_mac1.c copies it to a full-screen QuickDraw window; both replace the generic backend, and the project gets no palette asset.
 
-MarsProjectAssets exports mars_maps.h, mars_art.h, mars_data.h, mars_sound.h, the input tables and tech_table.h from the saved workspace. The terrain is run-length encoded per row and ferrite amounts are sparse. A build checks the dimensions, supported IDs, footprints, starting sites, and that ferrite, the enemy camp and the beacon can be reached. The default maps come from the layouts in MarsLayouts.cs. TechDocument validates mission reachability, producers and AND/OR dependencies. UnitDocument resolves ordered layers from the sprite dataset. Add an edition by defining its size and limits in MarsEdition, giving it a target front end, and generating its assets in MarsContent and MarsArt.
+MarsProjectAssets exports mars_maps.h, mars_art.h, mars_data.h, mars_sound.h, the input tables and tech_table.h from the saved workspace. Workspace Save calls `RefreshSaved` for changed Mars inputs, and the Tech and Unit tabs call the same entry point after saving their documents. Export errors go to the status bar. The terrain is run-length encoded per row and ferrite amounts are sparse. A build checks the dimensions, supported IDs, footprints, starting sites, and that ferrite, the enemy camp and the beacon can be reached. The default maps come from the layouts in MarsLayouts.cs. TechDocument validates mission reachability, producers and AND/OR dependencies. UnitDocument resolves ordered layers from the sprite dataset. Add an edition by defining its size and limits in MarsEdition, giving it a target front end, and generating its assets in MarsContent and MarsArt.
 
 `starfall-guard` (`FIXED_ARCADE`), `ember-ledges` (`PLATFORM`), `comet-courier` (profile `Scroller`, detected by `comet_engine.h`), `canyon-strike` (`SCROLLER`) and `torchlight-crypt`
 (`ACTION_TOPDOWN`) follow Cellar Chase: `<name>_engine.h` is a pure frame stepper (`arc_tick`, `ledge_tick`, `can_tick`,

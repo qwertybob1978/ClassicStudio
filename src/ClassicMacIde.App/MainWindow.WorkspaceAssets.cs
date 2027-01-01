@@ -356,9 +356,8 @@ public partial class MainWindow
         try
         {
             WorkshopGameAssets.Refresh(project, ProjectSourceFolder, _platform.Id);
-            MarsProjectAssets.Refresh(project, ProjectSourceFolder);
             RidgefallProject.Refresh(project, ProjectSourceFolder);
-            ExportWorkspaceHeaders(project, writes.Keys);
+            ExportWorkspaceHeaders(project, writes.Keys.Concat(_deletedLevels));
         }
         catch (Exception error) when (AssetFileError(error))
         {

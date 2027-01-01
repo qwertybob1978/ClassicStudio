@@ -16,6 +16,11 @@ public static class MarsProjectAssets
 
     internal const string LargeArtName = "mars_large.cmsprites";
 
+    private static readonly HashSet<string> AssetNames = new(
+        MarsContent.MapNames.Select(name => name + LevelDocument.FileExtension).Concat(
+            ["mars.cmtech", "mars.cmunit", "mars.cmdata", "mars.cmsprites", "mars.cmcfg", "mars.cmsound", "mars.cmspal", LargeArtName]),
+        StringComparer.OrdinalIgnoreCase);
+
     public static RetroProjectTemplate LargeTemplate { get; } = new(LargeTemplateId, "Mars Conquest (large tiles, U64 turbo)",
         "The Ultimate edition with 16 x 16 pixel tiles, 48 MHz turbo where there is a U64, tiles in a 16 MB REU and a cartridge image.",
         RetroSoftwareType.Game);
@@ -128,6 +133,10 @@ public static class MarsProjectAssets
             .Select(file => file.Key).ToArray();
     }
 
+    /// <summary>Refreshes the generated sources when a Mars Conquest input changes on disk.</summary>
+    public static IReadOnlyList<string> RefreshSaved(string project, string sourceFolder, IEnumerable<string> modified) =>
+        modified.Any(path => AssetNames.Contains(Path.GetFileName(path))) ? Refresh(project, sourceFolder) : [];
+
     internal static Dictionary<string, string> ExportProject(string project, string sourceFolder)
     {
         var source = Path.Combine(project, sourceFolder);
@@ -180,6 +189,10 @@ public static class MarsProjectAssets
                         throw new InvalidDataException($"{table.Name}: '{table.Columns[i].Name}' is out of range.");
         }
 
+        var refs = data.Tables.Where(t => t.Name is "structures" or "units")
+            .SelectMany(t => t.Rows.Select(r => (Key: t.Name + "." + r[0], Row: r))).ToDictionary(t => t.Key, t => t.Row);
+        var techHeader = TechExporters.ToHeader(tech, refs.Keys.ToHashSet(), "castrum");
+
         var expectedIds = MarsContent.Tech(edition).Nodes.Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
         if (!expectedIds.SetEquals(tech.Nodes.Select(n => n.Id)) || !expectedIds.SetEquals(unit.Units.Select(u => u.Id)))
             throw new InvalidDataException("Keep the edition's unit and tech identifiers. Edit their properties in the corresponding asset.");
@@ -187,11 +200,9 @@ public static class MarsProjectAssets
             controls.Players.Max != 1)
             throw new InvalidDataException("Keep the Mars action IDs and one player in the controls document.");
 
-        var refs = data.Tables.Where(t => t.Name is "structures" or "units")
-            .SelectMany(t => t.Rows.Select(r => (Key: t.Name + "." + r[0], Row: r))).ToDictionary(t => t.Key, t => t.Row);
         var ids = tech.Nodes.Select((n, i) => (n.Id, i)).ToDictionary(t => t.Id, t => t.i);
         var blueprints = unit.Units.ToDictionary(u => u.Id, StringComparer.Ordinal);
-        var result = new Dictionary<string, string> { ["tech_table.h"] = TechExporters.ToHeader(tech, refs.Keys.ToHashSet(), "castrum") };
+        var result = new Dictionary<string, string> { ["tech_table.h"] = techHeader };
         var settings = ConfigExporters.ToC(controls, edition.Platform);
         result["cfg_mars.h"] = settings.Header;
         result["cfg_mars.c"] = settings.Source;

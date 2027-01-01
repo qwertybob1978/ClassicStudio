@@ -109,6 +109,8 @@ public sealed partial class MainWindow : IEditorHost
         };
     }
 
+    private void GenerateFlow_Click(object sender, RoutedEventArgs e) => _flow?.Generate();
+
     private void InitializeGameEditors()
     {
         AddPane(new RulesPane(this));

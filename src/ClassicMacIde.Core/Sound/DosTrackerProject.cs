@@ -268,6 +268,10 @@ public static class DosTrackerProject
     /// <summary>The letters and icons of the graphics screens, editable in the Charset editor.</summary>
     public const string FontAsset = "assets/charsets/tracker" + CharsetDocument.FileExtension;
 
+    /// <summary>Whether a path is the font used by the tracker's graphics screens in this project.</summary>
+    public static bool IsFontAsset(string projectDirectory, string path) =>
+        string.Equals(Path.GetFullPath(path), Path.GetFullPath(Path.Combine(projectDirectory, FontAsset)), StringComparison.OrdinalIgnoreCase);
+
     private const string FontHeader = "screen_font.h";
 
     /// <summary>The project's font; the bundled one is written first when the project has none.</summary>

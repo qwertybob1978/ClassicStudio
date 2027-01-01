@@ -46,6 +46,8 @@ internal abstract class DocumentPane(IEditorHost host, string id, string header,
 
     protected virtual void BringForward() => Host.Show(Id);
 
+    protected virtual string FileDescription(string path) => Path.GetFileName(path);
+
     /// <summary>The asset path of the named document with this ending, or null without a project (the status says so).</summary>
     protected string? NamedPath(string ending) => Host.AssetPath(DocumentName() + ending, Status);
 
@@ -54,7 +56,7 @@ internal abstract class DocumentPane(IEditorHost host, string id, string header,
         if (NamedPath(extension) is { } path)
         {
             Write(path);
-            Status.Text = "Saved " + Path.GetFileName(path);
+            Status.Text = "Saved " + FileDescription(path);
             Host.RefreshProjectTree();
         }
     }
@@ -73,6 +75,6 @@ internal abstract class DocumentPane(IEditorHost host, string id, string header,
         Host.TrackAsset(path, Id, DocumentText);
         Tracked();
         BringForward();
-        Status.Text = "Loaded " + Path.GetFileName(path);
+        Status.Text = "Loaded " + FileDescription(path);
     }
 }
