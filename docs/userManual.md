@@ -356,7 +356,7 @@ for profiles that support the listed editors.
 | Turn-based sports, management game | Sprites, Palette, Data, Sound |
 | Watershed Councils | Map strategy (hex map), Sprites, Palette, Sound |
 | Real-time action game | Sprites, Tiles, Palette, Data, Animation, Entities, Sound |
-| Cellar Chase | Level, Sprites, Tiles, Palette, Animation, Entities, Sound |
+| Cellar Chase | Level, Sprites, Tiles, Palette, Entities, Sound |
 | Mars Conquest | Level, Tiles, Sprites, Palette, Data, Tech tree, Units, Sound, Config |
 
 Every game also shows the **Tests** pane (below the editors, see section 7); applications do not.
@@ -1875,11 +1875,11 @@ Each real-time game opens the editors that fit it (Window > Editors changes that
 | Template | Sprites | Tiles | Data | Entities | What you can change |
 |---|---|---|---|---|---|
 | Cellar Chase (maze) | yes | yes | no | yes | art, the mazes in Level (`assets/levels/maze*.cmlevel`) and the ghost patrols in Entities (`maze.cments`) |
-| Starfall Guard (fixed shooter) | yes | no | yes | yes | art; tuning table (lives, speeds, bombs) in Data |
+| Starfall Guard (fixed shooter) | yes | no | yes | no | art; tuning table (lives, speeds, bombs) in Data |
 | Ember Ledges (platformer) | yes | yes | yes | no | art; tuning table (jump, gravity, speed) in Data; levels in `src/ledge_engine.h` |
-| Comet Courier (side-scrolling platformer) | yes | yes | yes | yes | art; `tuning`, `foes` and the 96-column `level` table in Data; enemy types in Entities |
-| Canyon Strike (scrolling shooter) | yes | yes | yes | yes | art; tuning, `terrain` and `spawns` tables in Data |
-| Torchlight Crypt (top-down adventure) | yes | yes | yes | yes | art; tuning table in Data; rooms in `src/crypt_engine.h` |
+| Comet Courier (side-scrolling platformer) | yes | yes | yes | no | art; `tuning`, `foes` and the 96-column `level` table in Data |
+| Canyon Strike (scrolling shooter) | yes | yes | yes | no | art; tuning, `terrain` and `spawns` tables in Data |
+| Torchlight Crypt (top-down adventure) | yes | yes | yes | no | art; tuning table in Data; rooms in `src/crypt_engine.h` |
 | Sunset Circuit (pseudo-3D racing) | yes | no | yes | no | the road in Track (plus Sound); art; tuning table in Data |
 | Orbit Pinball (scrolling pinball) | yes | yes | yes | no | art; the whole table (`rows` tile map, `segs`, `bumpers`, `lanes`, `flippers`, tuning, scores, bonus) in Data; sound effects and tune in Sound |
 
@@ -1888,13 +1888,17 @@ it. When you save, pictures drawn in Sprites, and changes made in Rules, Map str
 game's headers in `src`. The Entities editor opens a starter file (`assets/entities/*.cments`) with the game's monster or enemy types and
 waves, which you can extend as a design aid. Each game has a manual under `docs/games/types/` with its controls.
 
+Starfall Guard, Canyon Strike, Torchlight Crypt and Comet Courier ship an Entities file that their engine does not read,
+so the Entities editor is hidden by default for them. Cellar Chase hides Animation for the same reason. **Window > Editors**
+shows a hidden editor.
+
 ### Comet Courier step by step
 
 1. **File > New > Game**, pick a platform (not CP/M; Apple II needs the 128 KB profile), template **Comet Courier (graphics)**.
 2. **Build and Run**: A / D run, W hops (W again while rising boosts, S cuts), Space fires, land on a spring to reach the high platforms.
 3. Edit the level: open `assets/data/comet.cmdata` in the Data editor, table `level` (96 characters per row; `#` stone, `=` ledge,
    `S` spring, `$` gem, `K` keycard, `L` door, `X` exit, `P` start, `c`/`d`/`t` crawler, drone, turret). Tune jumps in `tuning`.
-4. Edit art in the Sprite editor (`assets/sprites/comet.cmsprites`), enemy types in the Entity editor, then Build and Run again.
+4. Edit art in the Sprite editor (`assets/sprites/comet.cmsprites`), or enemy numbers in the `foes` table in Data, then Build and Run again.
 5. Open **Window > Editors > Tests**, generate the scripts and run them: `win`, `perfect` (all 31 gems) and `lose` each play the game headless.
    After you change the level the stored routes may no longer fit: regenerate or edit the `.cmtest` files.
 

@@ -260,13 +260,14 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
             {
                 HiddenByDefault = File.ReadAllText(Path.Combine(projectDirectory, sourceFolder, "maze_engine.h"))
                     .Contains(Source.MazeRouteExporter.HeaderName, StringComparison.Ordinal)
-                    ? [EditorIds.Data] : [EditorIds.Data, EditorIds.Entities],
+                    ? [EditorIds.Data, EditorIds.Animation] : [EditorIds.Data, EditorIds.Animation, EditorIds.Entities],
             };
-        if (Engine("arcade_engine.h")) return Arcade;
+        // These four games take their enemies from other data and ignore the Entities document.
+        if (Engine("arcade_engine.h")) return Arcade with { HiddenByDefault = [EditorIds.Entities] };
         if (Engine("ledge_engine.h")) return Platform;
-        if (Engine("canyon_engine.h")) return Scroller;
-        if (Engine("crypt_engine.h")) return TopDown;
-        if (Engine("comet_engine.h")) return Scroller;
+        if (Engine("canyon_engine.h")) return Scroller with { HiddenByDefault = [EditorIds.Entities] };
+        if (Engine("crypt_engine.h")) return TopDown with { HiddenByDefault = [EditorIds.Entities] };
+        if (Engine("comet_engine.h")) return Scroller with { HiddenByDefault = [EditorIds.Entities] };
         if (Engine("race_engine.h")) return Racing;
         // The slot machine keeps its pay table in the Data editor: same editors as a management game, no Rules pack.
         if (Engine("reels_engine.h")) return Management;

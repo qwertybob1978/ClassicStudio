@@ -652,7 +652,11 @@ public sealed class WorkspaceEditorLayoutTests
     [InlineData("bellroot-caravan+gfx", new[] { EditorIds.Level }, new[] { EditorIds.Tiles, EditorIds.Data, EditorIds.Scene, EditorIds.Config })]
     [InlineData("crypt-delve", new[] { EditorIds.Level }, new[] { EditorIds.Generator })]
     [InlineData("crypt-delve+gfx", new[] { EditorIds.Level }, new[] { EditorIds.Generator })]
-    [InlineData("cellar-chase+gfx", new[] { EditorIds.Data }, new[] { EditorIds.Level, EditorIds.Entities })]
+    [InlineData("cellar-chase+gfx", new[] { EditorIds.Data, EditorIds.Animation }, new[] { EditorIds.Level, EditorIds.Entities })]
+    [InlineData("starfall-guard+gfx", new[] { EditorIds.Entities }, new[] { EditorIds.Data })]
+    [InlineData("canyon-strike+gfx", new[] { EditorIds.Entities }, new[] { EditorIds.Data })]
+    [InlineData("torchlight-crypt+gfx", new[] { EditorIds.Entities }, new[] { EditorIds.Data })]
+    [InlineData("comet-courier+gfx", new[] { EditorIds.Entities }, new[] { EditorIds.Data })]
     [InlineData("flip-fields", new[] { EditorIds.Data, EditorIds.Config }, new[] { EditorIds.Rules })]
     [InlineData("flip-fields+gfx", new[] { EditorIds.Data, EditorIds.Config }, new[] { EditorIds.Rules })]
     [InlineData("mars-conquest+gfx", new[] { EditorIds.Animation, EditorIds.Entities }, new[] { EditorIds.Level, EditorIds.Data, EditorIds.Tech, EditorIds.Unit, EditorIds.Config })]
@@ -743,7 +747,8 @@ public sealed class ExampleWorkspaceEditorLayoutTests
 
                     var layout = EditorLayouts.Resolve(platform, ProjectKind.Game, profile, EditorPrefs.Empty);
                     Assert.False(layout.Designer, label);
-                    var showsEntities = expected != GameProfile.Rts && expected.Editors.Contains(EditorIds.Entities);
+                    var showsEntities = expected != GameProfile.Rts && expected != GameProfile.Arcade && expected != GameProfile.Scroller &&
+                        expected != GameProfile.TopDown && expected.Editors.Contains(EditorIds.Entities);
                     Assert.Equal(showsEntities && EditorLayouts.Capabilities(platform).Entities, layout.Entities);
                     if (expected == GameProfile.MuseumMystery)
                     {
