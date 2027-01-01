@@ -28,7 +28,7 @@ public static class WordProcessorTemplate
 
     /// <summary>The platforms that have the example.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "cpm-z80", "zx-spectrum", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
+        ["mac", "dos-x86", "cpm-z80", "zx-spectrum", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
         SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore)),
         id => id);
 
@@ -84,7 +84,6 @@ public static class WordProcessorTemplate
                  "Standard File dialogs, find and replace.",
         "dos-x86" => "An LVGL word processor with a toolbar, a page view and a status bar, built with Open Watcom. " +
                      "Hercules and CGA 640 profiles.",
-        "atari-st" => "A WordStar-style word processor for TOS on 80 columns (monochrome, or medium resolution on a colour monitor): menu bar, ruler, block commands and find and replace.",
         "zx-spectrum" => "A 32-column word processor for the ZX Spectrum: word wrap, mark, copy and paste, find and replace, styles, alignment and word count; documents are saved to tape.",
         Msx.Id => "A WordStar-style word processor on the 40-column MSX screen, saving to the MSX-DOS disk.",
         RetroMachines.OsborneId => "A WordStar-style word processor on the 52-column Osborne 1 screen, saving to the CP/M disk.",
@@ -184,10 +183,6 @@ public static class WordProcessorTemplate
                 files.Remove("wp_selftest.h");
                 files["wp_config.h"] = Config("#define WP_CAPACITY 6000", selfTest: false);
                 break;
-            case "atari-st":
-                files["main.c"] = Read("wp_cpm_main.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 20000\r\n#define WP_TERM_VT52");
-                break;
             default:
                 throw new ArgumentException($"Platform '{platformId}' has no word processor example for '{profile.Id}'.", nameof(platformId));
         }
@@ -234,7 +229,6 @@ public static class WordProcessorTemplate
         "riscpc" => AcornComputers.RiscPc610,
         "mac" => "mac-plus-68k",
         "dos-x86" => "dos-8088-hercules",
-        "atari-st" => AtariSt.StColor,
         "zx-spectrum" => ClassicComputers.Spectrum48,
         Msx.Id => Msx.Msx2Disk,
         RetroMachines.OsborneId => RetroMachines.OsborneSingle,

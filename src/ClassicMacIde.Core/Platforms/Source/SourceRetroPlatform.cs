@@ -64,7 +64,11 @@ public partial class SourceRetroPlatform : IDesignerPlatform
 
     internal virtual SourceModuleBuild? ModuleBuild => null;
     public virtual bool BigEndianData => false;
+    internal virtual SourceDesktop? Desktop => null;
     internal virtual bool SupportsCpp => false;
+    internal virtual bool AllowsPalette(string? profileId) => true;
+    internal virtual Func<string, string?, bool>? FitsGameOnDisplay => null;
+    internal virtual Func<string, string, IReadOnlyList<string>>? RefreshSongs => null;
 
     public virtual IEnumerable<PaletteCapabilities>? PaletteOptions(string? profileId) => null;
     /// <summary>Gets whether Mars Conquest is the 16 and 32 bit edition: two machines, sixteen pens.</summary>
@@ -317,6 +321,8 @@ public partial class SourceRetroPlatform : IDesignerPlatform
     protected virtual TemplateOutput? CreateModuleForm(
         string templateId, string projectName, TargetProfile profile, MacFormProperties form) => null;
     protected virtual IReadOnlyList<string>? RefreshModuleForm(StudioProject project, string sourceDirectory) => null;
+    protected virtual TemplateOutput? CreateModuleTemplate(
+        string templateId, string projectName, TargetProfile profile) => null;
     protected virtual IReadOnlyDictionary<string, string>? CreatePlatformSources(
         string templateId, string projectName, TargetProfile profile) => null;
 
@@ -344,7 +350,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
         var templates = _meta.GetTemplates(version, hardware, softwareType)
             .Where(template => _form?.OffersTemplate(template.Id, hardware.Id) ?? true)
             .Where(template => RetroMachines.Offers(Id, hardware.Id, template.Id))
-            .Where(template => template.Id != AtariStPanels.TemplateId || AtariStPanels.Offers(hardware.Id))
             .Where(template => OffersTemplate(template.Id, hardware))
             // The Atari, Spectrum and VIC-20 offer only the games that work on the selected machine.
             .Where(template => !ClassicComputers.Includes(Id) || template.SoftwareType != RetroSoftwareType.Game ||
@@ -493,7 +498,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             : ProjectTextBackendFile ?? Id switch
             {
                 "cpm-z80" => "retro_game_cpm.c",
-                "atari-st" => "retro_game_atarist.c",
                 "zx-spectrum" => "retro_game_spectrum.c",
                 AcornComputers.ArchimedesId or AcornComputers.RiscPcId => "retro_game_riscos.c",
                 Msx.Id => "retro_game_msx.c",
@@ -542,11 +546,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             HiResEditions.ConvertRiscOsGame(sourceFiles, templateId);
         }
 
-        if (Id == AtariSt.Id)
-        {
-            AtariSt.AddRuntime(sourceFiles, templateId);
-        }
-
         if (AcornComputers.Includes(Id) && !PortableGameTemplate.IsGame(templateId))
         {
             foreach (var (fileName, content) in AcornComputers.RuntimeFiles(wimp: templateId == AcornComputers.HelloWindowTemplateId))
@@ -586,11 +585,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             return DesktopEditions.Create(this, templateId, projectName, profile);
         }
 
-        if (templateId == AtariStPanels.TemplateId && AtariStPanels.Offers(profile.Id))
-        {
-            return AtariStPanels.CreateProject(projectName, profile);
-        }
-
         if (Basic.BasicTemplates.Handles(templateId))
         {
             return Basic.BasicTemplates.Create(Id, templateId, projectName, profile);
@@ -624,6 +618,11 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             // A sound project: the tracker and its player only. The song data is generated with the other sources.
             var tracker = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
             return new TemplateOutput(tracker, Sound.SidTrackerProject.SourceFiles());
+        }
+
+        if (CreateModuleTemplate(templateId, projectName, profile) is { } moduleTemplate)
+        {
+            return moduleTemplate;
         }
 
         if (CreatePlatformSources(templateId, projectName, profile) is { } platformSources)
@@ -668,9 +667,9 @@ public partial class SourceRetroPlatform : IDesignerPlatform
         written.AddRange(Sound.SidTrackerProject.Refresh(projectDirectory, SourceFolderName, Id));
         written.AddRange(Sound.ModTrackerProject.Refresh(projectDirectory, SourceFolderName, Id));
         written.AddRange(RiscOsWimpApps.Refresh(projectDirectory, SourceFolderName));
-        if (Id == AtariSt.Id)
+        if (RefreshSongs is { } refreshSongs)
         {
-            written.AddRange(Sound.AtariStPanelsMusic.Refresh(projectDirectory, SourceFolderName));
+            written.AddRange(refreshSongs(projectDirectory, SourceFolderName));
         }
 
         written.AddRange(MarsProjectAssets.Refresh(projectDirectory, SourceFolderName));

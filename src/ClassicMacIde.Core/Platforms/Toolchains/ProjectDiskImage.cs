@@ -49,9 +49,9 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
     /// <summary>A JV3 image; the flux writer gets its sectors (40 tracks of 18 x 256 bytes, numbered from 0).</summary>
     public static readonly FloppyMedium Trs80 = new("TRS-80 Model 4 180 KB (bootable)", ".jv3", Trs80Disk.ImageSize, "zx.opus.ss40", 40, 1,
         Drive: FloppyDriveType.FiveAndQuarterDd, RawSize: Trs80Disk.RawSize);
-    public static readonly FloppyMedium AtariSt = new("Atari ST 720 KB DS/DD", ".st", AtariStDisk.Size, "atarist.720", 80);
+    public static readonly FloppyMedium AtariSt = AtariStMediaAdapter.Medium;
     /// <summary>The compressed image of the same disk, for emulators and tools that read MSA; its size varies.</summary>
-    public static readonly FloppyMedium AtariStMsa = new("Atari ST MSA image (720 KB disk)", ".msa", AtariStDisk.Size, "atarist.720", 80);
+    public static readonly FloppyMedium AtariStMsa = AtariStMediaAdapter.Msa;
     public static readonly FloppyMedium Msx720 = new("MSX 720 KB (double sided)", ".dsk", 737_280, "msx.2dd", 80);
     public static readonly FloppyMedium Msx360 = new("MSX 360 KB (single sided)", ".dsk", 368_640, "msx.1dd", 80, 1);
     public static readonly FloppyMedium Atari = new("Atari 90 KB single density (bootable)", ".atr", AtariDisk.ImageSize, "atari.90", 40, 1,
@@ -76,7 +76,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         "cpm-z80" => Cpm,
         "osborne1" => Osborne,
         "trs80" => Trs80,
-        "atari-st" => AtariSt,
         "msx" => Msx720,
         "zx-spectrum" => SpectrumPlus3,
         "archimedes" or "riscpc" => Acorn,
@@ -88,7 +87,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         _ when ModuleDisk(platformId)?.Choices is { } choices => choices,
         "dos-x86" or "dos-desktop" => [Dos, Dos720, Dos1200, Dos360],
         "mac" => [Macintosh, Macintosh400, Macintosh1440],
-        "atari-st" => [AtariSt, AtariStMsa],
         "msx" => [Msx720, Msx360],
         "osborne1" => [Osborne, OsborneDoubleDensity],
         _ => ForPlatform(platformId) is { } medium ? [medium] : [],
@@ -101,7 +99,7 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         var name = SourceBuildPlan.ProgramNameFor(Path.GetFileNameWithoutExtension(projectFile)).ToLowerInvariant();
         var program = platformId switch
         {
-            _ when ModuleDisk(platformId) is { } disk => Path.Combine(output, name + disk.ProgramExtension),
+            _ when ModuleDisk(platformId) is { } disk => disk.FindProgram?.Invoke(output, name) ?? Path.Combine(output, name + disk.ProgramExtension),
             "mac" => Path.Combine(output, "DesignerForm.dsk"),
             "dos-desktop" => Path.Combine(output, "DWM.EXE"),
             "dos-x86" => File.Exists(Path.Combine(output, Source.RidgefallProject.ProgramName))
@@ -112,7 +110,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
             // The build writes the complete bootable disk.
             "trs80" => Path.Combine(output, name + ".jv3"),
             "cpm-z80" or "msx" or "osborne1" => Path.Combine(output, name + ".com"),
-            "atari-st" => Path.Combine(output, Source.AtariSt.ProgramName(Path.GetFileNameWithoutExtension(projectFile)).ToLowerInvariant() + ".prg"),
             "zx-spectrum" => Path.Combine(output, name + ".tap"),
             // The build writes the complete disc image with the application and its !Boot.
             "archimedes" or "riscpc" => Path.Combine(output, name + ".adf"),
@@ -183,17 +180,15 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
                 medium == Dos1200 ? Fat12Geometry.K1200 : Fat12Geometry.K1440),
             "zx-spectrum" => Plus3Disk.Create(data),
             "cpm-z80" => Cpm1581DataDisk.Build([(name[..Math.Min(name.Length, 8)] + ".COM", data)]),
-            "atari-st" => AtariStDisk.Create(name.Length > 8 ? name[..8] : name, data, autoStart: !IsGemProgram(compiledPath),
-                Sound.AtariStPanelsMusic.SongFilesBeside(compiledPath)),
             "osborne1" => Toolchains.OsborneDisk.Create(name, data, medium == OsborneDoubleDensity,
                 OsborneDisk.ReadSystemTracks(ToolDirectories.Environment(OsborneDisk.SystemDiskVariable), medium == OsborneDoubleDensity)),
             "msx" => MsxDisk.Create(name, data, medium != Msx360,
                 MsxDisk.ReadSystemFiles(ToolDirectories.Environment(MsxDisk.SystemFilesVariable))),
             _ => data,
         };
-        if (medium == AtariStMsa)
+        if (ModuleDisk(platformId)?.VariableSize?.Invoke(medium) == true)
         {
-            return new ProjectDiskImage(medium, AtariStDisk.ToMsa(image), name);
+            return new ProjectDiskImage(medium, image, name);
         }
 
         if (image.Length != medium.Size ||
@@ -234,14 +229,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         {
             folder.Delete(recursive: true);
         }
-    }
-
-    /// <summary>A GEM application (its project calls <c>appl_init</c>) must start from the desktop, not from the AUTO folder.</summary>
-    private static bool IsGemProgram(string compiledPath)
-    {
-        var sources = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetFullPath(compiledPath)))!, "src");
-        return Directory.Exists(sources) && Directory.EnumerateFiles(sources, "*.c")
-            .Any(path => File.ReadAllText(path).Contains("appl_init", StringComparison.Ordinal));
     }
 
     public void Save(string path)

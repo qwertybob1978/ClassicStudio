@@ -49,7 +49,7 @@ public static class SavedAssetHeaders
             SidTrackerProject.Refresh(project, sourceFolder, platformId);
             ModTrackerProject.Refresh(project, sourceFolder, platformId);
             DosPanelsMusic.Refresh(project, sourceFolder);
-            if (platformId == AtariSt.Id) AtariStPanelsMusic.Refresh(project, sourceFolder);
+            SourceRetroPlatform.Find(platformId)?.RefreshSongs?.Invoke(project, sourceFolder);
             if (MacProjectSourceWriter.FindStandaloneBackend(Path.Combine(project, sourceFolder)) == MacDesktopApps.TuneDeckBackend)
             {
                 var resource = Path.Combine(project, sourceFolder, MacDesktopApps.SongsResourceFile);

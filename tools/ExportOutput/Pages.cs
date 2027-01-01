@@ -42,7 +42,6 @@ internal static class Pages
         "msx" => "Load the `.rom` as a cartridge in an MSX emulator or flash cartridge.",
         "cpc" => "Insert the `.dsk` and type `run\"game`.",
         "sorcerer" => "In MAME, start the `-quick.bin` with `-quik`; or load the `.srr` cassette file and type `LOG` at the monitor's prompt.",
-        "atari-st" => "Insert the `.st` disk and start the computer; a GEM application is opened from the desktop.",
         "zx-spectrum" => "Use the `.dsk` in a Spectrum +3, or load the `.tap` tape with `LOAD \"\"`.",
         "archimedes" or "riscpc" => "Insert the `.adf` disc and press Shift+Break, or open it and double-click the application.",
         "trs80" => "Insert the `.jv3` disk in drive 0 and reset.",

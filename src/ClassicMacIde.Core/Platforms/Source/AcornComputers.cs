@@ -33,6 +33,29 @@ public static class AcornComputers
     /// <summary>True when the platform's programs use the 26-bit procedure call standard.</summary>
     public static bool Is26Bit(string platformId) => platformId == ArchimedesId;
 
+    internal static SourceDesktop Desktop { get; } = new("Wimp", " and an icon on the icon bar.", "_riscos.c", "cs_gui_riscos.c", 30000,
+        static _ => (320, 256), AddDesktopLibrary, static files => AddRuntime(files, wimp: false))
+    {
+        ExtraDriver = "cs_gui_arm.c",
+        WeakHandlers = false,
+        SupportsLvgl = static profile => profile != A3000,
+        AddWindowLvgl = static files => AddRuntime(files, wimp: true),
+    };
+
+    private static void AddDesktopLibrary(Dictionary<string, string> files)
+    {
+        files["desk_wimp.c"] = DesktopEditions.Read("desk_wimp.c");
+        AddRuntime(files, wimp: true);
+    }
+
+    private static void AddRuntime(Dictionary<string, string> files, bool wimp)
+    {
+        foreach (var (name, content) in RuntimeFiles(screen: true, wimp: wimp))
+        {
+            files[name] = content;
+        }
+    }
+
     public static SourceRetroPlatform CreateArchimedes() => Create(
         ArchimedesId, "Acorn Archimedes",
         "RISC OS 3 applications and games for the ARM2 and ARM3 machines (26-bit ARM). Built with the GCCSDK APCS-26 compiler " +

@@ -367,6 +367,10 @@ GCC planning. Its planner passes the selected runtime, C/C++ sources, graphics f
 counter to the build adapter. The media adapter writes the AmigaDOS floppy and adds the tracker
 modules selected for the available space.
 
+The Atari ST/STE module supplies its mono and colour game rules, GEM/TOS starter files, sound
+exports and ST/MSA media. Its GCC adapter receives the MinGW runtime and sysroot, compiler flags,
+and the timestamps of cached LVGL objects.
+
 ### Add a platform module
 
 Use [Game Boy](../src/ClassicMacIde.Core/Platforms/Source/GameBoy.cs) for a platform with its own project sources

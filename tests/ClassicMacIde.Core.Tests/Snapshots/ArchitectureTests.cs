@@ -15,7 +15,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 147;
+    private const int PlatformIdComparisons = 132;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -346,6 +346,16 @@ public class ArchitectureTests
         ], static expression => IsPlatformIdDispatch(expression) && IsPlatformId(expression, nameof(Amiga), Amiga.Id) &&
             (expression.Parent is not ConstantPatternSyntax || expression.FirstAncestorOrSelf<SwitchExpressionSyntax>() is not { } choice ||
                 choice.GoverningExpression.ToString() is not ("edition.Id" or "(edition.LinkedFrom > 0 ? \"two machines\" : edition.Id)")));
+    }
+
+    [Fact]
+    public void TheAtariStIdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Source/AtariSt.cs",
+            "src/ClassicMacIde.Core/Platforms/Toolchains/AtariStBuildAdapter.cs",
+        ], static expression => IsPlatformIdDispatch(expression) && IsPlatformId(expression, nameof(AtariSt), AtariSt.Id));
     }
 
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>

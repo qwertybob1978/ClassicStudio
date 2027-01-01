@@ -14,7 +14,7 @@ namespace ClassicMacIde.App;
 internal sealed class DataPane : IEditorPane
 {
     private bool BigEndianData => (ClassicMacIde.Core.Platforms.RetroPlatformCatalog.FindBuiltIn(_host.AssetPlatformId)
-        as ClassicMacIde.Core.Platforms.Source.SourceRetroPlatform)?.BigEndianData == true || _host.AssetPlatformId is "mac" or "atari-st";
+        as ClassicMacIde.Core.Platforms.Source.SourceRetroPlatform)?.BigEndianData == true || _host.AssetPlatformId == "mac";
 
     private readonly IEditorHost _host;
 

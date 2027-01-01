@@ -25,9 +25,7 @@ public static class FlightGameAssets
     /// </summary>
     internal static bool Runs(string platformId, string? hardwareId = null) =>
         SourceRetroPlatform.Find(platformId)?.SupportsFlight?.Invoke(hardwareId) == true ||
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" && hardwareId?.Contains("-cga-", StringComparison.Ordinal) != true ||
-        // The Atari ST plays them on its monochrome monitor, with the native 1-bit drawing at 640 x 400.
-        platformId == AtariSt.Id && AtariSt.IsMono(hardwareId);
+        PlatformFamily.Base(platformId) is "mac" or "dos-x86" && hardwareId?.Contains("-cga-", StringComparison.Ordinal) != true;
 
     private static bool Native(string backend, string? hardware) => backend switch
     {

@@ -32,7 +32,6 @@ public static class SpreadsheetApp
         "dos-x86" => "A working spreadsheet for 640x480 VGA: toolbar, formula bar, mouse selection and a bar chart. 26 x 100 cells, double precision.",
         "msx" => "A working spreadsheet on the 40-column MSX screen with VisiCalc-style slash commands, saving to the MSX-DOS disk.",
         "zx-spectrum" => "A working spreadsheet for the Spectrum's 32-column screen with VisiCalc-style commands, a text bar chart and sheets saved to tape. Fixed-point numbers, 10 x 30 cells.",
-        "atari-st" => "A working spreadsheet for TOS: the 80-column screen of the monochrome or medium-resolution monitor, VisiCalc-style slash commands and a text bar chart.",
         RetroMachines.OsborneId => "A working spreadsheet on the 52-column Osborne 1 screen with VisiCalc-style slash commands, saving to the CP/M disk.",
         "cpm-z80" => "A working spreadsheet for a CP/M terminal (ANSI/VT100 or the C128 CP/M ADM-31 terminal) with VisiCalc-style slash commands.",
         "trs80" => "A working spreadsheet on the 80 x 24 screen of the Model 4 with VisiCalc-style slash commands, a text bar chart and sheets saved on the boot disk.",
@@ -42,7 +41,7 @@ public static class SpreadsheetApp
 
     public static bool AppliesTo(string platformId) =>
         SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples is { SpreadsheetDescription: not null } or { SpreadsheetTerminal: not null } ||
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "cpm-z80" or "zx-spectrum" or "atari-st" or "msx" or "archimedes";
+        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "cpm-z80" or "zx-spectrum" or "msx" or "archimedes";
 
     /// <summary>The editable source files of the template for a platform, by project-relative name inside the source folder.</summary>
     public static Dictionary<string, string> SourceFiles(string platformId, TargetProfile? profile = null)
@@ -54,7 +53,6 @@ public static class SpreadsheetApp
             "dos-x86" => [("sheet.c", "sheet.c"), ("sheet.h", "sheet.h"), ("ss_dos.c", "ss_dos.c")],
             "zx-spectrum" => [.. TextFiles("ss_term_zx.c"), ("zx_tape.c", "zx_tape.c"), ("zx_tape.h", "zx_tape.h"), ("ss_zx_file.c", "ss_zx_file.c")],
             "cpm-z80" => TextFiles("ss_term_cpm.c"),
-            "atari-st" => TextFiles("ss_term_st.c"),
             "archimedes" => TextFiles("ss_term_riscos.c"),
             "msx" => TextFiles("ss_term_msx.c"),
             RetroMachines.Trs80Id => [.. TextFiles("ss_term_trs80.c"), ("ss_trs80_file.c", "ss_trs80_file.c")],

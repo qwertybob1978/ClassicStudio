@@ -117,10 +117,6 @@ public sealed record SourceBuildPlan(
                 program = Source.ClassicComputers.PlanBuild(profileId, name, sources, projectDirectory, repositoryRoot, environment, steps, missing);
                 break;
 
-            case Source.AtariSt.Id:
-                program = PlanAtariSt(request, actions);
-                break;
-
             case Source.AcornComputers.ArchimedesId:
             case Source.AcornComputers.RiscPcId:
                 (program, runPath) = PlanRiscOs(request, actions);
@@ -210,74 +206,6 @@ public sealed record SourceBuildPlan(
 
 
         return (program, runPath, systemDisk, runner);
-    }
-
-    private static string PlanAtariSt(BuildRequest request, BuildActions actions)
-    {
-        var platformId = request.PlatformId;
-        var profileId = request.ProfileId;
-        var projectDirectory = request.ProjectDirectory;
-        var repositoryRoot = request.RepositoryRoot;
-        var sourceDirectory = request.SourceDirectory;
-        var buildDirectory = request.BuildDirectory;
-        var sources = request.Sources;
-        var cppSources = request.CppSources;
-        var graphics = request.Graphics;
-        var fps = request.Fps;
-        var environment = request.Environment;
-        var files = actions.Files;
-        var steps = actions.Steps;
-        var missing = actions.Missing;
-        string program;
-
-        program = Path.Combine(buildDirectory, Source.AtariSt.ProgramName(request.Name).ToLowerInvariant() + ".prg");
-        if (AtariStToolchain.Locate(repositoryRoot, environment) is { } atari)
-        {
-            var defines = new List<string>();
-            if (Source.AtariSt.IsMono(profileId)) defines.Add("-DRETRO_ST_MONO=1");
-            if (Source.AtariSt.IsSte(profileId)) defines.Add("-DRETRO_STE=1");
-            // Sources shared with the DOS tracker include <dos.h> and <conio.h>: the project's stand-ins.
-            var compat = Path.Combine(sourceDirectory, Source.AtariStPanels.CompatFolder);
-            if (Directory.Exists(compat)) defines.Add("-I" + compat);
-            var gem = sources.Any(path => File.ReadAllText(path).Contains("<gem.h>", StringComparison.Ordinal));
-            if (atari.LacksRuntime)
-            {
-                missing.Add("the MinGW runtime the Atari ST compiler loads (install MSYS2 with mingw-w64-x86_64-gcc, or set Tools > Options > MinGW / GCC)");
-            }
-
-            if (AmigaGccToolchain.UsesLvgl(sources) && !HasLvglSources(repositoryRoot))
-            {
-                missing.Add(MissingLvglSources);
-            }
-            else if (AmigaGccToolchain.UsesLvgl(sources))
-            {
-                var mono = Source.AtariSt.IsMono(profileId);
-                var (width, height) = Source.LvglForms.WindowSize(platformId, profileId);
-                defines.AddRange([mono ? "-DLV_COLOR_DEPTH=1" : "-DLV_COLOR_DEPTH=8",
-                "-DCS_GUI_WIDTH=" + width, "-DCS_GUI_HEIGHT=" + height]);
-                var drivers = Source.LvglForms.DriverSources(platformId, sources, repositoryRoot);
-                steps.AddRange(atari.CreateLvglBuild(
-                    Source.LvglForms.LvglDirectory(repositoryRoot), Source.LvglForms.RuntimeDirectory(repositoryRoot),
-                    Source.LvglForms.LvglSources(repositoryRoot), [.. sources, .. drivers],
-                    Path.Combine(buildDirectory, mono ? "lvgl-mono" : "lvgl-colour"), program, projectDirectory, defines, gem, files));
-            }
-            else if (cppSources.Length > 0)
-            {
-                steps.AddRange(atari.CreateCppBuild(sources, Path.Combine(buildDirectory, "obj"), program, projectDirectory,
-                    graphics, defines, gem, fps));
-            }
-            else
-            {
-                steps.Add(atari.CreateBuild(sources, program, projectDirectory, graphics, defines, gem, fps));
-            }
-        }
-        else
-        {
-            missing.Add("the m68k-atari-mintelf GCC (extract it to .local-tools/atari-gcc or set ATARI_GCC_HOME)");
-        }
-
-
-        return program;
     }
 
     private static (string Program, string? RunPath) PlanRiscOs(BuildRequest request, BuildActions actions)

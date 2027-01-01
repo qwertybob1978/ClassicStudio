@@ -397,7 +397,7 @@ public static class EditorLayouts
             Sprites: platform.Sprites,
             Tiles: platform.Tiles || platformId is "mac" or "dos-x86" or "cpm-z80",
             // The ST's monochrome monitor shows black and white only: there is no colour to edit.
-            Palette: platform.Palette && !(platformId == Source.AtariSt.Id && Source.AtariSt.IsMono(hardwareId)),
+            Palette: platform.Palette && Source.SourceRetroPlatform.Find(platformId)?.AllowsPalette(hardwareId) != false,
             Data: DataEditorVisibility.IsVisible(platformId),
             Animation: AnimationEditorAvailability.IsAvailable(platformId),
             Entities: EntityEditorVisibility.IsVisible(platformId),
@@ -547,7 +547,7 @@ public static class EditorLayouts
         var standalone = Has("ss_config.h") || Has(MacProjectSourceWriter.SpreadsheetBackend) || Has("ss_dos.c") ||
             Has(MacProjectSourceWriter.WordProcessorBackend) || Has("wp_dos_text.c");
         var plainSource = (module?.UsesPortableGameTemplates == true || module?.HasPlainSourceProjects == true ||
-            platformId is "cpm-z80" or "atari-st" or "msx" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
+            platformId is "cpm-z80" or "msx" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
             (Has("main.c") || Has("main.cpp")) && !Has("form.c") && !Has("petwin_form.c") && !Has("gfxwin_form.c");
         return standalone || plainSource ? ProjectKind.SourceApplication : ProjectKind.Application;
     }

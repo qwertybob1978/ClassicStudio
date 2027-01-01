@@ -50,6 +50,20 @@ internal sealed record CharsetTraits(int First, int Count, int CellWidth, Func<b
 /// <summary>A module with a serial driver for the two-machine editions of the games.</summary>
 internal sealed record LinkSupport(bool Graphics = true);
 
+/// <summary>The native desktop and LVGL runtime a source platform supplies.</summary>
+internal sealed record SourceDesktop(
+    string Name, string ApplicationSuffix, string BackendSuffix, string ScreenDriver, int WordProcessorCapacity,
+    Func<string, (int Width, int Height)> WindowSize, Action<Dictionary<string, string>> AddLibrary,
+    Action<Dictionary<string, string>> AddFullScreenLvgl)
+{
+    internal string? ExtraDriver { get; init; }
+    internal bool WeakHandlers { get; init; } = true;
+    internal Func<string?, bool> SupportsLvgl { get; init; } = static _ => true;
+    internal Func<string?, bool>? IsMono { get; init; }
+    internal Func<string, string>? WindowProfile { get; init; }
+    internal Action<Dictionary<string, string>>? AddWindowLvgl { get; init; }
+}
+
 /// <summary>Build planning for a designer platform that needs the full source context.</summary>
 internal sealed record SourceModuleBuild(
     Func<SourceBuildPlan.BuildRequest, SourceBuildPlan.BuildActions, ModuleBuildResult> Plan,
@@ -64,6 +78,8 @@ internal sealed record DiskSupport(
 {
     /// <summary>The formats offered, when there is more than <see cref="Medium"/>.</summary>
     public IReadOnlyList<FloppyMedium>? Choices { get; init; }
+    internal Func<string, string, string>? FindProgram { get; init; }
+    internal Func<FloppyMedium, bool>? VariableSize { get; init; }
     internal Func<FloppyMedium, string, string, byte[], byte[]>? CreateFromProgram { get; init; }
 }
 

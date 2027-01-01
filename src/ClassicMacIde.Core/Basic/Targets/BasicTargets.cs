@@ -60,7 +60,6 @@ public static class BasicTargets
         ["msx"] = new("msx", ["msx"], [Sound, Timer]),
         ["cpc"] = new("cpc", ["cpc"], [Sound, Timer]),
         ["osborne1"] = new("osborne", ["osborne1", "osborne", "cpm"], [Sound, Files]),
-        ["atari-st"] = new("st", ["atari-st"], [Timer, Files]),
         ["archimedes"] = new("riscos", ["archimedes", "riscos"], [Timer]),
         ["riscpc"] = new("riscos", ["riscpc", "riscos"], [Timer]),
     }, target => new(target.Backend, target.Names, target.Capabilities));
@@ -145,7 +144,6 @@ public static class BasicTargets
         ["cpm-z80"] = "CP/M",
         ["zx-spectrum"] = "ZX Spectrum",
         ["msx"] = "MSX",
-        ["atari-st"] = "Atari ST",
         ["archimedes"] = "Archimedes",
         ["riscpc"] = "Risc PC",
         ["cpc"] = "Amstrad CPC",

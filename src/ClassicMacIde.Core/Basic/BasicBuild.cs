@@ -130,7 +130,11 @@ public static class BasicBuild
     internal static IEnumerable<KeyValuePair<string, string>> DesktopFiles(string backend)
     {
         var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (backend is "st" or "riscos") DesktopEditions.AddLibrary(backend == "st" ? AtariSt.Id : AcornComputers.ArchimedesId, files);
+        var platform = SourceRetroPlatform.Registered.FirstOrDefault(module => module.BasicTarget?.Backend == backend && module.Desktop is not null);
+        if (platform is not null || backend == "riscos")
+        {
+            DesktopEditions.AddLibrary(platform?.Id ?? AcornComputers.ArchimedesId, files);
+        }
         return files;
     }
 

@@ -34,7 +34,6 @@ public static class SoundPlaybackAdvisor
     private static string LegacyPlatformName(string platformId) => PlatformFamily.Base(platformId) switch
     {
         "c128" => "Commodore 64/128",
-        "atari-st" => "Atari ST",
         "dos-x86" => "DOS PC",
         "mac" => "Macintosh",
         "cpm-z80" => "CP/M",

@@ -178,7 +178,6 @@ internal static class PortableGameTemplate
     {
         "mac" => "retro_gfx_mac.c",
         AcornComputers.ArchimedesId => "retro_gfx_riscos.c",
-        "atari-st" => "retro_gfx_atarist.c",
         "zx-spectrum" => "retro_gfx_spectrum.c",
         "msx" => "retro_gfx_msx.c",
         "dos-x86" => hardwareId switch
@@ -214,18 +213,17 @@ internal static class PortableGameTemplate
         if (BaseId(templateId) == FordProjectAssets.Id)
             return FordProjectAssets.Offers(platformId, hardwareId);
 
-        // The ST's monochrome monitor gets no dithered copies of the colour art: only the games with native 1-bit art
-        // (and those drawn with lines and text) and Mars Conquest run full screen there.
-        if (platformId == AtariSt.Id && AtariSt.IsMono(hardwareId) && IsGraphics(templateId) && BaseId(templateId) != MarsId &&
-            !MonoGameArt.Handles(BaseId(templateId)) && !FlightGameAssets.Handles(BaseId(templateId)) && BaseId(templateId) is not (VectorArenaId or CryptDelveId or PongDuelId))
+        if (SourceRetroPlatform.Find(platformId)?.FitsGameOnDisplay?.Invoke(templateId, hardwareId) == false)
+        {
             return false;
+        }
 
         if (ClassicComputers.Includes(platformId)) return ClassicComputers.Offers(platformId, templateId, hardwareId);
         if (SourceRetroPlatform.Find(platformId)?.PortableGame is { } game) return game.Offers(templateId);
         if (SourceRetroPlatform.Find(platformId)?.GameFit is { } fit && !FlightGameAssets.Handles(BaseId(templateId)))
             return fit(templateId, hardwareId);
         if (BaseId(templateId) == MarsId)
-            return IsGraphics(templateId) && (PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "atari-st" ||
+            return IsGraphics(templateId) && (PlatformFamily.Base(platformId) is "mac" or "dos-x86" ||
                 SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.RunsMarsConquest == true);
         if (FlightGameAssets.Handles(BaseId(templateId))) return IsGraphics(templateId) && FlightGameAssets.Runs(platformId, hardwareId);
         // HCM with graphics overflows the Z80's 64 KB address space with Z88DK (checked on every MSX profile).
@@ -594,7 +592,6 @@ internal static class PortableGameTemplate
         "retro_gfx_riscos.c" => AcornComputers.ArchimedesId,
         "retro_gfx_msx.c" => "msx",
         "retro_gfx_dos.c" => "dos-x86",
-        "retro_gfx_atarist.c" => "atari-st",
         "retro_gfx_spectrum.c" => "zx-spectrum",
         _ => "",
     };
