@@ -1,0 +1,19 @@
+01 open; tabs marked changed: none
+02 paint a; tabs marked changed: none
+03 paint b; tabs marked changed: tiles
+04 undo on b; tabs marked changed: none
+05 redo on b; tabs marked changed: tiles
+06 on a, undo a step taken on b; tabs marked changed: tiles
+07 clear tile 1; tabs marked changed: tiles
+08 clear map a; tabs marked changed: tiles
+asset recovery copies: assets/tiles/a.cmmap, assets/tiles/b.cmmap, assets/tiles/board.tiles.json
+save:
+  changed assets/tiles/a.cmmap
+  changed assets/tiles/b.cmmap
+  changed assets/tiles/board.tiles.json
+09 saved; tabs marked changed: none
+10 a regenerated outside the editor; tabs marked changed: tiles
+11 a changed here and outside: the unsaved map stays; tabs marked changed: tiles
+save again:
+  changed assets/tiles/a.cmmap
+  changed assets/tiles/board.tiles.json

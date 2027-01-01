@@ -1,0 +1,14 @@
+01 open; tabs marked changed: none
+02 flip hero; tabs marked changed: palette, sprites, tiles
+03 add a frame to hero; tabs marked changed: palette, sprites, tiles
+04 switch to villain, undo: the history is empty; tabs marked changed: palette, sprites, tiles
+05 flip villain; tabs marked changed: palette, sprites, tiles
+06 undo; tabs marked changed: palette, sprites, tiles
+07 redo; tabs marked changed: palette, sprites, tiles
+08 back to hero, undo: the history is empty; tabs marked changed: palette, sprites, tiles
+asset recovery copies: assets/sprites/hero.cmsprites, assets/sprites/villain.cmsprites
+save:
+  changed assets/sprites/hero.cmsprites
+  changed assets/sprites/villain.cmsprites
+09 saved; tabs marked changed: none
+10 reopened; tabs marked changed: none
