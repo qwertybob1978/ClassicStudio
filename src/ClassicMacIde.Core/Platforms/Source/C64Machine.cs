@@ -124,7 +124,7 @@ internal static class C64Machine
         WordProcessorDescription, defaultProfile, "cpm-z80", AddWordProcessor,
         SpreadsheetDescription, Terminal, offersWordProcessor)
     {
-        Controls = static profile => DualScreenEditions.IsDual(profile.Id) ? [] : WordProcessorTemplate.C64Controls(profile),
+        Controls = static (_, profile) => DualScreenEditions.IsDual(profile.Id) ? [] : WordProcessorTemplate.C64Controls(profile),
     };
 
     private static string PlanProgram(SourceBuildPlan.BuildRequest request, SourceBuildPlan.BuildActions actions) =>

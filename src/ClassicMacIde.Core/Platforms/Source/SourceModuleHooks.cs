@@ -28,6 +28,7 @@ internal sealed record BasicTargetSupport(
 
     /// <summary>The names of a hardware profile that is another machine than the platform, or null for the platform's own.</summary>
     public Func<string, (string[] Names, string DisplayName)?>? Variant { get; init; }
+    internal string? GraphicalWindowSurface { get; init; }
 }
 
 /// <summary>What the code assistance knows about the module's compiler.</summary>
@@ -63,6 +64,7 @@ internal sealed record DiskSupport(
 {
     /// <summary>The formats offered, when there is more than <see cref="Medium"/>.</summary>
     public IReadOnlyList<FloppyMedium>? Choices { get; init; }
+    internal Func<FloppyMedium, string, string, byte[], byte[]>? CreateFromProgram { get; init; }
 }
 
 /// <summary>
@@ -73,11 +75,13 @@ internal sealed record ApplicationExamples(
     string WordProcessorDescription,
     string DefaultProfileId,
     string ListedBefore,
-    Action<Dictionary<string, string>, string> AddWordProcessor,
+    Action<Dictionary<string, string>, string>? AddWordProcessor,
     string? SpreadsheetDescription = null,
     string? SpreadsheetTerminal = null,
     Func<string, bool>? OffersWordProcessor = null)
 {
-    /// <summary>The designer controls of the word processor, when it is a form.</summary>
-    public Func<TargetProfile, IReadOnlyList<DesignerControl>>? Controls { get; init; }
+    /// <summary>The designer controls of the word processor, when it is a form; it may add files for the profile.</summary>
+    public Func<Dictionary<string, string>, TargetProfile, IReadOnlyList<DesignerControl>>? Controls { get; init; }
+    internal bool RequiresBuildableHardware { get; init; }
+    internal Action<Dictionary<string, string>, Profiles.TargetProfile?>? ConfigureSpreadsheet { get; init; }
 }

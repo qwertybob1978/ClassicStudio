@@ -7,6 +7,8 @@ public sealed record PlatformSoundProfile(
     /// <summary>The names of the sound export formats, when more than the game sound can be exported.</summary>
     public IReadOnlyList<string>? ExportFormats { get; init; }
 
+    internal bool ModTracker { get; init; }
+
     /// <summary>The emulator whose sound cards the platform can choose from.</summary>
     public string? CardEmulator { get; init; }
 

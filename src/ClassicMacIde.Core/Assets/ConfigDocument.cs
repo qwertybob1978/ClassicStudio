@@ -127,13 +127,13 @@ public sealed class ConfigDocument
         "keyboard" => EditorAssetExport.IsSupported(platformId),
         "joystick1" or "joystick2" =>
             Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.JoystickBindings == true ||
-            PlatformFamily.Base(platformId) is "dos-x86" or "amiga" or "c128" or "msx" or "zx-spectrum" or "atari-st",
-        "mouse" => platformId is "dos-x86" or "amiga",
+            PlatformFamily.Base(platformId) is "dos-x86" or "c128" or "msx" or "zx-spectrum" or "atari-st",
+        "mouse" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.SupportsMouse == true || platformId == "dos-x86",
         "paddle" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.Paddle == true,
         _ => false,
     };
 
-    public static bool SupportsSplit(string platformId) => platformId is "mac" or "dos-x86" or "amiga";
+    public static bool SupportsSplit(string platformId) => Platforms.Source.SourceRetroPlatform.Find(platformId)?.SupportsSplit == true || platformId is "mac" or "dos-x86";
 
     // The guest serial component in this IDE currently targets the Macintosh Modem and Printer ports.
     public static int MaxBaud(string platformId) => platformId == "mac" ? 38400 : 0;

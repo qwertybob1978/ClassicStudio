@@ -22,7 +22,6 @@ public static class SoundEditorAvailability
 
     private static IReadOnlyList<SoundExportFormat> LegacyFormats(string platformId) => platformId switch
     {
-        "amiga" => [SoundExportFormat.Paula, SoundExportFormat.GameSound],
         "zx-spectrum" => [SoundExportFormat.GameSound],
         "msx" => [SoundExportFormat.Psg, SoundExportFormat.GameSound],
         // MS-DOS Panels: the songs its Tracker and Tune Deck play.

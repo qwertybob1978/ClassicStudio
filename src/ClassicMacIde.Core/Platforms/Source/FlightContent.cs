@@ -268,7 +268,7 @@ internal static class FlightContent
             config.Actions.Add(new ConfigAction { Id = id });
             config.Bindings.AddRange(keys.Select(key => new ConfigBinding { Action = id, Key = key }));
             // The Amiga stick; a second button is the bomb.
-            if (button is { } code && platform == "amiga")
+            if (button is { } code && SourceRetroPlatform.Find(platform)?.AssetOptions.FlightJoystick == true)
                 config.Bindings.Add(new ConfigBinding { Action = id, Device = "joystick2", Button = code });
         }
 

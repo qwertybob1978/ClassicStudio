@@ -520,6 +520,7 @@ public static class EditorLayouts
             return ProjectKind.Game;
         }
 
+        var module = Source.SourceRetroPlatform.Find(platformId);
         var source = Path.Combine(projectDirectory, GameWorkspace.ResolveSourceFolder(projectDirectory, sourceFolder));
         bool Has(string file) => File.Exists(Path.Combine(source, file));
         if ((platformId is null || ClassicMacIde.Core.Sound.SidTrackerProject.Supports(platformId)) && Has(ClassicMacIde.Core.Sound.SidTrackerProject.PlayerFile))
@@ -527,7 +528,7 @@ public static class EditorLayouts
             return ProjectKind.Sound;
         }
 
-        if (platformId is null or "amiga" && Has(ClassicMacIde.Core.Sound.ModTrackerProject.PlayerFile))
+        if ((platformId is null || ModTrackerProject.Supports(platformId)) && Has(ClassicMacIde.Core.Sound.ModTrackerProject.PlayerFile))
         {
             return ProjectKind.Sound;
         }
@@ -545,9 +546,8 @@ public static class EditorLayouts
 
         var standalone = Has("ss_config.h") || Has(MacProjectSourceWriter.SpreadsheetBackend) || Has("ss_dos.c") ||
             Has(MacProjectSourceWriter.WordProcessorBackend) || Has("wp_dos_text.c");
-        var module = Source.SourceRetroPlatform.Find(platformId);
         var plainSource = (module?.UsesPortableGameTemplates == true || module?.HasPlainSourceProjects == true ||
-            platformId is "amiga" or "cpm-z80" or "atari-st" or "msx" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
+            platformId is "cpm-z80" or "atari-st" or "msx" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
             (Has("main.c") || Has("main.cpp")) && !Has("form.c") && !Has("petwin_form.c") && !Has("gfxwin_form.c");
         return standalone || plainSource ? ProjectKind.SourceApplication : ProjectKind.Application;
     }

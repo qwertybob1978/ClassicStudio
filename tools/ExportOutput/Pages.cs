@@ -37,7 +37,6 @@ internal static class Pages
     {
         "mac" => "Insert the disk in a Macintosh or emulator that has started from your own System disk, and open the application.",
         "dos-x86" => "The `.img` is a data floppy. Write it to a disk, or in DOSBox: `imgmount a <file>.img -t floppy`, `a:`, then run the `.EXE`.",
-        "amiga" => "A bootable disk: insert the `.adf` as DF0: and reset.",
         "cpm-z80" => "Boot your own C128 CP/M system disk, put the `.d81` in the second drive (or the same drive after boot) and type the program's name.",
         "osborne1" => "The disk has no CP/M system tracks. Boot your own CP/M disk in drive A, put this disk in drive B and type `B:` and the program's name.",
         "msx" => "Load the `.rom` as a cartridge in an MSX emulator or flash cartridge.",
@@ -72,7 +71,6 @@ internal static class Pages
             $"apps/{slug}-{platform}.png", $"apps/{slug}-{prefix}.png",
             (platform, slug) switch
             {
-                ("amiga", "mod-tracker") => "mod-tracker-amiga.png",
                 ("dos-x86", "dos-tracker") => "dos-tracker-vga.png",
                 (_, ClassicMacIde.Core.Platforms.Source.MegaDriveSgdk.TemplateId) => "platforms/megadrive-sgdk.png",
                 ("trs80", "text-screen") => "platforms/trs80-text-program.png",

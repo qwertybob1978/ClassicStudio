@@ -15,7 +15,6 @@ internal static class GameSoundLibrary
 
     private static string LegacyChipFor(string platformId) => platformId switch
     {
-        "amiga" => "paula",
         "atari-st" => "ay8910",
         "archimedes" => "vidc",
         "dos-x86" => "pcspeaker",

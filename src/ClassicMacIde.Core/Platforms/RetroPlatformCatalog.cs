@@ -31,7 +31,7 @@ public sealed class RetroPlatformCatalog
         catalog.Register(new Dos.DosRetroPlatform());
         catalog.Register(new Dos.DosDesktopRetroPlatform());
         // Source profiles list Amiga after Apple II and before CP/M.
-        catalog.Register(Source.SourceRetroPlatform.CreateAmiga(), sourceProfileOffset: 5);
+        catalog.Register(Source.Amiga.Create(), sourceProfileOffset: 5);
         catalog.Register(new AmigaPanelsPlatform());
         catalog.Register(Source.SourceRetroPlatform.CreateCommodore64());
         catalog.Register(Source.SourceRetroPlatform.CreateCommodore64Ultimate());

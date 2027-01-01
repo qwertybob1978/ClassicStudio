@@ -75,17 +75,16 @@ public sealed record PaletteCapabilities(
             return palette.Value;
         }
 
-        var defaultMode = baseId switch
+        var defaultMode = SourceRetroPlatform.Find(baseId)?.DefaultPaletteModeId ?? (baseId switch
         {
             "c128" => Platforms.Source.C64Machine.PaletteModeId,
-            "amiga" => "amiga-ocs",
             "atari-st" => "atari-st",
             "archimedes" => "vidc",
             "dos-x86" => "vga",
             "msx" => "msx",
             "mac" => "mac",
             _ => null,
-        };
+        });
         return defaultMode is null
             ? new PaletteCapabilities(platformId, platformId, PaletteKind.None, 1, 2, 2, false, "No palette model for this platform.")
             : All.First(c => c.ModeId == defaultMode);

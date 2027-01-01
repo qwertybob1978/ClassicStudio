@@ -24,7 +24,7 @@ public static class SoundTutorialWorkspace
         var platformId = profileId.StartsWith("c64u-", StringComparison.Ordinal) ? SoundTutorialProject.PlatformId
             : profileId.StartsWith("amiga-", StringComparison.Ordinal) ? "amiga"
             : profileId.StartsWith("dos-", StringComparison.Ordinal) ? "dos-x86" : PlatformFamily.C64Id;
-        var amiga = platformId == "amiga";
+        var amiga = ModTrackerProject.Supports(platformId);
         var dos = platformId == "dos-x86";
         var platform = DesignerPlatforms.For(platformId);
         var profile = platform.TargetProfiles.FirstOrDefault(p => p.Id == profileId)

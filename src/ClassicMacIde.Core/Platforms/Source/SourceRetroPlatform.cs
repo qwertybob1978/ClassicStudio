@@ -20,20 +20,17 @@ public partial class SourceRetroPlatform : IDesignerPlatform
     private readonly DescribedRetroPlatform _meta;
     private readonly Func<string, string, string> _mainSource;
     private readonly ISourceFormSupport? _form;
-    private readonly bool _lvgl;
 
     public SourceRetroPlatform(
         DescribedRetroPlatform meta,
         IReadOnlyList<TargetProfile> profiles,
         Func<string, string, string> mainSource,
-        ISourceFormSupport? form = null,
-        bool lvgl = false)
+        ISourceFormSupport? form = null)
     {
         _meta = meta;
         _form = form;
         TargetProfiles = profiles;
         _mainSource = mainSource;
-        _lvgl = lvgl;
     }
 
     public string Id => _meta.Id;
@@ -66,10 +63,19 @@ public partial class SourceRetroPlatform : IDesignerPlatform
     string? IRetroPlatform.BasicUnsupportedReason => BasicUnsupportedReason;
 
     internal virtual SourceModuleBuild? ModuleBuild => null;
+    public virtual bool BigEndianData => false;
+    internal virtual bool SupportsCpp => false;
 
+    public virtual IEnumerable<PaletteCapabilities>? PaletteOptions(string? profileId) => null;
+    /// <summary>Gets whether Mars Conquest is the 16 and 32 bit edition: two machines, sixteen pens.</summary>
+    internal virtual bool HasFullMarsConquest => false;
+    internal virtual bool SupportsSplit => false;
+    internal virtual bool SupportsMouse => false;
+    internal virtual Func<string?, bool>? SupportsFlight => null;
     internal virtual SourceAssetOptions AssetOptions => SourceAssetOptions.Default;
 
     internal virtual (PaletteCapabilities Value, string? Before)? DefaultPalette => null;
+    internal virtual string? DefaultPaletteModeId => null;
 
     internal virtual PortableGameSupport? PortableGame => null;
 
@@ -117,13 +123,31 @@ public partial class SourceRetroPlatform : IDesignerPlatform
         IReadOnlyList<T> entries, IEnumerable<(T Value, string? Before)> contributions, Func<T, string> key)
     {
         var result = entries.ToList();
-        foreach (var (value, before) in contributions)
+        foreach (var (value, before) in OrderContributions(contributions, key))
         {
             var index = before is null ? -1 : result.FindIndex(entry => key(entry) == before);
             result.Insert(index < 0 ? result.Count : index, value);
         }
 
         return result.AsReadOnly();
+    }
+
+    private static IEnumerable<(T Value, string? Before)> OrderContributions<T>(
+        IEnumerable<(T Value, string? Before)> contributions, Func<T, string> key)
+    {
+        var pending = contributions.ToList();
+        while (pending.Count > 0)
+        {
+            var index = pending.FindIndex(entry => entry.Before is null || pending.All(other => key(other.Value) != entry.Before));
+            if (index < 0)
+            {
+                index = 0;
+            }
+
+            var entry = pending[index];
+            pending.RemoveAt(index);
+            yield return entry;
+        }
     }
 
     internal virtual Func<string, string, GameProfile?>? GameDetector => null;
@@ -282,8 +306,17 @@ public partial class SourceRetroPlatform : IDesignerPlatform
     /// <summary>Adds the runtime files one edition of a template needs.</summary>
     protected virtual void AddEditionRuntime(Dictionary<string, string> files, string templateId, TargetProfile profile) { }
 
+    protected virtual bool OffersTemplate(string templateId, RetroHardwareSpec hardware) => OffersTemplate(templateId);
+    protected virtual bool OffersOnProfile(string templateId, string profileId) => true;
+    protected virtual bool OffersBasic(string profileId) => true;
+    protected virtual IReadOnlyList<RetroProjectTemplate> DesktopTemplates(string profileId) => [];
+    protected virtual IReadOnlyList<RetroProjectTemplate> CompleteTemplates(
+        IReadOnlyList<RetroProjectTemplate> templates, string profileId, RetroSoftwareType type) => templates;
     protected virtual bool OffersTemplate(string templateId) => PortableGame?.Offers(templateId) ?? true;
 
+    protected virtual TemplateOutput? CreateModuleForm(
+        string templateId, string projectName, TargetProfile profile, MacFormProperties form) => null;
+    protected virtual IReadOnlyList<string>? RefreshModuleForm(StudioProject project, string sourceDirectory) => null;
     protected virtual IReadOnlyDictionary<string, string>? CreatePlatformSources(
         string templateId, string projectName, TargetProfile profile) => null;
 
@@ -312,16 +345,13 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             .Where(template => _form?.OffersTemplate(template.Id, hardware.Id) ?? true)
             .Where(template => RetroMachines.Offers(Id, hardware.Id, template.Id))
             .Where(template => template.Id != AtariStPanels.TemplateId || AtariStPanels.Offers(hardware.Id))
-            .Where(template => OffersTemplate(template.Id))
-            // The MOD tracker draws its own 640-wide hires screen: offered for the two machines, not for single display modes.
-            .Where(template => template.Id != Sound.ModTrackerProject.TemplateId || hardware.Id is "amiga-500" or "amiga-1200")
+            .Where(template => OffersTemplate(template.Id, hardware))
             // The Atari, Spectrum and VIC-20 offer only the games that work on the selected machine.
             .Where(template => !ClassicComputers.Includes(Id) || template.SoftwareType != RetroSoftwareType.Game ||
                 ClassicComputers.Offers(Id, template.Id, hardware.Id))
             .Concat(WordProcessorTemplate.For(Id, hardware, softwareType))
-            .Concat(AmigaWorkbench.IsWorkbench(hardware.Id) ? [] : Basic.BasicTemplates.For(Id, hardware.Id, softwareType))
-            .Where(template => !AmigaWorkbench.IsWorkbench(hardware.Id) || AmigaWorkbench.Offers(template.Id))
-            .Where(template => !AmigaWorkbench.IsHires(hardware.Id) || AmigaWorkbench.OffersHires(template.Id))
+            .Concat(OffersBasic(hardware.Id) ? Basic.BasicTemplates.For(Id, hardware.Id, softwareType) : [])
+            .Where(template => OffersOnProfile(template.Id, hardware.Id))
             .Where(template => template.Id != SplitScreenProject.TemplateId || SplitScreenProject.Offers(hardware.Id)).ToArray();
         if (softwareType == RetroSoftwareType.Game && FordProjectAssets.Offers(Id, hardware.Id))
             templates = [.. templates, PortableGameTemplate.Ford];
@@ -330,9 +360,9 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             templates = [.. templates, SpreadsheetApp.Template(Id)];
         }
 
-        if (softwareType == RetroSoftwareType.Desktop && AmigaWorkbench.IsWorkbench(hardware.Id))
+        if (softwareType == RetroSoftwareType.Desktop)
         {
-            templates = [.. templates, .. AmigaWorkbench.WindowTemplates];
+            templates = [.. templates, .. DesktopTemplates(hardware.Id)];
         }
 
         // Desktop-window editions (GEM, Wimp) of the games and applications offered above.
@@ -372,20 +402,10 @@ public partial class SourceRetroPlatform : IDesignerPlatform
         var links = LinkEditions.Variants(Id, hardware.Id, templates).ToArray();
         templates = [.. templates, .. CppEditions.Variants(Id, hardware.Id, [.. templates, .. links]), .. links];
 
-        return _lvgl && softwareType == RetroSoftwareType.Desktop && !AmigaWorkbench.IsHires(hardware.Id)
-            ? [.. templates, new RetroProjectTemplate(
-                AmigaLvglForm.TemplateId, "LVGL form",
-                AmigaWorkbench.IsWorkbench(hardware.Id)
-                    ? "An LVGL form designed with the widget toolbar, in a Workbench window."
-                    : "An LVGL window designed with the widget toolbar (OCS/ECS 32 colours, AGA 256 colours).",
-                RetroSoftwareType.Desktop),
-                // The full-screen driver needs Kickstart 2.0, which the Amiga 500 profile does not boot.
-                .. hardware.Id == "amiga-500" ? [] : LvglExamples.Templates()]
-            : templates;
+        return CompleteTemplates(templates, hardware.Id, softwareType);
     }
 
-    public DesignerWidgetRegistry CreateWidgetRegistry() =>
-        _lvgl ? AmigaLvglForm.CreateRegistry() : _form?.CreateRegistry() ?? new([]);
+    public virtual DesignerWidgetRegistry CreateWidgetRegistry() => _form?.CreateRegistry() ?? new([]);
 
     public DesignerNonVisualComponentRegistry CreateComponentRegistry() => new([]);
 
@@ -459,22 +479,12 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             return starter;
         }
 
-        var controls = _form?.CreateTemplateControls(templateId, profile) ?? [];
-        if (_lvgl && (templateId == AmigaLvglForm.TemplateId || LvglExamples.Handles(templateId)))
+        if (CreateModuleForm(templateId, projectName, profile, form) is { } moduleForm)
         {
-            // The form is generated into src/form.c and the runtime supplies main(): no main.c.
-            var registry = AmigaLvglForm.CreateRegistry();
-            var formProject = new StudioProject(
-                projectName, profile.Id, projectName,
-                (LvglExamples.Handles(templateId) ? LvglExamples.Controls(templateId, registry) : AmigaLvglForm.CreateSampleControls(registry)).ToList(),
-                "MainForm", null, form, null, Id);
-            var formFiles = AmigaWorkbench.IsWorkbench(profile.Id)
-                ? AmigaWorkbench.Library().ToDictionary(file => file.Name, file => file.Content)
-                : new Dictionary<string, string>();
-            if (LvglExamples.Handles(templateId)) formFiles[LvglExamples.SourceFile] = LvglExamples.Source(templateId);
-            return new TemplateOutput(formProject, formFiles);
+            return moduleForm;
         }
 
+        var controls = _form?.CreateTemplateControls(templateId, profile) ?? [];
         var project = new StudioProject(
             projectName, profile.Id, projectName, controls,
             templateId == GfxWinForm.TemplateId ? GfxWinForm.FormTypeName : "MainForm", null, form, null, Id);
@@ -483,7 +493,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             : ProjectTextBackendFile ?? Id switch
             {
                 "cpm-z80" => "retro_game_cpm.c",
-                "amiga" => "retro_game_amiga.c",
                 "atari-st" => "retro_game_atarist.c",
                 "zx-spectrum" => "retro_game_spectrum.c",
                 AcornComputers.ArchimedesId or AcornComputers.RiscPcId => "retro_game_riscos.c",
@@ -503,11 +512,6 @@ public partial class SourceRetroPlatform : IDesignerPlatform
 
     private void AddRuntimeFiles(Dictionary<string, string> sourceFiles, string templateId, TargetProfile profile)
     {
-        if (AmigaWorkbench.IsWorkbench(profile.Id))
-        {
-            AmigaWorkbench.ConvertGame(sourceFiles, profile.Id, templateId);
-        }
-
         if (Id == Msx.Id && !PortableGameTemplate.IsGame(templateId))
         {
             foreach (var (fileName, content) in PortableGameTemplate.MsxTextRuntime())
@@ -622,22 +626,16 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             return new TemplateOutput(tracker, Sound.SidTrackerProject.SourceFiles());
         }
 
-        if (Sound.ModTrackerProject.Supports(Id) && templateId == Sound.ModTrackerProject.TemplateId)
-        {
-            var player = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new TemplateOutput(player, Sound.ModTrackerProject.SourceFiles());
-        }
-
         if (CreatePlatformSources(templateId, projectName, profile) is { } platformSources)
         {
             var platformProject = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
             return new TemplateOutput(platformProject, platformSources);
         }
 
-        if (AmigaWorkbench.IsWorkbench(profile.Id) && AmigaWorkbench.IsWindowTemplate(templateId))
         {
-            var window = new StudioProject(projectName, profile.Id, projectName, [], "MainForm", null, form, null, Id);
-            return new TemplateOutput(window, AmigaWorkbench.WindowSources(templateId, profile.Id));
+        }
+
+        {
         }
 
         return null;
@@ -661,14 +659,7 @@ public partial class SourceRetroPlatform : IDesignerPlatform
             return LvglForms.WriteSources(project, target, directory);
         }
 
-        if (_lvgl && project.Controls.Count > 0)
-        {
-            var lvglProfile = TargetProfiles.FirstOrDefault(item => item.Id == project.TargetProfileId) ?? TargetProfiles[0];
-            var lvglForm = AmigaLvglForm.GenerateForm(lvglProfile, project.Controls.ToArray(), CreateWidgetRegistry());
-            return MacProjectSourceWriter.WriteIfChanged(Path.Combine(directory, "form.c"), lvglForm) ? ["form.c"] : [];
-        }
-
-        if (RefreshPlatformSources(project, projectDirectory) is { } generated)
+        if ((RefreshModuleForm(project, directory) ?? RefreshPlatformSources(project, projectDirectory)) is { } generated)
         {
             return generated;
         }
@@ -735,18 +726,7 @@ public partial class SourceRetroPlatform : IDesignerPlatform
 
     public static SourceRetroPlatform CreateAppleII() => AppleII.Create();
 
-    public static SourceRetroPlatform CreateAmiga() => new(
-        DescribedRetroPlatform.CreateAmiga(),
-        [
-            Profile("amiga-500", "Amiga 500 (OCS) — 320 × 256", MacArchitecture.M68k, 320, 256, DisplayColorMode.Color, 5, "amiga"),
-            Profile("amiga-1200", "Amiga 1200 (AGA) — 320 × 256", MacArchitecture.M68k, 320, 256, DisplayColorMode.Color, 8, "amiga"),
-            Profile(AmigaWorkbench.A500, "Amiga 500 (OCS) — Workbench window", MacArchitecture.M68k, 640, 256, DisplayColorMode.Color, 2, "amiga"),
-            Profile(AmigaWorkbench.A1200, "Amiga 1200 (AGA) — Workbench window", MacArchitecture.M68k, 640, 256, DisplayColorMode.Color, 8, "amiga"),
-            Profile(AmigaWorkbench.A1200Hires, "Amiga 1200 (AGA) — Workbench window, high resolution", MacArchitecture.M68k, 640, 512, DisplayColorMode.Color, 8, "amiga"),
-            .. AmigaGraphics.CreateTargetProfiles(),
-        ],
-        SourceTemplates.Amiga,
-        lvgl: true);
+    public static SourceRetroPlatform CreateAmiga() => Amiga.Create();
 
     public static SourceRetroPlatform CreateCpmZ80() => new(
         DescribedRetroPlatform.CreateCpmZ80(),

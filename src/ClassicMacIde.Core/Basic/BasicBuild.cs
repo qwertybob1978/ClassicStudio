@@ -104,7 +104,7 @@ public static class BasicBuild
         files["retro_console_hw.h"] = ReadRuntimeFile("retro_console_hw.h");
         foreach (var (name, content) in BackendFiles(backend)) files[name] = content;
         foreach (var (name, content) in DesktopFiles(backend)) files[name] = content;
-        if (modules.Contains("window") && backend == "amiga" && program.Options.Windows == WindowStyle.Native)
+        if (modules.Contains("window") && WindowSurface(backend) == "retro_window_wb" && program.Options.Windows == WindowStyle.Native)
         {
             foreach (var (name, content) in AmigaWorkbench.Library()) files[name] = content;
         }
@@ -116,7 +116,8 @@ public static class BasicBuild
     {
         "stdio" => "retro_window_host",
         "st" or "riscos" => "retro_window_desk",
-        "amiga" => "retro_window_wb",
+        _ when SourceRetroPlatform.Registered.Select(platform => platform.BasicTarget)
+            .FirstOrDefault(target => target?.Backend == backend)?.GraphicalWindowSurface is { } surface => surface,
         _ => "retro_window_console",
     };
 

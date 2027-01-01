@@ -27,7 +27,7 @@ public static partial class CodeAnalysis
     /// <summary>Platforms whose compiler has a 32-bit int; all others are checked with a 16-bit int.</summary>
     private static readonly HashSet<string> WideInt = new(StringComparer.OrdinalIgnoreCase)
     {
-        "mac", "amiga", "atari-st", "archimedes", "riscpc", "dos-desktop",
+        "mac", "atari-st", "archimedes", "riscpc", "dos-desktop",
     };
 
     // A platform module says this itself.

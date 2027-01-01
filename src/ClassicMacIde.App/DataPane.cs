@@ -13,6 +13,9 @@ namespace ClassicMacIde.App;
 /// </summary>
 internal sealed class DataPane : IEditorPane
 {
+    private bool BigEndianData => (ClassicMacIde.Core.Platforms.RetroPlatformCatalog.FindBuiltIn(_host.AssetPlatformId)
+        as ClassicMacIde.Core.Platforms.Source.SourceRetroPlatform)?.BigEndianData == true || _host.AssetPlatformId is "mac" or "atari-st";
+
     private readonly IEditorHost _host;
 
     public string Id => EditorIds.Data;
@@ -92,7 +95,7 @@ internal sealed class DataPane : IEditorPane
             Make("Import CSV", (_, _) => DataFile(".csv", path => { DataTableExporters.ImportCsv(_document, CurrentDataTable!, File.ReadAllText(path)); RebindGrid(); return "Imported " + Path.GetFileName(path); }, CurrentDataTable?.Name)),
             Make("Export CSV", (_, _) => DataFile(".csv", path => { File.WriteAllText(path, DataTableExporters.ToCsv(CurrentDataTable!)); return "Wrote " + Path.GetFileName(path); }, CurrentDataTable?.Name)),
             Make("Export C", (_, _) => DataFile(".data.h", path => { File.WriteAllText(path, IsDepotData ? DepotLevelPack.Export(_document) : DataTableExporters.ToC(_document, DataCExportOptions.For(_host.AssetPlatformId))); return "Wrote " + Path.GetFileName(path); }, "data", useGameSource: true)),
-            Make("Export binary", (_, _) => DataFile(".bin", path => { File.WriteAllBytes(path, DataTableExporters.ToBinary(_document, CurrentDataTable!.Name, bigEndian: _host.AssetPlatformId is "mac" or "amiga" or "atari-st")); return "Wrote " + Path.GetFileName(path) + (_host.AssetPlatformId is "mac" or "amiga" or "atari-st" ? " (big endian)" : " (little endian)"); }, CurrentDataTable?.Name)),
+            Make("Export binary", (_, _) => DataFile(".bin", path => { File.WriteAllBytes(path, DataTableExporters.ToBinary(_document, CurrentDataTable!.Name, bigEndian: BigEndianData)); return "Wrote " + Path.GetFileName(path) + (BigEndianData ? " (big endian)" : " (little endian)"); }, CurrentDataTable?.Name)),
             Make("Export Mac resource", (_, _) => DataFile(".r", path => { var n = CurrentDataTable!.Name; File.WriteAllText(path, DataTableExporters.ToMacTemplate(_document, n, 128) + "\r\n" + DataTableExporters.ToMacResourceData(_document, n, "DATA", 128)); return "Wrote " + Path.GetFileName(path); }, CurrentDataTable?.Name)),
         })
         {

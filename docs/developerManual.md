@@ -362,6 +362,11 @@ local C sources, delegates the WSL command to the Amiga GCC adapter and packages
 desktop, settings and optional songs into a bootable floppy. Its runner policy tells WinUAE to
 mount that floppy directly.
 
+The Amiga source module owns the full-screen and Workbench profiles, application generation and
+GCC planning. Its planner passes the selected runtime, C/C++ sources, graphics flags and frame
+counter to the build adapter. The media adapter writes the AmigaDOS floppy and adds the tracker
+modules selected for the available space.
+
 ### Add a platform module
 
 Use [Game Boy](../src/ClassicMacIde.Core/Platforms/Source/GameBoy.cs) for a platform with its own project sources

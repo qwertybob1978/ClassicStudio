@@ -23,7 +23,7 @@ public partial class MainWindow
         _projectFilePath is not null && OperatingSystem.IsWindows() &&
         (_platform.Id == "dos-x86" ||
          TrackerRecording.UsesVice(_platform.Id) && CurrentProjectHasSource(SidTrackerProject.PlayerFile) ||
-         _platform.Id == "amiga" && CurrentProjectHasSource(ModTrackerProject.PlayerFile));
+         ModTrackerProject.Supports(_platform.Id) && CurrentProjectHasSource(ModTrackerProject.PlayerFile));
 
     private void RecordVideo_Click(object sender, RoutedEventArgs e)
     {

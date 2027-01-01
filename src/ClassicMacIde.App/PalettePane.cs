@@ -109,9 +109,9 @@ internal sealed class PalettePane : IEditorPane
     {
         Tab.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         var module = RetroPlatformCatalog.FindBuiltIn(_host.AssetPlatformId) as SourceRetroPlatform;
-        var modes = module is { PaletteModes.Count: > 0 }
+        var modes = module?.PaletteOptions(_host.HardwareId) ?? (module is { PaletteModes.Count: > 0 }
             ? module.PaletteModes.Where(mode => mode.HardwareId is null || mode.HardwareId == _host.HardwareId).Select(mode => mode.Capabilities)
-            : LegacyPaletteModes();
+            : LegacyPaletteModes());
         _paletteModeBox.ItemsSource = modes.ToArray();
         _paletteModeBox.SelectedIndex = _paletteModeBox.Items.Count > 0 ? (_host.AssetPlatformId == "dos-x86" ? 1 : 0) : -1;
     }
@@ -121,7 +121,6 @@ internal sealed class PalettePane : IEditorPane
         // An ST has 3 bits per gun; the STE modes are offered for the STE profiles only, and first.
         "atari-st" => PaletteCapabilities.All.Where(c => c.ModeId == "atari-st" ||
             (c.ModeId == "atari-ste" && ClassicMacIde.Core.Platforms.Source.AtariSt.IsSte(_host.HardwareId))).OrderByDescending(c => c.ModeId),
-        "amiga" => PaletteCapabilities.All.Where(c => c.ModeId.StartsWith("amiga", StringComparison.Ordinal)),
         "dos-x86" => PaletteCapabilities.All.Where(c => c.ModeId is "ega" or "vga"),
         "mac" => PaletteCapabilities.All.Where(c => c.ModeId == "mac"),
         _ => [],

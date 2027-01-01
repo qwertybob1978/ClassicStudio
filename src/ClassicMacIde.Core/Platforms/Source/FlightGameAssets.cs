@@ -24,7 +24,8 @@ public static class FlightGameAssets
     /// cards sit in 8088 machines and the colours dither away in the 640 x 200 mode.
     /// </summary>
     internal static bool Runs(string platformId, string? hardwareId = null) =>
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" && hardwareId?.Contains("-cga-", StringComparison.Ordinal) != true ||
+        SourceRetroPlatform.Find(platformId)?.SupportsFlight?.Invoke(hardwareId) == true ||
+        PlatformFamily.Base(platformId) is "mac" or "dos-x86" && hardwareId?.Contains("-cga-", StringComparison.Ordinal) != true ||
         // The Atari ST plays them on its monochrome monitor, with the native 1-bit drawing at 640 x 400.
         platformId == AtariSt.Id && AtariSt.IsMono(hardwareId);
 

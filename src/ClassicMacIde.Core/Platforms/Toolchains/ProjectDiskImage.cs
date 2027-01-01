@@ -1,4 +1,3 @@
-using System.Text;
 using ClassicMacIde.Core.Ide;
 using ClassicMacIde.Core.Platforms.Dos;
 
@@ -36,7 +35,7 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
     public static readonly FloppyMedium Dos720 = new("DOS 720 KB FAT12", ".img", 737_280, "ibm.720", 80);
     public static readonly FloppyMedium Dos1200 = new("DOS 1.2 MB FAT12", ".img", 1_228_800, "ibm.1200", 80, Drive: FloppyDriveType.FiveAndQuarterHd);
     public static readonly FloppyMedium Dos360 = new("DOS 360 KB FAT12", ".img", 368_640, "ibm.360", 40, Drive: FloppyDriveType.FiveAndQuarterDd);
-    public static readonly FloppyMedium Amiga = new("Amiga 880 KB DD", ".adf", 901_120, "amiga.amigados", 80);
+    public static readonly FloppyMedium Amiga = AmigaMediaAdapter.Medium;
     public static readonly FloppyMedium Commodore = new("Commodore 1541", ".d64", 174_848, "commodore.1541", 35, 1, 683, FloppyDriveType.FiveAndQuarterDd);
     public static readonly FloppyMedium Commodore1571 = new("Commodore 1571 (double-sided)", ".d71", 349_696, "commodore.1571", 35,
         IecBlocks: 1366, Drive: FloppyDriveType.FiveAndQuarterDd);
@@ -74,7 +73,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         _ when ModuleDisk(platformId) is { } disk => disk.Medium,
         "mac" => Macintosh,
         "dos-x86" or "dos-desktop" => Dos,
-        "amiga" => Amiga,
         "cpm-z80" => Cpm,
         "osborne1" => Osborne,
         "trs80" => Trs80,
@@ -111,7 +109,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
                 : File.Exists(Path.Combine(output, Sound.DosTrackerProject.ProgramName))
                 ? Path.Combine(output, Sound.DosTrackerProject.ProgramName)
                 : Path.Combine(output, "FRTOSGUI.EXE"),
-            "amiga" => Path.Combine(output, name),
             // The build writes the complete bootable disk.
             "trs80" => Path.Combine(output, name + ".jv3"),
             "cpm-z80" or "msx" or "osborne1" => Path.Combine(output, name + ".com"),
@@ -156,18 +153,6 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         return files;
     }
 
-    /// <summary>The program and its startup script, and for the MOD tracker as many of its modules as fit.</summary>
-    private static Dictionary<string, byte[]> AmigaFiles(string compiledPath, byte[] program, int size)
-    {
-        var files = new Dictionary<string, byte[]>
-        {
-            ["Program"] = program,
-            ["s/Startup-Sequence"] = Encoding.ASCII.GetBytes(AmigaBootMedia.StartupSequence("Program", "SYS")),
-        };
-        foreach (var (path, data) in Sound.ModTrackerProject.SongModulesBeside(compiledPath, size - program.Length - 64 * 1024)) { files[path] = data; }
-        return files;
-    }
-
     public static ProjectDiskImage Create(string platformId, string compiledPath, FloppyMedium? format = null,
         CommodoreDiskLabel? diskLabel = null)
     {
@@ -190,12 +175,12 @@ public sealed record ProjectDiskImage(FloppyMedium Medium, byte[] Data, string P
         var label = ModuleDisk(platformId)?.Labelled == true ? diskLabel ?? CommodoreDiskLabel.DefaultFor(name) : null;
         var image = platformId switch
         {
-            _ when ModuleDisk(platformId) is { } disk => disk.Create(medium, label, name, data),
+            _ when ModuleDisk(platformId) is { } disk => disk.CreateFromProgram is { } create
+                ? create(medium, compiledPath, name, data) : disk.Create(medium, label, name, data),
             "dos-x86" or "dos-desktop" => Fat12Floppy.Create("CLASSICSTUD", DosFiles(compiledPath, data, medium.Size),
                 medium == Dos360 ? Fat12Geometry.K360 :
                 medium == Dos720 ? Fat12Geometry.K720 :
                 medium == Dos1200 ? Fat12Geometry.K1200 : Fat12Geometry.K1440),
-            "amiga" => AmigaBootMedia.CreateBootDisk("ClassicStudio", AmigaFiles(compiledPath, data, medium.Size)),
             "zx-spectrum" => Plus3Disk.Create(data),
             "cpm-z80" => Cpm1581DataDisk.Build([(name[..Math.Min(name.Length, 8)] + ".COM", data)]),
             "atari-st" => AtariStDisk.Create(name.Length > 8 ? name[..8] : name, data, autoStart: !IsGemProgram(compiledPath),

@@ -23,7 +23,8 @@ public sealed record BasicTargetProfile(
         BasicTargets.CapabilityNames.Contains(capability) ? Capabilities.Contains(capability) : null;
 
     /// <summary>An 8-bit machine, where the libraries keep smaller tables.</summary>
-    public bool SmallMemory => Backend is not ("dos" or "amiga" or "stdio" or "st" or "riscos" or "mac");
+    public bool SmallMemory => Backend is not ("dos" or "stdio" or "st" or "riscos" or "mac") &&
+        SourceRetroPlatform.Find(PlatformId)?.BasicTarget?.GraphicalWindowSurface is null;
 
     /// <summary>Whether this is the named platform; null for a name RetroBASIC does not know.</summary>
     public bool? IsPlatform(string name) =>
@@ -54,7 +55,6 @@ public static class BasicTargets
     private static readonly Dictionary<string, Platform> Supported = IncludeModules<Platform>(new(StringComparer.Ordinal)
     {
         ["dos-x86"] = new("dos", ["dos-x86", "dos"], [Color, Sound, Timer, Files]),
-        ["amiga"] = new("amiga", ["amiga"], [Sound, Timer, Files]),
         ["cpm-z80"] = new("cpm", ["cpm-z80", "cpm"], [Sound, Files]),
         ["zx-spectrum"] = new("spectrum", ["zx-spectrum", "spectrum"], [Color, Sound, Timer]),
         ["msx"] = new("msx", ["msx"], [Sound, Timer]),
@@ -94,7 +94,8 @@ public static class BasicTargets
     /// joins when it has a BASIC target, its LVGL runtime offers <c>lvgl_host.h</c> and its build takes the stage's sources.
     /// </summary>
     public static IReadOnlySet<string> GraphicalWindowPlatforms { get; } =
-        new HashSet<string>(StringComparer.Ordinal) { "amiga" };
+        new HashSet<string>(SourceRetroPlatform.Registered.Where(platform => platform.BasicTarget?.GraphicalWindowSurface is not null)
+            .Select(platform => platform.Id), StringComparer.Ordinal);
 
     public static bool Supports(string platformId) => Supported.ContainsKey(platformId);
 
@@ -141,7 +142,6 @@ public static class BasicTargets
     private static readonly Dictionary<string, string> Names = IncludeModules<string>(new(StringComparer.Ordinal)
     {
         ["dos-x86"] = "MS-DOS",
-        ["amiga"] = "Amiga",
         ["cpm-z80"] = "CP/M",
         ["zx-spectrum"] = "ZX Spectrum",
         ["msx"] = "MSX",

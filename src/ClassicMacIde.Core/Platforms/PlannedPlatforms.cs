@@ -53,64 +53,7 @@ public sealed class DescribedRetroPlatform : IRetroPlatform
                 .Concat(Source.WorkshopGameAssets.TextTemplates)
                 .Concat(Source.PortableGameTemplate.GraphicsTemplatesFor(Id, hardware.Id)) : []];
 
-    /// <summary>Commodore Amiga: OCS/ECS A500 and AGA A1200 under AmigaOS (Cloanto's Amiga Forever licence for ROMs).</summary>
-    public static DescribedRetroPlatform CreateAmiga() => new(
-        "amiga",
-        "Commodore Amiga",
-        "Intuition applications and Copper/Blitter games for the A500 and A1200. ROMs and Workbench " +
-        "come from your own Cloanto Amiga Forever licence; nothing is bundled.",
-        [
-            new RetroPlatformVersion("os-1.3", "AmigaOS 1.3", [
-                new RetroHardwareSpec(
-                    "amiga-500", "Amiga 500 (OCS)", "Motorola 68000 7 MHz", 512,
-                    "OCS 320x256, 32 colors, 8 hardware sprites",
-                    new GraphicsProfile(320, 256, 5, PaletteModel.Clut, HardwareSprites: true, TileWidth: 16, TileHeight: 16),
-                    CanBuildAndRun: true,
-                    Notes: "Builds with amiga-gcc in WSL and runs in WinUAE (Cloanto Amiga Forever ROMs)."),
-            ]),
-            new RetroPlatformVersion("os-3.1", "AmigaOS 3.1", [
-                new RetroHardwareSpec(
-                    "amiga-1200", "Amiga 1200 (AGA)", "Motorola 68EC020 14 MHz", 2048,
-                    "AGA 320x256 up to 256 colors from 24-bit RGB, 8 hardware sprites",
-                    new GraphicsProfile(320, 256, 8, PaletteModel.Clut, HardwareSprites: true, TileWidth: 16, TileHeight: 16),
-                    CanBuildAndRun: true,
-                    Notes: "Builds with amiga-gcc in WSL and runs in WinUAE (Cloanto Amiga Forever ROMs)."),
-            ]),
-            new RetroPlatformVersion("workbench", "Workbench window (A500 and A1200)", [
-                new RetroHardwareSpec(
-                    Source.AmigaWorkbench.A500, "Amiga 500, Workbench window", "Motorola 68000 7 MHz", 512,
-                    "Window on the 640x256 Workbench screen, its 4 colors (Kickstart 1.3)",
-                    new GraphicsProfile(640, 256, 2, PaletteModel.Clut, HardwareSprites: false, TileWidth: 16, TileHeight: 16),
-                    CanBuildAndRun: true,
-                    Notes: "Games, word processor and spreadsheet as Workbench windows. Runs from its own boot floppy or from your Workbench."),
-                new RetroHardwareSpec(
-                    Source.AmigaWorkbench.A1200, "Amiga 1200, Workbench window", "Motorola 68EC020 14 MHz", 2048,
-                    "Window on the Workbench screen, its pens (AGA, Kickstart 3.1)",
-                    new GraphicsProfile(640, 256, 8, PaletteModel.Clut, HardwareSprites: false, TileWidth: 16, TileHeight: 16),
-                    CanBuildAndRun: true,
-                    Notes: "Games, word processor and spreadsheet as Workbench windows. Runs from a boot folder or floppy, or from your Workbench."),
-                new RetroHardwareSpec(
-                    Source.AmigaWorkbench.A1200Hires, "Amiga 1200, Workbench window, high resolution", "Motorola 68EC020 14 MHz", 2048,
-                    "640x512 interlaced PAL window with native 16x16 art (AGA, Kickstart 3.1)",
-                    new GraphicsProfile(640, 512, 8, PaletteModel.Clut, HardwareSprites: false, TileWidth: 16, TileHeight: 16),
-                    CanBuildAndRun: true,
-                    Notes: "Opens its own 640x512 interlaced screen when the Workbench is smaller. Games with native art, word processor and spreadsheet."),
-            ]),
-            .. Source.AmigaGraphics.CreateVersions(Source.AmigaGraphics.CreateTargetProfiles()),
-        ],
-        [
-            new RetroProjectTemplate("hello-window", "Hello, Intuition", "An Intuition window with a gadget.", RetroSoftwareType.Desktop),
-            new RetroProjectTemplate(Sound.ModTrackerProject.TemplateId, "Music tutorial: MOD tracker (sound project)", "A music project: a ProTracker player for Paula and an on-screen tracker on a 640 x 256 hires screen. The song is edited in the Sound tab.", RetroSoftwareType.Desktop),
-            new RetroProjectTemplate("game-loop", "Game loop", "Double-buffered screen, copper list and a frame loop.", RetroSoftwareType.Game),
-            new RetroProjectTemplate("portable-puzzle", "Switchboard puzzle", "A turn-based grid puzzle in an Intuition window.", RetroSoftwareType.Game),
-            Source.PortableGameTemplate.Harbor,
-            Source.PortableGameTemplate.Watershed,
-            Source.PortableGameTemplate.Touchline,
-            Source.PortableGameTemplate.Depot,
-            Source.PortableGameTemplate.Hcm,
-            .. Source.PortableGameTemplate.TableGames,
-        ],
-        [RetroEditorIds.Palette, RetroEditorIds.Sprite, RetroEditorIds.Tile, RetroEditorIds.Level, RetroEditorIds.Map, RetroEditorIds.TextGameGraph]);
+    public static DescribedRetroPlatform CreateAmiga() => Source.Amiga.Describe();
 
     /// <summary>Apple II family: the enhanced Apple IIe under ProDOS.</summary>
     public static DescribedRetroPlatform CreateAppleII() => Source.AppleII.Describe();

@@ -281,7 +281,7 @@ public static partial class ClassicGameAssets
         var graphics = Has("retro_gfx_spectrum.c") || SourceRetroPlatform.Registered.Any(platform =>
             platform.ClassicArt is not null && (platform.PortableGame?.Backend ?? platform.GraphicsBackendFile) is { } backend && Has(backend));
         var textGame = Has("retro_game_spectrum.c") || SourceRetroPlatform.Registered.Any(platform =>
-            platform.TextBackendFile is { } backend && Has(backend));
+            platform.SmallComputer is not null && platform.TextBackendFile is { } backend && Has(backend));
         if (!graphics && !textGame) return null;
         bool Asset(string file) => GameWorkspace.FindData(projectDirectory, sourceFolder, file) is not null;
         bool Any(string extension) => new[] { GameWorkspace.AssetsFolder, sourceFolder }.Any(folder =>

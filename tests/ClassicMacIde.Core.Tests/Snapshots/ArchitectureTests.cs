@@ -15,7 +15,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 181;
+    private const int PlatformIdComparisons = 147;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -330,6 +330,22 @@ public class ArchitectureTests
             "src/ClassicMacIde.Core/Platforms/AmigaPanelsPlatform.cs",
             "src/ClassicMacIde.Core/Platforms/Source/AmigaPanelsModule.cs",
         ], static expression => IsPlatformId(expression, nameof(AmigaPanelsPlatform), AmigaPanelsPlatform.PlatformId, nameof(AmigaPanelsPlatform.PlatformId)));
+    }
+
+    private static bool IsPlatformIdDispatch(ExpressionSyntax expression) =>
+        expression.Parent is ConstantPatternSyntax or CaseSwitchLabelSyntax ||
+        expression.Parent is BinaryExpressionSyntax binary &&
+            (binary.IsKind(SyntaxKind.EqualsExpression) || binary.IsKind(SyntaxKind.NotEqualsExpression));
+
+    [Fact]
+    public void TheAmigaIdStaysInItsModule()
+    {
+        AssertPlatformIdStaysInModule(
+        [
+            "src/ClassicMacIde.Core/Platforms/Source/Amiga.cs",
+        ], static expression => IsPlatformIdDispatch(expression) && IsPlatformId(expression, nameof(Amiga), Amiga.Id) &&
+            (expression.Parent is not ConstantPatternSyntax || expression.FirstAncestorOrSelf<SwitchExpressionSyntax>() is not { } choice ||
+                choice.GoverningExpression.ToString() is not ("edition.Id" or "(edition.LinkedFrom > 0 ? \"two machines\" : edition.Id)")));
     }
 
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>

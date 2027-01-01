@@ -30,6 +30,10 @@ internal sealed record SourceAssetOptions(
     /// <summary>Keeps the module's place in the platforms the Options editor warns about; null leaves it out.</summary>
     public string? PortabilityListedBefore { get; init; }
 
+    public bool WideLevelPointers { get; init; }
+    public int AnimationHz { get; init; } = 60;
+    public bool FlightJoystick { get; init; }
+
     internal static SourceAssetOptions Default { get; } = new();
 }
 

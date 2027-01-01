@@ -61,7 +61,7 @@ public sealed class MeshDocument
 
     public static bool Supports(string platformId, string? hardwareId = null) =>
         Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.Meshes == true ||
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c128" or "msx" or "zx-spectrum" or "atari-st" or "archimedes" ||
+        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "c128" or "msx" or "zx-spectrum" or "atari-st" or "archimedes" ||
         Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.MeshHardware?.Invoke(hardwareId) == true;
 
     public static int VertexLimit(string platformId) => GameAssetJson.IsEightBit(platformId) ? 64 : 256;

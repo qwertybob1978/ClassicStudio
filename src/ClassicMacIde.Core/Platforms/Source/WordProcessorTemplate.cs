@@ -28,7 +28,7 @@ public static class WordProcessorTemplate
 
     /// <summary>The platforms that have the example.</summary>
     public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
-        ["mac", "dos-x86", "amiga", "cpm-z80", "zx-spectrum", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
+        ["mac", "dos-x86", "cpm-z80", "zx-spectrum", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId],
         SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore)),
         id => id);
 
@@ -66,7 +66,8 @@ public static class WordProcessorTemplate
 
     private static bool Offered(string platformId, string hardwareId, bool canBuild) => platformId switch
     {
-        "mac" or "amiga" => canBuild,
+        "mac" => canBuild,
+        _ when SourceRetroPlatform.Find(platformId)?.Examples is { RequiresBuildableHardware: true } => canBuild,
         "dos-x86" => true,
         _ when SourceRetroPlatform.Find(platformId)?.Examples?.OffersWordProcessor is { } offers => offers(hardwareId),
         Msx.Id => Msx.IsDisk(hardwareId),
@@ -83,7 +84,6 @@ public static class WordProcessorTemplate
                  "Standard File dialogs, find and replace.",
         "dos-x86" => "An LVGL word processor with a toolbar, a page view and a status bar, built with Open Watcom. " +
                      "Hercules and CGA 640 profiles.",
-        "amiga" => "An LVGL word processor with a colour toolbar, a styled page (two sizes, colours, underline) and a status bar.",
         "atari-st" => "A WordStar-style word processor for TOS on 80 columns (monochrome, or medium resolution on a colour monitor): menu bar, ruler, block commands and find and replace.",
         "zx-spectrum" => "A 32-column word processor for the ZX Spectrum: word wrap, mark, copy and paste, find and replace, styles, alignment and word count; documents are saved to tape.",
         Msx.Id => "A WordStar-style word processor on the 40-column MSX screen, saving to the MSX-DOS disk.",
@@ -129,28 +129,18 @@ public static class WordProcessorTemplate
             case "dos-x86":
                 controls = AddDosFiles(files, templateId, profile);
                 break;
-            case "amiga" when AmigaWorkbench.IsWorkbench(profile.Id):
-                files["main.c"] = AmigaWorkbench.Read("wp_amigawb.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 30000");
-                foreach (var (name, content) in AmigaWorkbench.Library(profile.Id))
                 {
-                    files[name] = content;
                 }
                 break;
-            case "amiga":
-                files["wp_amiga.c"] = Read("wp_amiga.c");
-                var amigaHires = SpreadsheetApp.IsAmigaHighResolution(profile);
-                files["wp_config.h"] = Config("#define WP_CAPACITY " + (amigaHires ? "32000" : "24000") +
-                    (amigaHires ? "\r\n/* 640 x " + profile.ScreenHeight + " interlaced page; remove for the compact 320 x 256 page (and delete gui_config.h). */\r\n#define WP_HIRES" : ""));
-                if (amigaHires)
                 {
-                    files["gui_config.h"] = "/* Screen of the LVGL runtime for this project (read by amiga_gui.c). */\r\n" +
-                        "#ifndef GUI_CONFIG_H\r\n#define GUI_CONFIG_H\r\n#define GUI_WIDTH 640\r\n#define GUI_HEIGHT " + profile.ScreenHeight +
-                        "\r\n#define GUI_INTERLACE\r\n#endif\r\n";
                 }
 
-                controls = AmigaControls(profile);
                 break;
+                break;
+                {
+                    break;
+                }
+
             case "cpm-z80":
                 files["main.c"] = Read("wp_cpm_main.c");
                 files["wp_config.h"] = Config("#define WP_CAPACITY 10000\r\n/* The Commodore 128 CP/M console is an ADM-31; remove this line for an ANSI/VT100 terminal. */\r\n#define WP_TERM_ADM31");
@@ -184,8 +174,8 @@ public static class WordProcessorTemplate
                     throw new ArgumentException($"Platform '{platformId}' has no word processor example for '{profile.Id}'.", nameof(profile));
                 }
 
-                examples.AddWordProcessor(files, profile.Id);
-                controls = examples.Controls?.Invoke(profile) ?? controls;
+                examples.AddWordProcessor?.Invoke(files, profile.Id);
+                controls = examples.Controls?.Invoke(files, profile) ?? controls;
                 break;
             case "zx-spectrum":
                 SmallScreen(files, "ss_term_zx.c");
@@ -244,7 +234,6 @@ public static class WordProcessorTemplate
         "riscpc" => AcornComputers.RiscPc610,
         "mac" => "mac-plus-68k",
         "dos-x86" => "dos-8088-hercules",
-        "amiga" => "amiga-1200",
         "atari-st" => AtariSt.StColor,
         "zx-spectrum" => ClassicComputers.Spectrum48,
         Msx.Id => Msx.Msx2Disk,
@@ -334,7 +323,7 @@ public static class WordProcessorTemplate
         return list;
     }
 
-    private static IReadOnlyList<DesignerControl> AmigaControls(TargetProfile profile)
+    internal static IReadOnlyList<DesignerControl> AmigaControls(TargetProfile profile)
     {
         var registry = AmigaLvglForm.CreateRegistry();
         var list = new List<DesignerControl>();

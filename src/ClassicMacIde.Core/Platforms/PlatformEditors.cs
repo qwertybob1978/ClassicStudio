@@ -16,7 +16,6 @@ public static class PlatformEditors
 
     private static PlatformEditorSet Base(string platformId) => platformId switch
     {
-        "amiga" => new(Sprites: true, Tiles: true, Flow: true),
         "atari-st" => new(Sprites: true, Tiles: true, Flow: true),
         "archimedes" => new(Sprites: true, Tiles: true, Flow: true),
         "dos-x86" => new(Sprites: true, Tiles: false, Flow: true),

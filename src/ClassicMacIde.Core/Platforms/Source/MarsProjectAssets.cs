@@ -699,7 +699,7 @@ public static class MarsProjectAssets
     private static int[] LogicalPens(IReadOnlyList<ClassicMacRgbColor> palette, IReadOnlyList<ClassicMacRgbColor> original, MarsEdition edition)
     {
         if (edition.Mono) return [0, 1, .. Enumerable.Repeat(1, 14)];
-        if (edition.Id is "dos" or "mac" or "amiga" or "st") return Enumerable.Range(0, 16).ToArray();
+        if (edition.Id is "dos" or "mac" or "st" || SourceRetroPlatform.Find(edition.Platform)?.HasFullMarsConquest == true && edition.Id == edition.Platform) return Enumerable.Range(0, 16).ToArray();
         return palette.Select((color, i) => i == 0 ? 0 : Enumerable.Range(1, 15).MinBy(j =>
         {
             var c = original.Count == 16 ? original[j] : RetroPalette.Commodore64.Colors[j];

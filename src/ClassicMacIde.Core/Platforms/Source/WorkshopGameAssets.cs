@@ -39,7 +39,6 @@ public static class WorkshopGameAssets
         return SourceRetroPlatform.ForBackend(backend)?.Id ?? SourceRetroPlatform.ForSharedBackend(backend, hardware)?.Id ??
             SourceRetroPlatform.ForDefaultTextBackend(backend)?.Id ?? backend switch
         {
-            "retro_game_amiga.c" => "amiga",
             "retro_game_dos.c" => "dos-x86",
             "retro_game_atarist.c" => "atari-st",
             "retro_game_cpm.c" or "retro_game_mcc65.c" or "retro_game_z88dk.c" or "retro_game_bbc.c" or "retro_game_cpc.c" or

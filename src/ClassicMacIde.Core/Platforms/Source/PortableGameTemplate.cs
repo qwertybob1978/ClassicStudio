@@ -177,7 +177,6 @@ internal static class PortableGameTemplate
     private static string? LegacyGraphicsBackend(string platformId, string? hardwareId) => PlatformFamily.Base(platformId) switch
     {
         "mac" => "retro_gfx_mac.c",
-        "amiga" => "retro_gfx_amiga.c",
         AcornComputers.ArchimedesId => "retro_gfx_riscos.c",
         "atari-st" => "retro_gfx_atarist.c",
         "zx-spectrum" => "retro_gfx_spectrum.c",
@@ -226,7 +225,7 @@ internal static class PortableGameTemplate
         if (SourceRetroPlatform.Find(platformId)?.GameFit is { } fit && !FlightGameAssets.Handles(BaseId(templateId)))
             return fit(templateId, hardwareId);
         if (BaseId(templateId) == MarsId)
-            return IsGraphics(templateId) && (PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "atari-st" ||
+            return IsGraphics(templateId) && (PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "atari-st" ||
                 SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.RunsMarsConquest == true);
         if (FlightGameAssets.Handles(BaseId(templateId))) return IsGraphics(templateId) && FlightGameAssets.Runs(platformId, hardwareId);
         // HCM with graphics overflows the Z80's 64 KB address space with Z88DK (checked on every MSX profile).
@@ -592,7 +591,6 @@ internal static class PortableGameTemplate
     private static string LegacyPlatformOfBackend(string backend, string? hardwareId) => backend switch
     {
         "retro_gfx_mac.c" => "mac",
-        "retro_gfx_amiga.c" => "amiga",
         "retro_gfx_riscos.c" => AcornComputers.ArchimedesId,
         "retro_gfx_msx.c" => "msx",
         "retro_gfx_dos.c" => "dos-x86",
