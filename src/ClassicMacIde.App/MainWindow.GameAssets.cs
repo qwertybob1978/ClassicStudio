@@ -18,6 +18,9 @@ public sealed partial class MainWindow : IArtHost
     /// <summary>Kept for the workspace, which loads the datasets, and for the other art editors.</summary>
     private readonly SpritesPane? _spritesPane;
 
+    /// <summary>Kept for the workspace, which loads the palette and shows the artwork's colours again.</summary>
+    private readonly PalettePane? _palettePane;
+
     /// <summary>Kept for the workspace, which loads the game data after the other assets.</summary>
     private readonly DataPane? _dataPane;
 
@@ -49,6 +52,9 @@ public sealed partial class MainWindow : IArtHost
     string? IArtHost.SaveArt() => SaveWorkspaceAssets();
     void IArtHost.RefreshArtEditors() => RefreshArtEditors();
     void IArtHost.RebindTiles() => BindDatasetTiles();
+    void IArtHost.ImportPalette(IEnumerable<ClassicMacRgbColor> colors, bool overrideLegacy) => SetImportedPalette(colors, overrideLegacy);
+    void IArtHost.MirrorPaletteEntry(int index, ClassicMacRgbColor before) => MirrorPaletteEntry(index, before);
+    void IArtHost.RefreshSpritePalette() => _spritesPane!.ShowPalette();
 
     private string? AssetsDirectory =>
         _projectFilePath is null ? null : Path.Combine(Path.GetDirectoryName(_projectFilePath)!, "assets");
@@ -66,7 +72,7 @@ public sealed partial class MainWindow : IArtHost
     void IEditorHost.TrackNewAsset(string stem, string extension, string paneId, Func<string> read) =>
         TrackNewAsset(stem, extension, paneId, read);
     bool IEditorHost.ShowWindow(string paneId) => ShowIdeWindow(paneId);
-    IReadOnlyList<ClassicMacRgbColor> IEditorHost.PaletteColors => _paletteColors;
+    IReadOnlyList<ClassicMacRgbColor> IEditorHost.PaletteColors => _palettePane?.Colors ?? [];
     string? IEditorHost.Prompt(string title, string label, string value) => PromptForText(title, label, value);
     TileSet IEditorHost.Tiles => _art.Tiles;
     Window IEditorHost.Window => this;
@@ -197,7 +203,6 @@ public sealed partial class MainWindow : IArtHost
 
             switch (Path.GetExtension(path).ToLowerInvariant())
             {
-                case ".cmspal": OpenPaletteAsset(path); return true;
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
                 case ".cmmap": OpenGeneratedMap(path); return true;
                 default: return false;

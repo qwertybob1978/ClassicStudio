@@ -141,7 +141,7 @@ public partial class MainWindow : Window
         InitializeCodeEditorFeatures();
         WireFlowEditor();
         AddPane(_spritesPane = new SpritesPane(this));
-        InitializePaletteEditor();
+        AddPane(_palettePane = new PalettePane(this));
         InitializeTileEditor();
         AddPane(_dataPane = new DataPane(this));
         AddPane(new AnimationPane(this));

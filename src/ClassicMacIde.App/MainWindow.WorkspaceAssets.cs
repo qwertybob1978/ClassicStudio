@@ -63,6 +63,41 @@ public partial class MainWindow
         RefreshArtEditors();
     }
 
+    // The entries of the sprite palette edited since the project's palette file was taken along, with their old colours.
+    private readonly Dictionary<int, ClassicMacRgbColor> _mirroredEntries = [];
+
+    /// <summary>
+    /// Some games build their colours from the project's .cmspal. An edited entry is saved there too, when
+    /// that file holds the same number of colours as the artwork; another size is another palette (Ridgefall's terrain).
+    /// </summary>
+    private void MirrorPaletteEntry(int index, ClassicMacRgbColor before)
+    {
+        if ((CurrentDosGamePalette ?? EditorAssetFiles(PaletteDocument.FileExtension).Order(StringComparer.OrdinalIgnoreCase).FirstOrDefault()) is not { } path)
+            return;
+        if (_workspaceAssets.ContainsKey(path))
+        {
+            _mirroredEntries.TryAdd(index, before);
+            return;
+        }
+
+        var saved = File.ReadAllText(path);
+        PaletteDocument original;
+        try { original = PaletteDocument.FromJson(saved); }
+        catch (InvalidDataException) { return; }
+        if (original.Colors.Count != _art.Dataset.Palette.Count) return;
+        _mirroredEntries.Clear();
+        _mirroredEntries[index] = before;
+        _workspaceAssets[path] = new(EditorIds.Palette, saved, () =>
+        {
+            var colors = original.Colors.ToArray();
+            foreach (var (entry, old) in _mirroredEntries)
+                if (entry < _art.Dataset.Palette.Count && _art.Dataset.Palette[entry] != old) colors[entry] = _art.Dataset.Palette[entry];
+            return colors.SequenceEqual(original.Colors)
+                ? saved
+                : new PaletteDocument(original.PlatformId, original.ModeId, colors).ToJson();
+        });
+    }
+
     private void SetImportedPalette(IEnumerable<ClassicMacRgbColor> colors, bool overrideLegacy = true)
     {
         var incoming = colors.ToArray();
@@ -75,7 +110,7 @@ public partial class MainWindow
     private void RefreshArtEditors()
     {
         _spritesPane?.BindDataset();
-        if (_paletteModeBox is not null) ApplyPaletteMode();
+        _palettePane?.ApplyMode();
         BindDatasetTiles();
         RefreshWorkspaceDirty();
     }
@@ -142,7 +177,7 @@ public partial class MainWindow
                 palette = paths.FirstOrDefault(p => p.EndsWith(".cmspal", StringComparison.OrdinalIgnoreCase));
             }
 
-            if (palette is not null) Load(palette, () => OpenPaletteAsset(palette));
+            if (palette is not null) Load(palette, () => _palettePane!.Open(palette));
             _art.CaptureLoadedBaseline(paletteApplied: palette is not null);
             LoadWorkspaceLevels(paths, errors);
             RefreshArtEditors();

@@ -1,4 +1,5 @@
 using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Common;
 
 namespace ClassicMacIde.App;
 
@@ -28,4 +29,13 @@ internal interface IArtHost : IEditorHost
 
     /// <summary>Shows the artwork again in the Tiles and Level editors.</summary>
     void RebindTiles();
+
+    /// <summary>Makes these the artwork's colours, as one step of the art history.</summary>
+    void ImportPalette(IEnumerable<ClassicMacRgbColor> colors, bool overrideLegacy = true);
+
+    /// <summary>Takes an edited colour of the artwork's palette to the project's palette file too.</summary>
+    void MirrorPaletteEntry(int index, ClassicMacRgbColor before);
+
+    /// <summary>Shows the sprite in the artwork's colours again.</summary>
+    void RefreshSpritePalette();
 }

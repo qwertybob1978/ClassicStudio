@@ -61,7 +61,7 @@ public partial class MainWindow
         _tileFormatBox!.ItemsSource = (module?.TileFormats ?? []).Concat(TileFormats.Where(format => format.PlatformId == platformId ||
             (format.PlatformId == "portable" && layout.Tiles))).ToArray();
         _tileFormatBox.SelectedIndex = _tileFormatBox.Items.Count > 0 ? 0 : -1;
-        ApplyPaletteEditor(layout.Palette);
+        _palettePane?.ApplyLayout(layout.Palette);
         if (_hexPane is not null)
         {
             _hexPane.ApplyPlatform(platformId);
@@ -71,7 +71,7 @@ public partial class MainWindow
         // The per-editor Apply methods set up platform formats; visibility comes from the layout alone.
         _spritesPane.Tab.Visibility = Show(layout.Sprites);
         _tilesTab.Visibility = Show(layout.Tiles);
-        if (_paletteTab is not null) _paletteTab.Visibility = Show(layout.Palette);
+        if (_palettePane is not null) _palettePane.Tab.Visibility = Show(layout.Palette);
         ApplyGameEditorTabs(layout);
         ApplyGameTests(layout);
 
