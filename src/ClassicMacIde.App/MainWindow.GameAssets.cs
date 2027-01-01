@@ -87,7 +87,8 @@ public sealed partial class MainWindow : IEditorHost
         AddPane(new ScenePane(this));
         AddPane(new TrackPane(this));
         InitializeLevelEditor();
-        InitializeMarsEditors();
+        AddPane(new TechPane(this));
+        AddPane(new UnitPane(this));
         AddPane(_charsetPane = new CharsetPane(this));
         AddPane(new MeshPane(this));
         AddPane(new GeneratorPane(this));
@@ -99,7 +100,6 @@ public sealed partial class MainWindow : IEditorHost
 
     private void ApplyGameEditorTabs(EditorLayout layout)
     {
-        RefreshAssetEditorProject();
         foreach (var pane in _panes)
         {
             pane.LayoutApplied(layout);
@@ -107,8 +107,6 @@ public sealed partial class MainWindow : IEditorHost
         }
 
         if (_levelTab is not null) _levelTab.Visibility = Show(layout.Level);
-        if (_techTab is not null) _techTab.Visibility = Show(layout.Tech);
-        if (_unitTab is not null) _unitTab.Visibility = Show(layout.Unit);
     }
 
     /// <summary>Selects the editor tab with this header (used by the smoke test's screenshots).</summary>
@@ -158,8 +156,6 @@ public sealed partial class MainWindow : IEditorHost
                 case ".cmspal": OpenPaletteAsset(path); return true;
                 case ".cmsound": OpenSoundAsset(path); return true;
                 case LevelDocument.FileExtension: OpenLevel(path); return true;
-                case TechDocument.FileExtension: OpenTech(path); return true;
-                case UnitDocument.FileExtension: OpenUnit(path); return true;
                 case ".cmmap": OpenGeneratedMap(path); return true;
                 default: return false;
             }

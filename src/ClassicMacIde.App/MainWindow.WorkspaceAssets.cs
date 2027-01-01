@@ -190,8 +190,6 @@ public partial class MainWindow
             WorkspaceTabs.SelectedItem = front;
         }
 
-        TrackNewAsset("mars", TechDocument.FileExtension, EditorIds.Tech, () => _tech.ToJson());
-        TrackNewAsset("mars", UnitDocument.FileExtension, EditorIds.Unit, () => _unit.ToJson());
         TrackNewTiles();
         foreach (var pane in _panes) pane.WorkspaceLoaded();
         if (errors.Count != 0) StatusText.Text = string.Join(" | ", errors);

@@ -55,13 +55,4 @@ public partial class MainWindow
         TrackWorkspaceAsset(path, TileMapAsset, () => _tileMap.ToJson());
         if (ShowIdeWindow(EditorIds.Tiles)) _tileStatus!.Text = $"Loaded {Path.GetFileName(path)}.";
     }
-
-    private string? _assetEditorProject;
-    private void RefreshAssetEditorProject()
-    {
-        var key = ProjectFolder + "|" + AssetPlatformId;
-        if (_assetEditorProject == key) return;
-        _assetEditorProject = key;
-        RefreshMarsEditorProject();
-    }
 }
