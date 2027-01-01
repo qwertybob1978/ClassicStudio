@@ -12,6 +12,7 @@ namespace ClassicMacIde.Core.Platforms.Source;
 public static class MazeRouteExporter
 {
     public const string HeaderName = "maze_routes.h";
+    internal const string GeneratedComment = "/* The ghosts' patrol routes and settings, from the Entities editor (maze.cments). */";
 
     private const int Ghosts = 2;
     private const int Cell = 8;
@@ -73,11 +74,11 @@ public static class MazeRouteExporter
             first += path.Points.Count;
         }
 
-        var text = new CodeWriter(Environment.NewLine).Append("""
+        var text = new CodeWriter(Environment.NewLine).Append($$"""
             #ifndef CMS_MAZE_ROUTES_H
             #define CMS_MAZE_ROUTES_H
 
-            /* The ghosts' patrol routes and settings, from the Entities editor (maze.cments). */
+            {{GeneratedComment}}
             #define MAZE_ROUTE_GHOSTS 2
             #define MAZE_ROUTE_CHASE 1  /* leaves the route to hunt the keeper within `sight` pixels (0 = anywhere) */
             #define MAZE_ROUTE_AUTO 2   /* finds its way around the walls between two points */
@@ -87,7 +88,12 @@ public static class MazeRouteExporter
             typedef struct { unsigned char x, y, wait; } MazeWaypoint;                            /* a maze cell; frames */
 
             """).AppendLine();
-        foreach (var note in notes) text.AppendLine($"/* Note: {note} */");
+        foreach (var note in notes)
+        {
+            var comment = note.Replace('\r', ' ').Replace('\n', ' ').Replace('\0', ' ')
+                .Replace("/*", "/ *", StringComparison.Ordinal).Replace("*/", "* /", StringComparison.Ordinal);
+            text.AppendLine($"/* Note: {comment} */");
+        }
         text.AppendLine($"static const MazeRoute maze_routes[MAZE_ROUTE_GHOSTS] = {{{string.Join(", ", routes)}}};");
         text.AppendLine($"static const MazeWaypoint maze_waypoints[{mazes.Count}][{Math.Max(1, first)}] = {{");
         foreach (var maze in points)

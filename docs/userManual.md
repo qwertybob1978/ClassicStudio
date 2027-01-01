@@ -1205,7 +1205,7 @@ press **New patrol**), then choose its **Path** and tick **Chase the player** an
 range** is the distance in level pixels at which chasing starts; 0 means at any distance. Press Enter to apply it.
 The preview on the canvas shows entities walking their paths straight; chasing and autorouting happen in the game.
 
-In **Cellar Chase** these patrols drive the ghosts:
+In **Cellar Chase**, including the Game Boy and Game Boy Color editions, these patrols drive the ghosts:
 
 1. Open `assets/entities/maze.cments`.
 2. Click **Click adds points** and click the floor to add points; drag a point to move it, right-click to remove it.
@@ -1214,6 +1214,9 @@ In **Cellar Chase** these patrols drive the ghosts:
    its settings.
 4. Save the project, then **Build & Run**. A point in a wall of the first cellar stops the save with a message that
    names it.
+
+To make both ghosts hunt continuously on Game Boy or Game Boy Color, remove the patrols in **Entities**, or delete
+`assets/entities/maze.cments`, then build again.
 
 ### Map strategy
 

@@ -147,6 +147,7 @@ editors that fit the project's platform and kind, and targets without a form des
 </table>
 
 - **Edit** levels, tiles, sprites, palettes, terrain, meshes, maps, rules and data without leaving the IDE.
+- **Set ghost patrols** for Cellar Chase on Game Boy and Game Boy Color in the [Entities editor](docs/userManual.md#entities), including chasing and routing around walls.
 - **Code** with completion, parameter help and project symbols, in C and [C++](docs/userManual.md#c-files)
   ([code assistance](docs/userManual.md#code-assistance)).
 - **Ask the assistant** (Claude, OpenAI or a local model); every change it makes needs your approval

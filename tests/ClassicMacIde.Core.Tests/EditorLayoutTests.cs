@@ -214,6 +214,32 @@ public sealed class EditorLayoutTests
         }
     }
 
+    [Theory]
+    [InlineData("gb")]
+    [InlineData("gbc")]
+    public void GameBoyCellarChaseShowsEntitiesWhenTheEngineUsesThePatrolAsset(string hardware)
+    {
+        Assert.True(EditorLayouts.Capabilities("gameboy", hardware).Entities);
+        Assert.True(EntityEditorVisibility.IsVisible("gameboy"));
+
+        var directory = Directory.CreateTempSubdirectory("cms-gameboy-cellar-layout-");
+        try
+        {
+            GameWorkspace.CreateProject(DesignerPlatforms.For("gameboy"), "cellar-chase+gfx",
+                TargetProfileCatalog.Find(hardware)!, Path.Combine(directory.FullName, "cellar.cmideproj"));
+            EditorLayout Layout() => EditorLayouts.Defaults("gameboy", ProjectKind.Game,
+                GameProfile.Detect(directory.FullName, "src"), hardware);
+
+            Assert.True(Layout().Entities);
+            File.WriteAllText(Path.Combine(directory.FullName, "src", "maze_engine.h"), "/* older engine */");
+            Assert.False(Layout().Entities);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
     [Fact]
     public void TheGameBoyColorAddsThePaletteEditorToSpriteGames()
     {

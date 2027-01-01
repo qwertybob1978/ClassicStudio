@@ -59,19 +59,23 @@ static void retro_route_mark(RetroRoute *route, unsigned short cells, unsigned s
 /* `field`, `queue` and `size` of the route are set by the caller. The target may not be a wall. */
 static void retro_route_begin(RetroRoute *route, const RetroRouteMap *map, unsigned char tx, unsigned char ty)
 {
-    unsigned short cells = (unsigned short)(map->width * map->height);
+    /* A 255 x 255 grid fits in unsigned 16-bit arithmetic. */
+    unsigned short cells = (unsigned short)((unsigned int)map->width * map->height), target;
     memset(route->field, 0, RETRO_ROUTE_FIELD_BYTES(cells));
     route->head = route->tail = 0;
     route->x = tx;
     route->y = ty;
-    if (tx < map->width && ty < map->height && map->cells[ty * map->width + tx] != map->wall)
-        retro_route_mark(route, cells, (unsigned short)(ty * map->width + tx), 0);
+    if (tx < map->width && ty < map->height) {
+        target = (unsigned short)((unsigned int)ty * map->width + tx);
+        if (map->cells[target] != map->wall)
+            retro_route_mark(route, cells, target, 0);
+    }
 }
 
 /* Takes up to `budget` cells from the edge of the search; returns 1 when the search is over. */
 static int retro_route_spread(RetroRoute *route, const RetroRouteMap *map, unsigned char budget)
 {
-    unsigned short cells = (unsigned short)(map->width * map->height), cell, next;
+    unsigned short cells = (unsigned short)((unsigned int)map->width * map->height), cell, next;
     unsigned char d, x, y, nx, ny;
     while (budget-- && route->head != route->tail) {
         cell = route->queue[route->head];
@@ -82,7 +86,7 @@ static int retro_route_spread(RetroRoute *route, const RetroRouteMap *map, unsig
             nx = (unsigned char)(x + retro_route_dx[d]);
             ny = (unsigned char)(y + retro_route_dy[d]);
             if (nx >= map->width || ny >= map->height) continue; /* -1 wraps to 255 */
-            next = (unsigned short)(ny * map->width + nx);
+            next = (unsigned short)((unsigned int)ny * map->width + nx);
             if (map->cells[next] == map->wall || (route->field[next >> 3] & (1 << (next & 7)))) continue;
             if ((route->tail + 1 == route->size ? 0 : route->tail + 1) == route->head) continue; /* queue full */
             retro_route_mark(route, cells, next, (unsigned char)((d + 2) & 3)); /* the way back */
@@ -93,9 +97,9 @@ static int retro_route_spread(RetroRoute *route, const RetroRouteMap *map, unsig
 
 static unsigned char retro_route_next(const RetroRoute *route, const RetroRouteMap *map, unsigned char x, unsigned char y)
 {
-    unsigned short cells = (unsigned short)(map->width * map->height), cell;
+    unsigned short cells = (unsigned short)((unsigned int)map->width * map->height), cell;
     if (x >= map->width || y >= map->height) return RETRO_ROUTE_UNKNOWN;
-    cell = (unsigned short)(y * map->width + x);
+    cell = (unsigned short)((unsigned int)y * map->width + x);
     if (!(route->field[cell >> 3] & (1 << (cell & 7)))) return RETRO_ROUTE_UNKNOWN;
     if (x == route->x && y == route->y) return RETRO_ROUTE_HERE;
     return (unsigned char)((route->field[((cells + 7) >> 3) + (cell >> 2)] >> ((cell & 3) << 1)) & 3);
