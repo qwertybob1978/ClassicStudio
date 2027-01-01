@@ -210,7 +210,7 @@ public sealed partial class MainWindow : IEditorHost
         {
             var legacyPlatforms = WithPortableGameModules(
                 ["c64", "c64u", "amiga", "apple2", "dos-x86", "cpm-z80", "mac", "atari-st", "msx",
-                    "megadrive", "archimedes"]);
+                    "archimedes"]);
             return _soundPane!.SelfTestSound(legacyPlatforms, soundShot);
         }
         finally

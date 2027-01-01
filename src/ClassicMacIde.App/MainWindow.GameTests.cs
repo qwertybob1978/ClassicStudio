@@ -70,7 +70,7 @@ public partial class MainWindow
     {
         foreach (var platform in WithPortableGameModules(
             ["c64", "c64u", "mac", "dos-x86", "amiga", "apple2", "cpm-z80", "atari-st", "msx",
-                "megadrive", "archimedes"]))
+                "archimedes"]))
         {
             if (!EditorLayouts.Defaults(platform, ProjectKind.Game, GameProfile.Arcade).Tests) return $"{platform}: a game does not show the Tests pane.";
             if (EditorLayouts.Defaults(platform, ProjectKind.Application, null).Tests) return $"{platform}: an application shows the Tests pane.";

@@ -27,7 +27,6 @@ public partial class MainWindow
         new("amiga", "Amiga tiles 16x16 (4 colors)", 16, 16, 4, 20, 16, RetroPalette.GrayRamp(4)),
         new("msx", "MSX1 screen 2 tiles 8x8 (2 colours per row)", 8, 8, 16, 32, 24, RetroPalette.Tms9918),
         new("msx", "MSX2 screen 5 tiles 8x8", 8, 8, 16, 32, 24, RetroPalette.Msx2Game),
-        new("megadrive", "Mega Drive patterns 8x8 (16 colours)", 8, 8, 16, 40, 28, RetroPalette.MegaDrive),
         new("portable", ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat, 8, 8, 16, 12, 8, RetroPalette.Commodore64),
     ];
 
@@ -288,8 +287,7 @@ public partial class MainWindow
             var format = CurrentTileFormat.Name;
             var msx = CurrentTileFormat.PlatformId == "msx";
             var export = (RetroPlatformCatalog.FindBuiltIn(CurrentTileFormat.PlatformId) as SourceRetroPlatform)?.ExportTileArt;
-            var megaDrive = CurrentTileFormat.PlatformId == "megadrive";
-            var characters = msx || export is not null || megaDrive ? [] : format == ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat
+            var characters = msx || export is not null ? [] : format == ClassicMacIde.Core.Platforms.Source.WorkshopGameAssets.TileFormat
                 ? Enumerable.Range(0, _art.Tiles.Count).SelectMany(i => AssetExporters.ToChunky(_art.Tiles[i])).ToArray()
                 : format.StartsWith("C64", StringComparison.Ordinal) ? TileExporters.ToCommodore64Charset(_art.Tiles)
                 : format.StartsWith("Apple", StringComparison.Ordinal) ? TileExporters.ToAppleHiResShapes(_art.Tiles)
@@ -299,9 +297,7 @@ public partial class MainWindow
             text.AppendLine($"#define {name.ToUpperInvariant()}_TILES {_art.Tiles.Count}");
             text.AppendLine($"#define {name.ToUpperInvariant()}_COLUMNS {_art.Map.Columns}");
             text.AppendLine($"#define {name.ToUpperInvariant()}_ROWS {_art.Map.Rows}");
-            text.Append(megaDrive
-                ? MegaDriveArtExporter.TilesC(name, [.. Enumerable.Range(0, _art.Tiles.Count).Select(i => _art.Tiles[i])])
-                : export is not null
+            text.Append(export is not null
                 ? export(name, [.. Enumerable.Range(0, _art.Tiles.Count).Select(i => _art.Tiles[i])])
                 : msx
                 ? MsxSpriteExporters.TilesC(name, [.. Enumerable.Range(0, _art.Tiles.Count).Select(i => _art.Tiles[i])], format.StartsWith("MSX2", StringComparison.Ordinal))
@@ -328,7 +324,7 @@ public partial class MainWindow
         {
             foreach (var id in WithPortableGameModules(
                 ["c64", "c64u", "amiga", "apple2", "atari-st", "archimedes", "dos-x86", "cpm-z80", "mac",
-                    "msx", "megadrive"]))
+                    "msx"]))
             {
                 ApplyPlatform(DesignerPlatforms.For(id));
                 var set = EditorLayouts.Capabilities(id);

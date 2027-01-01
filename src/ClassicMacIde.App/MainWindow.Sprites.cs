@@ -37,8 +37,6 @@ public partial class MainWindow
         new("mac", "Mac game sprite 16x16 (16 logical colors)", 16, 16, 16, RetroPalette.Commodore64),
         new("atari-st", "Atari ST sprite 16x16 (16 colors)", 16, 16, 16, RetroPalette.Commodore64),
         new("atari-st", "Atari ST monochrome 16x16 (1-bit)", 16, 16, 2, RetroPalette.GrayRamp(2)),
-        new("megadrive", "Mega Drive tile 8x8 (16 colours)", 8, 8, 16, RetroPalette.MegaDrive),
-        new("megadrive", "Mega Drive sprite 16x16 (four tiles)", 16, 16, 16, RetroPalette.MegaDrive),
         new("msx", "MSX1 sprite 16x16 (1 colour, TMS9918)", 16, 16, 16, RetroPalette.Tms9918),
         new("msx", "MSX2 sprite 16x16 (colour per line)", 16, 16, 16, RetroPalette.Msx2Game),
         new("msx", "MSX1 tile 8x8 (screen 2, 2 colours per row)", 8, 8, 16, RetroPalette.Tms9918),
@@ -356,11 +354,7 @@ public partial class MainWindow
             var bitmap = _pixelEditor!.Bitmap;
             var name = SpriteName;
             string text;
-            if (CurrentSpriteFormat.PlatformId == "megadrive")
-            {
-                text = MegaDriveArtExporter.TilesC(name, [bitmap]);
-            }
-            else if ((RetroPlatformCatalog.FindBuiltIn(CurrentSpriteFormat.PlatformId) as SourceRetroPlatform)?.ExportTileArt is { } export)
+            if ((RetroPlatformCatalog.FindBuiltIn(CurrentSpriteFormat.PlatformId) as SourceRetroPlatform)?.ExportTileArt is { } export)
             {
                 text = export(name, [bitmap]);
             }

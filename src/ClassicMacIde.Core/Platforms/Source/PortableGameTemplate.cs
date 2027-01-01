@@ -184,7 +184,6 @@ internal static class PortableGameTemplate
         "atari8" => "retro_gfx_atari.c",
         "zx-spectrum" => "retro_gfx_spectrum.c",
         "msx" => "retro_gfx_msx.c",
-        MegaDrive.Id => MegaDrive.Backend,
         "dos-x86" => hardwareId switch
         {
             // One backend source; the build selects the card with -DGFX_HERC / GFX_CGA2 / GFX_CGA4 / GFX_VGA.
@@ -231,7 +230,6 @@ internal static class PortableGameTemplate
 
         if (ClassicComputers.Includes(platformId)) return ClassicComputers.Offers(platformId, templateId, hardwareId);
         if (SourceRetroPlatform.Find(platformId)?.PortableGame is { } game) return game.Offers(templateId);
-        if (platformId == MegaDrive.Id) return MegaDrive.Offers(templateId);
         if (BaseId(templateId) == MarsId)
             return IsGraphics(templateId) && PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "apple2" or "atari-st" &&
                 (platformId != "apple2" || AppleGraphics.Is128K(hardwareId));
@@ -488,7 +486,8 @@ internal static class PortableGameTemplate
             if (backend == "retro_gfx_c64.c") sources[backend] = "#define RETRO_C64_MAX_TILES 64\n#define SAVE_POOL 8\n" + sources[backend];
             if (backend == "retro_gfx_apple2.c") sources[backend] = "#define RETRO_A2_MAX_TILES 64\n" + sources[backend];
             // The fill-based road of the DOS and host builds is too slow for the Amiga and the 68000 Macintosh: they draw it from tiles.
-            if (backend is "retro_gfx_amiga.c" or "retro_gfx_mac.c" or "retro_gfx_atarist.c" or MegaDrive.Backend &&
+            if ((backend is "retro_gfx_amiga.c" or "retro_gfx_mac.c" or "retro_gfx_atarist.c" ||
+                    PortableGameSupport.PlatformForBackend(backend, hardwareId)?.PortableGame?.ReducedRace == true) &&
                 !(backend == "retro_gfx_atarist.c" && AtariSt.IsMono(hardwareId))) sources["main.c"] = "#define RACE_REDUCED 1\n" + sources["main.c"];
         }
         if (baseId == FlipId)
@@ -573,7 +572,7 @@ internal static class PortableGameTemplate
             // A game keeps the sound document its header was made from (with all the effects): the starter one is blank.
             if (sources.ContainsKey(name)) continue;
             // The Atari and Spectrum games have none from the starter either.
-            if (name.EndsWith(".cmsound", StringComparison.Ordinal) && (ClassicGameAssets.Handles(PlatformOfBackend(backend, hardwareId)) || PlatformOfBackend(backend) == MegaDrive.Id)) continue;
+            if (name.EndsWith(".cmsound", StringComparison.Ordinal) && ClassicGameAssets.HasArt(PlatformOfBackend(backend, hardwareId))) continue;
             sources[name] = content;
         }
         if (baseId == "cellar-chase")
@@ -584,7 +583,6 @@ internal static class PortableGameTemplate
         }
 
         SourceRetroPlatform.Find(classic)?.PortableGame?.AddFiles(sources, baseId);
-        if (classic == MegaDrive.Id) MegaDriveProject.Add(sources, baseId);
         if (ClassicGameAssets.Handles(classic))
         {
             // The Atari and Spectrum art is reduced to what the screen shows, then the headers made from it are rewritten.
@@ -614,7 +612,6 @@ internal static class PortableGameTemplate
         "retro_gfx_c64.c" => "c64",
         "retro_gfx_apple2.c" => "apple2",
         "retro_gfx_msx.c" => "msx",
-        MegaDrive.Backend => MegaDrive.Id,
         "retro_gfx_dos.c" => "dos-x86",
         "retro_gfx_atarist.c" => "atari-st",
         "retro_gfx_atari.c" => "atari8",

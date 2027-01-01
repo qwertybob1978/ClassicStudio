@@ -6,7 +6,7 @@ namespace ClassicMacIde.Core.Platforms.Source;
 /// <summary>A module's integration with the shared portable game templates.</summary>
 internal sealed record PortableGameSupport(
     string Backend, Func<string, bool> Offers, Action<Dictionary<string, string>, string> AddFiles,
-    ClassicGameArt? Art = null)
+    ClassicGameArt? Art = null, bool ReducedRace = false)
 {
     internal static SourceRetroPlatform? PlatformForBackend(string backend, string? hardwareId)
     {
@@ -37,7 +37,8 @@ internal sealed record ClassicGameArt(
     Func<string, ClassicGamePalette>? ReadWorkspacePalette = null,
     string PaletteEditor = EditorIds.Palette,
     bool ValidateWorkshop = true,
-    bool ValidateSprites = true)
+    bool ValidateSprites = true,
+    bool ConvertsArt = true)
 {
     internal ClassicGamePalette PaletteForWorkspace(Func<string, string?> readAsset) =>
         ReadWorkspacePalette is { } read

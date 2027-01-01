@@ -99,7 +99,6 @@ public static class SoundChips
         "mac" => ["macsnd"],
         "archimedes" => ["vidc"],
         "msx" => ["msxpsg"],
-        "megadrive" => ["sn76496"],
         _ => [],
     };
 }
