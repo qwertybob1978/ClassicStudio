@@ -2377,7 +2377,7 @@ The Amstrad CPC, Exidy Sorcerer, TRS-80 Model 4/4P, Osborne 1 and C128 CP/M regi
 
 `TextMachinePlatform.cs` supplies the common character-mode wizard and `Z88dkTextMachine` supplies the compiler invocation for CPC, Sorcerer, TRS-80 and Osborne 1. Their media adapters in `Platforms/Z88dk` handle AMSDOS, Sorcerer quickload files, JV3 and CMD output, and Osborne IMD disks. `CpmZ80.cs` uses the C128 CP/M media adapter for the 1581 data disk and its system disk.
 
-A source module's `PlanProgram` returns the compiler output and can also name a run image and a system disk. A runner selection with a null platform ID disables launch when firmware or a system disk is unavailable. The shared planner applies those results to the same `SourceBuildPlan` used by the IDE and CLI. `ProjectDiskImage` reads each module's disk formats and media factory.
+A source module's `PlanProgram` returns the program path and sets the rest on `BuildActions`: the run image (`RunPath`), the system disk (`SystemDisk`), another emulator platform (`Runner`), or `NoRunner` when firmware or a system disk is missing and nothing can be launched. The shared planner applies those results to the same `SourceBuildPlan` used by the IDE and CLI. `ProjectDiskImage` reads each module's disk formats and media factory.
 
 Lists of platforms keep their order with a "listed before" platform ID. `SourceRetroPlatform.IncludeModuleEntries`
 places an entry that names a module registered later after that module is in the list.

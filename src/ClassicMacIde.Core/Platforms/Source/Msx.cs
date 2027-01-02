@@ -203,7 +203,7 @@ public static class Msx
         internal override bool HasPlainSourceProjects => true;
 
         internal override BasicTargetSupport BasicTarget { get; } =
-            new("msx", [Msx.Id], ["sound", "timer"], "MSX", "pet");
+            new("msx", [Msx.Id], ["sound", "timer"], "MSX", RetroMachines.PetId);
 
         internal override IEnumerable<KeyValuePair<string, string>> BasicConsoleFiles => PortableGameTemplate.MsxTextRuntime()
             .Where(file => file.Key is "retro_msx.h" or "retro_msx_keys.h" or "retro_msx_text.h" or "retro_hgr_font.h");

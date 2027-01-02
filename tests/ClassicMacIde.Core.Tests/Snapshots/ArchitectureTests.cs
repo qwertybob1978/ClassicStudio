@@ -15,7 +15,7 @@ namespace ClassicMacIde.Core.Tests.Snapshots;
 public class ArchitectureTests
 {
     private const int MainWindowFiles = 57;
-    private const int PlatformIdComparisons = 122;
+    private const int PlatformIdComparisons = 77;
 
     [Fact]
     public void TheMainWindowGetsNoNewPartialFiles()
@@ -232,7 +232,10 @@ public class ArchitectureTests
     {
         AssertPlatformIdStaysInModule(["src/ClassicMacIde.Core/Platforms/Source/PetMachine.cs"], static expression =>
             IsPlatformId(expression, nameof(PetMachine), PetMachine.Id) ||
-            IsPlatformId(expression, nameof(RetroMachines), RetroMachines.PetId, nameof(RetroMachines.PetId)));
+            IsPlatformId(expression, nameof(RetroMachines), RetroMachines.PetId, nameof(RetroMachines.PetId)),
+            // MSX is listed before the PET among the RetroBASIC targets.
+            static (path, expression) => path == "src/ClassicMacIde.Core/Platforms/Source/Msx.cs" &&
+                expression is MemberAccessExpressionSyntax && !IsPlatformIdDispatch(expression));
     }
 
     [Fact]
@@ -435,7 +438,9 @@ public class ArchitectureTests
             expression => IsPlatformId(expression, module, id, "PlatformId") ||
                 alias is not null && IsPlatformId(expression, nameof(RetroMachines), id, alias),
             static (path, expression) => path == "src/ClassicMacIde.Core/Platforms/Source/RetroMachines.cs" &&
-                expression.Parent is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax });
+                expression.Parent is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax } ||
+                // A named constant that only says where an entry is listed: another module keeps its place before this one.
+                expression is MemberAccessExpressionSyntax && !IsPlatformIdDispatch(expression));
     }
 
     private static bool IsPlatformId(ExpressionSyntax expression, string moduleName, string id, string? alias = null) =>
