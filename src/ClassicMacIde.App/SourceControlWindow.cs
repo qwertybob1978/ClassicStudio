@@ -117,8 +117,20 @@ public sealed class SourceControlWindow : Window
 
     internal bool HasRepository => _repository is not null;
 
+    /// <summary>The line under the commit box (used by the startup self-test).</summary>
+    internal string StatusText => _status.Text;
+
     internal void Reload()
     {
+        if (!GitRepository.IsInstalled())
+        {
+            _branch.Text = "(no Git)";
+            _createRepo.Visibility = Visibility.Collapsed;
+            _commit.IsEnabled = false;
+            _status.Text = GitRepository.NotInstalledMessage;
+            return;
+        }
+
         _repository = GitRepository.Find(_folder);
         var hasRepository = _repository is not null;
         _createRepo.Visibility = hasRepository ? Visibility.Collapsed : Visibility.Visible;

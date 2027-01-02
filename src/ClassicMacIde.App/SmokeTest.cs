@@ -212,15 +212,27 @@ internal static class SmokeTest
 
             var gitFolder = Path.Combine(dataDirectory, "git-check");
             Checkpoint("source control and code assistance");
-            ClassicMacIde.Core.Tooling.GitRepository.Init(gitFolder);
+            // A computer without Git is a normal installation: the window then only has to say so.
+            var hasGit = ClassicMacIde.Core.Tooling.GitRepository.IsInstalled();
+            if (hasGit)
+            {
+                ClassicMacIde.Core.Tooling.GitRepository.Init(gitFolder);
+            }
+
+            Directory.CreateDirectory(gitFolder);
             File.WriteAllText(Path.Combine(gitFolder, "a.c"), "int a;\n");
             var sourceControl = Track(new SourceControlWindow(gitFolder), windows);
             sourceControl.Show();
             Pump();
-            if (!sourceControl.HasRepository || sourceControl.ChangeCount != 1)
+            if (hasGit && (!sourceControl.HasRepository || sourceControl.ChangeCount != 1))
             {
                 throw new InvalidOperationException(
                     $"Source control window showed {sourceControl.ChangeCount} changes (expected 1).");
+            }
+
+            if (!hasGit && sourceControl.StatusText != ClassicMacIde.Core.Tooling.GitRepository.NotInstalledMessage)
+            {
+                throw new InvalidOperationException("Source control did not report that Git is missing.");
             }
 
             var completionProblem = main.SelfTestCompletion();

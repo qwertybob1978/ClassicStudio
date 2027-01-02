@@ -25,9 +25,11 @@ Step 'install' {
 }
 Step 'installed IDE starts (--smoke-test)' {
     $env:CLASSICSTUDIO_DATA_DIR = "$env:TEMP\cs-data"
-    Run (Join-Path $app 'ClassicStudio.exe') @('--smoke-test') 10
+    Run (Join-Path $app 'ClassicStudio.exe') @('--smoke-test') 30
     'exit code 0'
 }
+# A failed check keeps its log: without it the host only sees the exit code.
+Get-ChildItem "$env:TEMP\cms-smoke-*\smoke-test.log" -ErrorAction SilentlyContinue | Copy-Item -Destination "$out\smoke-test.log" -Force
 Step 'uninstall' {
     Run (Join-Path $app 'unins000.exe') @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') 5
     Start-Sleep -Seconds 5

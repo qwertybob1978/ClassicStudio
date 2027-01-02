@@ -53,6 +53,22 @@ public sealed class GitRepository
 
     public string Path { get; }
 
+    /// <summary>What is reported when there is no <c>git</c> command on this computer.</summary>
+    public const string NotInstalledMessage = "Git is not installed. Install Git for Windows to use source control.";
+
+    /// <summary>True when the <c>git</c> command can be started.</summary>
+    public static bool IsInstalled()
+    {
+        try
+        {
+            return new GitRepository(System.IO.Path.GetTempPath()).Run("--version").ExitCode == 0;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Finds the repository that contains <paramref name="folder"/>, or null.</summary>
     public static GitRepository? Find(string folder)
     {
@@ -190,6 +206,18 @@ public sealed class GitRepository
         return output;
     }
 
+    private static Process Start(ProcessStartInfo info)
+    {
+        try
+        {
+            return Process.Start(info) ?? throw new InvalidOperationException("git did not start.");
+        }
+        catch (System.ComponentModel.Win32Exception error)
+        {
+            throw new InvalidOperationException(NotInstalledMessage, error);
+        }
+    }
+
     private (int ExitCode, string Output) Run(params string[] arguments)
     {
         var info = new ProcessStartInfo("git")
@@ -210,8 +238,7 @@ public sealed class GitRepository
         }
 
         info.Environment["GIT_TERMINAL_PROMPT"] = "0";
-        using var process = Process.Start(info) ??
-            throw new InvalidOperationException("git did not start.");
+        using var process = Start(info);
         var error = process.StandardError.ReadToEndAsync();
         var output = process.StandardOutput.ReadToEnd();
         process.WaitForExit();

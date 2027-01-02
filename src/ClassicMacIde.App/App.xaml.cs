@@ -38,7 +38,14 @@ public partial class App : Application
         if (commandLine.SmokeTest)
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            Shutdown(SmokeTest.Run(commandLine));
+            var result = SmokeTest.Run(commandLine);
+            // A failed check leaves its windows open, and closing them can ask to save: end the process instead.
+            if (result != 0)
+            {
+                Environment.Exit(result);
+            }
+
+            Shutdown(result);
             return;
         }
 

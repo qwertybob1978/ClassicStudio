@@ -4,6 +4,9 @@ Install the tools for the platform you want to build and run. ClassicStudio setu
 dependencies. Retro compilers, emulators, ROMs and disk images come from separate installations or your own media.
 Supply any ROMs, system software and boot disks from your own legal copies. ClassicStudio never supplies these files.
 
+The Source Control window (commit, history, diff) uses Git. It is optional: install [Git for Windows](https://git-scm.com/download/win)
+and restart ClassicStudio. Without it the window only says that Git is not installed.
+
 ## One-step install
 
 `scripts\windows\install-tools.ps1` downloads the emulators and compilers from their own sites, installs them under the

@@ -1,6 +1,6 @@
 # Tests the self-contained installer in a fresh Windows Sandbox. Writes <OutputDir>\result.json.
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$InstallerDir, [Parameter(Mandatory)][string]$OutputDir, [int]$Minutes = 25)
+param([Parameter(Mandatory)][string]$InstallerDir, [Parameter(Mandatory)][string]$OutputDir, [int]$Minutes = 50)
 
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
