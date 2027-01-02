@@ -58,7 +58,9 @@ static void draw_all(void)
     memset(arc_shown, 0, sizeof arc_shown);
     arc_dirty = 1;
     gfx_line(0, 0, 32, RETRO_YELLOW, "STARFALL GUARD");
+/* CMS_VARIANT DRAW_ALL */
     gfx_line(0, 23, 32, RETRO_LIGHT_GREY, "A D MOVE S STOP SPACE FIRE P R Q");
+/* CMS_END_VARIANT */
 }
 
 static void draw_frame(int paused)
@@ -68,8 +70,10 @@ static void draw_frame(int paused)
     if (arc_dirty) { arc_draw_field(); arc_dirty = 0; }
     sprintf(text, "SCORE %06lu LIVES %u WAVE %u", arc_score, (unsigned)arc_lives, (unsigned)arc_wave);
     gfx_line(0, 1, 32, RETRO_WHITE, text);
+/* CMS_VARIANT DRAW_FRAME */
     gfx_line(0, 22, 32, RETRO_YELLOW, arc_outcome > 0 ? "EARTH IS SAFE! R FOR ANOTHER" :
              arc_outcome < 0 ? "OVERRUN. R TO RETRY" : paused ? "PAUSED" : arc_ready ? "GET READY" : "");
+/* CMS_END_VARIANT */
     retro_gfx_sprite(0, arc_cannon_x, ARC_CANNON_Y, arc_outcome < 0 ? 255 : ARC_CANNON);
     retro_gfx_sprite(1, arc_shot_x, arc_shot_y, arc_shot_on ? ARC_SHOT : 255);
     for (i = 0; i < ARC_BOMBS; ++i)

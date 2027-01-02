@@ -146,13 +146,13 @@ public sealed class NewProjectWindow : Window
 
     /// <summary>Gets the chosen Mac template (null for other platforms).</summary>
     public MacProjectTemplate? SelectedTemplate =>
-        _model.Platform?.Id == "mac" && _model.Template is { } template
+        _model.Platform is IMacShell && _model.Template is { } template
             ? MacProjectTemplates.All.FirstOrDefault(item => item.Id == template.Id)
             : null;
 
     /// <summary>Gets the chosen Mac target profile (null for other platforms).</summary>
     public TargetProfile? SelectedProfile =>
-        _model.Platform?.Id == "mac" && _model.Hardware is { } hardware
+        _model.Platform is IMacShell && _model.Hardware is { } hardware
             ? MacTargetProfiles.All.FirstOrDefault(item => item.Id == hardware.Id)
             : null;
 

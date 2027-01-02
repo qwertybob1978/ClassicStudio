@@ -17,11 +17,11 @@ public static class LvglForms
     public const string WindowTemplateId = TemplateId + DesktopEditions.Suffix;
 
     /// <summary>The platforms of this module (the Macintosh, DOS and Amiga editions have their own glue).</summary>
-    public static bool Includes(string? platformId) => platformId == AtariSt.Id || AcornComputers.Includes(platformId);
+    public static bool Includes(string? platformId) => DesktopEditions.Find(platformId) is not null;
 
     /// <summary>The machines that can hold LVGL: all Atari ST models and every Acorn machine with more than 1 MB.</summary>
     public static bool Supports(string? platformId, string? hardwareId) =>
-        Includes(platformId) && hardwareId != AcornComputers.A3000;
+        DesktopEditions.Find(platformId)?.SupportsLvgl(hardwareId) == true;
 
     public static bool Handles(string templateId) =>
         templateId is TemplateId or WindowTemplateId || LvglExamples.Handles(templateId);
@@ -30,9 +30,9 @@ public static class LvglForms
 
     internal static IEnumerable<RetroProjectTemplate> Templates(string platformId, string hardwareId)
     {
-        if (!Supports(platformId, hardwareId)) return [];
-        var desktop = platformId == AtariSt.Id ? "GEM" : "Wimp";
-        var screen = platformId == AtariSt.Id && AtariSt.IsMono(hardwareId) ? "the 640 x 400 monochrome screen, black and white"
+        if (DesktopEditions.Find(platformId) is not { } target || !target.SupportsLvgl(hardwareId)) return [];
+        var desktop = target.Name;
+        var screen = target.IsMono?.Invoke(hardwareId) == true ? "the 640 x 400 monochrome screen, black and white"
             : "the whole screen";
         return
         [
@@ -84,18 +84,11 @@ public static class LvglForms
         {
             DesktopEditions.AddLibrary(platformId, files);
             files.Remove("riscos_font.h");
-            if (AcornComputers.Includes(platformId))
-            {
-                foreach (var (name, content) in AcornComputers.RuntimeFiles(screen: true, wimp: true)) files[name] = content;
-            }
-        }
-        else if (platformId == AtariSt.Id)
-        {
-            files["st_system.h"] = Assets.EditorAssetExport.RuntimeFile("st_system.h");
+            DesktopEditions.Find(platformId)?.AddWindowLvgl?.Invoke(files);
         }
         else
         {
-            foreach (var (name, content) in AcornComputers.RuntimeFiles(screen: true)) files[name] = content;
+            (DesktopEditions.Find(platformId) ?? AcornComputers.Desktop).AddFullScreenLvgl(files);
         }
 
         return new TemplateOutput(project, files);
@@ -108,7 +101,7 @@ public static class LvglForms
     internal static IReadOnlyList<string> WriteSources(StudioProject project, TargetProfile profile, string sourceDirectory)
     {
         var registry = CreateRegistry();
-        var weak = !AcornComputers.Includes(project.PlatformId);
+        var weak = DesktopEditions.Find(project.PlatformId)?.WeakHandlers ?? true;
         var written = new List<string>();
         var controls = project.Controls.ToArray();
         var form = AmigaLvglForm.GenerateForm(profile, controls, registry, weak);
@@ -161,9 +154,13 @@ public static class LvglForms
     {
         var runtime = RuntimeDirectory(repositoryRoot);
         var window = projectSources.Any(path => Path.GetFileName(path).StartsWith("desk_", StringComparison.OrdinalIgnoreCase));
-        var driver = window ? "cs_gui_desk.c" : platformId == AtariSt.Id ? "cs_gui_st.c" : "cs_gui_riscos.c";
+        var target = DesktopEditions.Find(platformId) ?? AcornComputers.Desktop;
+        var driver = window ? "cs_gui_desk.c" : target.ScreenDriver;
         var files = new List<string> { Path.Combine(runtime, driver), Path.Combine(runtime, "cs_gui_theme.c") };
-        if (platformId != AtariSt.Id) files.Add(Path.Combine(runtime, "cs_gui_arm.c"));
+        if (target.ExtraDriver is { } extra)
+        {
+            files.Add(Path.Combine(runtime, extra));
+        }
         // A definition of main (not a declaration such as riscos_libc.c's) keeps the program's own loop.
         if (!projectSources.Any(path => File.Exists(path) &&
                 System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path), @"\bint\s+main\s*\([^;)]*\)\s*\{")))
@@ -175,7 +172,6 @@ public static class LvglForms
     }
 
     /// <summary>The canvas of the window driver: the designer's screen, less the room menu and title bars need.</summary>
-    public static (int Width, int Height) WindowSize(string platformId, string profileId) => platformId != AtariSt.Id
-        ? (320, 256)
-        : AtariSt.IsMono(profileId) ? (640, 360) : (320, 176);
+    public static (int Width, int Height) WindowSize(string platformId, string profileId) =>
+        (DesktopEditions.Find(platformId) ?? AcornComputers.Desktop).WindowSize(profileId);
 }

@@ -15,7 +15,7 @@ public partial class MainWindow
 {
     /// <summary>True for a C64/C128 project built from gfxwin widgets (its registry differs from the petwin text widgets).</summary>
     private bool CurrentProjectIsGfxWinForm =>
-        AssetPlatformId == "c64" && _formTypeName == GfxWinForm.FormTypeName;
+        AssetUsesVicDesktop && _formTypeName == GfxWinForm.FormTypeName;
 
     private static FrameworkElement CreateGfxWinPreview(DesignerControl model)
     {

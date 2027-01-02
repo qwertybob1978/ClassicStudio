@@ -18,7 +18,7 @@ public sealed record EmulatorRunRequest(
     Dos.DosMouseDriver? MouseDriver = null,
     string? CartridgePath = null);
 
-/// <summary>An emulator that can run programs built for one platform (T0 runner abstraction).</summary>
+/// <summary>An emulator that can run programs built for one or more platforms.</summary>
 public interface IEmulatorRunner
 {
     string Id { get; }
@@ -26,6 +26,9 @@ public interface IEmulatorRunner
     string DisplayName { get; }
 
     string PlatformId { get; }
+
+    /// <summary>Whether this runner serves the platform selected by a build plan.</summary>
+    bool ServesPlatform(string? platformId) => platformId == PlatformId;
 
     /// <summary>The emulator executable, or null when it is not installed.</summary>
     string? Locate(string repositoryRoot, Func<string, string?>? environment = null);
@@ -65,7 +68,7 @@ public sealed class DosboxXRunner : IEmulatorRunner
 
     public bool Supports(TargetProfile profile) =>
         (profile.PlatformId == PlatformId && profile.Architecture == MacArchitecture.Intel8088) ||
-        profile.PlatformId == Dos.DosDesktopRetroPlatform.PlatformId;
+        RetroPlatformCatalog.FindBuiltIn(profile.PlatformId)?.SharedRunnerPlatformId == PlatformId;
 
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request)
     {
@@ -180,7 +183,7 @@ public sealed class PcemRunner : IEmulatorRunner
     }
 
     public bool Supports(TargetProfile profile) =>
-        profile.PlatformId == PlatformId || profile.PlatformId == Dos.DosDesktopRetroPlatform.PlatformId;
+        profile.PlatformId == PlatformId || RetroPlatformCatalog.FindBuiltIn(profile.PlatformId)?.SharedRunnerPlatformId == PlatformId;
 
     /// <summary>
     /// Writes a boot floppy with the program and a machine configuration into <c>build/pcem/</c> and starts PCem with it.
@@ -321,7 +324,7 @@ public sealed class Box86Runner : IEmulatorRunner
     }
 
     public bool Supports(TargetProfile profile) =>
-        (profile.PlatformId == PlatformId || profile.PlatformId == Dos.DosDesktopRetroPlatform.PlatformId) &&
+        (profile.PlatformId == PlatformId || RetroPlatformCatalog.FindBuiltIn(profile.PlatformId)?.SharedRunnerPlatformId == PlatformId) &&
         profile.GraphicsBackendId == "compaq";
 
     /// <summary>
@@ -413,9 +416,14 @@ public sealed class Box86Runner : IEmulatorRunner
 /// <summary>All known runners.</summary>
 public static class EmulatorRunners
 {
-    public static IReadOnlyList<IEmulatorRunner> All { get; } = [new Box86Runner(), new DosboxXRunner(), new PcemRunner(), new ViceRunner("c64"), new ViceRunner(PlatformFamily.UltimateId), new ViceRunner("c128"), new AppleWinRunner(), new WinUaeRunner(),
-        new ViceRunner(Source.ClassicComputers.Vic20Id), new AltirraRunner(), new FuseRunner(), new HatariRunner(), new ArcEmRunner(), new RpcEmuRunner(), new OpenMsxRunner(), new MesenRunner(), new MesenRunner(Source.Sega.SmsId), new MesenRunner(Source.Sega.GameGearId), new SameBoyRunner(), new RetroArchRunner(), new BlastEmRunner(),
-        .. Source.RetroMachines.All.Select(machine => new MachineRunner(machine))];
+    public static IReadOnlyList<IEmulatorRunner> All { get; } = Source.SourceRetroPlatform.IncludeModuleEntries<IEmulatorRunner>(
+    [new Box86Runner(), new DosboxXRunner(), new PcemRunner(), new ViceRunner("c64"), new ViceRunner(PlatformFamily.UltimateId), new ViceRunner("c128"), new AppleWinRunner(), new WinUaeRunner(),
+        new AltirraRunner(), new FuseRunner(), new HatariRunner(), new ArcEmRunner(), new RpcEmuRunner(), new OpenMsxRunner(), MesenRunner.CreateShared(), new SameBoyRunner(), new BlastEmRunner(),
+        .. Source.RetroMachines.All.Select(machine => new MachineRunner(machine))
+    ], Source.SourceRetroPlatform.RegisteredEntries(platform => platform.Vice)
+        .Select(entry => ((IEmulatorRunner)new ViceRunner(entry.Value), entry.Before)).Concat(
+        Source.SourceRetroPlatform.RegisteredEntries(platform => platform.RetroArch)
+            .Select(entry => ((IEmulatorRunner)new RetroArchRunner(entry.Value), entry.Before))), runner => runner.Id);
 
     public static IEmulatorRunner? For(TargetProfile profile) => All.FirstOrDefault(runner => runner.Supports(profile));
 }
@@ -425,9 +433,22 @@ public sealed class ViceRunner : IEmulatorRunner
 {
     private readonly string _platformId;
 
+    private readonly ViceMachine? _machine;
+
     public ViceRunner(string platformId = "c64")
     {
         _platformId = platformId;
+        if (Source.SourceRetroPlatform.Find(platformId)?.Vice is { } registered)
+        {
+            _machine = registered.Value;
+        }
+    }
+
+    /// <summary>A runner of another machine of the family: its VICE program and how it is started.</summary>
+    internal ViceRunner(ViceMachine machine)
+    {
+        _platformId = machine.PlatformId;
+        _machine = machine;
     }
 
     public string Id => "vice";
@@ -436,10 +457,9 @@ public sealed class ViceRunner : IEmulatorRunner
 
     public string PlatformId => _platformId;
 
-    private string ExecutableName => _platformId switch
+    private string ExecutableName => _machine?.Executable ?? _platformId switch
     {
         "c128" => "x128.exe",
-        Source.ClassicComputers.Vic20Id => "xvic.exe",
         _ => "x64sc.exe",
     };
 
@@ -459,34 +479,28 @@ public sealed class ViceRunner : IEmulatorRunner
 
     public bool Supports(TargetProfile profile)
     {
-        if (profile.PlatformId == "c64" && Source.Petwin.C128Native.IsNative(profile.Id))
+        if (Source.Petwin.C128Native.IsNative(profile.Id))
         {
             return _platformId == "c128";
         }
 
-        return profile.PlatformId == _platformId || (_platformId == "c128" && profile.PlatformId == "cpm-z80");
+        return profile.PlatformId == _platformId || Source.SourceRetroPlatform.Find(profile.PlatformId)?.SharedEmulatorIds.Contains(_platformId) == true;
     }
 
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request)
     {
-        if (_platformId == Source.ClassicComputers.Vic20Id)
+        if (_machine is not null)
         {
-            return new(executable, ["-default", "-memory", Source.ClassicComputers.ViceMemory(request.Profile.Id), "-autostart", request.ProgramPath], request.ProjectDirectory);
+            return new(executable, _machine.Arguments(request.Profile.Id, request.ProgramPath), request.ProjectDirectory);
         }
 
-        if (_platformId == "c128" && request.ProgramPath.EndsWith(".d71", StringComparison.OrdinalIgnoreCase))
+        foreach (var module in Source.SourceRetroPlatform.Registered)
         {
-            // CP/M needs a true 1571 drive (fast serial): attach the disk, boot in 80 columns at normal speed.
-            return new(executable, ["-default", .. Source.C128Graphics.OptionsForProfile(request.Profile.Id), "-8", request.ProgramPath, "-drive8type", "1571", "-drive8truedrive", "-keybuf", "boot\n"], request.ProjectDirectory);
-        }
-
-        if (_platformId == "c128" && request.ProgramPath.EndsWith(".d81", StringComparison.OrdinalIgnoreCase) && request.SystemDiskPath is { } system)
-        {
-            // CP/M system disk in drive A (1571), program data disk in drive B (1581): run it with B: and its name.
-            return new(executable,
-                ["-default", .. Source.C128Graphics.OptionsForProfile(request.Profile.Id), "-8", system, "-drive8type", "1571", "-drive8truedrive",
-                    "-9", request.ProgramPath, "-drive9type", "1581", "-drive9truedrive", "-keybuf", "boot\n"],
-                request.ProjectDirectory);
+            if (module.SharedRunnerMedia is { } media && media.PlatformId == _platformId &&
+                media.Arguments(request.Profile.Id, request.ProgramPath, request.SystemDiskPath) is { } arguments)
+            {
+                return new(executable, arguments, request.ProjectDirectory);
+            }
         }
 
         if (_platformId == "c128" && Source.Petwin.C128Native.IsNative(request.Profile.Id))
@@ -496,11 +510,11 @@ public sealed class ViceRunner : IEmulatorRunner
             return new(executable, ["-default", .. Source.Petwin.C128Native.OptionsForProfile(request.Profile.Id), start, request.ProgramPath], request.ProjectDirectory);
         }
 
-        var model = _platformId == "c64" ? Source.C64Graphics.VicModelForProfile(request.Profile.Id) : null;
+        var model = Source.C64Graphics.VicModelForProfile(request.Profile.Id);
         var sid = Sound.SoundCardConfig.ViceArguments(request.SoundCardId);
-        if (_platformId == PlatformFamily.UltimateId)
+        if (Source.SourceRetroPlatform.Find(_platformId)?.ViceHardwareArguments is { } hardware)
         {
-            return new(executable, ["-default", .. UltimateArguments(request.Profile.Id), .. sid, .. UltimateStart(request)], request.ProjectDirectory);
+            return new(executable, ["-default", .. hardware(request.Profile.Id), .. sid, .. CartridgeStart(request)], request.ProjectDirectory);
         }
 
         return model is null
@@ -508,15 +522,11 @@ public sealed class ViceRunner : IEmulatorRunner
             : new(executable, ["-default", "-VICIImodel", model, .. sid, "-autostart", request.ProgramPath], request.ProjectDirectory);
     }
 
-    /// <summary>
-    /// The emulated Ultimate hardware: a 16 MB REU (the stock profile has none). VICE does not emulate the Ultimate's turbo
-    /// registers ($D030/$D031), so the turbo calls are accepted and ignored: the program runs at 1 MHz (use warp to test speed).
-    /// </summary>
-    public static IReadOnlyList<string> UltimateArguments(string profileId) =>
-        profileId == PlatformFamily.UltimateStock ? [] : ["-reu", "-reusize", "16384"];
+    /// <summary>The emulated hardware of a Commodore 64 Ultimate profile.</summary>
+    public static IReadOnlyList<string> UltimateArguments(string profileId) => Source.C64UltimateMachine.ViceArguments(profileId);
 
     /// <summary>A built cartridge starts with <c>-cartcrt</c>; otherwise the PRG is autostarted.</summary>
-    private static IReadOnlyList<string> UltimateStart(EmulatorRunRequest request) =>
+    private static IReadOnlyList<string> CartridgeStart(EmulatorRunRequest request) =>
         request.CartridgePath is { } cartridge && File.Exists(cartridge)
             ? ["-cartcrt", cartridge]
             : ["-autostart", request.ProgramPath];
@@ -534,7 +544,7 @@ public sealed class AppleWinRunner : IEmulatorRunner
 
     public string DisplayName => "AppleWin";
 
-    public string PlatformId => "apple2";
+    public string PlatformId => Source.AppleII.Id;
 
     public string? Locate(string repositoryRoot, Func<string, string?>? environment = null)
     {
@@ -622,7 +632,7 @@ public sealed class WinUaeRunner : IEmulatorRunner
     }
 
     public bool Supports(TargetProfile profile) =>
-        profile.PlatformId == PlatformId || profile.PlatformId == AmigaPanelsPlatform.PlatformId;
+        profile.PlatformId == PlatformId || RetroPlatformCatalog.FindBuiltIn(profile.PlatformId)?.SharedRunnerPlatformId == PlatformId;
 
     public EmulatorLaunch CreateLaunch(string executable, EmulatorRunRequest request)
     {
@@ -634,7 +644,7 @@ public sealed class WinUaeRunner : IEmulatorRunner
         var playsMusic = File.Exists(Path.Combine(request.ProjectDirectory, "src", "game_sound.h")) ||
             Sound.ModTrackerProject.IsSoundProject(Path.Combine(request.ProjectDirectory, "src"));
         var machine = Source.AmigaGraphics.MachineForProfile(request.Profile.Id);
-        if (request.Profile.PlatformId == AmigaPanelsPlatform.PlatformId)
+        if (RetroPlatformCatalog.FindBuiltIn(request.Profile.PlatformId)?.BootsFromBuiltFloppy == true)
         {
             // Amiga Panels boots its own floppy (the build wrote it) on every machine: no folder, no Workbench.
             // The desktop has sounds of its own and may carry the Tracker and Tune Deck: always to the PC's speakers.

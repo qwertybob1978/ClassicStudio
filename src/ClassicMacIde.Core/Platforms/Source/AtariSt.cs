@@ -1,5 +1,9 @@
+using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Platforms.Toolchains;
+using ClassicMacIde.Core.Sound;
 using ClassicMacIde.Core.Profiles;
+
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -74,15 +78,14 @@ public static class AtariSt
         Templates,
         [RetroEditorIds.Palette, RetroEditorIds.Sprite, RetroEditorIds.Tile, RetroEditorIds.Level]);
 
-    public static SourceRetroPlatform CreatePlatform() => new(
+    public static SourceRetroPlatform CreatePlatform() => new Module(
         Describe(),
         [
             Profile(StColor, "Atari ST — 320 × 200 colour", false),
             Profile(StMono, "Atari ST — 640 × 400 monochrome", true),
             Profile(SteColor, "Atari STE — 320 × 200 colour", false),
             Profile(SteMono, "Atari STE — 640 × 400 monochrome", true),
-        ],
-        Main);
+        ]);
 
     private static TargetProfile Profile(string id, string name, bool mono) =>
         new(id, name, MacArchitecture.M68k, mono ? 640 : 320, mono ? 400 : 200,
@@ -116,133 +119,165 @@ public static class AtariSt
         new(value.Where(c => c is >= ' ' and < (char)127 and not ('"' or '\\')).ToArray());
 
     private static string HelloMain(string projectName) =>
-        $$"""
-        /* {{CText(projectName)}} - a TOS console program for the Atari ST and STE (m68k-atari-mintelf GCC). */
-        #include <stdio.h>
-        #include <osbind.h>
-
-        int main(void)
+        SourceTemplate.Render("atari_st_text_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            printf("\033EHello from {{CText(projectName)}}\r\n\r\n");
-            printf("Resolution %d\r\n", (int)Getrez());
-            printf("Press a key to leave.\r\n");
-            (void)Cnecin();
-            return 0;
-        }
-        """;
+            ["TITLE"] = CText(projectName),
+        });
 
     private static string GemMain(string projectName) =>
-        $$"""
-        /* {{CText(projectName)}} - a GEM application: one window that redraws itself and closes with its close box. */
-        #include <gem.h>
-        #include <mint/osbind.h>
-
-        static short vdi_handle, window;
-
-        static void open_workstation(void)
+        SourceTemplate.Render("atari_st_gem_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            short work_in[11], work_out[57];
-            short i;
-            short cw, ch, bw, bh;
-            for (i = 0; i < 10; ++i) work_in[i] = 1;
-            work_in[10] = 2;
-            vdi_handle = graf_handle(&cw, &ch, &bw, &bh);
-            v_opnvwk(work_in, &vdi_handle, work_out);
-        }
-
-        static void draw(short x, short y, short w, short h)
-        {
-            short clip[4], box[4];
-            short bx, by, bw, bh, list[4];
-            wind_update(BEG_UPDATE);
-            v_hide_c(vdi_handle);
-            wind_get(window, WF_FIRSTXYWH, &list[0], &list[1], &list[2], &list[3]);
-            while (list[2] && list[3]) {
-                short left = list[0] > x ? list[0] : x, top = list[1] > y ? list[1] : y;
-                short right = list[0] + list[2] < x + w ? list[0] + list[2] : x + w;
-                short bottom = list[1] + list[3] < y + h ? list[1] + list[3] : y + h;
-                if (right > left && bottom > top) {
-                    clip[0] = left; clip[1] = top; clip[2] = right - 1; clip[3] = bottom - 1;
-                    vs_clip(vdi_handle, 1, clip);
-                    wind_get(window, WF_WORKXYWH, &bx, &by, &bw, &bh);
-                    box[0] = bx; box[1] = by; box[2] = bx + bw - 1; box[3] = by + bh - 1;
-                    vsf_color(vdi_handle, 0);
-                    vsf_interior(vdi_handle, 1);
-                    v_bar(vdi_handle, box);
-                    v_gtext(vdi_handle, bx + 8, by + 24, "Hello from {{CText(projectName)}}");
-                    v_gtext(vdi_handle, bx + 8, by + 48, "Close the window to quit.");
-                }
-                wind_get(window, WF_NEXTXYWH, &list[0], &list[1], &list[2], &list[3]);
-            }
-            v_show_c(vdi_handle, 1);
-            wind_update(END_UPDATE);
-        }
-
-        int main(void)
-        {
-            short dx, dy, dw, dh, message[8];
-            short kind = NAME | CLOSER | MOVER;
-            static char title[] = " {{CText(projectName)}} ";
-
-            if (appl_init() < 0) return 1;
-            graf_mouse(ARROW, 0);
-            open_workstation();
-            wind_get(0, WF_WORKXYWH, &dx, &dy, &dw, &dh);
-            window = wind_create(kind, dx, dy, dw, dh);
-            if (window >= 0) {
-                wind_set(window, WF_NAME, (short)((long)title >> 16), (short)((long)title & 0xFFFF), 0, 0);
-                wind_open(window, dx + 16, dy + 16, dw - 32, dh - 32);
-                for (;;) {
-                    evnt_mesag(message);
-                    if (message[0] == WM_REDRAW) draw(message[4], message[5], message[6], message[7]);
-                    else if (message[0] == WM_TOPPED) wind_set(window, WF_TOP, 0, 0, 0, 0);
-                    else if (message[0] == WM_MOVED) wind_set(window, WF_CURRXYWH, message[4], message[5], message[6], message[7]);
-                    else if (message[0] == WM_CLOSED) break;
-                }
-                wind_close(window);
-                wind_delete(window);
-            }
-            v_clsvwk(vdi_handle);
-            appl_exit();
-            return 0;
-        }
-        """;
+            ["TITLE"] = CText(projectName),
+        });
 
     private static string SoundMain(string projectName) =>
-        $$"""
-        /* {{CText(projectName)}} - the sound hardware: a YM2149 scale on three channels and, on an STE, a DMA sample. */
-        #include <stdio.h>
-        #include <osbind.h>
-        #include "st_sound.h"
-
-        static signed char sample[6144];
-
-        int main(void)
+        SourceTemplate.Render("atari_st_sound_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            static const unsigned char scale[8] = { 60, 62, 64, 65, 67, 69, 71, 72 };
-            unsigned i, f;
+            ["TITLE"] = CText(projectName),
+        });
 
-            printf("\033E{{CText(projectName)}}\r\n\r\nYM2149 scale\r\n");
-            for (i = 0; i < 8; ++i) {
-                st_tone(0, scale[i], 0, 13);
-                st_tone(1, (unsigned char)(scale[i] - 12), 0, 10);
-                for (f = 0; f < 12; ++f) Vsync();
+    private static ModuleBuildResult Plan(SourceBuildPlan.BuildRequest request, SourceBuildPlan.BuildActions actions)
+    {
+        var compiler = AtariStToolchain.Locate(request.RepositoryRoot, request.Environment);
+        AtariStCompilerInputs? inputs = null;
+        AtariStLvglInputs? lvgl = null;
+        var gem = false;
+        var compat = false;
+        var usesLvgl = false;
+        if (compiler is not null)
+        {
+            var sysroot = Path.Combine(compiler.Home, "m68k-atari-mintelf", "sys-root", "usr");
+            var environment = compiler.RuntimeDirectory is { } runtime
+                ? new Dictionary<string, string> { ["PATH"] = runtime + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH") }
+                : null;
+            inputs = new(compiler.Compiler, Directory.Exists(sysroot) ? sysroot : null, environment, compiler.LacksRuntime);
+            gem = request.Sources.Any(static path => File.ReadAllText(path).Contains("<gem.h>", StringComparison.Ordinal));
+            compat = Directory.Exists(Path.Combine(request.SourceDirectory, AtariStPanels.CompatFolder));
+            usesLvgl = AmigaGccToolchain.UsesLvgl(request.Sources);
+            if (usesLvgl && Directory.Exists(Path.Combine(LvglForms.LvglDirectory(request.RepositoryRoot), "src")))
+            {
+                lvgl = LvglInputs(request);
             }
-            st_sound_off();
-
-            if (st_is_ste()) {
-                printf("STE: DMA sample (12.5 kHz)\r\n");
-                for (i = 0; i < sizeof sample; ++i) sample[i] = (signed char)(((i / 14) & 1) ? 64 - (int)(i / 100) : -64 + (int)(i / 100));
-                st_dma_play(sample, sizeof sample, 1);
-                for (f = 0; f < 40; ++f) Vsync();
-                st_dma_stop();
-            } else {
-                printf("This is an ST: there is no DMA sound.\r\n");
-            }
-
-            printf("\r\nPress a key to leave.\r\n");
-            (void)Cnecin();
-            return 0;
         }
-        """;
+
+        var (commands, objects) = AtariStBuildAdapter.Plan(inputs, request.Name, request.ProfileId,
+            request.ProjectDirectory, request.RepositoryRoot, request.Sources, request.CppSources.Length > 0,
+            request.Graphics, request.Fps, compat, gem, usesLvgl, lvgl);
+        if (objects is not null)
+        {
+            Directory.CreateDirectory(objects);
+        }
+
+        commands.AddTo(actions);
+        return new(commands.ProgramPath);
+    }
+
+    private static AtariStLvglInputs LvglInputs(SourceBuildPlan.BuildRequest request)
+    {
+        var root = request.RepositoryRoot;
+        var folder = Path.Combine(request.BuildDirectory, IsMono(request.ProfileId) ? "lvgl-mono" : "lvgl-colour");
+        var sources = LvglForms.LvglSources(root).Select(path =>
+        {
+            var target = Path.Combine(folder, Path.GetFileNameWithoutExtension(path) + ".o");
+            return new AtariStLvglSource(path, File.GetLastWriteTimeUtc(path),
+                File.Exists(target) ? File.GetLastWriteTimeUtc(target) : DateTime.MinValue);
+        }).ToArray();
+        return new(sources, LvglForms.DriverSources(Id, request.Sources, root),
+            File.GetLastWriteTimeUtc(Path.Combine(LvglForms.RuntimeDirectory(root), "lv_conf.h")));
+    }
+
+    /// <summary>A GEM application (its project calls <c>appl_init</c>) must start from the desktop, not from the AUTO folder.</summary>
+    private static bool IsGemProgram(string compiledPath)
+    {
+        var sources = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetFullPath(compiledPath)))!, "src");
+        return Directory.Exists(sources) && Directory.EnumerateFiles(sources, "*.c")
+            .Any(path => File.ReadAllText(path).Contains("appl_init", StringComparison.Ordinal));
+    }
+
+
+    private sealed class Module(DescribedRetroPlatform meta, IReadOnlyList<TargetProfile> profiles)
+        : SourceRetroPlatform(meta, profiles, Main)
+    {
+        internal override SourceModuleBuild ModuleBuild { get; } = new(Plan);
+        internal override string GraphicsBackendFile => "retro_gfx_atarist.c";
+        internal override string TextBackendFile => "retro_game_atarist.c";
+        internal override bool HasPlainSourceProjects => true;
+        internal override bool HasWideInt => true;
+        internal override bool SupportsCpp => true;
+        internal override bool RunsMarsConquest => true;
+        internal override bool HasFullMarsConquest => true;
+        internal override int? StaticAssetBudget => 128 * 1024;
+        internal override PlatformEditorSet EditorSet { get; } = new(Sprites: true, Tiles: true, Flow: true);
+        internal override SourceAssetOptions AssetOptions { get; } = new(JoystickBindings: true, Meshes: true)
+        {
+            WideLevelPointers = true,
+            PalTicks = true,
+        };
+
+        internal override bool AllowsPalette(string? profileId) => !IsMono(profileId);
+        internal override string DefaultPaletteModeId => AtariSt.Id;
+
+        public override IEnumerable<PaletteCapabilities> PaletteOptions(string? profileId) =>
+            PaletteCapabilities.All.Where(mode => mode.ModeId == Id || (mode.ModeId == "atari-ste" && IsSte(profileId)))
+                .OrderByDescending(static mode => mode.ModeId);
+
+        public override bool BigEndianData => true;
+        public override PlatformSoundProfile SoundProfile { get; } = new("Atari ST", ["ay8910"], "ay8910", true)
+        {
+            ExportFormats = [nameof(SoundExportFormat.Psg), nameof(SoundExportFormat.GameSound)],
+        };
+
+        internal override Func<string?, bool> SupportsFlight => IsMono;
+        internal override Func<string, string?, bool> FitsGameOnDisplay => static (templateId, profileId) =>
+            !IsMono(profileId) || !PortableGameTemplate.IsGraphics(templateId) ||
+            PortableGameTemplate.BaseId(templateId) is PortableGameTemplate.MarsId or PortableGameTemplate.VectorArenaId or
+                PortableGameTemplate.CryptDelveId or PortableGameTemplate.PongDuelId ||
+            MonoGameArt.Handles(PortableGameTemplate.BaseId(templateId)) || FlightGameAssets.Handles(PortableGameTemplate.BaseId(templateId));
+
+        internal override Func<string, string, IReadOnlyList<string>> RefreshSongs => AtariStPanelsMusic.Refresh;
+        protected override bool OffersTemplate(string templateId, RetroHardwareSpec hardware) =>
+            templateId != AtariStPanels.TemplateId || AtariStPanels.Offers(hardware.Id);
+        protected override TemplateOutput? CreateModuleTemplate(string templateId, string projectName, TargetProfile profile) =>
+            templateId == AtariStPanels.TemplateId && AtariStPanels.Offers(profile.Id) ? AtariStPanels.CreateProject(projectName, profile) : null;
+        protected override void AddEditionRuntime(Dictionary<string, string> files, string templateId, TargetProfile profile) =>
+            AddRuntime(files, templateId);
+
+        internal override SourceDesktop Desktop { get; } = new("GEM", " and the GEM file selector.", "_atarist.c", "cs_gui_st.c", 20000,
+            static profile => IsMono(profile) ? (640, 360) : (320, 176),
+            static files =>
+            {
+                files["desk_gem.c"] = DesktopEditions.Read("desk_gem.c");
+                files["st_sound.h"] = EditorAssetExport.RuntimeFile("st_sound.h");
+                files["riscos_font.h"] = AcornComputers.Read("riscos_font.h");
+            },
+            static files => files["st_system.h"] = EditorAssetExport.RuntimeFile("st_system.h"))
+        {
+            IsMono = AtariSt.IsMono,
+            WindowProfile = static profile => profile switch { StMono => StColor, SteMono => SteColor, _ => profile },
+        };
+
+        internal override BasicTargetSupport BasicTarget { get; } =
+            new("st", [AtariSt.Id], ["timer", "files"], "Atari ST", "archimedes");
+
+        internal override LinkSupport Link { get; } = new();
+        internal override DiskSupport Disk { get; } = new(AtariStMediaAdapter.Medium, ".prg",
+            static (medium, _, name, data) => AtariStMediaAdapter.CreateFloppy(name, data, false, medium, []),
+            "Insert the `.st` disk and start the computer; a GEM application is opened from the desktop.")
+        {
+            Choices = AtariStMediaAdapter.Choices,
+            FindProgram = AtariStBuildAdapter.ProgramPath,
+            VariableSize = static medium => medium == AtariStMediaAdapter.Msa,
+            CreateFromProgram = static (medium, path, name, data) =>
+                AtariStMediaAdapter.CreateFloppy(name, data, IsGemProgram(path), medium, AtariStPanelsMusic.SongFilesBeside(path)),
+        };
+
+        internal override ApplicationExamples Examples { get; } = new(
+            "A WordStar-style word processor for TOS on 80 columns (monochrome, or medium resolution on a colour monitor): menu bar, ruler, block commands and find and replace.",
+            StColor, "msx", static (files, _) =>
+            {
+                files["main.c"] = WordProcessorTemplate.Read("wp_cpm_main.c");
+                files["wp_config.h"] = WordProcessorTemplate.Config("#define WP_CAPACITY 20000\r\n#define WP_TERM_VT52");
+            },
+            "A working spreadsheet for TOS: the 80-column screen of the monochrome or medium-resolution monitor, VisiCalc-style slash commands and a text bar chart.", "ss_term_st.c");
+    }
 }

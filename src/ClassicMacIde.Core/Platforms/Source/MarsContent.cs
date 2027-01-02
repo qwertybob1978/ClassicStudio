@@ -33,7 +33,7 @@ internal sealed record MarsEdition(string Id, int Size, int Cap, int Slice, bool
             else if (hardware.StartsWith("amiga-")) backend = "retro_gfx_amiga.c";
             else if (hardware.StartsWith("apple-")) backend = "retro_gfx_apple2.c";
             else if (hardware.StartsWith("atari-st")) backend = "retro_gfx_atarist.c";
-            else if (hardware.StartsWith("c64") || hardware.StartsWith("c128")) backend = "retro_gfx_c64.c";
+            else if (hardware.StartsWith("c64-", StringComparison.Ordinal) || hardware.StartsWith("c64u-", StringComparison.Ordinal) || hardware.StartsWith("c128", StringComparison.Ordinal)) backend = "retro_gfx_c64.c";
         }
 
         return backend switch
@@ -56,7 +56,7 @@ internal sealed record MarsEdition(string Id, int Size, int Cap, int Slice, bool
         };
     }
 
-    internal string Platform => Id switch { "vic" or "c128" or "ultimate" => "c64", "iie" => "apple2", "dos" => "dos-x86", "st" or "stmono" => "atari-st", _ => Id };
+    internal string Platform => Id switch { "vic" or "c128" or "ultimate" => SourceRetroPlatform.ForBackend("retro_gfx_c64.c")!.Id, "iie" => SourceRetroPlatform.ForBackend("retro_gfx_apple2.c")!.Id, "dos" => "dos-x86", "st" or "stmono" => "atari-st", _ => Id };
 }
 
 internal static class MarsContent

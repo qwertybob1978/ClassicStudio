@@ -173,11 +173,11 @@ compiler (tool installer component `java`). Draw the figure in **Sprites**, set 
 effect in **Sound**, list further pictures and sounds in `res/resources.res`, then **Build & Run**. See
 [SGDK programs](platforms/megadrive.md#sgdk-programs).
 
-For Nintendo NES choose NTSC or PAL, then the text program or one of the games. Set the colours in **Data**
-(`nes.cmdata`: the console colour behind each art colour and four palettes of three), draw in **Sprites** and **Tiles**
-(8 x 8 tiles of one palette each), then **Build & Run**. The controller takes the place of the keyboard, and
-`build/eprom/` holds the chip image for an EPROM programmer. See the [NES guide](platforms/nes.md) and the
-[first cartridge tutorial](../tutorial/guides/nes-first-cartridge.md).
+For Nintendo NES, select **NTSC** or **PAL** in **New Project**, then choose the text program or a game. For a game,
+open `nes.cmdata` in **Data** to set the four palettes of three colours and draw in **Sprites** and **Tiles**.
+Each 8 x 8 tile uses one palette. Set the cc65 and Mesen folders under **Tools > Options**, then select **Build & Run**
+to open the `.nes` cartridge in Mesen. The controller takes the place of the keyboard. `build/eprom/` holds the chip
+image for an EPROM programmer. [NES guide](platforms/nes.md), [first cartridge tutorial](../tutorial/guides/nes-first-cartridge.md).
 
 For the Game Boy choose the hardware **Game Boy** or **Game Boy Color** and a template (a text screen program or one of six games); see the
 [Game Boy guide](platforms/gameboy.md). Edit the pictures in **Sprites** or **Tiles** and the game's levels, rules and
@@ -210,7 +210,7 @@ regenerated from the documents.
 |---|---|
 | Harbor, reels, Depot Shift | Data |
 | HCM | Scene, Data |
-| Watershed Councils | Hex map, Data |
+| Watershed Councils | Hex map |
 | Flip Fields, Twenty-One | Rules |
 | Touchline Cup, Pong Duel | Data, Options |
 | Bellroot Caravan, Floodplain Signals | Tiles (maps), Data, Options, Scene (Bellroot) |
@@ -342,19 +342,22 @@ for profiles that support the listed editors.
 | Source-based application | Code |
 | Grid puzzle game | Rules, Sprites, Tiles, Palette, Data, Sound |
 | Board or card game | Rules, Sprites, Palette, Data, Sound |
+| Flip Fields | Rules, Sprites, Palette, Sound |
 | Graphic adventure | Scenes, Sprites, Palette, Data, Sound |
 | Racing game | Track, Sprites, Palette, Data, Sound |
 | Vector arena | Mesh, Palette, Sound |
 | City simulation (Metro Planner) | Sprites, Palette, Data, Sound |
-| Party RPG | Tiles, Sprites, Palette, Data, Scenes, Sound, Config |
+| Bellroot Caravan | Tiles, Sprites, Palette, Data, Scenes, Sound, Config |
 | Grid tactics | Tiles, Sprites, Palette, Data, Sound, Config |
 | Fighting | Sprites, Palette, Data, Animation, Sound, Config |
 | Stealth | Tiles, Sprites, Palette, Data, Entities, Sound, Config |
-| Roguelike | Generator, Tiles, Charset, Palette, Sound |
+| Crypt Delve | Generator, Tiles, Charset, Palette, Sound |
 | Text or character game with charset graphics | Charset, Tiles, Palette, Data, Sound |
 | Turn-based sports, management game | Sprites, Palette, Data, Sound |
-| Map strategy game | Sprites, Palette, Data, Sound, Map strategy |
+| Watershed Councils | Map strategy (hex map), Sprites, Palette, Sound |
 | Real-time action game | Sprites, Tiles, Palette, Data, Animation, Entities, Sound |
+| Cellar Chase | Level, Sprites, Tiles, Palette, Entities, Sound |
+| Mars Conquest | Level, Tiles, Sprites, Palette, Data, Tech tree, Units, Sound, Config |
 
 Every game also shows the **Tests** pane (below the editors, see section 7); applications do not.
 
@@ -1078,13 +1081,27 @@ The preview draws the form like the target machine does.
 
 A node graph for text games: **Start**, **Room**, **Choice** and **Ending** nodes joined by links. Pick a node type in
 the Flow ribbon, click on the canvas, drag from a node's output to another node. The graph is saved in
-`flow.graph.json` beside the project file on every edit, and **Generate** turns it into the C code of the text game.
+`flow.graph.json` beside the project file on every edit. Click **Generate C** on the Flow tab to write
+`flow_game.c` in the project's source folder. Declare `void flow_game_run(void);` and call
+`flow_game_run()` from the project's `main()`.
 
 ### Sprites
 
 Choose a sprite and frame from the dataset at the top of the editor. Draw with the left button or erase with the
 right button. **Add frame** copies the current frame. The workspace loads game art from `assets/sprites`, and
 **Save Project** saves edits from the Sprites, Tiles and Palette tabs. **Export C** writes a native sprite representation.
+
+### Save and Export C
+
+**Save Project**, and the **Save** button of an editor, write the document and rewrite the headers in `src` that the
+game compiles from it (a Sorcerer character set, for example, goes into `sorcerer_glyphs.h`). In the workshop
+games, saving a sound document updates `game_sound.h`. Saving `controls.cmcfg` in **Config** updates `cfg_controls.c`
+and `cfg_controls.h`. If a save reports a header export error, fix the reported problem and choose
+**File > Save Project** again to retry the export. In the music programs, saving a song rewrites the song data
+or disk songs the program plays.
+**Export C** is something else: it writes a copy for your own programs beside the document under
+`assets/` (a charset, an animation or a sprite, for example). A game template does not include that copy, so you do not
+need it to change the game. To use a copy, `#include` it from your own source.
 
 ### Data
 
@@ -1119,6 +1136,7 @@ read those legacy maps. Use **Import .tiles.json** or **Export .tiles.json** to 
 
 Double-click a `.cmmap` file (the Level Generator writes them) to open that map. Painting or **Clear map** marks the
 Tiles tab with an asterisk, and saving the project writes the map back to its file.
+Tiles drawn in a project that has no tile art yet are saved to a new tiles asset under `assets/`.
 
 ### Tile matrix and test view
 
@@ -1163,8 +1181,20 @@ key), and the mark goes away when the project is saved.
 ### Palette
 
 On machines with programmable colours, select an entry and edit its RGB channels. Sprites and Tiles preview the
-same palette immediately. Save the project to store it in the sprite dataset. Use palette import and export commands
-to exchange `.cmspal` and native palette files.
+same palette immediately. Save the project to store it in the sprite dataset. If the project has a `.cmspal` with the
+same number of hardware colours, Save also writes the edited colour into it, even if you open another sprite
+dataset before saving. Use palette import and export commands to exchange `.cmspal` and native palette files.
+
+New DOS VGA editions of games such as Cellar Chase, Bellroot Caravan, Watershed Strategy, Flip Fields and
+Sunset Circuit start with their
+original 16 colours in `assets/palettes/palette.cmspal`. Edit the entries in **Palette** and save the workspace
+to regenerate `src/dos_palette.h`. To use a 16-colour DAC palette, place it at `assets/palette.dac`,
+choose **Import native**, then **Export .cmspal**. Export saves the imported colours and refreshes the header.
+Choose **Save Project** to save the updated sprite artwork as well. This works
+in VGA 320 x 200 and 640 x 480. In Cellar Chase, the artwork also has a seventeenth swatch for transparency.
+It stays with the sprite dataset. In VGA workshop games, changing a swatch changes the displayed colour of
+tiles and sprites that use that index. CGA and Hercules use their hardware colours.
+
 Opening a palette whose colours the artwork already has changes nothing. One with other colours replaces the
 artwork's palette and marks the art tabs with an asterisk until the project is saved.
 
@@ -1178,6 +1208,24 @@ the tables for the machine's tick rate (50 Hz PAL or 60 Hz NTSC).
 
 Monster and enemy types, paths, spawn waves, boss phases and patrols for a level. Click on the canvas to add path
 points, scrub or play the simulation on the timeline, and export the tables (`assets/entities/*.cments`).
+
+A patrol joins an entity type to a path. To set one up without editing the JSON, choose it in the **Patrol** row (or
+press **New patrol**), then choose its **Path** and tick **Chase the player** and **Autoroute around walls**. **Sight
+range** is the distance in level pixels at which chasing starts; 0 means at any distance. Press Enter to apply it.
+The preview on the canvas shows entities walking their paths straight; chasing and autorouting happen in the game.
+
+In **Cellar Chase**, including the Game Boy and Game Boy Color editions, these patrols drive the ghosts:
+
+1. Open `assets/entities/maze.cments`.
+2. Click **Click adds points** and click the floor to add points; drag a point to move it, right-click to remove it.
+   A cell is 8 x 8 pixels, and the drawing is 216 x 136 pixels, the size of the maze.
+3. Choose patrol `red1` (the pink ghost, the first in the list) or `blue1` (the cyan one, the second), its path and
+   its settings.
+4. Save the project, then **Build & Run**. A point in a wall of the first cellar stops the save with a message that
+   names it.
+
+To make both ghosts hunt continuously on Game Boy or Game Boy Color, remove the patrols in **Entities**, or delete
+`assets/entities/maze.cments`, then build again.
 
 ### Map strategy
 
@@ -1249,6 +1297,9 @@ On **VGA** it uses the 640 x 480 graphics mode in sixteen colours: eight tracks 
 effect in their own colours, and the same level and wave panel for every track. On other adapters it uses an 80 x 25 text
 screen (colour, or monochrome on MDA) with six tracks and a level meter per track. `/V:text` gives the text screen on a
 Hercules or VGA card; `/V:herc` or `/V:vga` forces that graphics screen when the card is not recognised.
+
+Edit `assets/charsets/tracker.cmchars` in **Charset** to change the graphics font used on Hercules and VGA.
+**Save Project** updates `screen_font.h` from the saved font, and **Build** also uses it.
 
 ![The DOS tracker on a Hercules card](images/dos-tracker-hercules.png)
 
@@ -1609,8 +1660,8 @@ For the C64, C128, Apple II and Amiga: the sheet of characters on the left, the 
 
 ### Config
 
-1. Create **Pong Duel**, or open **Config** in an Arcade, Sports or Board game. **Window > Editors** also lets you enable
-   Config in another game. Set the player limits and mode in **Config inspector**. On Mac the inspector also exposes serial
+1. Create **Pong Duel** or use **Window > Editors** to enable **Config** in your game. Set the player limits and mode
+   in **Config inspector**. On Mac the inspector also exposes serial
    setup for games that supply a link protocol.
 2. Add an action by ID. Click its player and device cell, then press a key or move an XInput stick. Right-click a
    controller cell to choose a direction or button directly. **Test input** displays the actions received from the Windows
@@ -1810,31 +1861,38 @@ for display limits and controls.
 1. Open **Tech tree** or double-click the project's **mars.cmtech** file. Select a node to see its cost, build time and mission availability.
 2. Drag **Unlocks** from a prerequisite to the receiving node's **AND** or **OR** port. Use **Produces** to connect a unit to its factory or barracks.
 3. Drag nodes to rearrange the diagram or choose **Auto-layout**. Use **Validate** to check for cycles, missing producers and unreachable entries, then **Save** and build.
-Changes to the tree mark its tab with an asterisk, and saving the project writes them like **Save** does.
+Changes to the tree mark its tab with an asterisk. From the Tech tab, **Save** updates the game headers from
+`mars.cmtech`. **Save Project** does the same for pending edits. Export errors appear in the status bar.
 
 ### Assembling a unit
 
 1. Open **Units** or double-click **mars.cmunit**. Select a blueprint and set its tile footprint and squad size.
 2. Choose **Add layer**, pick a sprite from the artwork, and enter its X and Y offset. Use the preview frame slider to check how the layers line up.
 3. Choose **Validate** and **Save**. Open a mission in **Level** and choose the unit in the object dialog. Set **side** to **0** for the Aurelian force or **1** for the Syndicate.
-Changes to blueprints mark the tab with an asterisk, and saving the project writes them like **Save** does.
+Changes to blueprints mark the tab with an asterisk. From the Unit tab, **Save** updates the game headers from
+`mars.cmunit`. **Save Project** does the same for pending edits.
 
 Each real-time game opens the editors that fit it (Window > Editors changes that):
 
 | Template | Sprites | Tiles | Data | Entities | What you can change |
 |---|---|---|---|---|---|
-| Cellar Chase (maze) | yes | yes | yes | yes | art and the cellar in `assets/levels/maze.cmlevel` |
-| Starfall Guard (fixed shooter) | yes | no | yes | yes | art; tuning table (lives, speeds, bombs) in Data |
+| Cellar Chase (maze) | yes | yes | no | yes | art, the mazes in Level (`assets/levels/maze*.cmlevel`) and the ghost patrols in Entities (`maze.cments`) |
+| Starfall Guard (fixed shooter) | yes | no | yes | no | art; tuning table (lives, speeds, bombs) in Data |
 | Ember Ledges (platformer) | yes | yes | yes | no | art; tuning table (jump, gravity, speed) in Data; levels in `src/ledge_engine.h` |
-| Comet Courier (side-scrolling platformer) | yes | yes | yes | yes | art; `tuning`, `foes` and the 96-column `level` table in Data; enemy types in Entities |
-| Canyon Strike (scrolling shooter) | yes | yes | yes | yes | art; tuning, `terrain` and `spawns` tables in Data |
-| Torchlight Crypt (top-down adventure) | yes | yes | yes | yes | art; tuning table in Data; rooms in `src/crypt_engine.h` |
+| Comet Courier (side-scrolling platformer) | yes | yes | yes | no | art; `tuning`, `foes` and the 96-column `level` table in Data |
+| Canyon Strike (scrolling shooter) | yes | yes | yes | no | art; tuning, `terrain` and `spawns` tables in Data |
+| Torchlight Crypt (top-down adventure) | yes | yes | yes | no | art; tuning table in Data; rooms in `src/crypt_engine.h` |
 | Sunset Circuit (pseudo-3D racing) | yes | no | yes | no | the road in Track (plus Sound); art; tuning table in Data |
 | Orbit Pinball (scrolling pinball) | yes | yes | yes | no | art; the whole table (`rows` tile map, `segs`, `bumpers`, `lanes`, `flippers`, tuning, scores, bonus) in Data; sound effects and tune in Sound |
 
 Edit a table in the Data editor, save, and **Build and Run**: the table is exported to `<game>_data.h` and the game reads
-it. The Entities editor opens a starter file (`assets/entities/*.cments`) with the game's monster or enemy types and
+it. When you save, pictures drawn in Sprites, and changes made in Rules, Map strategy, Track and Sound, are written to the
+game's headers in `src`. The Entities editor opens a starter file (`assets/entities/*.cments`) with the game's monster or enemy types and
 waves, which you can extend as a design aid. Each game has a manual under `docs/games/types/` with its controls.
+
+Starfall Guard, Canyon Strike, Torchlight Crypt and Comet Courier ship an Entities file that their engine does not read,
+so the Entities editor is hidden by default for them. Cellar Chase hides Animation for the same reason. **Window > Editors**
+shows a hidden editor.
 
 ### Comet Courier step by step
 
@@ -1842,7 +1900,7 @@ waves, which you can extend as a design aid. Each game has a manual under `docs/
 2. **Build and Run**: A / D run, W hops (W again while rising boosts, S cuts), Space fires, land on a spring to reach the high platforms.
 3. Edit the level: open `assets/data/comet.cmdata` in the Data editor, table `level` (96 characters per row; `#` stone, `=` ledge,
    `S` spring, `$` gem, `K` keycard, `L` door, `X` exit, `P` start, `c`/`d`/`t` crawler, drone, turret). Tune jumps in `tuning`.
-4. Edit art in the Sprite editor (`assets/sprites/comet.cmsprites`), enemy types in the Entity editor, then Build and Run again.
+4. Edit art in the Sprite editor (`assets/sprites/comet.cmsprites`), or enemy numbers in the `foes` table in Data, then Build and Run again.
 5. Open **Window > Editors > Tests**, generate the scripts and run them: `win`, `perfect` (all 31 gems) and `lose` each play the game headless.
    After you change the level the stored routes may no longer fit: regenerate or edit the `.cmtest` files.
 

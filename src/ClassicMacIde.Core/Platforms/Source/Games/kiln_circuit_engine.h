@@ -240,9 +240,11 @@ static void game_draw(void)
     if (!started && ending < 0) {
         TEXT(1, 3, 3, versus ? "Two players" : "One player vs CPU");
         TEXT(1, 5, 1, opponents[difficulty].name);
+/* CMS_VARIANT TITLE_PROMPTS */
         TEXT(1, 7, 1, "M mode   H difficulty");
         TEXT(1, 8, 1, "E start  Q quit");
         TEXT(1, 11, 1, "P1 AD E/F/G/R   P2 JL U/I/O/P");
+/* CMS_END_VARIANT */
         return;
     }
     TEXT(1, 2, 8, competitors[0].name);

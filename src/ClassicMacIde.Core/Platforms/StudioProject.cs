@@ -222,7 +222,7 @@ public static class StudioProjectSerializer
 
         var applicationInfo = document.ApplicationInfo;
         var formProperties = document.FormProperties ?? new MacFormProperties();
-        if (dosSpreadsheet && profile.PlatformId == "dos-x86" && controls.Length == 0)
+        if (dosSpreadsheet && Source.DesignerModules.Find(profile.PlatformId)?.SpreadsheetHidesTitleBar == true && controls.Length == 0)
         {
             formProperties = formProperties with { ShowTitleBar = false };
         }

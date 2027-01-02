@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Mac;
 
@@ -31,9 +32,11 @@ public sealed class MacTimerComponentCodeGenerator : MacNonVisualComponentCodeGe
         var ticks = MillisecondsToTicks(long.Parse(
             component.Properties.GetValueOrDefault("intervalMs") ?? "1000",
             CultureInfo.InvariantCulture));
-        source.AppendLine($"static int gMacStudioTimerEnabled{componentIndex} = 0;");
-        source.AppendLine($"static unsigned long gMacStudioTimerInterval{componentIndex} = {ticks};");
-        source.AppendLine($"static unsigned long gMacStudioTimerNext{componentIndex} = 0;");
+        var writer = new CodeWriter(Environment.NewLine);
+        writer.AppendInvariantLine($"static int gMacStudioTimerEnabled{componentIndex} = 0;");
+        writer.AppendInvariantLine($"static unsigned long gMacStudioTimerInterval{componentIndex} = {ticks};");
+        writer.AppendInvariantLine($"static unsigned long gMacStudioTimerNext{componentIndex} = 0;");
+        source.Append(writer.ToString());
     }
 
     public override void AppendHeaderDeclarations(
@@ -41,13 +44,15 @@ public sealed class MacTimerComponentCodeGenerator : MacNonVisualComponentCodeGe
         MacNonVisualComponentCodeGenerationContext context)
     {
         var id = context.Component.Id;
-        source.AppendLine($"/** Starts timer '{id}'; the next OnTimer fires one interval from now. */");
-        source.AppendLine($"void MacStudioTimerStart{id}(void);");
-        source.AppendLine($"/** Stops timer '{id}'. */");
-        source.AppendLine($"void MacStudioTimerStop{id}(void);");
-        source.AppendLine($"/** Changes the interval of timer '{id}' in milliseconds (resolution 1/60 s). */");
-        source.AppendLine($"void MacStudioTimerSetInterval{id}(long milliseconds);");
-        source.AppendLine();
+        var writer = new CodeWriter(Environment.NewLine);
+        writer.AppendInvariantLine($"/** Starts timer '{id}'; the next OnTimer fires one interval from now. */");
+        writer.AppendInvariantLine($"void MacStudioTimerStart{id}(void);");
+        writer.AppendInvariantLine($"/** Stops timer '{id}'. */");
+        writer.AppendInvariantLine($"void MacStudioTimerStop{id}(void);");
+        writer.AppendInvariantLine($"/** Changes the interval of timer '{id}' in milliseconds (resolution 1/60 s). */");
+        writer.AppendInvariantLine($"void MacStudioTimerSetInterval{id}(long milliseconds);");
+        writer.AppendLine();
+        source.Append(writer.ToString());
     }
 
     public override void AppendSource(
@@ -56,30 +61,15 @@ public sealed class MacTimerComponentCodeGenerator : MacNonVisualComponentCodeGe
     {
         var id = context.Component.Id;
         var i = context.ComponentIndex;
-        source.AppendLine($"void MacStudioTimerStart{id}(void)");
-        source.AppendLine("{");
-        source.AppendLine($"    gMacStudioTimerEnabled{i} = 1;");
-        source.AppendLine($"    gMacStudioTimerNext{i} = TickCount() + gMacStudioTimerInterval{i};");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine($"void MacStudioTimerStop{id}(void)");
-        source.AppendLine("{");
-        source.AppendLine($"    gMacStudioTimerEnabled{i} = 0;");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine($"void MacStudioTimerSetInterval{id}(long milliseconds)");
-        source.AppendLine("{");
-        source.AppendLine("    long ticks;");
-        source.AppendLine("    if (milliseconds < 1)");
-        source.AppendLine("        milliseconds = 1;");
-        source.AppendLine("    ticks = (milliseconds * 60 + 999) / 1000;");
-        source.AppendLine("    if (ticks < 1)");
-        source.AppendLine("        ticks = 1;");
-        source.AppendLine($"    gMacStudioTimerInterval{i} = (unsigned long)ticks;");
-        source.AppendLine($"    if (gMacStudioTimerEnabled{i})");
-        source.AppendLine($"        gMacStudioTimerNext{i} = TickCount() + gMacStudioTimerInterval{i};");
-        source.AppendLine("}");
-        source.AppendLine();
+        const string resourceName = "ClassicMacIde.Mac.Runtime.mac_form_timer.c";
+        using var stream = EmbeddedSource.Open(typeof(MacTimerComponentCodeGenerator).Assembly, resourceName);
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
+        source.Append(StrictTemplate.Render(resourceName, reader.ReadToEnd().ReplaceLineEndings(Environment.NewLine),
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["ID"] = id,
+                ["INDEX"] = i.ToString(CultureInfo.InvariantCulture),
+            }));
     }
 
     public override void AppendInitialization(
@@ -88,7 +78,9 @@ public sealed class MacTimerComponentCodeGenerator : MacNonVisualComponentCodeGe
     {
         if (StartsEnabled(context))
         {
-            source.AppendLine($"    MacStudioTimerStart{context.Component.Id}();");
+            var writer = new CodeWriter(Environment.NewLine);
+            writer.AppendInvariantLine($"    MacStudioTimerStart{context.Component.Id}();");
+            source.Append(writer.ToString());
         }
     }
 
@@ -97,13 +89,15 @@ public sealed class MacTimerComponentCodeGenerator : MacNonVisualComponentCodeGe
         MacNonVisualComponentCodeGenerationContext context)
     {
         var i = context.ComponentIndex;
-        source.AppendLine($"        if (gMacStudioTimerEnabled{i} && TickCount() >= gMacStudioTimerNext{i})");
-        source.AppendLine("        {");
-        source.AppendLine("            unsigned long timerNow = TickCount();");
-        source.AppendLine($"            gMacStudioTimerNext{i} += gMacStudioTimerInterval{i};");
-        source.AppendLine($"            if (gMacStudioTimerNext{i} <= timerNow)");
-        source.AppendLine($"                gMacStudioTimerNext{i} = timerNow + gMacStudioTimerInterval{i};");
-        source.AppendLine($"            DispatchNonVisualComponentEvent(dialog, {i}, 1);");
-        source.AppendLine("        }");
+        var writer = new CodeWriter(Environment.NewLine);
+        writer.AppendInvariantLine($"        if (gMacStudioTimerEnabled{i} && TickCount() >= gMacStudioTimerNext{i})");
+        writer.AppendLine("        {");
+        writer.AppendLine("            unsigned long timerNow = TickCount();");
+        writer.AppendInvariantLine($"            gMacStudioTimerNext{i} += gMacStudioTimerInterval{i};");
+        writer.AppendInvariantLine($"            if (gMacStudioTimerNext{i} <= timerNow)");
+        writer.AppendInvariantLine($"                gMacStudioTimerNext{i} = timerNow + gMacStudioTimerInterval{i};");
+        writer.AppendInvariantLine($"            DispatchNonVisualComponentEvent(dialog, {i}, 1);");
+        writer.AppendLine("        }");
+        source.Append(writer.ToString());
     }
 }

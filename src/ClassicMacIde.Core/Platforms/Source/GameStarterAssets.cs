@@ -29,6 +29,7 @@ internal static class GameStarterAssets
             return new Dictionary<string, string>();
         }
 
+        // The pink ghost hunts from anywhere; the cyan one walks its route until the keeper is near.
         var entities = new EntityDocument
         {
             Name = "maze",
@@ -45,19 +46,20 @@ internal static class GameStarterAssets
                 {
                     Name = "cellar_loop",
                     Closed = true,
+                    // Floor cells of all three cellars (a cell is 8 x 8 pixels).
                     Points =
                     [
-                        new PathPoint { X = 24, Y = 24 },
-                        new PathPoint { X = 192, Y = 24 },
-                        new PathPoint { X = 192, Y = 112 },
-                        new PathPoint { X = 24, Y = 112 },
+                        new PathPoint { X = 24, Y = 32 },
+                        new PathPoint { X = 184, Y = 32 },
+                        new PathPoint { X = 184, Y = 80 },
+                        new PathPoint { X = 24, Y = 80 },
                     ],
                 },
             ],
             Patrols =
             [
-                new PatrolRoute { Name = "red1", Type = "ghost_red", Path = "cellar_loop", VisionRange = 60, VisionHalfAngle = 45 },
-                new PatrolRoute { Name = "blue1", Type = "ghost_blue", Path = "cellar_loop", VisionRange = 40, VisionHalfAngle = 60 },
+                new PatrolRoute { Name = "red1", Type = "ghost_red", Path = "cellar_loop", VisionRange = 0, VisionHalfAngle = 45, Chase = true, AutoRoute = true },
+                new PatrolRoute { Name = "blue1", Type = "ghost_blue", Path = "cellar_loop", VisionRange = 48, VisionHalfAngle = 60, Chase = true, AutoRoute = true },
             ],
         };
 

@@ -23,7 +23,7 @@ public static class GameWorkspace
     /// <summary>The asset folders a game workspace gets: one per editor the game's platform and profile use.</summary>
     public static IReadOnlyList<string> AssetFolders(string platformId, GameProfile? profile = null)
     {
-        var layout = EditorLayouts.Defaults(platformId, ProjectKind.Game, profile);
+        var layout = EditorLayouts.ScaffoldDefaults(platformId, profile);
         var folders = new List<string> { "assets/data" };
         if (layout.Sprites) folders.Add("assets/sprites");
         if (layout.Tiles)
@@ -31,7 +31,7 @@ public static class GameWorkspace
             folders.Add("assets/tiles");
         }
 
-        if (layout.Charset || (layout.Tiles && platformId != "dos-x86" && CharsetPlatforms.Supports(platformId))) folders.Add("assets/charsets");
+        if (layout.Charset || (layout.Tiles && Source.DesignerModules.Find(platformId)?.TilesWithoutCharsetFolder != true && CharsetPlatforms.Supports(platformId))) folders.Add("assets/charsets");
         if (layout.Rules) folders.Add("assets/rules");
         if (layout.Scene) folders.Add("assets/scenes");
         if (layout.Level) folders.Add("assets/levels");

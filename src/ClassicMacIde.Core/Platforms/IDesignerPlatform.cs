@@ -17,6 +17,11 @@ public interface IDesignerPlatform : IRetroPlatform
     /// <summary>Gets the folder, relative to the project file, that holds the user's editable sources.</summary>
     string SourceFolderName { get; }
 
+    /// <summary>Gets whether Build and Run uses the source build planner.</summary>
+    bool UsesSourceBuildPlan => false;
+
+    internal SourceModuleBuild? ModuleBuild => null;
+
     /// <summary>Creates the registry of widgets the designer can place.</summary>
     DesignerWidgetRegistry CreateWidgetRegistry();
 

@@ -21,6 +21,10 @@ The graphical editions draw the maps with 16 x 16 cells; the messages and the pa
 4. Edit actors in **cast.cmsprites**, or edit **palette.cmspal** where the platform supports palettes. Use **Save dataset** in Sprites. Open **bellroot.cmsound** in the Music designer to preview or change the rolling bell motif and the UI, hit, pickup, battle alert, victory and defeat cues. Save with the name **bellroot**. Save binding and sound changes in **controls.cmcfg**.
 5. Use **Build & Run** to generate C tables and start the game. Open **Window > Editors > Tests** and run the saved **win**, **lose** and **quit** scripts.
 
+Saving `bellroot.cmsound` updates `game_sound.h`. To regenerate the controls source and header, save
+`controls.cmcfg` in **Config**. On DOS VGA, select a palette swatch, adjust its RGB sliders, then choose
+**Save art**. All tiles and sprites using that index take the new colour.
+
 The full edition has a third moor encounter and a fen road between the moor and the cistern, with four more knots to fight or walk round and a shop. The 8-bit machines go from the moor, with two encounters, straight to the cistern. CP/M uses the compact text edition.
 
 ## Sound

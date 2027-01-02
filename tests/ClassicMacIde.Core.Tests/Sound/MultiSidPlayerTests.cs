@@ -5,6 +5,7 @@ using Xunit;
 namespace ClassicMacIde.Core.Tests.Sound;
 
 /// <summary>The N-SID tracker player: register writes of 1, 2, 4 and 8 SIDs, assembled with ca65/ld65 and run in VICE (skipped when a tool is missing).</summary>
+[Collection("Emulator")]
 public sealed class MultiSidPlayerTests
 {
     private static string? ToolRoot()

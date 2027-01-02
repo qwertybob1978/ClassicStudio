@@ -16,6 +16,8 @@ public sealed class AcornToolchain
 
     private AcornToolchain(string prefix) => _prefix = prefix;
 
+    internal string Prefix => _prefix;
+
     /// <summary>The toolchain at the configured prefix (a WSL or Windows path), or null when WSL is missing.</summary>
     public static AcornToolchain? Locate(Func<string, string?>? environment = null)
     {

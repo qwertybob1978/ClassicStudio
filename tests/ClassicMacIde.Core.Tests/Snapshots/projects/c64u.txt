@@ -6,7 +6,7 @@ bellroot-caravan b47e0dd39766c3a2 c64u-elite2,c64u-stock,c64u-u64
 bellroot-caravan+gfx 1862357478fab82b c64u-elite2,c64u-stock,c64u-u64
 c-console 68945553fc921387 c64u-elite2,c64u-stock,c64u-u64
 canyon-strike+gfx 853c86f257a52f69 c64u-elite2,c64u-stock,c64u-u64
-cellar-chase+gfx 2ce048e403ea658f c64u-elite2,c64u-stock,c64u-u64
+cellar-chase+gfx be9dd49e97ab56a3 c64u-elite2,c64u-stock,c64u-u64
 comet-courier+gfx 02778fac029e1f3c c64u-elite2,c64u-stock,c64u-u64
 crypt-delve 3d3ddf422c6e7133 c64u-elite2,c64u-stock,c64u-u64
 crypt-delve+gfx 5588c2f1d9867f47 c64u-elite2,c64u-stock,c64u-u64
@@ -43,7 +43,7 @@ split-screen 67f70970c664c5f4 c64u-elite2,c64u-stock,c64u-u64
 spreadsheet 3692a42f1324d778 c64u-elite2,c64u-stock,c64u-u64
 sprite-game 3008e5ebc0faea92 c64u-elite2,c64u-stock,c64u-u64
 starfall-guard+gfx 9354d2daa0e75eac c64u-elite2,c64u-stock,c64u-u64
-sunset-circuit+gfx 99cc4303327b3a81 c64u-elite2,c64u-stock,c64u-u64
+sunset-circuit+gfx 9ea25b1e6b905c69 c64u-elite2,c64u-stock,c64u-u64
 text-screen 0370e2a52836149b c64u-elite2,c64u-stock,c64u-u64
 torchlight-crypt+gfx fdd1e72d09e1ae3a c64u-elite2,c64u-stock,c64u-u64
 touchline-football 7bcd53c8c1dfe0b8 c64u-elite2,c64u-stock,c64u-u64

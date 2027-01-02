@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Mac;
 
@@ -107,10 +108,10 @@ public sealed partial class MacPreferencesComponentCodeGenerator : MacNonVisualC
 
     private static string Fields(IReadOnlyList<Setting> settings)
     {
-        var text = new StringBuilder();
+        var text = new CodeWriter(Environment.NewLine);
         foreach (var setting in settings)
         {
-            text.AppendLine(setting.Type switch
+            text.AppendInvariantLine(setting.Type switch
             {
                 "int" => $"    long {setting.Name};",
                 "bool" => $"    unsigned char {setting.Name};",
@@ -127,19 +128,21 @@ public sealed partial class MacPreferencesComponentCodeGenerator : MacNonVisualC
     {
         var id = context.Component.Id;
         var settings = ParseSettings(context.Component.Properties.GetValueOrDefault("settings"));
-        source.AppendLine($"/** Settings of preferences component '{id}'. Change fields directly, then call MacStudioPrefsSave{id}(). */");
-        source.AppendLine("typedef struct");
-        source.AppendLine("{");
-        source.Append(Fields(settings));
-        source.AppendLine($"}} MacStudioPrefs{id}Data;");
-        source.AppendLine($"extern MacStudioPrefs{id}Data gMacStudioPrefs{id};");
-        source.AppendLine($"/** Resets every setting of '{id}' to its designed default. */");
-        source.AppendLine($"void MacStudioPrefsDefaults{id}(void);");
-        source.AppendLine($"/** Loads '{id}' from its preferences file; returns noErr, or an error with the settings left at their defaults. */");
-        source.AppendLine($"short MacStudioPrefsLoad{id}(void);");
-        source.AppendLine($"/** Saves '{id}' to its preferences file; returns noErr or an error. */");
-        source.AppendLine($"short MacStudioPrefsSave{id}(void);");
-        source.AppendLine();
+        var writer = new CodeWriter(Environment.NewLine);
+        writer.AppendInvariantLine($"/** Settings of preferences component '{id}'. Change fields directly, then call MacStudioPrefsSave{id}(). */");
+        writer.AppendLine("typedef struct");
+        writer.AppendLine("{");
+        writer.Append(Fields(settings));
+        writer.AppendInvariantLine($"}} MacStudioPrefs{id}Data;");
+        writer.AppendInvariantLine($"extern MacStudioPrefs{id}Data gMacStudioPrefs{id};");
+        writer.AppendInvariantLine($"/** Resets every setting of '{id}' to its designed default. */");
+        writer.AppendInvariantLine($"void MacStudioPrefsDefaults{id}(void);");
+        writer.AppendInvariantLine($"/** Loads '{id}' from its preferences file; returns noErr, or an error with the settings left at their defaults. */");
+        writer.AppendInvariantLine($"short MacStudioPrefsLoad{id}(void);");
+        writer.AppendInvariantLine($"/** Saves '{id}' to its preferences file; returns noErr or an error. */");
+        writer.AppendInvariantLine($"short MacStudioPrefsSave{id}(void);");
+        writer.AppendLine();
+        source.Append(writer.ToString());
     }
 
     public override void AppendSource(
@@ -149,96 +152,41 @@ public sealed partial class MacPreferencesComponentCodeGenerator : MacNonVisualC
         var id = context.Component.Id;
         var settings = ParseSettings(context.Component.Properties.GetValueOrDefault("settings"));
         var file = FileName(context);
-        source.AppendLine($"MacStudioPrefs{id}Data gMacStudioPrefs{id};");
-        source.AppendLine();
-        source.AppendLine($"void MacStudioPrefsDefaults{id}(void)");
-        source.AppendLine("{");
-        source.AppendLine($"    memset(&gMacStudioPrefs{id}, 0, sizeof(gMacStudioPrefs{id}));");
+        var writer = new CodeWriter(Environment.NewLine);
+        writer.AppendInvariantLine($"MacStudioPrefs{id}Data gMacStudioPrefs{id};");
+        writer.AppendLine();
+        writer.AppendInvariantLine($"void MacStudioPrefsDefaults{id}(void)");
+        writer.AppendLine("{");
+        writer.AppendInvariantLine($"    memset(&gMacStudioPrefs{id}, 0, sizeof(gMacStudioPrefs{id}));");
         foreach (var setting in settings)
         {
             switch (setting.Type)
             {
                 case "int":
-                    source.AppendLine($"    gMacStudioPrefs{id}.{setting.Name} = {setting.Default};");
+                    writer.AppendInvariantLine($"    gMacStudioPrefs{id}.{setting.Name} = {setting.Default};");
                     break;
                 case "bool":
-                    source.AppendLine($"    gMacStudioPrefs{id}.{setting.Name} = {(setting.Default.Equals("true", StringComparison.OrdinalIgnoreCase) ? 1 : 0)};");
+                    writer.AppendInvariantLine($"    gMacStudioPrefs{id}.{setting.Name} = {(setting.Default.Equals("true", StringComparison.OrdinalIgnoreCase) ? 1 : 0)};");
                     break;
                 default:
-                    source.AppendLine($"    strcpy(gMacStudioPrefs{id}.{setting.Name}, \"{setting.Default}\");");
+                    writer.AppendInvariantLine($"    strcpy(gMacStudioPrefs{id}.{setting.Name}, \"{setting.Default}\");");
                     break;
             }
         }
 
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine($"static OSErr MacStudioPrefsSpec{id}(FSSpec *spec, Boolean create)");
-        source.AppendLine("{");
-        source.AppendLine("    unsigned char name[32];");
-        source.AppendLine("    short volume = 0;");
-        source.AppendLine("    long directory = 0;");
-        source.AppendLine("    long response;");
-        source.AppendLine($"    const char *fileName = \"{file}\";");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine("    name[0] = (unsigned char)strlen(fileName);");
-        source.AppendLine("    memcpy(name + 1, fileName, name[0]);");
-        source.AppendLine("    if (Gestalt(gestaltFindFolderAttr, &response) == noErr && (response & 1))");
-        source.AppendLine("    {");
-        source.AppendLine("        error = FindFolder(-32768, kPreferencesFolderType, create ? true : false, &volume, &directory);");
-        source.AppendLine("        if (error != noErr)");
-        source.AppendLine("            return error;");
-        source.AppendLine("    }");
-        source.AppendLine("    error = FSMakeFSSpec(volume, directory, name, spec);");
-        source.AppendLine("    if (error == fnfErr && create)");
-        source.AppendLine("        return noErr;");
-        source.AppendLine("    return error;");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine($"short MacStudioPrefsLoad{id}(void)");
-        source.AppendLine("{");
-        source.AppendLine("    FSSpec spec;");
-        source.AppendLine("    short file;");
-        source.AppendLine("    long count;");
-        source.AppendLine($"    MacStudioPrefs{id}Data loaded;");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine($"    MacStudioPrefsDefaults{id}();");
-        source.AppendLine($"    error = MacStudioPrefsSpec{id}(&spec, false);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("        return error;");
-        source.AppendLine("    error = FSpOpenDF(&spec, fsRdPerm, &file);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("        return error;");
-        source.AppendLine("    count = sizeof(loaded);");
-        source.AppendLine("    error = FSRead(file, &count, &loaded);");
-        source.AppendLine("    FSClose(file);");
-        source.AppendLine("    if (error != noErr || count != (long)sizeof(loaded))");
-        source.AppendLine("        return error != noErr ? error : eofErr;");
-        source.AppendLine($"    gMacStudioPrefs{id} = loaded;");
-        source.AppendLine("    return noErr;");
-        source.AppendLine("}");
-        source.AppendLine();
-        source.AppendLine($"short MacStudioPrefsSave{id}(void)");
-        source.AppendLine("{");
-        source.AppendLine("    FSSpec spec;");
-        source.AppendLine("    short file;");
-        source.AppendLine("    long count = sizeof(gMacStudioPrefs" + id + ");");
-        source.AppendLine("    OSErr error;");
-        source.AppendLine($"    error = MacStudioPrefsSpec{id}(&spec, true);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("        return error;");
-        source.AppendLine("    error = FSpCreate(&spec, '????', 'pref', smSystemScript);");
-        source.AppendLine("    if (error != noErr && error != dupFNErr)");
-        source.AppendLine("        return error;");
-        source.AppendLine("    error = FSpOpenDF(&spec, fsWrPerm, &file);");
-        source.AppendLine("    if (error != noErr)");
-        source.AppendLine("        return error;");
-        source.AppendLine($"    error = FSWrite(file, &count, &gMacStudioPrefs{id});");
-        source.AppendLine("    if (error == noErr)");
-        source.AppendLine("        error = SetEOF(file, count);");
-        source.AppendLine("    FSClose(file);");
-        source.AppendLine("    return error;");
-        source.AppendLine("}");
-        source.AppendLine();
+        writer.AppendLine("}");
+        writer.AppendLine();
+        source.Append(writer.ToString());
+
+        const string resourceName = "ClassicMacIde.Mac.Runtime.mac_form_preferences.c";
+        using var stream = EmbeddedSource.Open(typeof(MacPreferencesComponentCodeGenerator).Assembly, resourceName);
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
+        source.Append(StrictTemplate.Render(resourceName, reader.ReadToEnd().ReplaceLineEndings(Environment.NewLine),
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["ID"] = id,
+                ["FILE_NAME"] = file,
+            }));
     }
 
     public override void AppendInitialization(
@@ -246,7 +194,9 @@ public sealed partial class MacPreferencesComponentCodeGenerator : MacNonVisualC
         MacNonVisualComponentCodeGenerationContext context)
     {
         var id = context.Component.Id;
-        source.AppendLine($"    (void)MacStudioPrefsLoad{id}();");
+        var writer = new CodeWriter(Environment.NewLine);
+        writer.AppendInvariantLine($"    (void)MacStudioPrefsLoad{id}();");
+        source.Append(writer.ToString());
     }
 
     [GeneratedRegex("^[A-Za-z][A-Za-z0-9_]{0,30}$")]

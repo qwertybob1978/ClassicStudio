@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Data;
 using ClassicMacIde.Core.Platforms.Source;
@@ -114,6 +114,8 @@ public sealed record EditorLayout(
 /// <summary>The kind of game a project holds, which decides the editors that make sense for it.</summary>
 public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> Editors)
 {
+    internal IReadOnlyList<string> HiddenByDefault { get; init; } = [];
+
     public static GameProfile Puzzle { get; } = new("puzzle-grid", "Grid puzzle",
         [EditorIds.Level, EditorIds.Rules, EditorIds.Sprites, EditorIds.Tiles, EditorIds.Palette, EditorIds.Data, EditorIds.Sound]);
 
@@ -212,11 +214,6 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
             }
         }
 
-        if (Source.MegaDriveSgdk.IsProject(projectDirectory, sourceFolder))
-        {
-            return new GameProfile("sgdk", "SGDK program", [EditorIds.Sprites, EditorIds.Data, EditorIds.Sound]);
-        }
-
         // Atari 8-bit, Spectrum and VIC-20 games: exactly the editors whose documents the program is built from.
         if (Source.ClassicGameAssets.CompiledEditors(projectDirectory, sourceFolder) is { } compiled)
         {
@@ -242,25 +239,35 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
         bool Has(string file) => GameWorkspace.FindData(projectDirectory, sourceFolder, file) is not null;
         if (File.Exists(Path.Combine(projectDirectory, sourceFolder, "lantern_engine.h"))) return SpaceTrader;
         if (File.Exists(Path.Combine(projectDirectory, sourceFolder, "thistle_engine.h"))) return Bomber;
-        if (Has("watershed.cmhex")) return Strategy;
+        if (Has("watershed.cmhex")) return Strategy with { HiddenByDefault = [EditorIds.Level, EditorIds.Data] };
         if (Has("touchline.cmdata")) return Sports;
         if (Has("harbor.cmdata") || Has("metro.cmdata")) return Management;
         bool Engine(string file) => File.Exists(Path.Combine(projectDirectory, sourceFolder, file));
         if (Engine(Source.RidgefallProject.EngineFile) || Engine(Source.RidgefallProject.CppEngineFile)) return Terrain3D;
-        if (Engine("mars_engine.h") || HasAsset(projectDirectory, sourceFolder, TechDocument.FileExtension)) return Rts;
-        if (Engine("bellroot_engine.h")) return PartyRpg;
+        if (Engine("mars_engine.h") || Has("mars.cmtech"))
+            return Rts with { HiddenByDefault = [EditorIds.Animation, EditorIds.Entities] };
+        if (HasAsset(projectDirectory, sourceFolder, TechDocument.FileExtension)) return Rts;
+        if (Engine("bellroot_engine.h")) return PartyRpg with { HiddenByDefault = [EditorIds.Level] };
         if (Engine("floodplain_engine.h")) return GridTactics;
         if (Engine(Source.CraterProjectAssets.EngineFile)) return Artillery;
         if (Engine(Source.FordProjectAssets.EngineFile)) return HexWargame;
         if (Engine("kiln_circuit_engine.h")) return Fighting;
         if (Engine("glass_archive_engine.h")) return Stealth;
         if (Engine("hcm_engine.h")) return MuseumMystery;
-        if (Engine("maze_engine.h")) return RealTime;
-        if (Engine("arcade_engine.h")) return Arcade;
+        // An engine that includes the route header follows the Entities patrols; an older one would ignore them.
+        if (Engine("maze_engine.h"))
+            return RealTime with
+            {
+                HiddenByDefault = File.ReadAllText(Path.Combine(projectDirectory, sourceFolder, "maze_engine.h"))
+                    .Contains(Source.MazeRouteExporter.HeaderName, StringComparison.Ordinal)
+                    ? [EditorIds.Data, EditorIds.Animation] : [EditorIds.Data, EditorIds.Animation, EditorIds.Entities],
+            };
+        // These four games take their enemies from other data and ignore the Entities document.
+        if (Engine("arcade_engine.h")) return Arcade with { HiddenByDefault = [EditorIds.Entities] };
         if (Engine("ledge_engine.h")) return Platform;
-        if (Engine("canyon_engine.h")) return Scroller;
-        if (Engine("crypt_engine.h")) return TopDown;
-        if (Engine("comet_engine.h")) return Scroller;
+        if (Engine("canyon_engine.h")) return Scroller with { HiddenByDefault = [EditorIds.Entities] };
+        if (Engine("crypt_engine.h")) return TopDown with { HiddenByDefault = [EditorIds.Entities] };
+        if (Engine("comet_engine.h")) return Scroller with { HiddenByDefault = [EditorIds.Entities] };
         if (Engine("race_engine.h")) return Racing;
         // The slot machine keeps its pay table in the Data editor: same editors as a management game, no Rules pack.
         if (Engine("reels_engine.h")) return Management;
@@ -269,9 +276,11 @@ public sealed record GameProfile(string Id, string Name, IReadOnlyList<string> E
         if (HasAsset(projectDirectory, sourceFolder, SceneDocument.FileExtension)) return Adventure;
         if (HasAsset(projectDirectory, sourceFolder, TrackDocument.FileExtension)) return Racing;
         if (HasAsset(projectDirectory, sourceFolder, CharsetDocument.FileExtension) && !HasAsset(projectDirectory, sourceFolder, RulesPack.FileExtension)) return TextGame;
-        if (HasAsset(projectDirectory, sourceFolder, RulesPack.FileExtension) && ProjectRulesKind(projectDirectory, sourceFolder) is RulesKind.Board or RulesKind.Cards) return Board;
+        if (HasAsset(projectDirectory, sourceFolder, RulesPack.FileExtension) && ProjectRulesKind(projectDirectory, sourceFolder) is RulesKind.Board or RulesKind.Cards)
+            return Engine("flip_engine.h") ? Board with { HiddenByDefault = [EditorIds.Data, EditorIds.Config] } : Board;
         if (mesh) return Vector;
-        if (generator) return Roguelike;
+        if (generator)
+            return Engine("crypt_delve_engine.h") ? Roguelike with { HiddenByDefault = [EditorIds.Level] } : Roguelike;
         return Puzzle;
     }
 
@@ -358,11 +367,7 @@ public static class EditorLayouts
         {
             // The editors whose documents these machines' games compile (ClassicGameAssets), and the text-mode form designer
             // where its library fits. The VIC-20 games are character games with data tables only.
-            string[] games = platformId == Source.ClassicComputers.Vic20Id
-                ? [EditorIds.Data, EditorIds.Tests]
-                : [EditorIds.Sprites, EditorIds.Tiles, EditorIds.Data, EditorIds.Rules, EditorIds.Hex, EditorIds.Level,
-                    EditorIds.Sound, EditorIds.Animation, EditorIds.Entities, EditorIds.Scene, EditorIds.Track,
-                    EditorIds.Config, EditorIds.Mesh, EditorIds.Generator, EditorIds.Tests];
+            var games = Source.SourceRetroPlatform.Find(platformId)?.SmallComputer?.GameEditors ?? Source.ClassicComputers.GraphicalGameEditors;
             return EditorLayout.From(hardwareId is null || Source.ClassicComputers.SupportsForms(hardwareId)
                 ? [EditorIds.Designer, .. games]
                 : games);
@@ -374,6 +379,7 @@ public static class EditorLayouts
         }
 
         var platform = PlatformEditors.For(platformId);
+        var textGameEditors = Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.TextGameEditors == true;
         var hasDesigner = false;
         try
         {
@@ -390,16 +396,16 @@ public static class EditorLayouts
             Designer: hasDesigner,
             Flow: platform.Flow,
             Sprites: platform.Sprites,
-            Tiles: platform.Tiles || platformId is "mac" or "dos-x86" or "cpm-z80",
+            Tiles: platform.Tiles || textGameEditors || Source.DesignerModules.Find(platformId)?.TilesAlways == true,
             // The ST's monochrome monitor shows black and white only: there is no colour to edit.
-            Palette: platform.Palette && !(platformId == Source.AtariSt.Id && Source.AtariSt.IsMono(hardwareId)),
+            Palette: platform.Palette && Source.SourceRetroPlatform.Find(platformId)?.AllowsPalette(hardwareId) != false,
             Data: DataEditorVisibility.IsVisible(platformId),
             Animation: AnimationEditorAvailability.IsAvailable(platformId),
             Entities: EntityEditorVisibility.IsVisible(platformId),
             Sound: SoundEditorAvailability.IsVisible(platformId),
             Hex: HexEditorPlatforms.IsVisible(platformId),
             Rules: DataEditorVisibility.IsVisible(platformId),
-            Scene: platform.Sprites || platformId == "cpm-z80",
+            Scene: platform.Sprites || textGameEditors,
             Track: platform.Sprites,
             Charset: CharsetPlatforms.Supports(platformId),
             Tests: true,
@@ -407,25 +413,34 @@ public static class EditorLayouts
             Generator: EditorAssetExport.IsSupported(platformId),
             Config: EditorAssetExport.IsSupported(platformId),
             Level: EditorAssetExport.IsSupported(platformId),
-            Tech: platformId is not "cpm-z80" && EditorAssetExport.IsSupported(platformId),
-            Unit: platform.Sprites && platformId is not "cpm-z80",
-            Terrain: platformId == "dos-x86",
+            Tech: !textGameEditors && EditorAssetExport.IsSupported(platformId),
+            Unit: platform.Sprites && !textGameEditors,
+            Terrain: Source.DesignerModules.Find(platformId)?.TerrainEditor == true,
             // The VIC-II raster split: the C64, the C64 Ultimate and the C128 (not its 80 column VDC display).
-            Split: PlatformFamily.Base(platformId) == "c64" && hardwareId != Source.Petwin.C128Native.Vdc80,
-            Manual: PlatformFamily.Base(platformId) == "c64");
+            Split: Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.HasRasterSplit(hardwareId) == true,
+            Manual: Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.HasManualPages == true);
     }
 
     /// <summary>What a project of this kind shows before the user customises it.</summary>
-    public static EditorLayout Defaults(string platformId, ProjectKind kind, GameProfile? game, string? hardwareId = null)
+    public static EditorLayout Defaults(string platformId, ProjectKind kind, GameProfile? game, string? hardwareId = null) =>
+        Defaults(platformId, kind, game, hardwareId, game?.HiddenByDefault ?? []);
+
+    /// <summary>The game layout used to create the template's asset folders and placeholder files.</summary>
+    internal static EditorLayout ScaffoldDefaults(string platformId, GameProfile? game) =>
+        Defaults(platformId, ProjectKind.Game, game, hardwareId: null, hiddenEditors: []);
+
+    private static EditorLayout Defaults(string platformId, ProjectKind kind, GameProfile? game, string? hardwareId,
+        IReadOnlyList<string> hiddenEditors)
     {
         var capable = Capabilities(platformId, hardwareId);
+        var designer = Source.DesignerModules.Find(platformId);
         IEnumerable<string> wanted = kind switch
         {
             ProjectKind.Application => [EditorIds.Designer, EditorIds.Flow],
             // No DOS game reads a character set, so the Charset editor is not offered to one by default.
-            ProjectKind.Game => [.. (game ?? GameProfile.Puzzle).Editors.Where(id => platformId != "dos-x86" || id != EditorIds.Charset || game == GameProfile.Terrain3D), EditorIds.Tests],
+            ProjectKind.Game => [.. (game ?? GameProfile.Puzzle).Editors.Where(id => designer?.CharsetForTerrainOnly != true || id != EditorIds.Charset || game == GameProfile.Terrain3D), EditorIds.Tests],
             // The DOS tracker's Hercules screen draws with the project's own font.
-            ProjectKind.Sound => platformId == "dos-x86" ? [EditorIds.Sound, EditorIds.Charset] : [EditorIds.Sound],
+            ProjectKind.Sound => designer?.SoundUsesCharset == true ? [EditorIds.Sound, EditorIds.Charset] : [EditorIds.Sound],
             _ => [],
         };
         if (Source.RetroMachines.Find(platformId) is { } machine)
@@ -442,7 +457,7 @@ public static class EditorLayouts
             }
         }
 
-        return EditorLayout.From(wanted.Where(capable.Has));
+        return EditorLayout.From(wanted.Where(id => capable.Has(id) && !hiddenEditors.Contains(id)));
     }
 
     /// <summary>The defaults adjusted by the project's preferences, never beyond what the platform can do.</summary>
@@ -466,7 +481,7 @@ public static class EditorLayouts
 
         var defaults = Defaults(platformId, kind, game, hardwareId);
         var ids = EditorIds.All.Where(id => capable.Has(id) &&
-            (AppliesToKind(id, kind) || (kind == ProjectKind.Sound && id == EditorIds.Charset && platformId == "dos-x86")) &&
+            (AppliesToKind(id, kind) || (kind == ProjectKind.Sound && id == EditorIds.Charset && Source.DesignerModules.Find(platformId)?.SoundUsesCharset == true)) &&
             (defaults.Has(id) || (projectEditors?.Contains(id) ?? false) || prefs.Show.Contains(id)) && !prefs.Hide.Contains(id));
         return EditorLayout.From(ids);
     }
@@ -507,19 +522,20 @@ public static class EditorLayouts
             return ProjectKind.Game;
         }
 
+        var module = Source.SourceRetroPlatform.Find(platformId);
         var source = Path.Combine(projectDirectory, GameWorkspace.ResolveSourceFolder(projectDirectory, sourceFolder));
         bool Has(string file) => File.Exists(Path.Combine(source, file));
-        if (platformId is null or "c64" or "c64u" && Has(ClassicMacIde.Core.Sound.SidTrackerProject.PlayerFile))
+        if ((platformId is null || ClassicMacIde.Core.Sound.SidTrackerProject.Supports(platformId)) && Has(ClassicMacIde.Core.Sound.SidTrackerProject.PlayerFile))
         {
             return ProjectKind.Sound;
         }
 
-        if (platformId is null or "amiga" && Has(ClassicMacIde.Core.Sound.ModTrackerProject.PlayerFile))
+        if ((platformId is null || ModTrackerProject.Supports(platformId)) && Has(ClassicMacIde.Core.Sound.ModTrackerProject.PlayerFile))
         {
             return ProjectKind.Sound;
         }
 
-        if (platformId is null or "dos-x86" && Has(ClassicMacIde.Core.Sound.DosTrackerProject.PlayerFile))
+        if ((platformId is null || ClassicMacIde.Core.Sound.DosTrackerProject.Supports(platformId)) && Has(ClassicMacIde.Core.Sound.DosTrackerProject.PlayerFile))
         {
             return ProjectKind.Sound;
         }
@@ -532,7 +548,8 @@ public static class EditorLayouts
 
         var standalone = Has("ss_config.h") || Has(MacProjectSourceWriter.SpreadsheetBackend) || Has("ss_dos.c") ||
             Has(MacProjectSourceWriter.WordProcessorBackend) || Has("wp_dos_text.c");
-        var plainSource = (platformId is "amiga" or "c64" or "c64u" or "apple2" or "cpm-z80" or "atari-st" or "msx" or "nes" or "sms" or "gamegear" or "lynx" or "megadrive" || Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId) || Source.AcornComputers.Includes(platformId)) &&
+        var plainSource = (module?.UsesPortableGameTemplates == true || module?.HasPlainSourceProjects == true ||
+            Source.ClassicComputers.Includes(platformId) || Source.RetroMachines.Includes(platformId)) &&
             (Has("main.c") || Has("main.cpp")) && !Has("form.c") && !Has("petwin_form.c") && !Has("gfxwin_form.c");
         return standalone || plainSource ? ProjectKind.SourceApplication : ProjectKind.Application;
     }

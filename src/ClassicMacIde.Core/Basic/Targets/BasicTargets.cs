@@ -1,6 +1,5 @@
-using ClassicMacIde.Core.Platforms;
+﻿using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Source;
-using ClassicMacIde.Core.Platforms.Source.Petwin;
 
 namespace ClassicMacIde.Core.Basic;
 
@@ -24,7 +23,8 @@ public sealed record BasicTargetProfile(
         BasicTargets.CapabilityNames.Contains(capability) ? Capabilities.Contains(capability) : null;
 
     /// <summary>An 8-bit machine, where the libraries keep smaller tables.</summary>
-    public bool SmallMemory => Backend is not ("dos" or "amiga" or "stdio" or "st" or "riscos" or "mac");
+    public bool SmallMemory => Backend is not ("dos" or "stdio" or "st" or "riscos" or "mac") &&
+        SourceRetroPlatform.Find(PlatformId)?.BasicTarget?.GraphicalWindowSurface is null;
 
     /// <summary>Whether this is the named platform; null for a name RetroBASIC does not know.</summary>
     public bool? IsPlatform(string name) =>
@@ -52,42 +52,26 @@ public static class BasicTargets
 
     private sealed record Platform(string Backend, string[] Names, string[] Capabilities);
 
-    private static readonly Dictionary<string, Platform> Supported = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, Platform> Supported = IncludeModules<Platform>(new(StringComparer.Ordinal)
     {
-        ["dos-x86"] = new("dos", ["dos-x86", "dos"], [Color, Sound, Timer, Files]),
-        ["amiga"] = new("amiga", ["amiga"], [Sound, Timer, Files]),
-        ["c64"] = new("cbm", ["c64"], [Color, Sound, Timer, Files]),
-        ["c64u"] = new("cbm", ["c64u", "c64"], [Color, Sound, Timer, Files]),
-        ["apple2"] = new("apple", ["apple2", "apple"], [Sound, Files]),
-        ["cpm-z80"] = new("cpm", ["cpm-z80", "cpm"], [Sound, Files]),
-        ["atari8"] = new("atari", ["atari8", "atari"], [Sound, Timer, Files]),
-        ["zx-spectrum"] = new("spectrum", ["zx-spectrum", "spectrum"], [Color, Sound, Timer]),
-        ["vic20"] = new("cbm", ["vic20", "vic"], [Color, Timer, Files]),
-        ["msx"] = new("msx", ["msx"], [Sound, Timer]),
-        ["pet"] = new("cbm", ["pet"], [Timer, Files]),
-        ["plus4"] = new("cbm", ["plus4"], [Color, Timer, Files]),
-        ["oric"] = new("atmos", ["oric"], [Timer]),
-        ["bbc"] = new("bbc", ["bbc"], [Sound]),
-        ["cpc"] = new("cpc", ["cpc"], [Sound, Timer]),
-        ["osborne1"] = new("osborne", ["osborne1", "osborne", "cpm"], [Sound, Files]),
-        ["atari-st"] = new("st", ["atari-st"], [Timer, Files]),
-        ["archimedes"] = new("riscos", ["archimedes", "riscos"], [Timer]),
-        ["riscpc"] = new("riscos", ["riscpc", "riscos"], [Timer]),
-    };
+    }, target => new(target.Backend, target.Names, target.Capabilities));
 
     private static readonly Dictionary<string, string> UnsupportedPlatforms = new(StringComparer.Ordinal)
     {
-        ["mac"] = "RetroBASIC has no Macintosh console yet.",
-        ["dos-desktop"] = "RetroBASIC programs are not yet programs of the DOS desktop; build them for MS-DOS.",
-        ["amiga-desktop"] = "RetroBASIC programs are not yet programs of Amiga Panels; build them for the Amiga.",
-        ["trs80"] = "RetroBASIC has no TRS-80 console yet.",
-        ["nes"] = "RetroBASIC has no NES console yet, and the NES has no keyboard.",
-        ["sorcerer"] = "RetroBASIC has no Exidy Sorcerer console yet.",
-        ["sms"] = "RetroBASIC has no Master System console yet, and the Master System has no keyboard.",
-        ["gamegear"] = "RetroBASIC has no Game Gear console yet, and the Game Gear has no keyboard.",
-        ["megadrive"] = "RetroBASIC has no Mega Drive console yet, and the Mega Drive has no keyboard.",
-        ["lynx"] = "RetroBASIC has no Atari Lynx console yet, and the Lynx has no keyboard.",
     };
+
+    // Adds the targets that modules declare, each before the one it names, so the order of the lists stays.
+    private static Dictionary<string, T> IncludeModules<T>(Dictionary<string, T> entries, Func<BasicTargetSupport, T> create) =>
+        SourceRetroPlatform.IncludeModuleEntries<KeyValuePair<string, T>>(
+            [.. entries],
+            SourceRetroPlatform.RegisteredEntries(platform => platform.BasicTarget is { } target
+                ? ((KeyValuePair<string, T> Value, string? Before)?)(new(platform.Id, create(target)), target.Before)
+                : null)
+                // After the source modules, which may be the ones a designer platform is listed before.
+                .Concat(DesignerModules.Entries(module => module.BasicTarget is { } target
+                    ? ((KeyValuePair<string, T> Value, string? Before)?)(new(module.Id, create(target)), target.Before)
+                    : null)),
+            entry => entry.Key).ToDictionary(StringComparer.Ordinal);
 
     public static IReadOnlySet<string> KnownPlatformNames { get; } = new HashSet<string>(
         Supported.Values.SelectMany(platform => platform.Names)
@@ -101,7 +85,8 @@ public static class BasicTargets
     /// joins when it has a BASIC target, its LVGL runtime offers <c>lvgl_host.h</c> and its build takes the stage's sources.
     /// </summary>
     public static IReadOnlySet<string> GraphicalWindowPlatforms { get; } =
-        new HashSet<string>(StringComparer.Ordinal) { "amiga" };
+        new HashSet<string>(SourceRetroPlatform.Registered.Where(platform => platform.BasicTarget?.GraphicalWindowSurface is not null)
+            .Select(platform => platform.Id), StringComparer.Ordinal);
 
     public static bool Supports(string platformId) => Supported.ContainsKey(platformId);
 
@@ -110,13 +95,11 @@ public static class BasicTargets
     {
         if (!Supported.ContainsKey(platformId))
         {
-            return SourceRetroPlatform.Find(platformId)?.BasicUnsupportedReason ??
+            return RetroPlatformCatalog.FindBuiltIn(platformId)?.BasicUnsupportedReason ??
                 UnsupportedPlatforms.GetValueOrDefault(platformId, $"RetroBASIC does not know the platform '{platformId}'.");
         }
 
-        return profileId is ClassicComputers.Vic20Unexpanded or ClassicComputers.Vic20Ram3K
-            ? "RetroBASIC needs a VIC-20 with at least 8 KB of extra memory: choose an 8 KB or 32 KB profile."
-            : null;
+        return SourceRetroPlatform.Find(platformId)?.BasicTarget?.Unsupported?.Invoke(profileId);
     }
 
     /// <summary>The target of a supported platform and profile; see <see cref="Unsupported"/>.</summary>
@@ -126,10 +109,9 @@ public static class BasicTargets
         var platform = Supported[platformId];
         var names = platform.Names;
         var name = Names.GetValueOrDefault(platformId, platformId);
-        if (platformId == "c64" && C128Native.IsNative(profileId))
+        if (SourceRetroPlatform.Find(platformId)?.BasicTarget?.Variant?.Invoke(profileId) is { } variant)
         {
-            names = ["c128"];
-            name = "Commodore 128";
+            (names, name) = variant;
         }
 
         var capabilities = platform.Capabilities.Append(Windows);
@@ -146,31 +128,11 @@ public static class BasicTargets
     /// and the C128 in its 40 column profile.
     /// </summary>
     public static bool HasGraphics(string platformId, string profileId) =>
-        platformId is "c64" or "c64u" &&
-        (SplitScreenProject.Offers(profileId) || profileId.StartsWith("c64-vic", StringComparison.Ordinal));
+        SourceRetroPlatform.Find(platformId)?.BasicTarget?.HasGraphics?.Invoke(profileId) == true;
 
-    private static readonly Dictionary<string, string> Names = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> Names = IncludeModules<string>(new(StringComparer.Ordinal)
     {
-        ["dos-x86"] = "MS-DOS",
-        ["amiga"] = "Amiga",
-        ["c64"] = "Commodore 64",
-        ["c64u"] = "Commodore 64 Ultimate",
-        ["apple2"] = "Apple II",
-        ["cpm-z80"] = "CP/M",
-        ["atari8"] = "Atari 8-bit",
-        ["zx-spectrum"] = "ZX Spectrum",
-        ["vic20"] = "VIC-20",
-        ["msx"] = "MSX",
-        ["pet"] = "Commodore PET",
-        ["plus4"] = "Plus/4 and C16",
-        ["atari-st"] = "Atari ST",
-        ["archimedes"] = "Archimedes",
-        ["riscpc"] = "Risc PC",
-        ["oric"] = "Oric",
-        ["bbc"] = "BBC Micro",
-        ["cpc"] = "Amstrad CPC",
-        ["osborne1"] = "Osborne 1",
-    };
+    }, target => target.DisplayName);
 
     public static string PlatformsWith(string capability) =>
         string.Join(", ", Supported.Where(pair => pair.Value.Capabilities.Contains(capability)).Select(pair => Names[pair.Key]));

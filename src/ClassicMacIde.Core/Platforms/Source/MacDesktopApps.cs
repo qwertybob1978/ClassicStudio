@@ -3,6 +3,8 @@ using System.Text;
 using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
 
+using ClassicMacIde.Core.Generation;
+
 namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>
@@ -75,17 +77,10 @@ public static class MacDesktopApps
         string content;
         if (backend == RetroLinkBackend)
         {
-            content = $$"""
-                cmake_minimum_required(VERSION 3.13)
-                project({{appName}} C)
-                add_application({{appName}} rl_mac.c retrolink.c rl_mac.r)
-                target_include_directories({{appName}} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-                set_target_properties({{appName}} PROPERTIES
-                    COMPILE_OPTIONS -ffunction-sections
-                    LINK_FLAGS "-Wl,-gc-sections -Wl,--mac-single"
-                )
-
-                """;
+            content = SourceTemplate.Render("mac_retrolink.cmake", new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["APP_NAME"] = appName,
+            });
         }
         else
         {
@@ -97,20 +92,10 @@ public static class MacDesktopApps
                 written.Add(SongsResourceFile);
             }
 
-            content = $$"""
-                cmake_minimum_required(VERSION 3.13)
-                project({{appName}} C)
-                add_application({{appName}} md_main.c mac_music.c mac_songio.c md_art.c md_sequencer.c md_songfile.c song_data.c
-                    tunedeck.r songs.r)
-                target_include_directories({{appName}} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-                target_compile_options({{appName}} PRIVATE -O2 -ffunction-sections -include mac_compat.h)
-                # The DOS tracker's song loader reads the songs from the application's resources.
-                set_source_files_properties(md_songfile.c PROPERTIES COMPILE_FLAGS "-include mac_songio.h")
-                set_target_properties({{appName}} PROPERTIES
-                    LINK_FLAGS "-Wl,-gc-sections -Wl,--mac-single"
-                )
-
-                """;
+            content = SourceTemplate.Render("mac_tunedeck.cmake", new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["APP_NAME"] = appName,
+            });
         }
 
         if (MacProjectSourceWriter.WriteIfChanged(Path.Combine(sourceDirectory, "CMakeLists.txt"), content))

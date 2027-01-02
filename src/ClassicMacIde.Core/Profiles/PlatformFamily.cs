@@ -7,6 +7,9 @@ namespace ClassicMacIde.Core.Profiles;
 /// </summary>
 public static class PlatformFamily
 {
+    /// <summary>The platform id of the Commodore 64, the base of its family.</summary>
+    public const string C64Id = "c64";
+
     /// <summary>The platform id of the Commodore 64 Ultimate.</summary>
     public const string UltimateId = "c64u";
 
@@ -21,11 +24,11 @@ public static class PlatformFamily
     /// <summary>The platform whose editors, palette, sound chip and game backend a platform uses (<c>c64u</c> uses <c>c64</c>).</summary>
     public static string Base(string platformId) => platformId switch
     {
-        UltimateId => "c64",
+        UltimateId => C64Id,
         RiscPcId => ArchimedesId,
         _ => platformId,
     };
 
-    /// <summary>True for the Commodore 64 Ultimate.</summary>
-    public static bool IsUltimate(string? platformId) => platformId == UltimateId;
+    /// <summary>True for the Commodore 64 and the Commodore 64 Ultimate.</summary>
+    public static bool IsCommodore64(string platformId) => Base(platformId) == C64Id;
 }

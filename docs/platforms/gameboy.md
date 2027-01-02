@@ -32,6 +32,7 @@ SameBoy's default keys: arrows for the control pad, `X` for A, `Z` for B, `Enter
 | Sprites | `assets/sprites/<game>.cmsprites`: all pictures of a game. Sprites named `obj_...` become hardware sprites; the others are background tiles |
 | Tiles | The same pictures as tile data, with an export to GBDK C |
 | Level | Cellar Chase's maze |
+| Entities | Cellar Chase's ghost patrol paths, chase settings and autorouting |
 | Data | Depot Shift's levels, Ember Ledges' tuning, Lucky Reels' tables |
 | Rules | Flip Fields and Twenty-One Table |
 | Sound | Effects and music for the Game Boy sound unit |

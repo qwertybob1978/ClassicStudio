@@ -21,7 +21,11 @@ public partial class MainWindow
     private void InitializeDock()
     {
         WorkspaceTabs.Attach(DockHost);
-        InitializeReview();
+        // The review shares the Designer's place; made before the dock takes the tab's content.
+        var designerSurface = (UIElement)DesignerTab.Content;
+        DesignerTab.Content = null;
+        DesignerTab.Content = _review = new ReviewView(designerSurface);
+        Closed += (_, _) => _review.Dispose();
         foreach (var tab in new[] { DesignerTab, CodeTab, FlowTab })
         {
             DockStaging.Children.Remove(tab);
@@ -45,7 +49,7 @@ public partial class MainWindow
         WorkspaceTabs.SelectionChanged += (_, _) =>
         {
             EnforceToolRules(force: false);
-            if (WorkspaceTabs.SelectedId == EditorIds.Level) RefreshLevelEntities();
+            if (WorkspaceTabs.SelectedId == EditorIds.Level) _levelPane?.RefreshEntities();
             RefreshWorkspaceDirty();
         };
         ThemeManager.ThemeChanged += (_, _) => ApplyDockTheme();
@@ -116,7 +120,7 @@ public partial class MainWindow
         var front = WorkspaceTabs.SelectedId;
         WorkspaceTabs.ApplyRelevance(front == EditorIds.Designer && !_editorLayout.Designer ? "review" : front, force);
         _dockDesigner = _editorLayout.Designer;
-        ApplyMusicDesignerState(force: true);
+        _soundPane?.ApplyMusicDesignerState(force: true);
     }
 
     /// <summary>Writes the layout beside the project's editor preferences when the user changed it.</summary>
@@ -150,6 +154,24 @@ public partial class MainWindow
         BuildOutputMenuItem.IsChecked = WorkspaceTabs.IsShown(DockIds.Output);
         RefreshMusicPaneMenu();
     }
+
+    private void RefreshMusicPaneMenu()
+    {
+        var enabled = _soundPane?.Tab is { Visibility: Visibility.Visible };
+        MusicInspectorPaneMenuItem.IsChecked = WorkspaceTabs.IsShown(DockIds.MusicInspector);
+        InstrumentsPaneMenuItem.IsChecked = WorkspaceTabs.IsShown(DockIds.Instruments);
+        MixerPaneMenuItem.IsChecked = WorkspaceTabs.IsShown(DockIds.Mixer);
+        MusicInspectorPaneMenuItem.IsEnabled = InstrumentsPaneMenuItem.IsEnabled = MixerPaneMenuItem.IsEnabled = enabled;
+    }
+
+    private void MusicInspectorPaneMenuItem_Click(object sender, RoutedEventArgs e) =>
+        WorkspaceTabs.SetToolVisible(DockIds.MusicInspector, MusicInspectorPaneMenuItem.IsChecked, byUser: true);
+
+    private void InstrumentsPaneMenuItem_Click(object sender, RoutedEventArgs e) =>
+        WorkspaceTabs.SetToolVisible(DockIds.Instruments, InstrumentsPaneMenuItem.IsChecked, byUser: true);
+
+    private void MixerPaneMenuItem_Click(object sender, RoutedEventArgs e) =>
+        WorkspaceTabs.SetToolVisible(DockIds.Mixer, MixerPaneMenuItem.IsChecked, byUser: true);
 
     private void RestoreDefaultLayout_Click(object sender, RoutedEventArgs e) => ResetDockLayout();
 

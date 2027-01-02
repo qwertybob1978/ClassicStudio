@@ -1,5 +1,7 @@
+using System.Text;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Platforms.Source.Petwin;
 using ClassicMacIde.Core.Profiles;
 
@@ -18,12 +20,12 @@ public static class GfxWinForm
     public static bool IsGfxWinProject(StudioProject project)
     {
         ArgumentNullException.ThrowIfNull(project);
-        return PlatformFamily.Base(project.PlatformId) == "c64" && project.FormTypeName == FormTypeName;
+        return PlatformFamily.IsCommodore64(project.PlatformId) && project.FormTypeName == FormTypeName;
     }
 
     /// <summary>True when the project file text describes a gfxwin form (used to choose the widget registry before loading).</summary>
     public static bool IsGfxWinProjectJson(string json) =>
-        PlatformFamily.Base(StudioProjectSerializer.PeekPlatformId(json) ?? "") == "c64" &&
+        PlatformFamily.IsCommodore64(StudioProjectSerializer.PeekPlatformId(json) ?? "") &&
         json.Contains($"\"{FormTypeName}\"", StringComparison.Ordinal);
 
     /// <summary>The controls of the sample form: menu bar, status line, desktop icons and a Settings window using every common widget.</summary>
@@ -67,68 +69,30 @@ public static class GfxWinForm
         ];
     }
 
-    public const string SampleUserEvents = """
-        #include "gfxwin_form.h"
-        #include "user_events.h"
+    public static string SampleUserEvents => ReadSample("gfxwin_sample_events.c");
 
-        /* Your code for the form. The designer binds widget events to the handlers below. */
+    public static string MainSource => CreateMainSource("{0}");
 
-        void user_app_init(void)
-        {
-        }
+    internal static string CreateMainSource(string projectName)
+    {
+        const string name = "gfxwin_main.c";
+        return StrictTemplate.Render(name, ReadSample(name),
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["PROJECT"] = projectName });
+    }
 
-        void user_app_poll(void)
-        {
-        }
+    private const string SampleLineEnding = """
 
-        void user_app_shutdown(void)
-        {
-        }
 
-        void OnMenuSelect(void)
-        {
-            if (gw_menu_index == 0 && gw_item_index == 2) {
-                gw_quit();
-            } else if (gw_menu_index == 1) {
-                gw_msgbox("About", "gfxwin graphical form\nbuilt in the designer");
-            }
-        }
-
-        void OnDiskClick(void)
-        {
-            gw_msgbox("Disk", "The disk icon was opened.");
-        }
-
-        void OnVolumeChange(void)
-        {
-            /* The progress bar follows the slider (0..15 -> 0..100). */
-            gw_set_value(&gwf_Load, gw_get_value(&gwf_Volume) * 100 / 15);
-        }
-
-        void OnOkClick(void)
-        {
-            gw_msgbox("Settings", "Settings saved.");
-        }
-
-        void OnQuitClick(void)
-        {
-            if (gw_confirm("Quit", "Leave the form?")) {
-                gw_quit();
-            }
-        }
         """;
 
-    public const string MainSource = """
-        /* {0} - a gfxwin pixel-graphics form. The form is drawn by the designer (gfxwin_form.c);
-           put your code in user_events.c. */
-        #include "gfxwin_form.h"
-
-        int main(void)
-        {
-            gfxwin_form_run();
-            return 0;
-        }
-        """;
+    private static string ReadSample(string name)
+    {
+        var resource = "ClassicMacIde.Platforms.Source.Gfxwin.Templates." + name;
+        using var stream = EmbeddedSource.Open(typeof(GfxWinForm).Assembly, resource);
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
+        var text = reader.ReadToEnd();
+        return text[..^1].ReplaceLineEndings(SampleLineEnding);
+    }
 }
 
 /// <summary>gfxwin form support: generated sources for C64 / C128 projects whose form type is <see cref="GfxWinForm.FormTypeName"/>.</summary>

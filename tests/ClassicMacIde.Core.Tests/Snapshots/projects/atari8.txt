@@ -5,7 +5,7 @@ bellroot-caravan 49fc129a21058793 atari-800,atari-800xl
 bellroot-caravan+gfx 209c8c18609fc174 atari-800,atari-800xl
 c-console 4e63a2c02dba63d3 atari-800,atari-800xl
 canyon-strike+gfx 9f660aab2d716be4 atari-800,atari-800xl
-cellar-chase+gfx 4d0ffbf08584e40e atari-800,atari-800xl
+cellar-chase+gfx 4ae31b00a0585ccb atari-800,atari-800xl
 comet-courier+gfx 77adb6f705cf11fd atari-800,atari-800xl
 crypt-delve 3cc93c4519aceb5d atari-800,atari-800xl
 crypt-delve+gfx 509d6d708fab5ad0 atari-800,atari-800xl

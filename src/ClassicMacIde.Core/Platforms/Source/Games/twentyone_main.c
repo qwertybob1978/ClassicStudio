@@ -13,12 +13,14 @@
 
 #if RETRO_GRAPHICS
 #include "twentyone_gfx.h"
+/* CMS_VARIANT TOTAL_ROW_DEALER */
 #define TOTAL_ROW_DEALER 3
 #define DEALER_ROW 5
 #define TOTAL_ROW_YOU 9
 #define YOU_ROW 11
 #define MSG_ROW 15
 #define HELP_ROW 20
+/* CMS_END_VARIANT */
 #else
 #define TOTAL_ROW_DEALER 3
 #define DEALER_ROW 4
@@ -42,10 +44,12 @@ static const char *result_text(void)
     switch (round_result) {
     case BJ_WIN: return "YOU WIN THE HAND";
     case BJ_LOSE: return "THE DEALER WINS";
+/* CMS_VARIANT GAME_CODE */
     case BJ_PUSH: return "PUSH: YOUR BET IS RETURNED";
     case BJ_NATURAL: return "TWENTY-ONE! YOU WIN BIG";
     case BJ_BUST: return "BUST OVER 21: YOU LOSE";
     case BJ_DEALER_BUST: return "DEALER BUSTS: YOU WIN";
+/* CMS_END_VARIANT */
     default: return "YOUR MOVE";
     }
 }
@@ -65,8 +69,10 @@ static void draw_hand(unsigned char who, unsigned char row)
     if (memcmp(now, drawn_hand[who], (size_t)hand_size[who] + 1) == 0) return;
     memcpy(drawn_hand[who], now, (size_t)hand_size[who] + 1);
     retro_gfx_fill(0, (short)(row * 8 - 4), 256, 24, RETRO_BLACK);
+/* CMS_VARIANT DRAW_HAND */
     for (i = 0; i < hand_size[who] && i < 7; ++i)
         draw_card((unsigned char)(1 + 4 * i), row, hand[who][i], (unsigned char)(who == 1 && i == 1 && phase == BJ_PLAY));
+/* CMS_END_VARIANT */
 }
 #else
 static void draw_hand(unsigned char who, unsigned char row)
@@ -88,6 +94,7 @@ static void draw_menu(void)
     char text[40];
     ui_clear();
     ui_line(0, 0, UI_YELLOW, "TWENTY-ONE TABLE");
+/* CMS_VARIANT DRAW_MENU */
     ui_line(0, 2, UI_WHITE, "BEAT THE DEALER TO 21 WITHOUT");
     ui_line(0, 3, UI_WHITE, "GOING OVER. ACES COUNT 1 OR 11,");
     ui_line(0, 4, UI_WHITE, "FACES 10. DEALER STANDS ON 17.");
@@ -98,13 +105,16 @@ static void draw_menu(void)
     ui_line(0, 12, UI_GREY, "THE WAIT BEFORE YOUR FIRST KEY");
     ui_line(0, 13, UI_GREY, "SEEDS THE SHUFFLE.");
     ui_line(0, 15, UI_GREY, "Q QUIT");
+/* CMS_END_VARIANT */
     ui_present();
 }
 
 static void draw(void)
 {
     char text[48];
+/* CMS_VARIANT DRAW */
     sprintf(text, "CHIPS %ld  BET %ld  GOAL %ld", chips, bet, (long)TWENTYONE_RULE_TARGET_CHIPS);
+/* CMS_END_VARIANT */
     ui_line(0, 0, UI_YELLOW, "TWENTY-ONE TABLE");
     ui_line(0, 1, UI_WHITE, text);
     if (hand_size[1] == 0) strcpy(text, "DEALER");
@@ -116,10 +126,13 @@ static void draw(void)
     else sprintf(text, "YOU %u%s", (unsigned)bj_total(0), bj_soft(0) && bj_total(0) < 21 ? " SOFT" : "");
     ui_line(0, TOTAL_ROW_YOU, UI_CYAN, text);
     draw_hand(0, YOU_ROW);
+/* CMS_VARIANT DRAW_2 */
     if (phase == BJ_BET) ui_line(0, MSG_ROW, UI_YELLOW, "PLACE YOUR BET");
     else if (phase == BJ_SESSION_OVER) ui_line(0, MSG_ROW, UI_YELLOW, session_end == BJ_END_WIN ? "YOU REACHED THE GOAL! YOU WIN" : "YOU CANNOT COVER A BET. GAME OVER");
+/* CMS_END_VARIANT */
     else ui_line(0, MSG_ROW, UI_YELLOW, result_text());
     if (phase == BJ_BET) {
+/* CMS_VARIANT DRAW_3 */
         ui_line(0, HELP_ROW, UI_GREY, "A/D LOWER/RAISE BET  SPACE DEAL");
         ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "Q QUIT");
     } else if (phase == BJ_PLAY) {
@@ -127,6 +140,7 @@ static void draw(void)
         ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "Q QUIT");
     } else {
         ui_line(0, HELP_ROW, UI_GREY, phase == BJ_SESSION_OVER ? "R NEW GAME  Q QUIT" : "SPACE NEXT HAND  Q QUIT");
+/* CMS_END_VARIANT */
         ui_line(0, (unsigned char)(HELP_ROW + 1), UI_GREY, "");
     }
     ui_present();

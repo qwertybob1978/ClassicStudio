@@ -32,7 +32,7 @@ public static class RidgefallProject
     public static bool IsIn(string sourceDirectory) =>
         File.Exists(Path.Combine(sourceDirectory, EngineFile)) || File.Exists(Path.Combine(sourceDirectory, CppEngineFile));
 
-    public static bool Supports(string platformId, string? profileId) => platformId == "dos-x86" && profileId == "dos-80386-vga";
+    public static bool Supports(string platformId, string? profileId) => platformId == Dos.DosRetroPlatform.PlatformId && profileId == "dos-80386-vga";
 
     /// <summary>The files the program needs beside it on a disk: the exported maps.</summary>
     public static Dictionary<string, byte[]> DataFiles(string programPath)

@@ -1,6 +1,8 @@
 using System.Reflection;
+using System.Text;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Source.Petwin;
@@ -66,12 +68,7 @@ public sealed class PetwinFormSupport : ISourceFormSupport
         var narrow = width < 30;
         var left = (columns - width) / 2;
         const int Top = 3;
-        var menuKey = profile.PlatformId switch
-        {
-            ClassicComputers.Atari8Id => "ESC",
-            ClassicComputers.SpectrumId => "BREAK",
-            _ => "F1",
-        };
+        var menuKey = SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.MenuKey ?? "F1";
 
         DesignerControl At(string id, string type, int x, int y, int w, int h, string? text = null) =>
             registry.CreateControl(id, type, PetwinGeometry.ToPixels(x), PetwinGeometry.ToPixels(y), text)
@@ -103,49 +100,31 @@ public sealed class PetwinFormSupport : ISourceFormSupport
     }
 
     public IReadOnlyDictionary<string, string> CreateTemplateFiles(string templateId) =>
-        templateId == FormTemplateId
-            ? new Dictionary<string, string> { ["user_events.c"] = SampleUserEvents }
-            : new Dictionary<string, string>();
+        CreateTemplateFiles(templateId, "F1 menu, cursors, RETURN", "petwin text-mode form\\nbuilt in the designer");
 
-    private const string SampleUserEvents = """
-        #include "petwin_form.h"
-        #include "user_events.h"
-
-        /* Your code for the form. The designer binds widget events to the handlers below. */
-
-        void user_app_init(void)
+    internal static IReadOnlyDictionary<string, string> CreateTemplateFiles(string templateId, string status, string about)
+    {
+        if (templateId != FormTemplateId)
         {
-            pw_set_text(&pwf_Status, "F1 menu, cursors, RETURN");
+            return new Dictionary<string, string>();
         }
 
-        void user_app_poll(void)
-        {
-        }
+        const string name = "ClassicMacIde.Platforms.Source.Petwin.Templates.petwin_sample_events.c";
+        using var stream = EmbeddedSource.Open(typeof(PetwinFormSupport).Assembly, name);
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
+        var text = reader.ReadToEnd();
+        var body = StrictTemplate.Render(name, text[..^1].ReplaceLineEndings(SampleLineEnding),
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["STATUS"] = status,
+                ["ABOUT"] = about,
+            });
+        return new Dictionary<string, string> { ["user_events.c"] = body };
+    }
 
-        void user_app_shutdown(void)
-        {
-        }
+    private const string SampleLineEnding = """
 
-        void OnMenuSelect(void)
-        {
-            if (pw_menu_index == 0 && pw_item_index == 2) {
-                pw_quit();
-            } else if (pw_menu_index == 1) {
-                pw_msgbox("About", "petwin text-mode form\nbuilt in the designer");
-            }
-        }
 
-        void OnOkClick(void)
-        {
-            pw_msgbox("Settings", "Settings saved.");
-        }
-
-        void OnQuitClick(void)
-        {
-            if (pw_confirm("Quit", "Leave the form?")) {
-                pw_quit();
-            }
-        }
         """;
 
     public bool AppliesTo(StudioProject project, string directory) =>
@@ -161,9 +140,8 @@ public sealed class PetwinFormSupport : ISourceFormSupport
         var generated = PetwinCodeGenerator.Generate(profile, project.Controls.ToArray(), CreateRegistry());
         Directory.CreateDirectory(directory);
         var written = new List<string>();
-        foreach (var name in profile.PlatformId == ClassicComputers.SpectrumId
-                     ? PetwinRuntime.FileNames.Concat(PetwinRuntime.SpectrumFileNames)
-                     : PetwinRuntime.FileNames)
+        foreach (var name in PetwinRuntime.FileNames.Concat(
+                     SourceRetroPlatform.Find(profile.PlatformId)?.SmallComputer?.PetwinFiles ?? []))
         {
             if (MacProjectSourceWriter.WriteIfChanged(Path.Combine(directory, name), PetwinRuntime.Read(name)))
             {
@@ -226,22 +204,22 @@ public static class C128Native
 
     public static bool IsNative(string profileId) => profileId.StartsWith("c128-native-", StringComparison.Ordinal);
 
-    public static IReadOnlyList<TargetProfile> CreateTargetProfiles() =>
+    public static IReadOnlyList<TargetProfile> CreateTargetProfiles(string platformId) =>
     [
         new TargetProfile(Vdc80, "Commodore 128 (native) — VDC 80-column text 80 x 25", MacArchitecture.Mos6502, 640, 200,
-            DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
+            DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = platformId },
         new TargetProfile(DualScreenEditions.ProfileD, "Commodore 128D — dual screen (VIC-II 40 and VDC 80 columns, 16 KB VDC, 16 MB REU)",
-            MacArchitecture.Mos6502, 640, 200, DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
+            MacArchitecture.Mos6502, 640, 200, DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = platformId },
         new TargetProfile(DualScreenEditions.ProfileDcr, "Commodore 128DCR — dual screen (VIC-II 40 and VDC 80 columns, 64 KB VDC, 16 MB REU)",
-            MacArchitecture.Mos6502, 640, 200, DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
+            MacArchitecture.Mos6502, 640, 200, DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = platformId },
         new TargetProfile(Vic40, "Commodore 128 (native) — VIC-IIe 40-column text 40 x 25", MacArchitecture.Mos6502, 320, 200,
-            DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = "c64" },
+            DisplayColorMode.Color, 4, TargetVerificationState.Candidate, graphicsBackendId: "c128", isFullScreen: true) { PlatformId = platformId },
     ];
 
-    public static IReadOnlyList<RetroPlatformVersion> CreateVersions() =>
+    public static IReadOnlyList<RetroPlatformVersion> CreateVersions(string platformId) =>
     [
         new RetroPlatformVersion("c128-native", "Commodore 128, native mode (KERNAL C128)",
-            CreateTargetProfiles().Select(profile => new RetroHardwareSpec(
+            CreateTargetProfiles(platformId).Select(profile => new RetroHardwareSpec(
                 profile.Id, profile.DisplayName, "MOS 8502 2 MHz", 128,
                 DualScreenEditions.IsDual(profile.Id)
                     ? "VIC-IIe 40 columns and VDC 80 columns on two screens, REU 16 MB, cartridge (.crt)"

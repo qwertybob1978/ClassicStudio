@@ -89,20 +89,6 @@ public static class SoundChips
 
     private static IReadOnlyList<string> LegacyChipIds(string platformId) => platformId switch
     {
-        "c64" => ["sid6581", "sid8580"],
-        "amiga" => ["paula"],
-        "atari-st" => ["ay8910"],
-        "apple2" => ["applespk", "ay8910"],
-        "atari8" => ["pokey"],
-        "zx-spectrum" => ["ay8910"],
-        "dos-x86" or "dos-desktop" => ["pcspeaker", "opl2", "opl3", "sbpcm", "gus", "midi", "saa1099", "sn76496", "ay8910", "sid6581", "lptdac"],
-        "mac" => ["macsnd"],
-        "archimedes" => ["vidc"],
-        "msx" => ["msxpsg"],
-        "nes" => ["nesapu"],
-        "sms" or "gamegear" => ["sn76489"],
-        "megadrive" => ["sn76496"],
-        "lynx" => ["mikey"],
         _ => [],
     };
 }

@@ -6,14 +6,15 @@ namespace ClassicMacIde.Core.Sound;
 /// <summary>Sound authoring and preview availability, plus the hardware exports each platform offers.</summary>
 public static class SoundEditorAvailability
 {
-    public static bool IsVisible(string platformId) => platformId == "cpm-z80" || Formats(platformId).Count > 0;
+    public static bool IsVisible(string platformId) => PlatformAudio.ShowsEditorWithoutExports(platformId) || Formats(platformId).Count > 0;
 
     public static IReadOnlyList<SoundExportFormat> Formats(string platformId)
     {
         var baseId = PlatformFamily.Base(platformId);
         if (PlatformAudio.Find(baseId) is { } sound)
         {
-            return sound.ExportsGameSound ? [SoundExportFormat.GameSound] : [];
+            return sound.ExportFormats is { } formats ? [.. formats.Select(Enum.Parse<SoundExportFormat>)]
+                : sound.ExportsGameSound ? [SoundExportFormat.GameSound] : [];
         }
 
         return LegacyFormats(baseId);
@@ -21,16 +22,6 @@ public static class SoundEditorAvailability
 
     private static IReadOnlyList<SoundExportFormat> LegacyFormats(string platformId) => platformId switch
     {
-        "c64" => [SoundExportFormat.Sid, SoundExportFormat.SidPlayer, SoundExportFormat.GameSound],
-        "amiga" => [SoundExportFormat.Paula, SoundExportFormat.GameSound],
-        "atari8" or "zx-spectrum" or "nes" or "sms" or "gamegear" or "lynx" or "megadrive" => [SoundExportFormat.GameSound],
-        "apple2" => [SoundExportFormat.AppleSpeaker, SoundExportFormat.Psg, SoundExportFormat.GameSound],
-        "msx" => [SoundExportFormat.Psg, SoundExportFormat.GameSound],
-        // MS-DOS Panels: the songs its Tracker and Tune Deck play.
-        "dos-x86" or "dos-desktop" => [SoundExportFormat.PcSpeaker, SoundExportFormat.AdLib, SoundExportFormat.OplStream, SoundExportFormat.GameSound],
-        "atari-st" => [SoundExportFormat.Psg, SoundExportFormat.GameSound],
-        "archimedes" => [SoundExportFormat.GameSound],
-        "mac" => [SoundExportFormat.MacSndNotes, SoundExportFormat.MacSndSampled, SoundExportFormat.GameSound],
         _ => [],
     };
 
@@ -39,5 +30,5 @@ public static class SoundEditorAvailability
     /// multi-SID layout), 1 on the stock C64 and C128, none elsewhere.
     /// </summary>
     public static IReadOnlyList<int> SidCounts(string platformId) =>
-        PlatformFamily.IsUltimate(platformId) ? SidLayout.AllowedCounts : PlatformFamily.Base(platformId) == "c64" ? [1] : [];
+        (PlatformAudio.Find(platformId) ?? PlatformAudio.Find(PlatformFamily.Base(platformId)))?.SidCounts ?? [];
 }

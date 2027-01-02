@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace ClassicMacIde.Core.Assets;
 
 /// <summary>
@@ -47,6 +45,6 @@ public static class SegaTileExporters
                     patterns.AddRange(Tile(bitmap, left, top));
         }
 
-        return new StringBuilder(AssetExporters.ToCArray(name + "_tiles", [.. patterns], 32)).ToString();
+        return AssetExporters.ToCArray(name + "_tiles", [.. patterns], 32);
     }
 }

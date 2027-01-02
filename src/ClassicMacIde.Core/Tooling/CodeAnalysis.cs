@@ -27,8 +27,11 @@ public static partial class CodeAnalysis
     /// <summary>Platforms whose compiler has a 32-bit int; all others are checked with a 16-bit int.</summary>
     private static readonly HashSet<string> WideInt = new(StringComparer.OrdinalIgnoreCase)
     {
-        "mac", "amiga", "amiga-desktop", "atari-st", "archimedes", "riscpc", "megadrive", "dos-desktop",
     };
+
+    // A platform module says this itself.
+    private static bool HasWideInt(string platformId) => RetroPlatformCatalog.BuiltInPlatforms.Any(platform =>
+        platform.HasWideInt && platform.Id.Equals(platformId, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The checks clang-tidy runs when the project has no <c>.clang-tidy</c> file of its own.</summary>
     public const string DefaultLintChecks =
@@ -70,7 +73,7 @@ public static partial class CodeAnalysis
                 "--suppress=missingIncludeSystem", "--template={file}:{line}:{column}: {severity}: {message} [{id}]",
                 "--std=c99", "--std=c++03",
             };
-            if (!WideInt.Contains(platformId) && SixteenBitPlatform(executable) is { } platform)
+            if (!WideInt.Contains(platformId) && !HasWideInt(platformId) && SixteenBitPlatform(executable) is { } platform)
                 arguments.Add("--platform=" + platform);
             arguments.AddRange(["-I", sourceDirectory]);
             arguments.AddRange(files);

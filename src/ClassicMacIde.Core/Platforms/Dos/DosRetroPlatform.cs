@@ -11,13 +11,15 @@ namespace ClassicMacIde.Core.Platforms.Dos;
 /// Open Watcom. It comes from the owner's x86Studio project; the widget catalog, code generator and
 /// display preview are used unchanged.
 /// </summary>
-public sealed class DosRetroPlatform : IDesignerPlatform
+public sealed class DosRetroPlatform : IDesignerPlatform, IDosShell, IPaletteModeChoices, IExportInstructions
 {
     public const string PlatformId = "dos-x86";
 
     private static readonly UTF8Encoding Utf8NoBom = new(false);
 
     public string Id => PlatformId;
+    DiskSupport IRetroPlatform.ModuleDisk => DosModule.Disk;
+    PlatformEditorSet IRetroPlatform.ModuleEditors => new(Sprites: true, Tiles: false, Flow: true);
 
     public string DisplayName => "MS-DOS (FreeRTOS + LVGL)";
 
@@ -28,6 +30,39 @@ public sealed class DosRetroPlatform : IDesignerPlatform
     public string? KernelLayer => "FreeRTOS";
 
     public string SourceFolderName => "generated";
+
+    public PlatformSoundProfile? SoundProfile { get; } = new("DOS PC",
+        ["pcspeaker", "opl2", "opl3", "sbpcm", "gus", "midi", "saa1099", "sn76496", "ay8910", "sid6581", "lptdac"], "pcspeaker", true)
+    {
+        ExportFormats = ["PcSpeaker", "AdLib", "OplStream", "GameSound"],
+        CardEmulator = "pcem",
+        SecondCardEmulator = "picomem",
+        DosTracker = true,
+    };
+
+    public bool OffersProcessor(TargetProfile? profile) => true;
+
+    public bool OffersCoprocessor => true;
+
+    public bool HasIdeBuild => true;
+
+    public bool HasNativePreview => true;
+
+    public bool OffersExtendedPc => true;
+
+    public bool HasGamePalette => true;
+
+    public bool OffersEmulatorChoice => true;
+
+    public IReadOnlyList<string> PaletteModeIds { get; } = ["ega", "vga"];
+
+    public int DefaultPaletteMode => 1;
+
+    public string ExportInstructions =>
+        "The `.img` is a data floppy. Write it to a disk, or in DOSBox: `imgmount a <file>.img -t floppy`, `a:`, then run the `.EXE`.";
+
+    /// <summary>The qualifier a C export puts on data tables: DOS keeps large data far.</summary>
+    internal static string FarDataQualifier(string platformId) => platformId == PlatformId ? "__far" : "";
 
     public IReadOnlyList<string> SupportedEditors { get; } = [RetroEditorIds.Designer];
 
@@ -210,6 +245,7 @@ public sealed class DosRetroPlatform : IDesignerPlatform
 
         var project = new StudioProject(
             projectName, profile.Id, projectName, controls, "MainForm", null, form, null, PlatformId);
+        var highResolutionGame = Source.HiResEditions.IsHiRes(profile.Id) && Source.PortableGameTemplate.IsGraphics(templateId);
         var files = Source.PortableGameTemplate.IsGame(templateId)
             ? Source.PortableGameTemplate.ReadSourceFiles(
                 Source.PortableGameTemplate.IsGraphics(templateId)
@@ -219,18 +255,24 @@ public sealed class DosRetroPlatform : IDesignerPlatform
                 templateId,
                 // The flight games and Mars Conquest have an edition per display, so their assets depend on the card.
                 Source.PortableGameTemplate.BaseId(templateId) is var id &&
-                    (Source.FlightGameAssets.Handles(id) || id == Source.PortableGameTemplate.MarsId) ? profile.Id : null)
+                    (Source.FlightGameAssets.Handles(id) || id == Source.PortableGameTemplate.MarsId) ? profile.Id : null,
+                dosHighResolution: highResolutionGame)
             : new Dictionary<string, string>();
-        if (Source.HiResEditions.IsHiRes(profile.Id) && Source.PortableGameTemplate.IsGraphics(templateId))
+        if (highResolutionGame)
         {
             if (!Source.HiResEditions.OffersGame(templateId))
                 throw new ArgumentException($"'{templateId}' has no 640 x 480 edition.", nameof(templateId));
-            Source.HiResEditions.ConvertDosGame(files, templateId);
+            Source.HiResEditions.ApplyDosVgaArt(files, templateId);
         }
 
         if (profile.Id == Source.HiResEditions.DosCompaq && !Source.HiResEditions.OffersGame(templateId))
         {
             throw new ArgumentException($"'{templateId}' has no 640 x 400 one-bit edition.", nameof(templateId));
+        }
+
+        if (IsVga(profile.Id))
+        {
+            DosGraphicsSource.AddPalette(files);
         }
 
         return new TemplateOutput(project, files);
@@ -241,6 +283,14 @@ public sealed class DosRetroPlatform : IDesignerPlatform
 
     /// <summary>The 386 VGA profiles: mode 13h and 640 x 480.</summary>
     private static bool IsVga(string profileId) => profileId is "dos-80386-vga" or Source.HiResEditions.DosVga;
+
+    /// <summary>The palette asset read by a game using the shared VGA colours.</summary>
+    public static string? FindGamePalette(string project, string sourceFolder, string profileId) =>
+        IsVga(profileId) ? DosGraphicsSource.FindPalette(project, sourceFolder) : null;
+
+    /// <summary>Exports the palette used by the shared VGA backends.</summary>
+    public static IReadOnlyList<string> RefreshGamePalette(string project, string sourceFolder, string profileId) =>
+        IsVga(profileId) ? DosGraphicsSource.RefreshPalette(project, sourceFolder) : [];
 
     public IReadOnlyList<string> WriteGeneratedSources(StudioProject project, string projectDirectory)
     {
@@ -259,7 +309,8 @@ public sealed class DosRetroPlatform : IDesignerPlatform
         }
 
         if (GameWorkspace.IsGameProject(projectDirectory, sourceFolder))
-            return [.. Source.WorkshopGameAssets.Refresh(projectDirectory, sourceFolder, PlatformId),
+            return [.. RefreshGamePalette(projectDirectory, sourceFolder, project.TargetProfileId),
+                .. Source.WorkshopGameAssets.Refresh(projectDirectory, sourceFolder, PlatformId),
                 .. Source.MarsProjectAssets.Refresh(projectDirectory, sourceFolder),
                 .. Source.MonoGameArt.Refresh(projectDirectory, sourceFolder),
                 .. Source.MonoGameArt.RefreshHires(projectDirectory, sourceFolder),

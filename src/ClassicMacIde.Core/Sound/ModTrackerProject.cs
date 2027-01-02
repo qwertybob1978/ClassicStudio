@@ -22,7 +22,7 @@ public static class ModTrackerProject
     private const double BaseRate = SoundTables.PaulaClockPal / 428.0;   // samples per second of a sample at its base note
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    public static bool Supports(string platformId) => platformId == "amiga";
+    public static bool Supports(string platformId) => Platforms.Audio.PlatformAudio.Find(platformId)?.ModTracker == true;
 
     public static bool IsSoundProject(string sourceDirectory) => File.Exists(Path.Combine(sourceDirectory, PlayerFile));
 

@@ -5,7 +5,7 @@ bellroot-caravan c85ac196b580f412 msx1,msx1-disk,msx2,msx2-disk
 bellroot-caravan+gfx b3a3d4b582c90f59 msx1,msx1-disk,msx2,msx2-disk
 c-console 45d8a991a27bf9d1 msx1,msx1-disk,msx2,msx2-disk
 canyon-strike+gfx 70bdd9e41dbd712b msx1,msx1-disk,msx2,msx2-disk
-cellar-chase+gfx 554c3ad4f881df3b msx1,msx1-disk,msx2,msx2-disk
+cellar-chase+gfx 1e1fc67074801b75 msx1,msx1-disk,msx2,msx2-disk
 comet-courier+gfx 6be6e0ee3988e8f3 msx1,msx1-disk,msx2,msx2-disk
 crypt-delve 900281035fe9d4c9 msx1,msx1-disk,msx2,msx2-disk
 crypt-delve+gfx c2f9a3f2580bae7e msx1,msx1-disk,msx2,msx2-disk
@@ -30,7 +30,7 @@ pong-duel+gfx f7bbb841e332d977 msx1,msx1-disk,msx2,msx2-disk
 portable-puzzle 1c84f6049d88c84a msx1,msx1-disk,msx2,msx2-disk
 spreadsheet 90c3e7597b1ac7b3 msx1-disk,msx2-disk
 starfall-guard+gfx af1b0d05196fd87b msx1,msx1-disk,msx2,msx2-disk
-sunset-circuit+gfx 64c3bff050b03f5b msx1,msx1-disk,msx2,msx2-disk
+sunset-circuit+gfx 8c38b9469566fb8f msx1,msx1-disk,msx2,msx2-disk
 text-screen cb1d693d13ea5561 msx1,msx1-disk,msx2,msx2-disk
 torchlight-crypt+gfx e19b046f0aa63a82 msx1,msx1-disk,msx2,msx2-disk
 touchline-football 16b9bd6855b7de30 msx1,msx1-disk,msx2,msx2-disk

@@ -8,49 +8,7 @@ namespace ClassicMacIde.Core.Tests;
 
 public sealed class EditorLayoutTests
 {
-    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "msx"];
-
-    [Theory]
-    [InlineData("ford-and-ridge")]
-    [InlineData("ford-and-ridge+gfx")]
-    public void FordAndRidgeUsesTheMapAndDataEditors(string template)
-    {
-        var folder = Directory.CreateTempSubdirectory("cms-ford-layout-");
-        try
-        {
-            ExampleGames.Create("c64", template, folder.FullName, "c64-pal");
-            var profile = GameProfile.Detect(folder.FullName, "src");
-            Assert.Equal(GameProfile.HexWargame.Id, profile?.Id);
-            var layout = EditorLayouts.Defaults("c64", ProjectKind.Game, profile, "c64-pal");
-            Assert.True(layout.Has(EditorIds.Hex) && layout.Has(EditorIds.Data) && layout.Has(EditorIds.Tests));
-            Assert.Equal(template.EndsWith("+gfx", StringComparison.Ordinal), layout.Has(EditorIds.Sprites));
-            Assert.False(layout.Has(EditorIds.Level) || layout.Has(EditorIds.Scene));
-        }
-        finally
-        {
-            folder.Delete(recursive: true);
-        }
-    }
-
-    [Fact]
-    public void CraterDuelShowsTheEditorsForItsAssets()
-    {
-        var folder = Directory.CreateTempSubdirectory("cms-crater-layout-");
-        try
-        {
-            ExampleGames.Create("c64", "crater-duel+gfx", folder.FullName, "c64-pal");
-            var profile = GameProfile.Detect(folder.FullName, "src");
-            Assert.Equal(GameProfile.Artillery, profile);
-            var layout = EditorLayouts.Defaults("c64", ProjectKind.Game, profile, "c64-pal");
-            Assert.True(layout.Has(EditorIds.Level) && layout.Has(EditorIds.Sprites) && layout.Has(EditorIds.Data));
-            Assert.True(layout.Has(EditorIds.Tests));
-            Assert.False(layout.Has(EditorIds.Tech) || layout.Has(EditorIds.Scene) || layout.Has(EditorIds.Rules));
-        }
-        finally
-        {
-            folder.Delete(recursive: true);
-        }
-    }
+    internal static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "msx"];
 
     [Theory]
     [InlineData("c64", "c64-pal", true, true)]
@@ -67,63 +25,6 @@ public sealed class EditorLayoutTests
             var defaults = EditorLayouts.Defaults(platformId, kind, null, hardwareId);
             Assert.False(defaults.Has(EditorIds.Split));
             Assert.False(defaults.Has(EditorIds.Manual));
-        }
-    }
-
-    [Fact]
-    public void AProjectWithASplitScreenOrAManualShowsItsEditor()
-    {
-        var directory = Directory.CreateTempSubdirectory("cms-split-layout-");
-        try
-        {
-            Assert.Empty(EditorLayouts.ProjectEditors(directory.FullName));
-            var split = Directory.CreateDirectory(Path.Combine(directory.FullName, "assets", "split"));
-            File.WriteAllText(Path.Combine(split.FullName, "screen.cmsplit"), "{}");
-            var editors = EditorLayouts.ProjectEditors(directory.FullName);
-            Assert.Equal([EditorIds.Split], editors);
-            var layout = EditorLayouts.Resolve("c64", ProjectKind.Application, null, EditorPrefs.Empty, "c64-pal", editors);
-            Assert.True(layout.Split);
-            Assert.False(layout.Manual);
-
-            var manual = Directory.CreateDirectory(Path.Combine(directory.FullName, "assets", "manual"));
-            File.WriteAllText(Path.Combine(manual.FullName, "manual.cmmanual"), "Page");
-            editors = EditorLayouts.ProjectEditors(directory.FullName);
-            Assert.True(EditorLayouts.Resolve("c64", ProjectKind.Game, null, EditorPrefs.Empty, "c128-native-dual-d", editors).Manual);
-            Assert.False(EditorLayouts.Resolve("amiga", ProjectKind.Application, null, EditorPrefs.Empty, null, editors).Split);
-            var hidden = EditorLayouts.Resolve("c64", ProjectKind.Application, null, new EditorPrefs([], [EditorIds.Split]), "c64-pal", editors);
-            Assert.False(hidden.Split);
-        }
-        finally
-        {
-            directory.Delete(true);
-        }
-    }
-
-    [Theory]
-    [InlineData("mac", "ss_mac.c")]
-    [InlineData("dos-x86", "wp_dos_text.c")]
-    [InlineData("amiga", "ss_config.h")]
-    [InlineData("c64", "main.c")]
-    [InlineData("zx-spectrum", "main.bas")]
-    [InlineData("dos-x86", "main.bas")]
-    public void SourceApplicationsUseTheCodeEditor(string platformId, string entryFile)
-    {
-        var directory = Directory.CreateTempSubdirectory("cms-source-layout-");
-        try
-        {
-            var source = Directory.CreateDirectory(Path.Combine(directory.FullName, "src"));
-            File.WriteAllText(Path.Combine(source.FullName, entryFile), "");
-            var kind = EditorLayouts.KindOf(directory.FullName, "src", platformId);
-            Assert.Equal(ProjectKind.SourceApplication, kind);
-            var prefs = new EditorPrefs([EditorIds.Designer, EditorIds.Flow], []);
-            var layout = EditorLayouts.Resolve(platformId, kind, null, prefs);
-            Assert.False(layout.Designer);
-            Assert.False(layout.Flow);
-            Assert.Equal([DockIds.Code], DockLayouts.DefaultPlan(kind, layout).VisibleEditors);
-        }
-        finally
-        {
-            directory.Delete(recursive: true);
         }
     }
 
@@ -191,74 +92,6 @@ public sealed class EditorLayoutTests
     }
 
     [Fact]
-    public void GameBoyOffersOnlyTheEditorsAHandheldGameIsBuiltFrom()
-    {
-        var capable = EditorLayouts.Capabilities("gameboy", "gb");
-        Assert.True(capable.Sprites && capable.Tiles && capable.Data && capable.Rules && capable.Level && capable.Sound);
-        Assert.False(capable.Designer || capable.Flow || capable.Charset || capable.Palette);
-
-        var application = EditorLayouts.Resolve("gameboy", ProjectKind.SourceApplication, null,
-            new EditorPrefs([EditorIds.Designer, EditorIds.Flow], []), "gb");
-        Assert.False(application.Designer || application.Flow || application.Sprites);
-
-        var directory = Directory.CreateTempSubdirectory("cms-gameboy-layout-");
-        try
-        {
-            GameWorkspace.CreateProject(DesignerPlatforms.For("gameboy"), "depot-shift+gfx",
-                TargetProfileCatalog.Find("gb")!, Path.Combine(directory.FullName, "depot.cmideproj"));
-            Assert.Equal(ProjectKind.Game, EditorLayouts.KindOf(directory.FullName, "src", "gameboy"));
-        }
-        finally
-        {
-            directory.Delete(recursive: true);
-        }
-    }
-
-    [Fact]
-    public void TheGameBoyColorAddsThePaletteEditorToSpriteGames()
-    {
-        Assert.True(EditorLayouts.Capabilities("gameboy", "gbc").Palette);
-
-        var directory = Directory.CreateTempSubdirectory("cms-gameboy-color-layout-");
-        try
-        {
-            GameWorkspace.CreateProject(DesignerPlatforms.For("gameboy"), "depot-shift+gfx",
-                TargetProfileCatalog.Find("gbc")!, Path.Combine(directory.FullName, "depot.cmideproj"));
-            var profile = GameProfile.Detect(directory.FullName, "src");
-            Assert.True(EditorLayouts.Defaults("gameboy", ProjectKind.Game, profile, "gbc").Palette);
-            Assert.False(EditorLayouts.Defaults("gameboy", ProjectKind.Game, profile, "gb").Palette);
-        }
-        finally
-        {
-            directory.Delete(recursive: true);
-        }
-    }
-
-    [Fact]
-    public void GameBoyColorPalettesExportAsFifteenBitWords()
-    {
-        ClassicMacRgbColor[] colors = [new(255, 0, 0), new(0, 255, 0), new(0, 0, 255), new(255, 255, 255)];
-
-        var bytes = ClassicMacIde.Core.Assets.PaletteCapabilities.ToGbcColorBytes(colors);
-
-        Assert.Equal([0x1F, 0x00, 0xE0, 0x03, 0x00, 0x7C, 0xFF, 0x7F], bytes);
-        Assert.Equal(colors, ClassicMacIde.Core.Assets.PaletteCapabilities.FromGbcColorBytes(bytes));
-    }
-
-    [Fact]
-    public void AMonochromeSpriteExportsOneBitPerPixelWithTheLeftmostInBitSeven()
-    {
-        var bitmap = new ClassicMacIde.Core.Assets.IndexedBitmap(16, 1, 2);
-        bitmap.Set(0, 0, 1);
-        bitmap.Set(15, 0, 1);
-
-        var text = ClassicMacIde.Core.Assets.RetroSpriteExporters.AtariStMonoC("dot", bitmap);
-
-        Assert.Contains("0x80", text, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("0x01", text, StringComparison.OrdinalIgnoreCase);
-    }
-
-    [Fact]
     public void TextStageMachinesShowOnlyTheEditorsWhoseDocumentsTheTextGamesCompile()
     {
         foreach (var machine in ClassicMacIde.Core.Platforms.Source.RetroMachines.All)
@@ -278,86 +111,6 @@ public sealed class EditorLayoutTests
         }
     }
 
-    [Theory]
-    [InlineData("sms")]
-    [InlineData("gamegear")]
-    public void TheSegaConsolesShowTheirTileSpritePaletteAndSoundEditorsAndNoFormDesigner(string platformId)
-    {
-        var game = EditorLayouts.Defaults(platformId, ProjectKind.Game, GameProfile.Platform);
-
-        Assert.True(game.Sprites && game.Tiles && game.Palette && game.Tests);
-        Assert.False(game.Designer || game.Flow);
-        Assert.True(PlatformEditors.For(platformId).Palette); // colour RAM is edited in the Palette editor
-    }
-
-    [Fact]
-    public void TheLynxShowsItsSpriteTileAndPaletteEditorsAndNoFormDesigner()
-    {
-        var game = EditorLayouts.Defaults("lynx", ProjectKind.Game, GameProfile.Platform);
-
-        Assert.True(game.Sprites && game.Tiles && game.Tests);
-        Assert.False(game.Designer || game.Flow);
-        Assert.True(PlatformEditors.For("lynx").Palette);
-    }
-
-    [Fact]
-    public void TheNesShowsItsTileSpriteAndPaletteDataEditorsAndNoFormDesigner()
-    {
-        var game = EditorLayouts.Defaults("nes", ProjectKind.Game, GameProfile.Platform);
-
-        Assert.True(game.Sprites && game.Tiles && game.Tests);
-        Assert.False(game.Designer || game.Flow);
-        Assert.False(PlatformEditors.For("nes").Palette); // the colours are chosen in nes.cmdata
-    }
-
-    [Fact]
-    public void TheMegaDriveShowsItsTileSpriteAndDataEditorsAndNoFormDesigner()
-    {
-        var game = EditorLayouts.Defaults("megadrive", ProjectKind.Game, GameProfile.Platform);
-
-        Assert.True(game.Sprites && game.Tiles && game.Tests);
-        Assert.False(game.Designer || game.Flow);
-        Assert.False(PlatformEditors.For("megadrive").Palette); // the colours are chosen in md.cmdata
-    }
-
-    [Fact]
-    public void AMegaDriveGameWorkspaceShowsTheEditorsOfTheDocumentsItCompiles()
-    {
-        var folder = Path.Combine(Path.GetTempPath(), "layout-md-" + Guid.NewGuid());
-        try
-        {
-            var platform = DesignerPlatforms.For("megadrive");
-            GameWorkspace.CreateProject(platform, "depot-shift+gfx", platform.TargetProfiles[0], Path.Combine(folder, "Demo.cmideproj"));
-            var profile = GameProfile.Detect(folder, GameWorkspace.ResolveSourceFolder(folder, "src"));
-
-            Assert.NotNull(profile);
-            Assert.Superset(new HashSet<string> { EditorIds.Sprites, EditorIds.Data, EditorIds.Sound }, profile.Editors.ToHashSet());
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
-    }
-
-    [Fact]
-    public void AMegaDriveSgdkProgramShowsSpritesDataAndSound()
-    {
-        var folder = Path.Combine(Path.GetTempPath(), "layout-sgdk-" + Guid.NewGuid());
-        try
-        {
-            var platform = DesignerPlatforms.For("megadrive");
-            GameWorkspace.CreateProject(platform, "sgdk-program", platform.TargetProfiles[0], Path.Combine(folder, "Demo.cmideproj"));
-            var profile = GameProfile.Detect(folder, GameWorkspace.ResolveSourceFolder(folder, "src"));
-
-            Assert.NotNull(profile);
-            Assert.Equal([EditorIds.Sprites, EditorIds.Data, EditorIds.Sound], profile.Editors);
-        }
-        finally
-        {
-            Directory.Delete(folder, recursive: true);
-        }
-    }
-
     [Fact]
     public void LevelEditorDefaultsToSpatialProfiles()
     {
@@ -372,25 +125,6 @@ public sealed class EditorLayoutTests
             foreach (var profile in GameProfile.All)
                 Assert.Equal(spatial.Contains(profile), EditorLayouts.Defaults(platform, ProjectKind.Game, profile).Level);
         }
-    }
-
-    [Fact]
-    public void AnExplicitLevelAssetEnablesTheEditorInACustomGameWorkspace()
-    {
-        var folder = Path.Combine(Path.GetTempPath(), "layout-level-" + Guid.NewGuid());
-        var source = Path.Combine(folder, "src");
-        var levels = Path.Combine(folder, "assets", "levels");
-        Directory.CreateDirectory(source);
-        Directory.CreateDirectory(levels);
-        try
-        {
-            File.WriteAllText(Path.Combine(source, "retro_game.h"), "");
-            File.WriteAllText(Path.Combine(source, "race_engine.h"), "");
-            Assert.False(GameProfile.Detect(folder, "src")!.Editors.Contains(EditorIds.Level));
-            ClassicMacIde.Core.Assets.LevelDocument.Sample().Save(Path.Combine(levels, "level.cmlevel"));
-            Assert.Contains(EditorIds.Level, GameProfile.Detect(folder, "src")!.Editors);
-        }
-        finally { Directory.Delete(folder, true); }
     }
 
     [Fact]
@@ -529,220 +263,6 @@ public sealed class EditorLayoutTests
     }
 
     [Fact]
-    public void PreferencesRoundTripAndOnlyStoreDifferencesFromTheDefaults()
-    {
-        var folder = Path.Combine(Path.GetTempPath(), "prefs-" + Guid.NewGuid());
-        Directory.CreateDirectory(folder);
-        try
-        {
-            var prefs = EditorPrefs.Empty
-                .With(EditorIds.Sound, visible: false, visibleByDefault: true)
-                .With(EditorIds.Designer, visible: true, visibleByDefault: false)
-                .With(EditorIds.Sprites, visible: true, visibleByDefault: true);
-            prefs.Save(folder);
-            var loaded = EditorPrefs.Load(folder);
-            Assert.Equal([EditorIds.Designer], loaded.Show);
-            Assert.Equal([EditorIds.Sound], loaded.Hide);
-            Assert.Equal(EditorPrefs.Empty, EditorPrefs.Load(Path.Combine(folder, "none")));
-        }
-        finally
-        {
-            Directory.Delete(folder, true);
-        }
-    }
-
-    [Fact]
-    public void AnHcmWorkspaceShowsOnlyInvestigationEditorsOnEveryPlatform()
-    {
-        string[] wanted = [EditorIds.Scene, EditorIds.Data, EditorIds.Sprites, EditorIds.Palette, EditorIds.Sound, EditorIds.Tests];
-        foreach (var platform in Platforms)
-        {
-            var capable = EditorLayouts.Capabilities(platform);
-            var layout = EditorLayouts.Resolve(platform, ProjectKind.Game, GameProfile.MuseumMystery, EditorPrefs.Empty);
-            Assert.Equal(EditorIds.All.Where(id => wanted.Contains(id) && capable.Has(id)), EditorIds.All.Where(layout.Has));
-            Assert.False(layout.Rules || layout.Tiles || layout.Hex || layout.Entities || layout.Track || layout.Charset || layout.Animation || layout.Flow || layout.Designer, platform);
-        }
-    }
-
-    [Fact]
-    public void APinballWorkspaceShowsTheTableAndArtEditorsOnly()
-    {
-        string[] wanted = [EditorIds.Sprites, EditorIds.Tiles, EditorIds.Palette, EditorIds.Data, EditorIds.Sound, EditorIds.Level, EditorIds.Tests];
-        foreach (var platform in Platforms)
-        {
-            var capable = EditorLayouts.Capabilities(platform);
-            var layout = EditorLayouts.Resolve(platform, ProjectKind.Game, GameProfile.Pinball, EditorPrefs.Empty);
-            Assert.Equal(EditorIds.All.Where(id => wanted.Contains(id) && capable.Has(id)), EditorIds.All.Where(layout.Has));
-            Assert.False(layout.Rules || layout.Scene || layout.Hex || layout.Entities || layout.Track || layout.Charset || layout.Animation || layout.Flow || layout.Designer, platform);
-        }
-    }
-
-    [Fact]
-    public void MarsConquestShowsLevelTechAndUnitsOnItsGamePlatforms()
-    {
-        foreach (var platform in new[] { "mac", "dos-x86", "amiga", "c64", "c64u", "apple2" })
-        {
-            var layout = EditorLayouts.Defaults(platform, ProjectKind.Game, GameProfile.Rts);
-            Assert.True(layout.Level && layout.Tech && layout.Unit && layout.Config && layout.Tests, platform);
-            Assert.False(layout.Track || layout.Hex || layout.Designer, platform);
-            var puzzle = EditorLayouts.Defaults(platform, ProjectKind.Game, GameProfile.Puzzle);
-            Assert.False(puzzle.Tech || puzzle.Unit, platform);
-        }
-    }
-
-    [Fact]
-    public void WorkshopGamesDefaultToTheirOwnAssetEditors()
-    {
-        var common = new[] { EditorIds.Data, EditorIds.Config, EditorIds.Sound, EditorIds.Tests };
-        foreach (var platform in Platforms)
-        {
-            var capable = EditorLayouts.Capabilities(platform);
-            foreach (var (profile, extras) in new (GameProfile, string[])[]
-            {
-                (GameProfile.PartyRpg, [EditorIds.Tiles, EditorIds.Level, EditorIds.Scene]),
-                (GameProfile.GridTactics, [EditorIds.Tiles, EditorIds.Level]),
-                (GameProfile.Fighting, [EditorIds.Animation]),
-                (GameProfile.Stealth, [EditorIds.Tiles, EditorIds.Level, EditorIds.Entities]),
-            })
-            {
-                var wanted = common.Concat(extras).Concat([EditorIds.Sprites, EditorIds.Palette]).ToHashSet();
-                var layout = EditorLayouts.Defaults(platform, ProjectKind.Game, profile);
-                Assert.Equal(EditorIds.All.Where(id => wanted.Contains(id) && capable.Has(id)), EditorIds.All.Where(layout.Has));
-            }
-        }
-    }
-
-    [Fact]
-    public void OnlyLevelPackGamesShowTheRulesEditor()
-    {
-        foreach (var game in GameProfile.All)
-        {
-            Assert.Equal(game == GameProfile.Puzzle || game == GameProfile.Board, game.Editors.Contains(EditorIds.Rules));
-        }
-    }
-
-    [Fact]
-    public void EveryExampleWorkspaceMatchesItsGameProfileAndFolders()
-    {
-        var root = Path.Combine(Path.GetTempPath(), "layout-" + Guid.NewGuid());
-        try
-        {
-            foreach (var platform in Platforms)
-            {
-                foreach (var example in ExampleGames.For(platform))
-                {
-                    var directory = Path.Combine(root, platform, example.TemplateId.Replace('+', '_'));
-                    ExampleGames.Create(platform, example.TemplateId, directory);
-                    var source = GameWorkspace.ResolveSourceFolder(directory, DesignerPlatforms.For(platform).SourceFolderName);
-                    Assert.Equal("src", source);
-                    var label = platform + "/" + example.TemplateId;
-                    var profile = GameProfile.Detect(directory, source);
-                    Assert.NotNull(profile);
-                    var expected = example.TemplateId.Replace("+gfx", "") switch
-                    {
-                        "touchline-football" => GameProfile.Sports,
-                        "harbor-management" => GameProfile.Management,
-                        "metro-planner" => GameProfile.Management,
-                        "watershed-strategy" => GameProfile.Strategy,
-                        "cellar-chase" => GameProfile.RealTime,
-                        "starfall-guard" => GameProfile.Arcade,
-                        "ember-ledges" => GameProfile.Platform,
-                        "canyon-strike" => GameProfile.Scroller,
-                        "torchlight-crypt" => GameProfile.TopDown,
-                        "comet-courier" => GameProfile.Scroller,
-                        "sunset-circuit" => GameProfile.Racing,
-                        "vector-arena" => GameProfile.Vector,
-                        "lantern-reach" => GameProfile.SpaceTrader,
-                        "thistle-raid" => GameProfile.Bomber,
-                        "crypt-delve" => GameProfile.Roguelike,
-                        "pong-duel" => GameProfile.Sports,
-                        "orbit-pinball" => GameProfile.Pinball,
-                        "hcm" => GameProfile.MuseumMystery,
-                        "bellroot-caravan" => GameProfile.PartyRpg,
-                        "floodplain-signals" => GameProfile.GridTactics,
-                        "crater-duel" => GameProfile.Artillery,
-                        "ford-and-ridge" => GameProfile.HexWargame,
-                        "mars-conquest" => GameProfile.Rts,
-                        "kiln-circuit" => GameProfile.Fighting,
-                        "glass-archive" => GameProfile.Stealth,
-                        "flip-fields" or "twentyone-table" => GameProfile.Board,
-                        "lucky-reels" => GameProfile.Management,
-                        _ => GameProfile.Puzzle,
-                    };
-                    Assert.Equal(expected.Id, profile!.Id);
-
-                    var layout = EditorLayouts.Resolve(platform, ProjectKind.Game, profile, EditorPrefs.Empty);
-                    Assert.False(layout.Designer, label);
-                    Assert.Equal(expected.Editors.Contains(EditorIds.Entities) && EditorLayouts.Capabilities(platform).Entities, layout.Entities);
-                    if (expected == GameProfile.MuseumMystery)
-                    {
-                        Assert.True(layout.Data && layout.Tests);
-                        Assert.False(layout.Rules || layout.Tiles || layout.Flow, label);
-                        Assert.Equal(EditorLayouts.Capabilities(platform).Sprites, layout.Sprites);
-                        Assert.Equal(EditorLayouts.Capabilities(platform).Scene, layout.Scene);
-                        Assert.False(layout.Hex || layout.Entities || layout.Track || layout.Animation);
-                        foreach (var asset in new[] { "hcm.cmdata", "hcm_rooms.cmscene", "hcm.cmsound", "hcm-win.cmtest", "hcm-wrong-pair.cmtest", "hcm-wrong-media.cmtest", "hcm-wrong-machine.cmtest", "hcm-closed.cmtest" })
-                        {
-                            Assert.True(File.Exists(GameWorkspace.FindData(directory, source, asset)), label + " " + asset);
-                        }
-                    }
-                    if (expected == GameProfile.Racing)
-                    {
-                        Assert.Equal(EditorLayouts.Capabilities(platform).Track, layout.Track);
-                        Assert.False(layout.Hex || layout.Entities || layout.Animation || layout.Scene || layout.Flow || layout.Rules, label);
-                        Assert.True(File.Exists(GameWorkspace.FindData(directory, source, "race.cmtrack")), label);
-                    }
-
-                    // Every visible asset editor has a folder in the workspace.
-                    foreach (var folder in GameWorkspace.AssetFolders(platform, profile))
-                    {
-                        Assert.True(Directory.Exists(Path.Combine(directory, folder)), label + " " + folder);
-                    }
-
-                    if (layout.Sprites)
-                    {
-                        Assert.True(Directory.Exists(Path.Combine(directory, "assets", "sprites")), label);
-                    }
-
-                    // Every game that shows the Entity editor ships a starter file in its entities folder, and every
-                    // data-driven real-time game a .cmdata with its tuning.
-                    if (layout.Entities && expected.Editors.Contains(EditorIds.Entities) && expected != GameProfile.RealTime && expected != GameProfile.Rts)
-                    {
-                        Assert.NotEmpty(Directory.GetFiles(Path.Combine(directory, "assets", "entities"), "*.cments"));
-                    }
-
-                    if (example.TemplateId.EndsWith("+gfx", StringComparison.Ordinal) &&
-                        expected != GameProfile.Vector && expected != GameProfile.Roguelike && expected != GameProfile.SpaceTrader && !example.TemplateId.StartsWith("pong-duel", StringComparison.Ordinal))
-                    {
-                        Assert.NotEmpty(Directory.GetFiles(Path.Combine(directory, "assets", "sprites"), "*.cmsprites"));
-                    }
-
-                    Assert.Empty(Directory.GetFiles(Path.Combine(directory, source), "*.cm*"));
-                }
-            }
-        }
-        finally
-        {
-            Directory.Delete(root, true);
-        }
-    }
-
-    [Theory]
-    [InlineData("mac")]
-    [InlineData("dos-x86")]
-    [InlineData("amiga")]
-    [InlineData("atari-st")]
-    public void TheFlightGamesShowTheEditorsOfTheirContent(string platform)
-    {
-        var space = EditorLayouts.Resolve(platform, ProjectKind.Game, GameProfile.SpaceTrader, EditorPrefs.Empty);
-        Assert.True(space.Mesh && space.Level && space.Data && space.Sound && space.Config);
-        Assert.False(space.Designer || space.Sprites || space.Tiles || space.Track || space.Hex);
-        var bomber = EditorLayouts.Resolve(platform, ProjectKind.Game, GameProfile.Bomber, EditorPrefs.Empty);
-        Assert.True(bomber.Level && bomber.Sprites && bomber.Data && bomber.Sound && bomber.Config);
-        Assert.False(bomber.Designer || bomber.Mesh || bomber.Track || bomber.Hex);
-    }
-
-    [Fact]
     public void EveryEditorTheLayoutShowsHasADocumentPanel()
     {
         foreach (var platform in Platforms)
@@ -822,6 +342,600 @@ public sealed class EditorLayoutTests
             new EditorPrefs(EditorIds.All, []), profileId).Ids);
     }
 
+    [Fact]
+    public void TheMacintoshMusicPlayerShowsTheSoundEditor()
+    {
+        var directory = Directory.CreateTempSubdirectory("layout-macdeck-");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(directory.FullName, "src"));
+            Assert.DoesNotContain(EditorIds.Sound, EditorLayouts.ProjectEditors(directory.FullName));
+            File.WriteAllText(Path.Combine(directory.FullName, "src", "md_main.c"), "int main(void) { return 0; }");
+            Assert.Contains(EditorIds.Sound, EditorLayouts.ProjectEditors(directory.FullName));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void TheDosDesktopShowsTheCodeEditorOnly()
+    {
+        Assert.Empty(EditorLayouts.Defaults("dos-desktop", ProjectKind.Application, null).Ids);
+        Assert.Empty(EditorLayouts.Resolve("dos-desktop", ProjectKind.Application, null, new EditorPrefs([], [])).Ids);
+    }
+}
+
+public sealed class ConsoleEditorLayoutTests
+{
+    [Fact]
+    public void GameBoyOffersOnlyTheEditorsAHandheldGameIsBuiltFrom()
+    {
+        var capable = EditorLayouts.Capabilities("gameboy", "gb");
+        Assert.True(capable.Sprites && capable.Tiles && capable.Data && capable.Rules && capable.Level && capable.Sound);
+        Assert.False(capable.Designer || capable.Flow || capable.Charset || capable.Palette);
+
+        var application = EditorLayouts.Resolve("gameboy", ProjectKind.SourceApplication, null,
+            new EditorPrefs([EditorIds.Designer, EditorIds.Flow], []), "gb");
+        Assert.False(application.Designer || application.Flow || application.Sprites);
+
+        var directory = Directory.CreateTempSubdirectory("cms-gameboy-layout-");
+        try
+        {
+            GameWorkspace.CreateProject(DesignerPlatforms.For("gameboy"), "depot-shift+gfx",
+                TargetProfileCatalog.Find("gb")!, Path.Combine(directory.FullName, "depot.cmideproj"));
+            Assert.Equal(ProjectKind.Game, EditorLayouts.KindOf(directory.FullName, "src", "gameboy"));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("gb")]
+    [InlineData("gbc")]
+    public void GameBoyCellarChaseShowsEntitiesWhenTheEngineUsesThePatrolAsset(string hardware)
+    {
+        Assert.True(EditorLayouts.Capabilities("gameboy", hardware).Entities);
+        Assert.True(EntityEditorVisibility.IsVisible("gameboy"));
+
+        var directory = Directory.CreateTempSubdirectory("cms-gameboy-cellar-layout-");
+        try
+        {
+            GameWorkspace.CreateProject(DesignerPlatforms.For("gameboy"), "cellar-chase+gfx",
+                TargetProfileCatalog.Find(hardware)!, Path.Combine(directory.FullName, "cellar.cmideproj"));
+            EditorLayout Layout() => EditorLayouts.Defaults("gameboy", ProjectKind.Game,
+                GameProfile.Detect(directory.FullName, "src"), hardware);
+
+            Assert.True(Layout().Entities);
+            File.WriteAllText(Path.Combine(directory.FullName, "src", "maze_engine.h"), "/* older engine */");
+            Assert.False(Layout().Entities);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void TheGameBoyColorAddsThePaletteEditorToSpriteGames()
+    {
+        Assert.True(EditorLayouts.Capabilities("gameboy", "gbc").Palette);
+
+        var directory = Directory.CreateTempSubdirectory("cms-gameboy-color-layout-");
+        try
+        {
+            GameWorkspace.CreateProject(DesignerPlatforms.For("gameboy"), "depot-shift+gfx",
+                TargetProfileCatalog.Find("gbc")!, Path.Combine(directory.FullName, "depot.cmideproj"));
+            var profile = GameProfile.Detect(directory.FullName, "src");
+            Assert.True(EditorLayouts.Defaults("gameboy", ProjectKind.Game, profile, "gbc").Palette);
+            Assert.False(EditorLayouts.Defaults("gameboy", ProjectKind.Game, profile, "gb").Palette);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void GameBoyColorPalettesExportAsFifteenBitWords()
+    {
+        ClassicMacRgbColor[] colors = [new(255, 0, 0), new(0, 255, 0), new(0, 0, 255), new(255, 255, 255)];
+
+        var bytes = ClassicMacIde.Core.Assets.PaletteCapabilities.ToGbcColorBytes(colors);
+
+        Assert.Equal([0x1F, 0x00, 0xE0, 0x03, 0x00, 0x7C, 0xFF, 0x7F], bytes);
+        Assert.Equal(colors, ClassicMacIde.Core.Assets.PaletteCapabilities.FromGbcColorBytes(bytes));
+    }
+
+    [Fact]
+    public void AMonochromeSpriteExportsOneBitPerPixelWithTheLeftmostInBitSeven()
+    {
+        var bitmap = new ClassicMacIde.Core.Assets.IndexedBitmap(16, 1, 2);
+        bitmap.Set(0, 0, 1);
+        bitmap.Set(15, 0, 1);
+
+        var text = ClassicMacIde.Core.Assets.RetroSpriteExporters.AtariStMonoC("dot", bitmap);
+
+        Assert.Contains("0x80", text, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("0x01", text, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("sms")]
+    [InlineData("gamegear")]
+    public void TheSegaConsolesShowTheirTileSpritePaletteAndSoundEditorsAndNoFormDesigner(string platformId)
+    {
+        var game = EditorLayouts.Defaults(platformId, ProjectKind.Game, GameProfile.Platform);
+
+        Assert.True(game.Sprites && game.Tiles && game.Palette && game.Tests);
+        Assert.False(game.Designer || game.Flow);
+        Assert.True(PlatformEditors.For(platformId).Palette); // colour RAM is edited in the Palette editor
+    }
+
+    [Fact]
+    public void TheLynxShowsItsSpriteTileAndPaletteEditorsAndNoFormDesigner()
+    {
+        var game = EditorLayouts.Defaults("lynx", ProjectKind.Game, GameProfile.Platform);
+
+        Assert.True(game.Sprites && game.Tiles && game.Tests);
+        Assert.False(game.Designer || game.Flow);
+        Assert.True(PlatformEditors.For("lynx").Palette);
+    }
+
+    [Fact]
+    public void TheNesShowsItsTileSpriteAndPaletteDataEditorsAndNoFormDesigner()
+    {
+        var game = EditorLayouts.Defaults("nes", ProjectKind.Game, GameProfile.Platform);
+
+        Assert.True(game.Sprites && game.Tiles && game.Tests);
+        Assert.False(game.Designer || game.Flow);
+        Assert.False(PlatformEditors.For("nes").Palette); // the colours are chosen in nes.cmdata
+    }
+
+    [Fact]
+    public void TheMegaDriveShowsItsTileSpriteAndDataEditorsAndNoFormDesigner()
+    {
+        var game = EditorLayouts.Defaults("megadrive", ProjectKind.Game, GameProfile.Platform);
+
+        Assert.True(game.Sprites && game.Tiles && game.Tests);
+        Assert.False(game.Designer || game.Flow);
+        Assert.False(PlatformEditors.For("megadrive").Palette); // the colours are chosen in md.cmdata
+    }
+
+    [Fact]
+    public void AMegaDriveGameWorkspaceShowsTheEditorsOfTheDocumentsItCompiles()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "layout-md-" + Guid.NewGuid());
+        try
+        {
+            var platform = DesignerPlatforms.For("megadrive");
+            GameWorkspace.CreateProject(platform, "depot-shift+gfx", platform.TargetProfiles[0], Path.Combine(folder, "Demo.cmideproj"));
+            var profile = GameProfile.Detect(folder, GameWorkspace.ResolveSourceFolder(folder, "src"));
+
+            Assert.NotNull(profile);
+            Assert.Superset(new HashSet<string> { EditorIds.Sprites, EditorIds.Data, EditorIds.Sound }, profile.Editors.ToHashSet());
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AMegaDriveSgdkProgramShowsSpritesDataAndSound()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "layout-sgdk-" + Guid.NewGuid());
+        try
+        {
+            var platform = DesignerPlatforms.For("megadrive");
+            GameWorkspace.CreateProject(platform, "sgdk-program", platform.TargetProfiles[0], Path.Combine(folder, "Demo.cmideproj"));
+            var profile = GameProfile.Detect(folder, GameWorkspace.ResolveSourceFolder(folder, "src"));
+
+            Assert.NotNull(profile);
+            Assert.Equal([EditorIds.Sprites, EditorIds.Data, EditorIds.Sound], profile.Editors);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+}
+
+public sealed class WorkspaceEditorLayoutTests
+{
+    [Fact]
+    public void AProjectWithASplitScreenOrAManualShowsItsEditor()
+    {
+        var directory = Directory.CreateTempSubdirectory("cms-split-layout-");
+        try
+        {
+            Assert.Empty(EditorLayouts.ProjectEditors(directory.FullName));
+            var split = Directory.CreateDirectory(Path.Combine(directory.FullName, "assets", "split"));
+            File.WriteAllText(Path.Combine(split.FullName, "screen.cmsplit"), "{}");
+            var editors = EditorLayouts.ProjectEditors(directory.FullName);
+            Assert.Equal([EditorIds.Split], editors);
+            var layout = EditorLayouts.Resolve("c64", ProjectKind.Application, null, EditorPrefs.Empty, "c64-pal", editors);
+            Assert.True(layout.Split);
+            Assert.False(layout.Manual);
+
+            var manual = Directory.CreateDirectory(Path.Combine(directory.FullName, "assets", "manual"));
+            File.WriteAllText(Path.Combine(manual.FullName, "manual.cmmanual"), "Page");
+            editors = EditorLayouts.ProjectEditors(directory.FullName);
+            Assert.True(EditorLayouts.Resolve("c64", ProjectKind.Game, null, EditorPrefs.Empty, "c128-native-dual-d", editors).Manual);
+            Assert.False(EditorLayouts.Resolve("amiga", ProjectKind.Application, null, EditorPrefs.Empty, null, editors).Split);
+            var hidden = EditorLayouts.Resolve("c64", ProjectKind.Application, null, new EditorPrefs([], [EditorIds.Split]), "c64-pal", editors);
+            Assert.False(hidden.Split);
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
+
+    [Theory]
+    [InlineData("mac", "ss_mac.c")]
+    [InlineData("dos-x86", "wp_dos_text.c")]
+    [InlineData("amiga", "ss_config.h")]
+    [InlineData("c64", "main.c")]
+    [InlineData("zx-spectrum", "main.bas")]
+    [InlineData("dos-x86", "main.bas")]
+    public void SourceApplicationsUseTheCodeEditor(string platformId, string entryFile)
+    {
+        var directory = Directory.CreateTempSubdirectory("cms-source-layout-");
+        try
+        {
+            var source = Directory.CreateDirectory(Path.Combine(directory.FullName, "src"));
+            File.WriteAllText(Path.Combine(source.FullName, entryFile), "");
+            var kind = EditorLayouts.KindOf(directory.FullName, "src", platformId);
+            Assert.Equal(ProjectKind.SourceApplication, kind);
+            var prefs = new EditorPrefs([EditorIds.Designer, EditorIds.Flow], []);
+            var layout = EditorLayouts.Resolve(platformId, kind, null, prefs);
+            Assert.False(layout.Designer);
+            Assert.False(layout.Flow);
+            Assert.Equal([DockIds.Code], DockLayouts.DefaultPlan(kind, layout).VisibleEditors);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AnExplicitLevelAssetEnablesTheEditorInACustomGameWorkspace()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "layout-level-" + Guid.NewGuid());
+        var source = Path.Combine(folder, "src");
+        var levels = Path.Combine(folder, "assets", "levels");
+        Directory.CreateDirectory(source);
+        Directory.CreateDirectory(levels);
+        try
+        {
+            File.WriteAllText(Path.Combine(source, "retro_game.h"), "");
+            File.WriteAllText(Path.Combine(source, "race_engine.h"), "");
+            Assert.False(GameProfile.Detect(folder, "src")!.Editors.Contains(EditorIds.Level));
+            ClassicMacIde.Core.Assets.LevelDocument.Sample().Save(Path.Combine(levels, "level.cmlevel"));
+            Assert.Contains(EditorIds.Level, GameProfile.Detect(folder, "src")!.Editors);
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    [Fact]
+    public void PreferencesRoundTripAndOnlyStoreDifferencesFromTheDefaults()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "prefs-" + Guid.NewGuid());
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var prefs = EditorPrefs.Empty
+                .With(EditorIds.Sound, visible: false, visibleByDefault: true)
+                .With(EditorIds.Designer, visible: true, visibleByDefault: false)
+                .With(EditorIds.Sprites, visible: true, visibleByDefault: true);
+            prefs.Save(folder);
+            var loaded = EditorPrefs.Load(folder);
+            Assert.Equal([EditorIds.Designer], loaded.Show);
+            Assert.Equal([EditorIds.Sound], loaded.Hide);
+            Assert.Equal(EditorPrefs.Empty, EditorPrefs.Load(Path.Combine(folder, "none")));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [Theory]
+    [InlineData("watershed-strategy", new[] { EditorIds.Level, EditorIds.Data }, new[] { EditorIds.Hex })]
+    [InlineData("watershed-strategy+gfx", new[] { EditorIds.Level, EditorIds.Data }, new[] { EditorIds.Hex })]
+    [InlineData("bellroot-caravan", new[] { EditorIds.Level }, new[] { EditorIds.Tiles, EditorIds.Data, EditorIds.Scene, EditorIds.Config })]
+    [InlineData("bellroot-caravan+gfx", new[] { EditorIds.Level }, new[] { EditorIds.Tiles, EditorIds.Data, EditorIds.Scene, EditorIds.Config })]
+    [InlineData("crypt-delve", new[] { EditorIds.Level }, new[] { EditorIds.Generator })]
+    [InlineData("crypt-delve+gfx", new[] { EditorIds.Level }, new[] { EditorIds.Generator })]
+    [InlineData("cellar-chase+gfx", new[] { EditorIds.Data, EditorIds.Animation }, new[] { EditorIds.Level, EditorIds.Entities })]
+    [InlineData("starfall-guard+gfx", new[] { EditorIds.Entities }, new[] { EditorIds.Data })]
+    [InlineData("canyon-strike+gfx", new[] { EditorIds.Entities }, new[] { EditorIds.Data })]
+    [InlineData("torchlight-crypt+gfx", new[] { EditorIds.Entities }, new[] { EditorIds.Data })]
+    [InlineData("comet-courier+gfx", new[] { EditorIds.Entities }, new[] { EditorIds.Data })]
+    [InlineData("flip-fields", new[] { EditorIds.Data, EditorIds.Config }, new[] { EditorIds.Rules })]
+    [InlineData("flip-fields+gfx", new[] { EditorIds.Data, EditorIds.Config }, new[] { EditorIds.Rules })]
+    [InlineData("mars-conquest+gfx", new[] { EditorIds.Animation, EditorIds.Entities }, new[] { EditorIds.Level, EditorIds.Data, EditorIds.Tech, EditorIds.Unit, EditorIds.Config })]
+    public void TemplateDefaultsAllowSavedEditorChoices(string template, string[] hidden, string[] shown)
+    {
+        const string platform = "c64";
+        const string hardware = "c64-pal";
+        var folder = Directory.CreateTempSubdirectory("cms-template-layout-");
+        try
+        {
+            ExampleGames.Create(platform, template, folder.FullName, hardware);
+            var profile = GameProfile.Detect(folder.FullName, "src");
+            var fromFiles = EditorLayouts.ProjectEditors(folder.FullName);
+            Assert.NotNull(profile);
+
+            var defaults = EditorLayouts.Resolve(platform, ProjectKind.Game, profile, EditorPrefs.Empty, hardware, fromFiles);
+            Assert.All(hidden, id => Assert.DoesNotContain(id, defaults.Ids));
+            Assert.All(shown, id => Assert.Contains(id, defaults.Ids));
+
+            var prefs = EditorPrefs.Empty.With(shown[0], visible: false, visibleByDefault: defaults.Has(shown[0]));
+            foreach (var id in hidden)
+                prefs = prefs.With(id, visible: true, visibleByDefault: defaults.Has(id));
+            prefs.Save(folder.FullName);
+
+            var saved = EditorPrefs.Load(folder.FullName);
+            var restored = EditorLayouts.Resolve(platform, ProjectKind.Game, profile, saved, hardware, fromFiles);
+            Assert.All(hidden, id => Assert.Contains(id, restored.Ids));
+            Assert.DoesNotContain(shown[0], restored.Ids);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+}
+
+public sealed class ExampleWorkspaceEditorLayoutTests
+{
+    [Fact]
+    public void EveryExampleWorkspaceMatchesItsGameProfileAndFolders()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "layout-" + Guid.NewGuid());
+        try
+        {
+            foreach (var platform in EditorLayoutTests.Platforms)
+            {
+                foreach (var example in ExampleGames.For(platform))
+                {
+                    var directory = Path.Combine(root, platform, example.TemplateId.Replace('+', '_'));
+                    ExampleGames.Create(platform, example.TemplateId, directory);
+                    var source = GameWorkspace.ResolveSourceFolder(directory, DesignerPlatforms.For(platform).SourceFolderName);
+                    Assert.Equal("src", source);
+                    var label = platform + "/" + example.TemplateId;
+                    var profile = GameProfile.Detect(directory, source);
+                    Assert.NotNull(profile);
+                    var expected = example.TemplateId.Replace("+gfx", "") switch
+                    {
+                        "touchline-football" => GameProfile.Sports,
+                        "harbor-management" => GameProfile.Management,
+                        "metro-planner" => GameProfile.Management,
+                        "watershed-strategy" => GameProfile.Strategy,
+                        "cellar-chase" => GameProfile.RealTime,
+                        "starfall-guard" => GameProfile.Arcade,
+                        "ember-ledges" => GameProfile.Platform,
+                        "canyon-strike" => GameProfile.Scroller,
+                        "torchlight-crypt" => GameProfile.TopDown,
+                        "comet-courier" => GameProfile.Scroller,
+                        "sunset-circuit" => GameProfile.Racing,
+                        "vector-arena" => GameProfile.Vector,
+                        "lantern-reach" => GameProfile.SpaceTrader,
+                        "thistle-raid" => GameProfile.Bomber,
+                        "crypt-delve" => GameProfile.Roguelike,
+                        "pong-duel" => GameProfile.Sports,
+                        "orbit-pinball" => GameProfile.Pinball,
+                        "hcm" => GameProfile.MuseumMystery,
+                        "bellroot-caravan" => GameProfile.PartyRpg,
+                        "floodplain-signals" => GameProfile.GridTactics,
+                        "crater-duel" => GameProfile.Artillery,
+                        "ford-and-ridge" => GameProfile.HexWargame,
+                        "mars-conquest" => GameProfile.Rts,
+                        "kiln-circuit" => GameProfile.Fighting,
+                        "glass-archive" => GameProfile.Stealth,
+                        "flip-fields" or "twentyone-table" => GameProfile.Board,
+                        "lucky-reels" => GameProfile.Management,
+                        _ => GameProfile.Puzzle,
+                    };
+                    Assert.Equal(expected.Id, profile!.Id);
+
+                    var layout = EditorLayouts.Resolve(platform, ProjectKind.Game, profile, EditorPrefs.Empty);
+                    Assert.False(layout.Designer, label);
+                    var showsEntities = expected != GameProfile.Rts && expected != GameProfile.Arcade && expected != GameProfile.Scroller &&
+                        expected != GameProfile.TopDown && expected.Editors.Contains(EditorIds.Entities);
+                    Assert.Equal(showsEntities && EditorLayouts.Capabilities(platform).Entities, layout.Entities);
+                    if (expected == GameProfile.MuseumMystery)
+                    {
+                        Assert.True(layout.Data && layout.Tests);
+                        Assert.False(layout.Rules || layout.Tiles || layout.Flow, label);
+                        Assert.Equal(EditorLayouts.Capabilities(platform).Sprites, layout.Sprites);
+                        Assert.Equal(EditorLayouts.Capabilities(platform).Scene, layout.Scene);
+                        Assert.False(layout.Hex || layout.Entities || layout.Track || layout.Animation);
+                        foreach (var asset in new[] { "hcm.cmdata", "hcm_rooms.cmscene", "hcm.cmsound", "hcm-win.cmtest", "hcm-wrong-pair.cmtest", "hcm-wrong-media.cmtest", "hcm-wrong-machine.cmtest", "hcm-closed.cmtest" })
+                        {
+                            Assert.True(File.Exists(GameWorkspace.FindData(directory, source, asset)), label + " " + asset);
+                        }
+                    }
+                    if (expected == GameProfile.Racing)
+                    {
+                        Assert.Equal(EditorLayouts.Capabilities(platform).Track, layout.Track);
+                        Assert.False(layout.Hex || layout.Entities || layout.Animation || layout.Scene || layout.Flow || layout.Rules, label);
+                        Assert.True(File.Exists(GameWorkspace.FindData(directory, source, "race.cmtrack")), label);
+                    }
+
+                    // The example keeps the profile's scaffolded asset folders.
+                    foreach (var folder in GameWorkspace.AssetFolders(platform, profile))
+                    {
+                        Assert.True(Directory.Exists(Path.Combine(directory, folder)), label + " " + folder);
+                    }
+
+                    if (layout.Sprites)
+                    {
+                        Assert.True(Directory.Exists(Path.Combine(directory, "assets", "sprites")), label);
+                    }
+
+                    // Every game that shows the Entity editor ships a starter file in its entities folder, and every
+                    // data-driven real-time game a .cmdata with its tuning.
+                    if (layout.Entities && expected.Editors.Contains(EditorIds.Entities) && expected != GameProfile.Rts)
+                    {
+                        Assert.NotEmpty(Directory.GetFiles(Path.Combine(directory, "assets", "entities"), "*.cments"));
+                    }
+
+                    if (example.TemplateId.EndsWith("+gfx", StringComparison.Ordinal) &&
+                        expected != GameProfile.Vector && expected != GameProfile.Roguelike && expected != GameProfile.SpaceTrader && !example.TemplateId.StartsWith("pong-duel", StringComparison.Ordinal))
+                    {
+                        Assert.NotEmpty(Directory.GetFiles(Path.Combine(directory, "assets", "sprites"), "*.cmsprites"));
+                    }
+
+                    Assert.Empty(Directory.GetFiles(Path.Combine(directory, source), "*.cm*"));
+                }
+            }
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+}
+
+public sealed class GameEditorLayoutTests
+{
+    [Theory]
+    [InlineData("ford-and-ridge")]
+    [InlineData("ford-and-ridge+gfx")]
+    public void FordAndRidgeUsesTheMapAndDataEditors(string template)
+    {
+        var folder = Directory.CreateTempSubdirectory("cms-ford-layout-");
+        try
+        {
+            ExampleGames.Create("c64", template, folder.FullName, "c64-pal");
+            var profile = GameProfile.Detect(folder.FullName, "src");
+            Assert.Equal(GameProfile.HexWargame.Id, profile?.Id);
+            var layout = EditorLayouts.Defaults("c64", ProjectKind.Game, profile, "c64-pal");
+            Assert.True(layout.Has(EditorIds.Hex) && layout.Has(EditorIds.Data) && layout.Has(EditorIds.Tests));
+            Assert.Equal(template.EndsWith("+gfx", StringComparison.Ordinal), layout.Has(EditorIds.Sprites));
+            Assert.False(layout.Has(EditorIds.Level) || layout.Has(EditorIds.Scene));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void CraterDuelShowsTheEditorsForItsAssets()
+    {
+        var folder = Directory.CreateTempSubdirectory("cms-crater-layout-");
+        try
+        {
+            ExampleGames.Create("c64", "crater-duel+gfx", folder.FullName, "c64-pal");
+            var profile = GameProfile.Detect(folder.FullName, "src");
+            Assert.Equal(GameProfile.Artillery, profile);
+            var layout = EditorLayouts.Defaults("c64", ProjectKind.Game, profile, "c64-pal");
+            Assert.True(layout.Has(EditorIds.Level) && layout.Has(EditorIds.Sprites) && layout.Has(EditorIds.Data));
+            Assert.True(layout.Has(EditorIds.Tests));
+            Assert.False(layout.Has(EditorIds.Tech) || layout.Has(EditorIds.Scene) || layout.Has(EditorIds.Rules));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AnHcmWorkspaceShowsOnlyInvestigationEditorsOnEveryPlatform()
+    {
+        string[] wanted = [EditorIds.Scene, EditorIds.Data, EditorIds.Sprites, EditorIds.Palette, EditorIds.Sound, EditorIds.Tests];
+        foreach (var platform in EditorLayoutTests.Platforms)
+        {
+            var capable = EditorLayouts.Capabilities(platform);
+            var layout = EditorLayouts.Resolve(platform, ProjectKind.Game, GameProfile.MuseumMystery, EditorPrefs.Empty);
+            Assert.Equal(EditorIds.All.Where(id => wanted.Contains(id) && capable.Has(id)), EditorIds.All.Where(layout.Has));
+            Assert.False(layout.Rules || layout.Tiles || layout.Hex || layout.Entities || layout.Track || layout.Charset || layout.Animation || layout.Flow || layout.Designer, platform);
+        }
+    }
+
+    [Fact]
+    public void APinballWorkspaceShowsTheTableAndArtEditorsOnly()
+    {
+        string[] wanted = [EditorIds.Sprites, EditorIds.Tiles, EditorIds.Palette, EditorIds.Data, EditorIds.Sound, EditorIds.Level, EditorIds.Tests];
+        foreach (var platform in EditorLayoutTests.Platforms)
+        {
+            var capable = EditorLayouts.Capabilities(platform);
+            var layout = EditorLayouts.Resolve(platform, ProjectKind.Game, GameProfile.Pinball, EditorPrefs.Empty);
+            Assert.Equal(EditorIds.All.Where(id => wanted.Contains(id) && capable.Has(id)), EditorIds.All.Where(layout.Has));
+            Assert.False(layout.Rules || layout.Scene || layout.Hex || layout.Entities || layout.Track || layout.Charset || layout.Animation || layout.Flow || layout.Designer, platform);
+        }
+    }
+
+    [Fact]
+    public void MarsConquestShowsLevelTechAndUnitsOnItsGamePlatforms()
+    {
+        foreach (var platform in new[] { "mac", "dos-x86", "amiga", "c64", "c64u", "apple2" })
+        {
+            var layout = EditorLayouts.Defaults(platform, ProjectKind.Game, GameProfile.Rts);
+            Assert.True(layout.Level && layout.Tech && layout.Unit && layout.Config && layout.Tests, platform);
+            Assert.False(layout.Track || layout.Hex || layout.Designer, platform);
+            var puzzle = EditorLayouts.Defaults(platform, ProjectKind.Game, GameProfile.Puzzle);
+            Assert.False(puzzle.Tech || puzzle.Unit, platform);
+        }
+    }
+
+    [Fact]
+    public void WorkshopGamesDefaultToTheirOwnAssetEditors()
+    {
+        var common = new[] { EditorIds.Data, EditorIds.Config, EditorIds.Sound, EditorIds.Tests };
+        foreach (var platform in EditorLayoutTests.Platforms)
+        {
+            var capable = EditorLayouts.Capabilities(platform);
+            foreach (var (profile, extras) in new (GameProfile, string[])[]
+            {
+                (GameProfile.PartyRpg, [EditorIds.Tiles, EditorIds.Level, EditorIds.Scene]),
+                (GameProfile.GridTactics, [EditorIds.Tiles, EditorIds.Level]),
+                (GameProfile.Fighting, [EditorIds.Animation]),
+                (GameProfile.Stealth, [EditorIds.Tiles, EditorIds.Level, EditorIds.Entities]),
+            })
+            {
+                var wanted = common.Concat(extras).Concat([EditorIds.Sprites, EditorIds.Palette]).ToHashSet();
+                var layout = EditorLayouts.Defaults(platform, ProjectKind.Game, profile);
+                Assert.Equal(EditorIds.All.Where(id => wanted.Contains(id) && capable.Has(id)), EditorIds.All.Where(layout.Has));
+            }
+        }
+    }
+
+    [Fact]
+    public void OnlyLevelPackGamesShowTheRulesEditor()
+    {
+        foreach (var game in GameProfile.All)
+        {
+            Assert.Equal(game == GameProfile.Puzzle || game == GameProfile.Board, game.Editors.Contains(EditorIds.Rules));
+        }
+    }
+
+    [Theory]
+    [InlineData("mac")]
+    [InlineData("dos-x86")]
+    [InlineData("amiga")]
+    [InlineData("atari-st")]
+    public void TheFlightGamesShowTheEditorsOfTheirContent(string platform)
+    {
+        var space = EditorLayouts.Resolve(platform, ProjectKind.Game, GameProfile.SpaceTrader, EditorPrefs.Empty);
+        Assert.True(space.Mesh && space.Level && space.Data && space.Sound && space.Config);
+        Assert.False(space.Designer || space.Sprites || space.Tiles || space.Track || space.Hex);
+        var bomber = EditorLayouts.Resolve(platform, ProjectKind.Game, GameProfile.Bomber, EditorPrefs.Empty);
+        Assert.True(bomber.Level && bomber.Sprites && bomber.Data && bomber.Sound && bomber.Config);
+        Assert.False(bomber.Designer || bomber.Mesh || bomber.Track || bomber.Hex);
+    }
+}
+
+public sealed class HighResolutionEditorLayoutTests
+{
     [Theory]
     [InlineData("atari-st", "atari-st-mono", "depot_mac.cmsprites")]
     public void NativeHighResolutionGamesShowTheSpriteEditorForTheirArt(string platformId, string profileId, string dataset)
@@ -924,29 +1038,5 @@ public sealed class EditorLayoutTests
         {
             Directory.Delete(directory, true);
         }
-    }
-
-    [Fact]
-    public void TheMacintoshMusicPlayerShowsTheSoundEditor()
-    {
-        var directory = Directory.CreateTempSubdirectory("layout-macdeck-");
-        try
-        {
-            Directory.CreateDirectory(Path.Combine(directory.FullName, "src"));
-            Assert.DoesNotContain(EditorIds.Sound, EditorLayouts.ProjectEditors(directory.FullName));
-            File.WriteAllText(Path.Combine(directory.FullName, "src", "md_main.c"), "int main(void) { return 0; }");
-            Assert.Contains(EditorIds.Sound, EditorLayouts.ProjectEditors(directory.FullName));
-        }
-        finally
-        {
-            directory.Delete(recursive: true);
-        }
-    }
-
-    [Fact]
-    public void TheDosDesktopShowsTheCodeEditorOnly()
-    {
-        Assert.Empty(EditorLayouts.Defaults("dos-desktop", ProjectKind.Application, null).Ids);
-        Assert.Empty(EditorLayouts.Resolve("dos-desktop", ProjectKind.Application, null, new EditorPrefs([], [])).Ids);
     }
 }

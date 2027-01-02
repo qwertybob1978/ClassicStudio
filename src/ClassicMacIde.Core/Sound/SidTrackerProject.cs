@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
-using ClassicMacIde.Core.Profiles;
+using ClassicMacIde.Core.Platforms.Audio;
 
 namespace ClassicMacIde.Core.Sound;
 
@@ -27,10 +27,10 @@ public static class SidTrackerProject
 
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    public static bool Supports(string platformId) => platformId is "c64" or "c64u";
+    public static bool Supports(string platformId) => PlatformAudio.Find(platformId)?.SidTracker == true;
 
     /// <summary>The SIDs a platform's program drives: eight on the Ultimate, one on a C64 or C128.</summary>
-    public static int SidCountFor(string platformId) => platformId == PlatformFamily.UltimateId ? 8 : 1;
+    public static int SidCountFor(string platformId) => PlatformAudio.Find(platformId)?.Sids ?? 1;
 
     public static bool IsSoundProject(string sourceDirectory) => File.Exists(Path.Combine(sourceDirectory, PlayerFile));
 

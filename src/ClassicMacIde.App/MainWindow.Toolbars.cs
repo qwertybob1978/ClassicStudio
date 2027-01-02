@@ -204,7 +204,7 @@ public partial class MainWindow
     private void FlowRibbonAddNode_Click(object sender, RoutedEventArgs e)
     {
         WorkspaceTabs.SelectedItem = FlowTab;
-        FlowAddNode_Click(sender, e);
+        if (sender is Button { Tag: string kind }) _flow!.AddNode(kind);
     }
 
     /// <summary>Titles of the ribbon gallery groups in display order (for self-checks).</summary>

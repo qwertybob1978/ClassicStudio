@@ -1,3 +1,7 @@
+using System.Text;
+using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
@@ -61,7 +65,7 @@ public static class Msx
             hardware.Id, hardware.DisplayName, MacArchitecture.Z80, 256, 192, DisplayColorMode.Color, 4,
             TargetVerificationState.Candidate, graphicsBackendId: Id, isFullScreen: true)
         { PlatformId = Id }).ToArray();
-        return new SourceRetroPlatform(meta, profiles, Main);
+        return new Module(meta, profiles);
     }
 
     private static RetroHardwareSpec Hardware(string id, string name, string cpu, int ram, string video, string notes) =>
@@ -69,26 +73,24 @@ public static class Msx
             CanBuildAndRun: true, Notes: notes + " Runs in openMSX.");
 
     /// <summary>
-    /// The build of an MSX profile: a cartridge ROM, or an MSX-DOS .com plus a bootable-by-AUTOEXEC .dsk. Returns the
-    /// program path; the emulator gets the cartridge, or the disk image of a disk profile.
+    /// The build of an MSX profile: a cartridge ROM, or an MSX-DOS .com plus a bootable-by-AUTOEXEC .dsk. The emulator
+    /// gets the cartridge, or the disk image of a disk profile.
     /// </summary>
-    internal static string PlanBuild(
-        string profileId, string name, IReadOnlyList<string> sources, string projectDirectory, string repositoryRoot,
-        Func<string, string?>? environment, bool graphics, List<ToolCommand> steps, List<string> missing,
-        List<Action> post, ref string? runPath, ref string? runner)
+    private static string PlanBuild(SourceBuildPlan.BuildRequest request, SourceBuildPlan.BuildActions actions)
     {
-        var baseName = Path.Combine(projectDirectory, "build", name.ToLowerInvariant());
+        var (profileId, name, graphics) = (request.ProfileId, request.Name, request.Graphics);
+        var baseName = Path.Combine(request.BuildDirectory, name.ToLowerInvariant());
         var disk = IsDisk(profileId);
         var program = baseName + (disk ? ".com" : ".rom");
-        if (Z88dkToolchain.Locate(repositoryRoot, environment) is not { } z88dk)
+        if (Z88dkToolchain.Locate(request.RepositoryRoot, request.Environment) is not { } z88dk)
         {
-            missing.Add("Z88DK (extract it to .local-tools/z88dk or set Z88DK_HOME)");
+            actions.Missing.Add("Z88DK (extract it to .local-tools/z88dk or set Z88DK_HOME)");
             return program;
         }
 
         // appmake names the cartridge image after the output file: name.bin gives name.rom.
         var output = disk ? program : baseName + ".bin";
-        var compile = z88dk.CreateBuild("msx", sources, output, projectDirectory, graphics);
+        var compile = z88dk.CreateBuild("msx", request.Sources, output, request.ProjectDirectory, graphics);
         List<string> arguments =
         [
             compile.Arguments[0], disk ? "-subtype=msxdos" : "-subtype=rom", "-compiler=sdcc",
@@ -101,29 +103,31 @@ public static class Msx
             .. compile.Arguments.Skip(1),
             .. disk ? Array.Empty<string>() : ["-create-app"],
         ];
-        steps.Add(compile with { Arguments = arguments });
-
-        var settings = environment ?? ToolDirectories.Environment;
-        if (disk)
+        actions.Steps.Add(compile with { Arguments = arguments });
+        if (!disk)
         {
-            var image = baseName + ".dsk";
-            var systemFolder = settings(MsxDisk.SystemFilesVariable);
-            post.Add(() => File.WriteAllBytes(image,
-                MsxDisk.Create(name, File.ReadAllBytes(program), systemFiles: MsxDisk.ReadSystemFiles(systemFolder))));
-            runPath = image;
-            // C-BIOS has no disk ROM: a disk program needs an openMSX machine with the owner's firmware.
-            if (string.IsNullOrWhiteSpace(settings("OPENMSX_MACHINE")))
-            {
-                runner = null;
-            }
+            return program;
         }
 
+        var image = baseName + ".dsk";
+        var systemFolder = request.Settings(MsxDisk.SystemFilesVariable);
+        actions.Post.Add(() => File.WriteAllBytes(image,
+            MsxDisk.Create(name, File.ReadAllBytes(program), systemFiles: MsxDisk.ReadSystemFiles(systemFolder))));
+        // C-BIOS has no disk ROM: a disk program needs an openMSX machine with the owner's firmware.
+        actions.RunPath = image;
+        actions.NoRunner = string.IsNullOrWhiteSpace(request.Settings("OPENMSX_MACHINE"));
         return program;
     }
 
     /// <summary>The hardware headers of the text-mode applications (spreadsheet, word processor).</summary>
     internal static Dictionary<string, string> TerminalHeaders() =>
         PortableGameTemplate.Resources("retro_msx.h", "retro_msx_text.h", "retro_msx_keys.h", "retro_hgr_font.h");
+
+    // The starter used the C# checkout line ending inside its raw literal.
+    private const string StarterLineEnding = """
+
+
+        """;
 
     public static string Main(string templateId, string projectName)
     {
@@ -133,21 +137,126 @@ public static class Msx
             title = title[..36];
         }
 
-        return $$"""
-            /* {{title}} - a text screen program for MSX1 and MSX2 (Z88DK). */
-            #include "retro_game.h"
+        const string name = "ClassicMacIde.Platforms.Source.MsxRuntime.msx_main.c";
+        using var stream = EmbeddedSource.Open(typeof(Msx).Assembly, name);
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
+        var text = reader.ReadToEnd();
+        return StrictTemplate.Render(name, text[..^1].ReplaceLineEndings(StarterLineEnding),
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["TITLE"] = title });
+    }
 
-            int main(void)
+    private static readonly SpriteEditorFormat[] ArtSprites =
+    [
+        new(Id, "MSX1 sprite 16x16 (1 colour, TMS9918)", 16, 16, 16, RetroPalette.Tms9918),
+        new(Id, "MSX2 sprite 16x16 (colour per line)", 16, 16, 16, RetroPalette.Msx2Game),
+        new(Id, "MSX1 tile 8x8 (screen 2, 2 colours per row)", 8, 8, 16, RetroPalette.Tms9918),
+        new(Id, "MSX2 tile 8x8 (screen 5)", 8, 8, 16, RetroPalette.Msx2Game),
+    ];
+
+    private static readonly TileEditorFormat[] ArtTiles =
+    [
+        new(Id, "MSX1 screen 2 tiles 8x8 (2 colours per row)", 8, 8, 16, 32, 24, RetroPalette.Tms9918),
+        new(Id, "MSX2 screen 5 tiles 8x8", 8, 8, 16, 32, 24, RetroPalette.Msx2Game),
+    ];
+
+    private sealed class Module(DescribedRetroPlatform meta, IReadOnlyList<TargetProfile> profiles)
+        : SourceRetroPlatform(meta, profiles, Main)
+    {
+        public override PlatformSoundProfile SoundProfile { get; } =
+            new("MSX", ["msxpsg"], "msxpsg", ExportsGameSound: true) { ExportFormats = ["Psg", "GameSound"] };
+
+        internal override PlatformEditorSet EditorSet { get; } = new(Sprites: true, Tiles: true, Flow: true);
+
+        internal override int? StaticAssetBudget => 8 * 1024;
+
+        internal override SourceAssetOptions AssetOptions { get; } = new(
+            ByteSizedAssets: true, CompactGenerator: true, JoystickBindings: true, Meshes: true, Animation: true, HexMaps: true,
+            EntityScreen: (new(Msx.Id, 256, 192), null))
+        {
+            PalTicks = true,
+            PortabilityListedBefore = "archimedes",
+        };
+
+        internal override (PaletteCapabilities Value, string? Before)? DefaultPalette =>
+            (new(Msx.Id, "MSX1 / MSX2", PaletteKind.Fixed, 3, 16, 16, false,
+                "The runtime uses the fixed TMS9918A colours (MSX1) or its own 16-colour screen 5 palette (MSX2)."), "mda");
+
+        public override IReadOnlyList<SpriteEditorFormat> SpriteFormats => ArtSprites;
+
+        public override IReadOnlyList<TileEditorFormat> TileFormats => ArtTiles;
+
+        public override string? ExportArt(string format, string name, IReadOnlyList<IndexedBitmap> bitmaps, bool tiles)
+        {
+            var msx2 = format.StartsWith("MSX2", StringComparison.Ordinal);
+            return !tiles && format.Contains("sprite 16x16", StringComparison.Ordinal)
+                ? MsxSpriteExporters.SpriteC(name, bitmaps[0], msx2)
+                : MsxSpriteExporters.TilesC(name, bitmaps, msx2);
+        }
+
+        internal override string GraphicsBackendFile => "retro_gfx_msx.c";
+
+        internal override string TextBackendFile => "retro_game_msx.c";
+
+        // HCM with graphics overflows the Z80's 64 KB address space with Z88DK (checked on every MSX profile).
+        internal override bool LeavesOut(string gameId, bool graphics) => graphics && gameId == PortableGameTemplate.HcmId;
+
+        internal override bool HasPlainSourceProjects => true;
+
+        internal override BasicTargetSupport BasicTarget { get; } =
+            new("msx", [Msx.Id], ["sound", "timer"], "MSX", RetroMachines.PetId);
+
+        internal override IEnumerable<KeyValuePair<string, string>> BasicConsoleFiles => PortableGameTemplate.MsxTextRuntime()
+            .Where(file => file.Key is "retro_msx.h" or "retro_msx_keys.h" or "retro_msx_text.h" or "retro_hgr_font.h");
+
+        // The text programs that are not games carry the text runtime.
+        protected override void AddProgramRuntime(Dictionary<string, string> files)
+        {
+            foreach (var (fileName, content) in PortableGameTemplate.MsxTextRuntime())
             {
-                retro_open("{{title}}");
-                retro_text(2, 2, "HELLO FROM");
-                retro_text(2, 3, "{{title}}");
-                retro_text(2, 5, "PRESS A KEY");
-                while (!retro_poll_key()) retro_wait_frame();
-                retro_text(2, 7, "GOODBYE");
-                for (;;) retro_wait_frame();
-                return 0;
+                files[fileName] = content;
             }
-            """;
+        }
+
+        internal override DiskSupport Disk { get; } = new(
+            ProjectDiskImage.Msx720, ".com",
+            static (medium, _, name, data) => MsxDisk.Create(name, data, medium != ProjectDiskImage.Msx360,
+                MsxDisk.ReadSystemFiles(ToolDirectories.Environment(MsxDisk.SystemFilesVariable))),
+            "Load the `.rom` as a cartridge in an MSX emulator or flash cartridge.")
+        { Choices = [ProjectDiskImage.Msx720, ProjectDiskImage.Msx360] };
+
+        internal override ApplicationExamples Examples { get; } = new(
+            "A WordStar-style word processor on the 40-column MSX screen, saving to the MSX-DOS disk.",
+            Msx2Disk, "archimedes", static (files, _) =>
+            {
+                files["main.c"] = WordProcessorTemplate.Read("wp_cpm_main.c");
+                files["wp_config.h"] = WordProcessorTemplate.Config("#define WP_CAPACITY 8000");
+                foreach (var (name, content) in TerminalHeaders())
+                {
+                    files[name] = content;
+                }
+            },
+            SpreadsheetDescription: "A working spreadsheet on the 40-column MSX screen with VisiCalc-style slash commands, saving to the MSX-DOS disk.",
+            SpreadsheetTerminal: "ss_term_msx.c",
+            OffersWordProcessor: IsDisk);
+
+        internal override bool OffersSpreadsheet(string hardwareId) => IsDisk(hardwareId);
+
+        internal override void AddSpreadsheetRuntime(Dictionary<string, string> files)
+        {
+            foreach (var (name, content) in TerminalHeaders())
+            {
+                files[name] = content;
+            }
+        }
+
+        public override string SecondImagePrefix => "msx1";
+
+        // Only what the machine can load: a cartridge build also leaves intermediate files.
+        public override IReadOnlyList<(string Name, byte[] Data)> SelectPublishedFiles(
+            string program, string slug, IReadOnlyList<(string Name, byte[] Data)> files) =>
+            program.EndsWith(".rom", StringComparison.OrdinalIgnoreCase) ? [(slug + ".rom", File.ReadAllBytes(program))] : files;
+
+        internal override Func<SourceBuildPlan.BuildRequest, SourceBuildPlan.BuildActions, string> PlanProgram =>
+            PlanBuild;
     }
 }

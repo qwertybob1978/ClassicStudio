@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using ClassicMacIde.Core.Profiles;
 
@@ -125,16 +125,20 @@ public sealed class ConfigDocument
     public static bool SupportsDevice(string platformId, string device) => device switch
     {
         "keyboard" => EditorAssetExport.IsSupported(platformId),
-        "joystick1" or "joystick2" => PlatformFamily.Base(platformId) is "dos-x86" or "amiga" or "c64" or "c128" or "msx" or "atari8" or "zx-spectrum" or "atari-st" or "nes" or "sms" or "gamegear" or "lynx" or "megadrive",
-        "mouse" => platformId is "dos-x86" or "amiga",
-        "paddle" => platformId == "apple2",
+        "joystick1" or "joystick2" =>
+            Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.JoystickBindings == true ||
+            Platforms.Source.DesignerModules.Assets(platformId).JoystickBindings ||
+            PlatformFamily.Base(platformId) is "c128",
+        "mouse" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.SupportsMouse == true || Platforms.Source.DesignerModules.Find(platformId)?.BindsMouse == true,
+        "paddle" => Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.Paddle == true,
         _ => false,
     };
 
-    public static bool SupportsSplit(string platformId) => platformId is "mac" or "dos-x86" or "amiga";
+    public static bool SupportsSplit(string platformId) => Platforms.Source.SourceRetroPlatform.Find(platformId)?.SupportsSplit == true ||
+        Platforms.Source.DesignerModules.Find(platformId)?.SupportsSplit == true;
 
     // The guest serial component in this IDE currently targets the Macintosh Modem and Printer ports.
-    public static int MaxBaud(string platformId) => platformId == "mac" ? 38400 : 0;
+    public static int MaxBaud(string platformId) => Platforms.Source.DesignerModules.Find(platformId)?.MaxBaud ?? 0;
 
     public int StaticBytes() =>
         Math.Max(1, Bindings.Count) * 6 + Math.Max(1, Settings.Count) * 20 + Settings.Sum(s =>
@@ -237,9 +241,16 @@ public sealed class ConfigDocument
         _ => false,
     };
 
+    private static IReadOnlyList<string> PortabilityTargets() => Platforms.Source.SourceRetroPlatform.IncludeModuleEntries<string>(
+        ["amiga", "atari-st", "archimedes"],
+        Platforms.Source.SourceRetroPlatform.RegisteredEntries(platform => platform.AssetOptions.PortabilityListedBefore is { } before
+            ? ((string Value, string? Before)?)(platform.Id, before) : null)
+            .Concat(Platforms.Source.DesignerModules.Listed(module => module.AssetOptions.PortabilityListedBefore)),
+        id => id);
+
     public IReadOnlyList<string> PortabilityWarnings(string selectedTarget) =>
         Bindings.Select(b => b.Device).Where(d => d != "keyboard").Distinct(StringComparer.Ordinal)
-            .Select(d => (Device: d, Targets: new[] { "mac", "dos-x86", "amiga", "c64", "apple2", "cpm-z80", "atari-st", "msx", "archimedes" }
+            .Select(d => (Device: d, Targets: PortabilityTargets()
                 .Where(p => p != selectedTarget && !SupportsDevice(p, d)).ToArray()))
             .Where(item => item.Targets.Length > 0)
             .Select(item => $"{item.Device} is unavailable on {string.Join(", ", item.Targets)}.").ToArray();

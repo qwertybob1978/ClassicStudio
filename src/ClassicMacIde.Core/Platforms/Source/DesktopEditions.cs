@@ -14,32 +14,21 @@ public static class DesktopEditions
 {
     public const string Suffix = "+win";
 
-    public static bool Supports(string platformId) => platformId == AtariSt.Id || AcornComputers.Includes(platformId);
+    internal static SourceDesktop? Find(string? platformId) => SourceRetroPlatform.Find(platformId)?.Desktop;
+
+    public static bool Supports(string platformId) => Find(platformId) is not null;
 
     public static bool IsWindowed(string templateId) => templateId.EndsWith(Suffix, StringComparison.Ordinal);
 
     /// <summary>The template a windowed edition is made from (the id itself for other templates).</summary>
     public static string BaseTemplate(string templateId) => IsWindowed(templateId) ? templateId[..^Suffix.Length] : templateId;
 
-    private static string Desktop(string platformId) => platformId == AtariSt.Id ? "GEM" : "Wimp";
-
-    /// <summary>
-    /// The colour profile whose files an ST monochrome profile uses for a windowed graphics game: the window dithers the
-    /// colour art, because a title bar and menu bar leave no room for dedicated 640 x 400 art.
-    /// </summary>
-    private static string ColourProfile(string profileId) => profileId switch
-    {
-        AtariSt.StMono => AtariSt.StColor,
-        AtariSt.SteMono => AtariSt.SteColor,
-        _ => profileId,
-    };
-
     /// <summary>The windowed entries that go with the templates a piece of hardware offers.</summary>
     internal static IEnumerable<RetroProjectTemplate> Variants(
         string platformId, string hardwareId, IReadOnlyList<RetroProjectTemplate> offered, RetroSoftwareType softwareType)
     {
-        if (!Supports(platformId)) return [];
-        var desktop = Desktop(platformId);
+        if (Find(platformId) is not { } target) return [];
+        var desktop = target.Name;
         if (softwareType == RetroSoftwareType.Desktop)
         {
             return offered.Where(t => t.Id == WordProcessorTemplate.TemplateId || SpreadsheetApp.IsSpreadsheet(t.Id))
@@ -48,22 +37,23 @@ public static class DesktopEditions
                     (t.Id == WordProcessorTemplate.TemplateId
                         ? "A word processor as a desktop application: a window with menus, a scroll bar, mouse selection, styles, find and replace"
                         : "A spreadsheet as a desktop application: a window with menus, a formula bar, mouse selection and a bar chart") +
-                    (platformId == AtariSt.Id ? " and the GEM file selector." : " and an icon on the icon bar."),
+                    target.ApplicationSuffix,
                     RetroSoftwareType.Desktop))
                 .ToArray();
         }
 
         if (softwareType != RetroSoftwareType.Game) return [];
         var games = offered.Where(t => PortableGameTemplate.IsGame(t.Id)).ToList();
-        if (platformId == AtariSt.Id && AtariSt.IsMono(hardwareId))
+        var mono = target.IsMono?.Invoke(hardwareId) == true;
+        if (mono && target.WindowProfile is { } colour)
         {
-            games.AddRange(PortableGameTemplate.GraphicsTemplatesFor(AtariSt.Id, ColourProfile(hardwareId))
+            games.AddRange(PortableGameTemplate.GraphicsTemplatesFor(platformId, colour(hardwareId))
                 .Where(t => PortableGameTemplate.BaseId(t.Id) != PortableGameTemplate.MarsId && games.All(g => g.Id != t.Id)));
         }
 
         return games
             // Mars Conquest has native 640 x 400 art on the monochrome monitor, which fills the whole screen.
-            .Where(t => !(AtariSt.IsMono(hardwareId) && PortableGameTemplate.BaseId(t.Id) == PortableGameTemplate.MarsId))
+            .Where(t => !(mono && PortableGameTemplate.BaseId(t.Id) == PortableGameTemplate.MarsId))
             .Select(t => new RetroProjectTemplate(t.Id + Suffix,
                 PortableGameTemplate.IsGraphics(t.Id)
                     ? t.DisplayName.Replace(" (graphics)", $" (graphics, {desktop} window)")
@@ -94,7 +84,7 @@ public static class DesktopEditions
             return new TemplateOutput(project, Application(platform.Id, baseId));
         }
 
-        var colour = platform.Id == AtariSt.Id ? ColourProfile(profile.Id) : profile.Id;
+        var colour = Find(platform.Id)?.WindowProfile?.Invoke(profile.Id) ?? profile.Id;
         var source = platform.TargetProfiles.First(item => item.Id == colour);
         var output = platform.CreateProject(baseId, projectName, source);
         var files = new Dictionary<string, string>(output.SourceFiles);
@@ -110,7 +100,7 @@ public static class DesktopEditions
 
     private static void ExchangeBackend(string platformId, Dictionary<string, string> files)
     {
-        var suffix = platformId == AtariSt.Id ? "_atarist.c" : "_riscos.c";
+        var suffix = Find(platformId)!.BackendSuffix;
         var old = files.Keys.Single(name => name is "retro_gfx_atarist.c" or "retro_game_atarist.c" or "retro_gfx_riscos.c" or "retro_game_riscos.c");
         var backend = old.Replace(suffix, "_desk.c", StringComparison.Ordinal);
         // The switches the generator put on top of the full-screen backend (Mars Conquest, silent editions) stay.
@@ -137,7 +127,7 @@ public static class DesktopEditions
                 ["wp_core.c"] = ReadApplication("wp_core.c"),
                 ["wp_core.h"] = ReadApplication("wp_core.h"),
                 ["wp_config.h"] = "/* The document's size in bytes; each also has a style byte. */\r\n#define WP_CAPACITY " +
-                    (platformId == AtariSt.Id ? "20000" : "30000") + "\r\n",
+                    Find(platformId)!.WordProcessorCapacity.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\r\n",
                 ["welcome.wps"] = WordProcessorTemplate.SampleDocument,
             };
         }
@@ -184,22 +174,10 @@ public static class DesktopEditions
     internal static void AddLibrary(string platformId, Dictionary<string, string> files)
     {
         files["desk.h"] = Read("desk.h");
-        if (platformId == AtariSt.Id)
-        {
-            files["desk_gem.c"] = Read("desk_gem.c");
-            files["st_sound.h"] = Assets.EditorAssetExport.RuntimeFile("st_sound.h");
-            files["riscos_font.h"] = AcornComputers.Read("riscos_font.h");
-            return;
-        }
-
-        files["desk_wimp.c"] = Read("desk_wimp.c");
-        foreach (var (name, content) in AcornComputers.RuntimeFiles(screen: true, wimp: true))
-        {
-            files[name] = content;
-        }
+        (Find(platformId) ?? AcornComputers.Desktop).AddLibrary(files);
     }
 
-    private static string Read(string name) => Embedded("ClassicMacIde.Desk." + name);
+    internal static string Read(string name) => Embedded("ClassicMacIde.Desk." + name);
 
     private static string ReadApplication(string name) => Embedded("ClassicMacIde.Apps." + name);
 

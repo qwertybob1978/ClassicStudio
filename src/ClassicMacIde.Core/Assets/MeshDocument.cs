@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 using ClassicMacIde.Core.Profiles;
 
@@ -60,8 +60,10 @@ public sealed class MeshDocument
     public void Save(string path) => File.WriteAllText(path, ToJson());
 
     public static bool Supports(string platformId, string? hardwareId = null) =>
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "c128" or "msx" or "atari8" or "zx-spectrum" or "atari-st" or "archimedes" or "nes" or "sms" or "gamegear" or "lynx" or "megadrive" ||
-        (platformId == "apple2" && (hardwareId is null || Platforms.Source.AppleGraphics.Is128K(hardwareId)));
+        Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.Meshes == true ||
+        Platforms.Source.DesignerModules.Assets(platformId).Meshes ||
+        PlatformFamily.Base(platformId) is "c128" ||
+        Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.MeshHardware?.Invoke(hardwareId) == true;
 
     public static int VertexLimit(string platformId) => GameAssetJson.IsEightBit(platformId) ? 64 : 256;
     public static int RecommendedLines(string platformId) => GameAssetJson.IsEightBit(platformId) ? 64 : 256;

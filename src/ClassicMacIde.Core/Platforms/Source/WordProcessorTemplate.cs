@@ -27,71 +27,41 @@ public static class WordProcessorTemplate
     public static bool Handles(string templateId) => templateId is TemplateId or TextTemplateId;
 
     /// <summary>The platforms that have the example.</summary>
-    public static IReadOnlyList<string> PlatformIds { get; } = ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "atari8", "zx-spectrum", "vic20", "atari-st", "msx", "archimedes", "riscpc", RetroMachines.OsborneId];
+    public static IReadOnlyList<string> PlatformIds { get; } = SourceRetroPlatform.IncludeModuleEntries<string>(
+        [],
+        SourceRetroPlatform.RegisteredEntries(platform => platform.Examples is null ? null : ((string Value, string? Before)?)(platform.Id, platform.Examples.ListedBefore))
+            .Concat(DesignerModules.Listed(module => module.WordProcessor?.ListedBefore)),
+        id => id);
 
     /// <summary>The wizard entries for a platform (empty when the hardware cannot run the example).</summary>
     public static IReadOnlyList<RetroProjectTemplate> For(string platformId, RetroHardwareSpec hardware, RetroSoftwareType softwareType)
     {
+        if (softwareType == RetroSoftwareType.Desktop && DesignerModules.Find(platformId)?.WordProcessor is { } designer)
+        {
+            return designer.Templates(hardware);
+        }
+
         if (softwareType != RetroSoftwareType.Desktop || !Offered(platformId, hardware.Id, hardware.CanBuildAndRun))
         {
             return [];
         }
 
-        if (platformId == "dos-x86" && hardware.Id == HiResEditions.DosCompaq)
-        {
-            return [new RetroProjectTemplate(TemplateId, "Word processor",
-                "A word processor for the Compaq plasma panel, 640 x 400 in one bit: menus, a toolbar of pictures, a ruler, real " +
-                "bold, italic and underlined text, find and replace and word count.", RetroSoftwareType.Desktop)];
-        }
-
-        var list = new List<RetroProjectTemplate>();
-        if (platformId != "dos-x86" || hardware.CanBuildAndRun)
-        {
-            list.Add(new RetroProjectTemplate(TemplateId, "Word processor", Describe(platformId), RetroSoftwareType.Desktop));
-        }
-
-        if (platformId == "dos-x86")
-        {
-            list.Add(new RetroProjectTemplate(
-                TextTemplateId, "Word processor (text mode)",
-                "The same word processor in 80-column text mode with a menu bar and toolbar line: it runs on every PC display.",
-                RetroSoftwareType.Desktop));
-        }
-
-        return list;
+        return [new RetroProjectTemplate(TemplateId, "Word processor", Describe(platformId), RetroSoftwareType.Desktop)];
     }
 
     private static bool Offered(string platformId, string hardwareId, bool canBuild) => platformId switch
     {
-        "mac" or "amiga" => canBuild,
-        "dos-x86" => true,
-        "c64u" => true,
-        // Only the 32 KB cartridge leaves room for the program (about 15 KB) and a document.
-        "vic20" => hardwareId == ClassicComputers.Vic20Ram32K,
-        "c64" => hardwareId == "c64-pal" || hardwareId.EndsWith("-text", StringComparison.Ordinal) ||
-                 C128Native.IsNative(hardwareId),
-        Msx.Id => Msx.IsDisk(hardwareId),
+        _ when SourceRetroPlatform.Find(platformId)?.Examples is { RequiresBuildableHardware: true } => canBuild,
+        _ when SourceRetroPlatform.Find(platformId)?.Examples?.OffersWordProcessor is { } offers => offers(hardwareId),
         _ => PlatformIds.Contains(platformId),
     };
 
-    public static string Describe(string platformId) => PlatformFamily.Base(platformId) switch
+    public static string Describe(string platformId) =>
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.Examples?.WordProcessorDescription ??
+        DesignerModules.Find(platformId)?.WordProcessor?.Description ?? LegacyDescribe(platformId);
+
+    private static string LegacyDescribe(string platformId) => PlatformFamily.Base(platformId) switch
     {
-        "archimedes" => "A WordStar-style word processor as a RISC OS desktop task: an 80-column window with menu bar, ruler, block commands and find and replace.",
-        "mac" => "A System 7 word processor: menu bar, toolbar of icon buttons, TextEdit styles, fonts and sizes, scroll bar, " +
-                 "Standard File dialogs, find and replace.",
-        "dos-x86" => "An LVGL word processor with a toolbar, a page view and a status bar, built with Open Watcom. " +
-                     "Hercules and CGA 640 profiles.",
-        "amiga" => "An LVGL word processor with a colour toolbar, a styled page (two sizes, colours, underline) and a status bar.",
-        "atari-st" => "A WordStar-style word processor for TOS on 80 columns (monochrome, or medium resolution on a colour monitor): menu bar, ruler, block commands and find and replace.",
-        "c64" => "A petwin PETSCII word processor: menu bar, toolbar buttons, colour styles and a status line. " +
-                 "The 80-column C128 profile shows a wider page and more statistics.",
-        "atari8" => "A 40-column word processor for the Atari 8-bit: word wrap, mark, copy and paste, find and replace, styles, alignment and word count.",
-        "zx-spectrum" => "A 32-column word processor for the ZX Spectrum: word wrap, mark, copy and paste, find and replace, styles, alignment and word count; documents are saved to tape.",
-        "vic20" => "A 22-column word processor for a VIC-20 with the 32 KB RAM cartridge: word wrap, mark, copy and paste, find and replace and word count.",
-        "apple2" => "An 80-column word processor for the enhanced IIe: MouseText menu bar and toolbar, dropdown menus and " +
-                    "Open-Apple shortcuts.",
-        Msx.Id => "A WordStar-style word processor on the 40-column MSX screen, saving to the MSX-DOS disk.",
-        RetroMachines.OsborneId => "A WordStar-style word processor on the 52-column Osborne 1 screen, saving to the CP/M disk.",
         _ => "A WordStar-style word processor for the CP/M terminal: menu bar, toolbar line, ruler, block commands and " +
              "find and replace.",
     };
@@ -123,123 +93,20 @@ public static class WordProcessorTemplate
         var formTitle = projectName;
         switch (PlatformFamily.Base(platformId))
         {
-            case "mac":
-                files["wp_mac.c"] = Read("wp_mac.c");
-                files["wp_mac.r"] = Read("wp_mac.r");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 30000");
-                form = new MacFormProperties();
-                formTitle = "Word Processor";
+            case var _ when DesignerModules.Find(platformId)?.WordProcessor is { } designer:
+                var created = designer.Create(files, templateId, profile);
+                controls = created.Controls;
+                form = created.Form ?? form;
+                formTitle = created.Title ?? formTitle;
                 break;
-            case "dos-x86" when profile.Id == HiResEditions.DosCompaq:
-                files["wp_dos_text.c"] = Read("wp_dos_text.c");
-                foreach (var (name, content) in SpreadsheetApp.CompaqScreenFiles("wp_compaq_view.h"))
+            case var _ when SourceRetroPlatform.Find(platformId)?.Examples is { } examples:
+                if (examples.OffersWordProcessor?.Invoke(profile.Id) == false)
                 {
-                    files[name] = content;
+                    throw new ArgumentException($"Platform '{platformId}' has no word processor example for '{profile.Id}'.", nameof(profile));
                 }
 
-                files["wp_config.h"] = Config("#define WP_CAPACITY 20000\r\n/* The Compaq Portable III and 386 plasma panel: 640 x 400 in one bit. */\r\n#define WP_COMPAQ");
-                break;
-            case "dos-x86" when templateId == TextTemplateId:
-                files["wp_dos_text.c"] = Read("wp_dos_text.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 20000");
-                break;
-            case "dos-x86":
-                files["user_events.c"] = Read("wp_dos_events.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 6000");
-                files["user_sources.txt"] = "# Extra sources compiled with the form (paths relative to the project).\r\nsrc\\wp_core.c\r\n";
-                controls = DosControls(profile);
-                break;
-            case "amiga" when AmigaWorkbench.IsWorkbench(profile.Id):
-                files["main.c"] = AmigaWorkbench.Read("wp_amigawb.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 30000");
-                foreach (var (name, content) in AmigaWorkbench.Library(profile.Id))
-                {
-                    files[name] = content;
-                }
-                break;
-            case "amiga":
-                files["wp_amiga.c"] = Read("wp_amiga.c");
-                var amigaHires = SpreadsheetApp.IsAmigaHighResolution(profile);
-                files["wp_config.h"] = Config("#define WP_CAPACITY " + (amigaHires ? "32000" : "24000") +
-                    (amigaHires ? "\r\n/* 640 x " + profile.ScreenHeight + " interlaced page; remove for the compact 320 x 256 page (and delete gui_config.h). */\r\n#define WP_HIRES" : ""));
-                if (amigaHires)
-                {
-                    files["gui_config.h"] = "/* Screen of the LVGL runtime for this project (read by amiga_gui.c). */\r\n" +
-                        "#ifndef GUI_CONFIG_H\r\n#define GUI_CONFIG_H\r\n#define GUI_WIDTH 640\r\n#define GUI_HEIGHT " + profile.ScreenHeight +
-                        "\r\n#define GUI_INTERLACE\r\n#endif\r\n";
-                }
-
-                controls = AmigaControls(profile);
-                break;
-            case "c64" when DualScreenEditions.IsDual(profile.Id):
-                // Dual screen edition: the text interface on the 80 column screen, the manual on the other.
-                SmallScreen(files, "ss_term_cc65.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 6000");
-                break;
-            case "c64":
-                {
-                    // The C128 program must fit cc65's single 35 KB bank (the petwin library alone is 15 KB), the C64 has 46 KB.
-                    files["user_events.c"] = Read("wp_c64_events.c");
-                    files["main.c"] = PetwinMain;
-                    files["wp_config.h"] = Config(C128Native.IsNative(profile.Id) ? "#define WP_CAPACITY 2600" : "#define WP_CAPACITY 6000");
-                    controls = C64Controls(profile);
-                    break;
-                }
-
-            case "apple2":
-                files["main.c"] = Read("wp_apple2_main.c");
-                // The ProDOS open() of cc65 needs a 1 KB page-aligned buffer from the heap; with the 8000 byte buffer nothing
-                // was left below HIMEM and Save and Open failed with ENOMEM, so the document holds 6000 bytes.
-                files["wp_config.h"] = Config("#define WP_CAPACITY 6000");
-                break;
-            case "cpm-z80":
-                files["main.c"] = Read("wp_cpm_main.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 10000\r\n/* The Commodore 128 CP/M console is an ADM-31; remove this line for an ANSI/VT100 terminal. */\r\n#define WP_TERM_ADM31");
-                break;
-            case "archimedes":
-                // The terminal program of the CP/M edition (ANSI sequences) in the console window of the desktop.
-                files["main.c"] = "#include \"riscos_console.h\"\n#undef main\n#define main wp_program\n" + Read("wp_cpm_main.c") +
-                    "\n#undef main\n#define main cms_main\nint main(void)\n{\n    riscos_console_open(\"Word Processor\");\n" +
-                    "    wp_program();\n    riscos_console_close();\n    return 0;\n}\n";
-                files["wp_config.h"] = Config("#define WP_CAPACITY 30000");
-                foreach (var (name, content) in AcornComputers.RuntimeFiles(console: true))
-                {
-                    files[name] = content;
-                }
-                break;
-            case Msx.Id:
-                files["main.c"] = Read("wp_cpm_main.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 8000");
-                foreach (var (name, content) in Msx.TerminalHeaders())
-                {
-                    files[name] = content;
-                }
-                break;
-            case RetroMachines.OsborneId:
-                files["main.c"] = Read("wp_cpm_main.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 10000\r\n#define WP_TERM_OSBORNE");
-                break;
-            case "atari8":
-            case "vic20" when profile.Id == ClassicComputers.Vic20Ram32K:
-                SmallScreen(files, "ss_term_cc65.c");
-                // Document bytes; each also has a style byte. The limits are what is left of each machine's RAM.
-                files["wp_config.h"] = Config("#define WP_CAPACITY " + profile.Id switch
-                {
-                    ClassicComputers.Atari800XL => "12000",
-                    ClassicComputers.Atari800 => "8000",
-                    _ => "4000",
-                });
-                break;
-            case "zx-spectrum":
-                SmallScreen(files, "ss_term_zx.c");
-                files["zx_tape.c"] = Read("zx_tape.c");
-                files["zx_tape.h"] = Read("zx_tape.h");
-                files.Remove("wp_selftest.h");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 6000", selfTest: false);
-                break;
-            case "atari-st":
-                files["main.c"] = Read("wp_cpm_main.c");
-                files["wp_config.h"] = Config("#define WP_CAPACITY 20000\r\n#define WP_TERM_VT52");
+                examples.AddWordProcessor?.Invoke(files, profile.Id);
+                controls = examples.Controls?.Invoke(files, profile) ?? controls;
                 break;
             default:
                 throw new ArgumentException($"Platform '{platformId}' has no word processor example for '{profile.Id}'.", nameof(platformId));
@@ -249,23 +116,41 @@ public static class WordProcessorTemplate
         return new TemplateOutput(project, files);
     }
 
-    /// <summary>The target profile the tests and the live runs use for a platform.</summary>
-    public static string DefaultProfileId(string platformId) => platformId switch
+    internal static IReadOnlyList<DesignerControl> AddDosFiles(
+        Dictionary<string, string> files, string templateId, TargetProfile profile)
     {
-        "c64u" => PlatformFamily.UltimateU64,
-        "archimedes" => AcornComputers.A3000,
-        "riscpc" => AcornComputers.RiscPc610,
-        "mac" => "mac-plus-68k",
-        "dos-x86" => "dos-8088-hercules",
-        "amiga" => "amiga-1200",
-        "atari-st" => AtariSt.StColor,
-        "c64" => "c64-pal",
-        "apple2" => "apple-iie",
-        "atari8" => ClassicComputers.Atari800XL,
-        "zx-spectrum" => ClassicComputers.Spectrum48,
-        "vic20" => ClassicComputers.Vic20Ram32K,
-        Msx.Id => Msx.Msx2Disk,
-        RetroMachines.OsborneId => RetroMachines.OsborneSingle,
+        if (profile.Id == HiResEditions.DosCompaq)
+        {
+            files["wp_dos_text.c"] = Read("wp_dos_text.c");
+            foreach (var (name, content) in SpreadsheetApp.CompaqScreenFiles("wp_compaq_view.h"))
+            {
+                files[name] = content;
+            }
+
+            files["wp_config.h"] = Config("#define WP_CAPACITY 20000\r\n/* The Compaq Portable III and 386 plasma panel: 640 x 400 in one bit. */\r\n#define WP_COMPAQ");
+            return [];
+        }
+
+        if (templateId == TextTemplateId)
+        {
+            files["wp_dos_text.c"] = Read("wp_dos_text.c");
+            files["wp_config.h"] = Config("#define WP_CAPACITY 20000");
+            return [];
+        }
+
+        files["user_events.c"] = Read("wp_dos_events.c");
+        files["wp_config.h"] = Config("#define WP_CAPACITY 6000");
+        files["user_sources.txt"] = "# Extra sources compiled with the form (paths relative to the project).\r\nsrc\\wp_core.c\r\n";
+        return DosControls(profile);
+    }
+
+    /// <summary>The target profile the tests and the live runs use for a platform.</summary>
+    public static string DefaultProfileId(string platformId) =>
+        SourceRetroPlatform.Find(platformId)?.Examples?.DefaultProfileId ??
+        DesignerModules.Find(platformId)?.WordProcessor?.DefaultProfileId ?? LegacyDefaultProfileId(platformId);
+
+    private static string LegacyDefaultProfileId(string platformId) => platformId switch
+    {
         _ => "c128-cpm",
     };
 
@@ -280,7 +165,7 @@ public static class WordProcessorTemplate
         return GameWorkspace.CreateProject(platform, templateId, profile, Path.Combine(directory, "WordProcessor.cmideproj"));
     }
 
-    private const string PetwinMain = """
+    internal const string PetwinMain = """
         /* Word processor - starts the petwin form; the application is in user_events.c. */
         #include "petwin_form.h"
 
@@ -291,14 +176,14 @@ public static class WordProcessorTemplate
         }
         """;
 
-    private static void SmallScreen(Dictionary<string, string> files, string terminal)
+    internal static void SmallScreen(Dictionary<string, string> files, string terminal)
     {
         files["main.c"] = Read("wp_small.c");
         files["ss_term.h"] = Read("ss_term.h");
         files[terminal] = Read(terminal);
     }
 
-    private static string Config(string body, bool selfTest = true) =>
+    internal static string Config(string body, bool selfTest = true) =>
         "/* Per-target settings of the word processor, written by the New Project wizard. */\r\n" +
         "#ifndef WP_CONFIG_H\r\n#define WP_CONFIG_H\r\n" + body + "\r\n" +
         (selfTest
@@ -307,7 +192,7 @@ public static class WordProcessorTemplate
             : "") +
         "#endif\r\n";
 
-    private static string Read(string fileName)
+    internal static string Read(string fileName)
     {
         var assembly = typeof(WordProcessorTemplate).Assembly;
         using var stream = assembly.GetManifestResourceStream("ClassicMacIde.Apps." + fileName)
@@ -351,7 +236,7 @@ public static class WordProcessorTemplate
         return list;
     }
 
-    private static IReadOnlyList<DesignerControl> AmigaControls(TargetProfile profile)
+    internal static IReadOnlyList<DesignerControl> AmigaControls(TargetProfile profile)
     {
         var registry = AmigaLvglForm.CreateRegistry();
         var list = new List<DesignerControl>();
@@ -396,7 +281,7 @@ public static class WordProcessorTemplate
         return list;
     }
 
-    private static IReadOnlyList<DesignerControl> C64Controls(TargetProfile profile)
+    internal static IReadOnlyList<DesignerControl> C64Controls(TargetProfile profile)
     {
         var registry = PetwinWidgetCatalog.CreateRegistry();
         var columns = PetwinCodeGenerator.ColumnsOf(profile);

@@ -1,4 +1,4 @@
-using ClassicMacIde.Core.Profiles;
+﻿using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms;
 
@@ -71,6 +71,22 @@ public interface IRetroPlatform
 
     /// <summary>Gets the module's sound hardware and export capabilities, if supplied.</summary>
     PlatformSoundProfile? SoundProfile => null;
+
+    internal Source.DiskSupport? ModuleDisk => null;
+    internal PlatformEditorSet? ModuleEditors => null;
+    internal string? BasicUnsupportedReason => null;
+    internal bool HasWideInt => false;
+    internal string? SharedRunnerPlatformId => null;
+    internal bool BootsFromBuiltFloppy => false;
+
+    /// <summary>Gets whether the sound editor is shown although the platform exports no sound format.</summary>
+    bool SoundEditorWithoutExports => false;
+
+    /// <summary>The name the sound advice uses for a platform without a sound profile.</summary>
+    string? SoundDisplayName => null;
+
+    /// <summary>Gets whether the module builds cartridge images.</summary>
+    bool UsesCartridgeImage => false;
 }
 
 /// <summary>Well-known asset editor IDs a platform can list in <see cref="IRetroPlatform.SupportedEditors"/>.</summary>

@@ -166,7 +166,7 @@ public sealed class DosMouseTests : IDisposable
         var header = File.ReadAllText(Path.Combine(root, "platforms", "dos", "runtime", "dos_mouse.h"));
         Assert.Contains("getenv(\"CSEMU\")", header);
         var games = Path.Combine(root, "src", "ClassicMacIde.Core", "Platforms", "Source", "Games");
-        var gfx = File.ReadAllText(Path.Combine(games, "retro_gfx_dos.c"));
+        var gfx = File.ReadAllText(Path.Combine(games, "retro_gfx_dos.c")) + File.ReadAllText(Path.Combine(games, "retro_gfx_dos_io.inc"));
         Assert.Contains("gfx_emulator = (unsigned char)dosmouse_emulator();", gfx);
         Assert.Contains("!gfx_emulator) return 0;", gfx);          // no calibration without the flag
         Assert.Contains("if (gfx_emulator && gfx_mouse.present)", gfx);   // F9 ignored without the flag

@@ -1,8 +1,10 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Platforms.Dos;
@@ -18,6 +20,12 @@ public sealed record FreeRTOSx86GeneratedGui(
 
 public static class FreeRTOSx86GuiCodeGenerator
 {
+    private static readonly string TaskTemplate = ReadTemplate("dos_gui_task.c");
+    private static readonly string FormTemplate = ReadTemplate("dos_lvgl_form.c");
+
+    private static string ReadTemplate(string name) => EmbeddedSource.ReadText(typeof(FreeRTOSx86GuiCodeGenerator).Assembly,
+        "ClassicMacIde.Dos.Templates." + name).ReplaceLineEndings(Environment.NewLine);
+
     public static FreeRTOSx86GeneratedGui Generate(
         TargetProfile profile,
         IReadOnlyList<DesignerControl> controls,
@@ -39,19 +47,11 @@ public static class FreeRTOSx86GuiCodeGenerator
             .ToArray();
         var widgetHeaders = FreeRTOSx86WidgetCatalog.GetRequiredHeaderPaths(widgetTypeIds);
         var widgetSources = FreeRTOSx86WidgetCatalog.GetRequiredSourcePaths(widgetTypeIds);
-        var source = new StringBuilder();
-        source.AppendLine("#include \"FreeRTOS.h\"");
-        source.AppendLine("#include \"task.h\"");
-        source.AppendLine("#include \"dos_agent.h\"");
-        source.AppendLine("#include \"gui.h\"");
-        source.AppendLine("#include \"core/lv_disp.h\"");
-        source.AppendLine("#include \"core/lv_obj.h\"");
+        var headers = new CodeWriter(Environment.NewLine);
         foreach (var header in widgetHeaders)
         {
-            source.Append("#include \"").Append(header).AppendLine("\"");
+            headers.AppendInvariantLine($"#include \"{header}\"");
         }
-        source.AppendLine("#include \"user_events.h\"");
-        source.AppendLine();
 
         var handlers = controls
             .Select(control => control.Events.GetValueOrDefault("OnClick"))
@@ -61,44 +61,24 @@ public static class FreeRTOSx86GuiCodeGenerator
             .Order(StringComparer.Ordinal)
             .ToArray();
 
-        source.Append(GenerateFormFunction(controls, "prvDrawForm", true, "lv_color_black()"));
-
+        var declarations = new CodeWriter(Environment.NewLine);
         foreach (var handler in handlers)
         {
-            source.AppendLine($"extern void {handler}(void);");
+            declarations.AppendInvariantLine($"extern void {handler}(void);");
         }
         if (handlers.Length > 0)
         {
-            source.AppendLine();
+            declarations.AppendLine();
         }
 
-        source.AppendLine("void vFreeRTOSx86GuiTask(void * pvParameters)");
-        source.AppendLine("{");
-        source.AppendLine("    (void)pvParameters;");
-        source.AppendLine();
-        source.AppendLine("    if (gui_initialize() != GUI_OK)");
-        source.AppendLine("    {");
-        source.AppendLine("        for (;;)");
-        source.AppendLine("        {");
-        source.AppendLine("            vTaskDelay((TickType_t)1U);");
-        source.AppendLine("        }");
-        source.AppendLine("    }");
-        source.AppendLine();
-        source.AppendLine("    gui_clear();");
-        source.AppendLine("    prvDrawForm();");
-        source.AppendLine("    user_app_init();");
-        source.AppendLine("    gui_mark_form_drawn();");
-        source.AppendLine("    dos_agent_log(1U, \"LVGL GUI initialized\");");
-        source.AppendLine("    for (;;)");
-        source.AppendLine("    {");
-        source.AppendLine("        gui_process();");
-        source.AppendLine("        user_app_poll();");
-        source.AppendLine("        vTaskDelay((TickType_t)1U);");
-        source.AppendLine("    }");
-        source.AppendLine("}");
-
+        var task = StrictTemplate.Render("dos_gui_task.c", TaskTemplate, new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["WIDGET_HEADERS"] = headers.ToString(),
+            ["FORM"] = GenerateFormFunction(controls, "prvDrawForm", true, "lv_color_black()"),
+            ["HANDLERS"] = declarations.ToString(),
+        });
         return new FreeRTOSx86GeneratedGui(
-            source.ToString(),
+            task,
             GenerateTaskHeader(),
             GenerateUserEventsSource(handlers),
             GenerateUserEventsHeader(handlers),
@@ -124,9 +104,14 @@ public static class FreeRTOSx86GuiCodeGenerator
     /// draw function itself. Shared by every LVGL platform (DOS, Amiga).
     /// </summary>
     public static string GenerateFormFunction(
-        IReadOnlyList<DesignerControl> controls, string functionName, bool logEvents, string backgroundColor)
+        IReadOnlyList<DesignerControl> controls, string functionName, bool logEvents, string backgroundColor) =>
+        GenerateFormFunction(controls, functionName, logEvents, backgroundColor, onPaper: false);
+
+    internal static string GenerateFormFunction(
+        IReadOnlyList<DesignerControl> controls, string functionName, bool logEvents, string backgroundColor, bool onPaper)
     {
         var source = new StringBuilder();
+        var colors = new FormColors(onPaper);
         var clickControls = controls
             .Select((control, index) => (control, index))
             .Where(item => !string.IsNullOrWhiteSpace(
@@ -144,7 +129,7 @@ public static class FreeRTOSx86GuiCodeGenerator
             source.AppendLine("{");
             foreach (var option in ReadOptions(item.control, "items", "One\nTwo\nThree"))
             {
-                source.AppendLine($"    \"{EscapeCString(option)}\",");
+                source.AppendLine($"    \"{colors.Escape(option)}\",");
             }
             source.AppendLine("    \"\"");
             source.AppendLine("};");
@@ -175,32 +160,30 @@ public static class FreeRTOSx86GuiCodeGenerator
             if (logEvents)
             {
                 source.Append("    dos_agent_log(1U, \"LVGL event: ")
-                    .Append(EscapeCString(control.Id))
+                    .Append(colors.Escape(control.Id))
                     .AppendLine("\");");
             }
-            source.AppendLine($"    {handler}();");
+            source.AppendLine($"    {colors.EventHandler(handler)}();");
             source.AppendLine("}");
             source.AppendLine();
         }
 
-        source.Append("static void ").Append(functionName).AppendLine("(void)");
-        source.AppendLine("{");
-        source.AppendLine("    lv_obj_t * obj;");
-        source.AppendLine("    lv_obj_t * label;");
-        source.AppendLine("    lv_obj_t * child;");
-        source.AppendLine();
-        source.Append("    lv_obj_set_style_bg_color(lv_scr_act(), ").Append(backgroundColor).AppendLine(", LV_PART_MAIN);");
-        source.AppendLine("    lv_obj_set_style_bg_opa(lv_scr_act(), LV_OPA_COVER, LV_PART_MAIN);");
+        var widgets = new StringBuilder();
         foreach (var (control, index) in controls.Select((control, index) => (control, index)))
         {
             AppendDrawCall(
-                source,
+                widgets,
                 control,
                 index,
-                clickControls.Any(item => item.index == index));
+                clickControls.Any(item => item.index == index),
+                colors);
         }
-        source.AppendLine("}");
-        source.AppendLine();
+        source.Append(StrictTemplate.Render("dos_lvgl_form.c", FormTemplate, new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["FUNCTION_NAME"] = functionName,
+            ["BACKGROUND_COLOR"] = backgroundColor,
+            ["WIDGETS"] = widgets.ToString(),
+        }));
 
         return source.ToString();
     }
@@ -242,14 +225,15 @@ public static class FreeRTOSx86GuiCodeGenerator
         StringBuilder source,
         DesignerControl control,
         int index,
-        bool hasClickHandler)
+        bool hasClickHandler,
+        FormColors colors)
     {
         var x = ToPixel(control.X);
         var y = ToPixel(control.Y);
         var width = ToPixel(control.Width);
         var height = ToPixel(control.Height);
-        var escapedText = EscapeCString(control.Text);
-        var foregroundHex = ReadColorHex(control, "color", 0xFFFFFFU);
+        var escapedText = colors.Escape(control.Text);
+        var foregroundHex = colors.Hex(ReadColorHex(control, "color", 0xFFFFFFU));
         switch (control.WidgetTypeId)
         {
             case "static-text":
@@ -354,7 +338,7 @@ public static class FreeRTOSx86GuiCodeGenerator
                 source.AppendLine("    lv_obj_set_style_arc_width(obj, 2, LV_PART_INDICATOR);");
                 break;
             default:
-                AppendLvglWidgetDrawCall(source, control, x, y, width, height, index);
+                AppendLvglWidgetDrawCall(source, control, x, y, width, height, index, colors);
                 break;
         }
 
@@ -391,10 +375,11 @@ public static class FreeRTOSx86GuiCodeGenerator
         int y,
         int width,
         int height,
-        int index)
+        int index,
+        FormColors colors)
     {
-        var text = EscapeCString(control.Text);
-        var items = EscapeCString(string.Join(
+        var text = colors.Escape(control.Text);
+        var items = colors.Escape(string.Join(
             "\n",
             ReadOptions(control, "items", "Item 1\nItem 2")));
         var value = ReadPropertyInteger(control, "value", 50);
@@ -405,58 +390,83 @@ public static class FreeRTOSx86GuiCodeGenerator
             control.Properties.GetValueOrDefault("color") ?? "#FFFFFF");
         var background = ClassicMacRgbColor.Parse(
             control.Properties.GetValueOrDefault("backgroundColor") ?? "#000000");
-        var colorHex = (color.Red << 16) | (color.Green << 8) | color.Blue;
-        var backgroundHex =
-            (background.Red << 16) | (background.Green << 8) | background.Blue;
-        switch (control.WidgetTypeId)
+        var colorHex = colors.Hex((uint)((color.Red << 16) | (color.Green << 8) | color.Blue));
+        var backgroundHex = colors.Hex((uint)((background.Red << 16) | (background.Green << 8) | background.Blue));
+        if (!TryAppendBasicLvglWidget(source, control.WidgetTypeId, text, items, value, checkedValue, width, height, index))
+        {
+            AppendAdvancedLvglWidget(source, control, text, value, index, colors);
+        }
+
+
+        source.AppendLine($"    lv_obj_set_pos(obj, {x}, {y});");
+        source.AppendLine($"    lv_obj_set_size(obj, {width}, {height});");
+        source.AppendLine(
+            $"    lv_obj_set_style_text_color(obj, lv_color_hex(0x{colorHex:X6}), LV_PART_MAIN);");
+        source.AppendLine(
+            $"    lv_obj_set_style_bg_color(obj, lv_color_hex(0x{backgroundHex:X6}), LV_PART_MAIN);");
+    }
+
+    private static bool TryAppendBasicLvglWidget(
+        StringBuilder source, string type, string text, string items, int value, bool checkedValue, int width, int height, int index)
+    {
+        switch (type)
         {
             case "lvgl-arc":
                 source.AppendLine("    obj = lv_arc_create(lv_scr_act());");
                 source.AppendLine($"    lv_arc_set_value(obj, {value});");
-                break;
+                return true;
             case "lvgl-bar":
                 source.AppendLine("    obj = lv_bar_create(lv_scr_act());");
                 source.AppendLine($"    lv_bar_set_value(obj, {value}, LV_ANIM_OFF);");
-                break;
+                return true;
             case "lvgl-button-matrix":
                 source.AppendLine("    obj = lv_btnmatrix_create(lv_scr_act());");
                 source.AppendLine($"    lv_btnmatrix_set_map(obj, xButtonMap{index});");
-                break;
+                return true;
             case "lvgl-canvas":
                 source.AppendLine("    obj = lv_canvas_create(lv_scr_act());");
                 source.AppendLine(
                     $"    lv_canvas_set_buffer(obj, xCanvasBuffer{index}, {width}, {height}, LV_IMG_CF_TRUE_COLOR);");
-                break;
+                return true;
             case "lvgl-dropdown":
                 source.AppendLine("    obj = lv_dropdown_create(lv_scr_act());");
                 source.AppendLine($"    lv_dropdown_set_options(obj, \"{items}\");");
-                break;
+                return true;
             case "lvgl-image":
                 source.AppendLine("    obj = lv_img_create(lv_scr_act());");
-                break;
+                return true;
             case "lvgl-roller":
                 source.AppendLine("    obj = lv_roller_create(lv_scr_act());");
                 source.AppendLine($"    lv_roller_set_options(obj, \"{items}\", LV_ROLLER_MODE_NORMAL);");
-                break;
+                return true;
             case "lvgl-slider":
                 source.AppendLine("    obj = lv_slider_create(lv_scr_act());");
                 source.AppendLine($"    lv_slider_set_value(obj, {value}, LV_ANIM_OFF);");
-                break;
+                return true;
             case "lvgl-switch":
                 source.AppendLine("    obj = lv_switch_create(lv_scr_act());");
                 if (checkedValue)
                 {
                     source.AppendLine("    lv_obj_add_state(obj, LV_STATE_CHECKED);");
                 }
-                break;
+                return true;
             case "lvgl-table":
                 source.AppendLine("    obj = lv_table_create(lv_scr_act());");
                 source.AppendLine($"    lv_table_set_cell_value(obj, 0, 0, \"{text}\");");
-                break;
+                return true;
             case "lvgl-textarea":
                 source.AppendLine("    obj = lv_textarea_create(lv_scr_act());");
                 source.AppendLine($"    lv_textarea_set_text(obj, \"{text}\");");
-                break;
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private static void AppendAdvancedLvglWidget(StringBuilder source, DesignerControl control, string text, int value, int index, FormColors colors)
+    {
+        switch (control.WidgetTypeId)
+        {
             case "lvgl-animimg":
                 source.AppendLine("    obj = lv_animimg_create(lv_scr_act());");
                 break;
@@ -483,7 +493,7 @@ public static class FreeRTOSx86GuiCodeGenerator
                 source.AppendLine("    obj = lv_list_create(lv_scr_act());");
                 foreach (var option in ReadOptions(control, "items", "Item 1\nItem 2"))
                 {
-                    source.AppendLine($"    lv_list_add_btn(obj, NULL, \"{EscapeCString(option)}\");");
+                    source.AppendLine($"    lv_list_add_btn(obj, NULL, \"{colors.Escape(option)}\");");
                 }
                 break;
             case "lvgl-menu":
@@ -515,7 +525,7 @@ public static class FreeRTOSx86GuiCodeGenerator
                 foreach (var option in ReadOptions(control, "items", "Tab 1\nTab 2"))
                 {
                     source.AppendLine(
-                        $"    child = lv_tabview_add_tab(obj, \"{EscapeCString(option)}\");");
+                        $"    child = lv_tabview_add_tab(obj, \"{colors.Escape(option)}\");");
                 }
                 break;
             case "lvgl-tileview":
@@ -531,13 +541,6 @@ public static class FreeRTOSx86GuiCodeGenerator
                 throw new NotSupportedException(
                     $"Widget '{control.WidgetTypeId}' has no Hercules LVGL generator.");
         }
-
-        source.AppendLine($"    lv_obj_set_pos(obj, {x}, {y});");
-        source.AppendLine($"    lv_obj_set_size(obj, {width}, {height});");
-        source.AppendLine(
-            $"    lv_obj_set_style_text_color(obj, lv_color_hex(0x{colorHex:X6}), LV_PART_MAIN);");
-        source.AppendLine(
-            $"    lv_obj_set_style_bg_color(obj, lv_color_hex(0x{backgroundHex:X6}), LV_PART_MAIN);");
     }
 
     private static IReadOnlyList<string> ReadOptions(
@@ -590,6 +593,33 @@ public static class FreeRTOSx86GuiCodeGenerator
     private static int ToPixel(double value) =>
         checked((int)Math.Round(value, MidpointRounding.AwayFromZero));
 
+    private readonly record struct FormColors(bool OnPaper)
+    {
+        private static readonly Regex ColorCalls = new(@"lv_color_(?:black\(\)|hex\(0x(?:FFFFFF|000000|00000F)\))",
+            RegexOptions.CultureInvariant);
+
+        public uint Hex(uint value) => OnPaper ? value switch
+        {
+            0xFFFFFF or 0x00000F => 0x000000,
+            0x000000 => 0xFFFFFF,
+            _ => value,
+        } : value;
+
+        // The former mono pass also affected these exact calls in escaped labels, options and handler calls.
+        public string Escape(string value)
+        {
+            var escaped = EscapeCString(value);
+            return OnPaper ? ColorCalls.Replace(escaped, static match => match.Value switch
+            {
+                "lv_color_black()" => "lv_color_white()",
+                "lv_color_hex(0x000000)" => "lv_color_hex(0xFFFFFF)",
+                _ => "lv_color_hex(0x000000)",
+            }) : escaped;
+        }
+
+        public string EventHandler(string name) => OnPaper && name == "lv_color_black" ? "lv_color_white" : name;
+    }
+
     private static string EscapeCString(string value) =>
         value.Replace("\\", "\\\\", StringComparison.Ordinal)
             .Replace("\"", "\\\"", StringComparison.Ordinal)
@@ -609,14 +639,7 @@ public static class FreeRTOSx86GuiCodeGenerator
     }
 
     private static string GenerateTaskHeader() =>
-        """
-        #ifndef FREERTOSX86_GUI_TASK_H
-        #define FREERTOSX86_GUI_TASK_H
-
-        void vFreeRTOSx86GuiTask(void * pvParameters);
-
-        #endif
-        """ + Environment.NewLine;
+        SourceTemplate.Read("dos_gui_task.h") + Environment.NewLine;
 
     private static string GenerateUserEventsSource(IReadOnlyList<string> handlers)
     {

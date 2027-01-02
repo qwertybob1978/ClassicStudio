@@ -20,6 +20,10 @@ Blue floor marks show current vision. Walls block sight and purple alcoves hide 
 4. Open **cast.cmsprites** to edit the runner and guard art. Use **Save dataset** to apply your changes. Open **glass_archive.cmsound** to edit the quiet gallery loop, UI, hit, card pickup, alarm, victory and defeat cues. Save as **glass_archive**. Save binding and sound changes in **controls.cmcfg**.
 5. Use **Build & Run** to regenerate the tables and launch. Open **Window > Editors > Tests** and run the saved **win**, **lose** and **quit** scripts.
 
+On DOS VGA, edit a swatch in **Palette** and choose **Save art** to apply that colour to tiles and sprites
+using that index. Saving `glass_archive.cmsound` refreshes `game_sound.h`. Saving `controls.cmcfg` refreshes the controls
+source and header.
+
 The 8-bit machines (C64, Apple II, CP/M, MSX, Atari, Spectrum, NES, Sega, Lynx) keep the first three galleries, with fewer guards.
 
 ## Sound

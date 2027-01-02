@@ -15,11 +15,38 @@ then **Build & Run**.
   stops it and takes the next turn you asked for as soon as it is open.
 - **P** pauses, **R** starts again, **Q** quits. A dot scores 10, a power
   lantern 50 and a frightened ghost 200. You have three lives.
-- The pink ghost always takes the shortest way to you. The cyan one mostly
-  does too, but wanders at one crossing in four, so the two come from different
-  sides. Both are slower than you. The cellars have no dead ends.
+- The pink ghost always takes the shortest way to you. The cyan one patrols the
+  middle of the cellar until you come within 48 pixels (six cells), then hunts
+  you, wandering at one crossing in four, so the two come from different sides.
+  Both are slower than you. The cellars have no dead ends.
 
 ![Cellar Chase, ghosts fleeing](../../../../../tutorial/games/maze/maze/maze-chase/host/cellar-chase_2.png)
+
+On DOS VGA, edit the 16 hardware colours in **Palette** and choose **Save art** to update `src/dos_palette.h`.
+To use a different 16-colour palette, place it at `assets/palette.dac`. Choose **Import native**, then
+**Export .cmspal** to save the colours and refresh the same header. **Save Project** then saves the sprite artwork. The last swatch in the sprite dataset
+is the transparency key.
+
+## Ghost routes
+
+The ghosts' patrols are drawn in the **Entities** editor: `assets/entities/maze.cments`. The drawing is 216 x 136
+pixels, one 8 x 8 square per maze cell. The first patrol in the list (`red1`) drives the pink ghost, the second
+(`blue1`) the cyan one. For each, in the **Patrol** row:
+
+| Setting | Effect |
+|---|---|
+| Path | The points the ghost walks to in turn. A closed path goes round; an open one goes there and back. |
+| Chase the player | The ghost leaves its path to hunt the keeper, finding its way around the walls. Unticked, it only patrols. |
+| Sight range | How near (in pixels) the keeper must be for the chase to start; farther away the ghost goes back to its path. 0 means anywhere. |
+| Autoroute around walls | On the way between two points the ghost follows the corridors. Unticked, it walks straight (across first, then up or down) through any wall. |
+
+A point's `Wait` (JSON) holds the ghost there for that many frames. The vision angle, the speed of types and points,
+and Bezier handles are not used by this game. A frightened ghost flees whatever its settings, and a ghost without a
+patrol always hunts. The routes are the same in all three cellars. A point in a wall of the first cellar is reported
+when you save or build and must be moved; where only the second or third cellar has a wall there, the ghost uses the
+nearest floor cell and `src/maze_routes.h` notes it. If the header is locked when you save, unlock it and
+choose **File > Save Project** to retry the export. To get the old game, tick **Chase the player** and set the sight
+range of both ghosts to 0.
 
 ## How it is built
 
@@ -77,6 +104,9 @@ The pad steers, Start pauses and Select starts a new game. Speed on the NES: 30 
 ## Game Boy and Game Boy Color
 
 The view scrolls sideways across the maze and the score line is the window layer. See the [Game Boy guide](../../../../platforms/gameboy.md).
+
+Open `assets/entities/maze.cments` in **Entities** to change paths, chasing and autorouting on either model. To
+have both ghosts hunt continuously, remove the patrols in **Entities** or delete `maze.cments`, then build again.
 
 ![Cellar Chase on the Game Boy](../../../../images/platforms/gameboy-cellar-chase-play.png)
 ![Cellar Chase on the Game Boy Color](../../../../images/platforms/gameboy-color-cellar-chase-play.png)

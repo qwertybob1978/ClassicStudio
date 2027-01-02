@@ -20,7 +20,7 @@
 	DCD	0			; debug type
 	DCD	&8000			; image base
 	DCD	0			; workspace
-	DCD	CMS_MODE		; 26 or 32
+	DCD	/*@ADDRESS_MODE@*/		; 26 or 32
 	DCD	0			; data base
 	DCD	0, 0
 	MOV	r0, r0

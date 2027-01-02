@@ -14,7 +14,7 @@ internal static class FordProjectAssets
 
     public static readonly string[] Maps = ["ford_willow.cmhex", "ford_lantern.cmhex", "ford_slate.cmhex"];
 
-    public static bool Offers(string platform, string? profile) => platform == "c64" && profile == "c64-pal";
+    public static bool Offers(string platform, string? profile) => SourceRetroPlatform.Find(platform)?.HasTacticsGames(profile) == true;
 
     public static void AddHeaders(Dictionary<string, string> files, string platform)
     {

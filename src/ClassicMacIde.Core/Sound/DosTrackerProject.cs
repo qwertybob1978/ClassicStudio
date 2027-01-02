@@ -39,7 +39,7 @@ public static class DosTrackerProject
         SoundFx.PositionJump, SoundFx.SetVolume, SoundFx.PatternBreak, SoundFx.SetSpeed, SoundFx.Retrigger, SoundFx.NoteCut,
     ];
 
-    public static bool Supports(string platformId) => platformId == "dos-x86";
+    public static bool Supports(string platformId) => Platforms.Audio.PlatformAudio.Find(platformId)?.DosTracker == true;
 
     public static bool IsSoundProject(string sourceDirectory) => File.Exists(Path.Combine(sourceDirectory, PlayerFile));
 
@@ -267,6 +267,10 @@ public static class DosTrackerProject
 
     /// <summary>The letters and icons of the graphics screens, editable in the Charset editor.</summary>
     public const string FontAsset = "assets/charsets/tracker" + CharsetDocument.FileExtension;
+
+    /// <summary>Whether a path is the font used by the tracker's graphics screens in this project.</summary>
+    public static bool IsFontAsset(string projectDirectory, string path) =>
+        string.Equals(Path.GetFullPath(path), Path.GetFullPath(Path.Combine(projectDirectory, FontAsset)), StringComparison.OrdinalIgnoreCase);
 
     private const string FontHeader = "screen_font.h";
 

@@ -1,5 +1,9 @@
-﻿using ClassicMacIde.Core.Platforms.Toolchains;
+﻿using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
+using ClassicMacIde.Core.Sound;
+
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -30,6 +34,29 @@ public static class AcornComputers
 
     /// <summary>True when the platform's programs use the 26-bit procedure call standard.</summary>
     public static bool Is26Bit(string platformId) => platformId == ArchimedesId;
+
+    internal static SourceDesktop Desktop { get; } = new("Wimp", " and an icon on the icon bar.", "_riscos.c", "cs_gui_riscos.c", 30000,
+        static _ => (320, 256), AddDesktopLibrary, static files => AddRuntime(files, wimp: false))
+    {
+        ExtraDriver = "cs_gui_arm.c",
+        WeakHandlers = false,
+        SupportsLvgl = static profile => profile != A3000,
+        AddWindowLvgl = static files => AddRuntime(files, wimp: true),
+    };
+
+    private static void AddDesktopLibrary(Dictionary<string, string> files)
+    {
+        files["desk_wimp.c"] = DesktopEditions.Read("desk_wimp.c");
+        AddRuntime(files, wimp: true);
+    }
+
+    private static void AddRuntime(Dictionary<string, string> files, bool wimp)
+    {
+        foreach (var (name, content) in RuntimeFiles(screen: true, wimp: wimp))
+        {
+            files[name] = content;
+        }
+    }
 
     public static SourceRetroPlatform CreateArchimedes() => Create(
         ArchimedesId, "Acorn Archimedes",
@@ -68,7 +95,7 @@ public static class AcornComputers
         new(id, name, cpu, ram, video, new GraphicsProfile(320, 256, 8, PaletteModel.Fixed), CanBuildAndRun: true,
             Notes: "Games use a 320 x 256 screen in 256 colours; desktop applications are Wimp tasks.");
 
-    private static SourceRetroPlatform Create(
+    private static Module Create(
         string id, string name, string description, RetroPlatformVersion version, MacArchitecture architecture)
     {
         var meta = new DescribedRetroPlatform(id, name, description, [version], [
@@ -87,7 +114,103 @@ public static class AcornComputers
             DisplayColorMode.Color, hardware.Graphics.ColorDepthBits, TargetVerificationState.Candidate,
             graphicsBackendId: "text", isFullScreen: true)
         { PlatformId = id }).ToArray();
-        return new SourceRetroPlatform(meta, profiles, MainSource);
+        return new Module(meta, profiles);
+    }
+
+    private static ModuleBuildResult Plan(SourceBuildPlan.BuildRequest request, SourceBuildPlan.BuildActions actions)
+    {
+        var root = request.RepositoryRoot;
+        var prefix = AcornToolchain.Locate(request.Environment)?.Prefix;
+        var usesLvgl = prefix is not null && AmigaGccToolchain.UsesLvgl(request.Sources);
+        var lvgl = usesLvgl && Directory.Exists(Path.Combine(LvglForms.LvglDirectory(root), "src"))
+            ? new AcornLvglInputs(LvglForms.LvglSources(root), LvglForms.DriverSources(request.PlatformId, request.Sources, root))
+            : null;
+        var (commands, disc, package) = AcornBuildAdapter.Plan(prefix, request.PlatformId, request.ProfileId, request.Name,
+            request.ProjectDirectory, root, request.Sources, request.Graphics,
+            File.Exists(Path.Combine(request.SourceDirectory, "cms_main.h")), usesLvgl, lvgl);
+        commands.AddTo(actions);
+        if (package is not null)
+        {
+            var music = RiscOsWimpApps.IsMusicProject(request.SourceDirectory);
+            actions.Post.Add(() => AcornPackage.Write(package.LinkOutputPath, request.BuildDirectory, disc, package.ProgramName,
+                package.Desktop, DateTime.Now, package.SlotKb, music ? RiscOsWimpApps.SongFiles(request.ProjectDirectory) : null));
+        }
+
+        return new(commands.ProgramPath, disc);
+    }
+
+    /// <summary>The word processor of the CP/M edition (ANSI sequences) in the console window of the desktop.</summary>
+    private static void AddWordProcessor(Dictionary<string, string> files, string profileId)
+    {
+        files["main.c"] = "#include \"riscos_console.h\"\n#undef main\n#define main wp_program\n" + WordProcessorTemplate.Read("wp_cpm_main.c") +
+            "\n#undef main\n#define main cms_main\nint main(void)\n{\n    riscos_console_open(\"Word Processor\");\n" +
+            "    wp_program();\n    riscos_console_close();\n    return 0;\n}\n";
+        files["wp_config.h"] = WordProcessorTemplate.Config("#define WP_CAPACITY 30000");
+        foreach (var (name, content) in RuntimeFiles(console: true))
+        {
+            files[name] = content;
+        }
+    }
+
+    private sealed class Module(DescribedRetroPlatform meta, IReadOnlyList<TargetProfile> profiles)
+        : SourceRetroPlatform(meta, profiles, MainSource)
+    {
+        internal override SourceModuleBuild ModuleBuild { get; } = new(Plan);
+        internal override string GraphicsBackendFile => "retro_gfx_riscos.c";
+        internal override string TextBackendFile => "retro_game_riscos.c";
+        internal override bool HasPlainSourceProjects => true;
+        internal override bool HasWideInt => true;
+        internal override bool SupportsCpp => true;
+        internal override int? StaticAssetBudget => 128 * 1024;
+        internal override PlatformEditorSet EditorSet { get; } = new(Sprites: true, Tiles: true, Flow: true);
+        internal override SourceAssetOptions AssetOptions { get; } = new(Meshes: true)
+        {
+            WideLevelPointers = true,
+            PalTicks = true,
+        };
+
+        internal override string DefaultPaletteModeId => "vidc";
+
+        public override PlatformSoundProfile SoundProfile { get; } = new("Acorn RISC OS", ["vidc"], "vidc", true)
+        {
+            ExportFormats = [nameof(SoundExportFormat.GameSound)],
+        };
+
+        internal override SourceDesktop Desktop => AcornComputers.Desktop;
+
+        protected override void AddEditionRuntime(Dictionary<string, string> files, string templateId, TargetProfile profile)
+        {
+            if (PortableGameTemplate.IsGame(templateId))
+            {
+                return;
+            }
+
+            foreach (var (fileName, content) in RuntimeFiles(wimp: templateId == HelloWindowTemplateId))
+            {
+                files[fileName] = content;
+            }
+        }
+
+        public override string? Screenshot(string templateSlug) => templateSlug switch
+        {
+            "wimp-music" => "apps/riscos-tune-deck.png",
+            "wimp-retrolink" => "apps/riscos-retrolink.png",
+            _ => null,
+        };
+
+        internal override BasicTargetSupport BasicTarget => Id == ArchimedesId
+            ? new("riscos", [ArchimedesId, "riscos"], ["timer"], "Archimedes", null)
+            : new("riscos", [RiscPcId, "riscos"], ["timer"], "Risc PC", null);
+
+        internal override DiskSupport Disk { get; } = new(AcornMediaAdapter.Medium, ".adf",
+            static (_, _, _, data) => data,
+            "Insert the `.adf` disc and press Shift+Break, or open it and double-click the application.");
+
+        internal override ApplicationExamples Examples => new(
+            "A WordStar-style word processor as a RISC OS desktop task: an 80-column window with menu bar, ruler, block commands and find and replace.",
+            Id == ArchimedesId ? A3000 : RiscPc610, RetroMachines.OsborneId, AddWordProcessor,
+            "A working spreadsheet as a RISC OS desktop task: an 80-column window, VisiCalc-style commands, 26 x 100 cells with two decimals.",
+            "ss_term_riscos.c");
     }
 
     /// <summary>The main.c of the two desktop templates (any other id gets the text program).</summary>
@@ -95,7 +218,11 @@ public static class AcornComputers
     {
         var title = new string(projectName.Where(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-').ToArray());
         if (title.Length > 30) title = title[..30];
-        return (templateId == HelloWindowTemplateId ? WimpMain : TextMain).Replace("@TITLE@", title);
+        var template = templateId == HelloWindowTemplateId ? "acorn_wimp_main.c" : "acorn_text_main.c";
+        return SourceTemplate.Render(template, new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["TITLE"] = title,
+        });
     }
 
     /// <summary>The runtime files a template needs beside its own sources, as file name and content.</summary>
@@ -110,7 +237,10 @@ public static class AcornComputers
 
     /// <summary>The start-up code, built into build/ with the calling standard of the platform.</summary>
     public static string StartupAssembler(string platformId) =>
-        Read("riscos_crt0.s").Replace("DCD\tCMS_MODE", "DCD\t" + (Is26Bit(platformId) ? "26" : "32"), StringComparison.Ordinal);
+        StrictTemplate.Render("riscos_crt0.s", Read("riscos_crt0.s"), new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["ADDRESS_MODE"] = Is26Bit(platformId) ? "26" : "32",
+        });
 
     internal static string Read(string name)
     {
@@ -120,90 +250,5 @@ public static class AcornComputers
         return reader.ReadToEnd();
     }
 
-    private const string TextMain = """
-        /* A full-screen RISC OS text program. printf and puts write to the screen; riscos.h has the system calls. */
-        #include <stdio.h>
-        #include "riscos.h"
 
-        int main(void)
-        {
-            puts("@TITLE@");
-            puts("");
-            puts("Press any key to return to RISC OS.");
-            while (riscos_inkey() < 0) {
-                riscos_wait_vsync();
-            }
-            return 0;
-        }
-        """;
-
-    private const string WimpMain = """
-        /* A RISC OS desktop application: an icon on the icon bar (Menu button: its menu), and a window.
-         * The program cooperates with the other tasks: it only runs when the Window Manager gives it an event. */
-        #include <string.h>
-        #include "riscos_wimp.h"
-
-        #define WIDTH 640
-        #define HEIGHT 320
-
-        static int window;
-        static int clicks;
-
-        static void draw(int left, int top)
-        {
-            char line[32] = "Clicks in the window: ";
-            int n = (int)strlen(line), value = clicks, digits = 1;
-            while (value >= 10) { value /= 10; ++digits; }
-            value = clicks;
-            line[n + digits] = 0;
-            while (digits > 0) { line[n + --digits] = (char)('0' + value % 10); value /= 10; }
-            wimp_colour(7);
-            wimp_text(left + 32, top - 48, "@TITLE@", (int)strlen("@TITLE@"));
-            wimp_text(left + 32, top - 112, line, (int)strlen(line));
-        }
-
-        int main(void)
-        {
-            static const char *const items[] = { "Open", "Quit" };
-            WimpBlock block;
-            int running = 1, x, y, more;
-
-            wimp_start("@TITLE@");
-            window = wimp_create_window("@TITLE@", WIDTH, HEIGHT);
-            wimp_iconbar("application");
-            wimp_open_centred(window, WIDTH, HEIGHT);
-            while (running) {
-                switch (wimp_poll(&block)) {
-                case WIMP_REDRAW:
-                    for (more = wimp_redraw(&block, &x, &y); more; more = wimp_next_rectangle(&block)) draw(x, y);
-                    break;
-                case WIMP_OPEN:
-                    wimp_open(&block);
-                    break;
-                case WIMP_CLOSE:
-                    wimp_close(window);
-                    break;
-                case WIMP_CLICK:
-                    if (block.w[3] == window) {
-                        ++clicks;
-                        wimp_force_redraw(window, 0, -HEIGHT, WIDTH, 0);
-                    } else if (block.w[2] == 2) {          /* Menu button on the icon */
-                        wimp_menu("@TITLE@", items, 2, block.w[0], 96 + 2 * 44);
-                    } else {
-                        wimp_open_centred(window, WIDTH, HEIGHT);
-                    }
-                    break;
-                case WIMP_MENU:
-                    if (block.w[0] == 0) wimp_open_centred(window, WIDTH, HEIGHT);
-                    if (block.w[0] == 1) running = 0;
-                    break;
-                case WIMP_MESSAGE:
-                    if (wimp_quit_requested(&block)) running = 0;
-                    break;
-                }
-            }
-            wimp_stop();
-            return 0;
-        }
-        """;
 }

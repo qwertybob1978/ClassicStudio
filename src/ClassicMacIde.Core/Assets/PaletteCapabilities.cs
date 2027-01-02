@@ -1,6 +1,7 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Assets;
@@ -38,17 +39,9 @@ public sealed record PaletteCapabilities(
     /// <summary>True when the user can define colours, so a palette editor makes sense.</summary>
     public bool CanEditColors => Kind is PaletteKind.CustomClut or PaletteKind.SelectableSubset;
 
-    public static IReadOnlyList<PaletteCapabilities> All { get; } =
+    public static IReadOnlyList<PaletteCapabilities> All { get; } = SourceRetroPlatform.IncludeModuleEntries<PaletteCapabilities>(
     [
-        new("c64", "C64 VIC-II", PaletteKind.Fixed, 8, 16, 16, false, "Fixed 16 colours."),
-        new("apple2", "Apple II", PaletteKind.Fixed, 8, 16, 16, false, "Fixed colours (Hi-Res 6 + black/white, Lo-Res/Double Hi-Res 16)."),
         new("vidc", "Acorn VIDC", PaletteKind.Fixed, 8, 16, 16, false, "The games draw with 16 logical colours, shown as the nearest colours of the VIDC default 256-colour palette."),
-        new("msx", "MSX1 / MSX2", PaletteKind.Fixed, 3, 16, 16, false, "The runtime uses the fixed TMS9918A colours (MSX1) or its own 16-colour screen 5 palette (MSX2)."),
-        new("megadrive", "Sega Mega Drive (VDP)", PaletteKind.Fixed, 4, 16, 512, false, "Four palettes of 16 colours from 512; the games use one, chosen in md.cmdata (Data editor) with red, green and blue levels of 0 to 7."),
-        new("nes", "Nintendo NES (2C02)", PaletteKind.Fixed, 2, 16, 64, false, "A fixed set of 64 colours; four palettes of three colours plus black are chosen per game in nes.cmdata (Data editor), and every 8 x 8 tile takes one of them."),
-        new("sms", "Sega Master System", PaletteKind.SelectableSubset, 2, 16, 64, false, "16 colours of 64 (2 bits per channel) for the background and the sprites; colour 0 is clear in a sprite."),
-        new("gamegear", "Sega Game Gear", PaletteKind.CustomClut, 4, 16, 4096, false, "16 colours of 4096 (4 bits per channel) for the background and the sprites; colour 0 is clear in a sprite."),
-        new("lynx", "Atari Lynx (Mikey)", PaletteKind.CustomClut, 4, 16, 4096, true, "16 of 4096 colours (4 bits per channel); the games' 16 logical colours, kept in palette.cmspal."),
         new("mda", "MDA", PaletteKind.None, 1, 2, 2, false, "Monochrome text, no colour."),
         new("hercules", "Hercules", PaletteKind.None, 1, 2, 2, false, "Monochrome graphics, no colour."),
         new("cga", "CGA", PaletteKind.SelectableOnly, 1, 4, 16, false, "Palette select only: two fixed palettes with intensity, background picks one of 16."),
@@ -58,9 +51,10 @@ public sealed record PaletteCapabilities(
         new("amiga-aga", "Amiga AGA", PaletteKind.CustomClut, 8, 256, 16777216, true, "24-bit palette, 256 entries; per-scanline changes via the Copper. HAM8 reaches 262144 colours."),
         new("atari-st", "Atari ST", PaletteKind.CustomClut, 3, 16, 512, true, "16 of 512 colours (3 bits per gun) in low resolution; the registers can be reloaded per scanline."),
         new("atari-ste", "Atari STE", PaletteKind.CustomClut, 4, 16, 4096, true, "16 of 4096 colours (4 bits per gun) in low resolution."),
-        .. Platforms.Source.SourceRetroPlatform.RegisteredPaletteModes.Select(mode => mode.Capabilities),
+        .. SourceRetroPlatform.Registered.Where(platform => platform.DefaultPalette is null)
+            .SelectMany(platform => platform.PaletteModes).Select(mode => mode.Capabilities),
         new("mac", "Macintosh Color QuickDraw", PaletteKind.CustomClut, 8, 256, 16777216, false, "CLUT with 8-bit-per-channel entries (stored as 16-bit in a clut resource)."),
-    ];
+    ], SourceRetroPlatform.RegisteredEntries(platform => platform.DefaultPalette), palette => palette.ModeId);
 
     /// <summary>Finds the module's binary codec for a palette document's mode.</summary>
     public static PlatformPaletteMode? NativeMode(string? modeId) =>
@@ -74,23 +68,17 @@ public sealed record PaletteCapabilities(
             return direct;
         }
 
-        var defaultMode = PlatformFamily.Base(platformId.ToLowerInvariant()) switch
+        var baseId = PlatformFamily.Base(platformId.ToLowerInvariant());
+        if (SourceRetroPlatform.Find(baseId)?.DefaultPalette is { } palette)
         {
-            "c64" or "c128" => "c64",
-            "apple2" => "apple2",
-            "amiga" => "amiga-ocs",
-            "atari-st" => "atari-st",
-            "archimedes" => "vidc",
-            "dos-x86" => "vga",
-            "msx" => "msx",
-            "nes" => "nes",
-            "sms" => "sms",
-            "gamegear" => "gamegear",
-            "lynx" => "lynx",
-            "megadrive" => "megadrive",
-            "mac" => "mac",
-            _ => null,
-        };
+            return palette.Value;
+        }
+
+        var defaultMode = SourceRetroPlatform.Find(baseId)?.DefaultPaletteModeId ?? (baseId switch
+        {
+            "c128" => Platforms.Source.C64Machine.PaletteModeId,
+            _ => DesignerModules.Find(baseId)?.PaletteModeId,
+        });
         return defaultMode is null
             ? new PaletteCapabilities(platformId, platformId, PaletteKind.None, 1, 2, 2, false, "No palette model for this platform.")
             : All.First(c => c.ModeId == defaultMode);

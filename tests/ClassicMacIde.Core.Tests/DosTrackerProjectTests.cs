@@ -58,6 +58,37 @@ public sealed class DosTrackerProjectTests
         finally { try { directory.Delete(recursive: true); } catch (IOException) { } }
     }
 
+    [Fact]
+    public void EditingTheTrackerFontRefreshesTheGraphicsHeader()
+    {
+        var directory = Directory.CreateTempSubdirectory("cms-dos-font-");
+        try
+        {
+            var project = directory.FullName;
+            var platform = DesignerPlatforms.For("dos-x86");
+            var profile = platform.TargetProfiles.Single(p => p.Id == "dos-80386-vga");
+            GameWorkspace.CreateProject(platform, DosTrackerProject.TemplateId, profile, Path.Combine(project, "Tune.cmideproj"));
+
+            var source = Path.Combine(project, GameWorkspace.SourceFolder);
+            var header = Path.Combine(source, "screen_font.h");
+            var original = File.ReadAllText(header);
+            var fontPath = Path.Combine(project, DosTrackerProject.FontAsset);
+            Assert.True(DosTrackerProject.IsFontAsset(project, fontPath));
+            Assert.False(DosTrackerProject.IsFontAsset(project, Path.Combine(source, Path.GetFileName(fontPath))));
+            var font = CharsetDocument.Load(fontPath);
+            font.Invert('A' - font.First);
+            font.Save(fontPath);
+
+            Assert.Contains("screen_font.h", DosTrackerProject.Refresh(project, GameWorkspace.SourceFolder, platform.Id));
+            Assert.NotEqual(original, File.ReadAllText(header));
+            Assert.Empty(DosTrackerProject.Refresh(project, GameWorkspace.SourceFolder, platform.Id));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData("grieg-mountain-king")]
     [InlineData("bach-wtk1-prelude1")]

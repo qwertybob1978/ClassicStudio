@@ -1,5 +1,5 @@
 using System.Globalization;
-using System.Text;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Platforms.Toolchains;
 
@@ -41,167 +41,27 @@ public static class ReuCartridge
         var programBank = 1 + dataBanks;
         var middle = string.Join(',', addresses.Select(address => (address >> 8) & 0xFF));
         var high = string.Join(',', addresses.Select(address => address >> 16));
-        var text = new StringBuilder($$"""
-            ; Generated cartridge loader: fills the REU, copies the program to RAM and starts it.
-            .setcpu "6502"
-            source = $FB
-            destination = $FD
-            MMU = $FF00
-            BANKREG = $DE00
-            .segment "CODE"
-            image:
-                jmp cold
-                jmp cold
-                .byte $FF, $43, $42, $4D      ; id, "CBM"
-            cold:
-                sei
-                ldx #0
-            :   lda stage_load,x             ; two pages: the tape buffer and the RS-232 input buffer
-                sta $0B00,x
-                lda stage_load + $100,x
-                sta $0C00,x
-                inx
-                bne :-
-                jmp $0B00
-            stage_load:
-            .org $0B00
-            stage:
-                sei
-                cld
-                lda #$0A                       ; external function ROM at $8000, KERNAL and I/O
-                sta MMU
-                lda #$55
-                sta $DF04
-                lda #$AA
-                sta $DF05
-                lda $DF04
-                cmp #$55
-                beq :+
-                jmp noreu
-            :
-                lda $DF05
-                cmp #$AA
-                beq :+
-                jmp noreu
-            :
-                ; data: one DMA per 16 KB bank, straight from the cartridge
-                ldx #0
-            dataloop:
-                stx BANKREG
-                inx
-                stx BANKREG
-                dex
-                lda #$00
-                sta $DF02
-                sta $DF04
-                sta $DF07
-                sta $DF09
-                sta $DF0A
-                lda #$80
-                sta $DF03
-                lda reumiddle,x
-                sta $DF05
-                lda reuhigh,x
-                sta $DF06
-                lda #$40
-                sta $DF08
-                lda #$90                       ; execute at once: C128 to REU
-                sta $DF01
-                inx
-                cpx #{{dataBanks}}
-                beq datadone
-                jmp dataloop
-            datadone:
-                ; program: byte copy from the banks that follow to $1C01
-                lda #{{programBank}}
-                sta bank
-                sta BANKREG
-                lda #$00
-                sta source
-                lda #$80
-                sta source + 1
-                lda #$01
-                sta destination
-                lda #$1C
-                sta destination + 1
-                ldy #0
-            copy:
-                lda (source),y
-                sta (destination),y
-                inc destination
-                bne :+
-                inc destination + 1
-            :   inc source
-                bne :+
-                inc source + 1
-                lda source + 1
-                cmp #$C0
-                bne :+
-                inc bank
-                lda bank
-                sta BANKREG
-                lda #$80
-                sta source + 1
-            :   lda remaining
-                bne :+
-                dec remaining + 1
-            :   dec remaining
-                lda remaining
-                ora remaining + 1
-                beq copied
-                jmp copy
-            copied:
-                lda #0
-                sta BANKREG
-                sta MMU                        ; the standard configuration BASIC runs in
-                cli
-                jsr $1C0D                      ; the cc65 entry point
-                jmp ($0A00)                    ; BASIC warm start
-            noreu:
-                lda #0
-                sta MMU
-                cli
-                jsr message
-                jsr $FF5F                      ; SWAPPER: the same text on the other screen
-                jsr message
-            forever:
-                jmp forever
-            message:
-                ldx #0
-            :   lda text,x
-                beq :+
-                jsr $FFD2
-                inx
-                bne :-
-            :   rts
-            text:
-                .byte 147, 13, "REU REQUIRED - ATTACH A 16 MB REU", 13, 0
-            reumiddle:
-                .byte {{middle}}
-            reuhigh:
-                .byte {{high}}
-            bank:
-                .byte 0
-            remaining:
-                .word program_end - program
-            stage_end:
-            .reloc
-                .assert stage_end - stage <= 512, error, "loader stage too large"
-                .res {{BankSize}} - (* - image), $FF
-
-            """);
+        var loader = SourceTemplate.Render("c128_reu_loader.s", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["DATA_BANKS"] = dataBanks.ToString(CultureInfo.InvariantCulture),
+            ["PROGRAM_BANK"] = programBank.ToString(CultureInfo.InvariantCulture),
+            ["REU_MIDDLE"] = middle,
+            ["REU_HIGH"] = high,
+            ["BANK_SIZE"] = BankSize.ToString(CultureInfo.InvariantCulture),
+        }, includeFinalLineEnding: true);
+        var text = new CodeWriter("\n").Append(loader);
         for (var block = 0; block < blocks.Count; block++)
         {
             var (bytes, count) = blocks[block];
-            text.Append(CultureInfo.InvariantCulture, $"data{block}:\n");
+            text.AppendInvariant($"data{block}:\n");
             for (var at = 0; at < bytes.Length; at += 32)
             {
-                text.Append("    .byte ").AppendJoin(',', bytes.Skip(at).Take(32).Select(b => b.ToString(CultureInfo.InvariantCulture))).Append('\n');
+                text.Append("    .byte ").AppendLine(string.Join(',', bytes.Skip(at).Take(32).Select(b => b.ToString(CultureInfo.InvariantCulture))));
             }
 
-            text.Append(CultureInfo.InvariantCulture, $"    .res {count * BankSize} - (* - data{block}), $FF\n");
+            text.AppendInvariant($"    .res {count * BankSize} - (* - data{block}), $FF\n");
         }
-        text.Append(CultureInfo.InvariantCulture, $"program:\n    .incbin \"{programPath.Replace('\\', '/')}\", 2\nprogram_end:\n");
+        text.AppendInvariant($"program:\n    .incbin \"{programPath.Replace('\\', '/')}\", 2\nprogram_end:\n");
         return text.ToString();
     }
 

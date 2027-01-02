@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "name": "one",
+  "order": 0,
+  "arrayName": "one_rows",
+  "width": 16,
+  "height": 12,
+  "tileWidth": 8,
+  "tileHeight": 8,
+  "tileSet": "hero.cmsprites",
+  "music": "",
+  "encoding": "Bytes",
+  "gridValidation": false,
+  "tiles": [
+    {
+      "name": "floor",
+      "value": 0,
+      "art": 2,
+      "solid": false,
+      "collectible": false
+    },
+    {
+      "name": "wall",
+      "value": 1,
+      "art": 0,
+      "solid": true,
+      "collectible": false
+    },
+    {
+      "name": "door",
+      "value": 2,
+      "art": 1,
+      "solid": false,
+      "collectible": false
+    }
+  ],
+  "cells": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "foreground": "",
+  "collision": "",
+  "objects": []
+}

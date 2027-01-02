@@ -1,4 +1,4 @@
-using System.Text;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Assets;
 
@@ -62,9 +62,9 @@ public static class NesSpriteExporters
                 }
         }
 
-        var text = new StringBuilder();
-        text.Append(AssetExporters.ToCArray(name + "_chr", [.. patterns], 16));
-        text.Append(AssetExporters.ToCArray(name + "_colours", [.. colours], 3));
-        return text.ToString();
+        return new CodeWriter("\n")
+            .Append(AssetExporters.ToCArray(name + "_chr", [.. patterns], 16))
+            .Append(AssetExporters.ToCArray(name + "_colours", [.. colours], 3))
+            .ToString();
     }
 }

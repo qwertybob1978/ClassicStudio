@@ -92,7 +92,10 @@ public sealed class GeneratorDocument
     public static GeneratorDocument Load(string path) => FromJson(File.ReadAllText(path));
     public void Save(string path) => File.WriteAllText(path, ToJson());
     public int StaticBytes() => Math.Max(1, Steps.Count) * 7 + Math.Max(1, Checks.Count) * 3 + 32;
-    public bool PrefersPreGenerated(string platformId) => platformId is "apple2" or "cpm-z80" or "msx" or "nes" or "sms" or "gamegear" or "lynx" ||
+    private static bool UsesCompactRuntime(string? platformId) =>
+        Platforms.Source.SourceRetroPlatform.Find(platformId)?.AssetOptions.CompactGenerator == true;
+
+    public bool PrefersPreGenerated(string platformId) => UsesCompactRuntime(platformId) ||
         (GameAssetJson.IsEightBit(platformId) && Steps.Any(s => s.Op == "cellular" && s.Iterations > 4));
 
     public IReadOnlyList<string> Validate(string? platformId = null, bool runtime = true)
@@ -111,7 +114,7 @@ public sealed class GeneratorDocument
         if (ids.Distinct().Count() != ids.Length) errors.Add("Use distinct indices for each tile role.");
         if (platformId is not null && GameAssetJson.IsEightBit(platformId) && (long)Width * Height > 4096)
             errors.Add("This target supports at most 4096 cells.");
-        var reduced = runtime && platformId is "apple2" or "cpm-z80" or "msx" or "nes" or "sms" or "gamegear" or "lynx";
+        var reduced = runtime && UsesCompactRuntime(platformId);
         if (reduced && (Width > 40 || Height > 24)) errors.Add("This runtime supports at most 40 by 24 cells.");
         var objectCount = 0;
         for (var i = 0; i < Steps.Count; i++)

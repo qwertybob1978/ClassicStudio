@@ -26,11 +26,12 @@
 - [Two-machine games (`platforms/link`)](#two-machine-games-platformslink)
 - [RetroLink (serial transfer and debugging)](#retrolink-serial-transfer-and-debugging)
 - [MS-DOS Panels (`platforms/dos/desktop`)](#ms-dos-panels-platformsdosdesktop)
-- [Review pane (`CodeReview.cs`, `MainWindow.Review.cs`)](#review-pane-codereviewcs-mainwindowreviewcs)
+- [Review pane (`CodeReview.cs`, `ReviewView.cs`)](#review-pane-codereviewcs-reviewviewcs)
 - [Amiga Panels (`platforms/amiga/panels`)](#amiga-panels-platformsamigapanels)
 - [Macintosh desktop applications (`platforms/mac/apps`)](#macintosh-desktop-applications-platformsmacapps)
 - [Adding a widget](#adding-a-widget)
 - [Testing](#testing)
+- [Test matrices](test-matrices.md)
 - [Themes](#themes)
 - [Help system](#help-system)
 - [Performance work](#performance-work)
@@ -69,6 +70,7 @@ Two test classes under `tests/ClassicMacIde.Core.Tests/Snapshots` guard a restru
   `CMS_SNAPSHOT_DETAILS=<folder>` writes the digest of every file, to find the one that differs.
 - `ArchitectureTests` holds limits that only go down: the number of `MainWindow` partial files and the number of places
   that compare a platform id with a string. Lower a limit in the commit that lowers the count.
+- It also keeps [editor panes](#editor-panes) free of `MainWindow`.
 - The same class rejects new two-way dependencies between Core namespaces and any `.cs` file in the root of
   `src/ClassicMacIde.Core`: new code goes into a folder (see [Architecture](#architecture)).
 
@@ -77,6 +79,162 @@ example under `build/`), run it once before the change to record this machine's 
 names local tool paths, so it is not committed.
 
 None of these cover the Macintosh and DOS C builds or the WPF application.
+
+The Core `Generation` namespace supplies shared text-emission primitives. `CodeWriter` uses an explicit line
+ending and provides separate invariant formatting methods. `StrictTemplate` fills ordinal `/*@NAME@*/` slots
+and rejects missing, unused, or malformed names. `EmbeddedSource` opens the original manifest stream. Each
+generator owns its resource names, encoding, escaping, and licence header handling.
+
+`MacFormRawSnapshotTests` checks Macintosh form file bytes. Set `CMS_MAC_RAW` to a local record directory and run
+the test before changing a generator. Reuse that directory on the same host after each change. The test records the
+relative path, byte count and SHA-256 for C, header, Rez and CMake files, plus the editable starter files. It checks
+fresh generation and regeneration with edits to the starter files. Use separate record directories for different
+checkout or host newline conventions.
+
+The Macintosh form protocol body lives in `src/ClassicMacIde.Core/Mac/Runtime/mac_form_protocol.c`.
+`.gitattributes` pins the resource to LF. The C# emitter restores the legacy checkout line ending inside
+the two former raw string blocks and the host line ending at their boundaries. The production writer
+continues to apply the generated file licence headers and encoding.
+
+`mac_form_file.c` holds the Standard File runtime. It uses the host line ending on emission for the legacy
+`AppendLine` layout. C# still generates Pascal string arrays and component lookup cases, and supplies the
+error event number to both callbacks.
+
+`mac_form_serial.c` holds the Serial Manager operations and baud lookup. The emitter applies the host line
+ending, fills per-port configuration and switch cases, and inserts the registered error event number.
+The surrounding form emitter still controls runtime declarations, polling, and cleanup.
+
+The Standard Menus emitter loads `Mac/Runtime/mac_form_menu_edit.c` only when the Edit menu is enabled.
+It emits that LF resource using the host line ending before the menu choice handler. Standard and
+custom choice emission follow the existing menu order.
+
+`MacEmitterRawSnapshotTests` uses `CMS_GEN_RAW` for the standard and custom menu cases. Apply the test
+file to the pre-refactor code to record a baseline, then reuse the record directory on the same host.
+
+`Mac/Runtime/mac_form_alert.c` supplies the alert function body. The emitter binds the generated
+identifier, escaped message and Toolbox call. The alert cases in `MacEmitterRawSnapshotTests` cover
+Caution, Note and Stop alerts, both button layouts and escaped message text.
+
+`Mac/Runtime/mac_form_preferences.c` contains the Preferences file lookup, load and save code. The emitter
+binds the component identifier and file name after applying the host line ending. C# generates the
+type-specific default assignments and struct fields.
+
+`Mac/Runtime/mac_form_timer.c` contains the timer start, stop and interval operations. The emitter binds the
+component ID and state index using the host line ending. State initialization and event polling remain at
+their existing points in the form.
+
+`Mac/Runtime/mac_form_progress.c` supplies the QuickDraw progress bar callback. The emitter binds the
+dialog item number and preserves the generated initial value and callback registration.
+
+The DITL widget emitter embeds `mac_form_list_init.c` for Toolbox list setup and `mac_form_edit_text_test.c`
+for the automated editable-text round trip. Their slots retain the dialog item lookup and list row emission,
+including the existing C escaping and ASCII byte counts.
+
+`Mac/Runtime/mac_form_graphic.c` holds the shared QuickDraw callback. The emitter binds color declarations,
+setup and reset, and the draw call selected for the shape and fill. Raw cases cover monochrome and color
+profiles with a line, rectangle, solid oval and dithered arc.
+
+`MacFormCoreRawSnapshotTests` records blank and populated Toolbox forms, distinct form types, Finder
+metadata and regeneration with edited user files. The form generator validates controls and nonvisual
+components in order before assembling C, header, Rez and CMake outputs.
+
+The Macintosh form preamble and debug API live in `Mac/Runtime/mac_form_preamble.c` and
+`Mac/Runtime/mac_form_debug_api.c`. The C# emitter applies host line endings to declarations, preserves the
+legacy checkout line ending inside the debug API, and inserts timer state at its original position.
+
+`Mac/Runtime/mac_form_user_dispatch.c` holds the form's control dispatch switch. The emitter supplies
+interactive cases and follows them with nonvisual dispatch and widget declarations in the existing order.
+
+`Mac/Runtime/mac_form_bridge_io.c` contains the test bridge's fixed telemetry formatting and dialog
+item lookup. The generated item ID lookups and property accessors follow that resource.
+
+`Mac/Runtime/mac_form_bridge_metadata.c` defines bridge startup and the form metadata envelope.
+The emitter supplies the bridge version, escaped form title and ordered widget metadata.
+
+`Mac/Runtime/mac_form_bridge_request.c` contains the form test bridge request loop. The emitter
+binds the protocol version and generates the widget interaction cases and timer polling.
+
+`Mac/Runtime/mac_form_control_choice.c` provides the item choice switch. The form emitter follows it
+with radio group selection, widget cleanup, the completion marker, alerts and menus in their original order.
+
+`Mac/Runtime/mac_form_run.c` defines the Toolbox form lifecycle and event loop. Its slots hold menu
+installation, widget and component initialization, event polling and the generated interaction cases.
+
+`Mac/Runtime/mac_form_bridge_finish.c` closes the test telemetry. Component sources and their
+shared runtime are emitted after it.
+
+`mac_form_main.c`, `mac_form_dialog.r` and `mac_form.cmake` provide the form starter, Rez dialog shell
+and build file. The starter and CMake retain the C# checkout line ending from their former raw literals.
+The Rez shell uses the host line ending and receives dialog properties and rendered DITL items.
+
+BBC Micro and Master 128 source lives under `Platforms/Source/Bbc`. The embedded startup assembly and
+linker config keep LF, and the MODE 7 starter retains the legacy checkout line ending when rendering the title.
+`StandaloneStarterRawSnapshotTests` records the workspace and stages the planned files without running tools.
+
+`Platforms/Source/MsxRuntime/msx_main.c` holds the MSX text-screen starter. It retains the former checkout
+line ending and receives the same sanitized, truncated title for all four cartridge and disk profiles.
+
+`Testing/Runtime/cms_test_driver.c` is the default host game test driver. Its staged text retains the
+former checkout line ending. `HostGameDriverRawSnapshotTests` records the exact default staged bytes
+without compiling or launching a game.
+
+`Platforms/Source/Petwin/Templates/petwin_sample_events.c` contains the form sample handlers. The small
+computer form support supplies the existing status and About text for its display width directly to the template.
+
+The Petwin assembly uses `petwin_form_shell.c` and event templates for the fixed source.
+C# emits tables, widgets, window activation and generated handler declarations at their existing slots.
+
+`Platforms/Source/Gfxwin/Templates` contains the GfxWin starter and sample event file. The starter binds
+the project name in place of the old positional substitution and retains the former checkout line ending.
+
+The GfxWin assembly uses `gfxwin_form_shell.c` and event templates for the fixed source.
+C# emits tables, widgets, window activation and generated handler declarations at their existing slots.
+
+The DOS LVGL generator emits basic and advanced widgets through separate methods. Both use the same
+geometry and style emission after the widget-specific lines, including when Amiga calls the form writer.
+`Platforms/Dos/Templates` contains the task, task header and shared form shell. The generator inserts
+widget includes, event declarations and ordered draw calls. `Designer/Templates/flow_game.c` holds the
+portable interpreter. **Generate C** in the Flow tab validates the graph, inserts the node table and starting
+index, and writes `flow_game.c` to the source folder resolved by the editor host.
+
+`Platforms/Source/Templates` holds the C starters, linker configuration and CMake fragments for the source
+platforms. `SourceTemplate` reads their LF resources, preserves the checkout line ending used by the former
+multiline literals, and renders named slots through `StrictTemplate`. Each caller still chooses the template
+and prepares its platform-specific values. The RISC OS startup assembler binds the AIF address mode in its
+own resource. `IndependentStarterRawSnapshotTests` covers default and escaped project names, both RISC OS
+address modes, and the Macintosh C and C++ build files.
+
+The shared LVGL form emitter receives the monochrome colour choice from `AmigaLvglForm`. It chooses the background,
+widget colour values and compatible escaped text as it emits `form.c`. `PlatformAdaptationRawSnapshotTests` covers
+both colour depths and both handler modes.
+
+The RISC OS Wimp music project shares `dosplayer.c` with the DOS tracker and loads its flat-address-space declarations
+from `Platforms/Source/RiscOs/Wimp/dosaudio.h`. Keep that header compatible with the shared sequencer when its interface changes.
+
+`SpreadsheetApp` writes `ss_config.h` from the text or Amiga header template under `Platforms/Source/Apps`. It fills
+the display slot for Compaq plasma or high-resolution Amiga profiles. The templates use LF in the repository and the
+exporter emits CRLF for every generated settings header.
+
+The RetroBASIC C emitter assembles the program with `CodeWriter` using LF. It emits globals, prototypes, functions,
+labels and `#line` directives in their original order. `IndependentEmitterRawSnapshotTests` records the generated C and
+the C runtime files staged by `BasicBuild` for the DOS and host console backends.
+
+`DataTableExporters` uses `CodeWriter` with CRLF for C headers, Rez and CSV. The raw tests cover row ordering, empty
+tables, numeric limits and escaping, including signed values under a custom culture.
+
+Game asset exporters use `CodeWriter` for sound headers, classic tile rows, level and flight art, workshop maps,
+and animation tables. The museum art exporter passes its storage qualifier to the C array writer. Mars Conquest
+writes its data tables, terrain and art, and sound through separate methods, then checks the combined asset size.
+
+`PortableGameTemplate.ReadSourceFiles` loads embedded files and console sections, generates shared data headers,
+then adds edition-specific assets and runtime files. `SourceRetroPlatform.CreateEdition` handles special and starter
+templates before assembling common source projects and adding their runtime files. `SourceBuildPlan.Create` collects
+the C and C++ source paths, delegates to the platform planner, and returns the copies, generated files, commands, and
+post-build steps in execution order.
+
+`ReuCartridge` renders the loader from the `c128_reu_loader.s` embedded assembler template with
+invariant-culture slot values. The Mars mono art sprite drawing groups pixel and shape primitives on a small
+drawing value while keeping the existing art operations.
 
 ## C# coding standard
 
@@ -199,22 +357,80 @@ the shared widget generator and links to the Macintosh and Amiga drivers.
 | `Tooling/` | Git and static analysis |
 | `Video/` | Recording of games and tracker videos |
 
+Amiga Panels uses the designer platform's source build hook. Its module allows a workspace with no
+local C sources, delegates the WSL command to the Amiga GCC adapter and packages the compiled
+desktop, settings and optional songs into a bootable floppy. Its runner policy tells WinUAE to
+mount that floppy directly.
+
+The Amiga source module owns the full-screen and Workbench profiles, application generation and
+GCC planning. Its planner passes the selected runtime, C/C++ sources, graphics flags and frame
+counter to the build adapter. The media adapter writes the AmigaDOS floppy and adds the tracker
+modules selected for the available space.
+
+The Atari ST/STE module supplies its mono and colour game rules, GEM/TOS starter files, sound
+exports and ST/MSA media. Its GCC adapter receives the MinGW runtime and sysroot, compiler flags,
+and the timestamps of cached LVGL objects.
+
+The Archimedes and the Risc PC/A7000 share one Acorn module (`AcornComputers`). It supplies the Wimp desktop and
+LVGL runtime, editors, palette, sound, BASIC target, examples, the ADFS disc and the GCCSDK build through the prepared
+adapter, which packages the linked program into the application folder and a bootable disc after the build.
+
 ### Add a platform module
 
-Use [Game Boy](../src/ClassicMacIde.Core/Platforms/Source/GameBoy.cs) as the example for a source platform.
-Keep its metadata and project behavior together and register one module in `RetroPlatformCatalog.CreateDefault`.
+Use [Game Boy](../src/ClassicMacIde.Core/Platforms/Source/GameBoy.cs) for a platform with its own project sources
+and [Atari Lynx](../src/ClassicMacIde.Core/Platforms/Source/Lynx.cs) for one that shares the portable C templates.
+Keep the metadata and project behavior together and register one module in `RetroPlatformCatalog.CreateDefault`.
 The wizard reads its versions, hardware and templates. Runtime callers use `RetroPlatformCatalog.FindBuiltIn`
 with the stored platform ID. Keep IDs stable for project and asset files.
 
-1. Extend `SourceRetroPlatform` with the platform's hardware and target profiles. Override the template and
-   source refresh hooks for platform-specific files. The shared project wrapper still handles the common template processing.
+1. Extend `SourceRetroPlatform` with the platform's hardware and target profiles. Override the source hooks
+   for a standalone generator. For shared portable games, supply the backend, template filter and game file
+   contributions through `PortableGameSupport`. Supply the text runtime through `AddProgramRuntime`.
+   The shared template and refresh paths assemble the project and apply any classic game art contribution.
+   `ClassicGameArt` can read colours and art rules from a workspace asset. Its compiled header can activate
+   the Palette or Data editor. Use `SourceAssetOptions.WorkshopInput` to declare the workshop controller rules.
 2. Attach an `ISourceBuildPlanner` for the toolchain. The shared planner discovers sources and reports missing
-   source files. The toolchain strategy supplies its program path, commands, tool diagnostics and post-build actions.
-3. Declare the module's editor layout and its asset formats, palette modes, sound profile and tool definitions as
-   data. Supply a workspace detector or a format encoder where those capabilities need behavior. The shell reads
-   the same module data when it sets up the editors and export commands.
+   source files. The strategy supplies the program path, generated files, ordered commands, tool diagnostics and
+   post-build actions. Use the generated files list for inputs the commands need, such as a linker configuration.
+3. Declare the editor layout, asset formats and limits, sound profile and tool definitions in the module.
+   Use `DefaultPalette` for a platform-wide palette and `PaletteModes` for hardware-specific modes with native
+   codecs. Supply a workspace detector or a format encoder where the editor needs behavior. Register a RetroArch
+   core through the module when it runs the cartridge. For a shared runner such as Mesen, declare its ID in
+   `SharedEmulatorIds`. The shared entry owns executable discovery and the tool settings row.
+   The shell and ExportOutput use the source build and cartridge capabilities.
+   A small home computer also declares `SmallComputer` (petwin screen, template fit and game editors). The other
+   hooks of `SourceModuleHooks.cs` give shared code the module's classic art, game backends (`GraphicsBackendFile`,
+   `TextBackendFile`), RetroBASIC target, code assistance traits, floppy, application examples and smoke-test
+   project.
+   A module whose build needs the copies, graphics and frame-rate settings of the whole plan declares `PlanProgram`
+   instead of `BuildPlanner`. Further hooks cover its character set (`Charset`), two-machine editions (`Link`), game
+   limits (`GameFit`), a text backend shared with another platform (`SharedTextBackendFile`), runtime files of one
+   edition (`AddEditionRuntime`) and the IDE behaviour it needs (`EditorsDependOnProfile`, `SelfTestsEditors`,
+   `PlaysImportedTunes`).
+   The Commodore hooks cover the character screen (`UsesVicDesktop`, `HasRasterSplit`, `HasManualPages`,
+   `HasCommodoreCharset`), games (`HasTacticsGames`, `RunsMarsConquest`, `LeavesOut`), petwin profiles
+   (`SupportsPetwin`), the emulator and hardware (`ViceHardwareArguments`, `EmulatorNote`, `RunsOnHardware`,
+   `HasRetroLinkAgent`) and the sound profile's SID facts (`SidTracker`, `Sids`, `SidCounts`).
+   Create editor formats on first use (a nested static class): `RetroPalette` reads the catalog, which does not
+   exist while the modules are being made.
 4. Verify the wizard, editor and toolchain paths for each hardware profile. Compare the project and build-plan
    snapshots, and lower the architecture comparison limit when the migration removes platform ID comparisons.
+   Extend the architecture guard to keep the new module's platform ID out of production callers.
+
+#### Designer platforms
+
+A platform with its own `IDesignerPlatform` class (not a `SourceRetroPlatform`) keeps the wizard behaviour in that class
+and implements the same module hooks of `IRetroPlatform` as other platforms: `ModuleDisk` (the floppy), `ModuleEditors`,
+`BasicUnsupportedReason`, `HasWideInt`, `SharedRunnerPlatformId` and, through `IDesignerPlatform`, `ModuleBuild`. The rest is
+a `DesignerModule` record, registered in `Platforms/Source/DesignerModules.cs` (`MacModule.cs`, `DosModule.cs`,
+`DosDesktopModule.cs`): asset editors and limits (`SourceAssetOptions`, budget, character set, palette mode), the
+RetroBASIC target and build planner, the word processor and spreadsheet examples, game backends and editions, captures and
+the emulator choice. Sound chips, export formats, sound cards and trackers come from `IRetroPlatform.SoundProfile`.
+
+The WPF shell and the tools cannot see those records. They ask the platform class through public interfaces: `IDosShell`
+(compiler choices, the Watcom IDE build, native preview, extended PC, game palettes, emulator choice),
+`IMacShell` (forms, menu bar, guest tests and big-endian data of the Macintosh), `IPaletteModeChoices` and
+`IExportInstructions`.
 
 ### Build plan execution
 
@@ -417,16 +633,14 @@ Unchanged generated sources retain their timestamps, so CMake reuses each projec
 The same build directory holds the HFS disk, MacBinary and linked ELF for deploy and memory reporting.
 `MacBuildCleaner` removes the workspace cache as part of Clean Build Output.
 
-**Music designer.** The Sound editor (id `sound`, document `MainWindow.SoundDesigner.cs`) is integrated like the Form and
-Flow designers. Core: `DockIds.MusicInspector`, `DockIds.Instruments` and `DockIds.Mixer` (`DockIds.MusicPanes`) are tool panes
-in `DockLayouts.DefaultPlan` (right, left and bottom, hidden by default); the editor still belongs to
-`PanelGroup.Behaviour`. App: `ApplyMusicDesignerState` (run on every document selection change and from
-`EnforceToolRules`) shows the contextual `Music` ribbon tab and the three panes while the Sound document is the active one,
-hides them otherwise, gives the document's pane most of the width (`DockWorkspace.SetDocumentEmphasis`) and opens or closes the
-MIDI device. The Window menu has an entry per pane; Window > Layout and the remembered project layout include the panes. The
-panes are registered with `RegisterTool` in `BuildMusicDesigner`; the old controls (`_soundChipBox`, `_soundTempoBox`, ...)
-keep their names and are only re-parented, so the playback, file and export code did not change. Views: pattern grid
-(`MainWindow.SoundTracker.cs`), piano roll and waveform (canvas drawings in `SoundDesigner.cs`). Mixer state lives in the
+**Music designer.** The Sound editor (id `sound`) is a `SoundPane` registered in `AddPane` at its original tab position.
+`OpenGameAsset` routes `.cmsound` files through the pane registry. `SoundPane.cs` owns the song, playback and export.
+`SoundPane.MusicDesigner.cs` builds the document views, the contextual Music ribbon and the Music Inspector, Instruments and Mixer
+tool panes. Those panes use `DockIds.MusicPanes` and are registered through `IEditorHost`. `ApplyMusicDesignerState` runs on
+document selection changes and from `EnforceToolRules` to update the ribbon, side panes, document emphasis and MIDI input.
+The window owns the XAML menu handlers for the Music tool panes. Layout and the remembered project arrangement include
+the tool panes. The tracker grid is in `SoundPane.Tracker.cs`, the per-chip fields are in `SoundPane.Instruments.cs`, and the
+voice controls are in `SoundPane.Voices.cs`. Mixer state lives in the
 song: `SoundMixer` (`Sound/SoundMixer.cs`: mute, solo, `ChannelVolumes` 0-15, `Gain`, applied by `SoundSequencer`).
 Pattern edits that are independent of WPF are in `SoundPatternOps` (transpose, volume interpolation, insert/delete row, resize).
 Tests: `MusicDesignerTests`, `DockLayoutTests`; `SelfTestMusicDesigner` runs in the smoke test.
@@ -539,7 +753,8 @@ ticked from the timer interrupt at the song rate) and `dospcm.c` (mixer, DMA rin
 `WriteGeneratedSources` calls `DosTrackerProject.Refresh`, which writes `src/song_data.h`, `src/song_data.c` (patterns of 5-byte
 cells, instruments with OPL, SID and MIDI settings and a sample; large arrays are `__far`) and `build/tracker-sound.conf`
 (the DOSBox-X sound sections for the song's card), plus `src/screen_font.h` from `assets/charsets/tracker.cmchars` (the
-bundled `tracker.cmchars` is written there when the project has none). The charset platform `dos-x86` exists for this: the
+bundled `tracker.cmchars` is written there when the project has none). The workspace save also calls
+`DosTrackerProject.Refresh` when it saves that font. The charset platform `dos-x86` exists for this: the
 Charset editor is shown by default in DOS sound projects only, not in DOS games. `platforms/dos/runtime/build.bat` builds `TRACKER.EXE` (16-bit, large model,
 8086 code) and `build-and-run.ps1` starts it, on a Hercules, CGA or SVGA machine
 to match the profile. The graphics screens draw in small pieces and call
@@ -607,6 +822,11 @@ the other checks. The records are compared byte for byte (`-text` in
 `.gitattributes`). The check does not run when a project is passed on the command
 line or in an installed IDE, which has no records.
 
+What the art editors share is covered by scripted records (`EditorSafetyNet.Art.cs`,
+folders `art-*`): dataset switching, map switching, the palette mirror, tile
+reordering across levels, art undo and the front tab. They write the unsaved text of
+each asset after every step.
+
 A new asset type gets a case in `EditorSafetyNet.Cases`; its sample is created by
 the first update run. The check finds buttons by their text or accessible name,
 so an editor can move out of `MainWindow` without changing the records.
@@ -617,6 +837,52 @@ so an editor can move out of `MainWindow` without changing the records.
 `.Inspector`, `.Events`, `.Components`, `.FormProperties`, `.Targets`, `.Build`,
 `.Serial`, `.Panes`, `.Edit`, `.History`, `.Settings`, `.Zoom`, and `.Startup`.
 Do not name a file `*.Designer.cs`; the compiler treats it as generated code.
+
+### Editor panes
+
+Asset editor panes implement `IEditorPane` with an `EditorIds` value, file extensions, a tab, `Shows(EditorLayout)`
+and `Open(path)`. `LayoutApplied(EditorLayout)` lets a pane respond to platform changes or stop playback while its
+tab is hidden. `IEditorHost` supplies project context, asset paths, workspace asset tracking, project tree updates
+and tab selection. Panes build common controls with `PaneControls`. `ArchitectureTests` checks that pane classes,
+including those that implement `IEditorPane` through a base class, reach the window through the host interface.
+
+An editor of one named document derives from `DocumentPane`: it has the tab and status line, and its `Save`,
+`LoadNamed` and `Open` call the derived class for the name, the saved text and reading a file.
+
+The asset editors with C exports (`ConfigPane`, `MeshPane`, `GeneratorPane`) share `AssetEditorKit` (choosing a file,
+exporting C, the size budget of the set); the strategy game's `TechPane` and `UnitPane` share `MarsEditorParts`. A pane
+that starts from a sample or from the project's own document reloads it in `LayoutApplied` when the project or machine
+changes.
+
+Save Project and every editor's own **Save** button rewrite the C headers made from the saved documents, through
+`SavedAssetHeaders.Refresh`. A pane reaches it through `PendingAssetHeaderExports` after writing its file via
+`IEditorHost.MarkAssetSaved` or `SaveAsset`. The workspace queue keeps saved paths pending after an export
+error so a later Save Project can retry. In workshop projects, `WorkshopGameAssets.RefreshSaved` selects
+outputs using the canonical asset paths. The controls C file and header belong to `controls.cmcfg`.
+A new build-time exporter of editor documents is added to
+`SavedAssetHeaders` as well, so a build outside the IDE sees the same headers. Among the exporters:
+`ClassicGameAssets.Refresh` on the machines whose art is reduced to the screen, `ClassicGameAssets.RefreshSaved` on
+those that show it as drawn (DOS, Amiga), and `PlainDataHeaders.Refresh` for data tables of games without an exporter
+of their own.
+
+Panes are registered with `AddPane`, from the window's constructor and from `InitializeGameEditors`
+(`MainWindow.GameAssets.cs`); the order of the calls, is the tab
+order. `OpenGameAsset` asks the registered panes before its own extension switch, and `ApplyGameEditorTabs` calls
+`LayoutApplied` and sets each pane's visibility. A pane that the workspace must not open by extension has none
+(`HexPane`: only the project opens a strategy map). `WorkspaceLoaded` runs after a project's assets are read, for a
+document that has no file yet. A pane's tab header must be mapped to its id in `DockWorkspace.TabIds`. What the window
+or another editor needs from a pane is a public member of the pane (the Level editor reads `EntitiesPane.Document` through its host, the
+Config preview `CharsetPane.Document`, the workspace `DataPane.GameDataPath`).
+
+`FlowPane` drives the XAML-defined Flow tab. `ReviewView` shares the Designer tab. Both are wired directly by the
+window.
+
+To move an editor, add to `IEditorHost` only what it needs, implement it in `MainWindow.GameAssets.cs`, lower
+`MainWindowFiles` and run the editor records after each editor.
+
+The art editors (`SpritesPane`, `PalettePane`, `TilesPane`, `LevelPane`) take `IArtHost`, which adds to `IEditorHost` the shared `ArtDocument`, its undo
+history and the redraw of the other art editors. `ArtControls` has the dialog and the 1-bit preview that the Tiles and Level editors share. The window keeps what needs the workspace: reading and writing the
+art files.
 
 ## MCP server for AI assistants
 
@@ -784,6 +1050,17 @@ windows say that no feedback address is configured.
 `.gitignore`. Asset files in a template's source set move to their folder by extension (`AssetFolderFor`). Editors use
 `GameWorkspace.ResolveAssetPath` so projects with a flat `assets/` folder keep working.
 
+For DOS games using the shared VGA index colours, `DosGraphicsSource` seeds `palette.cmspal` from the DAC
+levels of the original RGB table. Both VGA backends include the exported `dos_palette.h` in the same position
+as that table and still load the first 16 DAC entries. **Export .cmspal** records the full exported palette as the
+workspace's saved document and uses the same header export path as other editor saves. Art undo and redo
+restore the corresponding project palette edits.
+During DOS source generation, an older backend with the stock table gains the include when a palette is added.
+A backend with the include gets the stock table in the header when the palette is absent. Workshop tile and
+sprite exports and Cellar Chase art preserve their logical indices with the VGA palette header in use.
+Cellar Chase's index 16 represents transparency in its sprite data. Its hardware palette file stores indices
+0 through 15. Mars Conquest and HCM use their own colour exports.
+
 `EditorLayouts` decides which editors a project shows:
 
 - `Capabilities(platform)`: what the platform can do (designer, flow, sprites, tiles, palette, data, animation,
@@ -796,6 +1073,8 @@ windows say that no feedback address is configured.
   `GameProfile` (`Puzzle`, `Sports`, `Management`, `Strategy`, `RealTime`, `Arcade`, `Platform`, `Scroller`, `TopDown`).
   `GameProfile.Detect` recognises the game from workspace files (`watershed.cmhex`, `touchline.cmdata`, `harbor.cmdata`,
   `maze_engine.h`, `arcade_engine.h`, `ledge_engine.h`, `canyon_engine.h`, `crypt_engine.h`, `pinball_engine.h`, `comet_engine.h`).
+  Detected templates can set `HiddenByDefault` for editors their game does not use. `GameWorkspace.AssetFolders`
+  uses `ScaffoldDefaults` so workspace folders and their placeholder files are independent of editor visibility.
 - `Resolve(...)`: defaults adjusted by `EditorPrefs` (`editors.cmprefs`, written by Window > Editors).
 
 `IdeWindows.For(platformId, projectOpen)` (Core, `Platforms/IdeWindows.cs`) lists every editor and tool pane with whether the
@@ -822,10 +1101,15 @@ line has a row of its own below the playfield (or clears a bar first, as Vector 
 32 characters. The playfield should fill the frame: the party, tactics and stealth maps are drawn with doubled 16 x 16
 tiles (`expedition_grid.h`: `grid_cell`, `grid_zoom`, tile ids 64..127) when the map fits; the Game Gear and Lynx, which
 show a window of the frame, keep the 8 x 8 layout (`EXPEDITION_TALL` is not defined there, and `EXP_ROW(compact, tall)`
-picks the text row). The platform projects rewrite some of these source lines (`SegaGameGear.cs`, `SegaProject.cs`,
-`NesProject.cs`, `MegaDriveProject.cs`), so change a line and its replacement together.
+picks the text row). On the NES and Master System, Cellar Chase and Ember Ledges compare one map row per frame,
+and Canyon Strike advances its star pattern without per-cell division. Named sections in the shared C files
+select the console fragments that implement those drawing paths and controller prompts.
 
 ### Game rendering and performance switches
+
+The DOS game backend selects the standard or 640 x 480 source before applying the game's settings. Both backends
+include the palette and font from `retro_gfx_dos_font.inc` and input and audio from `retro_gfx_dos_io.inc`.
+Project generation expands both includes into `src/retro_gfx_dos.c`.
 
 The Macintosh, DOS and Amiga backends collect changed 8×8 cells in `retro_gfx_dirty.h`. Present merges adjacent
 cells and consecutive full-width bands before copying. Software sprite saves and the DOS mouse pointer invalidate their
@@ -858,7 +1142,7 @@ A `c64u` build links only the Ultimate runtime modules whose header a source inc
 
 The Hercules and Macintosh 1-bit editions (`MarsEdition.Native`) share mars_mono.h, which draws the whole screen into a one-bit bitmap using the dedicated art from MarsMonoArt.cs. mars_herc.c writes that bitmap to the Hercules graphics page and mars_mac1.c copies it to a full-screen QuickDraw window; both replace the generic backend, and the project gets no palette asset.
 
-MarsProjectAssets exports mars_maps.h, mars_art.h, mars_data.h, mars_sound.h, the input tables and tech_table.h from the saved workspace. The terrain is run-length encoded per row and ferrite amounts are sparse. A build checks the dimensions, supported IDs, footprints, starting sites, and that ferrite, the enemy camp and the beacon can be reached. The default maps come from the layouts in MarsLayouts.cs. TechDocument validates mission reachability, producers and AND/OR dependencies. UnitDocument resolves ordered layers from the sprite dataset. Add an edition by defining its size and limits in MarsEdition, giving it a target front end, and generating its assets in MarsContent and MarsArt.
+MarsProjectAssets exports mars_maps.h, mars_art.h, mars_data.h, mars_sound.h, the input tables and tech_table.h from the saved workspace. Workspace Save calls `RefreshSaved` for changed Mars inputs, and the Tech and Unit tabs call the same entry point after saving their documents. Export errors go to the status bar. The terrain is run-length encoded per row and ferrite amounts are sparse. A build checks the dimensions, supported IDs, footprints, starting sites, and that ferrite, the enemy camp and the beacon can be reached. The default maps come from the layouts in MarsLayouts.cs. TechDocument validates mission reachability, producers and AND/OR dependencies. UnitDocument resolves ordered layers from the sprite dataset. Add an edition by defining its size and limits in MarsEdition, giving it a target front end, and generating its assets in MarsContent and MarsArt.
 
 `starfall-guard` (`FIXED_ARCADE`), `ember-ledges` (`PLATFORM`), `comet-courier` (profile `Scroller`, detected by `comet_engine.h`), `canyon-strike` (`SCROLLER`) and `torchlight-crypt`
 (`ACTION_TOPDOWN`) follow Cellar Chase: `<name>_engine.h` is a pure frame stepper (`arc_tick`, `ledge_tick`, `can_tick`,
@@ -1115,6 +1399,13 @@ the same state back, either from the memory of `test_dump` data (addresses from 
 
 ### Level and shared art assets
 
+**Art document.** The Sprites, Palette, Tiles and Level editors work on one `ArtDocument` per window
+(`Core/Assets/ArtDocument.cs`, no WPF). It holds the sprite datasets with their saved texts, the active palette, the
+tile set, legacy set and map of the Tiles editor, and the art undo history. Its `Levels` (`LevelWorkspace`) holds the
+open levels, their own undo history, the pending deletions and the art references that tile reordering rewrites. The
+window reads and writes the files, tracks `.tiles.json`, `.cmmap` and `.cmspal` documents, and rebinds the editors
+after a change. Art undo restores the art indexes of the levels, not their cells or objects.
+
 `.cmlevel` is UTF-8 JSON with `version: 1` and camel-case properties. `name` and `arrayName` are C identifiers.
 `width` and `height` range from 1 to 256 with at most 65,535 cells. `tileWidth` and `tileHeight` range from 1 to 64.
 Each tile definition stores a unique C byte value, an art index (`-1` for no thumbnail), and wall and collectible flags.
@@ -1135,22 +1426,45 @@ Cellar Chase reads `maze_rows` from `maze_level.h` and draws templates from `maz
 existing map and art slots. The workspace asset is `assets/levels/maze.cmlevel` and the art comes from
 `assets/sprites/maze.cmsprites`. Other games keep their existing engine contracts.
 
+Cellar Chase's ghosts also read `maze_routes.h`, which `MazeRouteExporter` makes from `assets/entities/maze.cments`
+whenever the level headers are refreshed (New Project, workspace Save, before a build), but only for a
+`maze_engine.h` that includes it, so older projects keep their behaviour. The first patrol drives ghost A, the second
+ghost B; `PatrolRoute.Chase`, `AutoRoute` and `VisionRange` become flags and a sight range, path points become cells
+and `PathPoint.Wait` a pause in frames. The same routes serve all three mazes. A point in a wall of the first is an
+error. In a later maze the nearest floor cell is used and the header records the relocation in a C comment with
+comment delimiters and line breaks in names escaped. The two Boolean fields are written only when true, so older
+`.cments` files load and save unchanged.
+
+The Game Boy module shows Entities for Cellar Chase when the project has `maze.cments` and the engine includes the
+route header. Editor visibility and route export share the same include check, which accepts optional whitespace
+around the directive tokens. When the asset is absent, refreshing the generated `maze_routes.h` produces two hunting-only ghosts.
+The Game Boy exporter uses its comment near the top of the route header to identify its generated file before replacing it.
+
+`retro_route.h` is the routing, for any C game: a breadth-first search from the target over a byte grid, spread over
+frames, that stores one visited bit and a 2-bit way back per cell in buffers the caller owns (3 bits per cell plus a
+queue of 16-bit cell numbers, no heap). Grid sizes and cell offsets are calculated with unsigned arithmetic so the
+255 x 255 limit also applies on targets with 16-bit `int`. `MazeRouteTests` compiles the header and the engine with
+the host gcc. `retro_route_straight` is the wall-ignoring walk. Directions are 0 up, 1
+right, 2 down, 3 left. Cellar Chase holds one field per ghost (173 bytes for 27 x 17) and a shared 64-entry queue.
+
 The shared art dataset keeps tiles as sprite frames and optionally adds a `tile` record with a display name, group
 and flags. Sprite names remain stable keys for engine exports and animation references. Older datasets infer a tile
 set from frames of common dimensions and colour count. The editor remaps the art indices in loaded levels on tile
 reorder or removal. Legacy expedition maps continue to keep their engine-specific map and tile IDs in `*.tiles.json`.
-Project save writes changed documents and refreshes the generated headers used by the workspace. The recovery timer
+Project save writes changed documents and refreshes the generated headers used by the workspace.
+`ArtDocument` records edited project palette entries by palette file. Art undo and redo restore those edits
+alongside the active dataset, and switching datasets leaves the pending project palette available for Save.
+The recovery timer
 copies modified assets into the project's ignored `build/asset-recovery` folder. Editors do not report their edits:
 after each mouse release, key release (outside the code editor) or drop, the window compares the tracked documents
 with their saved text once, when idle, and marks the changed tabs. A new editor only needs to track its document.
 
 ### Rules, Scene, Track and Charset editors
 
-Each has a Core model with versioned JSON, validation and C export (`Core/Assets`), and a tab built in code in its own
-`MainWindow.<Name>.cs`; `ApplyGameEditorTabs` (`MainWindow.GameAssets.cs`) is the single visibility hook and
-`InitializeGameEditors` the single init. Shared helpers (`GameButton`, `GameAssetPath`, `OpenGameAsset`) are in
-`MainWindow.GameAssets.cs`; the canvases are in `GameEditorControls.cs`. Files save through `GameWorkspace.EnsureAssetPath`,
-which creates the asset kind's folder on demand in a scaffolded workspace.
+Each has a Core model with versioned JSON, validation and C export (`Core/Assets`) and is an editor pane (see
+[Editor panes](#editor-panes)): `RulesPane`, `ScenePane`, `TrackPane` and `CharsetPane`. The canvases are in
+`GameEditorControls.cs`. Files save through `GameWorkspace.EnsureAssetPath`, which creates the asset kind's folder on
+demand in a scaffolded workspace.
 
 | Editor | Model | File | Folder | Check |
 |---|---|---|---|---|
@@ -1743,7 +2057,8 @@ tests are in [serial-link.md](serial-link.md#emulators).
 ## MS-DOS Panels (`platforms/dos/desktop`)
 
 The `dos-desktop` platform (`Platforms/Dos/DosDesktopRetroPlatform.cs`) generates `src/apps.cfg` and the program
-folders; the sources of the desktop itself stay in `platforms/dos/desktop`. `SourceBuildPlan` runs
+folders; the sources of the desktop itself stay in `platforms/dos/desktop`. Its module (`Platforms/Source/DosDesktopModule.cs`)
+has `SourceBuildPlan` run
 `build-desktop.ps1 -ProjectDirectory <project> -Display hercules|cga640 [-Cpu 8086|v20|286|386]`, which builds LVGL, FreeRTOS,
 the shell and every listed program into `build/DWM.EXE`. The architecture, the program interface (`dwm.h`), the
 per-program symbol renaming, the retargeting of `retro_gfx_dos.c` (`RETRO_DWM`), `retro_game.h` and `desk.h`, and the
@@ -1804,12 +2119,14 @@ widgets but the grid layout) is linked as a library.
 [dos-multitasking.md](dos-multitasking.md#built-in-programs-and-icons). `DosDesktopTests` covers the platform, the generated files and the
 build plan; set `CMS_DESKTOP_OUT` to have it write the suite project to a folder.
 
-## Review pane (`CodeReview.cs`, `MainWindow.Review.cs`)
+## Review pane (`CodeReview.cs`, `ReviewView.cs`)
 
 `CodeReview.Applies` shows the pane where the layout has no designer. `Render` picks, in order: a frame (sources with
 `main.c` and `retro_gfx.h`, built by `HostGameTestDriver` against `retro_gfx_host.c`), the printed output of a portable
 program, or `Sketch`, which reads calls and string literals. Programs run with a five second limit. The pane takes the
-Designer tab's place (`DockWorkspace.SetTitle`), so saved dock layouts keep the id `designer`.
+Designer tab's place (`DockWorkspace.SetTitle`), so saved dock layouts keep the id `designer`. `ReviewView` holds the
+designer surface and preview. The window sets the tab title, supplies the source folder and disposes the view when
+it closes.
 
 ## Amiga Panels (`platforms/amiga/panels`)
 
@@ -1885,6 +2202,11 @@ See the [Macintosh generator](platforms/macintosh.md#adding-a-widget) for a nati
 
 ## Testing
 
+ClassicStudio uses output snapshots, raw-byte snapshots, build-plan snapshots and the native New Project build matrix
+for different levels of coverage. Their combinations, commands, report formats and interpretation are documented in
+the [test matrices guide](test-matrices.md). The [compatibility matrix](compatibility-matrix.md) records emulator and
+hardware evidence separately.
+
 See [Development and validation](development.md) for host, cross-build and guest test scopes.
 `StudioProjectTests` checks the project model and round trips. `EditorLayoutTests` and
 `PlatformMenuTests` check capabilities and commands. The app smoke test exercises the WPF shell
@@ -1952,7 +2274,7 @@ Where assembler and platform tricks would speed up the games (backend primitives
 the library switches the KERNAL editor's interrupt use of the VIC off (`$D8`) and restores the memory configuration itself.
 The asset is `.cmsplit` (JSON, `SplitScreenDocument`: split row, two parts with mode and colours, 200 pixel lines, 25 text
 and colour lines); `ToHeader` writes `split_screen.h` and `SplitScreenProject.Refresh` rewrites it on save. The editor is
-`MainWindow.SplitScreen.cs` with `SplitScreenCanvas`.
+`SplitScreenPane.cs` with `SplitScreenCanvas`.
 
 **Bitmap graphics (`c64gfx`).** `platforms/c64/c64gfx/` (embedded as `c64gfx/*`, `C64BitmapLibrary`) is the C graphics
 layer of the C64, C64 Ultimate and C128 40 column screen: `c64gfx_open` (hi-res or multicolour), `c64gfx_plot`, `line`,
@@ -2044,18 +2366,58 @@ cells. `Assets/TerrainRenderer.cs` repeats the arithmetic exactly (for the futur
 `RidgefallTests` compares the two and a golden hash. On the 16-bit compiler the projection multiply and the span fill
 are inline assembler.
 
-**Terrain editor:** `MainWindow.Terrain.cs` (tab `EditorIds.Terrain`, capability on `dos-x86`, shown for
+**Terrain editor:** `TerrainPane.cs` (tab `EditorIds.Terrain`, capability on `dos-x86`, shown for
 `GameProfile.Terrain3D`) and `TerrainControls.cs` (map canvas and the 3D view, which calls `TerrainRenderer`). Brushes,
 generators (fractal, thermal erosion, terraces, island, river), resampling and the reachability check are in
 `TerrainMath`. Undo keeps whole documents. The specification's ramp, plateau, region copy, mirror, minimap, contour
 lines, material ramp editor, tile export and billboards in the 3D view are not implemented.
 
+## Commodore 64 and Commodore 64 Ultimate
+
+`Platforms/Source/C64Machine.cs` is the platform module of the Commodore 64 and the C128 in native mode (`c64`):
+its wizard description and profiles, game limits, editor formats, palette, sound profile, disk, applications,
+RetroBASIC target and previews. `C64UltimateMachine.cs` is the module of the Commodore 64 Ultimate (`c64u`): its
+three profiles, runtime modules, VICE expansion hardware and hardware runs. Both derive from
+`C64Machine.CommodoreModule`, and `CommodoreBuild.cs` plans their cc65 builds (PRG, cartridges, REU loaders).
+
+The facts of the VIC-II and the SID are declared by the `c64` module only. Shared code reaches them with
+`SourceRetroPlatform.Find(PlatformFamily.Base(platformId))`, so the Ultimate gets them too, while a lookup with the
+raw ID means the C64 alone. `PlatformFamily` declares the two IDs; `Core.Sound` and `Core.Video` read the SID facts
+from the sound profile (`PlatformAudio`) because `Core.Sound` must not depend on the platform modules. The
+architecture guard keeps both IDs in the modules; its only exceptions are the VICE runner declarations, document
+default platforms and the IDE's self tests.
+
+## Z88DK platform modules
+
+The Amstrad CPC, Exidy Sorcerer, TRS-80 Model 4/4P, Osborne 1 and C128 CP/M register their own source modules. Each module declares its profiles, supported templates, runtime files, build plan, and hardware or emulator capabilities.
+
+`TextMachinePlatform.cs` supplies the common character-mode wizard and `Z88dkTextMachine` supplies the compiler invocation for CPC, Sorcerer, TRS-80 and Osborne 1. Their media adapters in `Platforms/Z88dk` handle AMSDOS, Sorcerer quickload files, JV3 and CMD output, and Osborne IMD disks. `CpmZ80.cs` uses the C128 CP/M media adapter for the 1581 data disk and its system disk.
+
+A source module's `PlanProgram` returns the program path and sets the rest on `BuildActions`: the run image (`RunPath`), the system disk (`SystemDisk`), another emulator platform (`Runner`), or `NoRunner` when firmware or a system disk is missing and nothing can be launched. The shared planner applies those results to the same `SourceBuildPlan` used by the IDE and CLI. `ProjectDiskImage` reads each module's disk formats and media factory.
+
+Lists of platforms keep their order with a "listed before" platform ID. `SourceRetroPlatform.IncludeModuleEntries`
+places an entry that names a module registered later after that module is in the list.
+
+For a migration, use `ProjectSnapshotTests` to check the wizard choices and generated files. Set `CMS_PLAN_SNAPSHOT=build/snapshots/plans` before the first source edit, record the build plans, and compare them afterward with the same tool environment. The architecture tests guard platform ID dispatch and namespace dependencies.
+
+## Apple II
+
+`Platforms/Source/AppleII.cs` is the platform module of the Apple II family (`apple2`): its wizard description and
+profiles, build planner (`cl65 -t apple2|apple2enh`, AppleCommander and the ProDOS disk), game limits, character set,
+editor, palette and sound declarations, disk, applications and previews. `AppleGraphics.cs` lists the machines and
+display modes AppleWin emulates. The AppleWin runner stays with the other runners in `Emulators/EmulatorRunners.cs`.
+
 ## Atari 8-bit, ZX Spectrum and VIC-20
 
-`Platforms/Source/ClassicComputers.cs` holds the three platforms (`atari8`, `zx-spectrum`, `vic20`): profiles, the
-text screen template, the game list, the build steps (`cl65 -t atarixl|atari|vic20`, `zcc +zx -create-app`) and the two VIC-20 linker
-configurations cc65 does not ship (+3 KB and +8 KB; +32 KB uses cc65's `vic20-32k.cfg`). The runners are in
-`Emulators/ClassicComputerRunners.cs` (`AltirraRunner`, `FuseRunner`) and `ViceRunner("vic20")` (`xvic -memory`).
+`Platforms/Source/Atari8.cs` is the platform module of the Atari 8-bit (`atari8`): its profiles, build planner
+(`cl65 -t atarixl|atari`), fixed art colours (`Atari8Art.cs`), editor and sound declarations, floppy, applications and
+tool entry. `Platforms/Source/Vic20.cs` is the module of the VIC-20 (`vic20`): its build steps (`cl65 -t vic20`) with
+the two linker configurations cc65 does not ship (+3 KB and +8 KB; +32 KB uses cc65's `vic20-32k.cfg`), and its VICE
+runner (`xvic -memory`). `Platforms/Source/Spectrum.cs` is the module of the ZX Spectrum (`zx-spectrum`):
+its profiles, build (`zcc +zx -create-app`, which yields the `.tap`), Petwin runtime files, art colours
+(`SpectrumArt.cs`), editor, asset, sound and BASIC declarations, +3 disk export and applications.
+`Platforms/Source/ClassicComputers.cs` holds what the small computers share: the text screen template and the game list.
+The other runners are in `Emulators/ClassicComputerRunners.cs` (`AltirraRunner`, `FuseRunner`).
 `EditorLayouts.Capabilities` returns the editors the games compile plus the Designer for the profiles of
 `ClassicComputers.SupportsForms` (every Atari and Spectrum profile, the VIC-20 with 32 KB); `Resolve` gives the asset
 editors to game projects only and the Designer to form projects only. Adding a backend means declaring its editor there,
@@ -2158,6 +2520,11 @@ three reserved tracks, 64 directory entries; single density 10 x 256 bytes with 
 density has one size), gives bare sectors to Greaseweazle (`occ1.sd`, `occ1.dd`), and copies system tracks from the
 owner's disk (`OSBORNE_SYSTEM_DISK`), in which case the program is `AUTOST.COM`. The runner is `mame-osborne1` in
 `MachineRunners.cs`. See [the platform page](platforms/osborne-1.md) for what has not been run.
+
+The Commodore PET, Plus/4, Oric and BBC Micro are platform modules: `PetMachine.cs`, `Plus4Machine.cs`,
+`OricMachine.cs` and `BbcMachine.cs` hold each table entry together with its RetroBASIC target, code assistance
+traits, disk or run instructions and smoke-test project, and `BbcMachine.cs` also the extra build files and DFS disk.
+`RetroMachines` serves them through one `SourceRetroPlatform` subclass.
 
 ## Atari ST and STE
 
@@ -2305,8 +2672,14 @@ costs almost nothing; one that clears the screen every step does not profit. Tes
 
 ## Sega Mega Drive
 
-`Platforms/Source/MegaDrive.cs` holds the platform `megadrive` (profiles `megadrive-ntsc`, `megadrive-pal`), the offered
-games, the build plan and `md.cmdata` (`MegaDrivePalette`).
+`Platforms/Source/MegaDrive.cs` registers the platform module `megadrive` (profiles `megadrive-ntsc`, `megadrive-pal`).
+The module supplies the wizard templates, the build planner, editor formats and limits, the fixed VDP palette mode, the
+PSG sound profile, the SGDK, Java and BlastEm tool entries, the BASIC diagnostic, SGDK project detection and refresh, and
+`md.cmdata` (`MegaDrivePalette`). Its art integration writes `md_palette.h` but leaves the art as drawn
+(`ConvertsArt: false`), and `ReducedRace` selects the tile-drawn road of the racing game. Shared code asks the module
+for all of this; `ArchitectureTests` rejects the Mega Drive IDs outside `MegaDrive.cs`, `MegaDriveProject.cs` and
+`MegaDriveSgdk.cs` (`BlastEmRunner` only declares which platform it serves). Lists that keep an established order name
+`MegaDrive.ListPosition` or `Nes.PaletteModeId` as their anchor.
 
 | File | Content |
 |---|---|
@@ -2333,8 +2706,10 @@ optimisation is off. Tests: `MegaDrivePlatformTests`, `EditorLayoutTests`.
 
 ## Nintendo NES
 
-`Platforms/Source/Nes.cs` holds the platform `nes` with the profiles `nes-ntsc` and `nes-pal`, the list of offered games
-and the build plan (`cl65 -t nes -C build/nes.cfg`, `-Oirs`, `-DNES_PAL=1` for PAL).
+`Platforms/Source/Nes.cs` registers the `nes` platform module with `nes-ntsc` and `nes-pal` profiles. It supplies
+the wizard templates, asset formats and limits, APU sound profile and shared Mesen runner registration. The module's
+build planner stages `nes_crt0.s` and `nes.cfg` before calling `cl65 -t nes -C build/nes.cfg` with `-Oirs` and adds
+`-DNES_PAL=1` for PAL. Its art integration reads `nes.cmdata` from the workspace for colour conversion and validation.
 
 | File | Content |
 |---|---|
@@ -2344,13 +2719,18 @@ and the build plan (`cl65 -t nes -C build/nes.cfg`, `-Oirs`, `-DNES_PAL=1` for P
 | `Source/NesProject.cs` | What a NES project changes in the shared sources: key defines, on-screen legends, cheaper map drawing. A replacement whose source line is gone throws. |
 | `Source/NesCartridge.cs` | iNES reader and EPROM export. |
 | `Assets/NesSpriteExporters.cs` | CHR export of the Sprites and Tiles editors. |
-| `Emulators/MesenRunner.cs` | Starts Mesen. |
+| `Emulators/MesenRunner.cs` | Runs cartridges through the Mesen runner shared with Master System and Game Gear. |
 
 Frame budget: the NMI writes at most 40 changed cells; a larger change repaints with rendering off. The CPU, not the
 video, limits the action games, which call `retro_gfx_present()` once per game step. To add a bank-switched board,
 change `nes.cfg`, the MMC1 setup in `nes_crt0.s` and `NesCartridge` together. Tests: `NesPlatformTests`.
 
 ## Sega Master System and Game Gear
+
+`Platforms/Source/Sega.cs` registers two source modules that share the Z88DK planner and Sega runtime. The
+modules supply their own template lists, editor formats, palette codecs and playfield limits. Mesen discovers
+both modules through the shared runner registration. The portable game pipeline uses the selected hardware
+profile to choose a module when both share the same graphics backend.
 
 `Platforms/Source/Sega.cs` holds the platforms `sms` (profiles `sms-ntsc`, `sms-pal`) and `gamegear`, the offered games
 and the build plan (`zcc +sms [-subtype=gamegear] --smslib -compiler=sdcc -SO3 -create-app`).
@@ -2359,10 +2739,20 @@ and the build plan (`zcc +sms [-subtype=gamegear] --smslib -compiler=sdcc -SO3 -
 |---|---|
 | `Games/retro_gfx_sega.c`, `retro_sega.h` | The `retro_gfx.h` backend on SMSlib: tiles, a name table copy flushed at vertical blank, a glyph cache for coloured text, hardware sprites, pad as key events, SN76489 sound. |
 | `Source/SegaArt.cs` | The default palettes and the generated `sega_palette.h`. |
-| `Source/SegaProject.cs`, `SegaGameGear.cs` | What a Sega project changes in the shared sources: key defines, on-screen legends and the 20 x 18 layouts. A replacement whose source line is gone throws. |
+| `Source/SegaProject.cs` | The Sega backend files, key defines and palette. |
+| `Games/ConsoleVariants/` | Controller legends and the Game Gear's 20 x 18 layouts in named C source sections. |
 | `Source/SegaCartridge.cs` | Header check, region byte and EPROM export. |
 | `Assets/SegaTileExporters.cs` | Four-plane export of the Sprites and Tiles editors. |
-| `Emulators/MesenRunner.cs` | Starts Mesen (one runner per Sega platform). |
+| `Emulators/MesenRunner.cs` | Starts the shared Mesen runner for Master System, Game Gear and NES. |
+
+Portable game C files keep their shared code and default controls in `Platforms/Source/Games/`. Named sections can
+select a console-specific C fragment from `Games/ConsoleVariants/` when creating a project. The filenames
+identify the game, platform and source file. Kiln Circuit uses this for its title-screen controls.
+
+The NES, Master System and Game Gear, Lynx, and Mega Drive text starters live in the corresponding
+`Platforms/Source/Templates/` folders. The Sega folder also supplies the text program's banked data.
+`SourceTemplate` fills the titles, the NES, Sega and Mega Drive palette headers, and the SGDK tune header.
+The Lynx view settings and palette header use `CodeWriter` with LF.
 
 The build checks that code, constants and initial values fit in 32 KB and that the variables end 768 bytes below the top
 of the 8 KB of RAM. appmake writes the cartridge as `<name>.sms` or `<name>.gg`; the `<name>.bin` beside it is only the
@@ -2375,15 +2765,20 @@ raw code. `--smslib` is required: it links SMSlib's interrupt handler. To add ba
 and the build plan (`zcc +msx -subtype=rom|msxdos -compiler=sdcc`, `-DRETRO_MSX2=1` for the V9938). The runtime is our
 own: `retro_msx.h` (VDP, PSG and PPI ports), `retro_msx_keys.h` (keyboard matrix), `retro_gfx_msx.c` (screen 2 with
 hardware sprites on MSX1; screen 5 with the command engine on MSX2) and `retro_game_msx.c` (40-column text). No BIOS
-calls are needed. `Toolchains/MsxDisk.cs` writes the FAT12 image, `Emulators/OpenMsxRunner.cs` starts openMSX and
+calls are needed. `Msx.cs` is a source platform module: it also declares the editors, sprite and tile formats and
+their C export, the BASIC console files, the disks, the applications and the published file of a cartridge build.
+`Toolchains/MsxDisk.cs` writes the FAT12 image, `Emulators/OpenMsxRunner.cs` starts openMSX and
 `Assets/MsxSpriteExporters.cs` converts editor pictures to VDP data. Tests: `MsxPlatformTests`.
 
 ## Game Boy
 
 `Platforms/Source/GameBoy.cs` holds the platform `gameboy` (profiles `gb` and `gbc`; the Color build adds `-Wm-yC -DGB_COLOR` and reads the `gbc_` pictures), its templates and the build plan.
+`Source/GameBoy/gb_text_main.c` is the text-screen starter for both profiles. The module supplies the sanitized
+project title through `SourceTemplate` and writes the result to `src/main.c`.
 `Source/GameBoy/` has the runtime (`retro_gb.c`: tiles, sprites, window status line, pad, sound registers, save RAM),
 one `gb_<game>_main.c` per game on the portable `*_engine.h` rules, and the pictures. `Assets/GameBoyArtExporter.cs`
-turns `.cmsprites` into 2bpp tile data in a switched bank (`gb_art.h`, `gb_art.c`), `Toolchains/GbdkToolchain.cs` calls
+uses `CodeWriter` with LF to export `.cmsprites` as 2bpp tile and palette data in a switched bank (`gb_art.h`,
+`gb_art.c`). It also writes the Sprites and Tiles editors' C exports. `Toolchains/GbdkToolchain.cs` calls
 `lcc` (it clears `INCLUDE`, which other compilers set and SDCC would read), `Toolchains/GameBoyCartridge.cs` reads the
 header and writes the EPROM files, and `Emulators/SameBoyRunner.cs` starts SameBoy. Tests: `GameBoyPlatformTests`
 (the build theory is skipped when GBDK is not installed).

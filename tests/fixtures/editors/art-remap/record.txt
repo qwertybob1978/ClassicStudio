@@ -1,0 +1,17 @@
+01 paint a level cell; tabs marked changed: level
+02 move tile 0 to 2; tabs marked changed: level, palette, sprites, tiles
+03 level undo after the move; tabs marked changed: level, palette, sprites, tiles
+04 level redo; tabs marked changed: level, palette, sprites, tiles
+05 art undo; tabs marked changed: level
+06 art redo; tabs marked changed: level, palette, sprites, tiles
+07 new level; tabs marked changed: level, palette, sprites, tiles
+asset recovery copies: assets/levels/level.cmlevel, assets/levels/one.cmlevel, assets/levels/two.cmlevel, assets/sprites/hero.cmsprites
+save:
+  new assets/levels/level.cmlevel
+  changed assets/levels/one.cmlevel
+  changed assets/levels/two.cmlevel
+  changed assets/sprites/hero.cmsprites
+  new src/level_level.h
+  new src/one_level.h
+  new src/two_level.h
+08 saved; tabs marked changed: none

@@ -1016,6 +1016,7 @@
                 <TabItem x:Name="FlowTab" Header="Flow">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4">
+                            <Button Content="Generate C" Padding="8,4" Click="GenerateFlow_Click" />
                             <TextBlock x:Name="FlowStatusText" Margin="12,0" VerticalAlignment="Center"
                                        Foreground="{DynamicResource Theme.MutedText}" />
                         </StackPanel>

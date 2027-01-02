@@ -7,7 +7,7 @@
 /// </summary>
 public static class SoundTutorialProject
 {
-    public const string PlatformId = "c64u";
+    public const string PlatformId = Profiles.PlatformFamily.UltimateId;
     public const string TemplateId = SidTrackerProject.TemplateId;
 
     /// <summary>The songs of the tutorial: example id, short file name and menu title. The first one is the default.</summary>

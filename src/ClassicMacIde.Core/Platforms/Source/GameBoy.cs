@@ -1,6 +1,8 @@
+using System.Text.RegularExpressions;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Data;
 using ClassicMacIde.Core.Designer;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Sound;
@@ -22,6 +24,10 @@ public static class GameBoy
     public const string TextTemplateId = "text-screen";
 
     private const string Runtime = "retro_gb.h";
+    private const string MazeEntities = "maze" + EntityDocument.FileExtension;
+
+    private static readonly Regex MazeRoutesInclude = new(
+        $"""^\s*#\s*include\s*(?:"{Regex.Escape(MazeRouteExporter.HeaderName)}"|<{Regex.Escape(MazeRouteExporter.HeaderName)}>)""");
 
     /// <summary>The Game Boy Color: its own cartridges (.gbc), colour palettes and the faster CPU clock.</summary>
     public const string Cgb = "gbc";
@@ -34,7 +40,7 @@ public static class GameBoy
     private static readonly Game[] Games =
     [
         new(PortableGameTemplate.DepotGraphics, "depot", "gb_depot_main.c", ["depot_engine.h", "depot.cmdata"], "depot"),
-        new(PortableGameTemplate.Maze, "maze", "gb_maze_main.c", ["maze_engine.h", "maze.cmlevel", "maze2.cmlevel", "maze3.cmlevel"], "maze"),
+        new(PortableGameTemplate.Maze, "maze", "gb_maze_main.c", ["maze_engine.h", "retro_route.h", "maze.cmlevel", "maze2.cmlevel", "maze3.cmlevel"], "maze"),
         new(PortableGameTemplate.Ledge, "ledge", "gb_ledge_main.c", ["ledge_engine.h", "ledge.cmdata"], "ledge"),
         new(Graphics(PortableGameTemplate.Flip), "flip", "gb_flip_main.c", ["flip_engine.h", "flip.cmrules"], "flip"),
         new(Graphics(PortableGameTemplate.TwentyOne), "twentyone", "gb_twentyone_main.c",
@@ -78,6 +84,8 @@ public static class GameBoy
     {
         public override ISourceBuildPlanner BuildPlanner { get; } = new GbdkBuildPlanner();
 
+        public override bool UsesCartridgeImage => true;
+
         internal override int? StaticAssetBudget => 8 * 1024;
 
         public override PlatformSoundProfile SoundProfile { get; } = new("Game Boy", ["gbapu"], "gbapu", ExportsGameSound: true);
@@ -105,6 +113,8 @@ public static class GameBoy
 
         internal override PlatformEditorSet EditorSet { get; } = new(Sprites: true, Tiles: true, Flow: false);
 
+        internal override SourceAssetOptions AssetOptions { get; } = new(EntityScreen: (new(GameBoy.Id, 160, 144), null));
+
         internal override string BasicUnsupportedReason =>
             "RetroBASIC has no Game Boy console yet, and the Game Boy has no keyboard.";
 
@@ -119,6 +129,12 @@ public static class GameBoy
             templateId == TextTemplateId
                 ? new Dictionary<string, string> { ["main.c"] = Main(templateId, projectName) }
                 : GameFiles(templateId, profile.Id);
+
+        internal override bool RefreshSavedSources(string projectDirectory, string sourceFolder)
+        {
+            Refresh(projectDirectory, sourceFolder);
+            return true;
+        }
 
         protected override IReadOnlyList<string> RefreshPlatformSources(StudioProject project, string projectDirectory)
         {
@@ -144,7 +160,7 @@ public static class GameBoy
     }
 
     private static readonly string[] GameEditors =
-        [EditorIds.Sprites, EditorIds.Tiles, EditorIds.Data, EditorIds.Rules, EditorIds.Level, EditorIds.Sound];
+        [EditorIds.Sprites, EditorIds.Tiles, EditorIds.Data, EditorIds.Rules, EditorIds.Level, EditorIds.Entities, EditorIds.Sound];
 
     private static GameProfile? DetectGame(string projectDirectory, string sourceFolder) =>
         CompiledEditors(projectDirectory, sourceFolder) is { } editors ? new(Id, "Game Boy game", editors) : null;
@@ -177,29 +193,10 @@ public static class GameBoy
         var title = new string(projectName.ToUpperInvariant().Where(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-').ToArray());
         if (title.Length > 20) title = title[..20];
 
-        return $$"""
-            /* {{title}} - a text screen program for the Game Boy (GBDK-2020). */
-            #include <gb/gb.h>
-            #include <gb/cgb.h>
-            #include <gbdk/console.h>
-            #include <stdio.h>
-
-            void main(void)
-            {
-                /* A colour-only cartridge starts with all-white palettes: load the four shades. */
-                if (_cpu == CGB_TYPE) cgb_compatibility();
-                gotoxy(0, 1);
-                printf("{{title}}");
-                gotoxy(0, 4);
-                printf("HELLO FROM A\nGAME BOY.");
-                gotoxy(0, 8);
-                printf("PRESS A");
-                while (!(joypad() & J_A)) vsync();
-                gotoxy(0, 10);
-                printf("GOODBYE.");
-                for (;;) vsync();
-            }
-            """;
+        return SourceTemplate.Render("gb_text_main.c", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["TITLE"] = title,
+        }, "ClassicMacIde.GameBoy.");
     }
 
     private static string Resource(string name)
@@ -223,13 +220,14 @@ public static class GameBoy
         files[game.Art + SpriteDataset.FileExtension] = Resource((IsColor(profileId) ? "gbc_" : "gb_") + game.Art + SpriteDataset.FileExtension);
         var sound = GameSoundLibrary.Create(PortableGameTemplate.BaseId(templateId), Id);
         files[game.Stem + ".cmsound"] = sound.ToJson();
-        foreach (var (name, content) in Generate(name => files.GetValueOrDefault(name), files.Keys))
+        if (game.Stem == "maze") files[MazeEntities] = GameStarterAssets.For(templateId)[MazeEntities];
+        foreach (var (name, content) in Generate(name => files.GetValueOrDefault(name), files.Keys, exportRoutes: game.Stem == "maze"))
             files[name] = content;
         return files;
     }
 
     /// <summary>The headers a project compiles, made from its asset documents.</summary>
-    private static IEnumerable<(string Name, string Content)> Generate(Func<string, string?> read, IEnumerable<string> assets)
+    private static IEnumerable<(string Name, string Content)> Generate(Func<string, string?> read, IEnumerable<string> assets, bool exportRoutes)
     {
         foreach (var asset in assets.ToArray())
         {
@@ -259,6 +257,14 @@ public static class GameBoy
                     break;
             }
         }
+
+        if (exportRoutes && read("maze.cmlevel") is { } firstMaze)
+        {
+            var mazes = new[] { firstMaze, read("maze2.cmlevel") ?? firstMaze, read("maze3.cmlevel") ?? firstMaze };
+            var entities = read(MazeEntities) is { } json ? EntityDocument.FromJson(json) : null;
+            yield return (MazeRouteExporter.HeaderName, MazeRouteExporter.ToHeader(entities,
+                mazes.Select(LevelDocument.FromJson).ToArray()));
+        }
     }
 
     /// <summary>The asset documents a game project of this platform compiles, by file name.</summary>
@@ -274,13 +280,25 @@ public static class GameBoy
         ];
     }
 
+    private static bool EngineUsesMazeRoutes(string sourceDirectory)
+    {
+        var engine = Path.Combine(sourceDirectory, "maze_engine.h");
+        return File.Exists(engine) && File.ReadLines(engine).Any(line => MazeRoutesInclude.IsMatch(line));
+    }
+
     /// <summary>Rewrites the generated headers of a game project from its assets; returns the changed files.</summary>
     internal static IReadOnlyList<string> Refresh(string projectDirectory, string sourceFolder)
     {
         var names = AssetNames(projectDirectory, sourceFolder);
+        if (names.Count == 0) return [];
+
+        var source = Path.Combine(projectDirectory, sourceFolder);
+        var routes = Path.Combine(source, MazeRouteExporter.HeaderName);
         string? Read(string name) => GameWorkspace.FindData(projectDirectory, sourceFolder, name) is { } path ? File.ReadAllText(path) : null;
-        return Generate(Read, names).ToArray()
-            .Where(file => MacProjectSourceWriter.WriteIfChanged(Path.Combine(projectDirectory, sourceFolder, file.Name), file.Content))
+        var exportRoutes = EngineUsesMazeRoutes(source) &&
+            (!File.Exists(routes) || File.ReadLines(routes).Take(12).Contains(MazeRouteExporter.GeneratedComment, StringComparer.Ordinal));
+        return Generate(Read, names, exportRoutes).ToArray()
+            .Where(file => MacProjectSourceWriter.WriteIfChanged(Path.Combine(source, file.Name), file.Content))
             .Select(file => file.Name).ToArray();
     }
 
@@ -301,6 +319,11 @@ public static class GameBoy
         if (Any(".cmdata")) editors.Add(EditorIds.Data);
         if (Any(".cmrules")) editors.Add(EditorIds.Rules);
         if (Any(".cmlevel")) editors.Add(EditorIds.Level);
+        if (names.Contains("maze.cmlevel") && EngineUsesMazeRoutes(Path.Combine(projectDirectory, sourceFolder)) &&
+            GameWorkspace.FindData(projectDirectory, sourceFolder, MazeEntities) is not null)
+        {
+            editors.Add(EditorIds.Entities);
+        }
         if (Any(".cmsound")) editors.Add(EditorIds.Sound);
         return editors;
     }

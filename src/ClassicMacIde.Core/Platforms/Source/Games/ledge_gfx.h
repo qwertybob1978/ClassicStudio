@@ -35,14 +35,18 @@ static unsigned char ledge_tile(unsigned char kind)
     }
 }
 
+/* CMS_VARIANT DRAW_LEVEL */
 static void draw_level(void)
+/* CMS_END_VARIANT */
 {
     unsigned char x, y, id;
+/* CMS_VARIANT DRAW_LEVEL_2 */
     for (y = 0; y < LEDGE_H; ++y) {
         for (x = 0; x < LEDGE_W; ++x) {
             id = ledge_tile(ledge_cells[y * LEDGE_W + x]);
             if (ledge_shown[y * LEDGE_W + x] == id + 1) continue;
             ledge_shown[y * LEDGE_W + x] = (unsigned char)(id + 1);
+/* CMS_END_VARIANT */
             retro_gfx_tile(x, (unsigned char)(LEDGE_ROW + y), id);
         }
     }
@@ -52,8 +56,10 @@ static void draw_all(void)
 {
     retro_gfx_clear(RETRO_BLACK);
     memset(ledge_shown, 0, sizeof ledge_shown);
+/* CMS_VARIANT DRAW_ALL */
     gfx_line(0, 0, 32, RETRO_YELLOW, "EMBER LEDGES");
     gfx_line(0, 23, 32, RETRO_LIGHT_GREY, "A D WALK S STOP W JUMP P R Q");
+/* CMS_END_VARIANT */
 }
 
 static void draw_frame(int paused)
@@ -63,7 +69,9 @@ static void draw_frame(int paused)
     draw_level();
     sprintf(text, "SCORE %06lu LIVES %u GEMS %u L%u", ledge_score, (unsigned)ledge_lives, (unsigned)ledge_gems, (unsigned)(ledge_level + 1));
     gfx_line(0, 1, 32, RETRO_WHITE, text);
+/* CMS_VARIANT DRAW_FRAME */
     gfx_line(14, 0, 18, RETRO_YELLOW, ledge_outcome > 0 ? "ALL LEVELS DONE! R" : ledge_outcome < 0 ? "OUT OF LIVES. R" :
+/* CMS_END_VARIANT */
              paused ? "PAUSED" : ledge_pause ? "GET READY" : ledge_gems ? "" : "THE DOOR IS OPEN");
     if (!ledge_ground) hero = ledge_face > 0 ? LEDGE_HERO_JR : LEDGE_HERO_JL;
     else if (ledge_face > 0) hero = (unsigned char)(LEDGE_HERO_R0 + (ledge_move ? ledge_walk : 0));

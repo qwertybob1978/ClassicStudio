@@ -17,7 +17,7 @@ A WYSIWYG editor for height-field landscapes: the ground of the bump-mapped firs
 | 3D preview renderer (the column renderer) | `src/ClassicMacIde.Core/Assets/TerrainRenderer.cs` (C#), `retro_terrain.c` (C) |
 | Exporter | `src/ClassicMacIde.Core/Assets/TerrainExporters.cs` (`terrain_<map>.h`) |
 | Editor id and capability | `EditorIds.Terrain`, `GameProfile.Terrain3D` in `EditorLayout.cs`; shown for Terrain3D and flight and driving profiles that opt in; hidden elsewhere |
-| WPF tab and canvases | `src/ClassicMacIde.App/MainWindow.Terrain.cs`, `TerrainMapCanvas.cs`, `TerrainViewControl.cs` |
+| WPF tab and canvases | `src/ClassicMacIde.App/TerrainPane.cs`, `TerrainMapCanvas.cs`, `TerrainViewControl.cs` |
 | Open by extension, tab id, placement | `MainWindow.GameAssets.cs`, `DockWorkspace.cs`, `PanelPlacement.cs` |
 | Tests | `tests/ClassicMacIde.Core.Tests/TerrainEditorTests.cs`, `EditorLayoutTests.cs`, `DockLayoutTests.cs` |
 

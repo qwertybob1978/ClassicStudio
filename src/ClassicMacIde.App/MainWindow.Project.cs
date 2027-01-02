@@ -19,6 +19,8 @@ using ICSharpCode.AvalonEdit.Highlighting;
 using Microsoft.Win32;
 using Path = System.IO.Path;
 
+using static ClassicMacIde.App.PaneControls;
+
 namespace ClassicMacIde.App;
 
 /// <summary>Project files: new, open, save, project tree.</summary>
@@ -200,7 +202,7 @@ public partial class MainWindow
             {
                 Language = _projectLanguage,
             };
-            if (_platform.Id == "mac" && !CurrentProjectIsLvglForm &&
+            if (_platform is Core.Platforms.IMacShell && !CurrentProjectIsLvglForm &&
                 MacProjectSourceWriter.FindStandaloneBackend(Path.Combine(ProjectFolder!, ProjectSourceFolder)) is null)
             {
                 EnsureUserSourceFiles(
@@ -274,7 +276,7 @@ public partial class MainWindow
         var projectDirectory = Path.GetDirectoryName(fullPath)!;
         var sourceFolder = GameWorkspace.ResolveSourceFolder(projectDirectory, _platform.SourceFolderName);
         var sourceDirectory = Path.Combine(projectDirectory, sourceFolder);
-        if (_platform.Id == "mac" && !ClassicMacIde.Core.Platforms.Source.MacLvglForm.IsLvglProject(project) &&
+        if (_platform is Core.Platforms.IMacShell && !ClassicMacIde.Core.Platforms.Source.MacLvglForm.IsLvglProject(project) &&
             MacProjectSourceWriter.FindStandaloneBackend(sourceDirectory) is null)
         {
             EnsureUserSourceFiles(sourceDirectory);
@@ -312,7 +314,7 @@ public partial class MainWindow
             _projectLanguage = project.Language;
             TargetProfileSelector.SelectedItem = _platform.TargetProfiles.Single(
                 profile => profile.Id == project.TargetProfileId);
-            if (_platform.Id == "mac" && TargetProfileSelector.SelectedItem is TargetProfile target &&
+            if (_platform is Core.Platforms.IMacShell && TargetProfileSelector.SelectedItem is TargetProfile target &&
                 !MacBuildRunCommand.IsSupportedCombination(target, _selectedEmulator))
             {
                 var compatible = _selectedEmulator == MacEmulator.MiniVmac ? MacEmulator.BasiliskII : MacEmulator.MiniVmac;
@@ -379,11 +381,11 @@ public partial class MainWindow
             WorkspaceTabs.SelectedItem = DesignerTab;
         }
 
-        _openStrategyMapPath = null;
+        _hexPane!.ForgetOpenMap();
         var strategyMap = GameWorkspace.FindData(projectDirectory, sourceFolder, "watershed.cmhex") ?? Path.Combine(sourceDirectory, "watershed.cmhex");
         if (File.Exists(strategyMap))
         {
-            OpenStrategyMap(strategyMap);
+            _hexPane.Open(strategyMap);
         }
     }
 
@@ -408,7 +410,7 @@ public partial class MainWindow
 
         if (Path.GetExtension(path).Equals(".cmhex", StringComparison.OrdinalIgnoreCase))
         {
-            OpenStrategyMap(path);
+            _hexPane!.Open(path);
         }
         else if (!OpenGameAsset(path))
         {

@@ -1,9 +1,8 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.Platforms;
 using ClassicMacIde.Core.Platforms.Emulators;
-using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 using Path = System.IO.Path;
@@ -13,13 +12,7 @@ namespace ClassicMacIde.App;
 /// <summary>Build and run for the source platforms (C64, Apple II, CP/M Z80, Amiga, Atari 8-bit, ZX Spectrum, VIC-20, Atari ST) through their toolchains and emulators.</summary>
 public partial class MainWindow
 {
-    private static readonly HashSet<string> SourcePlatformIds = new(StringComparer.Ordinal)
-    {
-        "c64", "c64u", "apple2", "cpm-z80", "amiga", "atari8", "zx-spectrum", "vic20", "atari-st", "msx", "nes", "sms", "gamegear", "lynx", "megadrive", "archimedes", "riscpc", "dos-desktop", "amiga-desktop",
-    };
-
-    private bool IsSourcePlatform => _platform is SourceRetroPlatform { BuildPlanner: not null } ||
-        SourcePlatformIds.Contains(_platform.Id) || RetroMachines.Includes(_platform.Id);
+    private bool IsSourcePlatform => _platform.UsesSourceBuildPlan;
 
     private static string? FindRepositoryRoot()
     {
@@ -99,8 +92,9 @@ public partial class MainWindow
 
             // DOS has two emulators, chosen in the toolbar; only 86Box shows the Compaq panel.
             var dosEmulator = profile.GraphicsBackendId == "compaq" ? "86box" : UsePcem ? "pcem" : "dosbox-x";
-            var runner = EmulatorRunners.All.FirstOrDefault(item => item.PlatformId == plan.RunnerPlatformId && item.Supports(profile) &&
-                (item.PlatformId != "dos-x86" || item.Id == dosEmulator));
+            var runner = EmulatorRunners.All.FirstOrDefault(item => item.ServesPlatform(plan.RunnerPlatformId) && item.Supports(profile) &&
+                (RetroPlatformCatalog.FindBuiltIn(item.PlatformId) is not Core.Platforms.Dos.IDosShell { OffersEmulatorChoice: true } ||
+                    item.Id == dosEmulator));
             var executable = runner?.Locate(repositoryRoot);
             if (runner is null || executable is null)
             {
@@ -118,9 +112,9 @@ public partial class MainWindow
             Process.Start(start);
             AppendBuildOutput($"Started {runner.DisplayName}.");
             StatusText.Text = $"Running in {runner.DisplayName}.";
-            if (_platform.Id == PlatformFamily.UltimateId)
+            if ((_platform as Core.Platforms.Source.SourceRetroPlatform)?.EmulatorNote is { } note)
             {
-                AppendBuildOutput("VICE does not emulate the Ultimate's turbo registers: the program runs at 1 MHz here (use warp to test speed). Run on hardware to measure the real clock.");
+                AppendBuildOutput(note);
             }
 
             return plan;

@@ -1,4 +1,5 @@
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Audio;
 using ClassicMacIde.Core.Platforms.Emulators;
 using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
@@ -13,7 +14,8 @@ namespace ClassicMacIde.Core.Video;
 public static class TrackerRecording
 {
     /// <summary>Whether this machine's tracker is recorded in VICE.</summary>
-    public static bool UsesVice(string platformId) => PlatformFamily.Base(platformId) is "c64" or "c128";
+    public static bool UsesVice(string platformId) =>
+        PlatformAudio.Find(PlatformFamily.Base(platformId))?.SidTracker == true || PlatformFamily.Base(platformId) is "c128";
 
     /// <summary>The VICE program for the profile: <c>x128.exe</c> for the native C128, else <c>x64sc.exe</c>.</summary>
     public static string ViceProgram(string profileId) => IsC128(profileId) ? "x128.exe" : "x64sc.exe";
@@ -25,8 +27,8 @@ public static class TrackerRecording
         string outputPath, double seconds, int height = 1080)
     {
         var c128 = IsC128(profileId);
-        var ultimate = platformId == PlatformFamily.UltimateId;
-        var sids = ultimate ? SidLayout.Addresses(8) : [0xD400];
+        var audio = PlatformAudio.Find(platformId);
+        var sids = audio is { Sids: > 1 } ? SidLayout.Addresses(audio.Sids) : [0xD400];
         var options = new List<string>();
         if (sids.Count > 1)
         {
@@ -34,7 +36,7 @@ public static class TrackerRecording
             for (var i = 1; i < sids.Count; i++) options.AddRange([$"-sid{i + 1}address", "0x" + sids[i].ToString("X4")]);
         }
 
-        if (ultimate) options.AddRange(["-reu", "-reusize", "16384"]);
+        if (audio is not null) options.AddRange(audio.RecordingArguments);
         if (c128) options.AddRange(Platforms.Source.Petwin.C128Native.OptionsForProfile(profileId));
         return new ViceRecordingRequest
         {

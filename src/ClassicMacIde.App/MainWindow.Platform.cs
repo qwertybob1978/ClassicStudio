@@ -18,7 +18,7 @@ public partial class MainWindow
     /// System 7 controls), an Atari ST or Acorn LVGL form (no other designer there).
     /// </summary>
     private bool CurrentProjectIsLvglForm =>
-        (_platform.Id == StudioProject.DefaultPlatformId || ClassicMacIde.Core.Platforms.Source.LvglForms.Includes(_platform.Id)) &&
+        (_platform is Core.Platforms.IMacShell || ClassicMacIde.Core.Platforms.Source.LvglForms.Includes(_platform.Id)) &&
         _formTypeName == ClassicMacIde.Core.Platforms.Source.MacLvglForm.FormTypeName;
 
     private void ApplyPlatform(IDesignerPlatform platform, DesignerWidgetRegistry? widgets = null)
@@ -56,7 +56,7 @@ public partial class MainWindow
         var initialComponent = _componentRegistry.Definitions.FirstOrDefault();
         NonVisualComponentPalette.SelectedItem = initialComponent;
         RibbonComponentPalette.SelectedItem = initialComponent;
-        WidgetPaletteTitle.Text = platform.Id == "mac" && widgets is null ? "System 7 controls" : platform.DisplayName + " controls";
+        WidgetPaletteTitle.Text = platform is Core.Platforms.IMacShell && widgets is null ? "System 7 controls" : platform.DisplayName + " controls";
         RebuildWidgetToolbars();
         ApplyPetwinGrid();
         ApplyPlatformEditors();

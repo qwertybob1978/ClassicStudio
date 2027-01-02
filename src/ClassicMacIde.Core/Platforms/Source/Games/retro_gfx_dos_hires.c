@@ -28,7 +28,7 @@ static unsigned long fps_ticks(void)
 }
 #endif
 
-/*@FONT*/
+#include "retro_gfx_dos_font.inc"
 
 #define HI_W 512
 #define HI_H 384
@@ -530,4 +530,4 @@ void retro_gfx_get_info(RetroGfxInfo *info)
     info->dithered = 0; info->pixel_aspect_x100 = 100; info->hardware_sprites = 0;
 }
 
-/*@TAIL*/
+#include "retro_gfx_dos_io.inc"

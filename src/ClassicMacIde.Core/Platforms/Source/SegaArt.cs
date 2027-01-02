@@ -1,6 +1,7 @@
 using System.Globalization;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -28,6 +29,10 @@ public static class SegaArt
         0xDD8833, 0x775500, 0xEE7766, 0x444444, 0x777777, 0xAAFF99, 0x7788EE, 0xBBBBBB,
     ];
 
+    internal static IReadOnlyList<ClassicMacRgbColor> MasterSystemColors() => DefaultColors(Sega.SmsId);
+
+    internal static IReadOnlyList<ClassicMacRgbColor> GameGearColors() => DefaultColors(Sega.GameGearId);
+
     /// <summary>The colours a new project starts with, as the console shows them.</summary>
     public static IReadOnlyList<ClassicMacRgbColor> DefaultColors(string platformId)
     {
@@ -54,15 +59,13 @@ public static class SegaArt
             : "0x" + (mode.Quantize(color.Red) | (mode.Quantize(color.Green) << 2) | (mode.Quantize(color.Blue) << 4)).ToString("X2", CultureInfo.InvariantCulture));
         var type = gameGear ? "unsigned int" : "unsigned char";
         var layout = gameGear ? "0x0BGR, four bits each" : "00BBGGRR, two bits each";
-        return LicenseHeader.Apply(HeaderFile, $$"""
-            /* Made from {{PaletteFile}} by the build: edit the colours in the Palette editor, not here. {{layout}}. */
-            #ifndef CMS_SEGA_PALETTE_H
-            #define CMS_SEGA_PALETTE_H
-
-            static const {{type}} sega_game_palette[16] = { {{string.Join(", ", values)}} };
-
-            #endif
-
-            """.ReplaceLineEndings("\n"));
+        var source = SourceTemplate.Render("sega_palette.h", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["PALETTE_FILE"] = PaletteFile,
+            ["LAYOUT"] = layout,
+            ["TYPE"] = type,
+            ["COLORS"] = string.Join(", ", values),
+        });
+        return LicenseHeader.Apply(HeaderFile, source.ReplaceLineEndings("\n") + "\n");
     }
 }

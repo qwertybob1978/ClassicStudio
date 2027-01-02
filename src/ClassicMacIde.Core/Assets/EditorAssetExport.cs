@@ -1,4 +1,4 @@
-using ClassicMacIde.Core.Common;
+﻿using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Assets;
@@ -7,25 +7,16 @@ public static class EditorAssetExport
 {
     public static bool IsSupported(string platformId) =>
         Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.StaticAssetBudget is not null ||
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "c128" or "apple2" or "cpm-z80" or "atari8" or "zx-spectrum" or "atari-st" or "msx" or "archimedes" or "nes" or "sms" or "gamegear" or "megadrive" or "lynx" || Platforms.Source.RetroMachines.Includes(platformId);
+        Platforms.Source.DesignerModules.Find(platformId)?.StaticAssetBudget is not null ||
+        PlatformFamily.Base(platformId) is "c128" || Platforms.Source.RetroMachines.Includes(platformId);
 
     public static int StaticBudget(string platformId) =>
-        Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.StaticAssetBudget ?? LegacyBudget(PlatformFamily.Base(platformId));
+        Platforms.Source.SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.StaticAssetBudget ??
+        Platforms.Source.DesignerModules.Find(platformId)?.StaticAssetBudget ?? LegacyBudget(PlatformFamily.Base(platformId));
 
     private static int LegacyBudget(string platformId) => platformId switch
     {
-        "mac" => 256 * 1024,
-        "dos-x86" or "amiga" or "atari-st" => 128 * 1024,
-        "dos-x86" or "amiga" or "archimedes" => 128 * 1024,
-        "c64" or "c128" => 16 * 1024,
-        "apple2" => 6 * 1024,
-        "msx" or "lynx" => 8 * 1024,
-        "nes" => 16 * 1024,
-        // Constant data in ROM; the program area is 32 KB.
-        "sms" or "gamegear" => 16 * 1024,
-        "megadrive" => 32 * 1024,
-        "cpm-z80" => 12 * 1024,
-        "atari8" or "zx-spectrum" => 12 * 1024,
+        "c128" => 16 * 1024,
         var other => Platforms.Source.RetroMachines.Find(other)?.AssetBudget ?? 0,
     };
 

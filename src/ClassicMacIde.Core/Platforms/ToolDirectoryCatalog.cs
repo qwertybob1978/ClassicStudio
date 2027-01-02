@@ -1,4 +1,4 @@
-namespace ClassicMacIde.Core.Platforms;
+﻿namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>The catalogue of tool directories shown in Tools &gt; Options.</summary>
 public static class ToolDirectoryCatalog
@@ -44,7 +44,7 @@ public static class ToolDirectoryCatalog
         new(id, label, group, hint, variable, ToolDirectoryKind.Text,
             value => !string.IsNullOrWhiteSpace(value), value => value, value => value, _ => []);
 
-    private static IReadOnlyList<ToolDirectoryDefinition> Build() =>
+    private static IReadOnlyList<ToolDirectoryDefinition> Build() => Source.SourceRetroPlatform.IncludeModuleEntries<ToolDirectoryDefinition>(
     [
         Wsl("retro68", "Retro68 toolchain (inside WSL)", "Linux path of the Retro68 toolchain, for example $HOME/retro68-build/toolchain.", "RETRO68_TOOLCHAIN", "$HOME/retro68-build/toolchain"),
         Wsl("wsl-distro", "WSL distribution", "Name of the WSL distribution that holds Retro68 (default Ubuntu).", "WSL_DISTRO", "Ubuntu"),
@@ -107,16 +107,6 @@ public static class ToolDirectoryCatalog
             root => NonEmpty(Local(root, "applewin"))),
         Exe("applecommander", "AppleCommander", "Commodore and Apple II", "Folder with ac.exe.", "APPLECOMMANDER", ["ac.exe"],
             root => NonEmpty(Local(root, "applecommander"))),
-        new("cpm128", "CP/M 3 system disk folder", "Commodore and Apple II", "Folder with the CP/M 3 .d71 system disk you own.", "CPM128_SYSTEM_DISK",
-            ToolDirectoryKind.Folder,
-            dir => Directory.Exists(dir) && Directory.EnumerateFiles(dir, "*.d71").Any(),
-            dir => Directory.Exists(dir)
-                ? Directory.EnumerateFiles(dir, "*.d71").OrderBy(p => p, StringComparer.OrdinalIgnoreCase).FirstOrDefault() ?? dir
-                : dir,
-            value => File.Exists(value) ? System.IO.Path.GetDirectoryName(value) ?? value : value,
-            root => NonEmpty(Local(root, "cpm128"))),
-        Exe("altirra", "Altirra", "Atari and Spectrum", "Folder with Altirra64.exe or Altirra.exe.", "ALTIRRA", ["Altirra64.exe", "Altirra.exe"],
-            root => NonEmpty(Local(root, "altirra"))),
         Exe("fuse", "Fuse", "Atari and Spectrum", "Folder with fuse.exe (the ZX Spectrum emulator).", "FUSE", ["fuse.exe"],
             root => NonEmpty(Local(root, "fuse"))),
         Dir("atari-gcc", "Atari ST GCC (MiNT)", "Atari and Spectrum", "Folder with bin\\m68k-atari-mintelf-gcc.exe (and m68k-atari-mintelf\\sys-root with MiNTLib and GEMlib).", "ATARI_GCC_HOME",
@@ -136,29 +126,12 @@ public static class ToolDirectoryCatalog
             root => NonEmpty(Local(root, "openmsx"))),
         Exe("mesen", "Mesen", "Nintendo NES, Sega", "Folder with Mesen.exe (the NES, Master System and Game Gear emulator; cartridges need no ROMs).", "MESEN", ["Mesen.exe"],
             root => NonEmpty(Local(root, "mesen"))),
-        Exe("retroarch", "RetroArch with the Handy core", "Atari Lynx", "Folder with retroarch.exe and cores\\handy_libretro.dll (the Lynx emulator; no boot ROM needed).", "RETROARCH", ["retroarch.exe"],
-            root => NonEmpty(Local(root, "retroarch"))),
-        Dir("sgdk", "SGDK (m68k GCC)", "Sega Mega Drive", "Folder of SGDK, with bin\\gcc.exe and lib\\libgcc.a (the Mega Drive compiler).", "SGDK_HOME",
-            dir => File.Exists(System.IO.Path.Combine(dir, "bin", "gcc.exe")),
-            root => NonEmpty(Local(root, "sgdk"))),
-        Dir("java", "Java runtime", "Sega Mega Drive", "Folder with bin\\java.exe (or with a JRE folder), for SGDK's resource compiler; empty uses JAVA_HOME or the PATH.", "JAVA_HOME",
-            dir => File.Exists(System.IO.Path.Combine(dir, "bin", "java.exe")) ||
-                Directory.Exists(dir) && Directory.EnumerateDirectories(dir).Any(sub => File.Exists(System.IO.Path.Combine(sub, "bin", "java.exe"))),
-            root => NonEmpty(Local(root, "java"))),
-        Exe("blastem", "BlastEm", "Sega Mega Drive", "Folder with blastem.exe (the Mega Drive emulator; cartridges need no ROMs).", "BLASTEM", ["blastem.exe"],
-            root => NonEmpty(Local(root, "blastem"))),
         Dir("msxdos", "MSX-DOS system files", "MSX", "Optional folder with your own MSXDOS.SYS and COMMAND.COM, copied onto MSX disk images (never shipped).", "MSXDOS_FILES",
             dir => File.Exists(System.IO.Path.Combine(dir, "MSXDOS.SYS")),
             root => NonEmpty(Local(root, "msxdos"))),
         Name("openmsx-machine", "openMSX machine", "MSX", "Optional machine name, for example one with a disk drive whose firmware you own; needed to run MSX-DOS disk programs. Empty uses C-BIOS.", "OPENMSX_MACHINE"),
-        .. RetroPlatformCatalog.BuiltIn.All.OfType<Source.SourceRetroPlatform>().SelectMany(platform => platform.ToolDefinitions),
         Exe("b-em", "B-em", "Other 8-bit machines", "Folder with b-em.exe and its DLLs (the BBC Micro emulator).", "B_EM", ["b-em.exe"],
             root => NonEmpty(Local(root, "b-em"))),
-        Exe("caprice32", "Caprice32", "Other 8-bit machines", "Folder with cap32.exe and its rom folder (the Amstrad CPC emulator).", "CAPRICE32", ["cap32.exe"],
-            root => NonEmpty(Local(root, "caprice32"))),
-        Exe("trs80gp", "trs80gp", "Other 8-bit machines", "Folder with trs80gp.exe (or its windows subfolder), the TRS-80 emulator.", "TRS80GP",
-            ["trs80gp.exe", System.IO.Path.Combine("windows", "trs80gp.exe")],
-            root => NonEmpty(Local(root, "trs80gp"))),
         Exe("mame", "MAME", "Other 8-bit machines", "Folder with mame.exe (the Exidy Sorcerer and Osborne 1 emulator).", "MAME", ["mame.exe"],
             root => NonEmpty(Local(root, "mame"))),
         Dir("mame-roms", "MAME ROMs", "Other 8-bit machines", "Folder with your own ROM sets for MAME (sorcerer.zip for the Exidy Sorcerer, osborne1.zip for the Osborne 1; never shipped). Empty uses MAME's own roms folder.", "MAME_ROMS",
@@ -186,7 +159,8 @@ public static class ToolDirectoryCatalog
         Exe("opencbm", "OpenCBM tools", "XUM1541", "Folder with cbmctrl.exe, d64copy.exe or imgcopy.exe, and optional cbmformat.exe.", "CLASSICSTUDIO_OPENCBM", ["cbmctrl.exe"],
             root => NonEmpty(Local(root, "opencbm", "amd64"), Local(root, "opencbm"),
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "opencbm"), FindOnPath("cbmctrl.exe") ?? "")),
-    ];
+    ], Source.SourceRetroPlatform.Registered.SelectMany(platform =>
+        platform.ToolDefinitions.Select(tool => (tool, (string?)(platform.ToolDefinitionsBefore ?? "b-em")))), tool => tool.Id);
 
     /// <summary>Where PCem is looked for: <c>.local-tools</c>, Program Files, then a <c>PCem</c> folder in the root of a fixed drive.</summary>
     public static IEnumerable<string> PcemDefaultFolders(string? repositoryRoot)

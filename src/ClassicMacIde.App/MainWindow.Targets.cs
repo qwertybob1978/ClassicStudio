@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.App;
@@ -19,7 +20,7 @@ public partial class MainWindow
         // Screen surface.
         PreviewCanvas.Width = profile.ScreenWidth;
         PreviewCanvas.Height = profile.ScreenHeight;
-        PreviewCanvas.Background = PlatformFamily.Base(profile.PlatformId) == "c64" ||
+        PreviewCanvas.Background = (RetroPlatformCatalog.FindBuiltIn(PlatformFamily.Base(profile.PlatformId)) as Core.Platforms.Source.SourceRetroPlatform)?.UsesVicDesktop == true ||
                 Core.Platforms.Source.ClassicComputers.Includes(profile.PlatformId)
             ? PetwinDesktopBrush(profile.PlatformId)
             : profile.ColorMode == DisplayColorMode.Monochrome
@@ -27,7 +28,7 @@ public partial class MainWindow
             : Brushes.LightGray;
         MenuBar.Width = profile.ScreenWidth;
         // The menu bar with the Apple logo only exists on the Mac.
-        MenuBar.Visibility = profile.PlatformId == "mac" ? Visibility.Visible : Visibility.Collapsed;
+        MenuBar.Visibility = Core.Platforms.RetroPlatformCatalog.FindBuiltIn(profile.PlatformId) is Core.Platforms.IMacShell ? Visibility.Visible : Visibility.Collapsed;
         UpdateFormPreview(profile);
         UpdateGridAppearance();
         ApplyZoom();
@@ -71,7 +72,7 @@ public partial class MainWindow
     /// </summary>
     internal string? SelfTestProfiles()
     {
-        if (_platform.Id != "mac")
+        if (_platform is not Core.Platforms.IMacShell)
         {
             return null;
         }
@@ -143,7 +144,7 @@ public partial class MainWindow
 
         ApplyTargetProfile(profile);
         UpdateDosCompilerMenu(_platform.Id);   // the default processor follows the screen (Hercules: V20 and 8087)
-        if (_platform.Id == "apple2" && _meshTab is not null) ApplyPlatformEditors();
+        if (RetroPlatformCatalog.FindBuiltIn(_platform.Id) is SourceRetroPlatform { EditorsDependOnProfile: true }) ApplyPlatformEditors();
         if (!_loadingProject && e.RemovedItems.Count > 0)
         {
             MarkProjectDirty();

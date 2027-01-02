@@ -170,28 +170,13 @@ internal static class PortableGameTemplate
     /// The graphics backend source of a platform, or null when the platform is text only. DOS picks it from the
     /// selected hardware profile (VGA mode 13h, CGA 320 or 640, Hercules); the other platforms have one.
     /// </summary>
-    internal static string? GraphicsBackend(string platformId, string? hardwareId = null) => PlatformFamily.Base(platformId) switch
+    internal static string? GraphicsBackend(string platformId, string? hardwareId = null) =>
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.PortableGame?.Backend ??
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.GraphicsBackendFor(hardwareId) ??
+        DesignerModules.Find(platformId)?.GraphicsBackendFor?.Invoke(hardwareId) ?? LegacyGraphicsBackend(platformId, hardwareId);
+
+    private static string? LegacyGraphicsBackend(string platformId, string? hardwareId) => PlatformFamily.Base(platformId) switch
     {
-        "mac" => "retro_gfx_mac.c",
-        "amiga" => "retro_gfx_amiga.c",
-        AcornComputers.ArchimedesId => "retro_gfx_riscos.c",
-        "c64" when hardwareId != Petwin.C128Native.Vdc80 => "retro_gfx_c64.c",
-        "apple2" => "retro_gfx_apple2.c",
-        "atari-st" => "retro_gfx_atarist.c",
-        "atari8" => "retro_gfx_atari.c",
-        "zx-spectrum" => "retro_gfx_spectrum.c",
-        "msx" => "retro_gfx_msx.c",
-        Nes.Id => "retro_gfx_nes.c",
-        Sega.SmsId or Sega.GameGearId => "retro_gfx_sega.c",
-        Lynx.Id => "retro_gfx_lynx.c",
-        MegaDrive.Id => MegaDrive.Backend,
-        "dos-x86" => hardwareId switch
-        {
-            // One backend source; the build selects the card with -DGFX_HERC / GFX_CGA2 / GFX_CGA4 / GFX_VGA.
-            "dos-8088-hercules" or "dos-8088-cga-640" or "dos-8088-cga-320-palette0" or "dos-8088-cga-320-palette1"
-                or "dos-80386-vga" or HiResEditions.DosVga or HiResEditions.DosCompaq => "retro_gfx_dos.c",
-            _ => null,
-        },
         _ => null,
     };
 
@@ -209,64 +194,46 @@ internal static class PortableGameTemplate
             : [];
 
     /// <summary>
-    /// False for the games whose code and tables do not fit a platform. The Apple II has about 21 KB for the program
-    /// between the Hi-Res page and HIMEM; the graphics backend alone takes 16 KB, so the three biggest games (checked
-    /// with cc65: Watershed Councils, Canyon Strike, Torchlight Crypt) are not offered on the 64 KB machines. The
-    /// enhanced IIe with 128 KB (<see cref="AppleGraphics.Enhanced128Id"/>) moves part of the backend into the
-    /// Language Card, so those three fit there. HCM needs about 3 KB more than the Hi-Res edition has left with seven
-    /// rooms, 25 topics and the computer sub-screens; the Apple II plays its text edition.
+    /// False for the games whose code and tables do not fit a platform; a module with its own limits declares them.
     /// </summary>
     internal static bool Fits(string templateId, string platformId, string? hardwareId = null)
     {
         if (BaseId(templateId) == CraterProjectAssets.Id)
-            return platformId == "c64" && hardwareId == "c64-pal";
+            return FordProjectAssets.Offers(platformId, hardwareId);
         if (BaseId(templateId) == FordProjectAssets.Id)
             return FordProjectAssets.Offers(platformId, hardwareId);
 
-        // The ST's monochrome monitor gets no dithered copies of the colour art: only the games with native 1-bit art
-        // (and those drawn with lines and text) and Mars Conquest run full screen there.
-        if (platformId == AtariSt.Id && AtariSt.IsMono(hardwareId) && IsGraphics(templateId) && BaseId(templateId) != MarsId &&
-            !MonoGameArt.Handles(BaseId(templateId)) && !FlightGameAssets.Handles(BaseId(templateId)) && BaseId(templateId) is not (VectorArenaId or CryptDelveId or PongDuelId))
+        if (SourceRetroPlatform.Find(platformId)?.FitsGameOnDisplay?.Invoke(templateId, hardwareId) == false)
+        {
             return false;
+        }
 
         if (ClassicComputers.Includes(platformId)) return ClassicComputers.Offers(platformId, templateId, hardwareId);
-        if (platformId == Nes.Id) return Nes.Offers(templateId);
-        if (Sega.Includes(platformId)) return Sega.Offers(platformId, templateId);
-        if (platformId == Lynx.Id) return Lynx.Offers(templateId);
-        if (platformId == MegaDrive.Id) return MegaDrive.Offers(templateId);
+        if (SourceRetroPlatform.Find(platformId)?.PortableGame is { } game) return game.Offers(templateId);
+        if (SourceRetroPlatform.Find(platformId)?.GameFit is { } fit && !FlightGameAssets.Handles(BaseId(templateId)))
+            return fit(templateId, hardwareId);
         if (BaseId(templateId) == MarsId)
-            return IsGraphics(templateId) && PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" or "c64" or "apple2" or "atari-st" &&
-                (platformId != "apple2" || AppleGraphics.Is128K(hardwareId));
+            return IsGraphics(templateId) && (
+                DesignerModules.Find(PlatformFamily.Base(platformId))?.RunsMarsConquest == true ||
+                SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.RunsMarsConquest == true);
         if (FlightGameAssets.Handles(BaseId(templateId))) return IsGraphics(templateId) && FlightGameAssets.Runs(platformId, hardwareId);
-        // HCM with graphics overflows the Z80's 64 KB address space with Z88DK (checked on every MSX profile).
-        if (platformId == "msx" && BaseId(templateId) == HcmId && IsGraphics(templateId)) return false;
+        if (SourceRetroPlatform.Find(platformId)?.LeavesOut(BaseId(templateId), IsGraphics(templateId)) == true) return false;
         // The Commodore 64 Ultimate offers exactly what the C64 offers until its own editions land (spec phase 3).
         platformId = PlatformFamily.Base(platformId);
         if (WorkshopGameAssets.Stem(BaseId(templateId)) is not null)
         {
             if (!IsGraphics(templateId)) return WorkshopGameAssets.IsTextGame(templateId);
-            return platformId != "cpm-z80" && (platformId != "apple2" || AppleGraphics.Is128K(hardwareId));
+            return SourceRetroPlatform.Find(platformId)?.UsesTextWorkshop != true;
         }
 
-        // Three graphics games leave no memory for their variables on the 64 KB Apple II (checked with cc65); the 128 KB
-        // profile runs them.
-        if (platformId == "apple2" && !AppleGraphics.Is128K(hardwareId) && IsGraphics(templateId) &&
-            (BaseId(templateId) is ArcadeBaseId or LedgeBaseId || templateId == MazeId)) return false;
-
-        return (platformId is not ("c64" or "apple2") || BaseId(templateId) is not MetroId) && // code and tables exceed the C64 ($8800) and Apple II (128K profile) memory
-        // Orbit Pinball keeps 32-bit fixed point physics and a 24 x 72 tile map: its code and tables alone are about 27 KB, so it
-        // overflows the C64 (program and tables must end below $8800) and the Apple II 128 KB layout (checked with cc65).
-        (BaseId(templateId) != PinballBaseId || platformId is not ("apple2" or "c64")) &&
-        (platformId != "apple2" || BaseId(templateId) != RaceBaseId) && // the racing game needs about 1.7 KB more than the 128 KB profile's program memory holds
-        (platformId != "apple2" ||
-        (AppleGraphics.Is128K(hardwareId) ? BaseId(templateId) is not HcmId
-            : BaseId(templateId) is not (WatershedId or CanyonBaseId or CryptBaseId or CometBaseId or PinballBaseId or HcmId or VectorArenaId or CryptDelveId or PongDuelId)));
+        return SourceRetroPlatform.Find(platformId)?.LeavesOut(BaseId(templateId), IsGraphics(templateId)) != true;
     }
 
     /// <summary>The embedded runtime files of the given names.</summary>
     internal static Dictionary<string, string> Resources(params string[] names) =>
         names.ToDictionary(name => name, name =>
         {
+            if (name == DosGraphicsSource.FileName) return DosGraphicsSource.Read(highResolution: false);
             using var stream = typeof(PortableGameTemplate).Assembly.GetManifestResourceStream("ClassicMacIde.Games." + name)
                 ?? throw new InvalidOperationException($"Missing runtime resource '{name}'.");
             using var reader = new StreamReader(stream);
@@ -280,10 +247,9 @@ internal static class PortableGameTemplate
     internal static bool IsTextBackend(string backend) =>
         backend is "retro_game_cc65.c" or "retro_game_cpm.c" or "retro_game_mcc65.c" or "retro_game_z88dk.c" or "retro_game_bbc.c" or "retro_game_cpc.c" or "retro_game_trs80.c" or "retro_game_sorcerer.c" or "retro_game_osborne.c";
 
-    internal static Dictionary<string, string> ReadSourceFiles(string backend, string templateId = PuzzleId, string? hardwareId = null)
+    internal static Dictionary<string, string> ReadSourceFiles(
+        string backend, string templateId = PuzzleId, string? hardwareId = null, bool dosHighResolution = false)
     {
-        var assembly = typeof(PortableGameTemplate).Assembly;
-        var sources = new Dictionary<string, string>();
         var graphics = IsGraphics(templateId);
         if (graphics && !backend.StartsWith("retro_gfx_", StringComparison.Ordinal))
         {
@@ -303,6 +269,17 @@ internal static class PortableGameTemplate
             !Fits(templateId, WorkshopGameAssets.PlatformFor(backend, hardwareId), hardwareId))
             throw new ArgumentException($"'{templateId}' is unavailable on this target.", nameof(templateId));
 
+        var (sources, classic) = LoadGameSources(backend, baseId, hardwareId, drawing, graphics, dosHighResolution);
+        AddGameData(sources, baseId, backend, hardwareId, graphics);
+        AddEditionAssets(sources, templateId, baseId, classic, backend, hardwareId, graphics);
+        return sources;
+    }
+
+    private static (Dictionary<string, string> Files, string Platform) LoadGameSources(
+        string backend, string baseId, string? hardwareId, string? drawing, bool graphics, bool dosHighResolution)
+    {
+        var assembly = typeof(PortableGameTemplate).Assembly;
+        var sources = new Dictionary<string, string>();
         string[] gameFiles = WorkshopGameAssets.Stem(baseId) is { } workshopStem
             ? [workshopStem + "_main.c", workshopStem + "_engine.h", "expedition_view.h", "expedition_loop.h", "retro_input.h", "retro_input.c",
                 .. baseId == KilnId ? [] : new[] { "expedition_grid.h" },
@@ -313,7 +290,7 @@ internal static class PortableGameTemplate
                 WatershedId => ["watershed_main.c", "strategy_engine.h", "watershed.cmhex"],
                 TouchlineId => ["touchline_main.c", "football_engine.h", "touchline.cmdata"],
                 DepotId => ["depot_main.c", "depot_engine.h", "depot.cmdata"],
-                "cellar-chase" => ["maze_main.c", "maze_engine.h"],
+                "cellar-chase" => ["maze_main.c", "maze_engine.h", "retro_route.h"],
                 ArcadeBaseId => ["arcade_main.c", "arcade_engine.h", "arcade.cmdata", "arcade.cments"],
                 LedgeBaseId => ["ledge_main.c", "ledge_engine.h", "ledge.cmdata"],
                 CanyonBaseId => ["canyon_main.c", "canyon_engine.h", "canyon.cmdata", "canyon.cments"],
@@ -359,24 +336,36 @@ internal static class PortableGameTemplate
             common = [.. common, "retro_msx.h", "retro_msx_keys.h", "retro_hgr_font.h", .. graphics ? [] : new[] { "retro_msx_text.h" }];
         }
 
-        if (backend == "retro_game_sorcerer.c")
-        {
-            common = [.. common, "sorcerer_screen.h", RetroMachines.SorcererCharset + CharsetDocument.FileExtension];
-        }
-
         if (backend is "retro_game_dos.c" or "retro_gfx_dos.c")
         {
             // The DOS backends read the mouse through the shared INT 33h module.
             common = [.. common, "dos_mouse.h"];
         }
 
+        common = [.. common, .. RetroMachines.ForTextBackend(backend)?.GameResources ?? []];
+
+        var classic = PlatformOfBackend(backend, hardwareId);
         foreach (var fileName in gameFiles.Concat(common))
         {
+            if (fileName == DosGraphicsSource.FileName)
+            {
+                sources.Add(fileName, DosGraphicsSource.Read(dosHighResolution));
+                continue;
+            }
+
             using var stream = assembly.GetManifestResourceStream($"ClassicMacIde.Games.{fileName}")
                 ?? throw new InvalidOperationException($"Missing game template resource '{fileName}'.");
             using var reader = new StreamReader(stream);
-            sources.Add(fileName.EndsWith("_main.c", StringComparison.Ordinal) ? "main.c" : fileName, reader.ReadToEnd());
+            var content = ConsoleGameSource.Render(baseId, classic, fileName, reader.ReadToEnd());
+            sources.Add(fileName.EndsWith("_main.c", StringComparison.Ordinal) ? "main.c" : fileName, content);
         }
+        return (sources, classic);
+    }
+
+    private static void AddGameData(
+        Dictionary<string, string> sources, string baseId, string backend, string? hardwareId, bool graphics)
+    {
+        var assembly = typeof(PortableGameTemplate).Assembly;
         if (baseId == CraterProjectAssets.Id)
         {
             CraterProjectAssets.AddHeaders(sources);
@@ -387,7 +376,7 @@ internal static class PortableGameTemplate
         }
         if (baseId == FordProjectAssets.Id)
         {
-            FordProjectAssets.AddHeaders(sources, "c64");
+            FordProjectAssets.AddHeaders(sources, WorkshopGameAssets.PlatformFor(backend, hardware: null));
             foreach (var script in GameTestGenerator.ForGame(GameTestGames.Find(baseId)!, sources))
                 sources[script.Name + GameTestScript.FileExtension] = script.ToJson();
             if (backend == "retro_gfx_c64.c")
@@ -464,7 +453,8 @@ internal static class PortableGameTemplate
             if (backend == "retro_gfx_c64.c") sources[backend] = "#define RETRO_C64_MAX_TILES 64\n#define SAVE_POOL 8\n" + sources[backend];
             if (backend == "retro_gfx_apple2.c") sources[backend] = "#define RETRO_A2_MAX_TILES 64\n" + sources[backend];
             // The fill-based road of the DOS and host builds is too slow for the Amiga and the 68000 Macintosh: they draw it from tiles.
-            if (backend is "retro_gfx_amiga.c" or "retro_gfx_mac.c" or "retro_gfx_atarist.c" or MegaDrive.Backend &&
+            if ((backend is "retro_gfx_amiga.c" or "retro_gfx_mac.c" or "retro_gfx_atarist.c" ||
+                    PortableGameSupport.PlatformForBackend(backend, hardwareId)?.PortableGame?.ReducedRace == true) &&
                 !(backend == "retro_gfx_atarist.c" && AtariSt.IsMono(hardwareId))) sources["main.c"] = "#define RACE_REDUCED 1\n" + sources["main.c"];
         }
         if (baseId == FlipId)
@@ -484,6 +474,12 @@ internal static class PortableGameTemplate
             // The table (tile map, segments, bumpers, lanes, flippers, tuning, scores, bonus) is one data set.
             sources["pinball_data.h"] = DataTableExporters.ToC(DataSet.FromJson(sources["pinball.cmdata"]));
         }
+    }
+
+    private static void AddEditionAssets(
+        Dictionary<string, string> sources, string templateId, string baseId, string classic, string backend,
+        string? hardwareId, bool graphics)
+    {
         if (baseId != MarsId && (graphics || WorkshopGameAssets.IsTextGame(baseId)) && GameSoundLibrary.Games.Contains(baseId))
         {
             // The game's tune and effects: the sound document (opens in the Music designer) and the header exported from it.
@@ -530,7 +526,7 @@ internal static class PortableGameTemplate
         }
         if (baseId == MetroId) MetroTemplateAssets.Add(sources, backend);
         if (baseId == MarsId) MarsProjectAssets.Add(sources, backend, hardwareId);
-        if (backend == "retro_game_sorcerer.c") RetroMachines.AddSorcererGlyphs(sources);
+        RetroMachines.ForTextBackend(backend)?.AddGameResources?.Invoke(sources);
         EditorGameAssets.Add(sources, baseId, backend, hardwareId);
         MonoGameArt.Add(sources, baseId, backend, hardwareId);
         WorkshopGameAssets.Add(sources, baseId, backend, hardwareId);
@@ -540,16 +536,20 @@ internal static class PortableGameTemplate
             sources[backend] = GameSoundExporter.BackendPrefix(sids) + sources[backend];
         foreach (var (name, content) in GameStarterAssets.For(templateId))
         {
-            // The Atari and Spectrum games keep the sound document their header was made from (with all the effects).
-            if (name.EndsWith(".cmsound", StringComparison.Ordinal) && (ClassicGameAssets.Handles(PlatformOfBackend(backend, hardwareId)) || PlatformOfBackend(backend) == MegaDrive.Id)) continue;
+            // A game keeps the sound document its header was made from (with all the effects): the starter one is blank.
+            if (sources.ContainsKey(name)) continue;
+            // The Atari and Spectrum games have none from the starter either.
+            if (name.EndsWith(".cmsound", StringComparison.Ordinal) && ClassicGameAssets.HasArt(PlatformOfBackend(backend, hardwareId))) continue;
             sources[name] = content;
         }
+        if (baseId == "cellar-chase")
+        {
+            sources[MazeRouteExporter.HeaderName] = MazeRouteExporter.ToHeader(
+                Assets.EntityDocument.FromJson(sources["maze.cments"]),
+                new[] { "maze", "maze2", "maze3" }.Select(name => LevelDocument.FromJson(sources[name + ".cmlevel"])).ToArray());
+        }
 
-        var classic = PlatformOfBackend(backend, hardwareId);
-        if (Sega.Includes(classic)) SegaProject.Add(sources, baseId, classic);
-        if (classic == Nes.Id) NesProject.Add(sources, baseId);
-        if (classic == Lynx.Id) LynxProject.Add(sources, baseId);
-        if (classic == MegaDrive.Id) MegaDriveProject.Add(sources, baseId);
+        SourceRetroPlatform.Find(classic)?.PortableGame?.AddFiles(sources, baseId);
         if (ClassicGameAssets.Handles(classic))
         {
             // The Atari and Spectrum art is reduced to what the screen shows, then the headers made from it are rewritten.
@@ -566,35 +566,24 @@ internal static class PortableGameTemplate
                 sources[name] = content;
             }
         }
-
-        return sources;
     }
 
-    private static string PlatformOfBackend(string backend, string? hardwareId = null) => backend switch
+    internal static string PlatformOfBackend(string backend, string? hardwareId = null) =>
+        PortableGameSupport.PlatformForBackend(backend, hardwareId)?.Id ??
+        SourceRetroPlatform.Registered.FirstOrDefault(platform => platform.GraphicsBackendFile == backend)?.Id ??
+        LegacyPlatformOfBackend(backend, hardwareId);
+
+    private static string LegacyPlatformOfBackend(string backend, string? hardwareId) => backend switch
     {
-        "retro_gfx_sega.c" => hardwareId == Sega.GameGearProfile ? Sega.GameGearId : Sega.SmsId,
         "retro_gfx_mac.c" => "mac",
-        "retro_gfx_amiga.c" => "amiga",
-        "retro_gfx_riscos.c" => AcornComputers.ArchimedesId,
-        "retro_gfx_c64.c" => "c64",
-        "retro_gfx_apple2.c" => "apple2",
-        "retro_gfx_msx.c" => "msx",
-        "retro_gfx_nes.c" => Nes.Id,
-        "retro_gfx_lynx.c" => Lynx.Id,
-        MegaDrive.Backend => MegaDrive.Id,
         "retro_gfx_dos.c" => "dos-x86",
-        "retro_gfx_atarist.c" => "atari-st",
-        "retro_gfx_atari.c" => "atari8",
-        "retro_gfx_spectrum.c" => "zx-spectrum",
         _ => "",
     };
 
     /// <summary>The platform id the track export notes (8-bit targets need 16-bit positions past 255 slices).</summary>
     private static string TrackPlatform(string backend) => backend switch
     {
-        "retro_gfx_c64.c" => "c64",
-        "retro_gfx_apple2.c" => "apple2",
-        _ => "generic",
+        _ => SourceRetroPlatform.ForBackend(backend) is { AssetOptions.TrackTarget: true } module ? module.Id : "generic",
     };
 
     private static string[] GraphicsFiles(string baseId) => baseId switch

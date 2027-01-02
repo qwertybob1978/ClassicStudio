@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Platforms;
@@ -97,6 +97,32 @@ public sealed class LynxPlatformTests : IDisposable
     }
 
     [Fact]
+    public void TheModulePlansTheSameCc65CartridgeCommand()
+    {
+        var directory = CreateProject(Lynx.TextTemplateId);
+        var compilerHome = Path.Combine(_root.FullName, "cc65");
+        var compilerDirectory = Directory.CreateDirectory(Path.Combine(compilerHome, "bin")).FullName;
+        var compiler = Path.Combine(compilerDirectory, OperatingSystem.IsWindows() ? "cl65.exe" : "cl65");
+        File.WriteAllText(compiler, "");
+
+        var plan = SourceBuildPlan.Create(Lynx.Id, Lynx.Console, "Hello", directory, directory,
+            variable => variable == "CC65_HOME" ? compilerHome : null);
+        var step = Assert.Single(plan.Steps);
+        var program = Path.Combine(directory, "build", "hello.lnx");
+        var source = Path.Combine(directory, "src");
+
+        Assert.True(plan.CanBuild);
+        Assert.Equal(program, plan.ProgramPath);
+        Assert.Equal(Lynx.Id, plan.RunnerPlatformId);
+        Assert.Equal(compiler, step.FileName);
+        Assert.Equal(directory, step.WorkingDirectory);
+        Assert.Equal(compilerHome, step.Environment!["CC65_HOME"]);
+        Assert.Equal(["-t", Lynx.Id, "-m", Path.ChangeExtension(program, ".map"), "-DRETRO_GRAPHICS=1",
+            "-Ors", "-o", program, Path.Combine(source, "main.c"), Path.Combine(source, Lynx.Backend)], step.Arguments);
+        Assert.Single(plan.PostSteps!);
+    }
+
+    [Fact]
     public void TheCartridgeRomHasNoHeaderAndIsPaddedToTheBoard()
     {
         var image = new byte[LynxCartridge.HeaderSize + 100];
@@ -128,7 +154,14 @@ public sealed class LynxPlatformTests : IDisposable
         var data = LynxSpriteExporters.Data(sprite);
 
         Assert.Equal([6, 0x1A, 0, 0, 0, 0, 6, 0, 0, 0, 0x0F, 0, 0], data);
-        Assert.Contains("X_BYTES 13", LynxSpriteExporters.SpritesC("x", [sprite]), StringComparison.Ordinal);
+        var module = Assert.IsAssignableFrom<SourceRetroPlatform>(RetroPlatformCatalog.FindBuiltIn(Lynx.Id));
+        Assert.True(module.UsesCartridgeImage);
+        Assert.Collection(module.SpriteFormats, spriteFormat => Assert.Equal(8, spriteFormat.Width),
+            spriteFormat => Assert.Equal(16, spriteFormat.Width));
+        Assert.Single(module.TileFormats);
+        var exported = LynxSpriteExporters.SpritesC("x", [sprite]);
+        Assert.Contains("X_BYTES 13", exported, StringComparison.Ordinal);
+        Assert.Equal(exported, module.ExportTileArt!("x", [sprite]));
         Assert.Throws<ArgumentException>(() => LynxSpriteExporters.Data(new IndexedBitmap(7, 1, 16)));
         Assert.Throws<ArgumentException>(() => LynxSpriteExporters.SpritesC("x", [sprite, new IndexedBitmap(16, 16, 16)]));
     }

@@ -90,6 +90,36 @@ public sealed class NesPlatformTests : IDisposable
         Assert.EndsWith(".nes", plan.ProgramPath);
     }
 
+    [Theory]
+    [InlineData(Nes.Ntsc, false)]
+    [InlineData(Nes.Pal, true)]
+    public void TheModuleStagesStartupAndLinkerFilesForBothProfiles(string profileId, bool pal)
+    {
+        var module = Assert.IsAssignableFrom<SourceRetroPlatform>(RetroPlatformCatalog.FindBuiltIn(Nes.Id));
+        Assert.NotNull(module.BuildPlanner);
+        Assert.True(module.UsesPortableGameTemplates);
+        Assert.True(module.UsesCartridgeImage);
+
+        var directory = CreateProject(Nes.TextTemplateId, profileId);
+        var compilerHome = Path.Combine(_root.FullName, "cc65");
+        var compilerDirectory = Directory.CreateDirectory(Path.Combine(compilerHome, "bin")).FullName;
+        var compiler = Path.Combine(compilerDirectory, OperatingSystem.IsWindows() ? "cl65.exe" : "cl65");
+        File.WriteAllText(compiler, "");
+
+        var plan = SourceBuildPlan.Create(Nes.Id, profileId, "Hello", directory, directory,
+            variable => variable == "CC65_HOME" ? compilerHome : null);
+        var step = Assert.Single(plan.Steps);
+        var build = Path.Combine(directory, "build");
+        Assert.True(plan.CanBuild);
+        Assert.Equal(Path.Combine(build, "hello.nes"), plan.ProgramPath);
+        Assert.Equal(Nes.Id, plan.RunnerPlatformId);
+        Assert.Equal(compiler, step.FileName);
+        Assert.Equal([Path.Combine(build, "nes_crt0.s"), Path.Combine(build, "nes.cfg")], plan.Files!.Select(file => file.Path));
+        Assert.Contains("-Oirs", step.Arguments);
+        Assert.Equal(pal, step.Arguments.Contains("-DNES_PAL=1"));
+        Assert.Single(plan.PostSteps!);
+    }
+
     /// <summary>A NES 2.0 header for the board the start-up code declares.</summary>
     private static byte[] Image(int prgBanks = 2, int mapper = 1)
     {
@@ -181,6 +211,13 @@ public sealed class NesPlatformTests : IDisposable
 
         Assert.Equal(["a.nes"], launch.Arguments);
         Assert.Equal("Nintendo NES, Sega", ToolDirectoryCatalog.Find("mesen")!.Group);
+        Assert.Same(runner, Assert.Single(EmulatorRunners.All, candidate => candidate.Id == runner.Id));
+        foreach (var id in new[] { Nes.Id, Sega.SmsId, Sega.GameGearId })
+        {
+            Assert.True(runner.ServesPlatform(id));
+            var platform = Assert.IsAssignableFrom<IDesignerPlatform>(RetroPlatformCatalog.FindBuiltIn(id));
+            Assert.All(platform.TargetProfiles, profile => Assert.Same(runner, EmulatorRunners.For(profile)));
+        }
     }
 
     [Fact]

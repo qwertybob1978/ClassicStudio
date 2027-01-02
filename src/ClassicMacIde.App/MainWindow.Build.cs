@@ -78,7 +78,7 @@ public partial class MainWindow
         {
             var programName = DosBuildCommands.GetProgramName(Path.Combine(projectDirectory, ProjectSourceFolder));
             var launch = runner.CreateLaunch(executable, new EmulatorRunRequest(
-                projectDirectory, Path.Combine(projectDirectory, "build", programName), profile, SoundCardId: SelectedSoundCardId));
+                projectDirectory, Path.Combine(projectDirectory, "build", programName), profile, SoundCardId: _soundPane?.SelectedSoundCardId));
             var start = new ProcessStartInfo(launch.FileName) { WorkingDirectory = launch.WorkingDirectory, UseShellExecute = false };
             foreach (var argument in launch.Arguments)
             {
@@ -98,7 +98,7 @@ public partial class MainWindow
 
     private async Task BuildFormAsync(bool runTests)
     {
-        if (_platform.Id != "mac")
+        if (_platform is not Core.Platforms.IMacShell)
         {
             await BuildNonMacAsync(runTests);
             return;
@@ -548,7 +548,7 @@ public partial class MainWindow
             return;
         }
 
-        if (_platform.Id != "dos-x86" ||
+        if (_platform is not Core.Platforms.Dos.IDosShell { HasIdeBuild: true } ||
             TargetProfileSelector.SelectedItem is not TargetProfile dosProfile ||
             !(dosProfile.BuildSupported || CurrentProjectIsStandaloneGame("retro_game_dos.c")))
         {
@@ -680,7 +680,7 @@ public partial class MainWindow
 
     private void UpdateBuildRunAvailabilityCore()
     {
-        if (_platform.Id != "mac")
+        if (_platform is not Core.Platforms.IMacShell)
         {
             BuildRunButton.IsEnabled = _projectFilePath is not null &&
                 (IsSourcePlatform || IsBasicProject || TargetProfileSelector.SelectedItem is TargetProfile { BuildSupported: true } ||

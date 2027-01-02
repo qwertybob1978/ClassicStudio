@@ -13,10 +13,12 @@
 
 #if RETRO_GRAPHICS
 #include "flip_gfx.h"
+/* CMS_VARIANT BOARD_ROW */
 #define BOARD_ROW 4
 #define NOTICE_ROW 20
 #define HELP_ROW 21
 #define RESULT_ROW 23
+/* CMS_END_VARIANT */
 #else
 #define BOARD_ROW 3
 #define NOTICE_ROW 12
@@ -59,7 +61,9 @@ static void draw_board(void)
         else if (((cell & 7) ^ (cell >> 3)) & 1) kind = (unsigned char)(kind + FLIP_ART_ALT);
         if (drawn_kind[cell] == kind) continue;
         drawn_kind[cell] = kind;
+/* CMS_VARIANT DRAW_BOARD */
         art_cell2x((unsigned char)(8 + 2 * (cell % FLIP_N)), (unsigned char)(BOARD_ROW + 2 * (cell / FLIP_N)), (unsigned char)(4 * kind));
+/* CMS_END_VARIANT */
     }
 }
 #else
@@ -87,6 +91,7 @@ static void draw_menu(void)
     char text[40];
     ui_clear();
     ui_line(0, 0, UI_YELLOW, "FLIP FIELDS");
+/* CMS_VARIANT DRAW_MENU */
     ui_line(0, 2, UI_WHITE, "TRAP YOUR RIVAL'S DISCS BETWEEN");
     ui_line(0, 3, UI_WHITE, "TWO OF YOURS AND FLIP THEM.");
     ui_line(0, 4, UI_WHITE, "MOST DISCS WHEN THE BOARD IS");
@@ -99,12 +104,14 @@ static void draw_menu(void)
     ui_line(0, 12, UI_CYAN, text);
     ui_line(0, 14, UI_GREY, "H HINTS ON/OFF   Q QUIT");
     ui_line(0, 15, UI_GREY, hints ? "HINTS ARE ON" : "HINTS ARE OFF");
+/* CMS_END_VARIANT */
     ui_present();
 }
 
 static void draw(void)
 {
     char text[40];
+/* CMS_VARIANT DRAW */
     sprintf(text, "DARK X %u   LIGHT O %u", (unsigned)flip_discs(board, FLIP_DARK), (unsigned)flip_discs(board, FLIP_LIGHT));
     ui_line(0, 0, UI_YELLOW, "FLIP FIELDS");
     ui_line(0, 1, UI_WHITE, text);
@@ -119,6 +126,7 @@ static void draw(void)
     } else {
         ui_line(0, RESULT_ROW, UI_YELLOW, "");
     }
+/* CMS_END_VARIANT */
     ui_present();
 }
 

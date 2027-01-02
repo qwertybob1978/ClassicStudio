@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\ClassicMacIde.Core\ClassicMacIde.Core.csproj" />
@@ -55,6 +55,8 @@
     <EmbeddedResource Include="..\..\docs\dos-multitasking.md" LogicalName="Help/docs/dos-multitasking.md" />
     <EmbeddedResource Include="..\..\docs\amiga-panels.md" LogicalName="Help/docs/amiga-panels.md" />
     <EmbeddedResource Include="..\..\docs\compatibility-matrix.md" LogicalName="Help/docs/compatibility-matrix.md" />
+    <EmbeddedResource Include="..\..\docs\test-matrices.md" LogicalName="Help/docs/test-matrices.md" />
+    <EmbeddedResource Include="..\..\docs\ide-validators.md" LogicalName="Help/docs/ide-validators.md" />
     <EmbeddedResource Include="..\..\docs\high-resolution-matrix.md" LogicalName="Help/docs/high-resolution-matrix.md" />
     <EmbeddedResource Include="..\..\docs\serial-agent-deployment.md" LogicalName="Help/docs/serial-agent-deployment.md" />
     <EmbeddedResource Include="..\..\docs\serial-agent-manual.md" LogicalName="Help/docs/serial-agent-manual.md" />

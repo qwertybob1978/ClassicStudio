@@ -3,6 +3,7 @@ using System.Text.Json;
 using ClassicMacIde.Core.Basic;
 using ClassicMacIde.Core.Building;
 using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Platforms.Source;
 using ClassicMacIde.Core.Platforms.Toolchains;
 using ClassicMacIde.Core.Profiles;
 
@@ -16,7 +17,7 @@ internal static class Profiles
     public static IReadOnlyList<TargetProfile> For(IDesignerPlatform platform, string templateId)
     {
         var all = platform.TargetProfiles;
-        var preferred = platform.Id == "dos-x86"
+        var preferred = platform is ClassicMacIde.Core.Platforms.Dos.IDosShell { HasIdeBuild: true }
             ? templateId.EndsWith("+gfx") || templateId == "spreadsheet" ? "dos-80386-vga" : "dos-8088-hercules"
             : all[0].Id;
         return [.. all.OrderByDescending(profile => profile.Id == preferred).Take(4)];
@@ -39,12 +40,12 @@ internal static class Exporter
         var platformId = job.Platform.Id;
 
         var built = new List<string>();
-        if (platformId == "mac" && !basic)
+        if (job.Platform is IMacShell && !basic)
         {
             Run(MacBuildCommands.CreateExportCommand(repository, work, profile,
                 ToolDirectories.Retro68Toolchain, ToolDirectories.MacScriptEnvironment()));
         }
-        else if (platformId == "dos-x86" && !basic)
+        else if (job.Platform is ClassicMacIde.Core.Platforms.Dos.IDosShell { HasIdeBuild: true } && !basic)
         {
             Run(DosBuildCommands.CreateExportCommand(repository, work, profile));
         }
@@ -63,10 +64,10 @@ internal static class Exporter
 
             if (!plan.CanBuild) throw new InvalidOperationException("missing " + string.Join("; ", plan.Missing));
             Directory.CreateDirectory(Path.Combine(work, "build"));
-            var apple = platformId == "apple2";
+            var needsSystem = (RetroPlatformCatalog.FindBuiltIn(platformId) as SourceRetroPlatform)?.DiskNeedsUserSystem == true;
             foreach (var copy in plan.Copies)
             {
-                if (apple && Path.GetFileName(copy.Source).StartsWith("ProDOS", StringComparison.OrdinalIgnoreCase))
+                if (needsSystem && Path.GetFileName(copy.Source).StartsWith("ProDOS", StringComparison.OrdinalIgnoreCase))
                 {
                     BlankProDosDisk(plan, copy.Destination);
                 }
@@ -80,12 +81,12 @@ internal static class Exporter
             foreach (var step in plan.Steps)
             {
                 // The blank disk has no system files for the plan to delete.
-                if (apple && step.Arguments.Contains("-d")) continue;
+                if (needsSystem && step.Arguments.Contains("-d")) continue;
                 Run(step);
             }
 
             foreach (var action in plan.PostSteps ?? []) action();
-            if (apple)
+            if (needsSystem)
             {
                 // AppleCommander writes a boot block; a data disk needs none.
                 var disk = File.ReadAllBytes(plan.ProgramPath);
@@ -100,13 +101,13 @@ internal static class Exporter
         // What Create Disk Image in the IDE would take: the program, or the disk the build already wrote.
         var program = ProjectDiskImage.FindBuild(projectFile, platformId) ?? built.FirstOrDefault()
             ?? throw new InvalidOperationException("the build left no program");
-        if (platformId == "mac")
+        if (job.Platform is IMacShell)
         {
             published.Add((job.Slug + ".dsk", File.ReadAllBytes(program)));
         }
         else
         {
-            if (ProjectDiskImage.ForPlatform(platformId) is { } medium && platformId != "apple2")
+            if (ProjectDiskImage.ForPlatform(platformId) is { } medium && (RetroPlatformCatalog.FindBuiltIn(platformId) as SourceRetroPlatform)?.DiskNeedsUserSystem != true)
             {
                 var image = ProjectDiskImage.Create(platformId, program, medium);
                 published.Add((job.Slug + medium.Extension, image.Data));
@@ -122,29 +123,12 @@ internal static class Exporter
         }
 
         // Only what the machine can load: these builds also leave intermediate files.
-        if (platformId == "msx" && program.EndsWith(".rom", StringComparison.OrdinalIgnoreCase))
-        {
-            published = [(job.Slug + ".rom", File.ReadAllBytes(program))];
-        }
-        else if (platformId == "cpc")
-        {
-            published.RemoveAll(item => !item.Name.EndsWith(".dsk", StringComparison.OrdinalIgnoreCase));
-        }
-        else if (platformId == "sorcerer")
-        {
-            var stem = Path.Combine(Path.GetDirectoryName(program)!, Path.GetFileNameWithoutExtension(program));
-            published =
-            [
-                (job.Slug + ".srr", File.ReadAllBytes(stem + ".srr")),
-                (job.Slug + "-quick.bin", File.ReadAllBytes(stem + "-quick.bin")),
-            ];
-        }
-
-        if (published.Count == 0) throw new InvalidOperationException("nothing to publish");
+        var selected = (job.Platform as SourceRetroPlatform)?.SelectPublishedFiles(program, job.Slug, published) ?? published;
+        if (selected.Count == 0) throw new InvalidOperationException("nothing to publish");
         if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
         Directory.CreateDirectory(target);
-        foreach (var (file, data) in published) File.WriteAllBytes(Path.Combine(target, file), data);
-        return [.. published.Select(item => item.Name)];
+        foreach (var (file, data) in selected) File.WriteAllBytes(Path.Combine(target, file), data);
+        return [.. selected.Select(item => item.Name)];
     }
 
     /// <summary>A new, empty ProDOS volume instead of the copy of Apple's ProDOS disk that the IDE runs programs from.</summary>

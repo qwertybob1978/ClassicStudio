@@ -1,9 +1,8 @@
-using System.Globalization;
-using System.Text;
-using System.Text.Json;
+﻿using System.Text.Json;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Sound;
 using ClassicMacIde.Core.Testing;
 
@@ -30,29 +29,28 @@ public static class WorkshopGameAssets
 
     internal static bool IsTextGame(string id) => id is PortableGameTemplate.BellrootId or PortableGameTemplate.FloodplainId;
 
-    private static bool Compact(string platform) => platform is "c64" or "apple2" or "cpm-z80" or "msx" or "atari8" or "zx-spectrum" or "nes" or "sms" or "gamegear" or "lynx";
+    private static string TextPlatform => SourceRetroPlatform.Registered.First(platform => platform.UsesTextWorkshop).Id;
 
-    internal static string PlatformFor(string backend, string? hardware) => backend switch
+    private static bool UsesTextWorkshop(string platformId) => SourceRetroPlatform.Find(platformId)?.UsesTextWorkshop == true;
+
+    internal static string ForProject(string platformId) =>
+        RetroMachines.Includes(platformId) ? TextPlatform : Profiles.PlatformFamily.Base(platformId);
+
+    private static bool Compact(string platform) => SourceRetroPlatform.Find(platform)?.AssetOptions.ByteSizedAssets == true;
+
+    internal static string PlatformFor(string backend, string? hardware)
     {
-        "retro_gfx_apple2.c" => "apple2",
-        "retro_game_cc65.c" when hardware?.StartsWith("apple-", StringComparison.Ordinal) == true => "apple2",
-        "retro_gfx_c64.c" or "retro_game_cc65.c" => "c64",
-        "retro_gfx_amiga.c" or "retro_game_amiga.c" => "amiga",
-        "retro_gfx_dos.c" or "retro_game_dos.c" => "dos-x86",
-        "retro_gfx_atarist.c" or "retro_game_atarist.c" => "atari-st",
-        "retro_game_cpm.c" or "retro_game_mcc65.c" or "retro_game_z88dk.c" or "retro_game_bbc.c" or "retro_game_cpc.c" or "retro_game_trs80.c" or "retro_game_sorcerer.c" or "retro_game_osborne.c" => "cpm-z80",
-        "retro_gfx_atari.c" or "retro_game_atari.c" => "atari8",
-        "retro_gfx_spectrum.c" or "retro_game_spectrum.c" => "zx-spectrum",
-        "retro_game_vic20.c" => "vic20",
-        "retro_gfx_riscos.c" or "retro_game_riscos.c" => AcornComputers.ArchimedesId,
-        "retro_gfx_msx.c" or "retro_game_msx.c" => "msx",
-        "retro_gfx_nes.c" => Nes.Id,
-        // One Sega backend serves both consoles; the profile says which.
-        "retro_gfx_sega.c" => hardware == Sega.GameGearProfile ? Sega.GameGearId : Sega.SmsId,
-        "retro_gfx_lynx.c" => Lynx.Id,
-        MegaDrive.Backend => MegaDrive.Id,
-        _ => "mac",
-    };
+        var graphicsPlatform = PortableGameTemplate.PlatformOfBackend(backend, hardware);
+        if (graphicsPlatform.Length > 0) return graphicsPlatform;
+        if (RetroMachines.ForTextBackend(backend) is not null) return TextPlatform;
+        return SourceRetroPlatform.ForBackend(backend)?.Id ?? SourceRetroPlatform.ForSharedBackend(backend, hardware)?.Id ??
+            SourceRetroPlatform.ForDefaultTextBackend(backend)?.Id ?? backend switch
+        {
+            "retro_game_dos.c" => "dos-x86",
+            "retro_game_cpm.c" or "retro_game_mcc65.c" or "retro_game_z88dk.c" => "cpm-z80",
+            _ => "mac",
+        };
+    }
 
     internal static void Add(Dictionary<string, string> files, string game, string backend, string? hardware)
     {
@@ -79,7 +77,7 @@ public static class WorkshopGameAssets
                 Map = map.ToJson(),
             });
         }
-        if (platform != "cpm-z80") files["cast.cmsprites"] = WorkshopGameArt.Cast(game).ToJson();
+        if (!UsesTextWorkshop(platform)) files["cast.cmsprites"] = WorkshopGameArt.Cast(game).ToJson();
         if (game == PortableGameTemplate.BellrootId) files["bell_story.cmscene"] = WorkshopGameContent.Story().ToJson();
         if (game == PortableGameTemplate.KilnId) files["rig.cmanim"] = WorkshopGameContent.Animation().ToJson();
         if (game == PortableGameTemplate.GlassId) files["guards.cments"] = WorkshopGameContent.Patrols().ToJson();
@@ -100,10 +98,64 @@ public static class WorkshopGameAssets
             .Select(file => file.Key).ToArray();
     }
 
-    internal static Dictionary<string, string> ExportProject(string game, string projectDirectory, string sourceFolder, string platform) =>
-        Export(game, platform, name => GameWorkspace.FindData(projectDirectory, sourceFolder, name) is { } path ? File.ReadAllText(path) : null);
+    internal static void RefreshSaved(string project, string sourceFolder, string platform, HashSet<string> saved)
+    {
+        if (GameTestGames.Detect(project, sourceFolder) is not { } entry || Stem(entry.Id) is null)
+        {
+            return;
+        }
 
-    internal static Dictionary<string, string> Export(string game, string platform, Func<string, string?> read)
+        bool Changed(string name) => GameWorkspace.FindData(project, sourceFolder, name) is { } path &&
+            saved.Contains(Path.GetFullPath(path));
+
+        var outputs = new HashSet<string>(StringComparer.Ordinal);
+        void Owns(string asset, params string[] files)
+        {
+            if (Changed(asset))
+            {
+                outputs.UnionWith(files);
+            }
+        }
+
+        Owns("controls.cmcfg", "cfg_controls.c", "cfg_controls.h");
+        Owns("game.cmdata", "expedition_data.h");
+        Owns(GameSoundLibrary.Stem(entry.Id) + SoundProject.Extension, GameSoundExporter.FileName);
+        Owns("bell_story.cmscene", "expedition_story.h");
+        Owns("guards.cments", "expedition_patrols.h");
+        Owns("rig.cmanim", "expedition_fight.h");
+        Owns("palette.cmspal", "expedition_art.h", "expedition_maps.h");
+        Owns("cast.cmsprites", "expedition_art.h", "expedition_maps.h");
+        if (entry.Id == PortableGameTemplate.KilnId)
+        {
+            Owns("cast.cmsprites", "expedition_fight.h");
+        }
+
+        foreach (var map in WorkshopGameContent.Maps(entry.Id, Compact(platform)).Keys)
+        {
+            Owns(map + ".tiles.json", "expedition_maps.h");
+        }
+
+        if (outputs.Count == 0)
+        {
+            return;
+        }
+
+        var source = Path.Combine(project, sourceFolder);
+        foreach (var (name, code) in ExportProject(entry.Id, project, sourceFolder, platform))
+        {
+            if (outputs.Contains(name))
+            {
+                MacProjectSourceWriter.WriteIfChanged(Path.Combine(source, name), code);
+            }
+        }
+    }
+
+    internal static Dictionary<string, string> ExportProject(string game, string projectDirectory, string sourceFolder, string platform) =>
+        Export(game, platform, name => GameWorkspace.FindData(projectDirectory, sourceFolder, name) is { } path ? File.ReadAllText(path) : null,
+            useVgaIndices: DesignerModules.Find(platform)?.UsesGamePalette == true &&
+                DosGraphicsSource.UsesPaletteHeader(Path.Combine(projectDirectory, sourceFolder)));
+
+    internal static Dictionary<string, string> Export(string game, string platform, Func<string, string?> read, bool useVgaIndices = false)
     {
         string Read(string name) => read(name) ?? throw new InvalidDataException($"Missing game asset {name}.");
         var files = new Dictionary<string, string>();
@@ -152,23 +204,23 @@ public static class WorkshopGameAssets
         var palette = !sprites.PaletteOverridesLegacy && read("palette.cmspal") is { } ink
             ? PaletteDocument.FromJson(ink).Colors : sprites.Palette;
         if (palette.Count != 16) throw new InvalidDataException("The game palette needs 16 entries.");
-        var remap = WorkshopGameArt.Remap(palette);
-        var maps = new StringBuilder("typedef struct { unsigned char width, height; const unsigned char *cells;\n" +
+        var remap = WorkshopGameArt.Remap(palette, keepIndices: useVgaIndices);
+        var maps = new CodeWriter(Environment.NewLine).Append("typedef struct { unsigned char width, height; const unsigned char *cells;\n" +
             "#if RETRO_GRAPHICS\nconst unsigned char (*pixels)[64];\n#endif\n} ExpeditionMap;\n");
-        var mapRows = new StringBuilder();
+        var mapRows = new CodeWriter(Environment.NewLine);
         var pictures = new Dictionary<string, string>(StringComparer.Ordinal);     // pixel table text -> its name
         var bytes = config.StaticBytes() + GameSoundExporter.Song(sound).Length + effects.Sum(effect => effect.Data.Length + 2) +
             data.Tables.Sum(t => t.Rows.Count * DataTableExporters.RowSize(data, t) +
                 t.Rows.Sum(row => row.Where((_, col) => t.Columns[col].Type == DataColumnType.String).Sum(s => s.Length + 1)));
+        var floodplainLimit = SourceRetroPlatform.Find(platform)?.AssetOptions.FloodplainMapLimit ?? (Columns: 16, Rows: 12);
         foreach (var (name, rows) in WorkshopGameContent.Maps(game, Compact(platform)))
         {
             using var json = JsonDocument.Parse(Read(name + ".tiles.json"));
             var map = TileMap.FromJson(json.RootElement.GetProperty("Map").GetString()!);
             var tiles = TileSet.FromJson(json.RootElement.GetProperty("Tiles").GetString()!);
             var minimum = game == PortableGameTemplate.FloodplainId ? 8 : rows[0].Length;
-            // The Game Gear keeps the unit panel beside the map, so its Floodplain maps are narrower.
-            var maximum = game == PortableGameTemplate.FloodplainId ? platform == Sega.GameGearId ? 8 : 16 : rows[0].Length;
-            var maxRows = game == PortableGameTemplate.FloodplainId ? platform == Sega.GameGearId ? 10 : 12 : rows.Length;
+            var maximum = game == PortableGameTemplate.FloodplainId ? floodplainLimit.Columns : rows[0].Length;
+            var maxRows = game == PortableGameTemplate.FloodplainId ? floodplainLimit.Rows : rows.Length;
             if (map.Columns < minimum || map.Columns > maximum || map.Rows < rows.Length || map.Rows > maxRows ||
                 map.MaxTile() > (game == PortableGameTemplate.FloodplainId ? 4 : game == PortableGameTemplate.GlassId ? 5 : 7) ||
                 tiles.Count != TileCount || tiles.TileWidth != 8 || tiles.TileHeight != 8 || tiles.ColorCount != 16)
@@ -188,7 +240,7 @@ public static class WorkshopGameAssets
             mapRows.AppendLine($"#if RETRO_GRAPHICS\n        , {pixels}\n#endif\n    }},");
             bytes += map.Columns * map.Rows + (shared ? 0 : TileCount * 64);
         }
-        if (mapRows.Length > 0) Header("expedition_maps.h", maps.AppendLine("static const ExpeditionMap expedition_maps[] = {").Append(mapRows).AppendLine("};").ToString());
+        if (!mapRows.IsEmpty) Header("expedition_maps.h", maps.AppendLine("static const ExpeditionMap expedition_maps[] = {").Append(mapRows).AppendLine("};").ToString());
         var frames = WorkshopGameArt.Frames(sprites, game);
         var terrainSlots = game == PortableGameTemplate.KilnId ? 0 : TileCount;
         var allArt = Enumerable.Range(0, terrainSlots).Select(_ => new IndexedBitmap(8, 8, 16)).Concat(frames).ToArray();
@@ -201,7 +253,7 @@ public static class WorkshopGameAssets
             var spots = story.Scenes.SelectMany(scene => scene.Hotspots).ToArray();
             if (story.Name != "bell_story" || spots.Length != 3 || spots.Any(s => s.Use.Length > 30 || s.Use.Any(c => c is < ' ' or > '~')))
                 throw new InvalidDataException("The quest needs three ASCII dialogue lines of up to 30 characters.");
-            Header("expedition_story.h", story.ToC(platform == "cpm-z80" ? "mac" : platform));
+            Header("expedition_story.h", story.ToC(UsesTextWorkshop(platform) ? "mac" : platform));
             bytes += 512;
         }
         if (game == PortableGameTemplate.KilnId)
@@ -234,8 +286,8 @@ public static class WorkshopGameAssets
         EditorAssetExport.RequireValid(entities.Validate());
         if (entities.Patrols.Count is < 3 or > 4)
             throw new InvalidDataException("Keep three to four guard routes for the floor masks.");
-        var text = new StringBuilder("typedef struct { const unsigned char *points; unsigned char count, loop, range, slope; } PatrolSpec;\n");
-        var specs = new StringBuilder();
+        var text = new CodeWriter(Environment.NewLine).Append("typedef struct { const unsigned char *points; unsigned char count, loop, range, slope; } PatrolSpec;\n");
+        var specs = new CodeWriter(Environment.NewLine);
         for (var i = 0; i < entities.Patrols.Count; ++i)
         {
             var patrol = entities.Patrols[i];
@@ -245,8 +297,7 @@ public static class WorkshopGameAssets
             var coords = path.Points.SelectMany(p => new[] { (byte)Math.Clamp((int)p.X / 8, 0, 11), (byte)Math.Clamp((int)p.Y / 8, 0, 7) });
             var slope = Math.Clamp((int)Math.Round(16 * Math.Tan(Math.PI * Math.Min(75, patrol.VisionHalfAngle) / 180)), 0, 60);
             text.AppendLine($"static const unsigned char waypoints_{i}[] = {{ {WorkshopGameContent.Digits(coords)} }};");
-            specs.Append(CultureInfo.InvariantCulture,
-                $"    {{ waypoints_{i}, {path.Points.Count}, {(path.Closed ? 1 : 0)}, {Math.Clamp((int)patrol.VisionRange / 8, 1, 12)}, {slope} }},\n");
+            specs.AppendInvariant($"    {{ waypoints_{i}, {path.Points.Count}, {(path.Closed ? 1 : 0)}, {Math.Clamp((int)patrol.VisionRange / 8, 1, 12)}, {slope} }},\n");
         }
         return text.AppendLine($"#define PATROL_COUNT {entities.Patrols.Count}").AppendLine("static const PatrolSpec patrols[] = {")
             .Append(specs).AppendLine("};").ToString();

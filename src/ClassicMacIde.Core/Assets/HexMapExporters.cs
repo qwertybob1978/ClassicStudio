@@ -1,16 +1,21 @@
 ﻿using System.Globalization;
 using System.Text;
+using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Assets;
 
 /// <summary>Platforms the Map strategy editor targets, and the exporters that turn a <see cref="HexMap"/> into portable C89.</summary>
 public static class HexMapExporters
 {
-    private static readonly string[] Platforms = ["mac", "dos-x86", "amiga", "c64", "apple2", "cpm-z80", "atari8", "zx-spectrum", "atari-st", "msx", "archimedes", "nes", "sms", "gamegear", "lynx", "megadrive"];
+    private static readonly string[] Platforms = ["amiga", "atari-st", "archimedes"];
 
-    public static bool Supports(string platformId) => Platforms.Contains(ClassicMacIde.Core.Profiles.PlatformFamily.Base(platformId)) || Core.Platforms.Source.RetroMachines.Includes(platformId);
+    public static bool Supports(string platformId) => SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.HexMaps == true ||
+        DesignerModules.Assets(platformId).HexMaps || Platforms.Contains(PlatformFamily.Base(platformId)) || RetroMachines.Includes(platformId);
 
-    private static bool IsEightBit(string platformId) => ClassicMacIde.Core.Profiles.PlatformFamily.Base(platformId) is "c64" or "apple2" or "cpm-z80" or "msx" or "atari8" or "zx-spectrum" or "nes" or "sms" or "gamegear" or "lynx" || Core.Platforms.Source.RetroMachines.Includes(platformId);
+    private static bool IsEightBit(string platformId) =>
+        SourceRetroPlatform.Find(PlatformFamily.Base(platformId))?.AssetOptions.ByteSizedAssets == true ||
+        RetroMachines.Includes(platformId);
 
     /// <summary>
     /// Exports compact C arrays: terrain bytes row-major, overlay/owner flags, terrain cost and defence tables, unit-type
@@ -110,7 +115,7 @@ public static class HexMapExporters
             AppendProvinces(text, map, name);
         }
 
-        if (platformId == "cpm-z80")
+        if (SourceRetroPlatform.Find(platformId)?.AssetOptions.HexGlyphMap == true)
         {
             AppendGlyphMap(text, map, name);
         }

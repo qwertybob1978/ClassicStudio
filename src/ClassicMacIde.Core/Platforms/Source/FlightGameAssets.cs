@@ -1,8 +1,7 @@
-using System.Globalization;
-using System.Text;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
 using ClassicMacIde.Core.Data;
+using ClassicMacIde.Core.Generation;
 using ClassicMacIde.Core.Profiles;
 using ClassicMacIde.Core.Testing;
 
@@ -25,9 +24,8 @@ public static class FlightGameAssets
     /// cards sit in 8088 machines and the colours dither away in the 640 x 200 mode.
     /// </summary>
     internal static bool Runs(string platformId, string? hardwareId = null) =>
-        PlatformFamily.Base(platformId) is "mac" or "dos-x86" or "amiga" && hardwareId?.Contains("-cga-", StringComparison.Ordinal) != true ||
-        // The Atari ST plays them on its monochrome monitor, with the native 1-bit drawing at 640 x 400.
-        platformId == AtariSt.Id && AtariSt.IsMono(hardwareId);
+        SourceRetroPlatform.Find(platformId)?.SupportsFlight?.Invoke(hardwareId) == true ||
+        DesignerModules.Find(PlatformFamily.Base(platformId))?.RunsFlightGames == true && hardwareId?.Contains("-cga-", StringComparison.Ordinal) != true;
 
     private static bool Native(string backend, string? hardware) => backend switch
     {
@@ -208,7 +206,7 @@ public static class FlightGameAssets
         if (art.Palette.Count < 16) throw new InvalidDataException("The colour art needs 16 palette entries.");
         var remap = WorkshopGameArt.Remap(art.Palette.Take(16).ToArray());
         var runs = new List<byte>();
-        var table = new StringBuilder();
+        var table = new CodeWriter("\n");
         for (var i = 0; i < sprites.Length; i++)
         {
             var image = sprites[i].Frames[0];
@@ -223,7 +221,7 @@ public static class FlightGameAssets
                     x = end;
                 }
 
-            table.Append(CultureInfo.InvariantCulture, $"    {{ {image.Width}, {image.Height}, {first}, {runs.Count / 4 - first} }},\n");
+            table.AppendInvariant($"    {{ {image.Width}, {image.Height}, {first}, {runs.Count / 4 - first} }},\n");
         }
 
         return ArtHeader("typedef struct { unsigned char w, h; unsigned short first, count; } ArtPicture;\n" +
@@ -237,12 +235,12 @@ public static class FlightGameAssets
         var sprites = ArtSprites(art, true);
         var images = new List<byte>();
         var masks = new List<byte>();
-        var table = new StringBuilder();
+        var table = new CodeWriter("\n");
         foreach (var sprite in sprites)
         {
             var image = sprite.Frames[0];
             var wide = image.Width / 8;
-            table.Append(CultureInfo.InvariantCulture, $"    {{ {wide}, {image.Height}, {images.Count}, {image.Width} }},\n");
+            table.AppendInvariant($"    {{ {wide}, {image.Height}, {images.Count}, {image.Width} }},\n");
             for (var y = 0; y < image.Height; y++)
                 for (var b = 0; b < wide; b++)
                 {
@@ -266,9 +264,9 @@ public static class FlightGameAssets
 
     private static string ArtHeader(string body)
     {
-        var text = new StringBuilder("#ifndef CMS_THISTLE_ART_H\n#define CMS_THISTLE_ART_H\n");
+        var text = new CodeWriter("\n").AppendLine("#ifndef CMS_THISTLE_ART_H").AppendLine("#define CMS_THISTLE_ART_H");
         for (var i = 0; i < FlightArt.Names.Length; i++)
-            text.Append(CultureInfo.InvariantCulture, $"#define ART_{FlightArt.Names[i]} {i}\n");
-        return text.Append(body).Append("#endif\n").ToString();
+            text.AppendInvariant($"#define ART_{FlightArt.Names[i]} {i}\n");
+        return text.Append(body).AppendLine("#endif").ToString();
     }
 }

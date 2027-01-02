@@ -10,9 +10,9 @@ c-console 7b2ae08e836399fa arc-a3000,arc-a440
 canyon-strike+gfx 4752dda15a44fe85 arc-a440-vga
 canyon-strike+gfx a5ea19b3dacc81d8 arc-a3000,arc-a440
 canyon-strike+gfx+win ac0a6d3590eade8e arc-a3000,arc-a440
-cellar-chase+gfx 4f19b05cc2921732 arc-a3000,arc-a440
-cellar-chase+gfx 9fc0a0d04079d112 arc-a440-vga
-cellar-chase+gfx+win ccb2a2f6ca0bdef9 arc-a3000,arc-a440
+cellar-chase+gfx 0cafc998c4a0f0b4 arc-a440-vga
+cellar-chase+gfx 2a86a130c6f28a3e arc-a3000,arc-a440
+cellar-chase+gfx+win cb0bd92e883deeec arc-a3000,arc-a440
 comet-courier+gfx 25eb2385074373b5 arc-a3000,arc-a440
 comet-courier+gfx 9fc1fa6b8fd2524c arc-a440-vga
 comet-courier+gfx+win 4c333f43a2b8ff9f arc-a3000,arc-a440
@@ -22,8 +22,8 @@ cpp-bellroot-caravan+gfx+win 0ccfc496e6c90b2e arc-a3000,arc-a440
 cpp-bellroot-caravan+win f465ffa546164ab1 arc-a3000,arc-a440
 cpp-canyon-strike+gfx c70669d2d379ddfb arc-a3000,arc-a440
 cpp-canyon-strike+gfx+win c4f644fd6c1ab1f2 arc-a3000,arc-a440
-cpp-cellar-chase+gfx 9274a237cbe8fa2b arc-a3000,arc-a440
-cpp-cellar-chase+gfx+win 27264d6fd30eada0 arc-a3000,arc-a440
+cpp-cellar-chase+gfx 751333aeda4ba364 arc-a3000,arc-a440
+cpp-cellar-chase+gfx+win 39845de6270fec87 arc-a3000,arc-a440
 cpp-comet-courier+gfx 90fa3940878055c5 arc-a3000,arc-a440
 cpp-comet-courier+gfx+win 240132626a19ffcc arc-a3000,arc-a440
 cpp-crypt-delve 4e921a4ddb8e050b arc-a3000,arc-a440
@@ -73,8 +73,8 @@ cpp-portable-puzzle+win a4a67f4fe73552d5 arc-a3000,arc-a440
 cpp-spreadsheet 9ac5fbc0732272b4 arc-a3000,arc-a440
 cpp-starfall-guard+gfx 4bdac53f098639d0 arc-a3000,arc-a440
 cpp-starfall-guard+gfx+win 662d5db713b3c0e1 arc-a3000,arc-a440
-cpp-sunset-circuit+gfx ff06adc739d9c1b3 arc-a3000,arc-a440
-cpp-sunset-circuit+gfx+win 6fd6d0848cef326f arc-a3000,arc-a440
+cpp-sunset-circuit+gfx 5697ea69839ab4f1 arc-a3000,arc-a440
+cpp-sunset-circuit+gfx+win 2903cf34a395555b arc-a3000,arc-a440
 cpp-torchlight-crypt+gfx 0825c7a110cf9ffa arc-a3000,arc-a440
 cpp-torchlight-crypt+gfx+win c39352a0cfec626c arc-a3000,arc-a440
 cpp-touchline-football 637fb05c94e558c2 arc-a3000,arc-a440
@@ -162,9 +162,9 @@ spreadsheet+win 880f647766334992 arc-a3000,arc-a440
 starfall-guard+gfx 20ab9183f8155b99 arc-a3000,arc-a440
 starfall-guard+gfx 713de19ff68a1644 arc-a440-vga
 starfall-guard+gfx+win 840cc104d626faf6 arc-a3000,arc-a440
-sunset-circuit+gfx e425ef27325534f0 arc-a440-vga
-sunset-circuit+gfx f59c5372fbaf9776 arc-a3000,arc-a440
-sunset-circuit+gfx+win 6b62d28803be83bd arc-a3000,arc-a440
+sunset-circuit+gfx 7c7191611f2fc46d arc-a3000,arc-a440
+sunset-circuit+gfx 92230c6cd4cb8319 arc-a440-vga
+sunset-circuit+gfx+win ca4528bcf6a5355c arc-a3000,arc-a440
 text-screen d4e1f048c5b35b82 arc-a3000,arc-a440
 torchlight-crypt+gfx 2b2983b32caa73d2 arc-a440-vga
 torchlight-crypt+gfx b52831347bfdca90 arc-a3000,arc-a440

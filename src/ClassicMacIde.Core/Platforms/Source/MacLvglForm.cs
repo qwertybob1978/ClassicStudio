@@ -4,6 +4,8 @@ using ClassicMacIde.Core.Mac;
 using ClassicMacIde.Core.Platforms.Dos;
 using ClassicMacIde.Core.Profiles;
 
+using ClassicMacIde.Core.Generation;
+
 namespace ClassicMacIde.Core.Platforms.Source;
 
 /// <summary>
@@ -112,24 +114,12 @@ public static class MacLvglForm
     public static string CreateCMakeLists(TargetProfile profile, string appName, bool fullScreen = false)
     {
         var depth = profile.ColorDepthBits == 1 ? 1 : 8;
-        return $$"""
-            cmake_minimum_required(VERSION 3.13)
-            project({{appName}} C)
-            # CLASSICMAC_RUNTIME_DIR (platforms/mac/runtime) and LVGL_DIR (LVGL 8.3) are passed by scripts/wsl/build-hello-mac.sh
-            if(NOT CLASSICMAC_RUNTIME_DIR OR NOT LVGL_DIR)
-                message(FATAL_ERROR "Set CLASSICMAC_RUNTIME_DIR and LVGL_DIR (the IDE build scripts do this).")
-            endif()
-            include("${CLASSICMAC_RUNTIME_DIR}/lvgl_mac.cmake")
-            classicmac_lvgl_sources(LVGL_SOURCES)
-            file(GLOB APP_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.c")
-            {{MacProjectSourceWriter.SkipLegacyFormSources}}
-            add_application({{appName}} ${APP_SOURCES} ${LVGL_SOURCES} "${CLASSICMAC_RUNTIME_DIR}/lvgl_size.r")
-            target_compile_definitions({{appName}} PRIVATE LV_CONF_INCLUDE_SIMPLE LV_LVGL_H_INCLUDE_SIMPLE LV_COLOR_DEPTH={{depth}}{{(fullScreen ? " CS_GUI_FULLSCREEN" : "")}})
-            target_include_directories({{appName}} PRIVATE "${CLASSICMAC_RUNTIME_DIR}" "${CLASSICMAC_RUNTIME_DIR}/../../lvgl" "${LVGL_DIR}" "${LVGL_DIR}/src")
-            target_compile_options({{appName}} PRIVATE -w -Os -ffunction-sections)
-            set_target_properties({{appName}} PROPERTIES
-                LINK_FLAGS "-Wl,-gc-sections -Wl,--mac-single"
-            )
-            """;
+        return SourceTemplate.Render("mac_lvgl_form.cmake", new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["APP_NAME"] = appName,
+            ["SKIP_LEGACY_FORMS"] = MacProjectSourceWriter.SkipLegacyFormSources,
+            ["COLOR_DEPTH"] = depth.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["FULLSCREEN_DEFINE"] = (fullScreen ? " CS_GUI_FULLSCREEN" : ""),
+        });
     }
 }

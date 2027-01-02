@@ -1,0 +1,352 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Input;
+using ClassicMacIde.Core.Assets;
+using ClassicMacIde.Core.Platforms.Source;
+using ClassicMacIde.Core.Platforms;
+using ClassicMacIde.Core.Sound;
+
+using static ClassicMacIde.App.PaneControls;
+
+namespace ClassicMacIde.App;
+
+internal sealed partial class LevelPane
+{
+    private byte[] LevelLayer(bool create)
+    {
+        if (EditLayer == 1)
+        {
+            if (create && Level.Foreground.Length == 0) Level.Foreground = Enumerable.Repeat(byte.MaxValue, Level.Cells.Length).ToArray();
+            return Level.Foreground;
+        }
+        if (EditLayer == 2)
+        {
+            if (create && Level.Collision.Length == 0) Level.Collision = new byte[Level.Cells.Length];
+            return Level.Collision;
+        }
+        return Level.Cells;
+    }
+
+    private byte PaintValue() => EditLayer switch
+    {
+        1 when _strokeErase => 255,
+        2 => _strokeErase ? (byte)0 : (byte)(LevelCollision)_levelCollision!.SelectedItem,
+        _ => _strokeErase ? (byte)0 : (byte)_levelTiles!.Selected,
+    };
+
+    private int LevelIndex(Point cell) => (int)cell.Y * Level.Width + (int)cell.X;
+
+    private void BeginLevelGesture(Point cell, MouseButton button, ModifierKeys modifiers)
+    {
+        _strokeBefore = null;
+        if (button is not (MouseButton.Left or MouseButton.Right) || _levelLocks[EditLayer]) return;
+        _strokeTool = modifiers.HasFlag(ModifierKeys.Alt) ? LevelTool.Eyedropper : (LevelTool)_levelTools.SelectedItem;
+        _strokeStart = _strokeLast = cell;
+        _strokeErase = button == MouseButton.Right;
+        _strokeReplace = modifiers.HasFlag(ModifierKeys.Control);
+        if (EditLayer == 3)
+        {
+            var hit = Level.Objects.LastOrDefault(o => o.X == cell.X && o.Y == cell.Y);
+            if (_strokeTool is LevelTool.Select or LevelTool.Eyedropper)
+            {
+                _levelObjects!.SelectedItem = hit;
+                return;
+            }
+            var before = Level.ToJson();
+            if (_strokeErase)
+            {
+                if (hit is not null && !IsPilot(Level)) Level.Objects.Remove(hit);
+            }
+            else if (_levelObjects!.SelectedItem is LevelObject selected)
+            {
+                if (hit is not null && hit != selected) return;
+                var moved = selected with { X = (int)cell.X, Y = (int)cell.Y };
+                Level.Objects[Level.Objects.IndexOf(selected)] = moved;
+                CommitLevelEdit(before);
+                _levelObjects.SelectedItem = moved;
+                return;
+            }
+            else if (!IsPilot(Level)) EditLevelObject(cell);
+            CommitLevelEdit(before);
+            return;
+        }
+        if (_strokeTool == LevelTool.Eyedropper)
+        {
+            var layer = LevelLayer(false);
+            if (layer.Length != 0)
+            {
+                var value = layer[LevelIndex(cell)];
+                if (EditLayer == 2)
+                {
+                    if (Enum.IsDefined((LevelCollision)value)) _levelCollision!.SelectedItem = (LevelCollision)value;
+                }
+                else if (value < Level.Tiles.Count) _levelTiles!.Select(value);
+            }
+            return;
+        }
+        if (_strokeTool == LevelTool.Stamp)
+        {
+            PasteLevelCells(cell);
+            return;
+        }
+        if (_strokeTool == LevelTool.Move && (LevelView.Selection is not Rect selectedCells || !selectedCells.Contains(cell))) return;
+        _strokeBefore = Level.ToJson();
+        if (_strokeTool == LevelTool.Select)
+        {
+            LevelView.Selection = CellRectangle(cell, cell);
+            LevelView.InvalidateVisual();
+            return;
+        }
+        if (EditLayer == 1 && !_strokeErase && _levelTiles!.Selected == 255)
+        {
+            _strokeBefore = null;
+            _levelStatus.Text = "Foreground tile 255 is reserved for empty cells.";
+            return;
+        }
+        if (_strokeTool is LevelTool.Pencil or LevelTool.Fill)
+        {
+            var layer = LevelLayer(true);
+            var value = PaintValue();
+            var index = LevelIndex(cell);
+            if (_strokeReplace)
+            {
+                var old = layer[index];
+                for (var i = 0; i < layer.Length; i++)
+                    if (layer[i] == old) layer[i] = value;
+            }
+            else if (_strokeTool == LevelTool.Fill) FloodLayer(layer, index, value);
+            else layer[index] = value;
+            RedrawLevel();
+        }
+    }
+
+    private void DragLevelGesture(Point cell)
+    {
+        if (_strokeBefore is null) return;
+        var end = Constraint(cell);
+        switch (_strokeTool)
+        {
+            case LevelTool.Pencil when !_strokeReplace:
+                PaintLine(LevelLayer(true), _strokeLast, cell, PaintValue());
+                break;
+            case LevelTool.Line:
+            case LevelTool.Rectangle:
+            case LevelTool.FilledRectangle:
+                LevelView.Preview = CellRectangle(_strokeStart, end);
+                break;
+            case LevelTool.Move when LevelView.Selection is Rect selected:
+                LevelView.Preview = MoveDestination(selected, cell);
+                break;
+            case LevelTool.Select:
+                LevelView.Selection = CellRectangle(_strokeStart, end);
+                break;
+        }
+        _strokeLast = cell;
+        RedrawLevel();
+    }
+
+    private void EndLevelGesture(Point cell)
+    {
+        if (_strokeBefore is not { } before) return;
+        DragLevelGesture(cell);
+        var end = Constraint(cell);
+        if (_strokeTool == LevelTool.Line) PaintLine(LevelLayer(true), _strokeStart, end, PaintValue());
+        if (_strokeTool is LevelTool.Rectangle or LevelTool.FilledRectangle)
+        {
+            var target = LevelLayer(true);
+            var rect = CellRectangle(_strokeStart, end);
+            var value = PaintValue();
+            for (var y = (int)rect.Top; y < rect.Bottom; y++)
+                for (var x = (int)rect.Left; x < rect.Right; x++)
+                    if (_strokeTool == LevelTool.FilledRectangle || x == rect.Left || x + 1 == rect.Right || y == rect.Top || y + 1 == rect.Bottom)
+                        target[y * Level.Width + x] = value;
+        }
+        if (_strokeTool == LevelTool.Move && LevelView.Selection is Rect selected && LevelLayer(false).Length != 0)
+        {
+            var destination = MoveDestination(selected, cell);
+            CopyLevelCells();
+            ClearSelection(selected);
+            LevelView.Selection = destination;
+            PasteLevelCells(destination.TopLeft, commit: false);
+        }
+        _strokeBefore = null;
+        LevelView.Preview = null;
+        CommitLevelEdit(before);
+        RedrawLevel();
+    }
+
+    private Point Constraint(Point end)
+    {
+        if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) return end;
+        var delta = end - _strokeStart;
+        if (_strokeTool == LevelTool.Line)
+            return Math.Abs(delta.X) > Math.Abs(delta.Y) ? new Point(end.X, _strokeStart.Y) : new Point(_strokeStart.X, end.Y);
+        var side = Math.Min(Math.Abs(delta.X), Math.Abs(delta.Y));
+        return _strokeStart + new Vector(side * Math.Sign(delta.X), side * Math.Sign(delta.Y));
+    }
+
+    private static Rect CellRectangle(Point start, Point end) => new(Math.Min(start.X, end.X), Math.Min(start.Y, end.Y),
+        Math.Abs(start.X - end.X) + 1, Math.Abs(start.Y - end.Y) + 1);
+
+    private void PaintLine(byte[] layer, Point from, Point to, byte value)
+    {
+        var x = (int)from.X;
+        var y = (int)from.Y;
+        var endX = (int)to.X;
+        var endY = (int)to.Y;
+        var dx = Math.Abs(endX - x);
+        var dy = -Math.Abs(endY - y);
+        var error = dx + dy;
+        while (true)
+        {
+            layer[y * Level.Width + x] = value;
+            if (x == endX && y == endY) break;
+            var step = 2 * error;
+            if (step >= dy) { error += dy; x += Math.Sign(endX - x); }
+            if (step <= dx) { error += dx; y += Math.Sign(endY - y); }
+        }
+    }
+
+    private void FloodLayer(byte[] layer, int index, byte value)
+    {
+        var old = layer[index];
+        if (old == value) return;
+        var queue = new Queue<int>();
+        Visit(index);
+        while (queue.TryDequeue(out var cell))
+        {
+            if (cell % Level.Width > 0) Visit(cell - 1);
+            if (cell % Level.Width + 1 < Level.Width) Visit(cell + 1);
+            if (cell >= Level.Width) Visit(cell - Level.Width);
+            if (cell + Level.Width < layer.Length) Visit(cell + Level.Width);
+        }
+
+        void Visit(int cell)
+        {
+            if (layer[cell] != old) return;
+            layer[cell] = value;
+            queue.Enqueue(cell);
+        }
+    }
+
+    private int _clipboardLayer;
+    private void CopyLevelCells()
+    {
+        if (LevelView.Selection is not Rect rect || EditLayer >= 3 || LevelLayer(false) is not { Length: > 0 } source) return;
+        _clipboardLayer = EditLayer;
+        _clipboardWidth = (int)rect.Width;
+        _levelClipboard = new byte[_clipboardWidth * (int)rect.Height];
+        for (var y = 0; y < rect.Height; y++)
+            Array.Copy(source, ((int)rect.Y + y) * Level.Width + (int)rect.X, _levelClipboard, y * _clipboardWidth, _clipboardWidth);
+    }
+
+    private Rect MoveDestination(Rect selection, Point cell) => new(
+        Math.Clamp(selection.Left + cell.X - _strokeStart.X, 0, Level.Width - selection.Width),
+        Math.Clamp(selection.Top + cell.Y - _strokeStart.Y, 0, Level.Height - selection.Height),
+        selection.Width, selection.Height);
+
+    private void CutLevelCells()
+    {
+        if (LevelView.Selection is not Rect selection || EditLayer >= 3 || _levelLocks[EditLayer] ||
+            LevelLayer(false).Length == 0) return;
+        var before = Level.ToJson();
+        CopyLevelCells();
+        ClearSelection(selection);
+        CommitLevelEdit(before);
+    }
+
+    private void ClearSelection(Rect selection)
+    {
+        var layer = LevelLayer(false);
+        for (var y = (int)selection.Top; y < selection.Bottom; y++)
+            Array.Fill(layer, EditLayer == 1 ? byte.MaxValue : (byte)0, y * Level.Width + (int)selection.Left, (int)selection.Width);
+    }
+
+    private void TransformLevelSelection(bool rotate)
+    {
+        if (LevelView.Selection is not Rect selection || EditLayer >= 3 || _levelLocks[EditLayer] ||
+            LevelLayer(false).Length == 0) return;
+        CopyLevelCells();
+        var original = _levelClipboard!;
+        var w = _clipboardWidth;
+        var h = original.Length / w;
+        if (rotate && (selection.X + h > Level.Width || selection.Y + w > Level.Height)) return;
+        var before = Level.ToJson();
+        ClearSelection(selection);
+        _levelClipboard = new byte[original.Length];
+        _clipboardWidth = rotate ? h : w;
+        for (var y = 0; y < h; y++)
+            for (var x = 0; x < w; x++)
+                _levelClipboard[rotate ? x * h + h - 1 - y : y * w + w - 1 - x] = original[y * w + x];
+        if (rotate) LevelView.Selection = new Rect(selection.X, selection.Y, h, w);
+        PasteLevelCells(selection.TopLeft, commit: false);
+        CommitLevelEdit(before);
+    }
+
+    private void PasteLevelCells(Point? position = null, bool commit = true)
+    {
+        if (_levelClipboard is null || _clipboardLayer != EditLayer || _levelLocks[EditLayer]) return;
+        var before = commit ? Level.ToJson() : null;
+        var at = position ?? LevelView.Selection?.TopLeft ?? new Point();
+        var layer = LevelLayer(true);
+        var count = Math.Min(_clipboardWidth, Level.Width - (int)at.X);
+        for (var y = 0; y < _levelClipboard.Length / _clipboardWidth && y + at.Y < Level.Height; y++)
+            for (var x = 0; x < count; x++)
+            {
+                var value = _levelClipboard[y * _clipboardWidth + x];
+                if (EditLayer == 2 || value < Level.Tiles.Count || EditLayer == 1 && value == 255)
+                    layer[((int)at.Y + y) * Level.Width + (int)at.X + x] = value;
+            }
+        if (before is not null) CommitLevelEdit(before);
+    }
+
+    private void LevelKeys(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            switch (e.Key)
+            {
+                case Key.C: CopyLevelCells(); break;
+                case Key.X: CutLevelCells(); break;
+                case Key.V: PasteLevelCells(); break;
+                case Key.Z: LevelHistory(false); break;
+                case Key.Y: LevelHistory(true); break;
+                default: return;
+            }
+        }
+        else if (e.Key is >= Key.D1 and <= Key.D9)
+            _levelTiles!.Select(Math.Min(Level.Tiles.Count - 1, e.Key - Key.D1));
+        else return;
+        e.Handled = true;
+    }
+
+    private void RedrawLevel()
+    {
+        LevelView.InvalidateVisual();
+        _levelMini.InvalidateVisual();
+    }
+
+    private void CommitLevelEdit(string before)
+    {
+        if (!_host.Art.Levels.Commit(_activeLevel, before, out var joined)) return;
+        if (joined)
+        {
+            _levelList.ItemsSource = _host.Art.Levels.Files.ToArray();
+            _levelList.SelectedItem = _activeLevel;
+        }
+        _levelObjects!.ItemsSource = Level.Objects.ToArray();
+        RedrawLevel();
+        UpdateLevelStatus();
+        _host.RefreshDirty();
+    }
+
+    private void LevelHistory(bool redo)
+    {
+        if (!LevelWorkspace.Step(_activeLevel, redo)) return;
+        LevelView.Selection = null;
+        _levelObjects!.ItemsSource = Level.Objects.ToArray();
+        RefreshArt();
+        UpdateLevelStatus();
+        _host.RefreshDirty();
+    }
+}

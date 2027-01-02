@@ -29,24 +29,12 @@ public sealed record SoundPlaybackAssessment(string IntendedDevice, string Previ
 public static class SoundPlaybackAdvisor
 {
     private static string PlatformName(string platformId) =>
-        PlatformAudio.Find(PlatformFamily.Base(platformId))?.DisplayName ?? LegacyPlatformName(platformId);
+        PlatformAudio.Find(PlatformFamily.Base(platformId))?.DisplayName ??
+        PlatformAudio.DisplayName(platformId) ?? LegacyPlatformName(platformId);
 
     private static string LegacyPlatformName(string platformId) => PlatformFamily.Base(platformId) switch
     {
-        "c64" or "c128" => "Commodore 64/128",
-        "amiga" => "Amiga",
-        "atari-st" => "Atari ST",
-        "apple2" => "Apple II",
-        "dos-x86" => "DOS PC",
-        "mac" => "Macintosh",
-        "cpm-z80" => "CP/M",
-        "archimedes" => "Acorn RISC OS",
-        "msx" => "MSX",
-        "nes" => "Nintendo NES",
-        "sms" => "Sega Master System",
-        "gamegear" => "Sega Game Gear",
-        "megadrive" => "Sega Mega Drive",
-        "lynx" => "Atari Lynx",
+        "c128" => "Commodore 64/128",
         _ => platformId,
     };
 

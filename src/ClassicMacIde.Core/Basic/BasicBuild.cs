@@ -104,7 +104,7 @@ public static class BasicBuild
         files["retro_console_hw.h"] = ReadRuntimeFile("retro_console_hw.h");
         foreach (var (name, content) in BackendFiles(backend)) files[name] = content;
         foreach (var (name, content) in DesktopFiles(backend)) files[name] = content;
-        if (modules.Contains("window") && backend == "amiga" && program.Options.Windows == WindowStyle.Native)
+        if (modules.Contains("window") && WindowSurface(backend) == "retro_window_wb" && program.Options.Windows == WindowStyle.Native)
         {
             foreach (var (name, content) in AmigaWorkbench.Library()) files[name] = content;
         }
@@ -116,7 +116,8 @@ public static class BasicBuild
     {
         "stdio" => "retro_window_host",
         "st" or "riscos" => "retro_window_desk",
-        "amiga" => "retro_window_wb",
+        _ when SourceRetroPlatform.Registered.Select(platform => platform.BasicTarget)
+            .FirstOrDefault(target => target?.Backend == backend)?.GraphicalWindowSurface is { } surface => surface,
         _ => "retro_window_console",
     };
 
@@ -129,14 +130,17 @@ public static class BasicBuild
     internal static IEnumerable<KeyValuePair<string, string>> DesktopFiles(string backend)
     {
         var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (backend is "st" or "riscos") DesktopEditions.AddLibrary(backend == "st" ? AtariSt.Id : AcornComputers.ArchimedesId, files);
+        var platform = SourceRetroPlatform.Registered.FirstOrDefault(module => module.BasicTarget?.Backend == backend && module.Desktop is not null);
+        if (platform is not null)
+        {
+            DesktopEditions.AddLibrary(platform.Id, files);
+        }
         return files;
     }
 
     /// <summary>The files outside the runtime folder that a console backend needs (the MSX screen and key headers).</summary>
-    internal static IEnumerable<KeyValuePair<string, string>> BackendFiles(string backend) => backend == "msx"
-        ? PortableGameTemplate.MsxTextRuntime().Where(file => file.Key is "retro_msx.h" or "retro_msx_keys.h" or "retro_msx_text.h" or "retro_hgr_font.h")
-        : [];
+    internal static IEnumerable<KeyValuePair<string, string>> BackendFiles(string backend) => SourceRetroPlatform.Registered
+        .Where(platform => platform.BasicTarget?.Backend == backend).SelectMany(platform => platform.BasicConsoleFiles);
 
     /// <summary>Writes a stage's sources, replacing what an earlier build left.</summary>
     public static void WriteStage(string stageDirectory, IReadOnlyDictionary<string, string> files)
@@ -189,62 +193,10 @@ public static class BasicBuild
 
         var stage = StageDirectory(projectDirectory);
         WriteStage(stage, Translate(analysis.Program, target.Backend));
-        var plan = platformId == "dos-x86"
-            ? DosPlan(projectName, stage, DosOptions(projectDirectory, profileId), environment ?? ToolDirectories.Environment)
+        var plan = Platforms.Source.DesignerModules.Find(platformId)?.PlanBasic is { } planBasic
+            ? planBasic(projectName, stage, projectDirectory, profileId, environment ?? ToolDirectories.Environment)
             : SourceBuildPlan.Create(platformId, profileId, projectName, stage, repositoryRoot, environment);
         return new BasicBuildResult(analysis.Diagnostics, Publish(plan, stage, projectDirectory), null);
-    }
-
-    /// <summary>The project's processor and coprocessor; a Hercules profile defaults to a V20 with an 8087.</summary>
-    private static DosCompilerOptions DosOptions(string projectDirectory, string profileId)
-    {
-        var profile = FreeRTOSx86TargetProfiles.Hardware.FirstOrDefault(item => item.Id == profileId);
-        return DosCompilerOptions.Load(projectDirectory, profile is null ? null : PcemInstall.DisplayBackendFor(profile));
-    }
-
-    /// <summary>The <c>wcl</c> switches of the choice, as in <c>platforms/dos/runtime/build.bat</c>.</summary>
-    private static IEnumerable<string> DosSwitches(DosCompilerOptions options)
-    {
-        yield return options.Processor switch { DosProcessor.NecV20 => "-1", DosProcessor.Intel80286 => "-2", _ => "-0" };
-        if (options.Coprocessor == DosCoprocessor.Auto) yield break;
-        yield return options.Coprocessor == DosCoprocessor.None ? "-fpc" : "-fpi87";
-        if (options.Coprocessor == DosCoprocessor.Intel80287) yield return "-fp2";
-        if (options.Coprocessor == DosCoprocessor.Intel80387) yield return "-fp3";
-    }
-
-    /// <summary>Open Watcom, large memory model: the whole program in one call.</summary>
-    private static SourceBuildPlan DosPlan(string projectName, string stage, DosCompilerOptions options, Func<string, string?> environment)
-    {
-        var name = SourceBuildPlan.ProgramNameFor(projectName).ToUpperInvariant();
-        name = name.Length > 8 ? name[..8] : name;
-        var program = Path.Combine(stage, "build", name + ".EXE");
-        var configured = environment("WATCOM");
-        var home = string.IsNullOrWhiteSpace(configured) ? @"C:\WATCOM" : configured;
-        var compiler = new[] { "binnt64", "binnt" }.Select(folder => Path.Combine(home, folder, "wcl.exe")).FirstOrDefault(File.Exists);
-        var steps = new List<ToolCommand>();
-        var missing = new List<string>();
-        if (compiler is null)
-        {
-            missing.Add("Open Watcom (set WATCOM to its folder)");
-        }
-        else
-        {
-            var sources = Directory.GetFiles(Path.Combine(stage, "src"), "*.c").Order(StringComparer.OrdinalIgnoreCase);
-            steps.Add(new ToolCommand(
-                compiler,
-                // Named from the build folder: Open Watcom cannot take the full path of a folder with spaces in its name.
-                ["-q", "-bt=dos", .. DosSwitches(options), "-ml", "-ox", "-k8192", "-fe=" + Path.GetFileName(program),
-                    .. sources.Select(source => Path.GetRelativePath(Path.Combine(stage, "build"), source))],
-                Path.Combine(stage, "build"),
-                new Dictionary<string, string>
-                {
-                    ["WATCOM"] = home,
-                    ["INCLUDE"] = Path.Combine(home, "h"),
-                    ["PATH"] = Path.GetDirectoryName(compiler) + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH"),
-                }));
-        }
-
-        return new SourceBuildPlan([], [], steps, program, "dos-x86", missing);
     }
 
     /// <summary>Makes the plan leave its results in the project's <c>build</c> folder.</summary>

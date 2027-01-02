@@ -21,15 +21,15 @@ public partial class MainWindow
 
     private bool CanRecordVideo() =>
         _projectFilePath is not null && OperatingSystem.IsWindows() &&
-        (_platform.Id == "dos-x86" ||
+        (_platform is Core.Platforms.Dos.IDosShell { HasIdeBuild: true } ||
          TrackerRecording.UsesVice(_platform.Id) && CurrentProjectHasSource(SidTrackerProject.PlayerFile) ||
-         _platform.Id == "amiga" && CurrentProjectHasSource(ModTrackerProject.PlayerFile));
+         ModTrackerProject.Supports(_platform.Id) && CurrentProjectHasSource(ModTrackerProject.PlayerFile));
 
     private void RecordVideo_Click(object sender, RoutedEventArgs e)
     {
         if (!OperatingSystem.IsWindows() || _projectFilePath is not { } projectPath) return;
         var directory = Path.GetDirectoryName(projectPath)!;
-        var program = _platform.Id == "dos-x86"
+        var program = _platform is Core.Platforms.Dos.IDosShell { HasIdeBuild: true }
             ? Path.Combine(directory, "build", CurrentProjectHasSource(DosTrackerProject.PlayerFile)
                 ? DosTrackerProject.ProgramName
                 : (CurrentProjectHasSource(Core.Platforms.Source.RidgefallProject.EngineFile) ||
@@ -53,14 +53,14 @@ public partial class MainWindow
     [SupportedOSPlatform("windows")]
     private MachineRecording? MachineRecordingFor(string directory)
     {
-        if (_platform.Id == "dos-x86") return null;
+        if (_platform is Core.Platforms.Dos.IDosShell { HasIdeBuild: true }) return null;
         var platformId = _platform.Id;
         var profileId = (TargetProfileSelector.SelectedItem as TargetProfile)?.Id ?? "";
         var root = FindRepositoryRoot() ?? directory;
         var songPath = Path.Combine(directory, "assets", "sound", SidTrackerProject.SongFile);
         if (TrackerRecording.UsesVice(platformId))
         {
-            var viceId = TrackerRecording.ViceProgram(profileId) == "x128.exe" ? "c128" : "c64";
+            var viceId = TrackerRecording.ViceProgram(profileId) == "x128.exe" ? "c128" : PlatformFamily.Base(platformId);
             return new MachineRecording(
                 "The tracker runs twice in VICE without a window: once for the sound and once for the picture. Nothing is " +
                 "played aloud and no other sounds of this computer are recorded.",

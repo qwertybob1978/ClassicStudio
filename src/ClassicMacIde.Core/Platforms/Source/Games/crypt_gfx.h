@@ -61,7 +61,9 @@ static void draw_all(void)
     memset(td_shown, 0, sizeof td_shown);
     td_dirty = 1;
     gfx_line(0, 0, 32, RETRO_YELLOW, "TORCHLIGHT CRYPT");
+/* CMS_VARIANT DRAW_ALL */
     gfx_line(0, 23, 32, RETRO_LIGHT_GREY, "WASD WALK X STOP SPACE SWORD PRQ");
+/* CMS_END_VARIANT */
 }
 
 static void draw_frame(int paused)
@@ -71,7 +73,9 @@ static void draw_frame(int paused)
     if (td_dirty) { td_draw_room(); td_dirty = 0; }
     sprintf(text, "HP %u KEY %c ROOM %u SCORE %05lu", (unsigned)td_hp, td_key ? 'Y' : '-', (unsigned)(td_room + 1), td_score);
     gfx_line(0, 1, 32, RETRO_WHITE, text);
+/* CMS_VARIANT DRAW_FRAME */
     gfx_line(16, 0, 16, RETRO_YELLOW, td_outcome > 0 ? "TREASURE FOUND! R" : td_outcome < 0 ? "YOU FELL. R TO RETRY" : paused ? "PAUSED" : "");
+/* CMS_END_VARIANT */
     base = td_face_x > 0 ? CRYPT_RIGHT0 : td_face_x < 0 ? CRYPT_LEFT0 : td_face_y < 0 ? CRYPT_UP0 : CRYPT_DOWN0;
     base = (unsigned char)(base + ((td_vx || td_vy) ? ((td_frame >> 2) & 1) : 0));
     retro_gfx_sprite(0, td_x, (short)(TD_TOP * 8 + td_y), td_outcome < 0 || (td_hurt && (td_frame & 4)) ? 255 : base);

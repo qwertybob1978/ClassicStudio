@@ -15,7 +15,7 @@ public sealed record TileEditorFormat(
 
 /// <summary>An editable palette mode and the native binary format for that mode.</summary>
 public sealed record PlatformPaletteMode(
-    string HardwareId,
+    string? HardwareId,
     PaletteCapabilities Capabilities,
     string Extension,
     Func<IEnumerable<ClassicMacRgbColor>, byte[]> Encode,

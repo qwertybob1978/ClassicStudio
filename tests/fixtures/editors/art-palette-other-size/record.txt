@@ -1,0 +1,19 @@
+01 open; tabs marked changed: none
+  art.cmspal is not tracked
+02 red of entry 0; tabs marked changed: palette, sprites, tiles
+  art.cmspal is not tracked
+03 green of entry 2; tabs marked changed: palette, sprites, tiles
+  art.cmspal is not tracked
+04 undo; tabs marked changed: palette, sprites, tiles
+  art.cmspal is not tracked
+05 undo again; tabs marked changed: none
+  art.cmspal is not tracked
+06 redo; tabs marked changed: palette, sprites, tiles
+  art.cmspal is not tracked
+asset recovery copies: assets/sprites/hero.cmsprites
+save:
+  changed assets/sprites/hero.cmsprites
+07 saved; tabs marked changed: none
+  art.cmspal is not tracked
+08 reopened; tabs marked changed: none
+  art.cmspal is not tracked

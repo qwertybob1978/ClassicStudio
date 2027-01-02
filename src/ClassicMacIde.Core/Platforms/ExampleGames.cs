@@ -35,7 +35,7 @@ public static class ExampleGames
         var text = List.Where(example => !PortableGameTemplate.IsGraphics(example.TemplateId))
             .Where(example => (example.TemplateId is not (PortableGameTemplate.CryptDelveId or PortableGameTemplate.PongDuelId) &&
                               !WorkshopGameAssets.IsTextGame(example.TemplateId)) ||
-            platformId != "dos-x86" || platform.Versions.SelectMany(version => version.Hardware)
+            Source.DesignerModules.Find(platformId)?.ExampleGamesNeedBuildableHardware != true || platform.Versions.SelectMany(version => version.Hardware)
                 .Any(hardware => hardware.Id == profile.Id && hardware.CanBuildAndRun));
         return [.. text, .. graphics];
     }
@@ -49,7 +49,12 @@ public static class ExampleGames
         ?? platform.TargetProfiles[0];
 
     /// <summary>Platforms that can create the example (those with a game backend).</summary>
-    public static IReadOnlyList<string> PlatformIds { get; } = ["mac", "dos-x86", "amiga", "c64", "c64u", "apple2", "cpm-z80", "atari-st", "archimedes", "riscpc"];
+    public static IReadOnlyList<string> PlatformIds { get; } = Source.SourceRetroPlatform.IncludeModuleEntries<string>(
+        ["amiga", "atari-st", "archimedes", "riscpc"],
+        Source.SourceRetroPlatform.RegisteredEntries(platform => platform.ExampleGamesListedBefore is { } before
+            ? ((string Value, string? Before)?)(platform.Id, before) : null)
+            .Concat(Source.DesignerModules.Listed(module => module.ExampleGamesListedBefore)),
+        id => id);
 
     /// <summary>Creates the example as a workspace in <paramref name="directory"/> and returns the project file path.</summary>
     public static string Create(string platformId, string templateId, string directory, string? profileId = null)

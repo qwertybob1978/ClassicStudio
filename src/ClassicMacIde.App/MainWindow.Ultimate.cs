@@ -113,7 +113,7 @@ public partial class MainWindow
 
     private async Task RunOnHardwareAsync(bool cartridge)
     {
-        if (!IsSourcePlatform || _platform.Id != PlatformFamily.UltimateId)
+        if (!IsSourcePlatform || (_platform as Core.Platforms.Source.SourceRetroPlatform)?.RunsOnHardware != true)
         {
             return;
         }

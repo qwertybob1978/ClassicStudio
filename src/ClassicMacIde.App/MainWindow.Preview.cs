@@ -39,7 +39,7 @@ public partial class MainWindow
         {
             content = CreatePetwinPreview(model);
         }
-        else if (_platform.Id != "mac" || CurrentProjectIsLvglForm)
+        else if (_platform is not Core.Platforms.IMacShell || CurrentProjectIsLvglForm)
         {
             content = CreateGenericWidgetPreview(model, definition);
         }

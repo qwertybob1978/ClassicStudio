@@ -1,5 +1,3 @@
-using ClassicMacIde.Core.Profiles;
-
 namespace ClassicMacIde.Core.Platforms;
 
 /// <summary>
@@ -11,12 +9,7 @@ public static class TemplatePreviews
 {
     private static readonly Dictionary<string, string> GameSuffix = new(StringComparer.Ordinal)
     {
-        ["mac"] = "mac",
-        ["dos-x86"] = "dos-vga",
         ["amiga"] = "amiga",
-        ["c64"] = "c64",
-        ["c64u"] = "c64", // the Ultimate runs the same VIC-II picture
-        ["apple2"] = "apple2",
         ["atari-st"] = "atari-st",
     };
 
@@ -26,28 +19,14 @@ public static class TemplatePreviews
         ["st-panels"] = new() { ["atari-st"] = "apps/panels-atari-st.png" },
         ["word-processor"] = new()
         {
-            ["mac"] = "apps/word-processor-mac-plus.png",
-            ["c64"] = "apps/word-processor-c64.png",
-            ["c64u"] = "apps/word-processor-c64.png",
             ["amiga"] = "apps/word-processor-amiga-1200.png",
-            ["dos-x86"] = "apps/word-processor-dos-hercules.png",
-            ["atari8"] = "apps/word-processor-atari8.png",
-            ["zx-spectrum"] = "apps/word-processor-zx-spectrum.png",
-            ["vic20"] = "apps/word-processor-vic20.png",
             ["atari-st"] = "apps/word-processor-atari-st.png",
             ["riscpc"] = "platforms/riscpc-word-processor.png",
             ["archimedes"] = "platforms/riscpc-word-processor.png",
         },
         ["spreadsheet"] = new()
         {
-            ["mac"] = "apps/spreadsheet-mac-plus.png",
-            ["c64"] = "apps/spreadsheet-c64.png",
-            ["c64u"] = "apps/spreadsheet-c64.png",
             ["amiga"] = "apps/spreadsheet-amiga-1200.png",
-            ["dos-x86"] = "apps/spreadsheet-dos-vga.png",
-            ["apple2"] = "apps/spreadsheet-apple2e.png",
-            ["atari8"] = "apps/spreadsheet-atari8.png",
-            ["zx-spectrum"] = "apps/spreadsheet-zx-spectrum.png",
             ["atari-st"] = "apps/spreadsheet-atari-st.png",
             ["riscpc"] = "platforms/riscpc-spreadsheet.png",
             ["archimedes"] = "platforms/riscpc-spreadsheet.png",
@@ -55,16 +34,11 @@ public static class TemplatePreviews
         ["workbench-tracker"] = new() { ["amiga"] = "apps/tracker-amiga-workbench.png" },
         ["workbench-retrolink"] = new() { ["amiga"] = "apps/retrolink-amiga-workbench.png" },
         ["hello-window"] = new() { ["archimedes"] = "platforms/archimedes-hello-window.png" },
-        ["gfxwin-form"] = new() { ["c64"] = "gfxwin-c64-form.png", ["c64u"] = "gfxwin-c64-form.png" },
+        ["gfxwin-form"] = [],
         ["petwin-form"] = new()
         {
-            ["c64"] = "gfxwin-c64-dialog.png",
-            ["c64u"] = "gfxwin-c64-dialog.png",
-            ["atari8"] = "apps/petwin-form-atari8.png",
-            ["zx-spectrum"] = "apps/petwin-form-zx-spectrum.png",
-            ["vic20"] = "apps/petwin-form-vic20.png",
         },
-        ["lvgl-form"] = new() { ["mac"] = "mac-lvgl-form.png" },
+        ["lvgl-form"] = [],
     };
 
     // The game templates that have captures in docs/images/overview.
@@ -82,11 +56,9 @@ public static class TemplatePreviews
     // Captures that exist only outside docs/images/overview (older screenshots in docs/images/games).
     private static readonly Dictionary<(string Game, string Suffix), string> OtherCaptures = new()
     {
-        [("hcm", "c64")] = "games/hcm-c64-title.png",
         [("mars-conquest", "mac")] = "overview/mars-conquest-mac-preview.png",
         [("mars-conquest", "dos-vga")] = "overview/mars-conquest-dos-vga-preview.png",
         [("mars-conquest", "amiga")] = "overview/mars-conquest-amiga-preview.png",
-        [("mars-conquest", "apple2")] = "overview/mars-conquest-apple2-preview.png",
     };
 
     // Games whose capture is withheld because it did not show the game (see docs/games-overview.md).
@@ -98,20 +70,22 @@ public static class TemplatePreviews
         templateId = Source.DesktopEditions.BaseTemplate(Source.CppEditions.BaseTemplate(templateId));
         if (Desktop.TryGetValue(templateId, out var byPlatform))
         {
-            return byPlatform.GetValueOrDefault(platformId);
+            // A module keeps the captures of its own applications.
+            return byPlatform.GetValueOrDefault(platformId) ??
+                Source.SourceRetroPlatform.Find(platformId)?.TemplatePreview?.Invoke(templateId) ??
+                Source.DesignerModules.Find(platformId)?.DesktopPreview?.Invoke(templateId);
         }
 
         var slug = templateId.EndsWith("+gfx", StringComparison.Ordinal) ? templateId[..^4] : templateId;
-        if (platformId == "c64" && Source.LinkEditions.BaseTemplate(slug) == Source.FordProjectAssets.Id)
+        if (Source.LinkEditions.BaseTemplate(slug) == Source.FordProjectAssets.Id && Source.FordProjectAssets.Offers(platformId, "c64-pal"))
             return Source.PortableGameTemplate.IsGraphics(templateId)
                 ? "overview/ford-and-ridge-c64.png" : "overview/ford-and-ridge-c64-text.png";
         if (Source.SourceRetroPlatform.Find(platformId)?.TemplatePreview is { } preview)
         {
             return preview(slug);
         }
-        if (slug == "mars-conquest" && platformId == PlatformFamily.UltimateId)
-            return "overview/mars-conquest-ultimate-title.png";
-        if (Withheld.Contains(slug) || !Games.Contains(slug) || !GameSuffix.TryGetValue(platformId, out var suffix))
+        var suffix = Source.DesignerModules.Find(platformId)?.CaptureSuffix ?? GameSuffix.GetValueOrDefault(platformId);
+        if (Withheld.Contains(slug) || !Games.Contains(slug) || suffix is null)
         {
             return null;
         }

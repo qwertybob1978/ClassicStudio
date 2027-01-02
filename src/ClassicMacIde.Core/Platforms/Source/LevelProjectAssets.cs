@@ -1,6 +1,7 @@
 using System.Text;
 using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -15,6 +16,7 @@ public static class LevelProjectAssets
         var paths = new[] { Path.Combine(assets, "levels"), assets, source }.Where(Directory.Exists)
             .SelectMany(folder => Directory.EnumerateFiles(folder, "*" + LevelDocument.FileExtension))
             .DistinctBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase);
+        var mazes = new Dictionary<string, LevelDocument>(StringComparer.Ordinal);
         foreach (var path in paths)
         {
             var level = LevelDocument.Load(path);
@@ -22,13 +24,24 @@ public static class LevelProjectAssets
             var header = maze ? MazeLevelHeader(level, platform) : LevelExporters.ToC(level, platform).Header;
             if (!headers.TryAdd(level.Name + "_level.h", header))
                 throw new InvalidDataException($"Duplicate level name '{level.Name}'.");
+            if (maze) mazes[level.Name] = level;
             if (level.Name == "maze" && maze && File.Exists(Path.Combine(source, "maze_gfx.h")) &&
                 File.ReadAllText(Path.Combine(source, "maze_gfx.h")).Contains("\"maze_art.h\"", StringComparison.Ordinal))
             {
                 var sprites = GameWorkspace.FindData(project, sourceFolder, "maze.cmsprites")
                     ?? throw new InvalidDataException("Missing the Cellar Chase sprite dataset.");
-                headers["maze_art.h"] = MazeArtHeader(level, SpriteDataset.FromJson(File.ReadAllText(sprites)));
+                headers["maze_art.h"] = MazeArtHeader(level, SpriteDataset.FromJson(File.ReadAllText(sprites)),
+                    useVgaIndices: DesignerModules.Find(platform)?.UsesGamePalette == true && DosGraphicsSource.UsesPaletteHeader(source));
             }
+        }
+        // Engines of older projects have no routes: they keep the ghosts they were made with.
+        var engine = Path.Combine(source, "maze_engine.h");
+        if (mazes.ContainsKey("maze") && File.ReadAllText(engine).Contains("\"" + MazeRouteExporter.HeaderName + "\"", StringComparison.Ordinal))
+        {
+            var entities = GameWorkspace.FindData(project, sourceFolder, "maze" + EntityDocument.FileExtension);
+            headers[MazeRouteExporter.HeaderName] = MazeRouteExporter.ToHeader(
+                entities is null ? null : EntityDocument.Load(entities),
+                new[] { "maze", "maze2", "maze3" }.Select(name => mazes.GetValueOrDefault(name) ?? mazes["maze"]).ToArray());
         }
         return headers;
     }
@@ -47,13 +60,13 @@ public static class LevelProjectAssets
         return LevelExporters.ToC(level, platform, includeLayers: false).Header;
     }
 
-    internal static string MazeArtHeader(LevelDocument level, SpriteDataset dataset)
+    internal static string MazeArtHeader(LevelDocument level, SpriteDataset dataset, bool useVgaIndices = false)
     {
         const string digits = "0123456789abcdef.";
         string[] actors = ["player_open", "player_closed", "ghost_a0", "ghost_a1", "ghost_b0", "ghost_b1", "fright0", "fright1"];
         var tiles = DatasetTiles.Items(dataset);
         if (dataset.Palette.Count < 16) throw new InvalidDataException("Cellar Chase needs 16 logical palette entries.");
-        var remap = WorkshopGameArt.Remap(dataset.Palette.Take(16).ToArray());
+        var remap = WorkshopGameArt.Remap(dataset.Palette.Take(16).ToArray(), keepIndices: useVgaIndices);
         var art = " #.o".Select(symbol =>
         {
             var id = level.Tiles.First(tile => tile.Value == symbol).Art;
@@ -61,7 +74,7 @@ public static class LevelProjectAssets
             return tiles[id];
         }).Concat(actors.Select(name => dataset.Sprites.FirstOrDefault(sprite => sprite.Name == name)
             ?? throw new InvalidDataException($"Missing Cellar Chase sprite '{name}'.")));
-        var text = new StringBuilder("""
+        var text = new CodeWriter(Environment.NewLine).Append("""
             #ifndef CMS_MAZE_ART_H
             #define CMS_MAZE_ART_H
 

@@ -14,9 +14,12 @@ public static class SymbolCatalog
     public sealed record Section(string Id, string Header, string[] Platforms, bool IsGameLibrary, string[] Entries, string[] Macros);
 
     private static readonly string[] AllPlatforms = [];
-    private static readonly string[] Commodore = ["c64", "c64u", "c128"];
-    private static readonly string[] PetwinPlatforms = ["c64", "c64u", "c128", "atari8", "zx-spectrum", "vic20"];
-    private static readonly string[] Cc65 = ["c64", "c64u", "c128", "apple2", "atari8", "vic20", "pet", "plus4", "oric"];
+    private static readonly string[] Commodore =
+        [.. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Commodore), "c128"];
+    private static readonly string[] PetwinPlatforms =
+        ["c128", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Petwin)];
+    private static readonly string[] Cc65 =
+        ["c128", .. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Cc65)];
 
     public static IReadOnlyList<Section> Sections { get; } =
     [
@@ -250,7 +253,7 @@ public static class SymbolCatalog
         []),
 
         // CP/M with Z88DK.
-        new("z88dk-cpm", "cpm.h", ["cpm-z80", "osborne1"], false,
+        new("z88dk-cpm", "cpm.h", [.. Platforms.Source.SourceRetroPlatform.ModuleIds(traits => traits.Cpm)], false,
         [
             "int bdos(int func, int arg) | Call a CP/M BDOS function.",
             "int bios(int func, int arg) | Call a CP/M BIOS function.",

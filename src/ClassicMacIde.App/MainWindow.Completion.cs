@@ -173,7 +173,7 @@ public partial class MainWindow
                 ?? CodeSymbol.Simple(generated.Text, CodeSymbolKind.Macro, generated.Description, "designer_form.h"));
         }
 
-        if (_platform.Id == StudioProject.DefaultPlatformId)
+        if (_platform is ClassicMacIde.Core.Platforms.IMacShell)
         {
             foreach (var function in _toolbox)
             {
@@ -327,7 +327,7 @@ public partial class MainWindow
             ? function.Trap is null ? function.Signature : $"{function.Signature}   [trap {function.Trap}]"
             : info is not null
                 ? info.Replace('\n', ' ')
-                : _toolbox.Count == 0 && _platform.Id == StudioProject.DefaultPlatformId
+                : _toolbox.Count == 0 && _platform is ClassicMacIde.Core.Platforms.IMacShell
                     ? "The Toolbox index is still loading; try again in a moment."
                     : $"No reference found for '{word}'.";
         _ = EnsureToolboxLoadedAsync();

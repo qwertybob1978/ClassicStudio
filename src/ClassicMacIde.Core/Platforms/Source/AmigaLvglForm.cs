@@ -46,8 +46,9 @@ public static class AmigaLvglForm
             source.AppendLine();
         }
 
-        var form = FreeRTOSx86GuiCodeGenerator.GenerateFormFunction(controls, "prvDrawForm", false, "lv_color_black()");
-        source.Append(profile.ColorDepthBits == 1 ? OnPaper(form) : form);
+        var onPaper = profile.ColorDepthBits == 1;
+        source.Append(FreeRTOSx86GuiCodeGenerator.GenerateFormFunction(controls, "prvDrawForm", false,
+            onPaper ? "lv_color_white()" : "lv_color_black()", onPaper));
         source.AppendLine("/* Optional hook: define form_ready() in your own file to find the controls once they exist. */");
         source.AppendLine(weakHandlers ? "__attribute__((weak)) void form_ready(void) {}" : "void form_ready(void);");
         source.AppendLine();
@@ -59,14 +60,4 @@ public static class AmigaLvglForm
         source.AppendLine("}");
         return source.ToString();
     }
-
-    /// <summary>
-    /// A 1-bit screen (compact Macintosh, Atari monochrome monitor) shows black on white, with the mono theme's widget
-    /// shapes: the designer's white-on-black colours are exchanged.
-    /// </summary>
-    private static string OnPaper(string form) => form
-        .Replace("lv_color_black()", "lv_color_white()", StringComparison.Ordinal)
-        .Replace("lv_color_hex(0xFFFFFF)", "lv_color_hex(0x00000F)", StringComparison.Ordinal)
-        .Replace("lv_color_hex(0x000000)", "lv_color_hex(0xFFFFFF)", StringComparison.Ordinal)
-        .Replace("lv_color_hex(0x00000F)", "lv_color_hex(0x000000)", StringComparison.Ordinal);
 }

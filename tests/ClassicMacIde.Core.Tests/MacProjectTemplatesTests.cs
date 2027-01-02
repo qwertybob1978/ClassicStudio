@@ -18,7 +18,7 @@ public sealed class MacProjectTemplatesTests : IDisposable
     public static IEnumerable<object[]> TemplateIds() =>
         MacProjectTemplates.All.Select(t => new object[] { t.Id });
 
-    private static TargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
+    internal static TargetProfile Se => MacTargetProfiles.All.Single(p => p.Id == "mac-se-68k");
 
     [Fact]
     public void TemplateIdsAreUnique() =>
@@ -61,24 +61,61 @@ public sealed class MacProjectTemplatesTests : IDisposable
     [Fact]
     public void UnknownTemplateIsRejected() =>
         Assert.Throws<ArgumentException>(() => MacProjectTemplates.Get("nope"));
+}
 
-    public static IEnumerable<object[]> BuildableTemplateIds() =>
-        MacProjectTemplates.All.Select(t => new object[] { t.Id });
+public sealed class MacProjectTemplatesBuildGroupOneTests
+{
+    public static IEnumerable<object[]> BuildableTemplateIds() => MacProjectTemplateBuild.TemplateIds(0);
 
     [RetroTheory]
     [MemberData(nameof(BuildableTemplateIds))]
-    public void EveryBuildableTemplateCompilesWithRetro68(string id)
+    public void EveryBuildableTemplateCompilesWithRetro68(string id) => MacProjectTemplateBuild.Compile(id);
+}
+
+public sealed class MacProjectTemplatesBuildGroupTwoTests
+{
+    public static IEnumerable<object[]> BuildableTemplateIds() => MacProjectTemplateBuild.TemplateIds(1);
+
+    [RetroTheory]
+    [MemberData(nameof(BuildableTemplateIds))]
+    public void EveryBuildableTemplateCompilesWithRetro68(string id) => MacProjectTemplateBuild.Compile(id);
+}
+
+public sealed class MacProjectTemplatesBuildGroupThreeTests
+{
+    public static IEnumerable<object[]> BuildableTemplateIds() => MacProjectTemplateBuild.TemplateIds(2);
+
+    [RetroTheory]
+    [MemberData(nameof(BuildableTemplateIds))]
+    public void EveryBuildableTemplateCompilesWithRetro68(string id) => MacProjectTemplateBuild.Compile(id);
+}
+
+internal static class MacProjectTemplateBuild
+{
+    // Round-robin across the catalog so each collection builds a mix of templates.
+    internal static IEnumerable<object[]> TemplateIds(int group) =>
+        MacProjectTemplates.All.Where((_, index) => index % 3 == group).Select(template => new object[] { template.Id });
+
+    internal static void Compile(string id)
     {
-        var output = MacProjectTemplates.Get(id).Create("Sample", Se);
-        var source = Path.Combine(_dir, id);
-        Directory.CreateDirectory(source);
-        foreach (var (name, content) in output.SourceFiles)
+        var directory = Directory.CreateTempSubdirectory("cms-tpl-").FullName;
+        try
         {
-            File.WriteAllText(Path.Combine(source, name), content);
+            var output = MacProjectTemplates.Get(id).Create("Sample", MacProjectTemplatesTests.Se);
+            var source = Path.Combine(directory, id);
+            Directory.CreateDirectory(source);
+            foreach (var (name, content) in output.SourceFiles)
+            {
+                File.WriteAllText(Path.Combine(source, name), content);
+            }
+
+            var (success, text) = RetroCompileTests.Compile(output.Project, source, "template-" + id);
+
+            Assert.True(success, text);
         }
-
-        var (success, text) = RetroCompileTests.Compile(output.Project, source, "template-" + id);
-
-        Assert.True(success, text);
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 }

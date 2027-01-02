@@ -106,7 +106,8 @@ public class GfxBackendCompileTests
                  {
                      Path.Combine(games, "retro_gfx.h"), Path.Combine(games, "retro_game.h"),
                      Path.Combine(games, "retro_gfx_dirty.h"), Path.Combine(games, "retro_gfx_fps.h"), Path.Combine(games, "retro_mono_canvas.h"),
-                     Path.Combine(games, "retro_gfx_dos.c"), Path.Combine(root, "tests", "gfx", "retro_gfx_test.c"),
+                     Path.Combine(games, "retro_gfx_dos.c"), Path.Combine(games, "retro_gfx_dos_font.inc"), Path.Combine(games, "retro_gfx_dos_io.inc"),
+                     Path.Combine(root, "tests", "gfx", "retro_gfx_test.c"),
                      Path.Combine(root, "platforms", "dos", "runtime", "dos_mouse.h"),
                  })
         {

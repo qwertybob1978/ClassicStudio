@@ -1,6 +1,6 @@
-using System.Text;
-using ClassicMacIde.Core.Assets;
+﻿using ClassicMacIde.Core.Assets;
 using ClassicMacIde.Core.Common;
+using ClassicMacIde.Core.Generation;
 
 namespace ClassicMacIde.Core.Platforms.Source;
 
@@ -12,7 +12,7 @@ public static class LynxArt
 {
     public const string PaletteFile = "palette.cmspal";
     public const string HeaderFile = "lynx_palette.h";
-    public const string ModeId = "lynx";
+    public const string ModeId = Lynx.Id;
 
     /// <summary>The default colours in the order of retro_gfx.h.</summary>
     public static IReadOnlyList<ClassicMacRgbColor> DefaultColors { get; } =
@@ -33,12 +33,12 @@ public static class LynxArt
 
         var caps = PaletteCapabilities.For(Lynx.Id, ModeId);
         var colours = palette.Colors.Take(16).ToArray();
-        var text = new StringBuilder("/* Made from palette.cmspal: edit that in the Palette editor. */\n");
+        var text = new CodeWriter("\n").AppendLine("/* Made from palette.cmspal: edit that in the Palette editor. */");
         Append("lynx_game_green", colours.Select(c => caps.Quantize(c.Green)));
         Append("lynx_game_bluered", colours.Select(c => (caps.Quantize(c.Blue) << 4) | caps.Quantize(c.Red)));
         return text.ToString();
 
         void Append(string name, IEnumerable<int> values) =>
-            text.Append($"static const unsigned char {name}[16] = {{{string.Join(", ", values.Select(v => $"0x{v:X2}"))}}};\n");
+            text.AppendLine($"static const unsigned char {name}[16] = {{{string.Join(", ", values.Select(v => $"0x{v:X2}"))}}};");
     }
 }

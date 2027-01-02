@@ -14,7 +14,9 @@
 #include "retro_game.h"
 #define UI_ROWS 16
 #endif
+/* CMS_VARIANT UI_COLS */
 #define UI_COLS 32
+/* CMS_END_VARIANT */
 
 #define UI_WHITE 1
 #define UI_YELLOW 7

@@ -13,7 +13,7 @@ public sealed record DisplayGeometry(double DisplayAspect, double PixelAspect)
     public static DisplayGeometry For(string platformId, int width, int height)
     {
         var native = (double)width / height;
-        var fillsFourByThree = platformId != "mac" && height < 600 && native > 4.0 / 3.0 + 0.01;
+        var fillsFourByThree = platformId != PlatformDefaults.PlatformId && height < 600 && native > 4.0 / 3.0 + 0.01;
         var display = fillsFourByThree ? 4.0 / 3.0 : native;
         return new DisplayGeometry(display, display / native);
     }

@@ -23,9 +23,9 @@ public static class SoundTutorialWorkspace
         if (SoundTutorialProject.Songs.Concat(SoundTutorialProject.OriginalSongs).All(s => s.Id != tuneId)) { throw new ArgumentException("Unknown tutorial song: " + tuneId, nameof(tuneId)); }
         var platformId = profileId.StartsWith("c64u-", StringComparison.Ordinal) ? SoundTutorialProject.PlatformId
             : profileId.StartsWith("amiga-", StringComparison.Ordinal) ? "amiga"
-            : profileId.StartsWith("dos-", StringComparison.Ordinal) ? "dos-x86" : "c64";
-        var amiga = platformId == "amiga";
-        var dos = platformId == "dos-x86";
+            : profileId.StartsWith("dos-", StringComparison.Ordinal) ? "dos-x86" : PlatformFamily.C64Id;
+        var amiga = ModTrackerProject.Supports(platformId);
+        var dos = ClassicMacIde.Core.Sound.DosTrackerProject.Supports(platformId);
         var platform = DesignerPlatforms.For(platformId);
         var profile = platform.TargetProfiles.FirstOrDefault(p => p.Id == profileId)
             ?? throw new ArgumentException("Unknown tutorial machine: " + profileId, nameof(profileId));

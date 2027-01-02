@@ -21,7 +21,7 @@ namespace ClassicMacIde.App;
 /// The editors are driven through their own buttons, so the check still holds when an editor moves to its own class.
 /// <c>CMS_UPDATE_EDITOR_RECORDS=1</c> rewrites the records (and creates missing sample assets).
 /// </summary>
-internal static class EditorSafetyNet
+internal static partial class EditorSafetyNet
 {
     private const string UpdateVariable = "CMS_UPDATE_EDITOR_RECORDS";
     private const string Records = "tests/fixtures/editors";
@@ -116,6 +116,7 @@ internal static class EditorSafetyNet
                     Path.Combine(actual, item.Name), update);
             }
 
+            RunArtScripts(work, expected, actual, update, checkpoint);
             checkpoint("the editor order and dock record");
             RecordLayouts(Path.Combine(work, "projects"), Path.Combine(actual, "layout"));
             Compare(expected, actual, update);

@@ -1,4 +1,5 @@
-﻿using ClassicMacIde.Core.Profiles;
+﻿using ClassicMacIde.Core.Platforms.Audio;
+using ClassicMacIde.Core.Profiles;
 
 namespace ClassicMacIde.Core.Sound;
 
@@ -73,12 +74,11 @@ public static class SoundCardConfig
     /// <summary>Cards a platform can choose from (DOS: all PCem cards; C64: the VICE SID models; others: none).</summary>
     public static IReadOnlyList<SoundCard> CardsFor(string platformId) => PlatformFamily.Base(platformId) switch
     {
-        "dos-x86" => SoundCardCatalog.ForEmulator("pcem").Concat(SoundCardCatalog.ForEmulator("picomem")).ToList(),
-        "c64" or "c128" => SoundCardCatalog.ForEmulator("vice").ToList(),
-        "apple2" => SoundCardCatalog.ForEmulator("applewin").ToList(),
-        "amiga" => SoundCardCatalog.ForEmulator("winuae").ToList(),
-        "mac" => SoundCardCatalog.ForEmulator("basilisk").ToList(),
-        _ => [],
+        "c128" => SoundCardCatalog.ForEmulator("vice").ToList(),
+        var other => PlatformAudio.Find(other) is { CardEmulator: { } emulator } sound
+            ? SoundCardCatalog.ForEmulator(emulator)
+                .Concat(sound.SecondCardEmulator is { } second ? SoundCardCatalog.ForEmulator(second) : []).ToList()
+            : [],
     };
 
     /// <summary>The chip ids a card exposes and the exporters that apply to them.</summary>
