@@ -85,7 +85,7 @@ internal static class DosModule
         WatcomMediaAdapter.PcBuildCandidates.FirstOrDefault(candidate => File.Exists(Path.Combine(output, candidate))) ??
         WatcomMediaAdapter.DefaultProgramName);
 
-    private static IReadOnlyList<RetroProjectTemplate> WordProcessorTemplates(RetroHardwareSpec hardware)
+    private static List<RetroProjectTemplate> WordProcessorTemplates(RetroHardwareSpec hardware)
     {
         if (hardware.Id == HiResEditions.DosCompaq)
         {
