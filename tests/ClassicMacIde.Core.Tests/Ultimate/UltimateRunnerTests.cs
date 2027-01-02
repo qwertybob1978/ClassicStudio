@@ -10,7 +10,7 @@ internal sealed class FakeUltimate : IDisposable
 {
     public sealed record Call(string Method, string Path, string Query, string? Password, byte[] Body, string? ContentType);
 
-    private readonly HttpListener _listener = new();
+    private readonly HttpListener _listener;
     private readonly Task _loop;
 
     public FakeUltimate(Func<Call, (int Status, string Body, int DelayMs)> handler)
@@ -20,7 +20,8 @@ internal sealed class FakeUltimate : IDisposable
             Port = Random.Shared.Next(20000, 60000);
             try
             {
-                _listener.Prefixes.Clear();
+                // A Start that fails disposes the listener, so every attempt needs a new one.
+                _listener = new HttpListener();
                 _listener.Prefixes.Add($"http://127.0.0.1:{Port}/");
                 _listener.Start();
                 break;
